@@ -1,0 +1,1016 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a3",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices": {
+      "overview": "作者是一名食品技术教师，认为这门被冷落的课应当重新打造：内容要跟上现代烹饪，课堂要引入数字技术，还要借多元饮食文化培养包容，并呼吁更多热心的老师加入。",
+      "fullTranslationZh": "食品技术是一门重要的学科，但近年来备受冷落，风头被“学术”科目盖过。然而，人们越来越意识到与饮食相关的健康问题。作为一名食品技术教师，我坚信，重新打造这门课的时候到了。\n让学生投入食品技术的学习，有助于培养他们解决实际问题的能力，使他们在饮食上做出更明智的选择。但食品技术必须与时俱进，满足现代社会的需求。毕竟，只是简单煮煮白菜的日子已经一去不复返了。相反，现代的食品技术课程必须体现当下的烹饪创新。我们需要一套注重新鲜时令食材和各国美食的课程。\n在学生可以通过社交媒体展示自己食谱的时代，我们也可以抓住机会，把技术引入食品技术课堂。数字平台不只是获取信息的工具，还有潜力改进我们的烹饪教学方法。我们可以布置任务，让学生开发自己的膳食规划应用程序。或者，我们可以让他们参与互动式的烹饪课。\n在我重新构想的食品技术课上，包容性将发挥更加关键的作用。我们如今生活在一个多元文化的社会，饮食习俗千差万别。通过颂扬多样的烹饪传统，我们可以从多种文化视角向学生讲授营养知识。\n每一道菜都讲述着一个独特的文化故事。学生学会尊重并欣赏食物所代表的差异，这一点很重要。这样的做法不仅有助于培养他们的理解力和同理心，还能丰富、拓展他们的烹饪视野，激发他们尝试新食物的兴趣。\n不过，要实现这一点，我们需要更多充满热情的教育者。谁知道呢——我们的课堂里也许会坐满未来的厨师、健康倡导者和食品科学家，他们都渴望为世界面临的烹饪难题拿出自己的解决办法。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:seven:1",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:1",
+          "sourceText": "Food Technology is a vital subject but has fallen out of favour in recent years, overshadowed by “academic” subjects.",
+          "displayText": "Food Technology is a vital subject but has fallen out of favour in recent years, overshadowed by “academic” subjects.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:36"
+          ],
+          "translationZh": "食品技术是一门重要的学科，但近年来备受冷落，风头被“学术”科目盖过。",
+          "analysisZh": "主语只有一个 Food Technology，后面用 but 连着两个谓语：is a vital subject（是重要学科）和 has fallen out of favour in recent years（近年来失宠），先肯定、再转折。句末的过去分词短语 overshadowed by “academic” subjects 补充说明它为什么失宠：被“学术”科目压过了风头。这句先把课程的冷落交代清楚，下一句才能用 Yet 转出新的需求。",
+          "underlineRanges": [
+            {
+              "start": 16,
+              "end": 34,
+              "quote": "is a vital subject"
+            },
+            {
+              "start": 39,
+              "end": 63,
+              "quote": "has fallen out of favour"
+            },
+            {
+              "start": 81,
+              "end": 116,
+              "quote": "overshadowed by “academic” subjects"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:seven:2",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:5",
+          "sourceText": "Such an approach would not only help to build their understanding and empathy, but also to enrich and expand their culinary horizons and fuel their interest in trying new foods.",
+          "displayText": "Such an approach would not only help to build their understanding and empathy, but also to enrich and expand their culinary horizons and fuel their interest in trying new foods.",
+          "relatedQuestionIds": [],
+          "translationZh": "这样的做法不仅有助于培养他们的理解力和同理心，还能丰富、拓展他们的烹饪视野，激发他们尝试新食物的兴趣。",
+          "analysisZh": "主干是 Such an approach would help to do，Such an approach 指上一句说的让学生尊重并欣赏食物代表的差异。help 后面由 not only … but also … 连接两组不定式：to build their understanding and empathy（宾语是两个名词）；to enrich and expand their culinary horizons and fuel their interest in trying new foods，这一组里 enrich 和 expand 共用宾语 culinary horizons，fuel 另带宾语 interest。原句 not only 放在 help 前、but also 放在 to 前，位置不完全对称，规范写法是 help not only to build … but also to enrich …，意思不变。",
+          "underlineRanges": [
+            {
+              "start": 23,
+              "end": 45,
+              "quote": "not only help to build"
+            },
+            {
+              "start": 79,
+              "end": 108,
+              "quote": "but also to enrich and expand"
+            },
+            {
+              "start": 137,
+              "end": 156,
+              "quote": "fuel their interest"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "先交代食品技术课受冷落、却有新的健康需求，提出重新打造；接着分三方面设想新课：内容现代化、引入技术、包容多元文化；最后说实现这些需要热心的教师，并展望课堂的未来。",
+        "units": [
+          {
+            "unitId": "unit:seven:1",
+            "paragraphIds": [
+              "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:1"
+            ],
+            "summary": "课程受冷落，但人们越来越关注饮食健康，作者提出重新打造这门课。"
+          },
+          {
+            "unitId": "unit:seven:2",
+            "paragraphIds": [
+              "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:2"
+            ],
+            "summary": "课程要跟上时代：告别老一套，体现当下的烹饪创新。"
+          },
+          {
+            "unitId": "unit:seven:3",
+            "paragraphIds": [
+              "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:3"
+            ],
+            "summary": "把技术引进课堂，如让学生开发配餐 app、上互动式烹饪课。"
+          },
+          {
+            "unitId": "unit:seven:4",
+            "paragraphIds": [
+              "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:4",
+              "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:5"
+            ],
+            "summary": "借多元饮食传统讲营养，让学生尊重食物代表的文化差异。"
+          },
+          {
+            "unitId": "unit:seven:5",
+            "paragraphIds": [
+              "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:6"
+            ],
+            "summary": "实现设想需要更多热心的教师，展望学生将来解决烹饪难题。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "A": {
+          "target": 39,
+          "secondary": null,
+          "kind": "shadow",
+          "shadowOf": "C",
+          "shared": [
+            "cooking"
+          ],
+          "text": "选项的 \"differences\" 和第 39 题空后 \"the differences that food represents\" 同词，又贴着前一段的 \"multicultural society\"。但空后要学生 \"respect and celebrate\" 这些差异，前句得先说食物各自承载什么；A 说烹饪能弥合差异，重心是拉近人，接不上差异由食物代表这层意思。",
+          "quotes": [
+            "differences",
+            "the differences that food represents",
+            "multicultural society",
+            "respect and celebrate"
+          ]
+        },
+        "G": {
+          "target": 37,
+          "secondary": 39,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项的 \"modern Food Technology\" 像在接第 37 题空前的 \"modern age\"。但空后 \"Instead\" 要前句先摆出被取代的旧做法，G 只说本地菜谱少被提及；空后要的也是 \"international cuisines\"。放进第 39 题也接不上：空后谈食物代表的差异，G 说的是课程缺了什么。",
+          "quotes": [
+            "modern Food Technology",
+            "modern age",
+            "Instead",
+            "international cuisines"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "text:seven:source",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "text:seven:translation-zh",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-seven-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 84,
+              "quote": "食品技术是一门重要的学科，但近年来备受冷落，风头被“学术”科目盖过。然而，人们越来越意识到与饮食相关的健康问题。作为一名食品技术教师，我坚信，重新打造这门课的时候到了。"
+            },
+            {
+              "paragraphId": "zh-seven-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:2"
+              ],
+              "start": 85,
+              "end": 223,
+              "quote": "让学生投入食品技术的学习，有助于培养他们解决实际问题的能力，使他们在饮食上做出更明智的选择。但食品技术必须与时俱进，满足现代社会的需求。毕竟，只是简单煮煮白菜的日子已经一去不复返了。相反，现代的食品技术课程必须体现当下的烹饪创新。我们需要一套注重新鲜时令食材和各国美食的课程。"
+            },
+            {
+              "paragraphId": "zh-seven-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:3"
+              ],
+              "start": 224,
+              "end": 344,
+              "quote": "在学生可以通过社交媒体展示自己食谱的时代，我们也可以抓住机会，把技术引入食品技术课堂。数字平台不只是获取信息的工具，还有潜力改进我们的烹饪教学方法。我们可以布置任务，让学生开发自己的膳食规划应用程序。或者，我们可以让他们参与互动式的烹饪课。"
+            },
+            {
+              "paragraphId": "zh-seven-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:4"
+              ],
+              "start": 345,
+              "end": 432,
+              "quote": "在我重新构想的食品技术课上，包容性将发挥更加关键的作用。我们如今生活在一个多元文化的社会，饮食习俗千差万别。通过颂扬多样的烹饪传统，我们可以从多种文化视角向学生讲授营养知识。"
+            },
+            {
+              "paragraphId": "zh-seven-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:5"
+              ],
+              "start": 433,
+              "end": 527,
+              "quote": "每一道菜都讲述着一个独特的文化故事。学生学会尊重并欣赏食物所代表的差异，这一点很重要。这样的做法不仅有助于培养他们的理解力和同理心，还能丰富、拓展他们的烹饪视野，激发他们尝试新食物的兴趣。"
+            },
+            {
+              "paragraphId": "zh-seven-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:6"
+              ],
+              "start": 528,
+              "end": 613,
+              "quote": "不过，要实现这一点，我们需要更多充满热情的教育者。谁知道呢——我们的课堂里也许会坐满未来的厨师、健康倡导者和食品科学家，他们都渴望为世界面临的烹饪难题拿出自己的解决办法。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "text:seven:completed-p1",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:1",
+            "text": "Food Technology is a vital subject but has fallen out of favour in recent years, overshadowed by “academic” subjects. Yet there is a growing awareness of diet-related health issues. As a Food Technology teacher, I firmly believe that the time has come to reinvent it."
+          },
+          {
+            "textId": "text:seven:completed-p2",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:2",
+            "text": "Engaging students in Food Technology can help shape practical problem-solving skills, enabling them to make more informed choices about their diets. But Food Technology must evolve to meet the demands of the modern age. Gone, after all, are the days of simply boiling cabbage. Instead, a modern food tech program must be reflective of current culinary (烹饪的) innovations. We need a curriculum (课程) that emphasises fresh, seasonal ingredients, and international cuisines."
+          },
+          {
+            "textId": "text:seven:completed-p3",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:3",
+            "text": "In an era when students can show off their recipes via social media, we can also seize the opportunity to introduce technology into our food tech classes. Beyond being tools for accessing information, digital platforms have the potential to enhance our culinary instruction techniques. We can task students with developing their own meal-planning apps. Or we can engage them in interactive cooking lessons."
+          },
+          {
+            "textId": "text:seven:completed-p5",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:5",
+            "text": "Each dish tells a unique cultural story. It’s important that students learn to respect and celebrate the differences that food represents. Such an approach would not only help to build their understanding and empathy, but also to enrich and expand their culinary horizons and fuel their interest in trying new foods."
+          },
+          {
+            "textId": "text:seven:completed-p6",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:6",
+            "text": "To achieve that, however, we’ll need more passionate educators. Who knows – we might well end up with classrooms full of future chefs, health advocates and food scientists, all eager to come up with their own solutions to the world’s culinary challenges."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ann:seven:evidence:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:1",
+                "start": 43,
+                "end": 63,
+                "quote": "fallen out of favour"
+              },
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:1",
+                "start": 177,
+                "end": 209,
+                "quote": "the time has come to reinvent it"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p1",
+                "start": 14,
+                "end": 21,
+                "quote": "近年来备受冷落"
+              },
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p1",
+                "start": 71,
+                "end": 83,
+                "quote": "重新打造这门课的时候到了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:insertion:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:36"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:36",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:completed-p1",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:1",
+                "start": 118,
+                "end": 181,
+                "quote": "Yet there is a growing awareness of diet-related health issues."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p1",
+                "start": 34,
+                "end": 56,
+                "quote": "然而，人们越来越意识到与饮食相关的健康问题。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:evidence:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:2",
+                "start": 153,
+                "end": 218,
+                "quote": "Food Technology must evolve to meet the demands of the modern age"
+              },
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:2",
+                "start": 227,
+                "end": 319,
+                "quote": "Instead, a modern food tech program must be reflective of current culinary (烹饪的) innovations"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p2",
+                "start": 47,
+                "end": 67,
+                "quote": "食品技术必须与时俱进，满足现代社会的需求"
+              },
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p2",
+                "start": 91,
+                "end": 114,
+                "quote": "相反，现代的食品技术课程必须体现当下的烹饪创新"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:insertion:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:37"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:37",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:completed-p2",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:2",
+                "start": 220,
+                "end": 276,
+                "quote": "Gone, after all, are the days of simply boiling cabbage."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p2",
+                "start": 68,
+                "end": 91,
+                "quote": "毕竟，只是简单煮煮白菜的日子已经一去不复返了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:evidence:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:3",
+                "start": 286,
+                "end": 352,
+                "quote": "We can task students with developing their own meal-planning apps."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p3",
+                "start": 74,
+                "end": 100,
+                "quote": "我们可以布置任务，让学生开发自己的膳食规划应用程序。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:insertion:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:38"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:38",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:completed-p3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:3",
+                "start": 353,
+                "end": 406,
+                "quote": "Or we can engage them in interactive cooking lessons."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p3",
+                "start": 100,
+                "end": 120,
+                "quote": "或者，我们可以让他们参与互动式的烹饪课。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:evidence:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:5",
+                "start": 45,
+                "end": 103,
+                "quote": "respect and celebrate the differences that food represents"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p5",
+                "start": 22,
+                "end": 35,
+                "quote": "尊重并欣赏食物所代表的差异"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:insertion:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:39"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:39",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:completed-p5",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:5",
+                "start": 0,
+                "end": 40,
+                "quote": "Each dish tells a unique cultural story."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p5",
+                "start": 0,
+                "end": 18,
+                "quote": "每一道菜都讲述着一个独特的文化故事。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:evidence:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:6",
+                "start": 19,
+                "end": 114,
+                "quote": "we might well end up with classrooms full of future chefs, health advocates and food scientists"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p6",
+                "start": 31,
+                "end": 59,
+                "quote": "我们的课堂里也许会坐满未来的厨师、健康倡导者和食品科学家"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:insertion:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:40"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:40",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:completed-p6",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:6",
+                "start": 0,
+                "end": 63,
+                "quote": "To achieve that, however, we’ll need more passionate educators."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p6",
+                "start": 0,
+                "end": 25,
+                "quote": "不过，要实现这一点，我们需要更多充满热情的教育者。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:structure:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:36"
+            ],
+            "selectedSentenceId": "sentence:seven:1",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:1",
+                "start": 39,
+                "end": 63,
+                "quote": "has fallen out of favour"
+              },
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:1",
+                "start": 81,
+                "end": 116,
+                "quote": "overshadowed by “academic” subjects"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p1",
+                "start": 0,
+                "end": 34,
+                "quote": "食品技术是一门重要的学科，但近年来备受冷落，风头被“学术”科目盖过。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:structure:2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence:seven:2",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:5",
+                "start": 128,
+                "end": 150,
+                "quote": "not only help to build"
+              },
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:5",
+                "start": 184,
+                "end": 213,
+                "quote": "but also to enrich and expand"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "zh-seven-p5",
+                "start": 43,
+                "end": 94,
+                "quote": "这样的做法不仅有助于培养他们的理解力和同理心，还能丰富、拓展他们的烹饪视野，激发他们尝试新食物的兴趣。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:36": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "fallen out of favour",
+        "overshadowed by “academic” subjects",
+        "reinvent it",
+        "the time has come"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:1",
+        "beforeQuote": "Food Technology is a vital subject but has fallen out of favour in recent years, overshadowed by “academic” subjects.",
+        "afterQuote": "As a Food Technology teacher, I firmly believe that the time has come to reinvent it."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Yet",
+          "signalSide": "option",
+          "targetText": "fallen out of favour",
+          "relation": "Yet 把空前的受冷落转向新的需求。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "fallen out of favour",
+          "signalSide": "context-before",
+          "targetText": "Yet",
+          "relation": "空前是课程受冷落的现状，需要一个转折把话拉回来。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "diet-related health issues",
+          "signalSide": "option",
+          "targetText": "reinvent it",
+          "relation": "健康问题受关注，给空后重新打造课程提供了理由。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "reinvent it",
+          "signalSide": "context-after",
+          "targetText": "a growing awareness",
+          "relation": "空后的主张要靠选项里的新需求撑住。"
+        }
+      ],
+      "lock": [
+        "Yet",
+        "fallen out of favour",
+        "reinvent it"
+      ],
+      "find": {
+        "text": "空前说这门课 \"fallen out of favour\"，空后却要 \"reinvent it\"，中间得有转折加理由：E 用 \"Yet\" 转出人们对饮食健康的新关注。",
+        "quotes": [
+          "fallen out of favour",
+          "reinvent it",
+          "Yet"
+        ]
+      },
+      "explain": "这句夹在冷落的现状和作者的主张之间，补上一个新需求，空后的重新打造才有了站得住的理由。现状、转机、主张三步，就是全文的开头。",
+      "distractors": [
+        {
+          "label": "F",
+          "text": "F 的 \"To achieve that\" 在这里只能指空前的 \"fallen out of favour\"，受冷落不是要达成的目标。",
+          "quotes": [
+            "To achieve that",
+            "fallen out of favour"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "fallen out of favour",
+            "optionSide": "Yet there is a growing awareness",
+            "relation": "先受冷落，再用 Yet 转出人们新的关注。"
+          },
+          {
+            "contextSide": "the time has come to reinvent it",
+            "optionSide": "diet-related health issues",
+            "relation": "饮食健康问题受关注，是重新打造课程的理由。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "这句夹在冷落的现状和作者的主张之间，补上一个新需求，空后的重新打造才有了站得住的理由。现状、转机、主张三步，就是全文的开头。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "F",
+          "reason": "F 的 \"To achieve that\" 在这里只能指空前的 \"fallen out of favour\"，受冷落不是要达成的目标。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:37": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "must evolve",
+        "the demands of the modern age",
+        "a modern food tech program",
+        "current culinary (烹饪的) innovations"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:2",
+        "beforeQuote": "But Food Technology must evolve to meet the demands of the modern age.",
+        "afterQuote": "Instead, a modern food tech program must be reflective of current culinary (烹饪的) innovations."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Instead",
+          "signalSide": "context-after",
+          "targetText": "the days of simply boiling cabbage",
+          "relation": "Instead 要前句先摆出被取代的旧做法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "the days of simply boiling cabbage",
+          "signalSide": "option",
+          "targetText": "a modern food tech program",
+          "relation": "旧课里的煮白菜和空后的现代课程一旧一新。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Gone",
+          "signalSide": "option",
+          "targetText": "must evolve",
+          "relation": "Gone 宣布旧做法过时，正好说明课程为什么必须 evolve。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "must evolve",
+          "signalSide": "context-before",
+          "targetText": "Gone, after all",
+          "relation": "空前提出必须变，选项用 after all 补出理由。"
+        }
+      ],
+      "lock": [
+        "must evolve",
+        "boiling cabbage",
+        "Instead"
+      ],
+      "find": {
+        "text": "先看空后 \"Instead\"：前句得先摆出被取代的旧做法。只有 D 的 \"boiling cabbage\" 是旧课的样子，也说明了空前为什么 \"must evolve\"。",
+        "quotes": [
+          "Instead",
+          "boiling cabbage",
+          "must evolve"
+        ]
+      },
+      "explain": "这句把空前的“必须变”落到具体：拿旧课最典型的做法当反面，宣布它过时；空后 Instead 接着给出新课的样子，旧与新一前一后对照。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "must evolve to meet the demands of the modern age",
+            "optionSide": "Gone, after all",
+            "relation": "旧做法已经过时，所以课程必须变。"
+          },
+          {
+            "contextSide": "Instead, a modern food tech program",
+            "optionSide": "the days of simply boiling cabbage",
+            "relation": "Instead 用现代课程取代煮白菜式的旧课。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "这句把空前的“必须变”落到具体：拿旧课最典型的做法当反面，宣布它过时；空后 Instead 接着给出新课的样子，旧与新一前一后对照。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "G",
+          "reason": "选项的 \"modern Food Technology\" 像在接第 37 题空前的 \"modern age\"。但空后 \"Instead\" 要前句先摆出被取代的旧做法，G 只说本地菜谱少被提及；空后要的也是 \"international cuisines\"。放进第 39 题也接不上：空后谈食物代表的差异，G 说的是课程缺了什么。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:38": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:38",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "introduce technology into our food tech classes",
+        "digital platforms",
+        "enhance our culinary instruction techniques",
+        "developing their own meal-planning apps"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:3",
+        "beforeQuote": "We can task students with developing their own meal-planning apps.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Or we can",
+          "signalSide": "option",
+          "targetText": "We can task students with",
+          "relation": "Or 引出另一种做法，和空前的 We can 并列。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "We can task students with",
+          "signalSide": "context-before",
+          "targetText": "Or we can engage them",
+          "relation": "空前给出第一种做法，等着并列的第二种。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "them",
+          "signalSide": "option",
+          "targetText": "students",
+          "relation": "them 指空前的 students。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "interactive cooking lessons",
+          "signalSide": "option",
+          "targetText": "enhance our culinary instruction techniques",
+          "relation": "互动式烹饪课是数字平台改进烹饪教学的又一种用法。"
+        }
+      ],
+      "lock": [
+        "We can task students",
+        "Or we can",
+        "them"
+      ],
+      "find": {
+        "text": "空前 \"We can task students\" 给出第一种做法，C 的 \"Or we can\" 用同一句式再给一种，\"them\" 正好指空前的 students。",
+        "quotes": [
+          "We can task students",
+          "Or we can",
+          "them"
+        ]
+      },
+      "explain": "本段讲把技术引进课堂，空前举了开发配餐 app，这句再补一种用法收住本段：两种做法并排，都在落实数字平台能改进烹饪教学这一点。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "We can task students with developing their own meal-planning apps",
+            "optionSide": "Or we can engage them",
+            "relation": "同样以 we can 开头，Or 表示另一种选择。"
+          },
+          {
+            "contextSide": "enhance our culinary instruction techniques",
+            "optionSide": "interactive cooking lessons",
+            "relation": "互动式烹饪课是改进烹饪教学的具体形式。"
+          }
+        ],
+        "correctOptionLabel": "C",
+        "fitSummary": "本段讲把技术引进课堂，空前举了开发配餐 app，这句再补一种用法收住本段：两种做法并排，都在落实数字平台能改进烹饪教学这一点。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:39": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:39",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "the differences that food represents",
+        "respect and celebrate",
+        "understanding and empathy",
+        "culinary horizons"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:5",
+        "beforeQuote": "",
+        "afterQuote": "It’s important that students learn to respect and celebrate the differences that food represents."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "unique cultural story",
+          "signalSide": "option",
+          "targetText": "the differences that food represents",
+          "relation": "每道菜各有文化故事，就是食物代表的差异。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "the differences that food represents",
+          "signalSide": "context-after",
+          "targetText": "Each dish tells a unique cultural story",
+          "relation": "空后的 the differences 要前句先说食物各不相同。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Each dish",
+          "signalSide": "option",
+          "targetText": "food",
+          "relation": "Each dish 和空后的 food 说的是同一样东西。"
+        }
+      ],
+      "lock": [
+        "unique cultural story",
+        "the differences that food represents"
+      ],
+      "find": {
+        "text": "空后 \"the differences that food represents\" 要前句先讲食物带着差异；B 的 \"unique cultural story\" 说每道菜的文化来历各不相同，正是这层意思。",
+        "quotes": [
+          "the differences that food represents",
+          "unique cultural story"
+        ]
+      },
+      "explain": "上一段提出用多元的饮食传统讲营养，这句开新段，先立起“一道菜背后是一种文化”这个观点，空后的尊重差异、拓宽眼界都从这里展开。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "the differences that food represents",
+            "optionSide": "a unique cultural story",
+            "relation": "各自独特的文化故事，就是食物所代表的差异。"
+          },
+          {
+            "contextSide": "respect and celebrate",
+            "optionSide": "Each dish tells",
+            "relation": "每道菜都有故事，所以值得尊重和欣赏。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "上一段提出用多元的饮食传统讲营养，这句开新段，先立起“一道菜背后是一种文化”这个观点，空后的尊重差异、拓宽眼界都从这里展开。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "A",
+          "reason": "选项的 \"differences\" 和第 39 题空后 \"the differences that food represents\" 同词，又贴着前一段的 \"multicultural society\"。但空后要学生 \"respect and celebrate\" 这些差异，前句得先说食物各自承载什么；A 说烹饪能弥合差异，重心是拉近人，接不上差异由食物代表这层意思。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:40": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:40",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.summary",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.logical-connector"
+      ],
+      "topicClues": [
+        "Who knows",
+        "classrooms full of future chefs",
+        "health advocates and food scientists",
+        "their own solutions"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:seven-choices:6",
+        "beforeQuote": "",
+        "afterQuote": "Who knows – we might well end up with classrooms full of future chefs, health advocates and food scientists, all eager to come up with their own solutions to the world’s culinary challenges."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "To achieve that",
+          "signalSide": "option",
+          "targetText": "前文设想的整套课程改造",
+          "relation": "that 指前面几段设想的新课：贴近现代、引入技术、包容多元。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "however",
+          "signalSide": "option",
+          "targetText": "前文的设想",
+          "relation": "however 提醒设想要成真还缺一个条件。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "passionate educators",
+          "signalSide": "option",
+          "targetText": "classrooms full of future chefs",
+          "relation": "有了热心的老师，才可能有满屋未来的厨师。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "classrooms full of future chefs",
+          "signalSide": "context-after",
+          "targetText": "we’ll need more passionate educators",
+          "relation": "空后的美好结果要靠选项里的条件来实现。"
+        }
+      ],
+      "lock": [
+        "To achieve that",
+        "passionate educators",
+        "classrooms full of future chefs"
+      ],
+      "find": {
+        "text": "空后 \"classrooms full of future chefs\" 是设想的结果，前面要交代靠什么实现；F 的 \"To achieve that\" 收拢前文的改造，\"passionate educators\" 就是条件。",
+        "quotes": [
+          "classrooms full of future chefs",
+          "To achieve that",
+          "passionate educators"
+        ]
+      },
+      "explain": "最后一段开头用 that 把前几段的设想（贴近现代、引入技术、包容多元）收成一件事，再用 however 点出还缺热心的老师；空后 Who knows 顺势展望学生的未来。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "前文设想的改造（reinvent it）",
+            "optionSide": "To achieve that",
+            "relation": "that 回指整套改造设想。"
+          },
+          {
+            "contextSide": "classrooms full of future chefs",
+            "optionSide": "more passionate educators",
+            "relation": "热心的老师是这一结果的前提。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "最后一段开头用 that 把前几段的设想（贴近现代、引入技术、包容多元）收成一件事，再用 however 点出还缺热心的老师；空后 Who knows 顺势展望学生的未来。"
+      },
+      "keyDistractors": []
+    }
+  }
+}

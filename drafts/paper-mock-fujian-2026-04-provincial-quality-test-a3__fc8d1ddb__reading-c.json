@@ -1,0 +1,831 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a3",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c": {
+      "overview": "作者由家族三代丢失又找回德语的故事说起，指出人类智能的本质是跨领域的转换与“翻译”，这正是困在计算框架里的 AI 所缺的，未来属于善于跨领域翻译的人。",
+      "fullTranslationZh": "一个多世纪前，我的曾祖父移居墨西哥。他学会了西班牙语，在一个德墨混合的家庭里养大了五个孩子，却没有教他们德语，这门语言一代人就失传了。然而三代之后，我的孩子们在去德国探访期间又把它找了回来。这个故事是关于人类认知的一个个案。\n双语者在切换语言时，会通过把情境与反应对应起来来选择正确的语言系统，同时保持输出的一致。这一机制在各个领域都起作用。出租车司机的大脑会发生适应性变化，以便掌握成千上万条路线并选出最佳的一条。职业音乐家不断在音符、节奏和情感表达之间切换，需要频繁地进行认知调整。学习、理解和适应都是翻译的形式——让预期与环境相匹配。这重新界定了智能本身。智能不只是单一领域内的计算。它是在不同领域之间转换、把意义转化为行动的能力。\n因为人工智能，这一点变得尤为紧迫。大型语言模型能以巨大的规模处理信息，在许多任务上与人类不相上下，但它们被困在计算框架之中。当环境以训练数据未曾预料的方式变化时，它们就会失灵，因为它们缺乏领域转换、身体体验和真实生活。\n人类通过切换认知领域来挺过变化：一个系统失灵时，我们就转向另一个——从符号思维转向感官体验。这种灵活性是我们最大的优势。我们不只是信息处理者，我们是领域翻译者。如果跨领域翻译是我们根本的适应机制，那么要在人工智能时代取得成功，就意味着要强化这种能力：识别领域陷阱、跨领域翻译，以及构建便于切换领域的认知架构。\n人工智能在固定领域的任务上会不断进步，但只有人类能在互不相连的领域之间转换。未来不会属于处理信息最多的人，而会属于那些能在人类与人工智能之间、在多种意义系统之间、在现在的自己与未来的自己之间进行翻译的人。适应本质上就是翻译。而翻译从根本上说是属于人类的。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-c-1",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+          "sourceText": "If cross-domain translation is our fundamental adaptive mechanism, succeeding in the AI age means strengthening this ability: identifying domain traps, translating across domains, and building cognitive architectures that facilitate domain switching.",
+          "displayText": "If cross-domain translation is our fundamental adaptive mechanism, succeeding in the AI age means strengthening this ability: identifying domain traps, translating across domains, and building cognitive architectures that facilitate domain switching.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:30"
+          ],
+          "translationZh": "如果跨领域翻译是我们根本的适应机制，那么要在人工智能时代取得成功，就意味着要强化这种能力：识别领域陷阱、跨领域翻译，以及构建便于切换领域的认知架构。",
+          "analysisZh": "If 引出条件状语从句，从句是主系表结构：cross-domain translation is our fundamental adaptive mechanism。主句的主语是动名词短语 succeeding in the AI age（在 AI 时代取得成功），谓语是 means，宾语是动名词短语 strengthening this ability，this ability 回指条件句里的跨领域翻译能力。冒号后是三个并列的动名词短语 identifying domain traps、translating across domains、building cognitive architectures，具体说明怎样强化这种能力；最后一项里的 that facilitate domain switching 是定语从句，修饰 cognitive architectures。",
+          "underlineRanges": [
+            {
+              "start": 67,
+              "end": 124,
+              "quote": "succeeding in the AI age means strengthening this ability"
+            },
+            {
+              "start": 126,
+              "end": 216,
+              "quote": "identifying domain traps, translating across domains, and building cognitive architectures"
+            },
+            {
+              "start": 217,
+              "end": 249,
+              "quote": "that facilitate domain switching"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-c-2",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+          "sourceText": "The future won’t belong to those who process the most information, but to those who translate between humans and AI, between multiple meaning systems, and between our present and future selves.",
+          "displayText": "The future won’t belong to those who process the most information, but to those who translate between humans and AI, between multiple meaning systems, and between our present and future selves.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:31"
+          ],
+          "translationZh": "未来不会属于处理信息最多的人，而会属于那些能在人类与人工智能之间、在多种意义系统之间、在现在的自己与未来的自己之间进行翻译的人。",
+          "analysisZh": "主干是 The future won’t belong to …, but to …（未来不属于……，而属于……），用的是 not … but … 的对照，否定在前、肯定在后，作者要说的是 but 后的部分。两个 to 后各接 those，各带一个 who 引导的定语从句：前一个是 who process the most information，后一个是 who translate …。translate 后接三个并列的 between 短语：between humans and AI、between multiple meaning systems、between our present and future selves，说明在哪几组两端之间翻译。",
+          "underlineRanges": [
+            {
+              "start": 11,
+              "end": 65,
+              "quote": "won’t belong to those who process the most information"
+            },
+            {
+              "start": 67,
+              "end": 93,
+              "quote": "but to those who translate"
+            },
+            {
+              "start": 94,
+              "end": 192,
+              "quote": "between humans and AI, between multiple meaning systems, and between our present and future selves"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:1"
+              ],
+              "start": 0,
+              "end": 112,
+              "quote": "一个多世纪前，我的曾祖父移居墨西哥。他学会了西班牙语，在一个德墨混合的家庭里养大了五个孩子，却没有教他们德语，这门语言一代人就失传了。然而三代之后，我的孩子们在去德国探访期间又把它找了回来。这个故事是关于人类认知的一个个案。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2"
+              ],
+              "start": 113,
+              "end": 319,
+              "quote": "双语者在切换语言时，会通过把情境与反应对应起来来选择正确的语言系统，同时保持输出的一致。这一机制在各个领域都起作用。出租车司机的大脑会发生适应性变化，以便掌握成千上万条路线并选出最佳的一条。职业音乐家不断在音符、节奏和情感表达之间切换，需要频繁地进行认知调整。学习、理解和适应都是翻译的形式——让预期与环境相匹配。这重新界定了智能本身。智能不只是单一领域内的计算。它是在不同领域之间转换、把意义转化为行动的能力。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:3"
+              ],
+              "start": 320,
+              "end": 429,
+              "quote": "因为人工智能，这一点变得尤为紧迫。大型语言模型能以巨大的规模处理信息，在许多任务上与人类不相上下，但它们被困在计算框架之中。当环境以训练数据未曾预料的方式变化时，它们就会失灵，因为它们缺乏领域转换、身体体验和真实生活。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4"
+              ],
+              "start": 430,
+              "end": 584,
+              "quote": "人类通过切换认知领域来挺过变化：一个系统失灵时，我们就转向另一个——从符号思维转向感官体验。这种灵活性是我们最大的优势。我们不只是信息处理者，我们是领域翻译者。如果跨领域翻译是我们根本的适应机制，那么要在人工智能时代取得成功，就意味着要强化这种能力：识别领域陷阱、跨领域翻译，以及构建便于切换领域的认知架构。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5"
+              ],
+              "start": 585,
+              "end": 712,
+              "quote": "人工智能在固定领域的任务上会不断进步，但只有人类能在互不相连的领域之间转换。未来不会属于处理信息最多的人，而会属于那些能在人类与人工智能之间、在多种意义系统之间、在现在的自己与未来的自己之间进行翻译的人。适应本质上就是翻译。而翻译从根本上说是属于人类的。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-c-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:30"
+            ],
+            "selectedSentenceId": "sentence-reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+                "start": 253,
+                "end": 503,
+                "quote": "If cross-domain translation is our fundamental adaptive mechanism, succeeding in the AI age means strengthening this ability: identifying domain traps, translating across domains, and building cognitive architectures that facilitate domain switching."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 80,
+                "end": 154,
+                "quote": "如果跨领域翻译是我们根本的适应机制，那么要在人工智能时代取得成功，就意味着要强化这种能力：识别领域陷阱、跨领域翻译，以及构建便于切换领域的认知架构。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-c-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:31"
+            ],
+            "selectedSentenceId": "sentence-reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+                "start": 105,
+                "end": 298,
+                "quote": "The future won’t belong to those who process the most information, but to those who translate between humans and AI, between multiple meaning systems, and between our present and future selves."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p5",
+                "start": 38,
+                "end": 102,
+                "quote": "未来不会属于处理信息最多的人，而会属于那些能在人类与人工智能之间、在多种意义系统之间、在现在的自己与未来的自己之间进行翻译的人。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-q28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:1",
+                "start": 296,
+                "end": 349,
+                "quote": "This story is a case study about human cognition（认知）."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+                "start": 0,
+                "end": 143,
+                "quote": "When bilinguals (双语者) switch languages, they choose the right language system by mapping contexts to responses while keeping output consistent."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+                "start": 144,
+                "end": 184,
+                "quote": "This mechanism (机制) works across fields."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p1",
+                "start": 95,
+                "end": 112,
+                "quote": "这个故事是关于人类认知的一个个案。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 0,
+                "end": 44,
+                "quote": "双语者在切换语言时，会通过把情境与反应对应起来来选择正确的语言系统，同时保持输出的一致。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 44,
+                "end": 58,
+                "quote": "这一机制在各个领域都起作用。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-q29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+                "start": 629,
+                "end": 704,
+                "quote": "It’s the ability to move between domains, to translate meaning into action."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 182,
+                "end": 206,
+                "quote": "它是在不同领域之间转换、把意义转化为行动的能力。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-q30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+                "start": 143,
+                "end": 185,
+                "quote": "This flexibility is our greatest strength."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+                "start": 0,
+                "end": 142,
+                "quote": "Humans survive change by switching cognitive domains: when one system fails, we turn to another – from symbolic thought to sensory experience."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+                "start": 186,
+                "end": 252,
+                "quote": "We are not just information processors; we are domain translators."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 46,
+                "end": 60,
+                "quote": "这种灵活性是我们最大的优势。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 0,
+                "end": 46,
+                "quote": "人类通过切换认知领域来挺过变化：一个系统失灵时，我们就转向另一个——从符号思维转向感官体验。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 60,
+                "end": 80,
+                "quote": "我们不只是信息处理者，我们是领域翻译者。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-q31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+                "start": 105,
+                "end": 298,
+                "quote": "The future won’t belong to those who process the most information, but to those who translate between humans and AI, between multiple meaning systems, and between our present and future selves."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+                "start": 299,
+                "end": 337,
+                "quote": "Adaptation is essentially translation."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p5",
+                "start": 38,
+                "end": 102,
+                "quote": "未来不会属于处理信息最多的人，而会属于那些能在人类与人工智能之间、在多种意义系统之间、在现在的自己与未来的自己之间进行翻译的人。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c",
+                "paragraphId": "zh-reading-c-p5",
+                "start": 102,
+                "end": 112,
+                "quote": "适应本质上就是翻译。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章由家族三代丢失又找回德语的故事引出人类认知，接着用双语者、出租车司机和音乐家说明跨领域切换的机制，并据此重新界定智能；随后拿困在计算框架里的 AI 作对比，指出跨领域翻译是人最大的优势，最后断言未来属于能在不同领域间翻译的人。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:1",
+            "summary": "曾祖父没把德语传给孩子，三代后作者的孩子在德国又找回了德语，作者称这是人类认知的一个个案。",
+            "function": "用家族故事引出话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+            "summary": "双语者靠把情境和反应对应起来切换语言系统，这一机制也见于出租车司机和音乐家；作者据此把智能重新界定为在领域间转换、把意义转化为行动的能力。",
+            "function": "举例阐明机制，提出核心观点。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:3",
+            "summary": "大语言模型处理信息的规模巨大，却困在计算框架里，环境一变就会失灵。",
+            "function": "引入 AI 作对比，说明这一话题的紧迫性。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+            "summary": "人靠切换认知领域应对变化，这种灵活性是人最大的优势；要在 AI 时代成功，就要强化跨领域翻译的能力。",
+            "function": "阐明人的认知优势，并提出应对办法。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+            "summary": "AI 只在固定领域进步，只有人能跨领域转换；未来属于能在不同领域之间翻译的人。",
+            "function": "总结全文，展望未来。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:28": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "example"
+      },
+      "questionFocus": "看作者讲完家族故事后怎样给它定性，再顺着下文找出故事要说明的东西。",
+      "stemTranslationZh": "作者为什么提到这个家族故事？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了强调人的能力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "This story is a case study about human cognition（认知）.",
+            "sourceHighlight": "a case study about human cognition",
+            "optionText": "To stress human capacity.",
+            "optionHighlight": "human capacity",
+            "explanation": "太宽：作者给故事的定性很具体，是人类认知的一个个案（a case study about human cognition），下文接着讲语言切换的机制；“强调人的能力”放到任何夸人的文章里都成立。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:1",
+              "quote": "This story is a case study about human cognition（认知）.",
+              "anchor": "作者对故事的定性"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了呈现一种语言偏见。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The family story presents a language bias.",
+            "explanation": "原文只说曾祖父没教孩子德语，德语一代就失传了，没说谁对哪种语言有偏见。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了称赞家庭教育。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "but he didn’t teach them German, and the language was lost in one generation",
+            "sourceHighlight": "didn’t teach them German",
+            "optionText": "To praise family education.",
+            "optionHighlight": "praise family education",
+            "explanation": "家里恰恰没教德语（didn’t teach them German），语言一代就丢了，后来是孩子们去德国时才找回来；故事里没有值得称赞的家庭教育。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:1",
+              "quote": "He learned Spanish and raised five children in a mixed German-Mexican household, but he didn’t teach them German, and the language was lost in one generation.",
+              "anchor": "没教德语"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了说明一种机制。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:1",
+              "quote": "This story is a case study about human cognition（认知）.",
+              "anchor": "故事是认知的个案"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+              "quote": "When bilinguals (双语者) switch languages, they choose the right language system by mapping contexts to responses while keeping output consistent.",
+              "anchor": "双语者切换语言的机制"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+              "quote": "This mechanism (机制) works across fields.",
+              "anchor": "This mechanism"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "story",
+          "sourceRole": "stem",
+          "targetText": "This story is a case study about human cognition（认知）.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:1",
+          "relationType": "locationCue",
+          "answerText": "a case study about human cognition",
+          "note": "题干 story 原词出现在原文。"
+        },
+        {
+          "sourceText": "To illustrate a mechanism.",
+          "sourceRole": "correctOption",
+          "targetText": "This mechanism (机制) works across fields.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "选项的两半各有落点：“举例说明”（illustrate）对的是作者的定性，这个故事是一个个案（a case study）；“机制”（mechanism）落在[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2|This mechanism (机制) works across fields]]，指双语者把情境和反应对应起来、选用正确语言系统的机制；孩子们在德国探访时找回德语，就是这一机制的实例，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:29": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找到“重新界定智能”之后作者给出的新定义，分清被否定的旧看法。",
+      "stemTranslationZh": "第2段中智能被重新界定为什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后两句看新定义",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "有效地采取行动。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "action",
+            "optionText": "action",
+            "matchType": "exact",
+            "relationNote": "选项借了“行动”（action），它在原文只是翻译的落脚点（translate meaning into action）；新定义的核心是在领域之间转换，不是能不能有效行动。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+              "quote": "It’s the ability to move between domains, to translate meaning into action.",
+              "anchor": "新定义"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "大规模的计算能力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "Intelligence isn’t just computation within a single domain.",
+            "sourceHighlight": "isn’t just computation",
+            "optionText": "Computational abilities at scale.",
+            "optionHighlight": "Computational abilities",
+            "explanation": "原文恰恰说智能不只是计算（isn’t just computation）；“大规模”（at massive scales）说的是[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:3]]里的大语言模型，不是重新界定后的智能。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+              "quote": "Intelligence isn’t just computation within a single domain.",
+              "anchor": "否定只是计算"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "跨领域的翻译。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+              "quote": "It’s the ability to move between domains, to translate meaning into action.",
+              "anchor": "在领域间转换的能力"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "思想上不断的转变。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "constantly",
+            "optionText": "Constant",
+            "matchType": "wordFamily",
+            "relationNote": "“不断切换”（constantly switch）出自音乐家的例子，切换的是音符、节奏和情感表达；新定义讲的是在不同领域之间转换，不是想法不停地变。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+              "quote": "Professional musicians constantly switch between musical notes, rhythms, and emotional expressions, requiring frequent cognitive adjustments.",
+              "anchor": "音乐家的例子"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "reframed",
+          "sourceRole": "stem",
+          "targetText": "This reframes intelligence itself.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+          "relationType": "locationCue",
+          "targetCue": "reframes",
+          "sourceZh": "被重新界定",
+          "targetCueZh": "重新界定",
+          "answerText": "the ability to move between domains, to translate meaning into action",
+          "bridgeZh": "后文先否定旧说法，It 指智能，再给新定义",
+          "note": "题干 reframed 对应原文 reframes。"
+        },
+        {
+          "sourceText": "Cross-field translation.",
+          "sourceRole": "correctOption",
+          "targetText": "the ability to move between domains, to translate meaning into action",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "选项的“跨领域”（Cross-field）就是原文的“在不同领域之间转换”（move between domains），“翻译”沿用原文的说法（translate）：重新界定后的智能，是跨领域转换、把意义译成行动的能力，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:30": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "paragraph-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括这一段围绕“人的灵活性”说了什么，选出能盖住整段的说法。",
+      "stemTranslationZh": "第4段主要讲什么？",
+      "locateBy": "passage",
+      "locateFindZh": "[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4]] 先说人靠切换认知领域挺过变化，看紧接着怎样评价这种灵活性",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "人类的认知优势。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+              "quote": "This flexibility is our greatest strength.",
+              "anchor": "最大的优势"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+              "quote": "Humans survive change by switching cognitive domains: when one system fails, we turn to another – from symbolic thought to sensory experience.",
+              "anchor": "切换认知领域"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+              "quote": "We are not just information processors; we are domain translators.",
+              "anchor": "人是领域翻译者"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "人类的智力领域。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "domain",
+            "optionText": "domain",
+            "matchType": "exact",
+            "relationNote": "选项借了反复出现的“领域”（domain）；这一段讲的是人能在领域之间切换、翻译，不是人占有哪一个智力领域。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+              "quote": "Humans survive change by switching cognitive domains: when one system fails, we turn to another – from symbolic thought to sensory experience.",
+              "anchor": "在领域之间切换"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "人工智能的多系统适应能力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "when one system fails, we turn to another",
+            "sourceEntity": "we",
+            "optionText": "AI’s multi-system adaptability.",
+            "optionEntity": "AI’s",
+            "explanation": "在多个系统间切换、适应变化的是人（we turn to another）；[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:3]]说 AI 遇到训练数据没料到的变化就会失灵（They fail）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+              "quote": "Humans survive change by switching cognitive domains: when one system fails, we turn to another – from symbolic thought to sensory experience.",
+              "anchor": "切换系统的是人"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "人工智能的海量信息存储。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Paragraph 4 is about AI’s huge information storage.",
+            "explanation": "这一段只说人不只是信息处理者（information processors），没提 AI 存了多少信息；AI 大规模处理信息写在[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:3]]，说的也是处理，不是存储。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Human’s cognitive advantage.",
+          "sourceRole": "correctOption",
+          "targetText": "This flexibility is our greatest strength.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "这一段句句在讲人在认知上的长处：人靠切换认知领域挺过变化，这种灵活性是“最大的优势”（greatest strength），人是领域翻译者而不只是信息处理者，要在 AI 时代成功就得强化这种能力。选项的“认知优势”（cognitive advantage）正好把这几句都包住，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:31": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "读出末段 not … but … 里未来属于哪一种人，再和“适应就是翻译”对上。",
+      "stemTranslationZh": "根据最后一段，什么样的人会有更光明的未来？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 but 后",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "处理大量信息的人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "The future won’t belong to those who process the most information",
+            "sourceHighlight": "won’t belong to those who process the most information",
+            "optionText": "Those processing much information.",
+            "optionHighlight": "processing much information",
+            "explanation": "原文明说未来不属于处理信息最多的人（won’t belong to），选项把被否定的一方当成了答案。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+              "quote": "The future won’t belong to those who process the most information, but to those who translate between humans and AI, between multiple meaning systems, and between our present and future selves.",
+              "anchor": "被否定的一方"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "适应不同领域的人。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+              "quote": "The future won’t belong to those who process the most information, but to those who translate between humans and AI, between multiple meaning systems, and between our present and future selves.",
+              "anchor": "未来属于翻译者"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+              "quote": "Adaptation is essentially translation.",
+              "anchor": "适应就是翻译"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "专注于某一固定领域的人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "fixed",
+            "optionText": "fixed",
+            "matchType": "exact",
+            "relationNote": "选项借了“固定”（fixed）：原文说 AI 在固定领域的任务上（fixed-domain tasks）会不断进步，人的长处是在互不相连的领域之间转换，守着一个领域正好相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+              "quote": "AI will continue improving at fixed-domain tasks, but only humans can move between disconnected domains.",
+              "anchor": "固定领域属于 AI"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "开发意义系统的人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "meaning systems",
+            "optionText": "meaning systems",
+            "matchType": "exact",
+            "relationNote": "选项借了“意义系统”（meaning systems），原文说的是在多种意义系统之间翻译（between multiple meaning systems），不是去开发意义系统。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+              "quote": "The future won’t belong to those who process the most information, but to those who translate between humans and AI, between multiple meaning systems, and between our present and future selves.",
+              "anchor": "在意义系统之间翻译"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "future",
+          "sourceRole": "stem",
+          "targetText": "The future won’t belong to those who process the most information, but to those who translate between humans and AI, between multiple meaning systems, and between our present and future selves.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+          "relationType": "locationCue",
+          "answerText": "those who translate between humans and AI, between multiple meaning systems",
+          "note": "题干 future 原词出现在原文。"
+        },
+        {
+          "sourceText": "Those adapting to different domains.",
+          "sourceRole": "correctOption",
+          "targetText": "Adaptation is essentially translation.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-c:5",
+          "relationType": "paraphrase",
+          "note": "选项要把两句合起来：未来属于在人类与 AI 之间、在多种意义系统之间翻译的人（translate between …）；作者紧接着说适应本质上就是翻译（Adaptation is essentially translation），所以能在不同领域之间翻译的人，就是选项说的“适应不同领域”的人，选 B。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,760 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a3",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b": {
+      "overview": "文章介绍克里奇村的共享修补咖啡馆：志愿者免费帮村民修补衣物和工具，患癌的志愿者艾伦在服务中重拾积极心态，团体还开展多项环保活动，把不同年龄的人联结在一起。",
+      "fullTranslationZh": "在一间热闹的社区礼堂里，一名志愿者坐在缝纫机前，修补别人心爱的一条裙子；另一张桌子旁，人们在修理家用工具。这里是“共享修补咖啡馆”，由克里奇村的“共享与修补”项目“克里奇转型”经营。\n五年前，当地杂志询问是否有人愿意以志愿者身份聚到一起，让村子变得更可持续、更环保，这个项目由此起步。“我们从单纯修补物品，发展到开展手工活动、开设咖啡区，还有本地团体来设摊位，”委员会成员琳达说。关键是，这个团体的服务不收费。“修东西不用付钱。我们只请大家捐款，用来抵消开支，”琳达说。\n艾伦在共享修补咖啡馆的磨刀服务组做志愿者，帮着让从菜刀到园艺工具的各种器具重获新生。“我确诊癌症以后，克里奇的乡亲们一直是我家极大的支持，现在也仍然是，”他说，“参与进来帮我养成了积极的心态，也帮我延长了在这世上的时间。回馈一点，是我至少能做的。”\n这种付诸行动的投入，也体现在克里奇转型推动的其他项目中。一场时装秀也即将举行。人们会把关于可持续服装的创意写在布片上，号召大家抵制快时尚。一项摄影比赛鼓励人们在拍照时留意自然。这个团体还与一所初级学校合作开展环保意识项目，帮助孩子们学会修补自己与自然世界的联系。\n无论是志愿者还是活动参与者，社区都从参与克里奇转型中获益良多。众所周知，孤独并不只属于社会上某一个群体。克里奇转型这类包容性项目真正了不起的地方，在于它们能弥合代际之间的隔阂，把不同年龄的人以一种原本难以实现的方式聚到一起。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-b-1",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:2",
+          "sourceText": "This project began five years ago, when the local magazine asked if anyone was interested in coming together as volunteers to make their village become more sustainable and environmentally friendly.",
+          "displayText": "This project began five years ago, when the local magazine asked if anyone was interested in coming together as volunteers to make their village become more sustainable and environmentally friendly.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:24"
+          ],
+          "translationZh": "五年前，当地杂志询问是否有人愿意以志愿者身份聚到一起，让村子变得更可持续、更环保，这个项目由此起步。",
+          "analysisZh": "主干是 This project began five years ago（这个项目五年前开始）。when 引导非限制性定语从句，修饰 five years ago，交代那时发生了什么：从句主干是 the local magazine asked，if 引出 asked 的宾语从句，意为“是否”。宾语从句里 be interested in 后接动名词 coming together，as volunteers 说明以什么身份；to make their village become … 是不定式表目的，用的是 make + 宾语 + 动词原形（become）的结构，become 后接并列的两个表语 more sustainable 和 environmentally friendly。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 33,
+              "quote": "This project began five years ago"
+            },
+            {
+              "start": 35,
+              "end": 64,
+              "quote": "when the local magazine asked"
+            },
+            {
+              "start": 65,
+              "end": 92,
+              "quote": "if anyone was interested in"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-b-2",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:5",
+          "sourceText": "What makes inclusion initiatives like Transition Crich truly wonderful is their ability to mend the gaps between generations, bringing together people of different ages in ways that might otherwise be hard to achieve.",
+          "displayText": "What makes inclusion initiatives like Transition Crich truly wonderful is their ability to mend the gaps between generations, bringing together people of different ages in ways that might otherwise be hard to achieve.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:27"
+          ],
+          "translationZh": "克里奇转型这类包容性项目真正了不起的地方，在于它们能弥合代际之间的隔阂，把不同年龄的人以一种原本难以实现的方式聚到一起。",
+          "analysisZh": "句子的主语是 What 引导的主语从句 What makes inclusion initiatives like Transition Crich truly wonderful（让这类项目真正了不起的东西），从句内部是 make + 宾语 + 宾补（truly wonderful）的结构。谓语是 is，表语是 their ability to mend the gaps between generations，不定式 to mend 作定语修饰 ability。逗号后的 bringing together people of different ages 是现在分词短语，补充说明弥合隔阂带来的结果，people of different ages 是 bringing together 的宾语；in ways that … 里 that 引导定语从句修饰 ways，otherwise 指“要是没有这类项目”。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 70,
+              "quote": "What makes inclusion initiatives like Transition Crich truly wonderful"
+            },
+            {
+              "start": 71,
+              "end": 124,
+              "quote": "is their ability to mend the gaps between generations"
+            },
+            {
+              "start": 126,
+              "end": 168,
+              "quote": "bringing together people of different ages"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:1"
+              ],
+              "start": 0,
+              "end": 91,
+              "quote": "在一间热闹的社区礼堂里，一名志愿者坐在缝纫机前，修补别人心爱的一条裙子；另一张桌子旁，人们在修理家用工具。这里是“共享修补咖啡馆”，由克里奇村的“共享与修补”项目“克里奇转型”经营。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:2"
+              ],
+              "start": 92,
+              "end": 235,
+              "quote": "五年前，当地杂志询问是否有人愿意以志愿者身份聚到一起，让村子变得更可持续、更环保，这个项目由此起步。“我们从单纯修补物品，发展到开展手工活动、开设咖啡区，还有本地团体来设摊位，”委员会成员琳达说。关键是，这个团体的服务不收费。“修东西不用付钱。我们只请大家捐款，用来抵消开支，”琳达说。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:3"
+              ],
+              "start": 236,
+              "end": 360,
+              "quote": "艾伦在共享修补咖啡馆的磨刀服务组做志愿者，帮着让从菜刀到园艺工具的各种器具重获新生。“我确诊癌症以后，克里奇的乡亲们一直是我家极大的支持，现在也仍然是，”他说，“参与进来帮我养成了积极的心态，也帮我延长了在这世上的时间。回馈一点，是我至少能做的。”"
+            },
+            {
+              "paragraphId": "zh-reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4"
+              ],
+              "start": 361,
+              "end": 492,
+              "quote": "这种付诸行动的投入，也体现在克里奇转型推动的其他项目中。一场时装秀也即将举行。人们会把关于可持续服装的创意写在布片上，号召大家抵制快时尚。一项摄影比赛鼓励人们在拍照时留意自然。这个团体还与一所初级学校合作开展环保意识项目，帮助孩子们学会修补自己与自然世界的联系。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:5"
+              ],
+              "start": 493,
+              "end": 605,
+              "quote": "无论是志愿者还是活动参与者，社区都从参与克里奇转型中获益良多。众所周知，孤独并不只属于社会上某一个群体。克里奇转型这类包容性项目真正了不起的地方，在于它们能弥合代际之间的隔阂，把不同年龄的人以一种原本难以实现的方式聚到一起。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-b-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:24"
+            ],
+            "selectedSentenceId": "sentence-reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:2",
+                "start": 0,
+                "end": 198,
+                "quote": "This project began five years ago, when the local magazine asked if anyone was interested in coming together as volunteers to make their village become more sustainable and environmentally friendly."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 0,
+                "end": 50,
+                "quote": "五年前，当地杂志询问是否有人愿意以志愿者身份聚到一起，让村子变得更可持续、更环保，这个项目由此起步。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-b-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:27"
+            ],
+            "selectedSentenceId": "sentence-reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:5",
+                "start": 191,
+                "end": 408,
+                "quote": "What makes inclusion initiatives like Transition Crich truly wonderful is their ability to mend the gaps between generations, bringing together people of different ages in ways that might otherwise be hard to achieve."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "zh-reading-b-p5",
+                "start": 52,
+                "end": 112,
+                "quote": "克里奇转型这类包容性项目真正了不起的地方，在于它们能弥合代际之间的隔阂，把不同年龄的人以一种原本难以实现的方式聚到一起。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-q24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:2",
+                "start": 0,
+                "end": 198,
+                "quote": "This project began five years ago, when the local magazine asked if anyone was interested in coming together as volunteers to make their village become more sustainable and environmentally friendly."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 0,
+                "end": 50,
+                "quote": "五年前，当地杂志询问是否有人愿意以志愿者身份聚到一起，让村子变得更可持续、更环保，这个项目由此起步。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-q25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:3",
+                "start": 287,
+                "end": 381,
+                "quote": "Getting involved has helped shape a positive mindset, and helped extend my time on the planet."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 81,
+                "end": 110,
+                "quote": "参与进来帮我养成了积极的心态，也帮我延长了在这世上的时间。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-q26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4",
+                "start": 351,
+                "end": 505,
+                "quote": "The group also works with a junior school on environmental awareness projects, helping young students learn to mend their connection to the natural world."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4",
+                "start": 259,
+                "end": 350,
+                "quote": "A photography competition encourages people to take photos while being cognizant of nature."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 88,
+                "end": 131,
+                "quote": "这个团体还与一所初级学校合作开展环保意识项目，帮助孩子们学会修补自己与自然世界的联系。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 69,
+                "end": 88,
+                "quote": "一项摄影比赛鼓励人们在拍照时留意自然。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-q27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:1",
+                "start": 0,
+                "end": 155,
+                "quote": "In a busy community hall, a volunteer sits at a sewing machine, mending (修补) someone’s much-loved dress, while at another table, household tools are fixed."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4",
+                "start": 430,
+                "end": 504,
+                "quote": "helping young students learn to mend their connection to the natural world"
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:5",
+                "start": 265,
+                "end": 315,
+                "quote": "their ability to mend the gaps between generations"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "zh-reading-b-p1",
+                "start": 0,
+                "end": 53,
+                "quote": "在一间热闹的社区礼堂里，一名志愿者坐在缝纫机前，修补别人心爱的一条裙子；另一张桌子旁，人们在修理家用工具。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 111,
+                "end": 130,
+                "quote": "帮助孩子们学会修补自己与自然世界的联系"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b",
+                "paragraphId": "zh-reading-b-p5",
+                "start": 73,
+                "end": 87,
+                "quote": "在于它们能弥合代际之间的隔阂"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章从社区礼堂里的修补场景切入，介绍克里奇转型的共享修补咖啡馆：先讲项目由来和免费服务，再借志愿者艾伦的经历说明参与的意义，接着列举时装秀、摄影比赛和校园项目，最后点明它弥合代际隔阂、惠及整个社区。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:1",
+            "summary": "志愿者在社区礼堂里修裙子、修工具，引出克里奇转型经营的共享修补咖啡馆。",
+            "function": "用具体场景引入话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:2",
+            "summary": "项目五年前因当地杂志征集志愿者而起步，如今活动不断扩展，服务免费，只请大家捐款抵消开支。",
+            "function": "交代项目由来和运作方式。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:3",
+            "summary": "志愿者艾伦在磨刀服务帮忙；患癌后他家得到社区支持，参与服务让他心态积极，他把这当作回馈。",
+            "function": "用个人经历说明参与带来的益处。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4",
+            "summary": "团体还推动时装秀、摄影比赛以及与学校合作的环保意识项目。",
+            "function": "列举其他项目，展示团体的行动。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:5",
+            "summary": "参与者都从中获益，这类项目最可贵的是弥合代际隔阂，把不同年龄的人聚到一起。",
+            "function": "总结项目对社区的意义，收束全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找到项目起步那一刻发生了什么，分清起因和后来才有的活动。",
+      "stemTranslationZh": "是什么促成了“共享与修补”项目的启动？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 when 后",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一件修好的物品。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Repair",
+            "optionText": "repaired",
+            "matchType": "wordFamily",
+            "relationNote": "选项借了店名里的“修补”（Repair）；修好的裙子和工具是咖啡馆如今的日常，项目起步是因为杂志征询志愿者，不是因为修好了哪件东西。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:1",
+              "quote": "In a busy community hall, a volunteer sits at a sewing machine, mending (修补) someone’s much-loved dress, while at another table, household tools are fixed.",
+              "anchor": "如今的修补场景"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一场募捐活动。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "donation",
+            "optionText": "donation",
+            "matchType": "exact",
+            "relationNote": "原文的捐款（donations）是现在用来抵消开支的办法，服务本身不收费；项目起步靠的是杂志征集志愿者，不是募捐。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:2",
+              "quote": "We just ask for donations to cover our costs",
+              "anchor": "捐款抵消开支"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一次招募志愿者的号召。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:2",
+              "quote": "This project began five years ago, when the local magazine asked if anyone was interested in coming together as volunteers to make their village become more sustainable and environmentally friendly.",
+              "anchor": "杂志征集志愿者"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "一门传统手艺。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "craft",
+            "optionText": "handcraft",
+            "matchType": "wordFamily",
+            "relationNote": "手工活动（craft activities）是项目后来才添的内容，琳达说的是“从单纯修补发展到……”，讲的是发展，不是起步的原因。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:2",
+              "quote": "“We’ve grown from just mending items to having craft activities, a café area, and stands from local groups,” says committee member Linda.",
+              "anchor": "后来增加手工活动"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "start",
+          "sourceRole": "stem",
+          "targetText": "This project began five years ago, when the local magazine asked if anyone was interested in coming together as volunteers to make their village become more sustainable and environmentally friendly.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:2",
+          "relationType": "locationCue",
+          "targetCue": "began",
+          "sourceZh": "开端",
+          "targetCueZh": "开始",
+          "answerText": "the local magazine asked if anyone was interested in coming together as volunteers",
+          "note": "题干 start 对应原文 began。"
+        },
+        {
+          "sourceText": "A volunteer appeal.",
+          "sourceRole": "correctOption",
+          "targetText": "the local magazine asked if anyone was interested in coming together as volunteers",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "选项的“招募志愿者的号召”（volunteer appeal）就是原文里当地杂志发问，看有没有人愿意以志愿者身份聚到一起（asked if anyone … as volunteers）；项目正是由这次征询起步的，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:25": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "从艾伦自己的话里找出做志愿服务给他带来的变化。",
+      "stemTranslationZh": "磨刀服务给艾伦带来了什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后读他自己的话",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "乐观的生活态度。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:3",
+              "quote": "Getting involved has helped shape a positive mindset, and helped extend my time on the planet.",
+              "anchor": "养成积极心态"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "更好的癌症治疗。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "cancer",
+            "optionText": "cancer",
+            "matchType": "exact",
+            "relationNote": "选项借了“癌症”（cancer）；原文只说确诊后乡亲们给了他家很大支持，参与服务让他心态积极、活得更久，没说他得到了更好的治疗。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:3",
+              "quote": "“The community in Crich have been, and continue to be, an amazing support to my family, following my cancer diagnosis（诊断）,” he says.",
+              "anchor": "确诊癌症"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "稳定的经济支持。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "support",
+            "optionText": "support",
+            "matchType": "exact",
+            "relationNote": "选项借了“支持”（support）；原文的支持来自克里奇的乡亲，给的是他一家，也没说是钱；磨刀服务反倒是他在回馈社区（Giving something back）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:3",
+              "quote": "“The community in Crich have been, and continue to be, an amazing support to my family, following my cancer diagnosis（诊断）,” he says.",
+              "anchor": "社区的支持"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "专业技能的提高。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The sharpening service improved Alan’s professional skills.",
+            "explanation": "原文只说他帮人把菜刀、园艺工具磨得焕然一新（give new life to），没提他自己的专业技能有没有提高。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "sharpening service",
+          "sourceRole": "stem",
+          "targetText": "Alan volunteers at the Share and Repair Café as part of the sharpening service, helping give new life to everything from kitchen knives to garden tools.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:3",
+          "relationType": "locationCue",
+          "answerText": "Getting involved has helped shape a positive mindset",
+          "bridgeZh": "Getting involved 指他参与磨刀志愿服务",
+          "note": "题干 sharpening service 原词出现在原文。"
+        },
+        {
+          "sourceText": "An optimistic attitude to life.",
+          "sourceRole": "correctOption",
+          "targetText": "helped shape a positive mindset",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:3",
+          "relationType": "paraphrase",
+          "note": "选项的“乐观的态度”（optimistic attitude）就是艾伦说的“积极的心态”（positive mindset）：确诊癌症后，参与服务帮他建立起积极的心态，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:26": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "借同段环保项目的说法，推出 cognizant 在“拍照时……自然”里的意思。",
+      "stemTranslationZh": "第4段中画线词“cognizant”最可能是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句找同类项目的说法",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "善于分析的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "cognizant means analytical",
+            "explanation": "放进去就成了“拍照时对自然进行分析”，可这一段的几个项目都在唤起环保意识，没有要人分析研究自然。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "留心的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4",
+              "quote": "The group also works with a junior school on environmental awareness projects, helping young students learn to mend their connection to the natural world.",
+              "anchor": "环保意识项目"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4",
+              "quote": "A photography competition encourages people to take photos while being cognizant of nature.",
+              "anchor": "画线词所在句"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "好奇的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "cognizant means curious",
+            "explanation": "放进去就成了“拍照时对自然感到好奇”；同段并列的项目讲的是环保意识（environmental awareness），要人心里装着自然，不是对它好奇。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "独立的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "helping young students learn to mend their connection to the natural world",
+            "sourceHighlight": "mend their connection",
+            "optionText": "Independent.",
+            "optionHighlight": "Independent",
+            "explanation": "放进去就成了“拍照时不依赖自然、和自然无关”，与同段要修补人与自然的联系（mend their connection）正相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4",
+              "quote": "The group also works with a junior school on environmental awareness projects, helping young students learn to mend their connection to the natural world.",
+              "anchor": "修补与自然的联系"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "cognizant",
+          "sourceRole": "stem",
+          "targetText": "A photography competition encourages people to take photos while being cognizant of nature.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4",
+          "relationType": "locationCue",
+          "answerText": "environmental awareness",
+          "bridgeZh": "also 并列的下一个项目同样在唤起对自然的意识",
+          "note": "题干 cognizant 原词出现在原文。"
+        },
+        {
+          "sourceText": "Mindful.",
+          "sourceRole": "correctOption",
+          "targetText": "environmental awareness",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "画线词后面接的是“自然”（of nature），它又夹在一串环保项目里，同段还说到环保意识（environmental awareness），所以它必须是对自然“留意、放在心上”。放回去：摄影比赛鼓励人们拍照时留心自然。选项的“留心的”（Mindful）正是这个意思，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:27": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "看全文反复出现的“修补”串起了哪些内容，选出能盖住全文的标题。",
+      "stemTranslationZh": "本文最好的标题是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:1]] 的修补现场看起，留意 mend 在 [[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4]]、[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:5]] 又修补了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "修补的朋友们",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:1",
+              "quote": "In a busy community hall, a volunteer sits at a sewing machine, mending (修补) someone’s much-loved dress, while at another table, household tools are fixed.",
+              "anchor": "修裙子、修工具"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:4",
+              "quote": "helping young students learn to mend their connection to the natural world",
+              "anchor": "修补与自然的联系"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:5",
+              "quote": "their ability to mend the gaps between generations",
+              "anchor": "弥合代际隔阂"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "有分量的捐款",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "We just ask for donations to cover our costs",
+            "sourceHighlight": "donations",
+            "optionText": "Donations That Count",
+            "optionHighlight": "Donations",
+            "explanation": "太窄：捐款（donations）只在说明服务免费时提了一句，用来抵消开支；全文讲的是修补东西和社区里的联结。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "共享咖啡，享受生活",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "having craft activities, a café area, and stands from local groups",
+            "sourceHighlight": "a café area",
+            "optionText": "Sharing Coffee, Enjoying Lives",
+            "optionHighlight": "Sharing Coffee",
+            "explanation": "太窄：咖啡区（a café area）只是活动场地的一部分，全文没写大家喝咖啡，写的是修补物品、修补人与人的关系。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "设计项目，结识当地人",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "This commitment to action is evident in other projects Transition Crich facilitates.",
+            "sourceHighlight": "other projects",
+            "optionText": "Designing Projects, Meeting Locals",
+            "optionHighlight": "Designing Projects, Meeting Locals",
+            "explanation": "太宽：“设计项目、结识当地人”放到任何社区活动上都成立，丢了贯穿全文的修补（mend）；原文也没写谁在设计项目。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Friends Who Mend",
+          "sourceRole": "correctOption",
+          "targetText": "their ability to mend the gaps between generations",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-b:5",
+          "relationType": "paraphrase",
+          "note": "全文写的都是志愿者在修补：先是修裙子、修工具，再到帮孩子修补与自然的联系（mend their connection），最后是弥合代际隔阂（mend the gaps）。做这些事的是彼此扶持的乡邻，“修补的朋友们”既指修东西，也指修补人与人、人与自然的关系，选 A。"
+        }
+      ]
+    }
+  }
+}

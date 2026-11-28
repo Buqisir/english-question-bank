@@ -1,0 +1,134 @@
+{
+  "taskType": "application",
+  "modelAnswer": "My Dream Job\n\nMy dream job is to become a physical therapist, someone who helps the injured move freely again.\n\nFirst, I know how much this job matters. When my grandfather hurt his knee, he could hardly walk and seldom smiled. A therapist guided him through simple exercises, and step by step he got back on his feet. Seeing his smile return, I decided to do the same for others. Second, the job suits me. I enjoy biology, and I am patient enough to encourage people when progress is slow.\n\nTo prepare, I am reading about how the human body works. If you are looking for your dream job, think about what has moved you. It may show you the way.",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "给校英语报的征文投稿，沿用题面给出的标题 My Dream Job，正文写成短文，不加称呼和署名",
+        "personTense": "用第一人称；说梦想和眼下的准备用一般现在时，讲促成梦想的经历用一般过去时",
+        "readerTone": "读者是全校同学，语气真诚、亲切，像同龄人分享自己的打算",
+        "goal": "让同学们知道我想做什么、为什么想做，读完也能想想自己的职业方向"
+      },
+      "taskRequires": [
+        "说明你选择的梦想职业",
+        "说明选择这一职业的理由"
+      ],
+      "thisEssayChooses": "选康复治疗师（physical therapist）。理由一用爷爷膝盖受伤后靠治疗师重新走路的经历，说明这份工作的意义；理由二说自己喜欢生物、有耐心，适合这份工作。结尾交代眼下的准备，再提醒同学从打动自己的事里找方向。"
+    },
+    "standard": {
+      "essay": "My Dream Job\n\nMy dream job is to become a physical therapist, someone who helps the injured move freely again.\n\nFirst, I know how much this job matters. When my grandfather hurt his knee, he could hardly walk and seldom smiled. A therapist guided him through simple exercises, and step by step he got back on his feet. Seeing his smile return, I decided to do the same for others. Second, the job suits me. I enjoy biology, and I am patient enough to encourage people when progress is slow.\n\nTo prepare, I am reading about how the human body works. If you are looking for your dream job, think about what has moved you. It may show you the way.",
+      "pointMap": [
+        {
+          "point": "说明你选择的梦想职业",
+          "quote": "My dream job is to become a physical therapist, someone who helps the injured move freely again."
+        },
+        {
+          "point": "说明选择这一职业的理由",
+          "quote": "First, I know how much this job matters."
+        },
+        {
+          "point": "说明选择这一职业的理由",
+          "quote": "Second, the job suits me."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "开门见山亮出选择，并用一句话说清这份工作做什么。",
+          "items": [
+            {
+              "quote": "My dream job is to become a physical therapist",
+              "explain": "第一句就回答“你的选择”，读者不用往下猜。"
+            },
+            {
+              "quote": "someone who helps the injured move freely again",
+              "explain": "同学未必熟悉 physical therapist，用 someone who 引出的同位语解释一句，后面讲理由时读者才跟得上。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "用 First 和 Second 分出两条理由：一条讲这份工作的意义，一条讲自己适合。",
+          "items": [
+            {
+              "quote": "When my grandfather hurt his knee, he could hardly walk and seldom smiled.",
+              "explain": "用一件亲身经历代替“这份工作很有意义”的空话，could hardly walk 和 seldom smiled 写出伤病对身体和情绪的双重影响。"
+            },
+            {
+              "quote": "step by step he got back on his feet",
+              "explain": "step by step 写出康复是慢慢来的，got back on his feet 既指重新站起来，也指恢复正常生活，正好对上这份工作的内容。"
+            },
+            {
+              "quote": "Seeing his smile return, I decided to do the same for others.",
+              "explain": "现在分词短语交代触动的时刻，主句说出决定，经历和选择就连上了，第一条理由到此收住。"
+            },
+            {
+              "quote": "I am patient enough to encourage people when progress is slow",
+              "explain": "第二条理由不只说“我喜欢”，而是说出这份工作需要什么（康复慢，要人鼓励）、我正好有什么，理由从对方的需要出发。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "落到眼下的准备，再把话递给读者，呼应征文帮同学规划职业的目的。",
+          "items": [
+            {
+              "quote": "To prepare, I am reading about how the human body works.",
+              "explain": "用正在做的具体事代替“我会努力”，现在进行时说明准备已经开始。"
+            },
+            {
+              "quote": "If you are looking for your dream job, think about what has moved you.",
+              "explain": "征文的读者是同学，结尾给他们一个能马上做的建议，正好接上全文“被一件事打动才选了这份工作”的思路。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "My dream job is to become ..., someone who ...",
+          "function": "亮出选择的同时顺手解释职业内容，适合读者不熟悉的职业。"
+        },
+        {
+          "expression": "Seeing ..., I decided to ...",
+          "function": "把一件触动你的经历和你的决定连成一句，讲选择理由时很好用。"
+        },
+        {
+          "expression": "If you are looking for ..., think about ...",
+          "function": "征文结尾转向读者，给同学一个具体的建议。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "My Dream Job\n\nIf I could choose any job, I would become a physical therapist, helping injured people get back on their feet, quite literally.\n\nThe idea took root when my grandfather hurt his knee. For weeks he could barely walk, and the cheerful man I knew grew silent. Then a therapist stepped in. She guided him through simple exercises and praised every small gain until he walked again. Watching his confidence return, I saw that this job heals not only bodies but also spirits.\n\nThe job also fits who I am. Biology is my favourite subject, and friends say I am a patient listener, which matters when progress comes inch by inch. As our society ages, this kind of care will be needed more than ever.\n\nFor now, I am reading about how muscles and joints work. Whatever your dream job turns out to be, start with what moves you.",
+      "pointMap": [
+        {
+          "point": "说明你选择的梦想职业",
+          "quote": "If I could choose any job, I would become a physical therapist, helping injured people get back on their feet, quite literally."
+        },
+        {
+          "point": "说明选择这一职业的理由",
+          "quote": "Watching his confidence return, I saw that this job heals not only bodies but also spirits."
+        },
+        {
+          "point": "说明选择这一职业的理由",
+          "quote": "The job also fits who I am."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "helping injured people get back on their feet, quite literally",
+          "explain": "get back on their feet 常指“重新振作”，quite literally 点明这里也指真的重新站起来，开头就带一点幽默，像同学之间说话。"
+        },
+        {
+          "quote": "the cheerful man I knew grew silent",
+          "explain": "比标准版的 seldom smiled 多了今昔对比：原来开朗的爷爷变得沉默，读者更能体会治疗师带来的变化。"
+        },
+        {
+          "quote": "which matters when progress comes inch by inch",
+          "explain": "用非限制性定语从句说明耐心为什么要紧，inch by inch 比 slow 更形象地写出康复的缓慢。"
+        }
+      ]
+    }
+  }
+}

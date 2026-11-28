@@ -1,0 +1,832 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a3",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d": {
+      "overview": "文章介绍劳伦斯伯克利国家实验室研发的离子热制冷技术：它利用离子改变液体熔点、借熔化吸热降温，实验效果优于同类技术，还可能实现负碳，有望取代加剧全球变暖的传统制冷方式。",
+      "fullTranslationZh": "炎炎夏日，一杯冷饮是令人惬意的享受。但它背后的制冷技术是有代价的。传统冰箱使用一类叫作氢氟碳化物（HFCs）的气体，它们是导致全球变暖的强大推手。寻找更好的办法一直是个未解的难题。如今，科学家们研发出一种新的制冷方法，或许能改变这一局面。\n劳伦斯伯克利国家实验室的研究人员发布了一项名为离子热制冷的技术。顾名思义，它利用离子——带电的粒子——来产生制冷效果。这一构想基于一个简单的物理过程和理论建模：熔化会吸收热量。你在冬天的路面上见过这种现象——在冰上撒盐会让冰融化，即使气温在冰点以下。离子热循环同样利用盐来改变液体的状态，并让周围环境降温。\n通过建模，研究团队预测，移动的离子能够改变一种材料的熔点，使它按需吸收热量。为验证这一预测，科学家们把一种盐——碘化钠——混入一种液体碳酸乙烯酯（EC）中。施加微弱电流后，盐离子发生移动，改变了液体的熔点，使其熔化。液体在熔化时吸收热量，像冰融化一样让空间降温。团队测得，在不到一伏的电压下温度下降了25°C，优于其他同类技术。\n这些结果指向更大的意义。这一系统兼顾了效率、成本和环境影响。早期测试显示这三方面都前景可观。原因之一是，作为工作液的EC可以用二氧化碳制成，这意味着该系统可能实现负碳——它既避免了危害，又有助于清理环境。“离子热循环有潜力实现所有这些目标，”首席工程师德鲁·利利说。\n如果成功，这项技术可以帮助各国实现《基加利修正案》的目标，该修正案旨在将氢氟碳化物的使用量削减80%。如今，研究人员面临下一个挑战：把这项技术从实验室推向现实世界。随着进一步发展，这些系统有朝一日或许能同时提供制冷和制热——而且不会伤害地球。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-d-1",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+          "sourceText": "When a small electric current was applied, the salt ions moved, which changed the melting point of the liquid, causing it to melt.",
+          "displayText": "When a small electric current was applied, the salt ions moved, which changed the melting point of the liquid, causing it to melt.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:33"
+          ],
+          "translationZh": "施加微弱电流后，盐离子发生移动，改变了液体的熔点，使其熔化。",
+          "analysisZh": "主干是 the salt ions moved（盐离子发生移动）。句首 When 引导时间状语从句，从句用被动语态 was applied，说电流被施加上去。which 引导非限制性定语从句，指代前面“离子移动”这件事，说它改变了液体的熔点；句末 causing it to melt 是现在分词短语作结果状语，it 指 the liquid，cause sth to do 表示“使……做”。整句是一条因果链：通电 → 离子移动 → 熔点改变 → 液体熔化。",
+          "underlineRanges": [
+            {
+              "start": 43,
+              "end": 62,
+              "quote": "the salt ions moved"
+            },
+            {
+              "start": 64,
+              "end": 109,
+              "quote": "which changed the melting point of the liquid"
+            },
+            {
+              "start": 111,
+              "end": 129,
+              "quote": "causing it to melt"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-d-2",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+          "sourceText": "One reason is the working liquid, EC, can be made from CO₂, meaning the system could be carbon-negative – it avoids harm and helps clean up.",
+          "displayText": "One reason is the working liquid, EC, can be made from CO₂, meaning the system could be carbon-negative – it avoids harm and helps clean up.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:34"
+          ],
+          "translationZh": "原因之一是，作为工作液的EC可以用二氧化碳制成，这意味着该系统可能实现负碳——它既避免了危害，又有助于清理环境。",
+          "analysisZh": "主干是 One reason is …（原因之一是……），is 后面是省略了 that 的表语从句 the working liquid … can be made from CO₂；从句主语 the working liquid 后面的 EC 是同位语，说明工作液就是 EC。逗号后的 meaning the system could be carbon-negative 是现在分词短语，补充说明“能用二氧化碳制成”意味着什么，meaning 后也省略了 that。破折号后 it avoids harm and helps clean up 解释什么是 carbon-negative，it 指这个系统，avoids 和 helps 是两个并列谓语。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 13,
+              "quote": "One reason is"
+            },
+            {
+              "start": 38,
+              "end": 58,
+              "quote": "can be made from CO₂"
+            },
+            {
+              "start": 60,
+              "end": 103,
+              "quote": "meaning the system could be carbon-negative"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1"
+              ],
+              "start": 0,
+              "end": 119,
+              "quote": "炎炎夏日，一杯冷饮是令人惬意的享受。但它背后的制冷技术是有代价的。传统冰箱使用一类叫作氢氟碳化物（HFCs）的气体，它们是导致全球变暖的强大推手。寻找更好的办法一直是个未解的难题。如今，科学家们研发出一种新的制冷方法，或许能改变这一局面。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2"
+              ],
+              "start": 120,
+              "end": 273,
+              "quote": "劳伦斯伯克利国家实验室的研究人员发布了一项名为离子热制冷的技术。顾名思义，它利用离子——带电的粒子——来产生制冷效果。这一构想基于一个简单的物理过程和理论建模：熔化会吸收热量。你在冬天的路面上见过这种现象——在冰上撒盐会让冰融化，即使气温在冰点以下。离子热循环同样利用盐来改变液体的状态，并让周围环境降温。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3"
+              ],
+              "start": 274,
+              "end": 438,
+              "quote": "通过建模，研究团队预测，移动的离子能够改变一种材料的熔点，使它按需吸收热量。为验证这一预测，科学家们把一种盐——碘化钠——混入一种液体碳酸乙烯酯（EC）中。施加微弱电流后，盐离子发生移动，改变了液体的熔点，使其熔化。液体在熔化时吸收热量，像冰融化一样让空间降温。团队测得，在不到一伏的电压下温度下降了25°C，优于其他同类技术。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4"
+              ],
+              "start": 439,
+              "end": 572,
+              "quote": "这些结果指向更大的意义。这一系统兼顾了效率、成本和环境影响。早期测试显示这三方面都前景可观。原因之一是，作为工作液的EC可以用二氧化碳制成，这意味着该系统可能实现负碳——它既避免了危害，又有助于清理环境。“离子热循环有潜力实现所有这些目标，”首席工程师德鲁·利利说。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:5"
+              ],
+              "start": 573,
+              "end": 694,
+              "quote": "如果成功，这项技术可以帮助各国实现《基加利修正案》的目标，该修正案旨在将氢氟碳化物的使用量削减80%。如今，研究人员面临下一个挑战：把这项技术从实验室推向现实世界。随着进一步发展，这些系统有朝一日或许能同时提供制冷和制热——而且不会伤害地球。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-d-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:33"
+            ],
+            "selectedSentenceId": "sentence-reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+                "start": 245,
+                "end": 375,
+                "quote": "When a small electric current was applied, the salt ions moved, which changed the melting point of the liquid, causing it to melt."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p3",
+                "start": 78,
+                "end": 108,
+                "quote": "施加微弱电流后，盐离子发生移动，改变了液体的熔点，使其熔化。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-d-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:34"
+            ],
+            "selectedSentenceId": "sentence-reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+                "start": 142,
+                "end": 282,
+                "quote": "One reason is the working liquid, EC, can be made from CO₂, meaning the system could be carbon-negative – it avoids harm and helps clean up."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 46,
+                "end": 102,
+                "quote": "原因之一是，作为工作液的EC可以用二氧化碳制成，这意味着该系统可能实现负碳——它既避免了危害，又有助于清理环境。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-q32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2",
+                "start": 196,
+                "end": 286,
+                "quote": "The idea builds on a simple physical process and theoretical modeling: melting takes heat."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2",
+                "start": 385,
+                "end": 475,
+                "quote": "The ionocaloric cycle also uses salt to change a liquid’s phase and cool its surroundings."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p2",
+                "start": 59,
+                "end": 88,
+                "quote": "这一构想基于一个简单的物理过程和理论建模：熔化会吸收热量。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p2",
+                "start": 125,
+                "end": 153,
+                "quote": "离子热循环同样利用盐来改变液体的状态，并让周围环境降温。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-q33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+                "start": 245,
+                "end": 375,
+                "quote": "When a small electric current was applied, the salt ions moved, which changed the melting point of the liquid, causing it to melt."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+                "start": 133,
+                "end": 244,
+                "quote": "To test this prediction, scientists mixed a salt – sodium iodide – into a liquid, ethylene carbonate（EC，碳酸乙烯酯）."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p3",
+                "start": 78,
+                "end": 108,
+                "quote": "施加微弱电流后，盐离子发生移动，改变了液体的熔点，使其熔化。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p3",
+                "start": 38,
+                "end": 78,
+                "quote": "为验证这一预测，科学家们把一种盐——碘化钠——混入一种液体碳酸乙烯酯（EC）中。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-q34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+                "start": 142,
+                "end": 282,
+                "quote": "One reason is the working liquid, EC, can be made from CO₂, meaning the system could be carbon-negative – it avoids harm and helps clean up."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1",
+                "start": 108,
+                "end": 228,
+                "quote": "Traditional refrigerators use gases called hydrofluorocarbons (HFCs), which are powerful contributors to global warming."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 46,
+                "end": 102,
+                "quote": "原因之一是，作为工作液的EC可以用二氧化碳制成，这意味着该系统可能实现负碳——它既避免了危害，又有助于清理环境。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p1",
+                "start": 33,
+                "end": 73,
+                "quote": "传统冰箱使用一类叫作氢氟碳化物（HFCs）的气体，它们是导致全球变暖的强大推手。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-q35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+                "start": 103,
+                "end": 141,
+                "quote": "Early tests show promise in all three."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1",
+                "start": 285,
+                "end": 358,
+                "quote": "Now, scientists have developed a new cooling method that may change this."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:5",
+                "start": 220,
+                "end": 336,
+                "quote": "With further development, these systems could one day provide both cooling and heating – without harming the planet."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 30,
+                "end": 46,
+                "quote": "早期测试显示这三方面都前景可观。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p1",
+                "start": 90,
+                "end": 119,
+                "quote": "如今，科学家们研发出一种新的制冷方法，或许能改变这一局面。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 82,
+                "end": 121,
+                "quote": "随着进一步发展，这些系统有朝一日或许能同时提供制冷和制热——而且不会伤害地球。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先指出传统冰箱所用气体加剧全球变暖，引出新的离子热制冷技术；接着讲它“熔化吸热”的原理，再介绍通电让含盐液体熔化降温的实验和结果；然后说明系统在效率、成本和环保上的前景；最后展望它助力减排，也指出走出实验室的挑战。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1",
+            "summary": "冷饮背后的制冷技术有代价：传统冰箱用的氢氟碳化物加剧全球变暖，科学家研发出可能改变现状的新方法。",
+            "function": "由生活场景提出问题，引出新技术。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2",
+            "summary": "离子热制冷利用离子产生制冷效果，原理是熔化吸热，作者用冬天撒盐化冰帮助读者理解。",
+            "function": "介绍技术及其原理。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+            "summary": "团队预测离子移动能改变熔点，把碘化钠混入碳酸乙烯酯并通电，液体熔化吸热降温，测得降温25°C，优于同类技术。",
+            "function": "介绍验证实验及结果。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+            "summary": "系统兼顾效率、成本和环保，早期测试都显示出希望；工作液EC可用二氧化碳制成，系统可能实现负碳。",
+            "function": "阐述技术的意义和优势。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:5",
+            "summary": "技术若成功可助各国实现《基加利修正案》的减排目标，但还要从实验室走向现实，将来或可兼顾制冷和制热。",
+            "function": "展望前景，指出挑战。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出离子热制冷依据的物理过程，分清原理和帮助理解的生活例子。",
+      "stemTranslationZh": "离子热制冷的原理是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看冒号后",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "熔化会从周围环境吸收热量。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2",
+              "quote": "The idea builds on a simple physical process and theoretical modeling: melting takes heat.",
+              "anchor": "熔化吸热"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2",
+              "quote": "The ionocaloric cycle also uses salt to change a liquid’s phase and cool its surroundings.",
+              "anchor": "给周围降温"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "膨胀的气体能产生制冷效果。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "gas",
+            "optionText": "gas",
+            "matchType": "exact",
+            "relationNote": "选项借了“气体”（gases）：原文的气体是传统冰箱用的氢氟碳化物，正是新技术要取代的；文中也没讲气体膨胀制冷。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1",
+              "quote": "Traditional refrigerators use gases called hydrofluorocarbons (HFCs), which are powerful contributors to global warming.",
+              "anchor": "传统冰箱用的气体"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "电能使材料产生热量。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "As the liquid melted, it absorbed heat, cooling the space like melting ice.",
+            "sourceHighlight": "absorbed heat",
+            "optionText": "Electricity can generate heat in materials.",
+            "optionHighlight": "generate heat",
+            "explanation": "实验里电流只是让盐离子移动、改变熔点（the salt ions moved），液体熔化时是吸收热量（absorbed heat），不是电让材料发热。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+              "quote": "As the liquid melted, it absorbed heat, cooling the space like melting ice.",
+              "anchor": "熔化时吸热"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "盐能降低水的冰点。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "salt",
+            "optionText": "Salt",
+            "matchType": "exact",
+            "relationNote": "冬天路面撒盐化冰（salt on ice）只是帮读者理解的生活例子；原理是冒号后的熔化吸热，选项把例子里的常识当成了原理。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2",
+              "quote": "You’ve seen this on a winter road – salt on ice causes it to melt, even in freezing temperatures.",
+              "anchor": "撒盐化冰的例子"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "principle",
+          "sourceRole": "stem",
+          "targetText": "The idea builds on a simple physical process and theoretical modeling: melting takes heat.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2",
+          "relationType": "locationCue",
+          "targetCue": "simple physical process",
+          "sourceZh": "原理",
+          "targetCueZh": "简单的物理过程",
+          "answerText": "melting takes heat",
+          "note": "题干 principle 对应原文 simple physical process。"
+        },
+        {
+          "sourceText": "Melting absorbs heat from surroundings.",
+          "sourceRole": "correctOption",
+          "targetText": "melting takes heat",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2",
+          "relationType": "paraphrase",
+          "note": "选项的“熔化吸收热量”（absorbs heat）就是冒号后的“熔化带走热量”（melting takes heat）；“从周围环境”对的是[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2|cool its surroundings]]：盐让液体变相，给周围降温，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:33": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "理清验证预测的实验步骤：先往液体里加盐，再通电。",
+      "stemTranslationZh": "研究人员是如何验证他们的预测的？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看接着做了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "通过减少氢氟碳化物的用量。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "HFCs",
+            "optionText": "HFCs",
+            "matchType": "exact",
+            "relationNote": "选项借了“氢氟碳化物”（HFCs），它出现在[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1]]的背景和[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:5]]的减排目标里；实验是往液体里加盐再通电，没有减少 HFCs 这一步。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1",
+              "quote": "Traditional refrigerators use gases called hydrofluorocarbons (HFCs), which are powerful contributors to global warming.",
+              "anchor": "HFCs 是背景"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "通过测量大气中的二氧化碳。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "measured",
+            "optionText": "measuring",
+            "matchType": "wordFamily",
+            "relationNote": "实验测量的是温度下降（measured a temperature drop）；二氧化碳（CO₂）出现在[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4]]，说的是工作液能用它制成，跟检验预测无关。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+              "quote": "The team measured a temperature drop of 25°C with less than one volt – outperforming other similar technologies.",
+              "anchor": "测的是降温"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "通过实时监测冬季路况。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "winter road",
+            "optionText": "winter road",
+            "matchType": "exact",
+            "relationNote": "冬天的路面（a winter road）是[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2]]里帮读者理解熔化吸热的生活例子，不是研究人员检验预测的办法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2",
+              "quote": "You’ve seen this on a winter road – salt on ice causes it to melt, even in freezing temperatures.",
+              "anchor": "生活例子"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "通过给含盐液体通电。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+              "quote": "When a small electric current was applied, the salt ions moved, which changed the melting point of the liquid, causing it to melt.",
+              "anchor": "施加电流"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+              "quote": "To test this prediction, scientists mixed a salt – sodium iodide – into a liquid, ethylene carbonate（EC，碳酸乙烯酯）.",
+              "anchor": "把盐混入液体"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "prediction",
+          "sourceRole": "stem",
+          "targetText": "To test this prediction, scientists mixed a salt – sodium iodide – into a liquid, ethylene carbonate（EC，碳酸乙烯酯）.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+          "relationType": "locationCue",
+          "answerText": "When a small electric current was applied",
+          "bridgeZh": "加盐备好液体后，接着通电看液体有没有变化",
+          "note": "题干 prediction 原词出现在原文。"
+        },
+        {
+          "sourceText": "By conducting current in a salt-containing liquid.",
+          "sourceRole": "correctOption",
+          "targetText": "When a small electric current was applied",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+          "relationType": "paraphrase",
+          "note": "选项要把两步合起来：先把盐混进液体（mixed a salt … into a liquid），就是“含盐的液体”；接着施加微弱电流（a small electric current was applied），就是“通电”。验证预测靠的正是给含盐液体通电，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:34": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "viewpoint-support"
+      },
+      "questionFocus": "看“EC 能用二氧化碳制成”后面引出了什么结论，再和开头提到的全球变暖接上。",
+      "stemTranslationZh": "作者为什么强调 EC 可以用二氧化碳制成？",
+      "locateBy": "stem",
+      "locateFindZh": "看 meaning 后",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了说明该系统如何减少氢氟碳化物。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "this technology could help nations meet the goals of the Kigali Amendment, which aims to cut HFC use by 80%",
+            "sourceEntity": "the Kigali Amendment",
+            "optionText": "To state how the system cuts HFCs.",
+            "optionEntity": "the system",
+            "explanation": "削减 HFC 用量（cut HFC use）是[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:5]]里《基加利修正案》的目标；EC 能用二氧化碳制成，讲的是系统还能清碳，不是在说它怎样减少 HFCs。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了证明该系统能省电。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "EC made from CO₂ proves the system can save electricity.",
+            "explanation": "用电少只能从[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3]]不到一伏的电压（less than one volt）看出来；EC 能用二氧化碳制成，后面接的是负碳（carbon-negative），讲环保，不讲用电多少。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了解释该系统如何产生制冷效果。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "cooling effect",
+            "optionText": "cooling effect",
+            "matchType": "exact",
+            "relationNote": "“制冷效果”（cooling effect）出自[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2|to create a cooling effect]]，制冷靠的是液体熔化吸热；EC 来自二氧化碳说的是系统对环境的好处，回答不了怎样制冷。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:2",
+              "quote": "As the name suggests, it uses ions – charged particles（粒子）— to create a cooling effect.",
+              "anchor": "制冷效果"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了表明该系统有助于缓解全球变暖。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+              "quote": "One reason is the working liquid, EC, can be made from CO₂, meaning the system could be carbon-negative – it avoids harm and helps clean up.",
+              "anchor": "系统可能负碳"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1",
+              "quote": "Traditional refrigerators use gases called hydrofluorocarbons (HFCs), which are powerful contributors to global warming.",
+              "anchor": "传统制冷剂加剧变暖"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "made from CO₂",
+          "sourceRole": "stem",
+          "targetText": "One reason is the working liquid, EC, can be made from CO₂, meaning the system could be carbon-negative – it avoids harm and helps clean up.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+          "relationType": "locationCue",
+          "answerText": "the system could be carbon-negative – it avoids harm and helps clean up",
+          "note": "题干 made from CO₂ 原词出现在原文。"
+        },
+        {
+          "sourceText": "To show the system can help ease global warming.",
+          "sourceRole": "correctOption",
+          "targetText": "the system could be carbon-negative",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+          "relationType": "paraphrase",
+          "note": "选项由原文推一步得出：EC 用二氧化碳做原料，系统就可能是负碳的（carbon-negative），不仅不添害，还帮着清理；[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1]]说过传统制冷剂是全球变暖的推手（contributors to global warming），负碳的制冷系统正好帮着缓解变暖，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:35": {
+      "skill": {
+        "primary": "attitude"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从作者评价这项技术的用词判断他的整体态度。",
+      "stemTranslationZh": "作者对离子热制冷持什么态度？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1]] 的 may change this 看起，再看 [[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4]]、[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:5]] 怎样评价这项技术的前景",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "否定的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Early tests show promise in all three.",
+            "sourceHighlight": "show promise",
+            "optionText": "Negative.",
+            "optionHighlight": "Negative",
+            "explanation": "作者写的是测试显示出希望（show promise）、效果优于同类技术（outperforming other similar technologies），通篇没有否定这项技术。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+              "quote": "Early tests show promise in all three.",
+              "anchor": "显示出希望"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "怀疑的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "With further development, these systems could one day provide both cooling and heating – without harming the planet.",
+            "sourceHighlight": "could one day provide both cooling and heating",
+            "optionText": "Doubtful.",
+            "optionHighlight": "Doubtful",
+            "explanation": "[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:5]]确实提到下一个挑战（the next challenge），但作者紧接着展望它有朝一日能同时制冷制热（could one day provide），是期待，不是怀疑。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:5",
+              "quote": "With further development, these systems could one day provide both cooling and heating – without harming the planet.",
+              "anchor": "展望未来"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "充满希望的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+              "quote": "Early tests show promise in all three.",
+              "anchor": "显示出希望"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:1",
+              "quote": "Now, scientists have developed a new cooling method that may change this.",
+              "anchor": "可能改变难题"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:5",
+              "quote": "With further development, these systems could one day provide both cooling and heating – without harming the planet.",
+              "anchor": "有朝一日"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "不屑一顾的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "The team measured a temperature drop of 25°C with less than one volt – outperforming other similar technologies.",
+            "sourceHighlight": "outperforming other similar technologies",
+            "optionText": "Dismissive.",
+            "optionHighlight": "Dismissive",
+            "explanation": "作者详细介绍实验，强调它胜过同类技术（outperforming other similar technologies），还引用工程师说它有潜力，并没有不屑一顾。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:3",
+              "quote": "The team measured a temperature drop of 25°C with less than one volt – outperforming other similar technologies.",
+              "anchor": "优于同类技术"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Hopeful.",
+          "sourceRole": "correctOption",
+          "targetText": "Early tests show promise in all three.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-d:4",
+          "relationType": "paraphrase",
+          "note": "作者从头到尾都在说这项技术的好前景：开头说新方法可能改变难题（may change this），中间说早期测试显示出希望（show promise），结尾展望它有朝一日能制冷又制热而不伤地球（could one day）。提到下一个挑战时，也带着“进一步发展”的期待，所以态度是充满希望，选 C。"
+        }
+      ]
+    }
+  }
+}

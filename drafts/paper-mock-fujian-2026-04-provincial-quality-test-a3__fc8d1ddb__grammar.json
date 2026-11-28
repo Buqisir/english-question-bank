@@ -1,0 +1,1125 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a3",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill": {
+      "overview": "短文介绍中国悠久的竹文化：竹子用于古代钻具、都江堰工程和造纸，古人用竹片计算，元代还有人用绑满火药的竹筒尝试把人送上天，堪称最早的“载人火箭”。",
+      "fullTranslationZh": "中国不仅以大熊猫闻名，也以大熊猫的食物——竹子闻名。中国人喜爱竹子。在过去的几千年里，竹文化一直得到弘扬。在中国，竹子在科学技术方面的应用实在令人惊叹。中国人发明了一种可追溯到商代的竹钻。公元前 256 年前后，李冰带领当地百姓修建了世界上第一个灌溉系统都江堰，竹子在其中发挥了重要作用。\n汉代，人们开始用竹子造纸，这种纸质量上乘、价格合理。直到今天，竹子仍是造纸的重要原料之一。例如，一些用于中国传统绘画的宣纸就是用柔软的竹子制成的。在算盘发明之前，中国古人用竹片来计算。\n随着火药的发明，中国人希望飞向太空。元代有个人在一把椅子的四条腿上各绑了一个大竹筒，在里面装满火药，他想做的是点燃火药后，借助反冲力神奇地把椅子上的人送上太空。这虽然看起来有些疯狂，但作为“载人火箭”的最早形式，它无疑是有价值的。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "grammar-ls-1",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+          "sourceText": "In the Yuan Dynasty, a man tied a big bamboo tube on each of the four legs of __63__ chair and filled them with gunpowder, and what he wanted to do was __64__ (magic) send the person on the chair to space by reactive force after lighting the gunpowder.",
+          "displayText": "In the Yuan Dynasty, a man tied a big bamboo tube on each of the four legs of a chair and filled them with gunpowder, and what he wanted to do was magically send the person on the chair to space by reactive force after lighting the gunpowder.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:63",
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:64"
+          ],
+          "translationZh": "元代有个人在一把椅子的四条腿上各绑了一个大竹筒，在里面装满火药，他想做的是点燃火药后，借助反冲力神奇地把椅子上的人送上太空。",
+          "analysisZh": "全句是用 and 连接的两个并列分句。前一个分句主语 a man 带两个并列谓语：tied a big bamboo tube on each of the four legs of a chair（在椅子四条腿上各绑一个竹筒）和 filled them with gunpowder（往竹筒里装满火药），them 指这些竹筒。后一个分句的主语是主语从句 what he wanted to do，系动词 was 后接省去 to 的不定式 send the person on the chair to space 作表语；by reactive force 说明靠什么送，after lighting the gunpowder 说明在什么时候。",
+          "underlineRanges": [
+            {
+              "start": 27,
+              "end": 49,
+              "quote": "tied a big bamboo tube"
+            },
+            {
+              "start": 90,
+              "end": 116,
+              "quote": "filled them with gunpowder"
+            },
+            {
+              "start": 122,
+              "end": 161,
+              "quote": "what he wanted to do was magically send"
+            }
+          ]
+        },
+        {
+          "sentenceId": "grammar-ls-2",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+          "sourceText": "Around 256 BCE, Li Bing led the local people in building Dujiangyan, the first irrigation network in the world, __59__ bamboo played an important role.",
+          "displayText": "Around 256 BCE, Li Bing led the local people in building Dujiangyan, the first irrigation network in the world, where bamboo played an important role.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:59"
+          ],
+          "translationZh": "公元前 256 年前后，李冰带领当地百姓修建了世界上第一个灌溉系统都江堰，竹子在其中发挥了重要作用。",
+          "analysisZh": "主干是 Li Bing led the local people in building Dujiangyan（李冰带领当地百姓修建都江堰），led sb in doing 表示带领某人做某事。the first irrigation network in the world 是 Dujiangyan 的同位语，说明它是什么。where bamboo played an important role 是非限制性定语从句，修饰都江堰，交代竹子在这项工程中的作用。",
+          "underlineRanges": [
+            {
+              "start": 16,
+              "end": 67,
+              "quote": "Li Bing led the local people in building Dujiangyan"
+            },
+            {
+              "start": 69,
+              "end": 110,
+              "quote": "the first irrigation network in the world"
+            },
+            {
+              "start": 112,
+              "end": 149,
+              "quote": "where bamboo played an important role"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 144,
+              "quote": "中国不仅以大熊猫闻名，也以大熊猫的食物——竹子闻名。中国人喜爱竹子。在过去的几千年里，竹文化一直得到弘扬。在中国，竹子在科学技术方面的应用实在令人惊叹。中国人发明了一种可追溯到商代的竹钻。公元前 256 年前后，李冰带领当地百姓修建了世界上第一个灌溉系统都江堰，竹子在其中发挥了重要作用。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2"
+              ],
+              "start": 145,
+              "end": 237,
+              "quote": "汉代，人们开始用竹子造纸，这种纸质量上乘、价格合理。直到今天，竹子仍是造纸的重要原料之一。例如，一些用于中国传统绘画的宣纸就是用柔软的竹子制成的。在算盘发明之前，中国古人用竹片来计算。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3"
+              ],
+              "start": 238,
+              "end": 353,
+              "quote": "随着火药的发明，中国人希望飞向太空。元代有个人在一把椅子的四条腿上各绑了一个大竹筒，在里面装满火药，他想做的是点燃火药后，借助反冲力神奇地把椅子上的人送上太空。这虽然看起来有些疯狂，但作为“载人火箭”的最早形式，它无疑是有价值的。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+            "text": "China is not only famous for pandas, but also their food – bamboo. The Chinese love bamboo. And bamboo culture has been promoted over the past thousands of years. In China, the application of bamboo in science and technology is really amazing. The Chinese invented a bamboo drill dating back to the Shang Dynasty. Around 256 BCE, Li Bing led the local people in building Dujiangyan, the first irrigation network in the world, where bamboo played an important role."
+          },
+          {
+            "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+            "text": "In the Han Dynasty, people began to use bamboo to make paper which was of excellent quality and reasonable price. Even now, bamboo is used as one of the important raw materials in paper making. For example, some of the xuan paper for traditional Chinese painting is made from soft bamboo. Before the invention of the abacus（算盘）, the ancient Chinese people employed bamboo chips to calculate with."
+          },
+          {
+            "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+            "text": "As gunpowder was invented, the Chinese people wished to go into space. In the Yuan Dynasty, a man tied a big bamboo tube on each of the four legs of a chair and filled them with gunpowder, and what he wanted to do was magically send the person on the chair to space by reactive force after lighting the gunpowder. Although it seems somewhat crazy, it is undoubtedly valuable as the earliest form of the “manned rocket.”"
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 96,
+                "end": 110,
+                "quote": "bamboo culture"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 128,
+                "end": 160,
+                "quote": "over the past thousands of years"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 43,
+                "end": 46,
+                "quote": "竹文化"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 34,
+                "end": 42,
+                "quote": "在过去的几千年里"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:56"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:56",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 111,
+                "end": 128,
+                "quote": "has been promoted"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 48,
+                "end": 52,
+                "quote": "得到弘扬"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 162,
+                "end": 175,
+                "quote": "In China, the"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 227,
+                "end": 244,
+                "quote": "is really amazing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 57,
+                "end": 67,
+                "quote": "竹子在科学技术方面的"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 69,
+                "end": 75,
+                "quote": "实在令人惊叹"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:57"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:57",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 177,
+                "end": 188,
+                "quote": "application"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 67,
+                "end": 69,
+                "quote": "应用"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 267,
+                "end": 281,
+                "quote": "a bamboo drill"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 296,
+                "end": 321,
+                "quote": "back to the Shang Dynasty"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 91,
+                "end": 93,
+                "quote": "竹钻"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 88,
+                "end": 90,
+                "quote": "商代"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:58"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:58",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 280,
+                "end": 286,
+                "quote": "dating"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 84,
+                "end": 88,
+                "quote": "可追溯到"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 380,
+                "end": 433,
+                "quote": "Dujiangyan, the first irrigation network in the world"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 442,
+                "end": 473,
+                "quote": "bamboo played an important role"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 127,
+                "end": 130,
+                "quote": "都江堰"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 131,
+                "end": 143,
+                "quote": "竹子在其中发挥了重要作用"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:59"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:59",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 426,
+                "end": 431,
+                "quote": "where"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 133,
+                "end": 136,
+                "quote": "在其中"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 74,
+                "end": 91,
+                "quote": "excellent quality"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 112,
+                "end": 117,
+                "quote": "price"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 16,
+                "end": 20,
+                "quote": "质量上乘"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 21,
+                "end": 23,
+                "quote": "价格"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:60"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:60",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 96,
+                "end": 106,
+                "quote": "reasonable"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 23,
+                "end": 25,
+                "quote": "合理"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 301,
+                "end": 328,
+                "quote": "the invention of the abacus"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 334,
+                "end": 360,
+                "quote": "the ancient Chinese people"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 74,
+                "end": 78,
+                "quote": "算盘发明"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 81,
+                "end": 85,
+                "quote": "中国古人"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:61"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:61",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 289,
+                "end": 295,
+                "quote": "Before"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 78,
+                "end": 80,
+                "quote": "之前"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 361,
+                "end": 382,
+                "quote": "employed bamboo chips"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 85,
+                "end": 88,
+                "quote": "用竹片"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:62"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:62",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 378,
+                "end": 390,
+                "quote": "to calculate"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:2",
+                "start": 88,
+                "end": 91,
+                "quote": "来计算"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 156,
+                "end": 177,
+                "quote": "chair and filled them"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 254,
+                "end": 266,
+                "quote": "on the chair"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 26,
+                "end": 28,
+                "quote": "椅子"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 70,
+                "end": 75,
+                "quote": "椅子上的人"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:63"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:63",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 149,
+                "end": 150,
+                "quote": "a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 24,
+                "end": 26,
+                "quote": "一把"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 238,
+                "end": 275,
+                "quote": "send the person on the chair to space"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 198,
+                "end": 222,
+                "quote": "what he wanted to do was"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 69,
+                "end": 79,
+                "quote": "把椅子上的人送上太空"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 50,
+                "end": 55,
+                "quote": "他想做的是"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:64"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:64",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 218,
+                "end": 227,
+                "quote": "magically"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 66,
+                "end": 69,
+                "quote": "神奇地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 427,
+                "end": 433,
+                "quote": "rocket"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 97,
+                "end": 99,
+                "quote": "火箭"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:65"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:65",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 404,
+                "end": 410,
+                "quote": "manned"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 95,
+                "end": 97,
+                "quote": "载人"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-grammar-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:63",
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:64"
+            ],
+            "selectedSentenceId": "grammar-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 98,
+                "end": 120,
+                "quote": "tied a big bamboo tube"
+              },
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 161,
+                "end": 187,
+                "quote": "filled them with gunpowder"
+              },
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 193,
+                "end": 232,
+                "quote": "what he wanted to do was magically send"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:3",
+                "start": 18,
+                "end": 80,
+                "quote": "元代有个人在一把椅子的四条腿上各绑了一个大竹筒，在里面装满火药，他想做的是点燃火药后，借助反冲力神奇地把椅子上的人送上太空。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-grammar-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:59"
+            ],
+            "selectedSentenceId": "grammar-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 330,
+                "end": 381,
+                "quote": "Li Bing led the local people in building Dujiangyan"
+              },
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 383,
+                "end": 424,
+                "quote": "the first irrigation network in the world"
+              },
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 426,
+                "end": 463,
+                "quote": "where bamboo played an important role"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:grammar-fill:1",
+                "start": 94,
+                "end": 144,
+                "quote": "公元前 256 年前后，李冰带领当地百姓修建了世界上第一个灌溉系统都江堰，竹子在其中发挥了重要作用。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:56": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "promote",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "has been promoted",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-perfect-explicit-marker",
+        "features": []
+      },
+      "reason": "空格作主语「竹文化」（bamboo culture）的谓语。竹文化是被弘扬的对象，要用被动语态；时间状语「在过去几千年里」（over the past thousands of years）表示从过去一直延续到现在，用现在完成时，主语是单数，所以填 has been promoted。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "bamboo culture",
+          "signalSide": "passage",
+          "relation": "主语竹文化是单数，又是被弘扬的对象，谓语用单数被动形式。"
+        },
+        {
+          "type": "time-marker",
+          "signalText": "over the past thousands of years",
+          "signalSide": "passage",
+          "relation": "在过去几千年里表示动作持续到现在，用现在完成时。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:57": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:57",
+      "blankNo": 57,
+      "blankType": "given",
+      "hint": "apply",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "answer": "application",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格在定冠词（the）之后，后面接介词短语（of bamboo in science and technology），整个短语作句子的主语，空格要用名词。apply 的名词是 application（应用），谓语用 is，取单数。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "In China, the",
+          "signalSide": "passage",
+          "relation": "定冠词后面要接名词。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "is really amazing",
+          "signalSide": "passage",
+          "relation": "谓语 is 前缺单数主语，空格就是这个主语。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:58": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "date",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "dating",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "active-relation"
+        ]
+      },
+      "reason": "句中已有谓语「发明了」（invented），空格引出的短语修饰名词「竹钻」（a bamboo drill），说明它的年代，作后置定语。追溯到（date back to）没有被动用法，与竹钻是主动关系，用现在分词 dating，相当于 which dates back to。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "a bamboo drill",
+          "signalSide": "passage",
+          "relation": "分词短语修饰竹钻，说明它可追溯到的年代。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "back to the Shang Dynasty",
+          "signalSide": "passage",
+          "relation": "追溯到（date back to）不用被动，与竹钻是主动关系。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:59": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:59",
+      "blankNo": 59,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "where",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-adverbial",
+        "features": [
+          "thing",
+          "non-restrictive"
+        ]
+      },
+      "reason": "空格引导非限制性定语从句，修饰「都江堰」（Dujiangyan，同位语说明它是世界上第一个灌溉系统）。从句「竹子发挥了重要作用」（bamboo played an important role）主谓宾齐全，缺的是「在其中」这个地点状语，所以用 where，相当于 in which。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "Dujiangyan, the first irrigation network in the world",
+          "signalSide": "passage",
+          "relation": "先行词是都江堰这个灌溉工程，表地点。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "bamboo played an important role",
+          "signalSide": "passage",
+          "relation": "从句成分齐全，只缺地点状语。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:60": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "reason",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "answer": "reasonable",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格修饰名词「价格」（price），和前面修饰「质量」（quality）的「优良的」（excellent）并列在 of 之后，要用形容词。reason 的形容词是 reasonable（合理的）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "price",
+          "signalSide": "passage",
+          "relation": "空格修饰名词价格，要用形容词。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "excellent quality",
+          "signalSide": "passage",
+          "relation": "与「优良的质量」（excellent quality）并列，都是形容词加名词。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:61": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:61",
+      "blankNo": 61,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "Before",
+      "role": null,
+      "similarityProfile": {
+        "route": "contextual-relation",
+        "features": []
+      },
+      "reason": "空格后是名词短语「算盘的发明」（the invention of the abacus），没有谓语，要用介词把它接到主句上作时间状语。古人用竹片计算发生在算盘出现以前，用 before，位于句首，首字母大写，填 Before。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "the invention of the abacus",
+          "signalSide": "passage",
+          "relation": "空格后只是名词短语，没有谓语，要用介词。"
+        },
+        {
+          "type": "time-marker",
+          "signalText": "the ancient Chinese people",
+          "signalSide": "passage",
+          "relation": "古人用竹片计算，时间在算盘发明之前。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:62": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "calculate",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to calculate",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-purpose",
+        "features": []
+      },
+      "reason": "句中谓语是「使用」（employed），空格说明用竹片做什么，作目的状语，要用不定式 to calculate。句末的介词（with）说明竹片是计算用的工具，即用竹片来计算（calculate with bamboo chips）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "employed bamboo chips",
+          "signalSide": "passage",
+          "relation": "使用某物来做某事，不定式表目的。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "with",
+          "signalSide": "passage",
+          "relation": "句末介词（with）以竹片为宾语，表示用竹片计算。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:63": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:63",
+      "blankNo": 63,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "answer": "a",
+      "role": null,
+      "similarityProfile": {
+        "route": "indefinite-first-mention",
+        "features": [
+          "a-consonant-sound"
+        ]
+      },
+      "reason": "空格限定单数可数名词「椅子」（chair）。这里是第一次提到这把椅子，用不定冠词，后文再提到时才用 the（the person on the chair）；chair 以辅音音素开头，所以用 a。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "chair and filled them",
+          "signalSide": "passage",
+          "relation": "单数可数名词椅子首次出现，前面要用不定冠词。"
+        },
+        {
+          "type": "antecedent",
+          "signalText": "on the chair",
+          "signalSide": "passage",
+          "relation": "后文再次提到这把椅子时才用定冠词。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:64": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "magic",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+      "answer": "magically",
+      "role": null,
+      "similarityProfile": {
+        "route": "modify-non-finite",
+        "features": []
+      },
+      "reason": "空格修饰动词「送」（send）。主语从句（what he wanted to do）作主语，系动词（was）后面是省去 to 的不定式（send … to space）作表语，修饰动词要用副词。magic 的副词是 magically（神奇地）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "send the person on the chair to space",
+          "signalSide": "passage",
+          "relation": "空格修饰动词「送」（send），要用副词。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "what he wanted to do was",
+          "signalSide": "passage",
+          "relation": "主语从句作主语，was 后接省去 to 的不定式作表语。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:65": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "man",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "manned",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "preposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "空格放在名词「火箭」（rocket）前作定语。这里的 man 用作动词，意为「为……配备人员、操纵」；火箭是由人乘坐、操纵的，与它是被动关系，用过去分词 manned，manned rocket 就是「载人火箭」。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "rocket",
+          "signalSide": "passage",
+          "relation": "空格修饰火箭，作前置定语。"
+        }
+      ]
+    }
+  }
+}

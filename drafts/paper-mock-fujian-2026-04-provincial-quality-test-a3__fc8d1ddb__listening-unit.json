@@ -1,0 +1,983 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a3",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "M: Hey, the Photography Club is organizing a field trip to the botanical park this Saturday. Would you like to join us?\nW: I’d love to see the flowers, but I have a basketball match in the morning.",
+      "translationZh": "嘿，摄影社这周六要组织去植物园实地游览。你想和我们一起去吗？\n我很想去看花，但我上午有一场篮球比赛。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "男士邀请女士周六参加摄影社组织的植物园出游，女士说起自己当天上午的安排。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "嘿，摄影社这周六要组织去植物园实地游览。"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "你想和我们一起去吗？"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "我很想去看花，但我上午有一场篮球比赛。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "W: Tom, we didn’t see you at the picnic yesterday. Hope everything’s alright.\nM: I was engaged in woodcarving with my grandfather. I’m sorry. I forgot to call you.\nW: That’s OK.",
+      "translationZh": "汤姆，昨天野餐时没看到你。希望你一切都好。\n我当时在和爷爷一起做木雕。对不起，我忘了给你打电话。\n没关系。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "女士问汤姆昨天为什么没来野餐，汤姆说明当时在做什么并向她道歉。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "汤姆，昨天野餐时没看到你。"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "希望你一切都好。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "我当时在和爷爷一起做木雕。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "对不起。"
+        },
+        {
+          "id": "listening-text-2:5",
+          "zh": "我忘了给你打电话。"
+        },
+        {
+          "id": "listening-text-2:6",
+          "zh": "没关系。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: Jason, have you finished that new historical novel? The reviews claim the storytelling is a bit dry.\nM: I have. Honestly, I think it’s well-researched, interesting and appealing.\nW: That’s a surprise. Most people find it hard to stay focused while reading it.",
+      "translationZh": "杰森，那本新出的历史小说你读完了吗？书评说它的叙事有点枯燥。\n读完了。说实话，我觉得它考据扎实，有趣又吸引人。\n这倒让我挺意外。大多数人读的时候都很难集中注意力。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "小说"
+      },
+      "summaryZh": "女士和杰森谈论一本新出的历史小说，说起书评和其他读者对这本书的看法。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "杰森，那本新出的历史小说你读完了吗？"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "书评说它的叙事有点枯燥。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "读完了。"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "说实话，我觉得它考据扎实，有趣又吸引人。"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "这倒让我挺意外。"
+        },
+        {
+          "id": "listening-text-3:6",
+          "zh": "大多数人读的时候都很难集中注意力。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "W: I nearly lost all my personal data on my computer.\nM: Really? But how?\nW: An email virus infected my computer.\nM: Poor you. We must be careful about what we click.",
+      "translationZh": "我电脑里的个人数据差点全丢了。\n真的吗？怎么回事？\n一封邮件里的病毒感染了我的电脑。\n真倒霉。我们点东西的时候一定要小心。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "科学与技术",
+        "subtopic": "网络安全"
+      },
+      "summaryZh": "女士说自己电脑里的个人数据差点全丢了，男士问明原因后给出提醒。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "我电脑里的个人数据差点全丢了。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "真的吗？"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "怎么回事？"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "一封邮件里的病毒感染了我的电脑。"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "真倒霉。"
+        },
+        {
+          "id": "listening-text-4:6",
+          "zh": "我们点东西的时候一定要小心。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: Carter, I’m thinking of cycling to work on the new bike paths.\nM: Well, I was worried about the traffic, but since they’re car-free, I’m all for it!",
+      "translationZh": "卡特，我在考虑沿着新修的自行车道骑车上班。\n嗯，我原本担心路上车多，不过既然这些车道不让汽车通行，我完全赞成！",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "健康的生活方式"
+      },
+      "summaryZh": "女士说打算沿新修的自行车道骑车上班，卡特谈了自己对这件事的看法。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "卡特，我在考虑沿着新修的自行车道骑车上班。"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "嗯，我原本担心路上车多，不过既然这些车道不让汽车通行，我完全赞成！"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "W: Mike, I’m back to fix that old watch we talked about yesterday.\nM: Ah, your grandfather’s? Let me see... It’s a tough job. The basic cleaning is $60, and the internal repair costs another $120.\nW: I see. My dad really treasures it. Can I have it by this Thursday?\nM: That’s a “rush job”, so there’s an extra $20.\nW: No problem. I’m glad your shop is still open at this hour.",
+      "translationZh": "迈克，我回来修昨天说过的那块旧手表了。\n哦，是你爷爷的那块吧？我看看……这活儿不好干。基础清洗要 60 美元，内部维修还要再加 120 美元。\n明白了。我爸爸特别珍视这块表。这周四之前能给我吗？\n那就算“加急活儿”了，要额外加 20 美元。\n没问题。真高兴这么晚了你的店还开着。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士把一块旧手表带到迈克的店里，两人谈价钱和取表时间。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "迈克，我回来修昨天说过的那块旧手表了。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "哦，是你爷爷的那块吧？"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "我看看……"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "这活儿不好干。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "基础清洗要 60 美元，内部维修还要再加 120 美元。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "明白了。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "我爸爸特别珍视这块表。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "这周四之前能给我吗？"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "那就算“加急活儿”了，要额外加 20 美元。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "没问题。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "真高兴这么晚了你的店还开着。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9",
+        "question:listening:10"
+      ],
+      "transcript": "W: Welcome to the registration desk for the City Exploration Challenge.\nM: Thanks. I’m with the Red Team. I was supposed to meet my team leader at the library, but I got lost.\nW: No worries. You’re at the city square, the starting point. Have you downloaded the task app?\nM: Is that for GPS guidance?\nW: It can do that, but we mainly use it for uploading photos of the landmarks to earn points.\nM: Got it. And what’s the prize?\nW: A one-year pass to the local museum.\nM: Sounds great!",
+      "translationZh": "欢迎来到城市探索挑战赛报名处。\n谢谢。我是红队的。我本来要在图书馆和队长碰头，结果迷路了。\n别担心。你现在就在城市广场，这里是起点。你下载任务应用了吗？\n它是用来导航的吗？\n它能导航，不过我们主要用它上传地标照片来赚积分。\n明白了。奖品是什么？\n本地博物馆的一年通票。\n听起来很棒！",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "社区生活"
+      },
+      "summaryZh": "一名参加城市探索挑战赛的男士迷了路，向女士打听比赛的任务应用和奖品。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "欢迎来到城市探索挑战赛报名处。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "谢谢。"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "我是红队的。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "我本来要在图书馆和队长碰头，结果迷路了。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "别担心。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "你现在就在城市广场，这里是起点。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "你下载任务应用了吗？"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "它是用来导航的吗？"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "它能导航，不过我们主要用它上传地标照片来赚积分。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "明白了。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "奖品是什么？"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "本地博物馆的一年通票。"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "听起来很棒！"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:11",
+        "question:listening:12",
+        "question:listening:13"
+      ],
+      "transcript": "M: I’m speaking with Chen Hui, a student whose graduation video in London has recently become a hit. Chen Hui, you chose to wear traditional Chinese clothing on stage. Why?\nW: Many international students there wear their national dress for graduation. I wanted to show my cultural identity, but it had to be practical.\nM: How did you make it?\nW: You know, I love the original color! But traditional sets are often too heavy. So, I replaced the thick material with a lighter fabric and shortened the sleeves.\nM: That’s probably why millions of people liked your video. What’s the most common question you get now?\nW: People keep asking where they can purchase such an outfit.\nM: Are you planning to start a business or apply for a project on this?\nW: Not yet. I’m going to post a video next week to show people how to change and improve their own traditional clothes.",
+      "translationZh": "我现在采访的是陈慧，她在伦敦的毕业视频最近走红了。陈慧，你选择穿着中国传统服装上台。为什么？\n那里很多国际学生毕业时都穿本国的民族服装。我想展现自己的文化身份，但衣服也得实用。\n你是怎么做的？\n你知道，我很喜欢它原本的颜色！可传统的成套服装往往太重。所以我把厚料子换成了更轻的面料，还把袖子改短了。\n这大概就是几百万人喜欢你视频的原因吧。你现在最常被问到的问题是什么？\n大家一直在问哪里能买到这样一套衣服。\n你打算以此创业，或者申请一个相关项目吗？\n还没有。我下周会发一个视频，教大家如何改造和改良自己的传统服装。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "历史、社会与文化",
+        "subtopic": "文化习俗"
+      },
+      "summaryZh": "主持人采访毕业视频在网上走红的留学生陈慧，谈她毕业典礼上的着装和今后打算。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "我现在采访的是陈慧，她在伦敦的毕业视频最近走红了。"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "陈慧，你选择穿着中国传统服装上台。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "为什么？"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "那里很多国际学生毕业时都穿本国的民族服装。"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "我想展现自己的文化身份，但衣服也得实用。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "你是怎么做的？"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "你知道，我很喜欢它原本的颜色！"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "可传统的成套服装往往太重。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "所以我把厚料子换成了更轻的面料，还把袖子改短了。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "这大概就是几百万人喜欢你视频的原因吧。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "你现在最常被问到的问题是什么？"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "大家一直在问哪里能买到这样一套衣服。"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "你打算以此创业，或者申请一个相关项目吗？"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "还没有。"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "我下周会发一个视频，教大家如何改造和改良自己的传统服装。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16",
+        "question:listening:17"
+      ],
+      "transcript": "M: Hello, Professor Smith. I’m Leo Campbell. I’m working on my entry for the School Labor Education Innovation Competition. My teacher suggested I come to you for advice.\nW: Ah, yes, Leo. I’ve read your plan. What exactly is this competition about?\nM: It’s a city-wide student competition. The highlight of the competition is to combine traditional labor skills with modern technology. I’ve decided to design a school vegetable garden management system.\nW: What inspired you?\nM: Well, growing vegetables is common, but most of the projects are not so attractive. I believe many students would love to take part if the system is smart and interesting. Do you think it will work?\nW: Definitely!\nM: But I got stuck. Do you have any suggestions?\nW: I think you’d better not make it just a garden but a station, where students learn to work, observe plants, and record growth.\nM: Great!\nW: There’s a small sensor device in your design. Is it just for recording temperature?\nM: No, it has several uses. It collects light and soil data, and helps students decide when to water or feed the plants.\nW: That’s creative.",
+      "translationZh": "您好，史密斯教授。我是利奥·坎贝尔。我正在准备学校劳动教育创新大赛的参赛作品。我的老师建议我来向您请教。\n啊，是的，利奥。我看过你的方案了。这个比赛具体是关于什么的？\n这是一个全市范围的学生比赛。比赛的亮点是把传统劳动技能与现代科技结合起来。我决定设计一个校园菜园管理系统。\n是什么启发了你？\n嗯，种菜很常见，但大多数这类项目都不太吸引人。我相信，如果系统智能又有趣，很多同学都会愿意参加。您觉得它能行吗？\n当然能！\n可是我卡住了。您有什么建议吗？\n我觉得你最好别把它只做成一个菜园，而是做成一个站点，让学生在那里学习劳动、观察植物、记录生长。\n太好了！\n你的设计里有一个小型传感装置。它只是用来记录温度的吗？\n不，它有好几种用途。它收集光照和土壤数据，帮助学生决定什么时候给植物浇水或施肥。\n这很有创意。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "劳动实践"
+      },
+      "summaryZh": "学生利奥带着劳动教育创新大赛的参赛方案去见史密斯教授，两人讨论他的设计。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "您好，史密斯教授。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "我是利奥·坎贝尔。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "我正在准备学校劳动教育创新大赛的参赛作品。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "我的老师建议我来向您请教。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "啊，是的，利奥。"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "我看过你的方案了。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "这个比赛具体是关于什么的？"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "这是一个全市范围的学生比赛。"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "比赛的亮点是把传统劳动技能与现代科技结合起来。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "我决定设计一个校园菜园管理系统。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "是什么启发了你？"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "嗯，种菜很常见，但大多数这类项目都不太吸引人。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "我相信，如果系统智能又有趣，很多同学都会愿意参加。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "您觉得它能行吗？"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "当然能！"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "可是我卡住了。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "您有什么建议吗？"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "我觉得你最好别把它只做成一个菜园，而是做成一个站点，让学生在那里学习劳动、观察植物、记录生长。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "太好了！"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "你的设计里有一个小型传感装置。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "它只是用来记录温度的吗？"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "不，它有好几种用途。"
+        },
+        {
+          "id": "listening-text-9:23",
+          "zh": "它收集光照和土壤数据，帮助学生决定什么时候给植物浇水或施肥。"
+        },
+        {
+          "id": "listening-text-9:24",
+          "zh": "这很有创意。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "As night falls, a classroom in Shenzhen comes alive with silver-haired AI learners. Lyu Pinghuang, aged 65, arrives early, joining other retirees. From text generation to image and video creation, they master digital skills step by step, using AI as a convenient tool to record stories and reconnect with their personal memories.\nIn this innovation-driven city, many elderly newcomers feel lonely after moving to look after their grandchildren and struggle to integrate into the community. Free AI night schools now provide accessible public services nearby. At first, Lyu felt totally out of place, yet she kept practicing and attended various courses.\nNow Lyu uses AI skillfully. She notes that it has enriched and brightened her life. The program now runs in\n625 communities, offering over 5,000 classes for more than 400,000 senior learners, with 8,000 more waiting to\nsign up. Technology becomes a warm companion, a symbol of the city’s kindness to its elderly.",
+      "translationZh": "夜幕降临，深圳的一间教室里热闹起来，满是银发的 AI 学员。65 岁的吕平煌早早到了，和其他退休老人一起上课。从文字生成到图片、视频制作，他们一步步掌握数字技能，把 AI 当作方便的工具来记录故事，重新连起自己的个人记忆。\n在这座创新驱动的城市，许多老人为照顾孙辈搬来后感到孤独，难以融入社区。如今，免费的 AI 夜校在家门口提供方便可及的公共服务。起初，吕平煌觉得自己完全格格不入，但她坚持练习，还上了各种课程。\n如今吕平煌已能熟练使用 AI。她说 AI 让她的生活更丰富、更明亮。这个项目目前已在 625 个社区开展，开设 5000 多个班，服务 40 多万名老年学员，另有 8000 人在排队等着报名。科技成了温暖的陪伴，象征着这座城市对老年人的善意。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "终身学习"
+      },
+      "summaryZh": "短文介绍深圳社区开设的免费 AI 夜校，以及学员吕平煌在那里的学习经历。"
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "周六上午女士打算做什么？",
+      "optionTranslationsZh": {
+        "A": "报名加入一个社团。",
+        "B": "赏花。",
+        "C": "参加一场比赛。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’d love to see the flowers, but I have a basketball match in the morning."
+      },
+      "reasonZh": "“参加比赛”就是女士说的上午有一场篮球赛（a basketball match in the morning），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "摄影社（the Photography Club）是这次出游的组织者，男士是邀请女士去植物园，没说让她报名入社。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "女士确实想去看花（love to see the flowers），但紧接着用 but 说上午有比赛，看花去不成。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "汤姆为什么没去野餐？",
+      "optionTranslationsZh": {
+        "A": "他生病了。",
+        "B": "他错过了电话。",
+        "C": "他忙于一项手工活。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I was engaged in woodcarving with my grandfather."
+      },
+      "reasonZh": "“忙于手工活”就是汤姆说的当时在和爷爷做木雕（engaged in woodcarving），木雕属于手工艺，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "汤姆说的是他自己忘了给对方打电话（forgot to call you），不是没接到别人的电话，这也不是他缺席的原因。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "男士觉得这本书怎么样？",
+      "optionTranslationsZh": {
+        "A": "引人入胜。",
+        "B": "好笑逗乐。",
+        "C": "枯燥乏味。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Honestly, I think it’s well-researched, interesting and appealing."
+      },
+      "reasonZh": "男士说这本书有趣又吸引人（interesting and appealing），“引人入胜”把这两点合在一起，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "说叙事枯燥（a bit dry）的是书评，难以集中注意力的是大多数读者，男士自己的看法正好相反。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "说话人在谈论什么？",
+      "optionTranslationsZh": {
+        "A": "个人信息。",
+        "B": "网络安全。",
+        "C": "数据恢复。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "We must be careful about what we click."
+      },
+      "reasonZh": "女士的电脑中了邮件病毒（An email virus），男士提醒点东西要小心，两人谈的都是上网时的安全问题，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "个人数据（personal data）是女士差点丢失的东西，是中毒的后果，两人接着谈的是病毒和怎样防范。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "女士说的是数据差点丢了（nearly lost），并没有真丢，两人也没谈怎么找回数据。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "男士对骑车上班持什么态度？",
+      "optionTranslationsZh": {
+        "A": "赞成。",
+        "B": "拿不准。",
+        "C": "反对。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Well, I was worried about the traffic, but since they’re car-free, I’m all for it!"
+      },
+      "reasonZh": "男士先说担心交通，又用 but 转过来：车道不走汽车，所以他完全赞成（I’m all for it），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "担心交通（I was worried about the traffic）用的是过去时，是男士原先的顾虑，后半句已经表态支持。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士一共要付多少钱？",
+      "optionTranslationsZh": {
+        "A": "120 美元。",
+        "B": "180 美元。",
+        "C": "200 美元。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "That’s a “rush job”, so there’s an extra $20."
+      },
+      "reasonZh": "基础清洗 60 美元，内部维修再加 120 美元，女士要周四前取表，算加急再加 20 美元：60 + 120 + 20 = 200 美元，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "120 美元只是内部维修（the internal repair costs another $120）一项，还要加上清洗和加急的钱。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "180 美元是清洗加维修（60 + 120），漏算了周四前取表要付的加急费 20 美元。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "说话人之间是什么关系？",
+      "optionTranslationsZh": {
+        "A": "修理工和顾客。",
+        "B": "父亲和女儿。",
+        "C": "售货员和顾客。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Mike, I’m back to fix that old watch we talked about yesterday."
+      },
+      "reasonZh": "女士回来修昨天谈过的旧手表（back to fix that old watch），男士报清洗和维修的价钱，她还说庆幸他的店还开着，可见男士是修表师傅，女士是顾客，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士说的爸爸（My dad）是珍视这块表的人，不在对话里，她称对面的男士为迈克（Mike）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士报的是清洗和维修的费用（basic cleaning … internal repair），这是修表，不是卖东西。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "对话发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在图书馆里。",
+        "B": "在城市广场。",
+        "C": "在博物馆。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "You’re at the city square, the starting point."
+      },
+      "reasonZh": "女士告诉男士他现在就在城市广场（You’re at the city square），选项沿用原词，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "图书馆（at the library）是男士原本要和队长碰头的地方，他迷了路，没到那里。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "博物馆（the local museum）是奖品一年通票的使用地点，不是两人说话的地方。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "这个应用主要用来做什么？",
+      "optionTranslationsZh": {
+        "A": "提供 GPS 定位。",
+        "B": "发送照片作为凭证。",
+        "C": "介绍地标。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "It can do that, but we mainly use it for uploading photos of the landmarks to earn points."
+      },
+      "reasonZh": "女士说应用主要用来上传地标照片赚积分（mainly use it for uploading photos），上传照片就是交照片作凭证，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "导航（GPS guidance）是男士的猜测，女士说应用能导航，但用 but 转到主要用途是上传照片。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "地标（the landmarks）是要拍照上传的对象，应用用来上传它们的照片，不是介绍地标。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士是谁？",
+      "optionTranslationsZh": {
+        "A": "一名队长。",
+        "B": "一名本地游客。",
+        "C": "一名活动组织者。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Welcome to the registration desk for the City Exploration Challenge."
+      },
+      "reasonZh": "女士在城市探索挑战赛报名处迎接男士（Welcome to the registration desk），还给他讲任务应用和奖品，可见她是主办方的工作人员，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "队长（my team leader）是男士要去图书馆见的人，他迷了路才来到这里，女士不是他的队长。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "本地（local）出现在奖品本地博物馆（the local museum）里，女士在报名处讲比赛规则，不是游客。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士为什么在毕业典礼上穿特别的服装？",
+      "optionTranslationsZh": {
+        "A": "为了吸引粉丝的注意。",
+        "B": "为了展示她的文化背景。",
+        "C": "为了保护她的民族服装。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I wanted to show my cultural identity, but it had to be practical."
+      },
+      "reasonZh": "“展示文化背景”就是陈慧说的想展现自己的文化身份（show my cultural identity），选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "民族服装（national dress）出现在她说的很多国际学生毕业时都穿民族服装，这是在讲当地常见做法，她并没说要保护服装。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士是怎样改造她的服装的？",
+      "optionTranslationsZh": {
+        "A": "把颜色调亮。",
+        "B": "改用更轻的面料。",
+        "C": "把袖子加长。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "So, I replaced the thick material with a lighter fabric and shortened the sleeves."
+      },
+      "reasonZh": "“改用更轻的面料”就是陈慧说的把厚料子换成更轻的布料（replaced the thick material with a lighter fabric），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "陈慧说喜欢原来的颜色（I love the original color），颜色是保留下来的，没有调亮。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "她是把袖子剪短（shortened the sleeves），选项说加长，方向正好相反。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士下周要做什么？",
+      "optionTranslationsZh": {
+        "A": "开一家自己的服装店。",
+        "B": "申请一个新项目。",
+        "C": "分享一个自己动手改衣服的视频。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’m going to post a video next week to show people how to change and improve their own traditional clothes."
+      },
+      "reasonZh": "陈慧说下周要发视频（post a video next week），教大家改造自己的传统服装（change and improve their own traditional clothes），就是分享动手改衣的视频，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "创业（start a business）是主持人提问时的设想，陈慧回答还没有（Not yet）。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "申请项目（apply for a project）也是主持人问题里的另一种设想，同样被陈慧的 Not yet 否定了。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "利奥为什么去拜访史密斯教授？",
+      "optionTranslationsZh": {
+        "A": "为了征求建议。",
+        "B": "为了交一个项目。",
+        "C": "为了检查一个系统。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "My teacher suggested I come to you for advice."
+      },
+      "reasonZh": "“征求建议”就是利奥说的老师让他来向教授请教（come to you for advice），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "教授说已经看过他的方案（I’ve read your plan），利奥不是来交作品的；project 是他说同类项目大多不吸引人时用的词。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "管理系统（management system）是利奥正在设计的作品，他说自己卡住了（I got stuck），是来要主意，不是来检查系统。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "这个比赛的重点是什么？",
+      "optionTranslationsZh": {
+        "A": "吸引全市的学生。",
+        "B": "把劳动与科技结合起来。",
+        "C": "推广一种管理系统。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "The highlight of the competition is to combine traditional labor skills with modern technology."
+      },
+      "reasonZh": "“把劳动与科技结合”就是利奥说的比赛亮点：传统劳动技能与现代科技相结合（combine traditional labor skills with modern technology），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "全市范围（city-wide）说的是这是一个面向全市学生的比赛，讲的是比赛范围，不是比赛的重点。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "管理系统（management system）是利奥自己决定设计的参赛作品，不是比赛本身要推广的东西。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "是什么促使利奥做这个设计？",
+      "optionTranslationsZh": {
+        "A": "让学生更好地参与进来。",
+        "B": "提升劳动技能。",
+        "C": "提高蔬菜产量。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I believe many students would love to take part if the system is smart and interesting."
+      },
+      "reasonZh": "教授问他受什么启发，利奥说种菜项目大多不吸引人，系统若智能有趣，很多同学会愿意参加（would love to take part），他图的是让学生更投入，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "传统劳动技能（traditional labor skills）是利奥介绍比赛亮点时说的，是比赛的要求，不是他做设计的动机。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "种菜（growing vegetables）利奥只说很常见、不够吸引人，他关心的是学生愿不愿参加，没谈产量。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "这个传感装置有什么作用？",
+      "optionTranslationsZh": {
+        "A": "自动给植物浇水。",
+        "B": "加快种植进度。",
+        "C": "为照料植物提供指导。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "It collects light and soil data, and helps students decide when to water or feed the plants."
+      },
+      "reasonZh": "传感器收集光照和土壤数据，帮学生决定何时浇水施肥（helps students decide when to water or feed the plants），这就是为照料植物提供指导，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "浇水（water … the plants）是学生看了数据后自己决定去做的事，传感器只帮着判断时机，并不自动浇水。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "这个项目的目标学员是谁？",
+      "optionTranslationsZh": {
+        "A": "AI 设计师。",
+        "B": "老年人。",
+        "C": "年轻人。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "As night falls, a classroom in Shenzhen comes alive with silver-haired AI learners."
+      },
+      "reasonZh": "教室里是满头银发的 AI 学员（silver-haired AI learners），后面又说 65 岁的吕平煌和其他退休老人一起上课，学员是老年人，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "AI 是老人们要学会使用的工具（using AI as a convenient tool），他们用它记录故事，不是设计 AI 的人。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "吕平煌起初感觉如何？",
+      "optionTranslationsZh": {
+        "A": "不自在。",
+        "B": "难为情。",
+        "C": "困惑。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "At first, Lyu felt totally out of place, yet she kept practicing and attended various courses."
+      },
+      "reasonZh": "“不自在”就是吕平煌起初觉得自己完全格格不入（felt totally out of place），选 A。"
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "这个项目情况怎么样？",
+      "optionTranslationsZh": {
+        "A": "很有挑战性。",
+        "B": "能赚钱。",
+        "C": "很受欢迎。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "The program now runs in\n625 communities, offering over 5,000 classes for more than 400,000 senior learners, with 8,000 more waiting to\nsign up."
+      },
+      "reasonZh": "项目已在 625 个社区开设 5000 多个班，服务 40 多万名老年学员，还有 8000 人排队等着报名（waiting to sign up），可见很受欢迎，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "原文说这是免费的 AI 夜校（Free AI night schools），作为公共服务开在家门口，没有讲赚钱。"
+        }
+      ]
+    }
+  }
+}

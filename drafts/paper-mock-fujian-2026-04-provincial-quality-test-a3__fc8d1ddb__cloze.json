@@ -1,0 +1,1934 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a3",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze": {
+      "overview": "丹尼尔和马丁兄弟俩都有全职工作，业余时间为生活困难的人免费修整草坪、做清洁。四年前一位买不起药的客户让他们开始义务服务，如今他们在网上分享经历，希望带动更多人伸出援手。",
+      "fullTranslationZh": "丹尼尔和马丁都是全职上班族——丹尼尔做园林绿化，马丁在化工行业工作。但不上班的时候，他们就外出帮助那些勉强维持生计的人。\n最初每周一次的免费草坪养护，如今又发展出另一项善举：免费清洁服务。无论是车道还是人行道，兄弟俩都随时到场帮忙，分文不取。“你永远不知道别人正在经历什么，”马丁说，“这也许只是一次清洁服务，却能让他们这一天心情变好，甚至改变他们看待生活的方式。”\n他们的这项使命始于四年前。当时兄弟俩和父亲一起做一份有偿的草坪养护活，遇到一位客户，她坦言自己买不起药。丹尼尔清楚地记得那一刻：“从那一刻起，我们看到了她脸上的神情。”于是他们决定免费为她打理草坪，并重新调整了日程，每周至少留出一天帮助有需要的人——免费清理杂草丛生的空地和无人打理的院子。不久之后，清洁服务也成了他们日常的一部分。如今他们在一个视频平台上分享自己的工作，两个频道的订阅者都已超过 45 万。\n对丹尼尔和马丁来说，这一切都归结为一个简单的目标：鼓励他人做出改变。“我们希望激励人们伸出援手，让慷慨之风传遍整座城市，”丹尼尔说。",
+      "mainLine": {
+        "theme": {
+          "text": "兄弟俩无偿帮助困难的人，是想鼓励更多人行动起来（encouraging others to make a difference）。",
+          "quote": "encouraging others to make a difference"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:1",
+            "text": "兄弟俩都有全职工作，业余时间外出帮助生活拮据的人。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+            "text": "免费服务从修草坪扩展到清洁，马丁相信小事也能温暖人心。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+            "text": "起因是一位买不起药的客户，后来每周义务帮忙并上网分享。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+            "text": "他们的目标很简单：鼓励更多人伸出援手。"
+          }
+        ],
+        "emotion": ""
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "cloze-ls-1",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+          "sourceText": "So they decided to do her lawn for free and restructured their __50__ to reserve at least one day a week for helping those in need – tackling overgrown lots and __51__ yards at no cost.",
+          "displayText": "So they decided to do her lawn for free and restructured their schedule to reserve at least one day a week for helping those in need – tackling overgrown lots and ignored yards at no cost.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:50",
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:51"
+          ],
+          "translationZh": "于是他们决定免费为她打理草坪，并重新调整了日程，每周至少留出一天帮助有需要的人——免费清理杂草丛生的空地和无人打理的院子。",
+          "analysisZh": "主干是 they decided … and restructured their schedule：主语 they 带两个并列谓语，decided to do her lawn for free（决定免费给她修草坪）和 restructured their schedule（调整日程）。不定式 to reserve at least one day a week 说明调整日程的目的，for helping those in need 说明留出这一天做什么。破折号后的 tackling overgrown lots and ignored yards at no cost 具体说明怎样帮人：tackling 带两个并列宾语 overgrown lots 和 ignored yards，at no cost 表示不收费。",
+          "underlineRanges": [
+            {
+              "start": 8,
+              "end": 39,
+              "quote": "decided to do her lawn for free"
+            },
+            {
+              "start": 44,
+              "end": 71,
+              "quote": "restructured their schedule"
+            },
+            {
+              "start": 135,
+              "end": 176,
+              "quote": "tackling overgrown lots and ignored yards"
+            }
+          ]
+        },
+        {
+          "sentenceId": "cloze-ls-2",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+          "sourceText": "While working a __47__ lawn care job with their father, they met a client who admitted she couldn’t __48__ her medicine.",
+          "displayText": "While working a paid lawn care job with their father, they met a client who admitted she couldn’t afford her medicine.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:47",
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:48"
+          ],
+          "translationZh": "当时兄弟俩和父亲一起做一份有偿的草坪养护活，遇到一位客户，她坦言自己买不起药。",
+          "analysisZh": "主干是 they met a client（他们遇到一位客户）。句首 While working a paid lawn care job with their father 是时间状语，相当于 while they were working …，working 的逻辑主语就是 they。who admitted … 是定语从句，修饰 a client；admitted 后面接省略了 that 的宾语从句 she couldn’t afford her medicine，交代客户坦白的内容。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 34,
+              "quote": "While working a paid lawn care job"
+            },
+            {
+              "start": 54,
+              "end": 71,
+              "quote": "they met a client"
+            },
+            {
+              "start": 72,
+              "end": 117,
+              "quote": "who admitted she couldn’t afford her medicine"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:1"
+              ],
+              "start": 0,
+              "end": 60,
+              "quote": "丹尼尔和马丁都是全职上班族——丹尼尔做园林绿化，马丁在化工行业工作。但不上班的时候，他们就外出帮助那些勉强维持生计的人。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2"
+              ],
+              "start": 61,
+              "end": 183,
+              "quote": "最初每周一次的免费草坪养护，如今又发展出另一项善举：免费清洁服务。无论是车道还是人行道，兄弟俩都随时到场帮忙，分文不取。“你永远不知道别人正在经历什么，”马丁说，“这也许只是一次清洁服务，却能让他们这一天心情变好，甚至改变他们看待生活的方式。”"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3"
+              ],
+              "start": 184,
+              "end": 388,
+              "quote": "他们的这项使命始于四年前。当时兄弟俩和父亲一起做一份有偿的草坪养护活，遇到一位客户，她坦言自己买不起药。丹尼尔清楚地记得那一刻：“从那一刻起，我们看到了她脸上的神情。”于是他们决定免费为她打理草坪，并重新调整了日程，每周至少留出一天帮助有需要的人——免费清理杂草丛生的空地和无人打理的院子。不久之后，清洁服务也成了他们日常的一部分。如今他们在一个视频平台上分享自己的工作，两个频道的订阅者都已超过 45 万。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4"
+              ],
+              "start": 389,
+              "end": 455,
+              "quote": "对丹尼尔和马丁来说，这一切都归结为一个简单的目标：鼓励他人做出改变。“我们希望激励人们伸出援手，让慷慨之风传遍整座城市，”丹尼尔说。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:1",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:1",
+            "text": "Daniel and Martin both work full-time – Daniel as a landscaper, Martin in the chemical industry. But when they’re not on the clock, they’re out helping people who are struggling to make ends meet."
+          },
+          {
+            "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+            "text": "What started as free lawn care once a week has now grown into another act: free cleaning service. Whether it’s a driveway or sidewalk, the brothers show up ready to help – no payment required. “You never know what people are going through,” Martin said. “It may just be cleaning service, but it can brighten their day and even change how they see life.”"
+          },
+          {
+            "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+            "text": "Their mission kicked off four years ago. While working a paid lawn care job with their father, they met a client who admitted she couldn’t afford her medicine. Daniel recalls the moment clearly: “From there, we saw the look on her face.” So they decided to do her lawn for free and restructured their schedule to reserve at least one day a week for helping those in need – tackling overgrown lots and ignored yards at no cost. Soon after, cleaning service became part of their routine. Now on a video platform, they share their work, where their two channels have grown to over 450,000 subscribers each."
+          },
+          {
+            "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+            "text": "For Daniel and Martin, it all comes down to one simple goal: encouraging others to make a difference. “We hope to motivate people to lend a hand and spread generosity throughout the city,” Daniel said."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:1",
+                "start": 166,
+                "end": 194,
+                "quote": "struggling to make ends meet"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:1",
+                "start": 51,
+                "end": 57,
+                "quote": "勉强维持生计"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:41"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:41",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:1",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:1",
+                "start": 144,
+                "end": 151,
+                "quote": "helping"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:1",
+                "start": 47,
+                "end": 49,
+                "quote": "帮助"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 78,
+                "end": 99,
+                "quote": "free cleaning service"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 16,
+                "end": 30,
+                "quote": "free lawn care"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 26,
+                "end": 32,
+                "quote": "免费清洁服务"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 7,
+                "end": 13,
+                "quote": "免费草坪养护"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:42"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:42",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 70,
+                "end": 73,
+                "quote": "act"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 23,
+                "end": 25,
+                "quote": "善举"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 166,
+                "end": 173,
+                "quote": "to help"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 176,
+                "end": 195,
+                "quote": "no payment required"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 52,
+                "end": 54,
+                "quote": "帮忙"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 55,
+                "end": 59,
+                "quote": "分文不取"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:43"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:43",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 156,
+                "end": 161,
+                "quote": "ready"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 48,
+                "end": 50,
+                "quote": "随时"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 213,
+                "end": 228,
+                "quote": "what people are"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 67,
+                "end": 75,
+                "quote": "别人正在经历什么"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:44"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:44",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 225,
+                "end": 238,
+                "quote": "going through"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 69,
+                "end": 73,
+                "quote": "正在经历"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 303,
+                "end": 312,
+                "quote": "their day"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 313,
+                "end": 346,
+                "quote": "and even change how they see life"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 99,
+                "end": 102,
+                "quote": "这一天"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 107,
+                "end": 120,
+                "quote": "甚至改变他们看待生活的方式"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:45"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:45",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 299,
+                "end": 307,
+                "quote": "brighten"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:2",
+                "start": 102,
+                "end": 106,
+                "quote": "心情变好"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 13,
+                "end": 38,
+                "quote": "kicked off four years ago"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 347,
+                "end": 368,
+                "quote": "helping those in need"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 7,
+                "end": 12,
+                "quote": "始于四年前"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 116,
+                "end": 123,
+                "quote": "帮助有需要的人"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:46"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:46",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 6,
+                "end": 13,
+                "quote": "mission"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 5,
+                "end": 7,
+                "quote": "使命"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 257,
+                "end": 277,
+                "quote": "do her lawn for free"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 90,
+                "end": 98,
+                "quote": "免费为她打理草坪"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:47"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:47",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 57,
+                "end": 61,
+                "quote": "paid"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 26,
+                "end": 29,
+                "quote": "有偿的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 147,
+                "end": 159,
+                "quote": "her medicine"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 257,
+                "end": 277,
+                "quote": "do her lawn for free"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 50,
+                "end": 51,
+                "quote": "药"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 90,
+                "end": 98,
+                "quote": "免费为她打理草坪"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:48"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:48",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 139,
+                "end": 145,
+                "quote": "afford"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 47,
+                "end": 50,
+                "quote": "买不起"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 215,
+                "end": 235,
+                "quote": "the look on her face"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 76,
+                "end": 82,
+                "quote": "她脸上的神情"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:49"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:49",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 186,
+                "end": 193,
+                "quote": "clearly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 55,
+                "end": 58,
+                "quote": "清楚地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 311,
+                "end": 342,
+                "quote": "reserve at least one day a week"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 108,
+                "end": 116,
+                "quote": "每周至少留出一天"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:50"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:50",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 301,
+                "end": 309,
+                "quote": "schedule"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 105,
+                "end": 107,
+                "quote": "日程"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 380,
+                "end": 394,
+                "quote": "overgrown lots"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 129,
+                "end": 136,
+                "quote": "杂草丛生的空地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:51"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:51",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 401,
+                "end": 408,
+                "quote": "ignored"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 137,
+                "end": 142,
+                "quote": "无人打理的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 319,
+                "end": 342,
+                "quote": "at least one day a week"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 108,
+                "end": 116,
+                "quote": "每周至少留出一天"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:52"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:52",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 477,
+                "end": 484,
+                "quote": "routine"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 159,
+                "end": 161,
+                "quote": "日常"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 486,
+                "end": 505,
+                "quote": "on a video platform"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 575,
+                "end": 594,
+                "quote": "450,000 subscribers"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 170,
+                "end": 178,
+                "quote": "在一个视频平台上"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 191,
+                "end": 194,
+                "quote": "订阅者"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:53"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:53",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 516,
+                "end": 521,
+                "quote": "share"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 178,
+                "end": 180,
+                "quote": "分享"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "start": 23,
+                "end": 47,
+                "quote": "it all comes down to one"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "start": 61,
+                "end": 100,
+                "quote": "encouraging others to make a difference"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "start": 10,
+                "end": 19,
+                "quote": "这一切都归结为一个"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "start": 25,
+                "end": 33,
+                "quote": "鼓励他人做出改变"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:54"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:54",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "start": 48,
+                "end": 54,
+                "quote": "simple"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "start": 19,
+                "end": 22,
+                "quote": "简单的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "start": 133,
+                "end": 144,
+                "quote": "lend a hand"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "start": 43,
+                "end": 47,
+                "quote": "伸出援手"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:55"
+            ],
+            "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:55",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "start": 156,
+                "end": 166,
+                "quote": "generosity"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:4",
+                "start": 49,
+                "end": 51,
+                "quote": "慷慨"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-cloze-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:50",
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:51"
+            ],
+            "selectedSentenceId": "cloze-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 246,
+                "end": 277,
+                "quote": "decided to do her lawn for free"
+              },
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 282,
+                "end": 309,
+                "quote": "restructured their schedule"
+              },
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 373,
+                "end": 414,
+                "quote": "tackling overgrown lots and ignored yards"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 84,
+                "end": 145,
+                "quote": "于是他们决定免费为她打理草坪，并重新调整了日程，每周至少留出一天帮助有需要的人——免费清理杂草丛生的空地和无人打理的院子。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-cloze-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:47",
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:48"
+            ],
+            "selectedSentenceId": "cloze-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 41,
+                "end": 75,
+                "quote": "While working a paid lawn care job"
+              },
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 95,
+                "end": 112,
+                "quote": "they met a client"
+              },
+              {
+                "textId": "done-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 113,
+                "end": 158,
+                "quote": "who admitted she couldn’t afford her medicine"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-fujian-2026-04-provincial-quality-test-a3:cloze:3",
+                "start": 13,
+                "end": 52,
+                "quote": "当时兄弟俩和父亲一起做一份有偿的草坪养护活，遇到一位客户，她坦言自己买不起药。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:41": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "main",
+      "context": "兄弟俩下班后外出为生活拮据的人做的事，是全文的主线动作，要表示出力帮人。",
+      "find": {
+        "check": "echo",
+        "text": "宾语是勉强维持生计的人（struggling to make ends meet），第三段又说每周留一天帮助有需要的人（helping those in need）。",
+        "quotes": [
+          "struggling to make ends meet",
+          "helping those in need"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "帮助",
+        "reason": "兄弟俩下班后外出为生活拮据的人做的事，是全文的主线动作，要表示出力帮人。动词看复现：宾语是勉强维持生计的人（struggling to make ends meet），第三段又说每周留一天帮助有需要的人（helping those in need）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "observing",
+          "meaning": "观察；兄弟俩是去为拮据的人（struggling to make ends meet）免费干活，不是在一旁看着。",
+          "quote": "struggling to make ends meet"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "employing",
+          "meaning": "雇用；他们的服务分文不取（no payment required），并不雇人给工钱。",
+          "quote": "no payment required"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "teaching",
+          "meaning": "教；后文写他们修草坪、做清洁（free cleaning service），是动手帮忙，不是教人。",
+          "quote": "free cleaning service"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "people who are struggling to make ends meet",
+          "signalSide": "context-after",
+          "relation": "动作的对象是勉强维持生计的人，空格要表示为他们出力。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "helping those in need",
+          "signalSide": "context-after",
+          "relation": "第三段用帮助有需要的人复现了这个动作。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:42": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:42",
+      "blankNo": 42,
+      "pos": "noun",
+      "role": "detail",
+      "context": "冒号后的免费清洁服务是继免费修草坪之后的又一件事，空格要能概括这类做法。",
+      "find": {
+        "check": "echo",
+        "text": "冒号后的免费清洁服务（free cleaning service）和前面的免费修草坪（free lawn care）同类，又一项（another）表明这也是善举。",
+        "quotes": [
+          "free cleaning service",
+          "free lawn care",
+          "another"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "行为",
+        "meaning": "不求回报的善举",
+        "reason": "冒号后的免费清洁服务是继免费修草坪之后的又一件事，空格要能概括这类做法。名词看复现：冒号后的免费清洁服务（free cleaning service）和前面的免费修草坪（free lawn care）同类，又一项（another）表明这也是善举。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "dream",
+          "meaning": "梦想；冒号后的免费清洁服务（free cleaning service）已经在做，不是还没实现的梦想。",
+          "quote": "free cleaning service"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "market",
+          "meaning": "市场；这项服务分文不取（no payment required），谈不上开拓新市场。",
+          "quote": "no payment required"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "rule",
+          "meaning": "规则；冒号后是一项具体服务（free cleaning service），不是一条规矩。",
+          "quote": "free cleaning service"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "free cleaning service",
+          "signalSide": "context-after",
+          "relation": "冒号后的免费清洁服务就是这个名词所指的内容。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "free lawn care",
+          "signalSide": "context-before",
+          "relation": "免费修草坪是第一项，又一项（another）引出同类的第二项。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:43": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:43",
+      "blankNo": 43,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "兄弟俩到场时的状态，要表示一来就乐意动手帮忙。",
+      "find": {
+        "check": "collocation",
+        "text": "空后接帮忙（to help），破折号后补充分文不取（no payment required），形容他们随叫随到、乐意出手。",
+        "quotes": [
+          "to help",
+          "no payment required"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "准备好的",
+        "meaning": "随时乐意帮忙",
+        "reason": "兄弟俩到场时的状态，要表示一来就乐意动手帮忙。形容词看搭配：空后接帮忙（to help），破折号后补充分文不取（no payment required），形容他们随叫随到、乐意出手。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "hesitant",
+          "meaning": "犹豫的；分文不取（no payment required）还主动上门，说明他们毫不迟疑。",
+          "quote": "no payment required"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "confident",
+          "meaning": "自信的；这里说的是乐不乐意出手（to help），不是对自己的本事有没有把握。",
+          "quote": "to help"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "careful",
+          "meaning": "小心的；破折号后强调分文不取（no payment required），写的是热心，不是做事谨慎。",
+          "quote": "no payment required"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "to help",
+          "signalSide": "context-after",
+          "targetText": "ready to help",
+          "relation": "准备好去帮忙，即一到场就乐意动手。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "no payment required",
+          "signalSide": "context-after",
+          "relation": "分文不取说明他们帮忙是自愿、主动的。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:44": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:44",
+      "blankNo": 44,
+      "pos": "phrase",
+      "role": "detail",
+      "context": "马丁说你永远不知道别人正面对什么，要表示正在经受的处境。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "受助的是勉强维持生计的人（struggling to make ends meet），后句说服务能改变他们看待生活的方式（change how they see life），指他们经受的难处。",
+        "quotes": [
+          "struggling to make ends meet",
+          "change how they see life"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "经受，经历",
+        "meaning": "正在承受的难处",
+        "reason": "马丁说你永远不知道别人正面对什么，要表示正在经受的处境。词组看语境义：受助的是勉强维持生计的人（struggling to make ends meet），后句说服务能改变他们看待生活的方式（change how they see life），指他们经受的难处。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "dreaming of",
+          "meaning": "梦想着；后句说服务能改变他们看待生活的方式（change how they see life），针对的是困境，不是梦想。",
+          "quote": "change how they see life"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "looking for",
+          "meaning": "寻找；兄弟俩是主动上门帮忙（show up），对方并没有在找什么。",
+          "quote": "show up"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "calling up",
+          "meaning": "打电话叫来；放进去成了人们在给谁打电话，接不上后句改变他们看待生活（change how they see life）。",
+          "quote": "change how they see life"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "what people are",
+          "signalSide": "context-before",
+          "targetText": "what people are going through",
+          "relation": "引导词（what）作这个词组的宾语，指人们正在经受的事。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "struggling to make ends meet",
+          "signalSide": "context-before",
+          "relation": "首段交代受助者生活拮据，这就是他们经受的难处。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:45": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:45",
+      "blankNo": 45,
+      "pos": "verb",
+      "role": "main",
+      "context": "马丁说清洁虽是小事，却能给人带来好心情，程度比后面改变人生态度轻一层。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是他们的一天（their day），后面递进（and even）到改变看待生活（change how they see life），前一项应是让这天变好。",
+        "quotes": [
+          "their day",
+          "and even",
+          "change how they see life"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "使快活起来",
+        "reason": "马丁说清洁虽是小事，却能给人带来好心情，程度比后面改变人生态度轻一层。动词看搭配：宾语是他们的一天（their day），后面递进（and even）到改变看待生活（change how they see life），前一项应是让这天变好。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "occupy",
+          "meaning": "占用；转折后要讲清洁的好处，占用别人的一天成了负担，接不上甚至改变看待生活（even change how they see life）。",
+          "quote": "even change how they see life"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "control",
+          "meaning": "控制；兄弟俩只是来做清洁（cleaning service），谈不上支配别人的一天。",
+          "quote": "cleaning service"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "organize",
+          "meaning": "安排；后面递进到改变看待生活的方式（change how they see life），说的是心情，不是替人安排日程。",
+          "quote": "change how they see life"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "their day",
+          "signalSide": "context-after",
+          "targetText": "brighten their day",
+          "relation": "让某人的一天亮起来，即让人心情变好。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "but",
+          "signalSide": "context-before",
+          "relation": "转折词（but）前说只是清洁这样的小事，后面要说它带来的积极作用。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:46": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:46",
+      "blankNo": 46,
+      "pos": "noun",
+      "role": "main",
+      "context": "概括兄弟俩四年来坚持做的义务帮人，是第三段追述起点的那件事。",
+      "find": {
+        "check": "echo",
+        "text": "后文讲他们从免费修草坪做起，每周留一天帮助有需要的人（helping those in need），空格概括这项坚持下来的事业。",
+        "quotes": [
+          "helping those in need"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "使命",
+        "meaning": "义务助人的事业",
+        "reason": "概括兄弟俩四年来坚持做的义务帮人，是第三段追述起点的那件事。名词看复现：后文讲他们从免费修草坪做起，每周留一天帮助有需要的人（helping those in need），空格概括这项坚持下来的事业。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "hobby",
+          "meaning": "爱好；他们特意每周留出至少一天（reserve at least one day a week）帮人，是认真的承诺，不只是消遣。",
+          "quote": "reserve at least one day a week"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "course",
+          "meaning": "课程；后文讲的是免费给客户修草坪（do her lawn for free），不是上课。",
+          "quote": "do her lawn for free"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "conflict",
+          "meaning": "冲突；四年前开始的是免费帮人（do her lawn for free），不是一场矛盾。",
+          "quote": "do her lawn for free"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "kicked off four years ago",
+          "signalSide": "context-after",
+          "relation": "始于四年前，主语应是一件持续至今的事。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "helping those in need",
+          "signalSide": "context-after",
+          "relation": "每周帮助有需要的人，就是这项使命的具体内容。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:47": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:47",
+      "blankNo": 47,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "他们当时和父亲做的是正常收钱的活，和后面的免费形成对照。",
+      "find": {
+        "check": "echo",
+        "text": "后文说他们决定免费给她修草坪（do her lawn for free），与之相对，原先那份活是收钱的。",
+        "quotes": [
+          "do her lawn for free"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "有报酬的",
+        "reason": "他们当时和父亲做的是正常收钱的活，和后面的免费形成对照。形容词看复现：后文说他们决定免费给她修草坪（do her lawn for free），与之相对，原先那份活是收钱的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "burdened",
+          "meaning": "负担重的；常用来形容人，不形容一份活（lawn care job），也引不出后面的免费（for free）。",
+          "quote": "for free"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "permanent",
+          "meaning": "永久的；一单修草坪的活（lawn care job）谈不上永久，后文的对照点是改成免费（for free）。",
+          "quote": "for free"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "steady",
+          "meaning": "稳定的；后文把这位客户的活改成免费（do her lawn for free），对照的是收不收钱，不是稳不稳定。",
+          "quote": "do her lawn for free"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "lawn care job",
+          "signalSide": "context-after",
+          "targetText": "paid lawn care job",
+          "relation": "修饰一份修草坪的工作，说明这活是收费的。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "for free",
+          "signalSide": "context-after",
+          "relation": "后文的免费与有偿形成反义对照。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:48": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:48",
+      "blankNo": 48,
+      "pos": "verb",
+      "role": "main",
+      "context": "客户坦言自己的经济困难，正是兄弟俩开始义务服务的起因。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是她的药（her medicine），兄弟俩随即决定免费给她修草坪（do her lawn for free），说明她缺的是钱。",
+        "quotes": [
+          "her medicine",
+          "do her lawn for free"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "买得起",
+        "reason": "客户坦言自己的经济困难，正是兄弟俩开始义务服务的起因。动词看搭配：宾语是她的药（her medicine），兄弟俩随即决定免费给她修草坪（do her lawn for free），说明她缺的是钱。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "receive",
+          "meaning": "收到；兄弟俩随后免费（for free）帮她，是替她省钱，说明难处在付不起钱，不是收不到药。",
+          "quote": "for free"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "switch",
+          "meaning": "更换；换不了药是用药问题，引不出兄弟俩免费（for free）帮她干活。",
+          "quote": "for free"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "store",
+          "meaning": "储存；存放药品是保管问题，兄弟俩随后免费（for free）帮她，针对的是缺钱。",
+          "quote": "for free"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "her medicine",
+          "signalSide": "context-after",
+          "targetText": "afford her medicine",
+          "relation": "买得起药，否定后就是买不起药。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "struggling to make ends meet",
+          "signalSide": "context-before",
+          "relation": "首段说他们帮的是勉强维持生计的人，这位客户就是其中之一。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:49": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:49",
+      "blankNo": 49,
+      "pos": "adverb",
+      "role": "detail",
+      "context": "丹尼尔回忆那一刻的方式，他还能说出对方当时的神情，要表示记得清楚。",
+      "find": {
+        "check": "collocation",
+        "text": "修饰回忆（recalls the moment），冒号后他说出当时看到她的神情（the look on her face），可见记得很清楚。",
+        "quotes": [
+          "recalls the moment",
+          "the look on her face"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "清楚地",
+        "reason": "丹尼尔回忆那一刻的方式，他还能说出对方当时的神情，要表示记得清楚。副词看搭配：修饰回忆（recalls the moment），冒号后他说出当时看到她的神情（the look on her face），可见记得很清楚。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "randomly",
+          "meaning": "随意地；冒号后他说出了对方的神情（the look on her face），不是随口一提。",
+          "quote": "the look on her face"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "cautiously",
+          "meaning": "谨慎地；他回忆的是她当时的神情（the look on her face），这段记忆没有要提防的地方。",
+          "quote": "the look on her face"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "nervously",
+          "meaning": "紧张地；他说的是对方的神情（the look on her face），讲那一刻印象深刻，不是他自己紧张。",
+          "quote": "the look on her face"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "recalls the moment",
+          "signalSide": "context-before",
+          "targetText": "recalls the moment clearly",
+          "relation": "修饰回忆这个动作，说明记得多清楚。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:50": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:50",
+      "blankNo": 50,
+      "pos": "noun",
+      "role": "main",
+      "context": "为了每周腾出一天帮人，他们重新安排的东西，要和时间有关。",
+      "find": {
+        "check": "collocation",
+        "text": "重新调整（restructured）的目的是每周至少留出一天（reserve at least one day a week），调整的只能是时间安排。",
+        "quotes": [
+          "restructured",
+          "reserve at least one day a week"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "日程安排",
+        "reason": "为了每周腾出一天帮人，他们重新安排的东西，要和时间有关。名词看搭配：重新调整（restructured）的目的是每周至少留出一天（reserve at least one day a week），调整的只能是时间安排。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "purpose",
+          "meaning": "目的；后面说的是每周留出一天（one day a week），调整的是时间，不是目的。",
+          "quote": "one day a week"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "investment",
+          "meaning": "投资；他们帮人分文不取（at no cost），谈不上为此调整投资。",
+          "quote": "at no cost"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "budget",
+          "meaning": "预算；留出来的是每周一天时间（one day a week），预算管的是钱。",
+          "quote": "one day a week"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "reserve at least one day a week",
+          "signalSide": "context-after",
+          "targetText": "restructured their schedule to reserve at least one day a week",
+          "relation": "调整日程是为了每周留出一天。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:51": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:51",
+      "blankNo": 51,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "和杂草丛生的空地并列，要表示疏于打理、没人管的院子。",
+      "find": {
+        "check": "echo",
+        "text": "并列连词（and）前面是杂草丛生的空地（overgrown lots），与之并列的院子也该是没人打理、等人清理的。",
+        "quotes": [
+          "overgrown lots",
+          "and"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "被忽视的",
+        "meaning": "无人打理的",
+        "reason": "和杂草丛生的空地并列，要表示疏于打理、没人管的院子。形容词看复现：并列连词（and）前面是杂草丛生的空地（overgrown lots），与之并列的院子也该是没人打理、等人清理的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "shaded",
+          "meaning": "背阴的；与杂草丛生的空地（overgrown lots）并列，要说没人打理，背不背阴不算需要帮忙。",
+          "quote": "overgrown lots"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "fenced",
+          "meaning": "有围栏的；有没有围栏和杂草丛生（overgrown lots）对不上，也说不出为什么要帮忙清理。",
+          "quote": "overgrown lots"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "preserved",
+          "meaning": "保护完好的；与杂草丛生的空地（overgrown lots）意思相反，保存完好的院子用不着清理。",
+          "quote": "overgrown lots"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "yards",
+          "signalSide": "context-after",
+          "targetText": "ignored yards",
+          "relation": "修饰院子，说明院子没人管。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "overgrown lots",
+          "signalSide": "context-before",
+          "relation": "杂草丛生与无人打理意思相近，两者并列。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:52": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:52",
+      "blankNo": 52,
+      "pos": "noun",
+      "role": "detail",
+      "context": "清洁服务很快成了他们固定要做的事，要表示日常惯例。",
+      "find": {
+        "check": "echo",
+        "text": "前面说每周固定留出一天（at least one day a week）帮人，清洁服务很快也加入，成了例行要做的一部分。",
+        "quotes": [
+          "at least one day a week"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "常规",
+        "meaning": "每周固定做的事",
+        "reason": "清洁服务很快成了他们固定要做的事，要表示日常惯例。名词看复现：前面说每周固定留出一天（at least one day a week）帮人，清洁服务很快也加入，成了例行要做的一部分。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "strategy",
+          "meaning": "策略；他们只是每周固定抽一天（one day a week）帮人干活，不是在制定策略。",
+          "quote": "one day a week"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "education",
+          "meaning": "教育；清洁服务（cleaning service）是动手干活，不属于教育。",
+          "quote": "cleaning service"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "research",
+          "meaning": "研究；他们做的是清理杂草丛生的空地（overgrown lots），不是搞研究。",
+          "quote": "overgrown lots"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "became part of their",
+          "signalSide": "context-before",
+          "targetText": "became part of their routine",
+          "relation": "成为他们日常惯例的一部分。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "at least one day a week",
+          "signalSide": "context-before",
+          "relation": "每周固定一天的安排，就是一种惯例。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:53": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:53",
+      "blankNo": 53,
+      "pos": "verb",
+      "role": "detail",
+      "context": "他们在视频平台上对自己的善举做的事，要表示公开给别人看。",
+      "find": {
+        "check": "collocation",
+        "text": "地点是视频平台（on a video platform），频道已有 45 万多订阅者（450,000 subscribers），可见他们把工作发上网给人看。",
+        "quotes": [
+          "on a video platform",
+          "450,000 subscribers"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "分享",
+        "reason": "他们在视频平台上对自己的善举做的事，要表示公开给别人看。动词看搭配：地点是视频平台（on a video platform），频道已有 45 万多订阅者（450,000 subscribers），可见他们把工作发上网给人看。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "compare",
+          "meaning": "比较；频道吸引了订阅者（450,000 subscribers），他们是在展示自己的工作，没拿去和谁比。",
+          "quote": "450,000 subscribers"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "interrupt",
+          "meaning": "打断；频道订阅者涨到 45 万（450,000 subscribers），说明内容一直在发，工作没有中断。",
+          "quote": "450,000 subscribers"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "arrange",
+          "meaning": "安排；在视频平台上（on a video platform）做的是发布内容给人看，安排工作用不着上平台。",
+          "quote": "on a video platform"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "their work",
+          "signalSide": "context-after",
+          "targetText": "share their work",
+          "relation": "把自己的工作分享出去。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "subscribers",
+          "signalSide": "context-after",
+          "relation": "订阅者说明有人在看他们发布的内容。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:54": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:54",
+      "blankNo": 54,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "兄弟俩做这一切归结成的那个目标，冒号后只有一句话，要表示纯粹不复杂。",
+      "find": {
+        "check": "collocation",
+        "text": "一切归结为（it all comes down to）一个目标，冒号后只有一句鼓励他人做出改变（encouraging others to make a difference）。",
+        "quotes": [
+          "it all comes down to",
+          "encouraging others to make a difference"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "简单的",
+        "meaning": "单纯的",
+        "reason": "兄弟俩做这一切归结成的那个目标，冒号后只有一句话，要表示纯粹不复杂。形容词看搭配：一切归结为（it all comes down to）一个目标，冒号后只有一句鼓励他人做出改变（encouraging others to make a difference）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "popular",
+          "meaning": "受欢迎的；冒号后是他们自己的心愿（encouraging others），说的是目标本身单纯，不是大众喜不喜欢。",
+          "quote": "encouraging others"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "competitive",
+          "meaning": "有竞争力的；他们免费帮人（at no cost），目标是鼓励他人（encouraging others），不与谁一争高下。",
+          "quote": "encouraging others"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "standard",
+          "meaning": "标准的；冒号后的目标是他们自己的心愿（encouraging others to make a difference），不是统一规范。",
+          "quote": "encouraging others to make a difference"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "it all comes down to one",
+          "signalSide": "context-before",
+          "targetText": "it all comes down to one simple goal",
+          "relation": "归结为一个简单的目标。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:55": {
+      "blankId": "blank:paper-mock-fujian-2026-04-provincial-quality-test-a3:55",
+      "blankNo": 55,
+      "pos": "noun",
+      "role": "main",
+      "context": "兄弟俩希望在全城传开的东西，是对他们无偿助人的点题概括。",
+      "find": {
+        "check": "echo",
+        "text": "前文的分文不取（no payment required）和这句的伸出援手（lend a hand），概括起来就是乐于给予的慷慨。",
+        "quotes": [
+          "no payment required",
+          "lend a hand"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "慷慨",
+        "meaning": "乐于无偿助人的风气",
+        "reason": "兄弟俩希望在全城传开的东西，是对他们无偿助人的点题概括。名词看复现：前文的分文不取（no payment required）和这句的伸出援手（lend a hand），概括起来就是乐于给予的慷慨。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "justice",
+          "meaning": "公正；伸出援手（lend a hand）是出于善意帮人，不是主持公道。",
+          "quote": "lend a hand"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "patience",
+          "meaning": "耐心；他们帮人分文不取（no payment required），要传开的是乐于给予，不是耐心。",
+          "quote": "no payment required"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "courage",
+          "meaning": "勇气；修草坪、做清洁这样伸出援手（lend a hand）不用冒险，要传开的是乐于付出。",
+          "quote": "lend a hand"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "spread",
+          "signalSide": "context-before",
+          "targetText": "spread generosity throughout the city",
+          "relation": "在全城传播慷慨之风。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "lend a hand",
+          "signalSide": "context-before",
+          "relation": "伸出援手与慷慨同属乐于帮人的意思。"
+        }
+      ]
+    }
+  }
+}

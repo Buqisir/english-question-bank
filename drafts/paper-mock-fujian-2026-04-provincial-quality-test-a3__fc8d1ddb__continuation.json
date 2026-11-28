@@ -1,0 +1,193 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: Just then, Grandpa came over, holding a lantern. He knelt beside Leo and swept the warm light across the grass, but the tiny piece of glass was nowhere to be seen. “It’s no use,” Leo said. “I can’t see anything without it.” Grandpa turned the lantern low. He told Leo that meteors never stayed in one small corner; they raced across the whole sky, too fast for any telescope to follow. Then he reminded Leo of his words in the garage: it was the way you looked at the sky that counted. Leo looked at the useless telescope, then at the stars. Slowly, he let go of the grass.\n\nParagraph 2: Moments later, Leo lay on the grass, quieter now, staring at the sky. At first, nothing happened, and he began to worry. Then a thin silver line shot across the darkness and disappeared. Another followed, then three more at once. Without the telescope, he could see the whole sky at the same time. Beside him, Grandpa said nothing, but Leo could tell he was smiling. When the shower faded, Grandpa lifted the lantern to go inside. Something glittered near the water pipe. Leo picked up the eyepiece and put it in his pocket. The telescope could wait for another night. Tonight, his own eyes had been enough.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写只用 Leo 和爷爷两个人：Leo 一心想用自己装的望远镜看流星雨，爷爷一直在旁边安静地陪着他、提醒他。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第三人称、一般过去时，跟着 Leo 的所见所感讲；句子不长，动作和夜晚环境写得细，人物的话很少，只有爷爷的两句和 Leo 绝望时的两句短话。续写也以叙述和转述为主，只在 Leo 最慌的时候留一两句短的直接引语。",
+          "evidence": [
+            "“No,” he whispered, his voice shaking."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "目镜掉进漆黑的草丛找不到，流星雨半小时后就到高峰，Leo 觉得一切都毁了。续写要回答：没有这块小镜片，这个盼了几个月的夜晚是不是真的完了。",
+          "evidence": [
+            "The meteor shower was supposed to peak in thirty minutes"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Leo",
+          "role": "盼着用自己装的望远镜看流星雨的男孩",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "他不只想看流星，还非要用自己的望远镜看。",
+              "evidence": "he wanted to see them through his own telescope"
+            },
+            {
+              "label": "表现",
+              "text": "装望远镜很用心，爷爷说话时他点头，心思却还在零件上。",
+              "evidence": "his attention soon returned to the small, shining pieces in his hands"
+            },
+            {
+              "label": "此刻",
+              "text": "目镜丢了，他跪在草里乱找，觉得全毁了。",
+              "evidence": "Leo dropped to his knees and searched desperately"
+            }
+          ]
+        },
+        {
+          "name": "Grandpa",
+          "role": "Leo 的爷爷，望远镜套件原来是他的",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "常在旁边安静地看 Leo 干活，适时鼓励。",
+              "evidence": "His grandfather often sat nearby, quietly watching him."
+            },
+            {
+              "label": "想要",
+              "text": "他希望 Leo 明白，怎样看天比手里的工具更要紧。",
+              "evidence": "it’s how you look at the sky that really matters"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "But in the end, it’s how you look at the sky that really matters.",
+          "use": "第 1 段爷爷重提这句话，让 Leo 停下寻找；第 2 段 Leo 用眼睛看到满天流星，这句话才真正落地。"
+        },
+        {
+          "sourceQuote": "his foot caught on a garden water pipe",
+          "use": "第 2 段结尾，灯光在绊倒他的水管旁照到目镜，丢失的问题在原地收住。"
+        },
+        {
+          "sourceQuote": "he wanted to see them through his own telescope",
+          "use": "第 2 段最后一句 his own eyes had been enough 回应这个愿望：他最后靠的是自己的眼睛。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "爷爷提灯帮着找却没找到，转而告诉 Leo 流星划过整片天空、望远镜追不上，并重提看天的方式；Leo 躺下用眼睛看到了流星雨，结束时在水管旁找回目镜，留到以后再用。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "以爷爷提着灯走过来开头。第 2 段首句写 Leo 已经安静地躺在草地上看天，所以第 1 段结束前，他要停下慌乱的寻找，也要有一个让他躺下看天的理由。",
+          "draft": "爷爷用灯在草里照了一遍，没找到；Leo 说没有目镜什么都看不了；爷爷把灯调暗，说流星划过整片天空，望远镜追不上，又提起在车库说过的话；Leo 松开草丛，不再找了。",
+          "bridgeQuote": "Leo lay on the grass, quieter now",
+          "bridge": "Leo 是怎样从跪着乱找，变成安静地躺下看天的？"
+        },
+        {
+          "paragraph": 2,
+          "must": "以 Leo 躺在草地上看天开头，写出他这一夜看天的结果，收住原文留下的问题：丢了目镜，这一夜是不是真的毁了。",
+          "draft": "起初没有动静，接着流星一颗接一颗划过，他不用望远镜就能看到整片天空；流星雨过后，爷爷提灯起身，灯光照到水管旁的目镜，Leo 把它收进口袋留到以后，这一夜他自己的眼睛就够了。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: Just then, Grandpa came over, holding a lantern. He knelt beside Leo and swept the warm light across the grass, but the tiny piece of glass was nowhere to be seen. “It’s no use,” Leo said. “I can’t see anything without it.” Grandpa turned the lantern low. He told Leo that meteors never stayed in one small corner; they raced across the whole sky, too fast for any telescope to follow. Then he reminded Leo of his words in the garage: it was the way you looked at the sky that counted. Leo looked at the useless telescope, then at the stars. Slowly, he let go of the grass.\n\nParagraph 2: Moments later, Leo lay on the grass, quieter now, staring at the sky. At first, nothing happened, and he began to worry. Then a thin silver line shot across the darkness and disappeared. Another followed, then three more at once. Without the telescope, he could see the whole sky at the same time. Beside him, Grandpa said nothing, but Leo could tell he was smiling. When the shower faded, Grandpa lifted the lantern to go inside. Something glittered near the water pipe. Leo picked up the eyepiece and put it in his pocket. The telescope could wait for another night. Tonight, his own eyes had been enough.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "让段首句里的灯先派上用场，再由爷爷给出一条新信息，把 Leo 从慌乱的寻找中拉出来，为第 2 段躺下看天做好准备。",
+          "items": [
+            {
+              "quote": "swept the warm light across the grass",
+              "explain": "段首句的灯先用来找目镜，真找过、没找到，后面停下寻找才不显得草率。"
+            },
+            {
+              "quote": "meteors never stayed in one small corner",
+              "explain": "转折靠一条新信息触发：流星满天乱飞，望远镜只看得到一小块天空。用转述而不是长篇对白，和原文人物说话少的写法一致。"
+            },
+            {
+              "quote": "it was the way you looked at the sky that counted",
+              "explain": "换个说法重提爷爷在车库里的话，原文埋下的伏笔在关键时刻起作用，又没有整句照抄。"
+            },
+            {
+              "quote": "Slowly, he let go of the grass.",
+              "explain": "用一个动作代替“他想通了”，写出他停止寻找，正好接上第 2 段首句的 quieter now。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "写他用眼睛看到流星雨，再让目镜在原处出现，把原文的两个问题都收住。",
+          "items": [
+            {
+              "quote": "At first, nothing happened, and he began to worry.",
+              "explain": "先压一下，让读者和 Leo 一起担心，后面流星出现时才有转机感。"
+            },
+            {
+              "quote": "Without the telescope, he could see the whole sky at the same time",
+              "explain": "把爷爷那条新信息变成 Leo 亲眼看到的事实，道理不用说出来，读者自己就明白。"
+            },
+            {
+              "quote": "Something glittered near the water pipe.",
+              "explain": "目镜在绊倒他的水管旁出现，地点来自原文，不是凭空找回；灯在这时重新照亮，也有了用处。"
+            },
+            {
+              "quote": "Tonight, his own eyes had been enough.",
+              "explain": "回应原文他想用 his own telescope 看流星的愿望，结尾落在一件具体的事上，不另贴道理。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "swept the light across the grass",
+          "function": "写拿着灯在草地上来回找东西的动作，比 looked for 更有画面。"
+        },
+        {
+          "expression": "a thin silver line shot across the darkness",
+          "function": "用 shot across 写流星一闪而过，学生写夜空、流星时可以直接用。"
+        },
+        {
+          "expression": "let go of",
+          "function": "字面是松开手，这里同时写出 Leo 放下了寻找，动作里带着心理变化。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "让爷爷突然拿出一个备用目镜，或者有人送来新零件",
+          "why": "靠凭空出现的东西解决问题，原文对望远镜来之不易的铺垫和爷爷那句话都用不上了。"
+        },
+        {
+          "pitfall": "第 1 段写到 Leo 已经看到流星，或第 2 段开头他还在哭着找目镜",
+          "why": "第 2 段首句写他 quieter now、正在看天：第 1 段只写到他放下寻找，看流星留给第 2 段。"
+        },
+        {
+          "pitfall": "结尾写一大段“工具不重要，坚持就是胜利”之类的道理",
+          "why": "放到哪个故事后面都成立，等于没写；结尾应落在流星、目镜这些具体的东西上。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: Just then, Grandpa came over, holding a lantern. He knelt beside Leo and swept the soft yellow light back and forth. It caught blades of grass, a fallen leaf and the dark loop of the water pipe, but no glint of glass. “It’s gone, Grandpa,” Leo said, rubbing his eyes. “All that work, and now I’ll miss it.” Grandpa sat back on his heels and turned the lantern down to a faint glow. Meteors, he explained gently, never waited in one tiny circle of sky; they streaked from one side to the other, far too quickly for any telescope to chase. Did Leo remember what he had told him in the garage? A telescope helped, but the real trick was in the way a person looked. Leo glanced at the crooked stand, then at the stars. With a long breath, he pulled his hands out of the grass.\n\nParagraph 2: Moments later, Leo lay on the grass, quieter now, staring at the sky. For a while, only the ordinary stars blinked back at him, and doubt began to creep in. Then a silver thread flashed above the distant chimney and vanished. Another followed, then two more, crossing paths like sparks from a fire. Soon they were coming every few seconds. He did not have to aim or adjust anything; he only had to keep his eyes open. Beside him, Grandpa chuckled every time Leo gasped. After the shower faded, Grandpa raised the lantern to head inside, and something flashed in the light near the water pipe. Leo reached down and closed his fingers around the eyepiece. He wiped it on his sleeve and slipped it into his pocket. The telescope could have its turn another night. Tonight, his own eyes had been enough.",
+      "beyondStandard": [
+        {
+          "quote": "It caught blades of grass, a fallen leaf and the dark loop of the water pipe, but no glint of glass.",
+          "explain": "列出灯光照到的东西，把“没找到”写成画面；water pipe 也为结尾找回目镜埋下伏笔。"
+        },
+        {
+          "quote": "Did Leo remember what he had told him in the garage?",
+          "explain": "用转述的问句带出爷爷的话，保留了爷爷说话的口吻，又不用再加一段引号对白，贴近原文的叙述方式。"
+        },
+        {
+          "quote": "Then a silver thread flashed above the distant chimney and vanished.",
+          "explain": "distant chimney 回扣原文试镜时看的那根烟囱，比标准版多了一处和原文的呼应。"
+        }
+      ]
+    }
+  }
+}

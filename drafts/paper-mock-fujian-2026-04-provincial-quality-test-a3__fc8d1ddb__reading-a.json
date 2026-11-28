@@ -1,0 +1,697 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a3",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a": {
+      "overview": "文章介绍世界各地三个成功的绿色项目：荷兰格罗宁根建无车区缓解拥堵、带动生意，厄瓜多尔用相机陷阱保护野生动物，墨西哥推广帕萨里炉灶，减少烟害又节省木柴。",
+      "fullTranslationZh": "全球绿色行动\n想找保护地球的办法吗？下面是来自世界不同地方的三个成功的绿色项目，分别关注城市生活、野生动物和健康。\n荷兰：无车城市\n20世纪70年代，格罗宁根市交通严重拥堵。为解决这一问题，市议会把机动车道改成了绿地、步行区和自行车道。尽管店主们起初担心会流失顾客，无车区实际上却带动了生意。如今，该市61%的出行靠自行车完成，格罗宁根的空气在荷兰大城市中最为清洁。\n厄瓜多尔：用相机陷阱保护野生动物\n比加尔河自然公园位于亚马孙森林和安第斯山脉之间，栖息着多种多样的物种。然而，人类活动和栖息地丧失威胁着当地的野生动物。为保护这一区域，苏马克·穆尤基金会于2014年设置了相机陷阱。每当动物进入特定区域，这些装置就会记录下它们的行为和行踪。如今，这些录像正被用作证据，阻止在保护地上新建工程。\n墨西哥：帕萨里炉灶\n全世界仍有许多家庭靠明火做饭，这既会释放有害烟雾，又浪费燃料。在墨西哥研发的帕萨里炉灶提供了一个绝妙的解决办法。它用砖砌成，配有把烟引到室外的烟囱，耗柴量比传统明火少得多。健康研究表明，使用这种炉灶的家庭，肺部感染减少了30%，眼部疾病减少了50%。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-a-1",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4",
+          "sourceText": "Although shop owners initially feared losing customers, the car-free zone actually boosted business.",
+          "displayText": "Although shop owners initially feared losing customers, the car-free zone actually boosted business.",
+          "relatedQuestionIds": [
+            "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:21"
+          ],
+          "translationZh": "尽管店主们起初担心会流失顾客，无车区实际上却带动了生意。",
+          "analysisZh": "主干是 the car-free zone actually boosted business（无车区带动了生意），actually 强调结果和预想不同。Although 引出让步状语从句，从句的主语是 shop owners，谓语是 feared，losing customers 是 feared 的动名词宾语，交代起初的担心。让步从句先摆出担心，主句再给实际结果，作者要说的是主句：无车区在生意上是有利的。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 8,
+              "quote": "Although"
+            },
+            {
+              "start": 31,
+              "end": 54,
+              "quote": "feared losing customers"
+            },
+            {
+              "start": 56,
+              "end": 99,
+              "quote": "the car-free zone actually boosted business"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-a-2",
+          "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:8",
+          "sourceText": "Made of bricks with a chimney (烟囱) to lead smoke outside, it uses much less wood than traditional fires.",
+          "displayText": "Made of bricks with a chimney (烟囱) to lead smoke outside, it uses much less wood than traditional fires.",
+          "relatedQuestionIds": [],
+          "translationZh": "它用砖砌成，配有把烟引到室外的烟囱，耗柴量比传统明火少得多。",
+          "analysisZh": "主干是 it uses much less wood（它耗柴少得多），it 指帕萨里炉灶；than traditional fires 是比较的另一方，much 修饰比较级 less，加强程度。句首 Made of bricks with a chimney 是过去分词短语作状语，逻辑主语也是 it：炉子由砖砌成，并带一个烟囱；to lead smoke outside 是不定式作定语，修饰 chimney，说明烟囱的用处。前半句讲构造，主句讲省柴的结果。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 14,
+              "quote": "Made of bricks"
+            },
+            {
+              "start": 58,
+              "end": 80,
+              "quote": "it uses much less wood"
+            },
+            {
+              "start": 81,
+              "end": 103,
+              "quote": "than traditional fires"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:1"
+              ],
+              "start": 0,
+              "end": 6,
+              "quote": "全球绿色行动"
+            },
+            {
+              "paragraphId": "zh-reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:2"
+              ],
+              "start": 7,
+              "end": 57,
+              "quote": "想找保护地球的办法吗？下面是来自世界不同地方的三个成功的绿色项目，分别关注城市生活、野生动物和健康。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:3"
+              ],
+              "start": 58,
+              "end": 65,
+              "quote": "荷兰：无车城市"
+            },
+            {
+              "paragraphId": "zh-reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4"
+              ],
+              "start": 66,
+              "end": 183,
+              "quote": "20世纪70年代，格罗宁根市交通严重拥堵。为解决这一问题，市议会把机动车道改成了绿地、步行区和自行车道。尽管店主们起初担心会流失顾客，无车区实际上却带动了生意。如今，该市61%的出行靠自行车完成，格罗宁根的空气在荷兰大城市中最为清洁。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:5"
+              ],
+              "start": 184,
+              "end": 200,
+              "quote": "厄瓜多尔：用相机陷阱保护野生动物"
+            },
+            {
+              "paragraphId": "zh-reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6"
+              ],
+              "start": 201,
+              "end": 346,
+              "quote": "比加尔河自然公园位于亚马孙森林和安第斯山脉之间，栖息着多种多样的物种。然而，人类活动和栖息地丧失威胁着当地的野生动物。为保护这一区域，苏马克·穆尤基金会于2014年设置了相机陷阱。每当动物进入特定区域，这些装置就会记录下它们的行为和行踪。如今，这些录像正被用作证据，阻止在保护地上新建工程。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:7"
+              ],
+              "start": 347,
+              "end": 356,
+              "quote": "墨西哥：帕萨里炉灶"
+            },
+            {
+              "paragraphId": "zh-reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:8"
+              ],
+              "start": 357,
+              "end": 482,
+              "quote": "全世界仍有许多家庭靠明火做饭，这既会释放有害烟雾，又浪费燃料。在墨西哥研发的帕萨里炉灶提供了一个绝妙的解决办法。它用砖砌成，配有把烟引到室外的烟囱，耗柴量比传统明火少得多。健康研究表明，使用这种炉灶的家庭，肺部感染减少了30%，眼部疾病减少了50%。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-a-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:21"
+            ],
+            "selectedSentenceId": "sentence-reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4",
+                "start": 163,
+                "end": 263,
+                "quote": "Although shop owners initially feared losing customers, the car-free zone actually boosted business."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "zh-reading-a-p4",
+                "start": 52,
+                "end": 80,
+                "quote": "尽管店主们起初担心会流失顾客，无车区实际上却带动了生意。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-a-2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:8",
+                "start": 175,
+                "end": 279,
+                "quote": "Made of bricks with a chimney (烟囱) to lead smoke outside, it uses much less wood than traditional fires."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "zh-reading-a-p8",
+                "start": 56,
+                "end": 86,
+                "quote": "它用砖砌成，配有把烟引到室外的烟囱，耗柴量比传统明火少得多。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-a-q21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4",
+                "start": 163,
+                "end": 263,
+                "quote": "Although shop owners initially feared losing customers, the car-free zone actually boosted business."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "zh-reading-a-p4",
+                "start": 52,
+                "end": 80,
+                "quote": "尽管店主们起初担心会流失顾客，无车区实际上却带动了生意。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-a-q22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+                "start": 338,
+                "end": 429,
+                "quote": "The video is now being used as evidence to prevent new building projects on protected land."
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+                "start": 106,
+                "end": 178,
+                "quote": "However, human activity and habitat loss have threatened local wildlife."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "zh-reading-a-p6",
+                "start": 119,
+                "end": 145,
+                "quote": "如今，这些录像正被用作证据，阻止在保护地上新建工程。"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "zh-reading-a-p6",
+                "start": 35,
+                "end": 59,
+                "quote": "然而，人类活动和栖息地丧失威胁着当地的野生动物。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-a-q23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:1",
+                "start": 0,
+                "end": 34,
+                "quote": "Green Initiatives Around the Globe"
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:2",
+                "start": 0,
+                "end": 39,
+                "quote": "Looking for ways to protect our planet?"
+              },
+              {
+                "textId": "source-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:2",
+                "start": 40,
+                "end": 162,
+                "quote": "Here are three successful green projects from different parts of the world that focus on urban life, wildlife, and health."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "zh-reading-a-p1",
+                "start": 0,
+                "end": 6,
+                "quote": "全球绿色行动"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "zh-reading-a-p2",
+                "start": 0,
+                "end": 11,
+                "quote": "想找保护地球的办法吗？"
+              },
+              {
+                "textId": "translation-group:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a",
+                "paragraphId": "zh-reading-a-p2",
+                "start": 11,
+                "end": 50,
+                "quote": "下面是来自世界不同地方的三个成功的绿色项目，分别关注城市生活、野生动物和健康。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先用问句引出“保护地球”的话题，再按国家分三节介绍三个成功的绿色项目：荷兰格罗宁根建无车区，厄瓜多尔用相机陷阱保护野生动物，墨西哥推广省柴减烟的炉灶，分别对应导语里的城市生活、野生动物和健康。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:1",
+            "summary": "点明全文话题是世界各地的绿色行动。",
+            "function": "全文标题，统领三个项目。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:2",
+            "summary": "用问句引出保护地球的话题，预告将介绍三个分别关注城市生活、野生动物和健康的绿色项目。",
+            "function": "导语，引出下文并交代三部分的分工。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:3",
+            "summary": "点出第一个项目：荷兰的无车城市。",
+            "function": "小标题，引出格罗宁根的介绍。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4",
+            "summary": "格罗宁根为治理拥堵把机动车道改成绿地、步行区和自行车道，店主的担心落空，生意反而变好，如今多数出行靠自行车，空气也最清洁。",
+            "function": "介绍城市生活方面的项目及其成效。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:5",
+            "summary": "点出第二个项目：厄瓜多尔用相机陷阱保护野生动物。",
+            "function": "小标题，引出比加尔河自然公园的介绍。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+            "summary": "比加尔河自然公园的野生动物受人类活动和栖息地丧失威胁，基金会设置相机陷阱记录动物活动，录像被用作证据阻止保护地上的新建工程。",
+            "function": "介绍野生动物保护方面的项目及其用途。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:7",
+            "summary": "点出第三个项目：墨西哥的帕萨里炉灶。",
+            "function": "小标题，引出炉灶的介绍。"
+          },
+          {
+            "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:8",
+            "summary": "明火做饭既有害又费柴，砖砌带烟囱的帕萨里炉灶省柴排烟，使用家庭的肺部感染和眼病明显减少。",
+            "function": "介绍健康方面的项目，用研究数据说明成效。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:21": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "把店主起初的担心和后来的实际结果对照起来，推断无车区带来的影响。",
+      "stemTranslationZh": "关于格罗宁根的无车区，可以推断出什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看 Although 后的主句",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它导致当地商业衰退。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "the car-free zone actually boosted business",
+            "sourceHighlight": "boosted business",
+            "optionText": "It caused a decline in local trade.",
+            "optionHighlight": "caused a decline in local trade",
+            "explanation": "店主起初只是担心丢客（feared losing customers），选项把这份担心当成了结果；实际是生意反而变好（actually boosted business）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4",
+              "quote": "Although shop owners initially feared losing customers, the car-free zone actually boosted business.",
+              "anchor": "担心落空，生意变好"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "事实证明它在经济上有好处。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4",
+              "quote": "Although shop owners initially feared losing customers, the car-free zone actually boosted business.",
+              "anchor": "无车区带动生意"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它起初遭到市议会反对。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Although shop owners initially feared losing customers",
+            "sourceEntity": "shop owners",
+            "optionText": "It was initially opposed by the council.",
+            "optionEntity": "the council",
+            "explanation": "起初担心的是店主（shop owners）；市议会（the city council）正是动手改造道路、建起无车区的一方，谈不上反对。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4",
+              "quote": "To solve this, the city council replaced motorways with green areas, walking zones, and cycleways.",
+              "anchor": "市议会主导改造"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它把机动车道看得比绿地更重要。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "the city council replaced motorways with green areas, walking zones, and cycleways",
+            "sourceHighlight": "replaced motorways with green areas",
+            "optionText": "It prioritized motorways over green areas.",
+            "optionHighlight": "prioritized motorways over green areas",
+            "explanation": "原文是拆掉机动车道、改成绿地（replaced motorways with green areas），选项却说机动车道比绿地优先。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4",
+              "quote": "To solve this, the city council replaced motorways with green areas, walking zones, and cycleways.",
+              "anchor": "机动车道改成绿地"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "car-free zone",
+          "sourceRole": "stem",
+          "targetText": "Although shop owners initially feared losing customers, the car-free zone actually boosted business.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4",
+          "relationType": "locationCue",
+          "answerText": "the car-free zone actually boosted business",
+          "note": "题干 car-free zone 原词出现在原文。"
+        },
+        {
+          "sourceText": "economically beneficial",
+          "sourceRole": "correctOption",
+          "targetText": "boosted business",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:4",
+          "relationType": "paraphrase",
+          "note": "选项的“在经济上有好处”（economically beneficial）由原文的“带动了生意”（boosted business）推出：店主原本怕丢客，结果生意反而更好，说明无车区在经济上是划算的，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "弄清相机陷阱拍下的录像最终用来做什么，再和栖息地受到的威胁对上。",
+      "stemTranslationZh": "“用相机陷阱保护野生动物”这一项目的目的是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后找录像派什么用场",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "记录人类活动。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "human activity",
+            "optionText": "human activities",
+            "matchType": "wordFamily",
+            "relationNote": "选项借了原文的“人类活动”（human activity），它在原文是威胁野生动物的原因之一；相机记录的是动物的行为和行踪（record animal behavior and movements），不是人的活动。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+              "quote": "However, human activity and habitat loss have threatened local wildlife.",
+              "anchor": "人类活动是威胁"
+            },
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+              "quote": "These devices record animal behavior and movements whenever they enter certain areas.",
+              "anchor": "记录的是动物"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "防止栖息地丧失。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+              "quote": "The video is now being used as evidence to prevent new building projects on protected land.",
+              "anchor": "录像阻止新建工程"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+              "quote": "However, human activity and habitat loss have threatened local wildlife.",
+              "anchor": "栖息地丧失是威胁"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "启动新项目。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "to prevent new building projects on protected land",
+            "sourceHighlight": "prevent new building projects",
+            "optionText": "To launch new projects",
+            "optionHighlight": "launch new projects",
+            "explanation": "选项借了“新项目”（new projects），原文却是拿录像去阻止保护地上的新建工程（prevent new building projects），不是去启动新项目。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+              "quote": "The video is now being used as evidence to prevent new building projects on protected land.",
+              "anchor": "阻止新建工程"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "确定当地动物的位置。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "These devices record animal behavior and movements whenever they enter certain areas.",
+            "sourceHighlight": "record animal behavior and movements",
+            "optionText": "To locate local animals.",
+            "optionHighlight": "locate local animals",
+            "explanation": "太窄：记录动物的行为和行踪（record animal behavior and movements）只是相机怎么工作，设相机是为了保护这片区域（To protect the area），找动物在哪儿不是目的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+              "quote": "These devices record animal behavior and movements whenever they enter certain areas.",
+              "anchor": "相机的工作方式"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Camera Traps",
+          "sourceRole": "stem",
+          "targetText": "To protect the area, the Sumac Muyu Foundation set camera traps in 2014.",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+          "relationType": "locationCue",
+          "answerText": "prevent new building projects on protected land",
+          "bridgeZh": "The video 指相机陷阱拍下的录像",
+          "note": "题干 Camera Traps 原词出现在原文。"
+        },
+        {
+          "sourceText": "prevent habitat loss",
+          "sourceRole": "correctOption",
+          "targetText": "prevent new building projects on protected land",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6",
+          "relationType": "paraphrase",
+          "note": "选项的“防止栖息地丧失”要把两处合起来：先是[[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:6|human activity and habitat loss]]说威胁之一是栖息地丧失（habitat loss）；接着录像被用来阻止在保护地上新建工程（prevent new building projects），挡住开发，栖息地就保住了，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-fujian-2026-04-provincial-quality-test-a3:23": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "source",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据标题、导语和三个项目的共同话题，判断文章会刊登在哪类刊物上。",
+      "stemTranslationZh": "这篇文章最可能选自哪里？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:1]] 的标题和 [[block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:2]] 的 protect our planet 看起，再看三节项目是不是都扣着环保",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一份医学期刊。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Health studies show that families using these stoves see a 30% drop in lung infections and a 50% decrease in eye problems.",
+            "sourceHighlight": "Health studies",
+            "optionText": "A medical journal.",
+            "optionHighlight": "medical journal",
+            "explanation": "太窄：健康研究的数据（Health studies）只出现在炉灶一节，用来说明改良炉灶的好处；另外两节讲交通和野生动物，与医学无关。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一本旅游宣传册。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The text is taken from a travel brochure.",
+            "explanation": "文章虽按荷兰、厄瓜多尔、墨西哥分节，写的是治堵、保护野生动物和改良炉灶，没有景点、路线、票价这类旅游信息。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一本环境类杂志。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:1",
+              "quote": "Green Initiatives Around the Globe",
+              "anchor": "标题：全球绿色行动"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:2",
+              "quote": "Looking for ways to protect our planet?",
+              "anchor": "导语问怎样保护地球"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:2",
+              "quote": "Here are three successful green projects from different parts of the world that focus on urban life, wildlife, and health.",
+              "anchor": "三个绿色项目"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "一份建筑工程报告。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The video is now being used as evidence to prevent new building projects on protected land.",
+            "sourceEntity": "new building projects",
+            "optionText": "A construction report.",
+            "optionEntity": "construction report",
+            "explanation": "文中的新建工程（new building projects）是录像要阻止的对象，砖砌炉灶也只是一句构造说明；全文介绍的是环保项目，不是工程汇报。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "An environmental magazine.",
+          "sourceRole": "correctOption",
+          "targetText": "Green Initiatives Around the Globe",
+          "targetParagraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:reading-a:1",
+          "relationType": "paraphrase",
+          "note": "标题讲全球的绿色行动（Green Initiatives），导语问读者怎样保护地球，三节分别写城市减车、保护野生动物、改良炉灶护健康，处处扣着环保，又是面向大众的介绍口吻，最可能登在环境类杂志上，选 C。"
+        }
+      ]
+    }
+  }
+}
