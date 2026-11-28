@@ -43,7 +43,7 @@ function readAsrWindow(record, window) {
     if (timed.length) continue
     const span = absolute(segment)
     const text = segment.text || runs.map(run => run.word ?? run.text).join(' ')
-    if (nonempty(text) && range(span, Infinity)) speech.push({ ...span, text })
+    if (nonempty(text) && range(span, Infinity)) speech.push({ ...span, text, segmentOnly: true })
   }
   return { words, speech, window }
 }
@@ -135,7 +135,8 @@ function validateReview(rootDir, review, subject, transcript, version, retained 
         if (record.rule || record.groups || record.input || record.engineAttempts
           || /^listening-rule-evidence-/u.test(record.schemaVersion || '')) fail('legacy/unknown rule evidence')
         if (record.status === 0 && Array.isArray(record.pauses)) {
-          silenceNotes.set(file.sha256, record.pauses.filter(pause => range(pause, subject.durationSeconds)))
+          silenceNotes.set(file.sha256, record.method?.supplied === true ? []
+            : record.pauses.filter(pause => range(pause, subject.durationSeconds)))
         } else if (review.method === 'asr_source_comparison'
           && !(record.error && record.engine) && !(typeof record.raw === 'string' && record.job)) {
           fail('unrecognized automatic notes')

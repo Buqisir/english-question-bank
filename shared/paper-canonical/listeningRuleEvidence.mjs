@@ -1,4 +1,4 @@
-import { projectListeningSpokenText } from '../../scripts/import-pipeline/lib-listening-segment-rule.mjs'
+import { normalizeListeningUnits, projectListeningSpokenText } from '../../scripts/import-pipeline/lib-listening-segment-rule.mjs'
 import { digestJson, exactKeys, sha256 } from './stable.mjs'
 
 export const LISTENING_RULE_EVIDENCE_VERSION = 'listening-rule-evidence-v2'
@@ -71,7 +71,7 @@ function nearestCrossWindowRun(original, { words, speech }) {
   return nearest
 }
 
-function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source, previous, next: following, observedEdges, machinePaths, pauses }, fail) {
+function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source, sourceTokens, previous, next: following, observedEdges, machinePaths, pauses }, fail) {
   if (!Array.isArray(adjusted.occurrences) || machine.occurrences.length !== adjusted.occurrences.length) {
     fail(`${machine.segmentId}: usable adjustment must preserve occurrence count`)
   }
@@ -134,10 +134,15 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source,
         if (!anchors.length || anchors.some(anchor => inward(cut, anchor[near]) && !corrected.includes(anchor))
           || [...asrByPath].some(([path, { words, speech }]) => words.some(word =>
             inward(cut, word[near]) && inward(word[far], from)
-            && source.includes(edgeWordText(word.expressionText))
+            && sourceTokens.has(word.token)
             && !corrected.some(anchor => anchor.path === path && anchor.runId === word.runId))
-            || speech.some(span => span.startSeconds === span.endSeconds && inward(cut, span.startSeconds)
-              && !inward(from, span.startSeconds) && source.includes(edgeWordText(span.text))))) {
+            || speech.some(span => {
+              const point = span.startSeconds === span.endSeconds
+              const overlaps = point
+                ? inward(cut, span.startSeconds) && !inward(from, span.startSeconds)
+                : span.segmentOnly && span.startSeconds < removed.endSeconds && span.endSeconds > removed.startSeconds
+              return overlaps && normalizeListeningUnits(span.text).some(unit => sourceTokens.has(unit.token))
+            }))) {
           fail(`${label} ${side}: narrowed range may remove source speech`)
         }
       }
@@ -216,7 +221,8 @@ export function assertListeningRuleEvidence(value, review, transcript, asrByPath
     || digestJson(value.rule) !== digestJson(value.input.rule)
     || digestJson(value.normalization) !== digestJson(value.input.normalization)) fail('inconsistent rule/input binding')
   const windows = value.rawEvidence.map(file => file.window)
-  const spoken = new Map(transcript.map(group => [group.segmentId, projectListeningSpokenText(group, transcript).text
+  const projected = new Map(transcript.map(group => [group.segmentId, projectListeningSpokenText(group, transcript).text]))
+  const spoken = new Map([...projected].map(([segmentId, text]) => [segmentId, text
     .match(/[A-Za-z]+(?:['’][A-Za-z]+)*/gu)?.map(edgeWordText) ?? []]))
   for (const [i, group] of value.groups.entries()) {
     if (group.segmentId !== review.groups[i].segmentId
@@ -267,7 +273,9 @@ export function assertListeningRuleEvidence(value, review, transcript, asrByPath
         }
       }
       if (differs && group.decision === 'usable') assertUsableAdjustment(group, review.groups[i], asrByPath, windows, {
-        source: spoken.get(group.segmentId), previous: spoken.get(value.groups[i - 1]?.segmentId),
+        source: spoken.get(group.segmentId),
+        sourceTokens: new Set(normalizeListeningUnits(projected.get(group.segmentId)).map(unit => unit.token)),
+        previous: spoken.get(value.groups[i - 1]?.segmentId),
         next: spoken.get(value.groups[i + 1]?.segmentId), observedEdges, machinePaths, pauses,
       }, fail)
     }

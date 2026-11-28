@@ -386,11 +386,12 @@ test('agent ASR cannot start a machine usable occurrence at a repeated word insi
   assert.throws(() => validateListeningReview(root, agent, subject, transcript), /outside measured silence/u)
 })
 
-function narrowStart(t, [from, cut, quietStart, quietEnd, first, machineStart, machineEnd, precise], blocker) {
+function narrowEdge(t, [from, cut, quietStart, quietEnd, first, machineStart, machineEnd, precise],
+  { sourceText = `${first} you noticed.`, last = 'noticed.', words = [], segments = [], supplied = false, side = 'start' } = {}) {
   const root = workspace(t), { review, subject, transcript } = navigation(root)
   subject.durationSeconds = 300
   review.subject = subject
-  transcript[0].text = `${first} you noticed.`
+  transcript[0].text = sourceText
   const [raw, note] = review.evidence
   const add = (descriptor, value) => {
     const bytes = Buffer.from(JSON.stringify(value))
@@ -401,15 +402,14 @@ function narrowStart(t, [from, cut, quietStart, quietEnd, first, machineStart, m
   const word = (text, start, finish) => ({ word: text, start, end: finish })
   Object.assign(raw, add({ ...raw, window: { startSeconds: 0, endSeconds: 300 } }, {
     segments: [{ words: [
-      word(first, machineStart, machineEnd), word('noticed.', end - 0.3, end),
-      ...(blocker ? [word('you', blocker, blocker + 0.04)] : []),
-    ].sort((a, b) => a.start - b.start) }],
+      word(first, machineStart, machineEnd), word(last, end - 0.3, end), ...words,
+    ].sort((a, b) => a.start - b.start) }, ...segments],
   }))
   const bounds = { startSeconds: from, endSeconds: end + 0.1 }
   Object.assign(review.groups[0], { playback: bounds, occurrences: [{ ...bounds, evidencePaths: [raw.path] }] })
   const agent = withListeningRuleFixture(root, review, transcript)
   const silence = add({ ...note, path: 'listening-review-evidence/silence.json' },
-    { status: 0, pauses: [{ startSeconds: quietStart, endSeconds: quietEnd }] })
+    { status: 0, method: { supplied }, pauses: [{ startSeconds: quietStart, endSeconds: quietEnd }] })
   const ruleDescriptor = agent.evidence.at(-1)
   const rule = JSON.parse(readFileSync(path.join(root, ruleDescriptor.path)))
   rule.input.silenceSha256 = silence.sha256
@@ -423,8 +423,9 @@ function narrowStart(t, [from, cut, quietStart, quietEnd, first, machineStart, m
     ({ sourceText: text, words: [{ text, startSeconds, endSeconds, evidencePath }] })
   agent.method = 'agent_asr_comparison'
   const group = agent.groups[0]
-  group.playback.startSeconds = group.occurrences[0].startSeconds = cut
-  group.boundaryJudgment = { start: edge(first, start, stop, startPath), end: edge('noticed.', end - 0.3, end, raw.path) }
+  const key = side === 'start' ? 'startSeconds' : 'endSeconds'
+  group.playback[key] = group.occurrences[0][key] = cut
+  group.boundaryJudgment = { start: edge(first, start, stop, startPath), end: edge(last, end - 0.3, end, raw.path) }
   return () => validateListeningReview(root, agent, subject, transcript)
 }
 
@@ -434,13 +435,27 @@ for (const [name, timings] of [
   ['Hunan Text 2', [233.54, 234.40, 234.003375, 234.942208, 'Would', 234.54, 235.26]],
   ['Nankai Text 1', [58.94, 59.80, 59.313833, 60.575542, 'Excuse', 59.94, 61.02]],
 ]) {
-  test(`agent ASR can narrow ${name} into measured silence`, t => assert.doesNotThrow(narrowStart(t, timings)))
+  test(`agent ASR can narrow ${name} into measured silence`, t => assert.doesNotThrow(narrowEdge(t, timings)))
 }
 test('agent ASR cannot discard a source word before a quiet start', t => {
-  assert.throws(narrowStart(t, [1, 1.5, 1.4, 1.6, 'Lily,', 1.7, 2], 1.2), /may remove source speech/u)
+  assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.6, 'Lily,', 1.7, 2],
+    { words: [{ word: 'you', start: 1.2, end: 1.24 }] }), /may remove source speech/u)
 })
 test('agent ASR cannot narrow to a start outside measured silence', t => {
-  assert.throws(narrowStart(t, [1, 1.3, 1.4, 1.6, 'Lily,', 1.7, 2]), /outside measured silence/u)
+  assert.throws(narrowEdge(t, [1, 1.3, 1.4, 1.6, 'Lily,', 1.7, 2]), /outside measured silence/u)
+})
+test('agent ASR cannot narrow a cut using caller-supplied pauses', t => {
+  assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.6, 'Lily,', 1.7, 2], { supplied: true }),
+    /outside measured silence/u)
+})
+test('agent ASR cannot discard source speech with only segment timings', t => {
+  assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.6, 'Lily,', 1.7, 2],
+    { sourceText: 'No. Lily, you noticed.', segments: [{ text: 'No.', start: 1.08, end: 1.25 }] }), /may remove source speech/u)
+})
+test('agent ASR cannot discard a spoken number written as digits in the source', t => {
+  assert.throws(narrowEdge(t, [1, 4.02, 4.01, 4.04, 'It', 1.2, 2], {
+    sourceText: 'It costs 15.', side: 'end', last: 'costs', words: [{ word: 'fifteen.', start: 4.055, end: 4.09 }],
+  }), /may remove source speech/u)
 })
 test('agent ASR cannot widen machine usable playback by more than a second per edge', t => {
   const { root, agent, subject, transcript } = agentNavigation(t, 'usable')
