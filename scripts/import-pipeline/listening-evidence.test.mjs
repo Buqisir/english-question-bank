@@ -464,6 +464,14 @@ test('agent ASR cannot discard source speech with only segment timings', t => {
   assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.6, 'Lily,', 1.7, 2],
     { sourceText: 'No. Lily, you noticed.', segments: [{ text: 'No.', start: 1.08, end: 1.25 }] }), /may remove source speech/u)
 })
+test('agent ASR cannot narrow past or onto a zero-duration source segment', t => {
+  for (const time of [1.2, 1.5]) {
+    assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.65, 'Lily,', 1.7, 2], {
+      sourceText: 'No. Lily, you noticed.',
+      segments: [{ text: 'No.', start: time, end: time, words: [] }],
+    }), /may remove source speech/u)
+  }
+})
 test('agent ASR cannot discard a segment word with a zero-duration timestamp at the cut', t => {
   assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.65, 'Lily,', 1.7, 2], {
     sourceText: 'No. Lily, you noticed.',

@@ -145,7 +145,7 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, {
             && !corrected.some(anchor => anchor.path === path && anchor.runId === word.runId))
             || [...segmentSpeech, ...speech.filter(span => span.rawRun || span.startSeconds === span.endSeconds)].some(span => {
               const overlaps = span.startSeconds === span.endSeconds
-                ? inward(cut, span.startSeconds) && !inward(from, span.startSeconds)
+                ? removed.startSeconds <= span.startSeconds && span.startSeconds <= removed.endSeconds
                 : span.startSeconds < removed.endSeconds && span.endSeconds > removed.startSeconds
               if (!overlaps) return false
               const raw = rawListeningWords(span.text)

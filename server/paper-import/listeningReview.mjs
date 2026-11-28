@@ -74,8 +74,14 @@ function readAsrWindow(record, window) {
       if (nonempty(text)) speech.push({ ...placement, text, rawRun: placement.startSeconds >= window.startSeconds })
     }
     const span = absolute(segment)
-    if (!range(span, Infinity)) continue
     const transcript = segment.text || runs.map(run => run.word ?? run.text).join(' ')
+    if (span.startSeconds === span.endSeconds) {
+      if (Number.isFinite(span.startSeconds) && span.startSeconds >= 0 && nonempty(transcript)) {
+        segmentSpeech.push({ ...span, text: transcript })
+      }
+      continue
+    }
+    if (!range(span, Infinity)) continue
     const timedTokens = timed.flatMap(run => {
       const placement = absolute(run)
       // A point timestamp cannot bound omitted speech on either side of it.
