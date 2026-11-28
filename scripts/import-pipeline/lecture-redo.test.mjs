@@ -78,7 +78,7 @@ test('lecture merge accepts four PDFs for listening-only analysis and requires f
   assertLectureAnalysisPdf(withCompanion, full)
 })
 
-test('picture options survive request JSON and close against the authoritative answer in BUB-290', async (t) => {
+test('picture options close against the authoritative answer and are rejected by the text analyzer', async (t) => {
   const materialization = makeFixture()
   const source = materialization.groups.find(({ slotId }) => slotId === 'reading.a')
   const question = source.questions[0]
@@ -98,6 +98,14 @@ test('picture options survive request JSON and close against the authoritative a
   }))
   const input = request.sourceGroup.material
   deepStrictEqual(input.group.questions[0].options, { A: '', B: '', C: '', D: '' })
+  deepStrictEqual(input.group.questions[0].optionFigures, {
+    A: 'media:option-A', B: 'media:option-B', C: 'media:option-C', D: 'media:option-D',
+  })
+  const callProvider = t.mock.fn()
+  await rejects(analyzeReadingImportCandidate(input, {
+    providerCallers: { deepseek: callProvider },
+  }), /缺少 A-D 选项/u)
+  equal(callProvider.mock.callCount(), 0)
 
   const root = mkdtempSync(path.join(tmpdir(), 'picture-option-analysis-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
@@ -113,17 +121,12 @@ test('picture options survive request JSON and close against the authoritative a
   writeStagedAnalyses(root, materialization)
   const file = path.join(root, 'analysis-reading-a.json')
   const analysis = JSON.parse(readFileSync(file, 'utf8'))
-  const provider = { providerCallers: { deepseek: async () => ({ rawText: JSON.stringify(analysis) }) } }
-  await analyzeReadingImportCandidate(input, provider)
   equal(validateNck1StagedAnalysis(request, analysis).ok, true)
   const { sidecars } = buildNck1AnalysisProjection({ rootDir: root, materialization, paperAsset, requireTeachingContent: true })
   const options = sidecars['reading-choice-analysis-v1.json'].questions[question.questionId].optionAnalysis
   deepStrictEqual(options.map(({ label }) => label), ['A', 'B', 'C', 'D'])
   deepStrictEqual(options.filter(({ status }) => status === 'correct').map(({ label }) => label), ['B'])
 
-  const invalid = structuredClone(input)
-  delete invalid.group.questions[0].optionFigures
-  await rejects(analyzeReadingImportCandidate(invalid, provider), /缺少 A-D 选项/u)
   analysis.questions[question.questionId].optionAnalysis[0].status = 'correct'
   throws(() => validateNck1StagedAnalysis(request, analysis), /有且只有一个 correct/u)
 })

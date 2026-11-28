@@ -106,9 +106,7 @@ function assertReadingAnalyzeInput(input) {
   for (const question of group.questions) {
     if (!optionalString(question?.id)) throw new Error('题目缺少 id。')
     if (!optionalString(question?.stem)) throw new Error(`题目 ${question?.id || ''} 缺少 stem。`)
-    if (!question?.options || !['A', 'B', 'C', 'D'].every((label) =>
-      optionalString(question.options[label])
-      || (question.options[label] === '' && optionalString(question.optionFigures?.[label])))) {
+    if (!question?.options || !['A', 'B', 'C', 'D'].every((label) => optionalString(question.options[label]))) {
       throw new Error(`题目 ${question?.id || ''} 缺少 A-D 选项。`)
     }
   }
@@ -151,7 +149,6 @@ function buildPromptInput({ paper, group }) {
             questionId: question.id,
             stem: question.stem,
             options: question.options,
-            ...(question.optionFigures ? { optionFigures: question.optionFigures } : {}),
           },
         ]),
       ),
