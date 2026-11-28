@@ -101,12 +101,13 @@ function readAnalysis(rootDir, descriptor) {
 }
 
 function optionsObject(options = []) {
-  return Object.fromEntries(options.map(({ label, text }) => [label, text]))
+  return Object.fromEntries(options.map(({ label, text, figure }) => [label, figure ? (text ?? '') : text]))
 }
 
 export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, media = []) {
   const group = paperAsset.content.groups[materializationGroup.groupId]
   if (!group) fail(`Paper projection is missing group ${materializationGroup.groupId}`)
+  const sourceOptions = new Map(materializationGroup.questions.map(({ questionId, options }) => [questionId, options]))
   return {
     groupId: materializationGroup.groupId,
     title: materializationGroup.slotId,
@@ -129,12 +130,17 @@ export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, 
       if (!question || !answer?.answer) {
         fail(`Objective Question does not close against an authoritative answer: ${questionId}`)
       }
+      // The compatibility asset keeps option text only. Read figure refs from materialization.
+      const options = sourceOptions.get(questionId) ?? question.options
+      const optionFigures = Object.fromEntries((options || []).filter(({ figure }) => figure)
+        .map(({ label, figure }) => [label, figure.mediaId]))
       return {
         id: questionId,
         stem: ['reading'].includes(materializationGroup.family)
           ? question.stem
           : String(question.questionNo),
-        options: optionsObject(question.options),
+        options: optionsObject(options),
+        ...(Object.keys(optionFigures).length ? { optionFigures } : {}),
         answerKey: answer.answer,
         blankId: question.blankId,
         prompt: question.blankId

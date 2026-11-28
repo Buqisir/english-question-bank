@@ -1,10 +1,14 @@
-import { deepStrictEqual, throws } from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { deepStrictEqual, equal, rejects, throws } from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { buildNck1AnalysisGroup, buildNck1AnalysisProjection, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { buildNck1CompatibilityPaperAsset } from '../../server/import-review/revisionProjection.mjs'
+import { analyzeReadingImportCandidate } from '../../server/paper-import-ai/analyzeReading.mjs'
 import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pdfProductSet.mjs'
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
+import { makeFixture } from '../verify-nck1-source-materialization.mjs'
 import { assertLectureAnalysisPdf, draftsForMerge } from './lecture-redo.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -72,4 +76,54 @@ test('lecture merge accepts four PDFs for listening-only analysis and requires f
   assertLectureAnalysisPdf(standard, listeningOnly)
   throws(() => assertLectureAnalysisPdf(standard, full), /缺少解析 PDF/u)
   assertLectureAnalysisPdf(withCompanion, full)
+})
+
+test('picture options survive request JSON and close against the authoritative answer in BUB-290', async (t) => {
+  const materialization = makeFixture()
+  const source = materialization.groups.find(({ slotId }) => slotId === 'reading.a')
+  const question = source.questions[0]
+  question.options = question.options.map(({ label }) => ({ label, figure: { mediaId: `media:option-${label}` } }))
+  materialization.answers.find(({ questionId }) => questionId === question.questionId).value = 'B'
+  const paper = { paperId: materialization.paperId, sourceAssetVersion: 1 }
+  const paperAsset = buildNck1CompatibilityPaperAsset({
+    config: { provenance: { paperName: 'Picture options', source: 'Verifier', year: 2026 } },
+    materialization,
+    sourceAssetVersion: paper.sourceAssetVersion,
+  })
+  const group = buildNck1AnalysisGroup(paperAsset, source, 1)
+  const request = JSON.parse(JSON.stringify({
+    group: 'reading-a',
+    sourceGroup: { groupKey: 'reading-a', material: { paper, group } },
+    authoritativeAnswers: Object.fromEntries(group.questions.map(({ id, answerKey }) => [id, { questionId: id, answer: answerKey }])),
+  }))
+  const input = request.sourceGroup.material
+  deepStrictEqual(input.group.questions[0].options, { A: '', B: '', C: '', D: '' })
+
+  const root = mkdtempSync(path.join(tmpdir(), 'picture-option-analysis-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
+  process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
+  let writeStagedAnalyses
+  try {
+    ({ writeStagedAnalyses } = await import('../verify-universal-nck1-publish.mjs'))
+  } finally {
+    if (previous === undefined) delete process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
+    else process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = previous
+  }
+  writeStagedAnalyses(root, materialization)
+  const file = path.join(root, 'analysis-reading-a.json')
+  const analysis = JSON.parse(readFileSync(file, 'utf8'))
+  const provider = { providerCallers: { deepseek: async () => ({ rawText: JSON.stringify(analysis) }) } }
+  await analyzeReadingImportCandidate(input, provider)
+  equal(validateNck1StagedAnalysis(request, analysis).ok, true)
+  const { sidecars } = buildNck1AnalysisProjection({ rootDir: root, materialization, paperAsset, requireTeachingContent: true })
+  const options = sidecars['reading-choice-analysis-v1.json'].questions[question.questionId].optionAnalysis
+  deepStrictEqual(options.map(({ label }) => label), ['A', 'B', 'C', 'D'])
+  deepStrictEqual(options.filter(({ status }) => status === 'correct').map(({ label }) => label), ['B'])
+
+  const invalid = structuredClone(input)
+  delete invalid.group.questions[0].optionFigures
+  await rejects(analyzeReadingImportCandidate(invalid, provider), /缺少 A-D 选项/u)
+  analysis.questions[question.questionId].optionAnalysis[0].status = 'correct'
+  throws(() => validateNck1StagedAnalysis(request, analysis), /有且只有一个 correct/u)
 })
