@@ -75,6 +75,7 @@ def main():
             segments, info = model.transcribe(samples.astype(numpy.float32) / 32768.0, **settings)
             rows = [dataclasses.asdict(segment) for segment in segments]
             record = {"window": len(windows), "startSeconds": start, "endSeconds": stop,
+                "audioSha256": bound[str(audio)]["sha256"],
                 "sampleSha256": digest(Path(sample.name)), "language": info.language, "segments": rows,
                 "timestampBasis": "relative to window start; overlaps retained verbatim"}
             filename = f"window-{len(windows):03d}.json"

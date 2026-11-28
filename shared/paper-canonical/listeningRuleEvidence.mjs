@@ -72,7 +72,8 @@ function nearestCrossWindowRun(original, { words, speech }) {
 }
 
 function assertUsableAdjustment(machine, adjusted, asrByPath, windows, {
-  source, rawSourceTokens, sourceTokens, previous, next: following, observedEdges, machinePaths, playbackPauses,
+  source, rawSourceTokens, sourceTokens, previous, next: following, observedEdges, machinePaths,
+  playbackAudioSha256, playbackPauses,
 }, fail) {
   if (!Array.isArray(adjusted.occurrences) || machine.occurrences.length !== adjusted.occurrences.length) {
     fail(`${machine.segmentId}: usable adjustment must preserve occurrence count`)
@@ -109,6 +110,10 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, {
       const narrowed = cuts.filter(([cut, from]) => inward(cut, from))
       const widened = extension.startSeconds < extension.endSeconds
       if (!narrowed.length && !widened) continue
+      if (narrowed.length && observedEdges[side].some(word => !machinePaths.has(word.path)
+        && asrByPath.get(word.path).audioSha256 !== playbackAudioSha256)) {
+        fail(`${label} ${side}: supplemental ASR does not match bound playback audio`)
+      }
       const anchors = originalStreams.flatMap(({ path, words }) => words.filter(atMachineEdge).map(word => ({ ...word, path })))
       const nearestByAnchor = new Map()
       const matchesAnchor = (span, path, original) => {
@@ -287,7 +292,8 @@ export function assertListeningRuleEvidence(value, review, transcript, asrByPath
         rawSourceTokens: new Set(rawListeningWords(projected.get(group.segmentId))),
         sourceTokens: new Set(normalizeListeningUnits(projected.get(group.segmentId)).map(unit => unit.token)),
         previous: spoken.get(value.groups[i - 1]?.segmentId),
-        next: spoken.get(value.groups[i + 1]?.segmentId), observedEdges, machinePaths, playbackPauses,
+        next: spoken.get(value.groups[i + 1]?.segmentId), observedEdges, machinePaths,
+        playbackAudioSha256: value.input.audioSha256, playbackPauses,
       }, fail)
     }
   }

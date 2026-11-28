@@ -381,7 +381,7 @@ test('a review-required group cannot extend playback beyond raw coverage while i
 })
 function narrowEdge(t, [from, cut, quietStart, quietEnd, first, machineStart, machineEnd, precise],
   { sourceText = `${first} you noticed.`, last = 'noticed.', words = [], segments = [],
-    side = 'start', audible = false, partialText } = {}) {
+    side = 'start', audible = false, partialText, supplementalRecord = {} } = {}) {
   const root = workspace(t), { review, subject, transcript } = navigation(root)
   subject.durationSeconds = 300
   const audio = path.join(root, LISTENING_AUDIO_PATHS.playback)
@@ -419,7 +419,9 @@ function narrowEdge(t, [from, cut, quietStart, quietEnd, first, machineStart, ma
   agent.evidence.push(silence)
   const startPath = precise ? 'listening-review-evidence/precise.json' : raw.path
   const [start, stop] = precise ?? [machineStart, machineEnd]
-  if (precise) agent.evidence.push(add({ ...raw, path: startPath }, { segments: [{ words: [word(first, start, stop)] }] }))
+  if (precise) agent.evidence.push(add({ ...raw, path: startPath }, {
+    audioSha256: subject.playbackAudioSha256, segments: [{ words: [word(first, start, stop)] }], ...supplementalRecord,
+  }))
   const edge = (text, startSeconds, endSeconds, evidencePath) =>
     ({ sourceText: text, words: [{ text, startSeconds, endSeconds, evidencePath }] })
   agent.method = 'agent_asr_comparison'
@@ -438,6 +440,12 @@ for (const [name, timings] of [
 ]) {
   test(`agent ASR can narrow ${name} into measured silence`, t => assert.doesNotThrow(narrowEdge(t, timings)))
 }
+test('agent ASR requires supplemental windows for narrowing to match the playback audio', t => {
+  for (const audioSha256 of [undefined, sha256('different playback')]) {
+    assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.65, 'Lily,', 1.1, 2, [1.7, 1.9]],
+      { supplementalRecord: { audioSha256 } }), /supplemental ASR does not match bound playback audio/u)
+  }
+})
 test('agent ASR cannot start a machine usable occurrence at a repeated word inside it', t => {
   assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.65, 'Lily,', 1.1, 1.2, [1.7, 1.9]]), /may remove source speech/u)
 })
