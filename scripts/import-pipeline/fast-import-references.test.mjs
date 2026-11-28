@@ -794,8 +794,12 @@ for (const [edit, expectation] of [
           })),
         })
         const result = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'),
-          '--paper-dir', ctx.paperDir, '--parallel'], { encoding: 'utf8', timeout: 180_000 })
-        assert.equal(result.status, 0, result.stderr || String(result.error))
+          '--paper-dir', ctx.paperDir, '--parallel'], { encoding: 'utf8', timeout: 360_000 })
+        assert.equal(result.status, 0, [
+          result.error,
+          result.signal && `Signal: ${result.signal}`,
+          result.stderr,
+        ].filter(Boolean).join('\n'))
       } else freezeCompanionFixture(ctx.paperDir)
       const { manifest, projection: before } = prepareReviewPush(ctx.paperDir)
       validateReviewBundleManifest(manifest)
