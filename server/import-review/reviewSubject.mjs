@@ -192,8 +192,11 @@ export function assertReviewPreviewPayload(payload) {
     }
   }
   for (const [key, question] of Object.entries(asset.content.questions)) {
-    if (!record(question) || question.questionId !== key || !Number.isSafeInteger(question.questionNo)
-      || !record(asset.content.groups[question.groupId]) || typeof question.stem !== 'string') {
+    const group = asset.content.groups[question?.groupId]
+    if (!record(question) || question.questionId !== key || !record(group)
+      || !(Number.isSafeInteger(question.questionNo)
+        || (group.groupType === 'errorCorrection' && question.questionNo === null))
+      || typeof question.stem !== 'string') {
       fail('UNSUPPORTED_PREVIEW_PAYLOAD', '/consumer/paperAsset/content/questions')
     }
   }

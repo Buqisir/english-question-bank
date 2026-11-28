@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { digestJson, stableStringify } from '../shared/paper-canonical/stable.mjs'
 import { manifestProductFiles } from '../server/paper-import/pdfProductSet.mjs'
 import {
-  buildProductPreviewPayload, buildStoredReviewSubject, buildTargetReviewSubject,
+  assertReviewPreviewPayload, buildProductPreviewPayload, buildStoredReviewSubject, buildTargetReviewSubject,
   inspectReviewFile, reviewSubjectBundleDigest, validReviewRelativePath,
 } from '../server/import-review/reviewSubject.mjs'
 import { compareReviewSubjects } from '../server/import-review/reviewCompatibility.mjs'
@@ -159,6 +159,19 @@ async function fixture({ publicProfile = false, noListening = false, ocrReport =
 }
 const f = await fixture()
 const baseline = buildStoredReviewSubject(f)
+check('preview accepts explicit null question numbers only for error correction', () => {
+  const payload = buildProductPreviewPayload(f.revision, f.projection)
+  const { groups, questions } = payload.paperAsset.content
+  questions.q1.questionNo = null
+  const unsupportedQuestion = {
+    reasonCode: 'UNSUPPORTED_PREVIEW_PAYLOAD', pointer: '/consumer/paperAsset/content/questions',
+  }
+  assert.throws(() => assertReviewPreviewPayload(payload), unsupportedQuestion)
+  groups.g1.groupType = 'errorCorrection'
+  assert.doesNotThrow(() => assertReviewPreviewPayload(payload))
+  delete questions.q1.questionNo
+  assert.throws(() => assertReviewPreviewPayload(payload), unsupportedQuestion)
+})
 {
   const historical = clone(f)
   historical.projection.consumption.authorityRef = nck1MaterializationHistoricalAuthorityRef66
