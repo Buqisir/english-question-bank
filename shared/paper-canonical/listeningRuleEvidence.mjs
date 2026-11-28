@@ -71,7 +71,9 @@ function nearestCrossWindowRun(original, { words, speech }) {
   return nearest
 }
 
-function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source, sourceTokens, previous, next: following, observedEdges, machinePaths, pauses }, fail) {
+function assertUsableAdjustment(machine, adjusted, asrByPath, windows, {
+  source, rawSourceTokens, sourceTokens, previous, next: following, observedEdges, machinePaths, playbackPauses,
+}, fail) {
   if (!Array.isArray(adjusted.occurrences) || machine.occurrences.length !== adjusted.occurrences.length) {
     fail(`${machine.segmentId}: usable adjustment must preserve occurrence count`)
   }
@@ -120,7 +122,7 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source,
       }
       const [near, far] = side === 'start' ? ['runStartSeconds', 'runEndSeconds'] : ['runEndSeconds', 'runStartSeconds']
       for (const [cut, from] of narrowed) {
-        if (!pauses.some(pause => pause?.startSeconds < cut && cut < pause.endSeconds)) {
+        if (!playbackPauses().some(pause => pause.startSeconds < cut && cut < pause.endSeconds)) {
           fail(`${label} ${side}: narrowed boundary is outside measured silence`)
         }
         const removed = { startSeconds: Math.min(cut, from), endSeconds: Math.max(cut, from) }
@@ -132,16 +134,16 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source,
             && listeningAsrWindowsCover([asrByPath.get(word.path).window], removed)
             && matchesAnchor(word, word.path, anchor)))
         if (!anchors.length || anchors.some(anchor => inward(cut, anchor[near]) && !corrected.includes(anchor))
-          || [...asrByPath].some(([path, { words, speech }]) => words.some(word =>
+          || [...asrByPath].some(([path, { words, speech, segmentSpeech }]) => words.some(word =>
             inward(cut, word[near]) && inward(word[far], from)
-            && sourceTokens.has(word.token)
+            && (sourceTokens.has(word.token) || rawListeningWords(word.rawRunText).some(token => rawSourceTokens.has(token)))
             && !corrected.some(anchor => anchor.path === path && anchor.runId === word.runId))
-            || speech.some(span => {
-              const point = span.startSeconds === span.endSeconds
-              const overlaps = point
+            || [...segmentSpeech, ...speech.filter(span => span.startSeconds === span.endSeconds)].some(span => {
+              const overlaps = span.startSeconds === span.endSeconds
                 ? inward(cut, span.startSeconds) && !inward(from, span.startSeconds)
-                : span.segmentOnly && span.startSeconds < removed.endSeconds && span.endSeconds > removed.startSeconds
-              return overlaps && normalizeListeningUnits(span.text).some(unit => sourceTokens.has(unit.token))
+                : span.startSeconds < removed.endSeconds && span.endSeconds > removed.startSeconds
+              return overlaps && (normalizeListeningUnits(span.text).some(unit => sourceTokens.has(unit.token))
+                || rawListeningWords(span.text).some(token => rawSourceTokens.has(token)))
             }))) {
           fail(`${label} ${side}: narrowed range may remove source speech`)
         }
@@ -196,7 +198,9 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source,
   }
 }
 
-export function assertListeningRuleEvidence(value, review, transcript, asrByPath = new Map(), pauses = []) {
+const rawListeningWords = text => text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)?.map(edgeWordText) ?? []
+
+export function assertListeningRuleEvidence(value, review, transcript, asrByPath = new Map(), playbackPauses = () => []) {
   const fail = detail => { throw new Error(`Listening rule evidence: ${detail}`) }
   const allWindows = review.evidence.filter(file => file.kind === 'asr_window')
   // A supplemental window cited by the agent provides word times without rerunning the machine decision.
@@ -274,9 +278,10 @@ export function assertListeningRuleEvidence(value, review, transcript, asrByPath
       }
       if (differs && group.decision === 'usable') assertUsableAdjustment(group, review.groups[i], asrByPath, windows, {
         source: spoken.get(group.segmentId),
+        rawSourceTokens: new Set(rawListeningWords(projected.get(group.segmentId))),
         sourceTokens: new Set(normalizeListeningUnits(projected.get(group.segmentId)).map(unit => unit.token)),
         previous: spoken.get(value.groups[i - 1]?.segmentId),
-        next: spoken.get(value.groups[i + 1]?.segmentId), observedEdges, machinePaths, pauses,
+        next: spoken.get(value.groups[i + 1]?.segmentId), observedEdges, machinePaths, playbackPauses,
       }, fail)
     }
   }

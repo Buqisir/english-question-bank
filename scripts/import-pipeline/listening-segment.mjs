@@ -125,9 +125,12 @@ export function parseListeningPauses(stderr, durationSeconds) {
 }
 
 export function measureListeningSilence(audio, durationSeconds) {
-  const detected = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', audio,
+  const bytes = audio instanceof Uint8Array
+  const input = bytes ? ['-xerror', '-f', 'mp3', '-i', 'pipe:0'] : ['-i', audio]
+  const detected = spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...input,
     '-af', `silencedetect=noise=${LISTENING_SEGMENT_RULE.silenceThresholdDb}dB:d=${LISTENING_SEGMENT_RULE.minimumSilenceSeconds}`,
-    '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+    '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
+    ...(bytes ? { input: audio, timeout: 30_000 } : {}) })
   return { status: detected.status, error: detected.error?.message || null, stderr: detected.stderr || '',
     pauses: detected.status === 0 ? parseListeningPauses(detected.stderr, durationSeconds) : [],
     method: { noiseDb: LISTENING_SEGMENT_RULE.silenceThresholdDb,

@@ -6,6 +6,8 @@ import { LISTENING_REVIEW_VERSION, LISTENING_RULE_EVIDENCE_VERSION,
   listeningAsrWindowsCover } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { reviewSubjectBundleDigest } from '../import-review/reviewSubject.mjs'
 import { listeningAsrTokens } from '../../scripts/import-pipeline/lib-listening-segment-rule.mjs'
+import { measureListeningSilence } from '../../scripts/import-pipeline/listening-segment.mjs'
+import { LISTENING_AUDIO_PATHS } from './listeningAudioEvidence.mjs'
 
 export const LISTENING_REVIEW_FILE = 'listening-review-v1.json'
 export const RETAINED_LISTENING_NAVIGATION = 'retained_navigation'
@@ -23,6 +25,9 @@ function fail(message) {
 function readAsrWindow(record, window) {
   const { words, markers } = listeningAsrTokens([{ ...record, ...window }])
   const speech = markers.map(({ startSeconds, endSeconds, raw }) => ({ startSeconds, endSeconds, text: raw }))
+  const segmentSpeech = []
+  const tokens = text => String(text ?? '').match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? []
+  const key = token => token.toLowerCase().replaceAll('’', "'")
   const absolute = item => ({
     startSeconds: window.startSeconds + Number(item.start ?? item.startSeconds),
     endSeconds: window.startSeconds + Number(item.end ?? item.endSeconds),
@@ -40,12 +45,29 @@ function readAsrWindow(record, window) {
       const text = run.word ?? run.text
       if (nonempty(text)) speech.push({ ...absolute(run), text })
     }
-    if (timed.length) continue
     const span = absolute(segment)
-    const text = segment.text || runs.map(run => run.word ?? run.text).join(' ')
-    if (nonempty(text) && range(span, Infinity)) speech.push({ ...span, text, segmentOnly: true })
+    if (!range(span, Infinity)) continue
+    const transcript = segment.text || runs.map(run => run.word ?? run.text).join(' ')
+    const covered = new Map()
+    for (const run of timed) {
+      const placement = absolute(run)
+      if (placement.startSeconds < window.startSeconds || placement.startSeconds === placement.endSeconds) continue
+      for (const token of tokens(run.word ?? run.text)) {
+        covered.set(key(token), (covered.get(key(token)) ?? 0) + 1)
+      }
+    }
+    const text = covered.size ? tokens(transcript).filter(token => {
+      const count = covered.get(key(token))
+      if (count) covered.set(key(token), count - 1)
+      return !count
+    }).join(' ') : transcript
+    if (nonempty(text)) {
+      const evidence = { ...span, text }
+      segmentSpeech.push(evidence)
+      if (!timed.length) speech.push(evidence)
+    }
   }
-  return { words, speech, window }
+  return { words, speech, segmentSpeech, window }
 }
 
 export function listeningReviewSubject(loaded, candidate) {
@@ -79,17 +101,18 @@ function evidencePath(rootDir, relative) {
 // An import-agent attestation about navigation, not an ASR score threshold,
 // Owner approval, verbatim certification, or whole-recording safety proof.
 // Every live group must be accounted for, including unresolved groups.
-export function validateListeningReview(rootDir, review, subject, transcript) {
+export function validateListeningReview(rootDir, review, subject, transcript, playbackFile) {
   // First admission accepts a review produced under any supported historical
   // schema; each version is checked by its own rules. Missing or unknown
   // versions still fail closed.
   if (!['listening-review-v1', LISTENING_REVIEW_VERSION].includes(review?.schemaVersion)) {
     fail('invalid subject, attestation or scope')
   }
-  return validateReview(rootDir, review, subject, transcript, review.schemaVersion)
+  return validateReview(rootDir, review, subject, transcript, review.schemaVersion, false, playbackFile)
 }
 
-function validateReview(rootDir, review, subject, transcript, version, retained = false) {
+function validateReview(rootDir, review, subject, transcript, version, retained = false,
+  playbackFile = path.join(rootDir, LISTENING_AUDIO_PATHS.playback)) {
   const retainedNavigation = review?.method === RETAINED_LISTENING_NAVIGATION
   if (!exactKeys(review, ['schemaVersion', 'subject', 'reviewedBy', 'reviewedAt',
     'method', 'untrustedContentHandledAsData', 'scope', 'evidence', 'groups'])
@@ -105,7 +128,7 @@ function validateReview(rootDir, review, subject, transcript, version, retained 
   assertListeningUploadBudget(review.evidence)
   const paths = new Set()
   const ruleNotes = []
-  const silenceNotes = new Map()
+  const silenceNotes = new Set()
   const asrByPath = new Map()
   for (const file of review.evidence) {
     if (!exactKeys(file, ['path', 'sha256', 'byteLength', 'kind', 'window', 'settings'])
@@ -135,8 +158,7 @@ function validateReview(rootDir, review, subject, transcript, version, retained 
         if (record.rule || record.groups || record.input || record.engineAttempts
           || /^listening-rule-evidence-/u.test(record.schemaVersion || '')) fail('legacy/unknown rule evidence')
         if (record.status === 0 && Array.isArray(record.pauses)) {
-          silenceNotes.set(file.sha256, record.method?.supplied === true ? []
-            : record.pauses.filter(pause => range(pause, subject.durationSeconds)))
+          silenceNotes.add(file.sha256)
         } else if (review.method === 'asr_source_comparison'
           && !(record.error && record.engine) && !(typeof record.raw === 'string' && record.job)) {
           fail('unrecognized automatic notes')
@@ -150,12 +172,27 @@ function validateReview(rootDir, review, subject, transcript, version, retained 
     if (ruleNotes.length > 1 || (review.method !== 'audio_source_comparison' && ruleNotes.length !== 1)) fail('requires one v2 rule summary')
     const silenceSha = ruleNotes[0]?.input?.silenceSha256
     if (review.method === 'asr_source_comparison'
-      && [...silenceNotes.keys()].some(hash => hash !== silenceSha)) fail('unbound measured silence evidence')
+      && [...silenceNotes].some(hash => hash !== silenceSha)) fail('unbound measured silence evidence')
+    // Measure the SHA-checked bytes once, and only for reviews with a narrowed cut.
+    let measuredPauses
+    const playbackPauses = () => {
+      if (measuredPauses) return measuredPauses
+      if (!existsSync(playbackFile)) fail('bound playback audio is missing for silence measurement')
+      const bytes = readFileSync(playbackFile)
+      if (sha256(bytes) !== subject.playbackAudioSha256) fail('bound playback audio changed before silence measurement')
+      const measured = measureListeningSilence(bytes, subject.durationSeconds)
+      if (measured.status !== 0) fail('bound playback silence measurement failed')
+      measuredPauses = measured.pauses
+      return measuredPauses
+    }
     // A sealed review already checked the exact rule/ASR bytes with its
     // original reader, including the word timings used for agent judgments.
     for (const notes of retained ? [] : ruleNotes) {
-      try { assertListeningRuleEvidence(notes, review, transcript, asrByPath, silenceNotes.get(silenceSha)) }
-      catch (error) { fail(error.message) }
+      try { assertListeningRuleEvidence(notes, review, transcript, asrByPath, playbackPauses) }
+      catch (error) {
+        if (error.code === 'LISTENING_REVIEW_INVALID') throw error
+        fail(error.message)
+      }
     }
   }
   if (!retainedNavigation && review.method !== 'audio_source_comparison' && !review.evidence.some(file => file.kind === 'asr_window')) {

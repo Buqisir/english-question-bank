@@ -926,7 +926,7 @@ function sameListeningInputs(previous, current) {
     candidateDigest: current.candidateDigest }) === digestJson(current)
 }
 
-function rebindFastListening(directory, review, subject, transcript) {
+function rebindFastListening(directory, review, subject, transcript, playbackFile) {
   const evidence = review.evidence.map(file => {
     if (file.kind !== 'review_notes') return file
     const record = readJson(path.join(directory, file.path))
@@ -939,7 +939,7 @@ function rebindFastListening(directory, review, subject, transcript) {
     return { ...file, path: relative, sha256: digest, byteLength: bytes.length }
   })
   const rebound = { ...review, subject, evidence }
-  validateListeningReview(directory, rebound, subject, transcript)
+  validateListeningReview(directory, rebound, subject, transcript, playbackFile)
   return rebound
 }
 
@@ -947,6 +947,7 @@ async function retainFastListening(ctx, candidateDigest) {
   const installed = path.join(ctx.paperDir, LISTENING_REVIEW_FILE)
   const attempt = ctx.state.data.listeningSegmentAttempt
   if (!existsSync(installed) && !attempt?.review) return false
+  const playbackFile = path.join(ctx.paperDir, 'materialization/listening-audio/playback.mp3')
   const loaded = loadNck1ReviewSource(ctx.paperDir)
   let imported
   try { imported = importLocalReviewCandidate(ctx.paperDir, loaded, candidateDigest) } catch (error) {
@@ -972,7 +973,7 @@ async function retainFastListening(ctx, candidateDigest) {
       continue
     }
     const rebind = digestJson(review.subject) !== digestJson(subject)
-    if (rebind || file !== installed) validateListeningReview(directory, review, review.subject, transcript)
+    if (rebind || file !== installed) validateListeningReview(directory, review, review.subject, transcript, playbackFile)
     else loadLocalReviewedListening(ctx.paperDir, loaded, candidate)
     const notes = review.evidence.filter(item => item.kind === 'review_notes')
       .map(item => readJson(path.join(directory, item.path)))
@@ -999,7 +1000,7 @@ async function retainFastListening(ctx, candidateDigest) {
     }
     if (rebind) {
       assertReferencesMutable(ctx)
-      const rebound = rebindFastListening(directory, review, subject, transcript)
+      const rebound = rebindFastListening(directory, review, subject, transcript, playbackFile)
       if (file === installed) {
         archive(ctx, installed)
         writeJson(installed, rebound, 'wx')

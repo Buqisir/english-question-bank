@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -9,6 +10,7 @@ import { assertListeningUploadBudget } from '../../shared/paper-canonical/listen
 import { readListeningReview, readSealedListeningReview, RETAINED_LISTENING_NAVIGATION,
   validateListeningReview, verifyRetainedListeningNavigation } from '../../server/paper-import/listeningReview.mjs'
 import { reviewSubjectBundleDigest } from '../../server/import-review/reviewSubject.mjs'
+import { LISTENING_AUDIO_PATHS } from '../../server/paper-import/listeningAudioEvidence.mjs'
 import { withListeningRuleFixture } from '../lib/listeningRuleEvidenceFixture.mjs'
 
 const write = (file, data) => writeFileSync(file, JSON.stringify(data))
@@ -377,19 +379,18 @@ test('a review-required group cannot extend playback beyond raw coverage while i
   agent.groups[0].playback.startSeconds = 0
   assert.throws(() => validateListeningReview(root, agent, subject, transcript), /raw ASR evidence does not cover playback/u)
 })
-test('agent ASR cannot start a machine usable occurrence at a repeated word inside it', t => {
-  const { root, agent, subject, transcript } = agentNavigation(t, 'usable',
-    { extraWords: [{ word: 'Synthetic', start: 1.5, end: 1.7 }] })
-  const group = agent.groups[0]
-  group.playback.startSeconds = group.occurrences[0].startSeconds = 1.5
-  Object.assign(group.boundaryJudgment.start.words[0], { startSeconds: 1.5, endSeconds: 1.7 })
-  assert.throws(() => validateListeningReview(root, agent, subject, transcript), /outside measured silence/u)
-})
-
 function narrowEdge(t, [from, cut, quietStart, quietEnd, first, machineStart, machineEnd, precise],
-  { sourceText = `${first} you noticed.`, last = 'noticed.', words = [], segments = [], supplied = false, side = 'start' } = {}) {
+  { sourceText = `${first} you noticed.`, last = 'noticed.', words = [], segments = [],
+    side = 'start', audible = false, partialText } = {}) {
   const root = workspace(t), { review, subject, transcript } = navigation(root)
   subject.durationSeconds = 300
+  const audio = path.join(root, LISTENING_AUDIO_PATHS.playback)
+  mkdirSync(path.dirname(audio), { recursive: true })
+  const tone = '0.5*sin(2*PI*700*t)'
+  const signal = audible ? tone : `if(between(t\\,${quietStart}\\,${quietEnd})\\,0\\,${tone})`
+  execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i',
+    `aevalsrc=${signal}:s=8000:d=${Math.max(cut, machineEnd) + 3}`, '-c:a', 'libmp3lame', audio])
+  subject.playbackAudioSha256 = sha256(readFileSync(audio))
   review.subject = subject
   transcript[0].text = sourceText
   const [raw, note] = review.evidence
@@ -401,7 +402,7 @@ function narrowEdge(t, [from, cut, quietStart, quietEnd, first, machineStart, ma
   const end = machineEnd + 2
   const word = (text, start, finish) => ({ word: text, start, end: finish })
   Object.assign(raw, add({ ...raw, window: { startSeconds: 0, endSeconds: 300 } }, {
-    segments: [{ words: [
+    segments: [{ ...(partialText ? { text: partialText, start: from, end } : {}), words: [
       word(first, machineStart, machineEnd), word(last, end - 0.3, end), ...words,
     ].sort((a, b) => a.start - b.start) }, ...segments],
   }))
@@ -409,7 +410,7 @@ function narrowEdge(t, [from, cut, quietStart, quietEnd, first, machineStart, ma
   Object.assign(review.groups[0], { playback: bounds, occurrences: [{ ...bounds, evidencePaths: [raw.path] }] })
   const agent = withListeningRuleFixture(root, review, transcript)
   const silence = add({ ...note, path: 'listening-review-evidence/silence.json' },
-    { status: 0, method: { supplied }, pauses: [{ startSeconds: quietStart, endSeconds: quietEnd }] })
+    { status: 0, method: { supplied: false }, pauses: [{ startSeconds: quietStart, endSeconds: quietEnd }] })
   const ruleDescriptor = agent.evidence.at(-1)
   const rule = JSON.parse(readFileSync(path.join(root, ruleDescriptor.path)))
   rule.input.silenceSha256 = silence.sha256
@@ -437,6 +438,9 @@ for (const [name, timings] of [
 ]) {
   test(`agent ASR can narrow ${name} into measured silence`, t => assert.doesNotThrow(narrowEdge(t, timings)))
 }
+test('agent ASR cannot start a machine usable occurrence at a repeated word inside it', t => {
+  assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.65, 'Lily,', 1.1, 1.2, [1.7, 1.9]]), /may remove source speech/u)
+})
 test('agent ASR cannot discard a source word before a quiet start', t => {
   assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.6, 'Lily,', 1.7, 2],
     { words: [{ word: 'you', start: 1.2, end: 1.24 }] }), /may remove source speech/u)
@@ -444,8 +448,8 @@ test('agent ASR cannot discard a source word before a quiet start', t => {
 test('agent ASR cannot narrow to a start outside measured silence', t => {
   assert.throws(narrowEdge(t, [1, 1.3, 1.4, 1.6, 'Lily,', 1.7, 2]), /outside measured silence/u)
 })
-test('agent ASR cannot narrow a cut using caller-supplied pauses', t => {
-  assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.6, 'Lily,', 1.7, 2], { supplied: true }),
+test('agent ASR cannot narrow an audible cut using a matching silence digest and supplied:false', t => {
+  assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.6, 'Lily,', 1.7, 2], { audible: true }),
     /outside measured silence/u)
 })
 test('agent ASR cannot discard source speech with only segment timings', t => {
@@ -453,8 +457,17 @@ test('agent ASR cannot discard source speech with only segment timings', t => {
     { sourceText: 'No. Lily, you noticed.', segments: [{ text: 'No.', start: 1.08, end: 1.25 }] }), /may remove source speech/u)
 })
 test('agent ASR cannot discard a spoken number written as digits in the source', t => {
-  assert.throws(narrowEdge(t, [1, 4.02, 4.01, 4.04, 'It', 1.2, 2], {
+  assert.throws(narrowEdge(t, [1, 4.02, 3.96, 4.08, 'It', 1.2, 2], {
     sourceText: 'It costs 15.', side: 'end', last: 'costs', words: [{ word: 'fifteen.', start: 4.055, end: 4.09 }],
+  }), /may remove source speech/u)
+})
+test('agent ASR cannot discard a segment word with no timestamp when other words are timed', t => {
+  assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.65, 'Lily,', 1.7, 2],
+    { sourceText: 'No. Lily, noticed.', partialText: 'No. Lily, noticed.' }), /may remove source speech/u)
+})
+test('agent ASR cannot discard an original word consumed by clock normalization', t => {
+  assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.65, 'Then', 1.7, 2], {
+    sourceText: 'Half past seven. Then we left.', last: 'left.', words: [{ word: 'Half', start: 1.08, end: 1.25 }],
   }), /may remove source speech/u)
 })
 test('agent ASR cannot widen machine usable playback by more than a second per edge', t => {

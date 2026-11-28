@@ -35,13 +35,14 @@ export function reencodeListeningAttempt({ paperDir, attempt: oldAttempt, output
   const sourceBytes = readFileSync(path.resolve(paperDir, manifest.materializationPath))
   const source = JSON.parse(sourceBytes), transcript = request.transcript || source.listening.transcript
   const instructions = request.sourceInstructions || source.sourcePresentation?.instructions || []
+  const playbackFile = path.join(paperDir, 'materialization/listening-audio/playback.mp3')
   if (digestJson(oldInput.subject) !== digestJson(request.report.subject)
     || digestJson(previous.subject) !== digestJson(oldInput.subject)
     || digestJson(review.subject) !== digestJson(oldInput.subject)
     || digestJson(transcript) !== oldInput.subject.transcriptDigest
     || sha256(Buffer.from(JSON.stringify(transcript))) !== oldInput.sourceTextSha256
     || sha256(sourceBytes) !== oldInput.materializationSha256
-    || sha256(readFileSync(path.join(paperDir, 'materialization/listening-audio/playback.mp3'))) !== oldInput.audioSha256
+    || sha256(readFileSync(playbackFile)) !== oldInput.audioSha256
     || sha256(readFileSync(path.join(oldAttempt, 'silence.json'))) !== oldInput.silenceSha256) fail('input changed')
   const apple = loadListeningResult(path.join(oldAttempt, 'apple-rule.json'))
   const resolved = loadListeningResult(path.join(oldAttempt, 'rule-result.json'))
@@ -128,7 +129,7 @@ export function reencodeListeningAttempt({ paperDir, attempt: oldAttempt, output
     evidence: [...retained.map(item => item.file), { path: relative, sha256: sha256(bytes), byteLength: bytes.length,
       kind: 'review_notes', window: null, settings: null }] }
   assertListeningUploadBudget(next.evidence)
-  validateListeningReview(attempt, next, request.report.subject, transcript)
+  validateListeningReview(attempt, next, request.report.subject, transcript, playbackFile)
   write(path.join(attempt, 'review.json'), next)
   return { attempt, review: path.join(attempt, 'review.json'), summaryBytes: bytes.length,
     navigationUnchanged: digestJson(next.groups) === digestJson(review.groups), inference: 'not_run', ruleEvaluation: 'not_run' }
