@@ -71,7 +71,7 @@ function nearestCrossWindowRun(original, { words, speech }) {
   return nearest
 }
 
-function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source, previous, next: following, observedEdges, machinePaths }, fail) {
+function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source, previous, next: following, observedEdges, machinePaths, pauses }, fail) {
   if (!Array.isArray(adjusted.occurrences) || machine.occurrences.length !== adjusted.occurrences.length) {
     fail(`${machine.segmentId}: usable adjustment must preserve occurrence count`)
   }
@@ -79,30 +79,72 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source,
     const next = adjusted.occurrences[i]
     const original = occurrence.playback
     const label = `${machine.segmentId} occurrence ${i + 1}`
-    if (!(next?.startSeconds <= original.startSeconds && next?.endSeconds >= original.endSeconds)) {
-      fail(`${label}: usable adjustment must only widen`)
+    if (!Number.isFinite(next?.startSeconds) || !Number.isFinite(next?.endSeconds)
+      || !Number.isFinite(adjusted.playback?.startSeconds) || !Number.isFinite(adjusted.playback?.endSeconds)) {
+      fail(`${label}: usable adjustment requires occurrence bounds`)
     }
     // The teacher player uses group playback, which can extend past the occurrences.
-    const start = i === 0 ? Math.min(next.startSeconds, adjusted.playback?.startSeconds) : next.startSeconds
+    const start = i === 0 ? Math.min(next.startSeconds, adjusted.playback.startSeconds) : next.startSeconds
     const end = i === machine.occurrences.length - 1
-      ? Math.max(next.endSeconds, adjusted.playback?.endSeconds) : next.endSeconds
+      ? Math.max(next.endSeconds, adjusted.playback.endSeconds) : next.endSeconds
     if (original.startSeconds - start > 1 + 1e-9 || end - original.endSeconds > 1 + 1e-9) {
       fail(`${label}: usable adjustment cannot widen more than 1 second per edge`)
     }
     const originalStreams = occurrence.evidencePaths.filter(path => machinePaths.has(path))
       .map(path => ({ path, words: asrByPath.get(path)?.words ?? [] }))
     const edges = [
-      ['start', { startSeconds: start, endSeconds: original.startSeconds },
+      ['start', 'startSeconds', i === 0, { startSeconds: start, endSeconds: original.startSeconds },
         word => word.startBoundary && Math.abs(word.runStartSeconds - occurrence.startSeconds) <= 1e-9],
-      ['end', { startSeconds: original.endSeconds, endSeconds: end },
+      ['end', 'endSeconds', i === machine.occurrences.length - 1, { startSeconds: original.endSeconds, endSeconds: end },
         word => word.endBoundary && Math.abs(word.runEndSeconds - occurrence.endSeconds) <= 1e-9],
     ]
-    for (const [side, extension, atMachineEdge] of edges) {
-      if (!(extension.startSeconds < extension.endSeconds)) continue
+    for (const [side, key, outer, extension, atMachineEdge] of edges) {
+      const inward = side === 'start' ? (cut, from) => cut > from : (cut, from) => cut < from
+      const cuts = [[next[key], original[key]]]
+      if (outer && (adjusted.playback[key] !== next[key] || machine.playback[key] !== original[key])) {
+        cuts.push([adjusted.playback[key], machine.playback[key]])
+      }
+      const narrowed = cuts.filter(([cut, from]) => inward(cut, from))
+      const widened = extension.startSeconds < extension.endSeconds
+      if (!narrowed.length && !widened) continue
+      const anchors = originalStreams.flatMap(({ path, words }) => words.filter(atMachineEdge).map(word => ({ ...word, path })))
+      const nearestByAnchor = new Map()
+      const matchesAnchor = (span, path, original) => {
+        if (!samePronunciation(span, path, original)) return false
+        if (path === original.path) return true
+        if (!nearestByAnchor.has(original)) nearestByAnchor.set(original, new Map())
+        const windows = nearestByAnchor.get(original)
+        if (!windows.has(path)) windows.set(path, nearestCrossWindowRun(original, asrByPath.get(path)))
+        const nearest = windows.get(path)
+        return nearest?.startSeconds === span.startSeconds && nearest.endSeconds === span.endSeconds
+      }
+      const [near, far] = side === 'start' ? ['runStartSeconds', 'runEndSeconds'] : ['runEndSeconds', 'runStartSeconds']
+      for (const [cut, from] of narrowed) {
+        if (!pauses.some(pause => pause?.startSeconds < cut && cut < pause.endSeconds)) {
+          fail(`${label} ${side}: narrowed boundary is outside measured silence`)
+        }
+        const removed = { startSeconds: Math.min(cut, from), endSeconds: Math.max(cut, from) }
+        // A wide ASR run can cover both a quiet gap and the first/last word.
+        // Only an independent observation of that same run can refine its edge.
+        const corrected = anchors.filter(anchor => inward(cut, anchor[near]) && inward(anchor[far], cut)
+          && observedEdges[side].some(word => word.path !== anchor.path && !inward(cut, word[key])
+            && edgeWordText(word.text) === edgeWordText(anchor.expressionText)
+            && listeningAsrWindowsCover([asrByPath.get(word.path).window], removed)
+            && matchesAnchor(word, word.path, anchor)))
+        if (!anchors.length || anchors.some(anchor => inward(cut, anchor[near]) && !corrected.includes(anchor))
+          || [...asrByPath].some(([path, { words, speech }]) => words.some(word =>
+            inward(cut, word[near]) && inward(word[far], from)
+            && source.includes(edgeWordText(word.expressionText))
+            && !corrected.some(anchor => anchor.path === path && anchor.runId === word.runId))
+            || speech.some(span => span.startSeconds === span.endSeconds && inward(cut, span.startSeconds)
+              && !inward(from, span.startSeconds) && source.includes(edgeWordText(span.text))))) {
+          fail(`${label} ${side}: narrowed range may remove source speech`)
+        }
+      }
+      if (!widened) continue
       if (!listeningAsrWindowsCover(windows, extension)) {
         fail(`${label} ${side}: ASR evidence does not cover the widened range`)
       }
-      const anchors = originalStreams.flatMap(({ path, words }) => words.filter(atMachineEdge).map(word => ({ ...word, path })))
       const boundaryWords = new Set(anchors.map(word => edgeWordText(word.expressionText)))
       const [boundaryWord] = boundaryWords
       const echo = boundaryWords.size === 1 && boundaryWord && !/\s/u.test(boundaryWord) ? boundaryWord : null
@@ -118,16 +160,6 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source,
         const pair = side === 'end' ? words.slice(Math.max(0, index - 1), index + 1) : words.slice(index, index + 2)
         return pair.map(original => ({ ...original, path }))
       }))
-      const nearestByAnchor = new Map()
-      const matchesAnchor = (span, path, original) => {
-        if (!samePronunciation(span, path, original)) return false
-        if (path === original.path) return true
-        if (!nearestByAnchor.has(original)) nearestByAnchor.set(original, new Map())
-        const windows = nearestByAnchor.get(original)
-        if (!windows.has(path)) windows.set(path, nearestCrossWindowRun(original, asrByPath.get(path)))
-        const nearest = windows.get(path)
-        return nearest?.startSeconds === span.startSeconds && nearest.endSeconds === span.endSeconds
-      }
       const judged = observedEdges[side].filter(word => ownWords.includes(edgeWordText(word.text))
         && originals.some(original => edgeWordText(original.expressionText) === edgeWordText(word.text) && matchesAnchor(word, word.path, original)))
       for (const [path, { words, speech }] of asrByPath) {
@@ -159,7 +191,7 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, { source,
   }
 }
 
-export function assertListeningRuleEvidence(value, review, transcript, asrByPath = new Map()) {
+export function assertListeningRuleEvidence(value, review, transcript, asrByPath = new Map(), pauses = []) {
   const fail = detail => { throw new Error(`Listening rule evidence: ${detail}`) }
   const allWindows = review.evidence.filter(file => file.kind === 'asr_window')
   // A supplemental window cited by the agent provides word times without rerunning the machine decision.
@@ -220,8 +252,9 @@ export function assertListeningRuleEvidence(value, review, transcript, asrByPath
           if (!machinePaths.has(word.evidencePath)) {
             const key = side === 'start' ? 'startSeconds' : 'endSeconds'
             const candidate = review.groups[i].playback?.[key], original = group.playback?.[key]
-            const widened = side === 'start' ? candidate < original : candidate > original
-            if (group.decision !== 'usable' || !widened) fail('supplemental ASR requires a widened usable edge')
+            if (group.decision !== 'usable' || !Number.isFinite(candidate) || candidate === original) {
+              fail('supplemental ASR requires a widened usable edge or a narrowed usable edge')
+            }
           }
           const nearby = side === 'start' ? word.startSeconds - review.groups[i].playback?.startSeconds
             : review.groups[i].playback?.endSeconds - word.endSeconds
@@ -235,7 +268,7 @@ export function assertListeningRuleEvidence(value, review, transcript, asrByPath
       }
       if (differs && group.decision === 'usable') assertUsableAdjustment(group, review.groups[i], asrByPath, windows, {
         source: spoken.get(group.segmentId), previous: spoken.get(value.groups[i - 1]?.segmentId),
-        next: spoken.get(value.groups[i + 1]?.segmentId), observedEdges, machinePaths,
+        next: spoken.get(value.groups[i + 1]?.segmentId), observedEdges, machinePaths, pauses,
       }, fail)
     }
   }

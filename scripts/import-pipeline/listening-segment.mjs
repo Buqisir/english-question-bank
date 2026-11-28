@@ -432,6 +432,7 @@ export function segmentListening({ paperDir, request, appleEvidence, output, whi
     fallback.push(...result.groups)
   }
   const resolved = reconcileListeningEngines(apple, { groups: fallback })
+  if (json(path.join(attempt, 'silence.json')).status === 0) retain(path.join(attempt, 'silence.json'), 'silence')
   const effectiveRule = { ...LISTENING_SEGMENT_RULE, fuzzyAnchorsEnabled: fuzzyAnchors }
   const summary = writeListeningEvidence({ attempt, apple: appleDiagnostic,
     resolved: { rule: effectiveRule, groups: resolved }, input, rawEvidence: evidence })

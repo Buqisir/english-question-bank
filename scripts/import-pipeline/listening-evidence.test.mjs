@@ -383,7 +383,64 @@ test('agent ASR cannot start a machine usable occurrence at a repeated word insi
   const group = agent.groups[0]
   group.playback.startSeconds = group.occurrences[0].startSeconds = 1.5
   Object.assign(group.boundaryJudgment.start.words[0], { startSeconds: 1.5, endSeconds: 1.7 })
-  assert.throws(() => validateListeningReview(root, agent, subject, transcript), /usable adjustment must only widen/u)
+  assert.throws(() => validateListeningReview(root, agent, subject, transcript), /outside measured silence/u)
+})
+
+function narrowStart(t, [from, cut, quietStart, quietEnd, first, machineStart, machineEnd, precise], blocker) {
+  const root = workspace(t), { review, subject, transcript } = navigation(root)
+  subject.durationSeconds = 300
+  review.subject = subject
+  transcript[0].text = `${first} you noticed.`
+  const [raw, note] = review.evidence
+  const add = (descriptor, value) => {
+    const bytes = Buffer.from(JSON.stringify(value))
+    writeFileSync(path.join(root, descriptor.path), bytes)
+    return { ...descriptor, sha256: sha256(bytes), byteLength: bytes.length }
+  }
+  const end = machineEnd + 2
+  const word = (text, start, finish) => ({ word: text, start, end: finish })
+  Object.assign(raw, add({ ...raw, window: { startSeconds: 0, endSeconds: 300 } }, {
+    segments: [{ words: [
+      word(first, machineStart, machineEnd), word('noticed.', end - 0.3, end),
+      ...(blocker ? [word('you', blocker, blocker + 0.04)] : []),
+    ].sort((a, b) => a.start - b.start) }],
+  }))
+  const bounds = { startSeconds: from, endSeconds: end + 0.1 }
+  Object.assign(review.groups[0], { playback: bounds, occurrences: [{ ...bounds, evidencePaths: [raw.path] }] })
+  const agent = withListeningRuleFixture(root, review, transcript)
+  const silence = add({ ...note, path: 'listening-review-evidence/silence.json' },
+    { status: 0, pauses: [{ startSeconds: quietStart, endSeconds: quietEnd }] })
+  const ruleDescriptor = agent.evidence.at(-1)
+  const rule = JSON.parse(readFileSync(path.join(root, ruleDescriptor.path)))
+  rule.input.silenceSha256 = silence.sha256
+  Object.assign(rule.groups[0].occurrences[0], { startSeconds: machineStart, endSeconds: end })
+  Object.assign(ruleDescriptor, add(ruleDescriptor, rule))
+  agent.evidence.push(silence)
+  const startPath = precise ? 'listening-review-evidence/precise.json' : raw.path
+  const [start, stop] = precise ?? [machineStart, machineEnd]
+  if (precise) agent.evidence.push(add({ ...raw, path: startPath }, { segments: [{ words: [word(first, start, stop)] }] }))
+  const edge = (text, startSeconds, endSeconds, evidencePath) =>
+    ({ sourceText: text, words: [{ text, startSeconds, endSeconds, evidencePath }] })
+  agent.method = 'agent_asr_comparison'
+  const group = agent.groups[0]
+  group.playback.startSeconds = group.occurrences[0].startSeconds = cut
+  group.boundaryJudgment = { start: edge(first, start, stop, startPath), end: edge('noticed.', end - 0.3, end, raw.path) }
+  return () => validateListeningReview(root, agent, subject, transcript)
+}
+
+for (const [name, timings] of [
+  ['Nanchang Text 2', [140.15, 140.50, 140.253333, 140.79325, 'Lily,', 140.16, 141.30, [140.77, 140.99]]],
+  ['Anhui Text 1', [122.19, 122.50, 122.272458, 122.775417, 'Alice,', 122.22, 123.48, [122.99, 123.11]]],
+  ['Hunan Text 2', [233.54, 234.40, 234.003375, 234.942208, 'Would', 234.54, 235.26]],
+  ['Nankai Text 1', [58.94, 59.80, 59.313833, 60.575542, 'Excuse', 59.94, 61.02]],
+]) {
+  test(`agent ASR can narrow ${name} into measured silence`, t => assert.doesNotThrow(narrowStart(t, timings)))
+}
+test('agent ASR cannot discard a source word before a quiet start', t => {
+  assert.throws(narrowStart(t, [1, 1.5, 1.4, 1.6, 'Lily,', 1.7, 2], 1.2), /may remove source speech/u)
+})
+test('agent ASR cannot narrow to a start outside measured silence', t => {
+  assert.throws(narrowStart(t, [1, 1.3, 1.4, 1.6, 'Lily,', 1.7, 2]), /outside measured silence/u)
 })
 test('agent ASR cannot widen machine usable playback by more than a second per edge', t => {
   const { root, agent, subject, transcript } = agentNavigation(t, 'usable')

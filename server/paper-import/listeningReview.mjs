@@ -45,7 +45,7 @@ function readAsrWindow(record, window) {
     const text = segment.text || runs.map(run => run.word ?? run.text).join(' ')
     if (nonempty(text) && range(span, Infinity)) speech.push({ ...span, text })
   }
-  return { words, speech }
+  return { words, speech, window }
 }
 
 export function listeningReviewSubject(loaded, candidate) {
@@ -105,6 +105,7 @@ function validateReview(rootDir, review, subject, transcript, version, retained 
   assertListeningUploadBudget(review.evidence)
   const paths = new Set()
   const ruleNotes = []
+  const silenceNotes = new Map()
   const asrByPath = new Map()
   for (const file of review.evidence) {
     if (!exactKeys(file, ['path', 'sha256', 'byteLength', 'kind', 'window', 'settings'])
@@ -133,7 +134,9 @@ function validateReview(rootDir, review, subject, transcript, version, retained 
         // cannot hide behind an otherwise valid v2 evidence file.
         if (record.rule || record.groups || record.input || record.engineAttempts
           || /^listening-rule-evidence-/u.test(record.schemaVersion || '')) fail('legacy/unknown rule evidence')
-        if (review.method === 'asr_source_comparison'
+        if (record.status === 0 && Array.isArray(record.pauses)) {
+          silenceNotes.set(file.sha256, record.pauses.filter(pause => range(pause, subject.durationSeconds)))
+        } else if (review.method === 'asr_source_comparison'
           && !(record.error && record.engine) && !(typeof record.raw === 'string' && record.job)) {
           fail('unrecognized automatic notes')
         }
@@ -144,10 +147,14 @@ function validateReview(rootDir, review, subject, transcript, version, retained 
   // Finalize checks these historical notes and judgments against the sealed base.
   if (version === LISTENING_REVIEW_VERSION && !retainedNavigation) {
     if (ruleNotes.length > 1 || (review.method !== 'audio_source_comparison' && ruleNotes.length !== 1)) fail('requires one v2 rule summary')
+    const silenceSha = ruleNotes[0]?.input?.silenceSha256
+    if (review.method === 'asr_source_comparison'
+      && [...silenceNotes.keys()].some(hash => hash !== silenceSha)) fail('unbound measured silence evidence')
     // A sealed review already checked the exact rule/ASR bytes with its
     // original reader, including the word timings used for agent judgments.
     for (const notes of retained ? [] : ruleNotes) {
-      try { assertListeningRuleEvidence(notes, review, transcript, asrByPath) } catch (error) { fail(error.message) }
+      try { assertListeningRuleEvidence(notes, review, transcript, asrByPath, silenceNotes.get(silenceSha)) }
+      catch (error) { fail(error.message) }
     }
   }
   if (!retainedNavigation && review.method !== 'audio_source_comparison' && !review.evidence.some(file => file.kind === 'asr_window')) {

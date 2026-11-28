@@ -350,7 +350,7 @@ test('failed primary gets exactly one fallback; reruns append attempts without c
   const bytes = readFileSync(first.review)
   const review = JSON.parse(bytes)
   assert.equal(review.groups[0].decision, 'usable')
-  assert.equal(validateListeningReview(first.attempt, review, subject, [group]).review.evidence.length, 3)
+  assert.equal(validateListeningReview(first.attempt, review, subject, [group]).review.evidence.length, 4)
   const oldFiles = readdirSync(path.join(first.attempt, 'listening-review-evidence'))
   const before = oldFiles.map(f => hash(readFileSync(path.join(first.attempt, 'listening-review-evidence', f))))
   const second = segmentListening({ ...options, runWhisper })
@@ -387,7 +387,7 @@ test('both failures remain retained and submit defers the group to Owner listeni
   assert.equal(calls, 1)
   const review = JSON.parse(readFileSync(result.review, 'utf8'))
   assert.equal(review.groups[0].decision, 'review_required')
-  assert.equal(review.evidence.length, 3)
+  assert.equal(review.evidence.length, 4)
   writeFileSync(path.join(dir, 'listening-review-v1.json'), JSON.stringify(review))
   // playback.mp3 exists, so the non-usable group is submitted pending Owner
   // listening rather than blocking the whole paper.
