@@ -78,7 +78,8 @@ function readAsrWindow(record, window) {
     const transcript = segment.text || runs.map(run => run.word ?? run.text).join(' ')
     const timedTokens = timed.flatMap(run => {
       const placement = absolute(run)
-      if (placement.startSeconds < window.startSeconds) return []
+      // A point timestamp cannot bound omitted speech on either side of it.
+      if (placement.startSeconds < window.startSeconds || placement.endSeconds === placement.startSeconds) return []
       return speechTokens(run.word ?? run.text).map(([token]) => ({ ...placement, token: speechKey(token) }))
     })
     segmentSpeech.push(...untimedSegmentSpeech(transcript, span, timedTokens))
