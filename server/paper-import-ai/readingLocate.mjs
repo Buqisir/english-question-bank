@@ -66,13 +66,19 @@ const plainParagraph = (paragraphs, id) => {
 }
 const core = value => String(value ?? '').replace(EDGE, '')
 
-const INITIAL_END = /(?:^|[\s(])((?:[A-Z]\.)+)\s*$/u
-const INITIAL_START = /^[A-Z]\.(?:[\s,;:]|$)/u
+const INITIAL_END = /(?:^|[\s(])((?:\p{Lu}\.)+)\s*$/u
+const FIGURE_LABEL_END = /\bFigs?\.\s+[A-Z](?:[,\s]+(?:and\s+)?[A-Z])*\.\s*$/u
 const QUOTATION = /[“"][^“”"]*[”"]/gu
 const SPEECH_VERB = [
-  'say|says|said', 'tell|tells|told', 'ask(?:s|ed)?', 'answer(?:s|ed)?', 'repl(?:y|ies|ied)',
-  'add(?:s|ed)?', 'shout(?:s|ed)?', 'whisper(?:s|ed)?', 'exclaim(?:s|ed)?', 'explain(?:s|ed)?',
-  'write|writes|wrote', 'recall(?:s|ed)?', 'not(?:e|es|ed)',
+  'ask(?:s|ed)?', 'answer(?:s|ed)?', 'repl(?:y|ies|ied)', 'respond(?:s|ed)?', 'add(?:s|ed)?', 'explain(?:s|ed)?',
+  'say|says|said', 'tell|tells|told', 'write|writes|wrote', 'recall(?:s|ed)?', 'note(?:s|d)?',
+  'admit(?:s|ted)?', 'insist(?:s|ed)?', 'suggest(?:s|ed)?', 'agree(?:s|d)?', 'argue(?:s|d)?',
+  'claim(?:s|ed)?', 'complain(?:s|ed)?', 'cr(?:y|ies|ied)', 'shout(?:s|ed)?', 'scream(?:s|ed)?',
+  'whisper(?:s|ed)?', 'murmur(?:s|ed)?', 'mutter(?:s|ed)?', 'laugh(?:s|ed)?', 'sigh(?:s|ed)?',
+  'smile(?:s|d)?', 'joke(?:s|d)?', 'warn(?:s|ed)?', 'promise(?:s|d)?', 'continue(?:s|d)?',
+  'remember(?:s|ed)?', 'think|thinks|thought', 'wonder(?:s|ed)?', 'ponder(?:s|ed)?', 'guess(?:es|ed)?',
+  'observe(?:s|d)?', 'remark(?:s|ed)?', 'comment(?:s|ed)?', 'state(?:s|d)?', 'declare(?:s|d)?',
+  'announce(?:s|d)?', 'report(?:s|ed)?', 'describe(?:s|d)?', 'exclaim(?:s|ed)?', 'confess(?:es|ed)?', 'conclude(?:s|d)?',
 ].join('|')
 const SPEAKER_NAME = String.raw`\p{Lu}[\p{L}’'-]*(?:\s+\p{Lu}[\p{L}’'-]*)*`
 const SPEAKER = String.raw`(?:(?:Dr|Mr|Mrs|Ms|Prof)\.\s+)?${SPEAKER_NAME}|he|she|they|we|you|(?:[Tt]he|[Mm]y|[Hh]is|[Hh]er|[Tt]heir)\s+\p{Ll}+(?:\s+\p{Ll}+)?`
@@ -82,8 +88,9 @@ const SPEECH_ATTRIBUTION = new RegExp(
 
 // Repair Intl.Segmenter's breaks at abbreviations and within quoted speech.
 // In reading, a complete quotation and its following speech tag count as
-// one sentence. A time abbreviation can also end a sentence, so keep a
-// capitalized continuation only for a day, date or time zone.
+// one sentence. A single dotted capital before a capitalized word is treated
+// as a name initial unless it labels a figure. After a time abbreviation,
+// keep a capitalized continuation only for a day, date or time zone.
 export function passageSentences(paragraphText) {
   const pieces = splitSentences(paragraphText)
   if (pieces.length < 2) return pieces
@@ -104,9 +111,11 @@ export function passageSentences(paragraphText) {
       piece.text = paragraphText.slice(piece.start, piece.end)
     }
     const initials = previous?.text.match(INITIAL_END)?.[1]
+    const continuesInitials = initials && (initials.length > 2
+      || (/^\p{Lu}/u.test(piece.text) && !FIGURE_LABEL_END.test(previous.text)))
     const continuesAbbreviation = previous && (TIME_ABBREVIATION.test(previous.text)
       ? TIME_CONTINUATION.test(piece.text)
-      : ABBREVIATION.test(previous.text) || (initials && (initials.length > 2 || INITIAL_START.test(piece.text))))
+      : ABBREVIATION.test(previous.text) || continuesInitials)
     const insideQuotation = quotation && quotation.index < piece.start
     const speechTag = previous && /[”"]\s*$/u.test(previous.text)
       && SPEECH_ATTRIBUTION.test(paragraphText.slice(piece.start))

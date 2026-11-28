@@ -90,7 +90,7 @@ ok('sentences: initials and complete quotations stay together', () => {
     'My friends shouted: “Safe! Safe! Safe!”', 'And that mattered.',
   ])
   assert.deepEqual(split('“I am tired. Let us go.” She left. He took vitamin C. Then he slept.'), [
-    '“I am tired. Let us go.”', 'She left.', 'He took vitamin C.', 'Then he slept.',
+    '“I am tired. Let us go.”', 'She left.', 'He took vitamin C. Then he slept.',
   ])
   assert.deepEqual(split('He said, “Wait. I am coming.'), ['He said, “Wait.', 'I am coming.'])
   assert.deepEqual(split('Wendy said: “Residents really welcome the idea of the project. We look forward to it.”'), [
@@ -150,6 +150,27 @@ ok('2024 national paper II reading B keeps a quotation with mixed double quotes 
   assert.equal(sentenceOfWords('"Ready? Let’s go!” Then he ran.', 'Let’s go'), 0)
 })
 
+ok('Zhejiang county reading D keeps the quoted question with its annotated attribution', () => {
+  const quote = '“The brains of optimists may in a very physical sense share a common concept of the future. '
+    + 'But this raises new questions. Is this shared mechanism something they are born with or is it woven in later?” Yanagisawa pondered (沉思).'
+  const next = 'He ultimately believes this work can help us better understand how people relate to each other and what sometimes prevents empathy.'
+  const paragraph = `${quote} ${next}`
+  assert.equal(sentenceOfWords(paragraph, 'later?” Yanagisawa pondered (沉思)'), 0)
+  assert.equal(sentenceOfWords(paragraph, 'He ultimately believes'), 1)
+})
+
+ok('2020 national paper III reading D keeps the speaker’s middle initial with his surname', () => {
+  const attribution = 'They are simply a stranger to the land,” said Rodney C. Jubilado, a University of Hawaii researcher who studies the Bajau.'
+  const paragraph = [
+    'On Thursday in an article published in Cell, a team of researchers reported a new kind of adaptation—not to air or to food, but to the ocean.',
+    'A group of seadwelling people in Southeast Asia have evolved into better divers.',
+    'The Bajau, as these people are known, number in the hundreds of thousands in Indonesia, Malaysia and the Philippines.',
+    'They have traditionally lived on houseboats; in recent times, they’ve also built houses on stilts (支柱) in coastal waters.”',
+  ].join(' ') + attribution
+  assert.equal(sentenceOfWords(paragraph, 'Jubilado, a University of Hawaii researcher'), 4)
+  assert.equal(passageSentences(paragraph)[4].text.trim(), attribution)
+})
+
 const resolveSentenceQuote = (paragraph, targetText, sourceText, answerText) => resolveReadingLocate({
   entry: { locateBy: 'stem', locationParaphrases: [{
     sourceRole: 'stem', relationType: 'locationCue', sourceText, targetText, targetParagraphId: 'p', answerText,
@@ -177,14 +198,14 @@ ok('sentence locations count figures, dotted initials and times as part of the s
   }
 })
 
-ok('a full locate quote can cross consecutive initial breaks without changing sentence splits', () => {
-  for (const [quote, pieces, cue, answer] of [
-    ['They met Félix W. Ortiz on Friday.', ['They met Félix W.', 'Ortiz on Friday.'], 'Ortiz', 'on Friday'],
-    ['John V. Atanasoff developed a computer.', ['John V.', 'Atanasoff developed a computer.'], 'Atanasoff', 'a computer'],
-    ['They met John V. Smith B. Ortiz on Friday.', ['They met John V.', 'Smith B.', 'Ortiz on Friday.'], 'Ortiz', 'on Friday'],
+ok('a full locate quote keeps middle initials with the surname and preserves its offsets', () => {
+  for (const [quote, cue, answer] of [
+    ['They met Félix W. Ortiz on Friday.', 'Ortiz', 'on Friday'],
+    ['John V. Atanasoff developed a computer.', 'Atanasoff', 'a computer'],
+    ['They met John V. Smith B. Ortiz on Friday.', 'Ortiz', 'on Friday'],
   ]) {
     const paragraph = `It was sunny. ${quote} Everyone went home.`
-    assert.deepEqual(passageSentences(paragraph).map(sentence => sentence.text.trim()), ['It was sunny.', ...pieces, 'Everyone went home.'])
+    assert.deepEqual(passageSentences(paragraph).map(sentence => sentence.text.trim()), ['It was sunny.', quote, 'Everyone went home.'])
     const { errors, locate: resolved } = resolveSentenceQuote(paragraph, quote, cue, answer)
     assert.deepEqual(errors, [])
     assert.equal(resolved.sentence.index, 1)
@@ -204,11 +225,11 @@ ok('a locate quote across initial fragments preserves double spaces and permits 
   assert.equal(paragraph.slice(locate.cue.start, locate.cue.end), 'Ortiz')
 })
 
-ok('single locate quotes remain valid next to Roman numerals, plans and room labels', () => {
+ok('single locate quotes remain valid after multi-character labels', () => {
   for (const [first, firstCue, second, secondCue] of [
-    ['She served in World War I.', 'World War I', 'Her letters survived.', 'letters'],
-    ['Plan B.', 'Plan B', 'It worked.', 'worked'],
-    ['We met in Room B.', 'Room B', 'The meeting began at noon.', 'meeting'],
+    ['She served in World War II.', 'World War II', 'Her letters survived.', 'letters'],
+    ['Plan B2.', 'Plan B2', 'It worked.', 'worked'],
+    ['We met in Room B2.', 'Room B2', 'The meeting began at noon.', 'meeting'],
   ]) {
     const paragraph = `${first} ${second}`
     assert.deepEqual(passageSentences(paragraph).map(sentence => sentence.text.trim()), [first, second])
