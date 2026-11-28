@@ -184,7 +184,8 @@ export function assertReviewPreviewPayload(payload) {
   }
   if (asset.paper.paperId !== consumption.paperId
     || asset.paper.assetVersion !== consumption.sourceAssetVersion) fail('BASELINE_UNTRUSTED', '/consumer')
-  for (const [key, group] of Object.entries(asset.content.groups)) {
+  const groups = Object.entries(asset.content.groups)
+  for (const [key, group] of groups) {
     if (!record(group) || group.groupId !== key || typeof group.groupType !== 'string'
       || typeof group.title !== 'string' || !Array.isArray(group.questionIds)
       || group.questionIds.some(id => !record(asset.content.questions[id]))) {
@@ -195,7 +196,9 @@ export function assertReviewPreviewPayload(payload) {
     const group = asset.content.groups[question?.groupId]
     if (!record(question) || question.questionId !== key || !record(group)
       || !(Number.isSafeInteger(question.questionNo)
-        || (group.groupType === 'errorCorrection' && question.questionNo === null))
+        || (question.questionNo === null && group.groupType === 'errorCorrection'
+          && group.questionIds.includes(key)
+          && groups.every(([groupId, entry]) => groupId === question.groupId || !entry.questionIds.includes(key))))
       || typeof question.stem !== 'string') {
       fail('UNSUPPORTED_PREVIEW_PAYLOAD', '/consumer/paperAsset/content/questions')
     }

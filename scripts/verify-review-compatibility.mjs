@@ -172,6 +172,23 @@ check('preview accepts explicit null question numbers only for error correction'
   delete questions.q1.questionNo
   assert.throws(() => assertReviewPreviewPayload(payload), unsupportedQuestion)
 })
+check('preview requires exactly one matching group for an unnumbered question', () => {
+  const payload = buildProductPreviewPayload(f.revision, f.projection)
+  const { groups, questions } = payload.paperAsset.content
+  groups.g2 = { groupId: 'g2', groupType: 'errorCorrection', title: 'Correction', questionIds: [] }
+  questions.q1.groupId = 'g2'
+  questions.q1.questionNo = null
+  const unsupportedQuestion = {
+    reasonCode: 'UNSUPPORTED_PREVIEW_PAYLOAD', pointer: '/consumer/paperAsset/content/questions',
+  }
+  assert.throws(() => assertReviewPreviewPayload(payload), unsupportedQuestion)
+  groups.g2.questionIds.push('q1')
+  assert.throws(() => assertReviewPreviewPayload(payload), unsupportedQuestion)
+  groups.g1.questionIds = ['q2']
+  assert.doesNotThrow(() => assertReviewPreviewPayload(payload))
+  groups.g2.questionIds = []
+  assert.throws(() => assertReviewPreviewPayload(payload), unsupportedQuestion)
+})
 {
   const historical = clone(f)
   historical.projection.consumption.authorityRef = nck1MaterializationHistoricalAuthorityRef66
