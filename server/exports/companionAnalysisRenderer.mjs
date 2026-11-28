@@ -10,6 +10,7 @@ import { renderWritingGroup } from './companion-analysis/writing.mjs'
 import { revisionAnalysisSource } from './companion-analysis/source.mjs'
 import { companionAnalysisStyles } from './companion-analysis/styles.mjs'
 import { embeddedPaperFontCss } from '../paper-fonts.mjs'
+import { renderPaginatedPaper } from '../draft-paper/paginationRenderer.mjs'
 
 export { companionAnalysisFileName, loadCompanionAnalysisSource } from './companion-analysis/source.mjs'
 
@@ -113,4 +114,21 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   <div class="analysis-body">${analysisBody}</div>
 </main></body>
 </html>`
+}
+
+export function renderCompanionAnalysisPdf(projection) {
+  return renderPaginatedPaper(buildCompanionAnalysisHtml({ projection }), {
+    inspect: browserPage => browserPage.evaluate(() => {
+      let previousGroup = '""'
+      for (const page of document.querySelectorAll('.pagedjs_page')) {
+        const firstGroup = page.querySelector('.pagedjs_page_content .analysis-group')
+        // Paged.js checks the heading's y-coordinate, which can miss an
+        // opening in the first column or pick a heading in the second.
+        const firstHeading = page.style.getPropertyValue('--pagedjs-string-first-running-group')
+        page.style.setProperty('--pagedjs-string-start-running-group',
+          firstGroup?.querySelector('.group-title') ? firstHeading : previousGroup)
+        previousGroup = page.style.getPropertyValue('--pagedjs-string-last-running-group')
+      }
+    }),
+  })
 }

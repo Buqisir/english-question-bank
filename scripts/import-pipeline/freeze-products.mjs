@@ -14,8 +14,7 @@ import { PRODUCT_MANIFEST, productInputDigest, readFrozenProducts } from '../../
 import { ABSENT_BY_EXAM_DESIGN, ANALYSIS_PDF_EDITION, NO_LISTENING_PRODUCT_SCHEMA, productFiles, sourceProductEditions } from '../../server/paper-import/pdfProductSet.mjs'
 import { productPageLimitsForPlan } from '../../server/paper-import/paginationPlan.mjs'
 import { LARGE_PAGE_LIMIT_AUTHORIZATION, EXTENDED_PAGE_LIMIT_AUTHORIZATION } from '../../server/paper-import/pdfPageLimits.mjs'
-import { buildCompanionAnalysisHtml } from '../../server/exports/companionAnalysisRenderer.mjs'
-import { renderPaginatedPaper } from '../../server/draft-paper/paginationRenderer.mjs'
+import { renderCompanionAnalysisPdf } from '../../server/exports/companionAnalysisRenderer.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
 import { closeChromiumPool } from '../../server/draft-paper/chromiumPool.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
@@ -38,7 +37,7 @@ function renderBinding(rootDir, projection) {
 
 async function renderProduct(projection, edition, output) {
   const result = edition === ANALYSIS_PDF_EDITION
-    ? await renderPaginatedPaper(buildCompanionAnalysisHtml({ projection }))
+    ? await renderCompanionAnalysisPdf(projection)
     : await renderReviewPdfProduct(projection, edition, buildPrintHtml)
   writeFileSync(output, result.pdfBytes, { flag: 'wx' })
   return { sha256: sha256(result.pdfBytes), byteLength: result.pdfBytes.length, pageCount: result.pageCount }
