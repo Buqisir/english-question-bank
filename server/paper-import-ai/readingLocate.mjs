@@ -74,8 +74,8 @@ const SPEECH_VERB = [
   'say|says|said', 'tell|tells|told', 'write|writes|wrote', 'recall(?:s|ed)?', 'note(?:s|d)?',
   'admit(?:s|ted)?', 'insist(?:s|ed)?', 'suggest(?:s|ed)?', 'agree(?:s|d)?', 'argue(?:s|d)?',
   'claim(?:s|ed)?', 'complain(?:s|ed)?', 'cr(?:y|ies|ied)', 'shout(?:s|ed)?', 'scream(?:s|ed)?',
-  'whisper(?:s|ed)?', 'murmur(?:s|ed)?', 'mutter(?:s|ed)?', 'laugh(?:s|ed)?', 'sigh(?:s|ed)?',
-  'smile(?:s|d)?', 'joke(?:s|d)?', 'warn(?:s|ed)?', 'promise(?:s|d)?', 'continue(?:s|d)?',
+  'whisper(?:s|ed)?', 'murmur(?:s|ed)?', 'mutter(?:s|ed)?',
+  'joke(?:s|d)?', 'warn(?:s|ed)?', 'promise(?:s|d)?', 'continue(?:s|d)?',
   'remember(?:s|ed)?', 'think|thinks|thought', 'wonder(?:s|ed)?', 'ponder(?:s|ed)?', 'guess(?:es|ed)?',
   'observe(?:s|d)?', 'remark(?:s|ed)?', 'comment(?:s|ed)?', 'state(?:s|d)?', 'declare(?:s|d)?',
   'announce(?:s|d)?', 'report(?:s|ed)?', 'describe(?:s|d)?', 'exclaim(?:s|ed)?', 'confess(?:es|ed)?', 'conclude(?:s|d)?',
@@ -85,12 +85,13 @@ const SPEAKER = String.raw`(?:(?:Dr|Mr|Mrs|Ms|Prof)\.\s+)?${SPEAKER_NAME}|he|she
 const SPEECH_ATTRIBUTION = new RegExp(
   String.raw`^(?:(?:${SPEAKER})\s+(?:${SPEECH_VERB})|(?:${SPEECH_VERB})\s+(?:${SPEAKER}))\b`, 'u',
 )
+const SPEECH_INTRODUCTION = new RegExp(String.raw`\b(?:${SPEECH_VERB})\s*[:,]\s*$`, 'iu')
 
 // Repair Intl.Segmenter's breaks at abbreviations and within quoted speech.
-// In reading, a complete quotation and its following speech tag count as
-// one sentence. A single dotted capital before a capitalized word is treated
-// as a name initial unless it labels a figure. After a time abbreviation,
-// keep a capitalized continuation only for a day, date or time zone.
+// A complete quotation counts with its following speech tag unless a tag
+// already introduces it. A single dotted capital before a capitalized word
+// is treated as a name initial unless it labels a figure. After a time
+// abbreviation, keep a capitalized continuation only for a day, date or time zone.
 export function passageSentences(paragraphText) {
   const pieces = splitSentences(paragraphText)
   if (pieces.length < 2) return pieces
@@ -98,7 +99,9 @@ export function passageSentences(paragraphText) {
   let quotation = quotations.next().value
   const sentences = []
   for (const piece of pieces) {
+    let closedQuotation
     while (quotation && quotation.index + quotation[0].length <= piece.start) {
+      closedQuotation = quotation
       quotation = quotations.next().value
     }
     const previous = sentences.at(-1)
@@ -117,9 +120,13 @@ export function passageSentences(paragraphText) {
       ? TIME_CONTINUATION.test(piece.text)
       : ABBREVIATION.test(previous.text) || continuesInitials)
     const insideQuotation = quotation && quotation.index < piece.start
-    const speechTag = previous && /[”"]\s*$/u.test(previous.text)
+    const introducedSpeechEnded = previous && closedQuotation && closedQuotation.index >= previous.start
+      && closedQuotation.index + closedQuotation[0].length === previous.start + previous.text.trimEnd().length
+      && SPEECH_INTRODUCTION.test(paragraphText.slice(previous.start, closedQuotation.index))
+    const speechTag = !introducedSpeechEnded && previous && /[”"]\s*$/u.test(previous.text)
       && SPEECH_ATTRIBUTION.test(paragraphText.slice(piece.start))
-    if (previous && (continuesAbbreviation || insideQuotation || speechTag || /^[a-z]/u.test(piece.text))) {
+    const lowercaseContinuation = !introducedSpeechEnded && /^[a-z]/u.test(piece.text)
+    if (previous && (continuesAbbreviation || insideQuotation || speechTag || lowercaseContinuation)) {
       previous.end = piece.end
       previous.text = paragraphText.slice(previous.start, previous.end)
     } else {

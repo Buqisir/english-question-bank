@@ -123,6 +123,23 @@ ok('quoted speech keeps its attribution and ends before an independent sentence'
   assert.equal(sentenceOfWords('“Go!” Linda looked away.', 'Linda looked away'), 1)
 })
 
+ok('2026 national paper I reading B ends introduced speech before the next sentence', () => {
+  const paragraph = [
+    'I took down one of the dictionaries, and we read it together for a few minutes before I handed it to him.',
+    'It took him a few tries to find the word in question.',
+    'While going through the pages, he kept saying, wide-eyed: “How can there be this many words?”',
+    'After a while, he looked at me and asked, “Do you know all these words, Mom?”',
+    'I smiled.',
+    '“I definitely do not know all these words,” I said.',
+    '“But that’s why this is one of my favorite books.”',
+  ].join(' ')
+  assert.equal(sentenceOfWords(paragraph, 'I smiled.'), 4)
+  assert.equal(sentenceOfWords(paragraph, '“I definitely do not know all these words,” I said.'), 5)
+  assert.equal(sentenceOfWords('He asked, “Ready?” She replied, “Yes!”', 'She replied'), 1)
+  assert.equal(sentenceOfWords('She shouted: “Wait!” he warned us to stay back.', 'he warned'), 1)
+  assert.equal(sentenceOfWords('“Ready?” I smiled.', 'I smiled.'), 1)
+})
+
 ok('Fuzhou reading B counts the quoted instruction and "told us" together', () => {
   const paragraph = [
     'The aim of forest bathing, Choukas-Bradley explained, is to slow down and throw oneself in the natural environment.',
