@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { validateReadingAnalysisShape } from '../server/paper-import-ai/analyzeReading.mjs'
 import {
-  bridgeUnits, mergeReadingLocate, passageSentences, resolveReadingLocate, withoutReadingLocate,
+  bridgeUnits, mergeReadingLocate, passageSentences, resolveReadingLocate, sentenceOfWords, withoutReadingLocate,
 } from '../server/paper-import-ai/readingLocate.mjs'
 
 let passed = 0
@@ -78,7 +78,7 @@ ok('sentences: "Dr." and a lower-case continuation stay in one sentence', () => 
   assert.equal(passageSentences('Don’t beat yourself up if one (or a few!) doesn’t make it. Try again.').length, 2)
 })
 
-ok('sentences: initials and reported speech stay in one sentence; quoted dialogue still splits', () => {
+ok('sentences: initials and complete quotations stay together', () => {
   const split = value => passageSentences(value).map(sentence => sentence.text.trim())
   assert.deepEqual(split('Curtin works in Washington, D. C., which recovers food. Last year it grew.'), [
     'Curtin works in Washington, D. C., which recovers food.', 'Last year it grew.',
@@ -90,12 +90,37 @@ ok('sentences: initials and reported speech stay in one sentence; quoted dialogu
     'My friends shouted: “Safe! Safe! Safe!”', 'And that mattered.',
   ])
   assert.deepEqual(split('“I am tired. Let us go.” She left. He took vitamin C. Then he slept.'), [
-    '“I am tired.', 'Let us go.”', 'She left.', 'He took vitamin C.', 'Then he slept.',
+    '“I am tired. Let us go.”', 'She left.', 'He took vitamin C.', 'Then he slept.',
   ])
   assert.deepEqual(split('He said, “Wait. I am coming.'), ['He said, “Wait.', 'I am coming.'])
   assert.deepEqual(split('Wendy said: “Residents really welcome the idea of the project. We look forward to it.”'), [
-    'Wendy said: “Residents really welcome the idea of the project.', 'We look forward to it.”',
+    'Wendy said: “Residents really welcome the idea of the project. We look forward to it.”',
   ])
+})
+
+ok('time abbreviations preserve both sentence endings and dates within a sentence', () => {
+  const paragraph = 'We met at 8 a.m. Then we left. We got home safely.'
+  assert.equal(sentenceOfWords(paragraph, 'Then we left'), 1)
+  assert.equal(sentenceOfWords(paragraph, 'We got home safely'), 2)
+  assert.equal(sentenceOfWords('We met at 8 p.m. The pair went downstairs.', 'The pair'), 1)
+  assert.equal(sentenceOfWords('We met at 8 a.m. Monday. Then we left.', 'a.m. Monday'), 0)
+  assert.equal(sentenceOfWords('We met at 8 a. m. Monday. Then we left.', 'a. m. Monday'), 0)
+  assert.equal(sentenceOfWords('We met at 8 p.m. June 1. Then we left.', 'p.m. June 1'), 0)
+})
+
+ok('quoted speech keeps its attribution and ends before an independent sentence', () => {
+  for (const speech of [
+    '"Pack your bags, kids. We’re moving!" says Linda.',
+    '“Are you ready? We’re moving!” Linda said.',
+    '“Do you hear that? Let’s go!” he asked.',
+  ]) {
+    const paragraph = `${speech} Then he ran.`
+    assert.deepEqual(passageSentences(paragraph).map(sentence => sentence.text.trim()), [speech, 'Then he ran.'])
+    assert.equal(sentenceOfWords(paragraph, speech), 0)
+    assert.equal(sentenceOfWords(paragraph, 'Then he ran'), 1)
+  }
+  assert.equal(sentenceOfWords('"Go!" Then he ran.', 'Then he ran'), 1)
+  assert.equal(sentenceOfWords('“Go!” Linda looked away.', 'Linda looked away'), 1)
 })
 
 const resolveSentenceQuote = (paragraph, targetText, sourceText, answerText) => resolveReadingLocate({

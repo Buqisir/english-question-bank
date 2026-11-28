@@ -48,7 +48,9 @@ export const PROSE_FILLER = Object.freeze(['读得通', '读不通', '说得通'
 // when they differ (Owner 2026-11-24).
 export const GLOSS_MAX_UNITS = 10
 
-const ABBREVIATION = /\b(?:Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|Mt|vs|etc|No|Co|Inc|Ltd|Figs?|e\.g|i\.e|[ap]\.m)\.\s*$/u
+const ABBREVIATION = /\b(?:Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|Mt|vs|etc|No|Co|Inc|Ltd|Figs?|e\.g|i\.e)\.\s*$/u
+const TIME_ABBREVIATION = /\b[ap]\.\s*m\.\s*$/iu
+const TIME_CONTINUATION = /^(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|UTC|GMT|[ECMP][SD]T)\b|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d)/u
 const EDGE = /^[\s“"‘'(（]+|[\s”"’')）]+$/gu
 const LATIN_WORD = /[A-Za-z0-9][A-Za-z0-9’'.-]*/gu
 const CJK = /[㐀-鿿]/gu
@@ -64,35 +66,39 @@ const plainParagraph = (paragraphs, id) => {
 }
 const core = value => String(value ?? '').replace(EDGE, '')
 
-// Sentences of one passage paragraph. Intl.Segmenter splits after "Dr.",
-// between the initials of "D. C." and inside "(or a few!) doesn't", and it
-// ends a sentence inside reported speech (say, “That’s okay. Put it …”).
-// A piece belongs to the sentence before it when that one ends in an
-// abbreviation or a run of dotted initials, when both sides of the break
-// are single-letter initials, when the piece starts in lower case, or when
-// the sentence before it opened a
-// short quotation (“Safe!”, “That’s okay.”) after some words of its own and
-// the quotation closes later in the paragraph. A quoted speech of full
-// sentences still splits, so each of its sentences can be a 定位句.
-const SHORT_QUOTE_WORDS = 3
 const INITIAL_END = /(?:^|[\s(])((?:[A-Z]\.)+)\s*$/u
 const INITIAL_START = /^[A-Z]\.(?:[\s,;:]|$)/u
-function insideReportedSpeech(sentence, paragraphText) {
-  const open = sentence.text.lastIndexOf('“')
-  if (open <= 0 || sentence.text.slice(0, open).trim() === '') return false
-  const quoted = sentence.text.slice(open)
-  return !quoted.includes('”') && (quoted.match(LATIN_WORD)?.length ?? 0) <= SHORT_QUOTE_WORDS
-    && paragraphText.indexOf('”', sentence.end) >= 0
-}
+const QUOTATION = /“[^”]*”|"[^"]*"/gu
+const SPEECH_VERB = 'say|says|said|ask(?:s|ed)?|answer(?:s|ed)?|repl(?:y|ies|ied)|add(?:s|ed)?|shout(?:s|ed)?|whisper(?:s|ed)?|exclaim(?:s|ed)?|explain(?:s|ed)?'
+const SPEAKER_NAME = String.raw`\p{Lu}[\p{L}’'-]*(?:\s+\p{Lu}[\p{L}’'-]*)*`
+const SPEAKER = String.raw`(?:(?:Dr|Mr|Mrs|Ms|Prof)\.\s+)?${SPEAKER_NAME}|he|she|they|we|you|(?:[Tt]he|[Mm]y|[Hh]is|[Hh]er|[Tt]heir)\s+\p{Ll}+(?:\s+\p{Ll}+)?`
+const SPEECH_ATTRIBUTION = new RegExp(
+  String.raw`^(?:(?:${SPEAKER})\s+(?:${SPEECH_VERB})|(?:${SPEECH_VERB})\s+(?:${SPEAKER}))\b`, 'u',
+)
 
+// Repair Intl.Segmenter's breaks at abbreviations and within quoted speech.
+// In reading, a complete quotation and its following speech tag count as
+// one sentence. A time abbreviation can also end a sentence, so keep a
+// capitalized continuation only for a day, date or time zone.
 export function passageSentences(paragraphText) {
+  const pieces = splitSentences(paragraphText)
+  if (pieces.length < 2) return pieces
+  const quotations = paragraphText.matchAll(QUOTATION)
+  let quotation = quotations.next().value
   const sentences = []
-  for (const piece of splitSentences(paragraphText)) {
+  for (const piece of pieces) {
+    while (quotation && quotation.index + quotation[0].length <= piece.start) {
+      quotation = quotations.next().value
+    }
     const previous = sentences.at(-1)
     const initials = previous?.text.match(INITIAL_END)?.[1]
-    if (previous && (ABBREVIATION.test(previous.text) || /^[a-z]/u.test(piece.text)
-      || (initials && (initials.length > 2 || INITIAL_START.test(piece.text)))
-      || insideReportedSpeech(previous, paragraphText))) {
+    const continuesAbbreviation = previous && (TIME_ABBREVIATION.test(previous.text)
+      ? TIME_CONTINUATION.test(piece.text)
+      : ABBREVIATION.test(previous.text) || (initials && (initials.length > 2 || INITIAL_START.test(piece.text))))
+    const insideQuotation = quotation && quotation.index < piece.start
+    const speechTag = previous && /[”"]\s*$/u.test(previous.text)
+      && SPEECH_ATTRIBUTION.test(paragraphText.slice(piece.start))
+    if (previous && (continuesAbbreviation || insideQuotation || speechTag || /^[a-z]/u.test(piece.text))) {
       previous.end = piece.end
       previous.text = paragraphText.slice(previous.start, previous.end)
     } else {
