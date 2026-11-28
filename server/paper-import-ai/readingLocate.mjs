@@ -68,8 +68,12 @@ const core = value => String(value ?? '').replace(EDGE, '')
 
 const INITIAL_END = /(?:^|[\s(])((?:[A-Z]\.)+)\s*$/u
 const INITIAL_START = /^[A-Z]\.(?:[\s,;:]|$)/u
-const QUOTATION = /“[^”]*”|"[^"]*"/gu
-const SPEECH_VERB = 'say|says|said|ask(?:s|ed)?|answer(?:s|ed)?|repl(?:y|ies|ied)|add(?:s|ed)?|shout(?:s|ed)?|whisper(?:s|ed)?|exclaim(?:s|ed)?|explain(?:s|ed)?'
+const QUOTATION = /[“"][^“”"]*[”"]/gu
+const SPEECH_VERB = [
+  'say|says|said', 'tell|tells|told', 'ask(?:s|ed)?', 'answer(?:s|ed)?', 'repl(?:y|ies|ied)',
+  'add(?:s|ed)?', 'shout(?:s|ed)?', 'whisper(?:s|ed)?', 'exclaim(?:s|ed)?', 'explain(?:s|ed)?',
+  'write|writes|wrote', 'recall(?:s|ed)?', 'not(?:e|es|ed)',
+].join('|')
 const SPEAKER_NAME = String.raw`\p{Lu}[\p{L}’'-]*(?:\s+\p{Lu}[\p{L}’'-]*)*`
 const SPEAKER = String.raw`(?:(?:Dr|Mr|Mrs|Ms|Prof)\.\s+)?${SPEAKER_NAME}|he|she|they|we|you|(?:[Tt]he|[Mm]y|[Hh]is|[Hh]er|[Tt]heir)\s+\p{Ll}+(?:\s+\p{Ll}+)?`
 const SPEECH_ATTRIBUTION = new RegExp(
@@ -91,6 +95,14 @@ export function passageSentences(paragraphText) {
       quotation = quotations.next().value
     }
     const previous = sentences.at(-1)
+    // Intl can attach the opening quote to the preceding sentence in `says.“And`.
+    if (previous && quotation && quotation.index > previous.start && quotation.index < piece.start
+      && !paragraphText.slice(quotation.index + 1, piece.start).trim()) {
+      previous.end = quotation.index
+      previous.text = paragraphText.slice(previous.start, previous.end)
+      piece.start = quotation.index
+      piece.text = paragraphText.slice(piece.start, piece.end)
+    }
     const initials = previous?.text.match(INITIAL_END)?.[1]
     const continuesAbbreviation = previous && (TIME_ABBREVIATION.test(previous.text)
       ? TIME_CONTINUATION.test(piece.text)

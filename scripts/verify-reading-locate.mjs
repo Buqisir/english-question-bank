@@ -123,6 +123,33 @@ ok('quoted speech keeps its attribution and ends before an independent sentence'
   assert.equal(sentenceOfWords('“Go!” Linda looked away.', 'Linda looked away'), 1)
 })
 
+ok('Fuzhou reading B counts the quoted instruction and "told us" together', () => {
+  const paragraph = [
+    'The aim of forest bathing, Choukas-Bradley explained, is to slow down and throw oneself in the natural environment.',
+    'She helped us be aware of the smells, tastes and sights of the forest.',
+    'We took in our surroundings by using all our senses.',
+    'As we passed through a stand of trees, we touched the trunks.',
+    'We smelled the black walnuts, which give off a lovely fragrance（香气）.',
+    'We got a little shower of ripe mulberries, too.',
+    '“Close your eyes and just breathe.” Choukas-Bradley told us.',
+    'After I opened my eyes, the green looked a lot greener.',
+    "And I began to see things I hadn't noticed before.",
+  ].join(' ')
+  assert.equal(sentenceOfWords(paragraph, 'breathe.” Choukas-Bradley told us'), 6)
+  assert.equal(sentenceOfWords(paragraph, 'After I opened my eyes'), 7)
+})
+
+ok('2024 national paper II reading B keeps a quotation with mixed double quotes together', () => {
+  const paragraph = 'Trost also wants to introduce local writers to local riders. '
+    + '“We wanted to do something where we do a call to artists in the Bay Area to submit stories for a contest,” Trost says.'
+    + '“And as of right now, we\'ve received about 120 submissions. The winning stories would go into our kiosk and then you would be a published artist."'
+  const sentences = passageSentences(paragraph)
+  assert.ok(sentences[1].text.endsWith('Trost says.'))
+  assert.ok(sentences[2].text.startsWith('“And as of right now'))
+  assert.equal(sentenceOfWords(paragraph, 'The winning stories'), 2)
+  assert.equal(sentenceOfWords('"Ready? Let’s go!” Then he ran.', 'Let’s go'), 0)
+})
+
 const resolveSentenceQuote = (paragraph, targetText, sourceText, answerText) => resolveReadingLocate({
   entry: { locateBy: 'stem', locationParaphrases: [{
     sourceRole: 'stem', relationType: 'locationCue', sourceText, targetText, targetParagraphId: 'p', answerText,
