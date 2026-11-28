@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs'
 import path from 'node:path'
-import {measureListeningSilence, remeasureListeningReplaySilence} from './listening-segment.mjs'
+import {measureListeningSilence, parseListeningPauses, remeasureListeningReplaySilence} from './listening-segment.mjs'
 
 function audio(t) {
   const scratch = path.resolve('.scratch')
@@ -22,6 +22,18 @@ function audio(t) {
   writeFileSync(file, bytes)
   return file
 }
+test('only FFmpeg silencedetect lines can establish a pause', () => {
+  const stderr = [
+    '    title : silence_start: 0',
+    '    comment : [silencedetect @ 0x123] silence_end: 1.5',
+    '    description : metadata\u2028[silencedetect @ 0x123] silence_start: 1\u2029[silencedetect @ 0x123] silence_end: 1.8',
+    '[Parsed_silencedetect_0 @ 0x123] silence_start: 2',
+    '    artist : silence_end: 2.1',
+    '[silencedetect @ 0x123] silence_end: 2.4 | silence_duration: 0.4',
+    '    comment : silence_start: 3',
+  ].join('\n')
+  assert.deepEqual(parseListeningPauses(stderr, 4), [{startSeconds: 2, endSeconds: 2.4}])
+})
 test('replay remeasures the same audio and parameters without any ASR runner', t => {
   const file = audio(t), saved = measureListeningSilence(file, 2)
   assert.equal(saved.status, 0)

@@ -470,6 +470,22 @@ test('agent ASR cannot discard an original word consumed by clock normalization'
     sourceText: 'Half past seven. Then we left.', last: 'left.', words: [{ word: 'Half', start: 1.08, end: 1.25 }],
   }), /may remove source speech/u)
 })
+test('agent ASR cannot discard a raw word from a clock expression dropped across a long gap', t => {
+  assert.throws(narrowEdge(t, [1, 1.5, 1.4, 1.65, 'Then', 1.7, 2], {
+    sourceText: 'Half past seven. Then we left.', last: 'left.',
+    segments: [{ words: [
+      { word: 'Half', start: 1.08, end: 1.25 },
+      { word: 'past', start: 3.4, end: 3.55 },
+      { word: 'seven.', start: 3.55, end: 3.75 },
+    ] }],
+  }), /may remove source speech/u)
+})
+for (const words of [[], [{ word: 'you', start: 2.5, end: 2.5 }]]) {
+  test(`agent ASR can keep a later ${words.length ? 'zero-duration' : 'untimed'} word when narrowing the start`, t => {
+    assert.doesNotThrow(narrowEdge(t, [1, 1.5, 1.4, 1.65, 'Lily,', 1.7, 2],
+      { partialText: 'Lily, you noticed.', words }))
+  })
+}
 test('agent ASR cannot widen machine usable playback by more than a second per edge', t => {
   const { root, agent, subject, transcript } = agentNavigation(t, 'usable')
   const group = agent.groups[0]

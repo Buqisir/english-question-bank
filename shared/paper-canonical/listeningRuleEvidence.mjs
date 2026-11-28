@@ -138,12 +138,18 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, {
             inward(cut, word[near]) && inward(word[far], from)
             && (sourceTokens.has(word.token) || rawListeningWords(word.rawRunText).some(token => rawSourceTokens.has(token)))
             && !corrected.some(anchor => anchor.path === path && anchor.runId === word.runId))
-            || [...segmentSpeech, ...speech.filter(span => span.startSeconds === span.endSeconds)].some(span => {
+            || [...segmentSpeech, ...speech.filter(span => span.rawRun || span.startSeconds === span.endSeconds)].some(span => {
               const overlaps = span.startSeconds === span.endSeconds
                 ? inward(cut, span.startSeconds) && !inward(from, span.startSeconds)
                 : span.startSeconds < removed.endSeconds && span.endSeconds > removed.startSeconds
-              return overlaps && (normalizeListeningUnits(span.text).some(unit => sourceTokens.has(unit.token))
-                || rawListeningWords(span.text).some(token => rawSourceTokens.has(token)))
+              if (!overlaps) return false
+              const raw = rawListeningWords(span.text)
+              // The original run remains evidence when no normalized unit covers it.
+              if (span.rawRun && raw.length && words.some(word => word.runStartSeconds <= span.startSeconds
+                && word.runEndSeconds >= span.endSeconds
+                && ` ${rawListeningWords(word.rawRunText).join(' ')} `.includes(` ${raw.join(' ')} `))) return false
+              return normalizeListeningUnits(span.text).some(unit => sourceTokens.has(unit.token))
+                || raw.some(token => rawSourceTokens.has(token))
             }))) {
           fail(`${label} ${side}: narrowed range may remove source speech`)
         }

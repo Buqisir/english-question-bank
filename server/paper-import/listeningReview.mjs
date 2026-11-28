@@ -17,17 +17,44 @@ const digest = value => /^sha256:[a-f0-9]{64}$/.test(value || '')
 const range = (value, duration) => value && Number.isFinite(value.startSeconds)
   && Number.isFinite(value.endSeconds) && value.startSeconds >= 0
   && value.endSeconds > value.startSeconds && value.endSeconds <= duration
+const speechTokens = text => [...String(text ?? '').matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)]
+const speechKey = token => token.toLowerCase().replaceAll('’', "'")
 
 function fail(message) {
   throw Object.assign(new Error(`Listening review: ${message}`), { code: 'LISTENING_REVIEW_INVALID' })
+}
+
+function untimedSegmentSpeech(text, span, timed) {
+  const tokens = speechTokens(text)
+  const keys = tokens.map(([token]) => speechKey(token))
+  let left = -1, right = keys.length
+  const first = timed.map(word => {
+    const index = keys.indexOf(word.token, left + 1)
+    if (index >= 0) left = index
+    return index
+  })
+  const last = [...timed].reverse().map(word => {
+    const index = right > 0 ? keys.lastIndexOf(word.token, right - 1) : -1
+    if (index >= 0) right = index
+    return index
+  }).reverse()
+  // Only use placements that agree from both directions to bound missing words.
+  const anchors = timed.flatMap((word, i) => first[i] >= 0 && first[i] === last[i] ? [{ ...word, index: first[i] }] : [])
+  let index = 0, startSeconds = span.startSeconds
+  return [...anchors, { index: tokens.length, startSeconds: span.endSeconds }].flatMap(anchor => {
+    const words = index < anchor.index ? text.slice(tokens[index].index, tokens[anchor.index]?.index).trim() : ''
+    const endSeconds = Math.min(anchor.startSeconds, span.endSeconds)
+    const bounds = startSeconds <= endSeconds ? { startSeconds, endSeconds } : span
+    index = anchor.index + 1
+    startSeconds = Math.max(span.startSeconds, anchor.endSeconds)
+    return words ? [{ ...bounds, text: words }] : []
+  })
 }
 
 function readAsrWindow(record, window) {
   const { words, markers } = listeningAsrTokens([{ ...record, ...window }])
   const speech = markers.map(({ startSeconds, endSeconds, raw }) => ({ startSeconds, endSeconds, text: raw }))
   const segmentSpeech = []
-  const tokens = text => String(text ?? '').match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? []
-  const key = token => token.toLowerCase().replaceAll('’', "'")
   const absolute = item => ({
     startSeconds: window.startSeconds + Number(item.start ?? item.startSeconds),
     endSeconds: window.startSeconds + Number(item.end ?? item.endSeconds),
@@ -43,29 +70,19 @@ function readAsrWindow(record, window) {
     })
     for (const run of timed) {
       const text = run.word ?? run.text
-      if (nonempty(text)) speech.push({ ...absolute(run), text })
+      const placement = absolute(run)
+      if (nonempty(text)) speech.push({ ...placement, text, rawRun: placement.startSeconds >= window.startSeconds })
     }
     const span = absolute(segment)
     if (!range(span, Infinity)) continue
     const transcript = segment.text || runs.map(run => run.word ?? run.text).join(' ')
-    const covered = new Map()
-    for (const run of timed) {
+    const timedTokens = timed.flatMap(run => {
       const placement = absolute(run)
-      if (placement.startSeconds < window.startSeconds || placement.startSeconds === placement.endSeconds) continue
-      for (const token of tokens(run.word ?? run.text)) {
-        covered.set(key(token), (covered.get(key(token)) ?? 0) + 1)
-      }
-    }
-    const text = covered.size ? tokens(transcript).filter(token => {
-      const count = covered.get(key(token))
-      if (count) covered.set(key(token), count - 1)
-      return !count
-    }).join(' ') : transcript
-    if (nonempty(text)) {
-      const evidence = { ...span, text }
-      segmentSpeech.push(evidence)
-      if (!timed.length) speech.push(evidence)
-    }
+      if (placement.startSeconds < window.startSeconds) return []
+      return speechTokens(run.word ?? run.text).map(([token]) => ({ ...placement, token: speechKey(token) }))
+    })
+    segmentSpeech.push(...untimedSegmentSpeech(transcript, span, timedTokens))
+    if (!timed.length && nonempty(transcript)) speech.push({ ...span, text: transcript })
   }
   return { words, speech, segmentSpeech, window }
 }

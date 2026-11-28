@@ -113,7 +113,7 @@ export function assertListeningDiskSpace(directory) {
 export function parseListeningPauses(stderr, durationSeconds) {
   const pauses = []
   let start = null
-  for (const match of String(stderr).matchAll(/silence_(start|end):\s*(-?[\d.]+)/gu)) {
+  for (const match of String(stderr).matchAll(/(?:^|\n)\[(?:Parsed_)?silencedetect(?:_\d+)? @ 0x[\da-fA-F]+\] silence_(start|end):[ \t]*(-?[\d.]+)/gu)) {
     if (match[1] === 'start') start = Math.max(0, Number(match[2]))
     else if (start !== null) {
       pauses.push({ startSeconds: start, endSeconds: Math.min(durationSeconds, Number(match[2])) })
