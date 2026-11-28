@@ -107,6 +107,24 @@ const resolveSentenceQuote = (paragraph, targetText, sourceText, answerText) => 
   correctEvidence: [{ paragraphId: 'p', quote: paragraph }],
 })
 
+ok('sentence locations count figures, dotted initials and times as part of the sentence', () => {
+  for (const first of [
+    'See the illustration (Fig. 1).',
+    'See Figs. A and B.',
+    'I read J.R.R. Tolkien as a child.',
+    'They visited the U.K. Embassy last week.',
+    'We met at 8 a.m. Monday.',
+    'The walk started at 3 p.m. Friday.',
+  ]) {
+    const quote = 'It helped us understand the story.'
+    const paragraph = `${first} ${quote} We discussed it later.`
+    assert.deepEqual(passageSentences(paragraph).map(sentence => sentence.text.trim()), [first, quote, 'We discussed it later.'])
+    const { errors, locate } = resolveSentenceQuote(paragraph, quote, 'understand', 'the story')
+    assert.deepEqual(errors, [])
+    assert.equal(locate.sentence.index, 1)
+  }
+})
+
 ok('a full locate quote can cross consecutive initial breaks without changing sentence splits', () => {
   for (const [quote, pieces, cue, answer] of [
     ['They met Félix W. Ortiz on Friday.', ['They met Félix W.', 'Ortiz on Friday.'], 'Ortiz', 'on Friday'],

@@ -48,7 +48,7 @@ export const PROSE_FILLER = Object.freeze(['读得通', '读不通', '说得通'
 // when they differ (Owner 2026-11-24).
 export const GLOSS_MAX_UNITS = 10
 
-const ABBREVIATION = /\b(?:Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|Mt|vs|etc|No|Co|Inc|Ltd|U\.S|e\.g|i\.e)\.\s*$/u
+const ABBREVIATION = /\b(?:Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|Mt|vs|etc|No|Co|Inc|Ltd|Figs?|e\.g|i\.e|[ap]\.m)\.\s*$/u
 const EDGE = /^[\s“"‘'(（]+|[\s”"’')）]+$/gu
 const LATIN_WORD = /[A-Za-z0-9][A-Za-z0-9’'.-]*/gu
 const CJK = /[㐀-鿿]/gu
@@ -68,13 +68,14 @@ const core = value => String(value ?? '').replace(EDGE, '')
 // between the initials of "D. C." and inside "(or a few!) doesn't", and it
 // ends a sentence inside reported speech (say, “That’s okay. Put it …”).
 // A piece belongs to the sentence before it when that one ends in an
-// abbreviation, when both sides of the break are single-letter initials, when
-// the piece starts in lower case, or when the sentence before it opened a
+// abbreviation or a run of dotted initials, when both sides of the break
+// are single-letter initials, when the piece starts in lower case, or when
+// the sentence before it opened a
 // short quotation (“Safe!”, “That’s okay.”) after some words of its own and
 // the quotation closes later in the paragraph. A quoted speech of full
 // sentences still splits, so each of its sentences can be a 定位句.
 const SHORT_QUOTE_WORDS = 3
-const INITIAL_END = /(?:^|[\s(])[A-Z]\.\s*$/u
+const INITIAL_END = /(?:^|[\s(])((?:[A-Z]\.)+)\s*$/u
 const INITIAL_START = /^[A-Z]\.(?:[\s,;:]|$)/u
 function insideReportedSpeech(sentence, paragraphText) {
   const open = sentence.text.lastIndexOf('“')
@@ -88,8 +89,9 @@ export function passageSentences(paragraphText) {
   const sentences = []
   for (const piece of splitSentences(paragraphText)) {
     const previous = sentences.at(-1)
+    const initials = previous?.text.match(INITIAL_END)?.[1]
     if (previous && (ABBREVIATION.test(previous.text) || /^[a-z]/u.test(piece.text)
-      || (INITIAL_END.test(previous.text) && INITIAL_START.test(piece.text))
+      || (initials && (initials.length > 2 || INITIAL_START.test(piece.text)))
       || insideReportedSpeech(previous, paragraphText))) {
       previous.end = piece.end
       previous.text = paragraphText.slice(previous.start, previous.end)
