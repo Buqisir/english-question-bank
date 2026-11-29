@@ -10,12 +10,16 @@ export function resolveStaticPublicationPath(urlPath, reader, root) {
   const row = reader.assetPublication(match[1], match[2])
   const paths = committedAssetPaths(root, match[1], row, !match[2])
   if (!paths) return null
+  let baseDir = paths.baseDir
+  if (baseDir === path.join(root, match[1], 'latest') && !existsSync(path.join(baseDir, match[3]))) {
+    baseDir = path.join(root, match[1], 'versions', row.version_name)
+  }
+  const restricted = row.visibility === 'staff' || (!row.legacy && reader.resolveReadablePublication(match[1]).visibility === 'staff')
   return {
     legacy: row.legacy,
     version: row.version_name,
-    urlPath: `/paper-assets/${path.relative(root, paths.baseDir)}/${match[3].split('/').map(encodeURIComponent).join('/')}`,
-    cacheControl: row.visibility === 'staff' || (!row.legacy && reader.resolveReadablePublication(match[1]).visibility === 'staff')
-      ? 'private, no-store' : undefined,
+    urlPath: `/paper-assets/${path.relative(root, baseDir)}/${match[3].split('/').map(encodeURIComponent).join('/')}`,
+    cacheControl: restricted ? 'private, no-store' : match[2] ? 'private, max-age=31536000, immutable' : 'private, no-cache',
   }
 }
 
@@ -48,6 +52,7 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
   if (!audio) {
     const ext = path.extname(filePath).toLowerCase()
     response.writeHead(200, {
+      ...(cacheControl && { 'cache-control': cacheControl }),
       'content-type': ext === '.json' ? 'application/json; charset=utf-8'
         : ext === '.docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
           : 'application/octet-stream',

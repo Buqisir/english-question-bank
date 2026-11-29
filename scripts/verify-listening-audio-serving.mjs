@@ -3,7 +3,7 @@ import { createServer } from 'node:http'
 import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { sendPaperAssetStatic } from '../server/paper-import/paperAssetStatic.mjs'
+import { resolveStaticPublicationPath, sendPaperAssetStatic } from '../server/paper-import/paperAssetStatic.mjs'
 
 const root = mkdtempSync(path.join(tmpdir(), 'listening-serving-'))
 const assets = path.join(root, 'paper-assets')
@@ -23,6 +23,12 @@ mkdirSync(path.join(version, 'products'), { recursive: true })
 writeFileSync(path.join(version, 'products/answerOnly.pdf'), '%PDF-1.4 private product')
 writeFileSync(path.join(version, 'products/manifest-v1.json'), '{}')
 const server = createServer((request, response) => {
+  if (request.url.startsWith('/paper-assets/paper-fixture/latest/')) {
+    const resolved = resolveStaticPublicationPath(request.url, {
+      assetPublication: () => ({ version_name: 'v1', legacy: true, visibility: 'public' }),
+    }, assets)
+    return sendPaperAssetStatic(request, response, resolved.urlPath, assets, resolved.cacheControl)
+  }
   sendPaperAssetStatic(request, response, request.url, assets)
 })
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
@@ -57,7 +63,10 @@ try {
   for (const file of ['source/listening-audio.mp3', 'materialization/listening-audio/asr-v1.json', 'materialization/listening-audio/check-v1.json', 'escape.json']) {
     assert.equal((await fetch(`${origin}/paper-assets/paper-fixture/versions/v1/${file}`)).status, 404, file)
   }
-  assert.equal((await fetch(`${origin}/paper-assets/paper-fixture/latest/listening/playback.mp3`)).status, 404)
+  const latestAudio = await fetch(`${origin}/paper-assets/paper-fixture/latest/listening/playback.mp3`)
+  assert.equal(latestAudio.status, 200)
+  assert.equal(latestAudio.headers.get('cache-control'), 'private, no-cache')
+  assert.equal(await latestAudio.text(), '0123456789')
   assert.equal((await fetch(`${origin}/paper-assets/%2e%2e%2fprivate.json`)).status, 400)
   assert.equal((await fetch(`${origin}/paper-assets/%ZZ`)).status, 400)
   assert.equal((await fetch(`${origin}/paper-assets/paper-fixture/latest/paper-asset.json`)).status, 200)

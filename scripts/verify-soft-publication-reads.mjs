@@ -93,13 +93,14 @@ try {
   }
   await startApi()
 
-  async function check(headers, route, status, { method = 'GET', body, range } = {}) {
+  async function check(headers, route, status, { method = 'GET', body, range, cacheControl } = {}) {
     const response = await fetch(`http://127.0.0.1:${port}${route}`, {
       headers: { ...headers, ...(range && { range }), ...(body && { 'content-type': 'application/json' }) },
       method: body ? 'POST' : method, body: body && JSON.stringify(body),
     })
     const text = await response.text()
     assert.equal(response.status, status, `${route} ${text.slice(0, 250)}`)
+    if (cacheControl) assert.equal(response.headers.get('cache-control'), cacheControl, route)
     if (headers === owner && status < 300 && db.prepare('SELECT 1 FROM canonical_paper_publications WHERE visibility = ?').get('staff')) {
       assert.equal(response.headers.get('cache-control'), 'private, no-store', route)
     }
@@ -131,6 +132,9 @@ try {
       await check(headers, `/api/exports/papers/${paperId}/pdf?edition=${edition}&publicationDigest=${ref.publication_digest}`, status)
     }
     await check(headers, `/paper-assets/${paperId}/latest/paper-asset.json`, status)
+    await check(headers, `/paper-assets/${paperId}/latest/listening/playback.mp3`, visible ? 206 : 404, {
+      range: 'bytes=1-4', cacheControl: visible && (headers === owner ? 'private, no-store' : 'private, no-cache'),
+    })
     await check(headers, `/paper-assets/${paperId}/versions/v1/listening/playback.mp3`, status, { method: 'HEAD' })
     await check(headers, `/paper-assets/${paperId}/versions/v1/listening/playback.mp3`, visible ? 206 : 404, { range: 'bytes=1-4' })
     const add = await check(headers, '/api/draft-papers/current/items', visible ? 201 : 404, { body: { groupId } })
@@ -257,6 +261,11 @@ try {
       mkdirSync(version, { recursive: true })
       const snapshot = JSON.stringify(current)
       writeFileSync(path.join(version, 'paper-asset.json'), snapshot)
+      mkdirSync(path.join(version, 'raw'))
+      writeFileSync(path.join(version, 'raw/source.docx'), 'version-only source')
+      assert.equal(await check(member, `/paper-assets/${id}/latest/raw/source.docx`, 200,
+        { cacheControl: 'private, no-cache' }), 'version-only source')
+      await check(member, `/paper-assets/${id}/latest/raw/absent.docx`, 404)
       current.content.groups[group].title = 'Latest editorial correction'
       const corrected = JSON.stringify(current)
       writeFileSync(path.join(latest, 'paper-asset.json'), corrected)
@@ -265,9 +274,10 @@ try {
       const analysis = `analyses/writing-analysis-v1.json`
       assert.equal(filePath, path.join(latest, analysis))
       assert.equal(await check(member, `/paper-assets/${id}/latest/${analysis}`, 200), readFileSync(filePath, 'utf8'))
-      assert.equal(await check(member, route, 200), corrected)
+      assert.equal(await check(member, route, 200, { cacheControl: 'private, no-cache' }), corrected)
       assert.equal(JSON.parse(await check(member, `/api/question-groups/${group}`, 200)).questionGroup.passage.title, current.content.groups[group].title)
-      assert.equal(await check(member, `/paper-assets/${id}/versions/${asset.version_name}/paper-asset.json`, 200), snapshot)
+      assert.equal(await check(member, `/paper-assets/${id}/versions/${asset.version_name}/paper-asset.json`, 200,
+        { cacheControl: 'private, max-age=31536000, immutable' }), snapshot)
 
       writeFileSync(marker, '{}')
       assert.equal(await check(member, route, 200), snapshot)
