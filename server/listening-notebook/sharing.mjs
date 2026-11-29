@@ -204,7 +204,7 @@ export function createPublicListeningNotebookRoutes() {
       // Keep disconnected requests in the budget until their encoding wait and checks settle.
       settled = true
       if (responseDone) inFlightAudio--
-      else if (response.destroyed || response.closed || !response.headersSent) onResponseDone()
+      else if (response.destroyed || response.closed) onResponseDone()
     }
   }
   const audio = async ({ request, response, context, match: [, shareId, itemId, clipIdentity], read }) => {

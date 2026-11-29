@@ -819,31 +819,54 @@ export async function verifyListeningNotebookApi() {
       else await extra.arrayBuffer()
       assert.deepEqual({ status: extra.status, canonicalReads }, { status: 503, canonicalReads: 0 })
     }
-    try {
-      const writes = []
-      for (let i = 0; i < 4; i++) writes.push(await holdWrite())
-      await checkWriteCapacity('queued', writes)
-      const completed = writes.shift()
+    async function finishWrite(completed) {
       const finished = audioWrite(completed.id, 'finish')
       const closedAfterFinish = audioWrite(completed.id, 'close')
       child.stdin.write(`${completed.id}\n`)
       const [received] = await completed.response
       const chunks = []
       for await (const chunk of received) chunks.push(chunk)
-      assert.deepEqual(Buffer.concat(chunks), fullClip)
       await finished
       assert.equal((await closedAfterFinish).finished, true)
-      writes.push(await holdWrite())
-      await checkWriteCapacity('finish then close', writes)
-      const cancelled = writes.shift()
-      const closedEarly = audioWrite(cancelled.id, 'close')
-      cancelled.client.socket.resetAndDestroy()
-      assert.equal((await closedEarly).finished, false)
-      writes.push(await holdWrite(`${clipUrl}0`, 404))
-      await checkWriteCapacity('close before finish', writes)
+      return { headers: received.headers, body: Buffer.concat(chunks) }
+    }
+    async function resetWrites(writes) {
       const closing = writes.map(write => audioWrite(write.id, 'close'))
       writes.forEach(write => write.client.socket.resetAndDestroy())
-      await Promise.all(closing)
+      for (const close of await Promise.all(closing)) assert.equal(close.finished, false)
+    }
+    try {
+      const writes = []
+      for (let i = 0; i < 4; i++) writes.push(await holdWrite())
+      await checkWriteCapacity('queued', writes)
+      assert.deepEqual((await finishWrite(writes.shift())).body, fullClip)
+      writes.push(await holdWrite())
+      await checkWriteCapacity('finish then close', writes)
+      await resetWrites([writes.shift()])
+      writes.push(await holdWrite(`${clipUrl}0`, 404))
+      await checkWriteCapacity('close before finish', writes)
+      await resetWrites(writes)
+
+      const busyWrites = []
+      const { journal_mode: journalMode } = bank.prepare('PRAGMA journal_mode').get()
+      bank.exec('BEGIN EXCLUSIVE')
+      try {
+        for (let i = 0; i < 4; i++) busyWrites.push(await holdWrite(clipUrl, 409))
+      } finally { bank.exec('ROLLBACK') }
+      console.log('Playback SQLite busy probe', JSON.stringify({ journalMode,
+        statuses: busyWrites.map(write => write.state.status) }))
+      await checkWriteCapacity('database busy queued', busyWrites)
+      const busy = await finishWrite(busyWrites.shift())
+      assert.equal(busy.headers['cache-control'], 'private, no-store')
+      assert.deepEqual(JSON.parse(busy.body), {
+        code: 'DATABASE_BUSY', retryable: true, error: '数据库正忙，稍后重试。',
+      })
+      busyWrites.push(await holdWrite())
+      await checkWriteCapacity('database busy finish then close', busyWrites)
+      await resetWrites([busyWrites.shift()])
+      busyWrites.push(await holdWrite())
+      await checkWriteCapacity('database busy close before finish', busyWrites)
+      await resetWrites(busyWrites)
       assert.equal(gate.calls, hotCalls)
     } finally { heldWrites.forEach(client => client.destroy()) }
 
