@@ -139,6 +139,19 @@ export function committedAssetPaths(root, paperId, row, currentRequest) {
   return existsSync(version.baseDir) ? version : null
 }
 
+export function boundPublicationPaths(root, source, reader = requestPublicationReader()) {
+  const { paperId, sourceAssetVersion, publicationDigest } = source
+  const version = `v${sourceAssetVersion}`
+  const row = reader?.resolveReadablePublication(paperId, version)
+  if (!row || row.source_asset_version !== sourceAssetVersion || row.publication_digest !== publicationDigest) {
+    throw publicationNotFound()
+  }
+  const sealed = committedAssetPaths(root, paperId, row, false)
+  if (!sealed) throw publicationNotFound()
+  const analysis = committedAssetPaths(root, paperId, row, row.is_current === 1)
+  return { sealed, analysis }
+}
+
 export function publishedAssetPaths(root, paperId) {
   const reader = requestPublicationReader()
   if (!reader) return resolvePaperAssetReadPaths(root, paperId)

@@ -15,10 +15,15 @@ import { createDraftPaperRoutes } from './draft-paper/draftPaperRoutes.mjs'
 import { createDraftPaperStore } from './draft-paper/draftPaperStore.mjs'
 import { createExportImplementation } from './exports/exportImplementation.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
-import { publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound } from './paper-canonical/visibility.mjs'
+import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
-import { loadCanonicalSourceAssetRepresentation } from './paper-canonical/sourceAssetRepresentation.mjs'
+import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
+import { answerCorrectionsByQuestion, effectiveAnswer } from './paper-import/answerCorrections.mjs'
+import { canonicalConsumptionPrintPayload } from '../scripts/import-pipeline/canonical-consumption-print-payload.mjs'
+import { deriveDocxCanonicalSource } from './paper-canonical/docxSourceAdapter.mjs'
+import { immutablePublicationSourceForConsumption } from './paper-canonical/publication.mjs'
+import { loadPublicationBoundSourceAssetRepresentation, loadCanonicalSourceAssetRepresentation } from './paper-canonical/sourceAssetRepresentation.mjs'
 import { createPaperCanonicalConsumerRoutes } from './paper-canonical/consumerRoutes.mjs'
 import { createPaperTranslationRoutes, createPaperTranslationRuntime } from './paper-translation/routes.mjs'
 import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './paper-dictionary/routes.mjs'
@@ -232,6 +237,15 @@ const OBJECTIVE_PRINT_GROUP_TYPES = new Set([
   'grammar_cloze',
 ])
 
+function readQuestionGroupPaperAsset(assetPath) {
+  return loadCanonicalSourceAssetRepresentation({
+    sourceAsset: readJsonFile(assetPath),
+    versionDir: path.dirname(assetPath),
+    reject: (message) => { throw new Error(message) },
+    label: 'Canonical paper-asset group source',
+  }).asset
+}
+
 function findPaperAssetGroup(groupId) {
   if (!existsSync(paperAssetsDir)) return null
   let validMatch = null
@@ -243,13 +257,7 @@ function findPaperAssetGroup(groupId) {
     const { assetPath } = paths
     if (!existsSync(assetPath)) continue
     try {
-      const sourceAsset = readJsonFile(assetPath)
-      const { asset } = loadCanonicalSourceAssetRepresentation({
-        sourceAsset,
-        versionDir: path.dirname(assetPath),
-        reject: (message) => { throw new Error(message) },
-        label: 'Canonical paper-asset group source',
-      })
+      const asset = readQuestionGroupPaperAsset(assetPath)
       const group = asset?.content?.groups?.[groupId]
       if (!group) continue
       if (asset?.paper?.paperId !== entry.name) {
@@ -1739,7 +1747,42 @@ function buildPaperAssetOnlyQuestionGroupDetail(asset, group) {
   return applyPaperAssetToQuestionGroupDetail(baseDetail, asset, group, [])
 }
 
-export function getQuestionGroupDetail(id) {
+export function getQuestionGroupDetail(id, boundSource = null) {
+  if (boundSource) {
+    const db = openDatabase()
+    try {
+      const { paperId } = boundSource
+      const { sealed } = boundPublicationPaths(paperAssetsDir, boundSource, requestPublicationReader() || createPublicationReader(db))
+      const representation = loadPublicationBoundSourceAssetRepresentation({
+        versionDir: sealed.baseDir, publicationSource: immutablePublicationSourceForConsumption(boundSource),
+        allowMaterialization: true, sealedDocxOnly: true,
+        label: 'Canonical teacher group source', reject(message) { throw new Error(message) },
+      })
+      let detail
+      if (representation.kind === 'docx_source' || representation.kind === 'source_materialization') {
+        const source = representation.asset
+        const answers = representation.kind === 'docx_source'
+          ? deriveDocxCanonicalSource(source).assertions.map(q => [q.questionId, q.answer])
+          : [...source.answers.map(q => [q.questionId, q.value]),
+              ...(source.listening?.answers || []).map(q => [`question:listening:${q.canonicalNumber}`, q.value])]
+        detail = canonicalConsumptionPrintPayload(boundSource, paperId, new Map(answers)).details.get(id)
+      } else {
+        const asset = representation.asset
+        const group = asset?.content?.groups?.[id]
+        if (asset?.paper?.paperId !== paperId || !group) throw publicationNotFound()
+        detail = buildPaperAssetOnlyQuestionGroupDetail(asset, group)
+      }
+      if (!detail) throw publicationNotFound()
+      const corrections = answerCorrectionsByQuestion(readPublishedAnswerCorrections({ db, consumption: boundSource }))
+      for (const question of detail.questions) {
+        question.answer = effectiveAnswer(corrections, question.id, question.answer)
+        if (OBJECTIVE_PRINT_GROUP_TYPES.has(detail.groupType) && !question.answer?.trim()) {
+          throw new Error(`绑定版本缺少题目答案：${question.id}`)
+        }
+      }
+      return detail
+    } finally { db.close() }
+  }
   const db = openDatabase()
 
   try {

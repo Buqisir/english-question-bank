@@ -1,3 +1,4 @@
+import { readSealedPublicationSource } from './sourceAssetRepresentation.mjs'
 import { randomUUID } from 'node:crypto'
 import { displayVariantArtifact } from '../../shared/paper-canonical/richContent.mjs'
 import {
@@ -1580,14 +1581,7 @@ export function createFileSystemCanonicalPublicationStore({ rootDir, db }) {
       const paths = paperPaths(rootDir, ref.paperId)
       if (typeof ref.versionName !== 'string' || !/^v\d+$/.test(ref.versionName)) return null
       const versionDir = path.join(paths.versionsDir, ref.versionName)
-      for (const relativePath of [
-        'canonical/source-asset.bin',
-        'paper-asset.json',
-      ]) {
-        const filePath = path.join(versionDir, relativePath)
-        if (existsSync(filePath)) return readFileSync(filePath)
-      }
-      return null
+      return readSealedPublicationSource(versionDir)
     },
   }
 }

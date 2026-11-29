@@ -13,7 +13,8 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
-import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
+import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerRuntime.mjs'
+import { boundPublicationPaths, publishedAssetPaths, paperHidden } from '../paper-canonical/visibility.mjs'
 
 const MAX_ANALYSIS_TEXT_LENGTH = 600
 
@@ -45,12 +46,10 @@ function readJsonSafe(filePath) {
 }
 
 /**
- * Find which paper-assets paperId owns a given groupId, by scanning
- * paper-asset.json files (same lookup paperImportRoutes/api.mjs use for
- * findPaperAssetGroup). Returns null when no paper-asset owns the group
- * (e.g. a manually authored question group with no import origin).
+ * For a group without a source binding, find its asset directory by scanning
+ * paper-asset.json files. Manually authored groups can have no asset.
  */
-function findOwningPaperId(paperAssetsDir, groupId) {
+function findOwningPaperAssetDir(paperAssetsDir, groupId) {
   if (!existsSync(paperAssetsDir)) return null
   let entries
   try {
@@ -60,12 +59,30 @@ function findOwningPaperId(paperAssetsDir, groupId) {
   }
   for (const entry of entries) {
     if (!entry.isDirectory()) continue
-    const { assetPath } = resolvePaperAssetReadPaths(paperAssetsDir, entry.name)
+    if (paperHidden(entry.name)) continue
+    const paths = publishedAssetPaths(paperAssetsDir, entry.name)
+    if (!paths) continue
+    const { assetPath, baseDir } = paths
     if (!existsSync(assetPath)) continue
     const asset = readJsonSafe(assetPath)
-    if (asset?.content?.groups?.[groupId]) return entry.name
+    if (asset?.content?.groups?.[groupId]) return baseDir
   }
   return null
+}
+
+function readGroupAnalysis({ paperAssetsDir, canonicalConsumption, reader }, groupId, fileName, cache) {
+  const source = canonicalSourceConsumptionForGroup(canonicalConsumption, groupId)
+  let dir
+  if (source?.sourceAssetVersion != null) {
+    const { sealed, analysis } = boundPublicationPaths(paperAssetsDir, source, reader)
+    dir = existsSync(path.join(analysis.baseDir, 'analyses', fileName)) ? analysis.baseDir : sealed.baseDir
+  } else {
+    dir = findOwningPaperAssetDir(paperAssetsDir, groupId)
+  }
+  if (!dir) return null
+  const file = path.join(dir, 'analyses', fileName)
+  if (!cache.has(file)) cache.set(file, readJsonSafe(file))
+  return cache.get(file)
 }
 
 function formatReadingText(entry) {
@@ -148,35 +165,18 @@ const FORMATTER_BY_GROUP_TYPE = {
 }
 
 /**
- * Load one asset+analysis bundle for a paperId, caching per paperId so a
- * multi-item export session only reads each paper's analysis files once.
- */
-function loadPaperAnalysisBundle(paperAssetsDir, paperId, cache) {
-  if (cache.has(paperId)) return cache.get(paperId)
-  const { baseDir } = resolvePaperAssetReadPaths(paperAssetsDir, paperId)
-  const bundle = { reading: null, cloze: null, grammar_cloze: null, seven_choices: null }
-  for (const [groupType, fileName] of Object.entries(ANALYSIS_FILE_BY_GROUP_TYPE)) {
-    const filePath = path.join(baseDir, 'analyses', fileName)
-    const parsed = readJsonSafe(filePath)
-    if (parsed) bundle[groupType] = parsed
-  }
-  cache.set(paperId, bundle)
-  return bundle
-}
-
-/**
  * Build a questionId -> analysis text lookup for a set of export items.
  *
  * @param {Array<{ detail: { id: string, groupType: string, questions: Array<{ id: string }> } }>} items
- * @param {{ paperAssetsDir: string }} deps
+ * @param {{ paperAssetsDir: string, canonicalConsumption?: object }} deps
  * @returns {Map<string, string>} questionId -> Chinese analysis text (may be empty map)
  */
-export function loadGroupAnalysisTexts(items, { paperAssetsDir }) {
+export function loadGroupAnalysisTexts(items, deps) {
+  const { paperAssetsDir } = deps
   const result = new Map()
   if (!Array.isArray(items) || items.length === 0) return result
   if (!paperAssetsDir) return result
 
-  const paperIdByGroupIdCache = new Map()
   const bundleCache = new Map()
 
   for (const item of items) {
@@ -187,16 +187,7 @@ export function loadGroupAnalysisTexts(items, { paperAssetsDir }) {
     const formatter = FORMATTER_BY_GROUP_TYPE[groupType]
     if (!formatter) continue
 
-    const groupId = detail.id
-    let paperId = paperIdByGroupIdCache.get(groupId)
-    if (paperId === undefined) {
-      paperId = findOwningPaperId(paperAssetsDir, groupId)
-      paperIdByGroupIdCache.set(groupId, paperId)
-    }
-    if (!paperId) continue
-
-    const bundle = loadPaperAnalysisBundle(paperAssetsDir, paperId, bundleCache)
-    const analysisFile = bundle[groupType]
+    const analysisFile = readGroupAnalysis(deps, detail.id, ANALYSIS_FILE_BY_GROUP_TYPE[groupType], bundleCache)
     if (!analysisFile) continue
 
     // reading / seven_choices key by `questions`; cloze / grammar_cloze key by `blanks`.
@@ -222,27 +213,16 @@ export function loadGroupAnalysisTexts(items, { paperAssetsDir }) {
  * text shown by Screen, so Print/PDF consume that same value rather than
  * reconstructing it from source pages.
  */
-export function loadGroupOfficialModelAnswers(items, { paperAssetsDir }) {
+export function loadGroupOfficialModelAnswers(items, deps) {
+  const { paperAssetsDir } = deps
   const result = new Map()
   if (!Array.isArray(items) || items.length === 0 || !paperAssetsDir) return result
-  const paperIdByGroupId = new Map()
-  const writingByPaperId = new Map()
+  const writingByAssetDir = new Map()
   for (const item of items) {
     const detail = item?.detail
     if (!detail || !['writing', 'continuation'].includes(String(detail.groupType || ''))) continue
     const groupId = detail.id
-    let paperId = paperIdByGroupId.get(groupId)
-    if (paperId === undefined) {
-      paperId = findOwningPaperId(paperAssetsDir, groupId)
-      paperIdByGroupId.set(groupId, paperId)
-    }
-    if (!paperId) continue
-    let writing = writingByPaperId.get(paperId)
-    if (writing === undefined) {
-      const { baseDir } = resolvePaperAssetReadPaths(paperAssetsDir, paperId)
-      writing = readJsonSafe(path.join(baseDir, 'analyses', 'writing-analysis-v1.json'))
-      writingByPaperId.set(paperId, writing)
-    }
+    const writing = readGroupAnalysis(deps, groupId, 'writing-analysis-v1.json', writingByAssetDir)
     const officialModelAnswer = writing?.groups?.[groupId]?.writing?.officialModelAnswer
     if (typeof officialModelAnswer === 'string' && officialModelAnswer.trim()) {
       result.set(groupId, officialModelAnswer)

@@ -7,14 +7,18 @@
 //
 // Runs as a dedicated `e2e` job step against the one pinned full Chromium;
 // see scripts/verify-draft-pagination-renderer.mjs for the registry split.
-import { readFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { buildPrintHtml } from '../server/print-renderer.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
 import { applyPaginationDomContract } from '../server/draft-paper/paginationDomContract.mjs'
 import { withChromiumPage, closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
 import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs'
+import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publication.mjs'
+import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -245,6 +249,81 @@ async function main() {
       controlImgInfo.length > 0 && controlImgInfo.every((img) => img.naturalWidth === 0),
       `controlImgInfo=${JSON.stringify(controlImgInfo)}`,
     )
+  }
+
+  const archivedRoot = mkdtempSync(path.join(tmpdir(), 'eqb-teacher-archived-'))
+  async function verifyLayout(paperId, layout, expectedAnswers) {
+    const groupId = paperId.replace('paper-', 'group-') + '-reading-a'
+    const draftId = `${paperId}-${layout}`
+    const bankDbPath = path.join(archivedRoot, 'bank.sqlite')
+    const archive = path.join(rootDir, 'test-fixtures/paper-canonical/publications/ticket-32-remaining-v1/store')
+    cpSync(path.join(archive, paperId), path.join(archivedRoot, paperId), { recursive: true })
+    cpSync(path.join(archive, 'publication.sqlite'), bankDbPath)
+    const db = new DatabaseSync(bankDbPath)
+    try { db.exec(readFileSync(path.join(rootDir, 'data/sql/schema.sql'), 'utf8')); ensureCanonicalPublicationDatabaseShape(db) } finally { db.close() }
+    cpSync(path.join(rootDir, 'test-fixtures/retired-paper-assets', paperId, 'latest/paper-asset.json'),
+      path.join(archivedRoot, paperId, 'latest/paper-asset.json'))
+    const versionDir = path.join(archivedRoot, paperId, 'versions/v1')
+    const original = path.join(versionDir, 'paper-asset.json')
+    if (layout !== 'original') {
+      renameSync(original, path.join(versionDir, 'canonical/source-asset.bin'))
+      if (layout === 'paired') cpSync(path.join(archivedRoot, paperId, 'latest/paper-asset.json'), original)
+    }
+    const questionId = paperId.replace('paper-', 'q-') + '-021'
+    for (const dir of [versionDir, path.join(archivedRoot, paperId, 'latest')]) {
+      const analyses = path.join(dir, 'analyses')
+      mkdirSync(analyses, { recursive: true })
+      writeFileSync(path.join(analyses, 'reading-choice-analysis-v1.json'),
+        JSON.stringify({ questions: { [questionId]: { questionFocus: dir === versionDir ? draftId : 'Latest explanation' } } }))
+    }
+    process.env.QUESTION_BANK_DB = bankDbPath
+    process.env.QUESTION_BANK_PAPER_ASSET_ROOT = archivedRoot
+    process.env.USER_DATA_DB = path.join(archivedRoot, 'user.sqlite')
+    const { getQuestionGroupDetail, openUserDatabase } = await import('../server/api.mjs')
+    const latest = getQuestionGroupDetail(groupId)
+    const userDb = openUserDatabase()
+    try {
+      userDb.prepare(`INSERT INTO draft_papers (id, user_id, title) VALUES (?, 'tester', 'Archived teacher draft')`).run(draftId)
+      userDb.prepare("INSERT INTO draft_paper_items (id, draft_paper_id, group_id) VALUES (?, ?, ?)").run(draftId, draftId, groupId)
+    } finally { userDb.close() }
+    const store = createDraftPaperStore({
+      getQuestionGroupDetail, openUserDatabase, paperAssetsDir: archivedRoot,
+      openDatabase: () => new DatabaseSync(bankDbPath, { readOnly: true }),
+      selectQuestionGroupCards: () => [latest], isGroupPrintReady: () => ({ ok: true }),
+      groupTypeLabels: { reading: '阅读理解' },
+      resolveCanonicalConsumption(input) {
+        const db = new DatabaseSync(bankDbPath, { readOnly: true })
+        try {
+          return createCanonicalConsumerRuntime({ rootDir: archivedRoot, db }).resolveForItems(input)
+        } finally { db.close() }
+      },
+    })
+    const options = { versionType: 'teacher' }
+    const result = await store.exportDraftPaperPdf('tester', draftId, options)
+    assert(`${draftId} exports a teacher PDF`,
+      Buffer.from(result.body).subarray(0, 5).toString() === '%PDF-')
+    const pagination = await store.getDraftPaperPagination('tester', draftId, options)
+    const answers = await withChromiumPage(async (page) => {
+      await page.setContent(pagination.paginatedHtml, { waitUntil: 'load' })
+      return page.locator('.preview-page .answer p').filter({ hasText: '【答案】' }).allTextContents()
+    })
+    assert(`${draftId} uses version 1 answers and explanation`,
+      answers.join(',') === expectedAnswers.map(answer => `【答案】${answer}`).join(',')
+        && pagination.paginatedHtml.includes('【解析】</strong>Latest explanation'), `got ${answers.join(',')}`)
+    if (paperId === 'paper-2024-i' && layout === 'original') {
+      writeFileSync(path.join(archivedRoot, paperId, 'latest/analyses/reading-choice-analysis-v1.json'),
+        JSON.stringify({ questions: { [questionId]: { questionFocus: 'New reviewed backfill' } } }))
+      const updated = await store.getDraftPaperPagination('tester', draftId, options)
+      assert('backfilled analysis updates a cached teacher PDF', !updated.reused && updated.paginatedHtml.includes('New reviewed backfill'))
+    }
+  }
+  try {
+    for (const layout of ['original', 'backfill', 'paired']) {
+      await verifyLayout('paper-2024-i', layout, ['C', 'B', 'B'])
+      await verifyLayout('paper-2025-i', layout, ['C', 'C', 'B'])
+    }
+  } finally {
+    rmSync(archivedRoot, { recursive: true, force: true })
   }
 
   await closeChromiumPool()

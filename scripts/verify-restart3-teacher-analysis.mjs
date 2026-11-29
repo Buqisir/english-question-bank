@@ -19,9 +19,15 @@
  *    per the plan) does not throat/crash the loader.
  */
 
-import { existsSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
+import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs'
+import { createPublicationReader } from '../server/paper-canonical/visibility.mjs'
+import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publication.mjs'
+import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -128,7 +134,7 @@ assert(
 
 console.log('\n-- 2. analysisText.mjs four-family degrader (real tracked fixtures) --')
 
-const { loadGroupAnalysisTexts } = await import(
+const { loadGroupAnalysisTexts, loadGroupOfficialModelAnswers } = await import(
   path.join(rootDir, 'server', 'draft-paper', 'analysisText.mjs')
 )
 
@@ -239,6 +245,117 @@ assert(
   'loader is a safe no-op when paperAssetsDir is missing from deps',
   loadGroupAnalysisTexts([{ detail: { id: 'g', groupType: 'reading', questions: [] } }], {}).size === 0,
 )
+
+const versionedAssets = mkdtempSync(path.join(tmpdir(), 'eqb-teacher-analysis-'))
+try {
+  const paperId = 'paper-versioned-teacher'
+  const items = [
+    { detail: makeDetail() },
+    { detail: makeDetail({ id: 'group-writing', groupType: 'writing' }) },
+  ]
+  for (const [directory, text] of [['latest', 'Latest'], ['versions/v1', 'Historical'], ['versions/v2', 'Bound']]) {
+    const baseDir = path.join(versionedAssets, paperId, directory)
+    const analyses = path.join(baseDir, 'analyses')
+    mkdirSync(analyses, { recursive: true })
+    writeFileSync(path.join(baseDir, 'paper-asset.json'), JSON.stringify({
+      content: { groups: { 'group-x': {}, 'group-writing': {} } },
+    }))
+    writeFileSync(path.join(analyses, 'reading-choice-analysis-v1.json'), JSON.stringify({
+      questions: { 'q-1': { questionFocus: `${text} analysis` } },
+    }))
+    writeFileSync(path.join(analyses, 'writing-analysis-v1.json'), JSON.stringify({
+      groups: { 'group-writing': { writing: { officialModelAnswer: `${text} sample` } } },
+    }))
+  }
+  const bank = new DatabaseSync(':memory:')
+  bank.exec(`CREATE TABLE canonical_paper_publications (paper_id, version_name, source_asset_version, publication_digest, is_current, visibility)`)
+  for (const version of [1, 2]) bank.prepare('INSERT INTO canonical_paper_publications VALUES (?, ?, ?, ?, ?, ?)').run(
+    paperId, `v${version}`, version, `digest${version}`, Number(version === 2), 'public')
+  writeFileSync(path.join(versionedAssets, paperId, 'latest/canonical-paper-publication-ref-v1.json'),
+    JSON.stringify({ paperId, versionName: 'v2', sourceAssetVersion: 2, publicationDigest: 'digest2' }))
+  rmSync(path.join(versionedAssets, paperId, 'latest/analyses/reading-choice-analysis-v1.json'))
+  for (const [version, analysis, sample] of [[2, 'Bound', 'Latest'], [1, 'Historical', 'Historical']]) {
+    const deps = { paperAssetsDir: versionedAssets, reader: createPublicationReader(bank),
+      canonicalConsumption: { paperId, sourceAssetVersion: version, publicationDigest: `digest${version}` } }
+    assert(`v${version} analysis uses matching file`, loadGroupAnalysisTexts(items, deps).get('q-1') === `${analysis} analysis`)
+    assert(`v${version} model answer uses matching file`, loadGroupOfficialModelAnswers(items, deps).get('group-writing') === `${sample} sample`)
+  }
+  bank.close()
+} finally {
+  rmSync(versionedAssets, { recursive: true, force: true })
+}
+
+{
+  const root = mkdtempSync(path.join(tmpdir(), 'eqb-teacher-answer-version-'))
+  const env = { QUESTION_BANK_DB: path.join(root, 'bank.sqlite'), QUESTION_BANK_PAPER_ASSET_ROOT: root }
+  const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]))
+  try {
+    const archive = path.join(rootDir, 'test-fixtures/paper-canonical/publications/ticket-32-remaining-v1/store')
+    cpSync(path.join(archive, 'publication.sqlite'), env.QUESTION_BANK_DB)
+    const db = new DatabaseSync(env.QUESTION_BANK_DB)
+    db.exec(read('data/sql/schema.sql'))
+    ensureCanonicalPublicationDatabaseShape(db)
+    Object.assign(process.env, env)
+    const { getQuestionGroupDetail } = await import('../server/api.mjs')
+    const paperId = 'paper-2024-i'
+    const groupId = 'group-2024-i-reading-a'
+    const bank = new DatabaseSync(env.QUESTION_BANK_DB, { readOnly: true })
+    let canonicalConsumption
+    try { canonicalConsumption = createCanonicalConsumerRuntime({ rootDir: archive, db: bank }).load({ paperId, consumerId: 'print_pdf' }) }
+    finally { bank.close() }
+    const questionIds = ['q-2024-i-021', 'q-2024-i-022', 'q-2024-i-023']
+    function publish(assetVersion, answer) {
+      const latest = path.join(root, paperId, 'latest')
+      const analyses = path.join(root, paperId, 'versions', `v${assetVersion}`, 'analyses')
+      mkdirSync(latest, { recursive: true })
+      mkdirSync(analyses, { recursive: true })
+      const asset = JSON.stringify({
+        paper: { paperId, assetVersion },
+        content: { blocks: [], groups: { [groupId]: { groupId, groupType: 'reading', questionIds } } },
+        answerKey: { answers: Object.fromEntries(questionIds.map(id => [id, { answer }])) },
+      })
+      writeFileSync(path.join(latest, 'paper-asset.json'), asset)
+      writeFileSync(path.join(analyses, '..', 'paper-asset.json'), asset)
+      writeFileSync(path.join(analyses, 'reading-choice-analysis-v1.json'), JSON.stringify({
+        questions: { [questionIds[0]]: { questionFocus: `Explanation for ${answer}` } },
+      }))
+    }
+    const store = createDraftPaperStore({ getQuestionGroupDetail, openDatabase: () => new DatabaseSync(env.QUESTION_BANK_DB), groupTypeLabels: { reading: '阅读理解' }, paperAssetsDir: root })
+    const draft = { title: 'Teacher version test', items: [{ groupId, questionGroup: { groupType: 'reading' } }] }
+    const options = { versionType: 'teacher', canonicalConsumption }
+    publish(1, 'C')
+    cpSync(path.join(archive, paperId, 'versions/v1'), path.join(root, paperId, 'versions/v1'), { recursive: true })
+    const html = store.buildDraftPrintHtml(draft, options)
+    assert('teacher draft renders the answer and explanation from version 1 together',
+      html.includes('【答案】</strong>C</p>') && html.includes('【解析】</strong>Explanation for C'))
+    publish(2, 'B')
+    assert('real detail now reads the corrected answer B', getQuestionGroupDetail(groupId).questions[0].answer === 'B')
+    db.prepare('UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?').run(paperId)
+    db.prepare(`INSERT INTO canonical_paper_publications (paper_id,version_name,source_asset_version,publication_digest,is_current)
+      VALUES (?, 'v2', 2, 'new-digest', 1)`).run(paperId)
+    const report = { paperId, assetVersion: 1, versionName: 'v1', canonicalPublicationDigest: canonicalConsumption.publicationDigest,
+      answerCorrections: { approvalId: 'approval', revisionId: 'revision', bundleDigest: 'bundle', approvedBy: 'owner',
+        approvedAt: new Date().toISOString(), declaration: { paperId, corrections: [{ questionId: questionIds[0], correctedAnswer: 'A' }] } } }
+    db.prepare(`INSERT INTO paper_import_runs (id,paper_id,asset_version,status,publish_report_json) VALUES ('run',?,1,'published',?)`)
+      .run(paperId, JSON.stringify(report))
+    const pinnedHtml = store.buildDraftPrintHtml(draft, options)
+    assert('a concurrent publication leaves the bound teacher answer and analysis on version 1',
+      pinnedHtml.includes('【答案】</strong>A</p>') && pinnedHtml.includes('【解析】</strong>Explanation for C'))
+    for (const visibility of ['staff', 'withdrawn']) {
+      db.prepare("UPDATE canonical_paper_publications SET visibility = ? WHERE paper_id = ? AND version_name = 'v1'").run(visibility, paperId)
+      let error
+      try { store.buildDraftPrintHtml(draft, options) } catch (caught) { error = caught }
+      assert(`teacher cannot export ${visibility} bound version`, error?.code === 'PUBLICATION_NOT_FOUND')
+    }
+    db.close()
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+    rmSync(root, { recursive: true, force: true })
+  }
+}
 
 /* ───────────────────── 4. findPaperAssetGroup contract regression ───────────────────── */
 

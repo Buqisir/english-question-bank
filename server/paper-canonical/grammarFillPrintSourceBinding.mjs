@@ -8,7 +8,7 @@ import {
 } from '../../shared/paper-canonical/grammarFillRhythm.mjs'
 import { immutablePublicationSourceForConsumption } from './publication.mjs'
 import { canonicalSourceConsumptionForPaper } from './consumerRuntime.mjs'
-import { loadCanonicalSourceAssetRepresentation } from './sourceAssetRepresentation.mjs'
+import { loadCanonicalSourceAssetRepresentation, readSealedPublicationSource } from './sourceAssetRepresentation.mjs'
 
 const docxMediaType =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -128,14 +128,8 @@ export function loadCanonicalGrammarFillPrintChrome({
     `v${sourceAssetVersion}`,
   )
   // Publication binds the sealed source asset; DOCX chrome is JSON-only.
-  const immutableSourceRelativePath = publicationSource.mediaType === docxMediaType
-    ? 'canonical/source-asset.bin'
-    : 'paper-asset.json'
-  const assetPath = path.join(versionDir, immutableSourceRelativePath)
-  if (!existsSync(assetPath)) {
-    reject('Canonical Grammar Fill chrome immutable source asset is unavailable')
-  }
-  const assetBytes = readFileSync(assetPath)
+  const assetBytes = readSealedPublicationSource(versionDir)
+  if (!assetBytes) reject('Canonical Grammar Fill chrome immutable source asset is unavailable')
   if (
     assetBytes.byteLength !== publicationSource.byteLength
     || digestBytes(assetBytes) !== sourceAssetDigest

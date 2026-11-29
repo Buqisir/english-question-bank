@@ -1,4 +1,4 @@
-import { groupHidden, matchesReadablePublication, paperHidden, publicationNotFound, requestPublicationReader, requireReadablePublication } from '../paper-canonical/visibility.mjs'
+import { createPublicationReader, groupHidden, matchesReadablePublication, paperHidden, publicationNotFound, requestPublicationReader, requireReadablePublication } from '../paper-canonical/visibility.mjs'
 // draft-desk-b step4 (SW-5 retirement, plan.md "步4"): the Vivliostyle CLI
 // export line that used to live in exportDraftPaperPdf below (execFileSync +
 // mkdtempSync + copyFileSync + a scratch tempdir under `exportDir`) is gone —
@@ -596,7 +596,7 @@ export function createDraftPaperStore({
       label: 'Canonical visible page-break source',
       allowMaterialization: true,
     })
-    if (source.kind === 'source_materialization') return new Set()
+    if (source.kind === 'source_materialization' || source.kind === 'docx_source') return new Set()
     return new Set(source.asset.content.blocks.flatMap((block, index, blocks) => {
       if (
         block.type !== 'group'
@@ -846,12 +846,24 @@ export function createDraftPaperStore({
   // finding that drove this design). Callers that don't pass
   // `exportOptions.images` (the other two call sites) get it collected
   // into a throwaway array internally — harmless, they never read it.
-  function resolveDraftExportItems(input) {
+  function resolveBoundTeacherDetail(groupId, canonicalConsumption, sourcePaperId) {
+    const source = canonicalSourceConsumptionForGroup(canonicalConsumption, groupId)
+    if (source?.sourceAssetVersion == null || !source.selections?.some(selection => selection.groupIds?.includes(groupId))) {
+      return null
+    }
+    if (sourcePaperId && source.paperId !== sourcePaperId) throw publicationNotFound()
+    const detail = getQuestionGroupDetail(groupId, source)
+    if (!detail) throw new Error('无法读取已绑定的试卷版本，请重试导出')
+    return detail
+  }
+
+  function resolveDraftExportItems(input, teacherConsumption = null) {
     return input.items.map((item) => {
       // getQuestionGroupDetail currently returns a fresh object. Teacher
       // Analysis below mutates its question explanations, so a future cache
       // must add a clone at this boundary.
-      const detail = getQuestionGroupDetail(item.questionGroupId)
+      const detail = resolveBoundTeacherDetail(item.questionGroupId, teacherConsumption, item.sourcePaperId)
+        || getQuestionGroupDetail(item.questionGroupId)
       if (!detail) throw new Error(`questionGroupId not found: ${item.questionGroupId}`)
       return {
         detail,
@@ -898,11 +910,15 @@ export function createDraftPaperStore({
     if (!draftPaper.items.length) return ''
     const input = buildDraftPaperExportInput(draftPaper, { questionNumberStart: draftPaper.questionNumberStart ?? 1, ...exportOptions })
     if (!input.items.length) return ''
-    const exportItems = (exportOptions.exportItems ?? resolveDraftExportItems(input)).filter((item) =>
+    const hasBoundConsumption = Object.hasOwn(exportOptions, 'canonicalConsumption')
+    const resolvedExportItems = input.versionType === 'teacher'
+      ? resolveDraftExportItems(input, exportOptions.canonicalConsumption)
+      : (exportOptions.exportItems ?? resolveDraftExportItems(input))
+    const exportItems = resolvedExportItems.filter((item) =>
       exportOptions.includeListening !== false || item.detail.groupType !== 'listening')
     if (!exportItems.length) return ''
     const canonicalConsumption =
-      Object.prototype.hasOwnProperty.call(exportOptions, 'canonicalConsumption')
+      hasBoundConsumption
         ? exportOptions.canonicalConsumption
         : resolveCanonicalConsumption
           ? resolveCanonicalConsumption({
@@ -911,13 +927,23 @@ export function createDraftPaperStore({
             })
           : null
     if (input.versionType === 'teacher' && paperAssetsDir) {
+      // Direct HTML callers discover the binding after the initial detail read.
+      if (!hasBoundConsumption && canonicalConsumption) {
+        for (const item of exportItems) {
+          item.detail = resolveBoundTeacherDetail(item.detail.id, canonicalConsumption, item.sourcePaperId) || item.detail
+        }
+      }
       // Restart cut ③ — join teacher-version explanations from paper-assets
       // analysis files. Display-layer only: never writes questions.explanation.
-      const analysisTextByQuestionId = loadGroupAnalysisTexts(exportItems, { paperAssetsDir })
-      const officialModelAnswerByGroupId = loadGroupOfficialModelAnswers(
-        exportItems,
-        { paperAssetsDir },
-      )
+      const requestReader = requestPublicationReader()
+      const db = canonicalConsumption && !requestReader && openDatabase ? openDatabase() : null
+      const analysisSources = { paperAssetsDir, canonicalConsumption,
+        reader: requestReader || (db && createPublicationReader(db)) }
+      let analysisTextByQuestionId, officialModelAnswerByGroupId
+      try {
+        analysisTextByQuestionId = loadGroupAnalysisTexts(exportItems, analysisSources)
+        officialModelAnswerByGroupId = loadGroupOfficialModelAnswers(exportItems, analysisSources)
+      } finally { db?.close() }
       for (const item of exportItems) {
         const officialModelAnswer = officialModelAnswerByGroupId.get(item.detail.id)
         if (officialModelAnswer) item.detail.officialModelAnswer = officialModelAnswer
@@ -1931,16 +1957,17 @@ export function createDraftPaperStore({
         normalizedVersionType,
         resolvedConsumptionSignature,
       )
+      const renderInput = { versionType: normalizedVersionType, canonicalConsumption }
+      // A current publication's reviewed sidecars can change without a new version.
+      const teacherHtml = normalizedVersionType === 'teacher' ? buildDraftPaginationPrintHtml(draftPaper, renderInput) : null
+      const teacherDigest = teacherHtml === null ? null : createHash('sha256').update(teacherHtml).digest('hex')
       const cached = draftPaginationCacheGet(cacheKey)
-      if (cached && cached.signature === signature) {
+      if (cached && cached.signature === signature && cached.teacherDigest === teacherDigest) {
         const pageBreakSuggestions = derivePageBreakSuggestions(cached.paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm })
         return { paginatedHtml: cached.paginatedHtml, pdfBytes: cached.pdfBytes, pageCount: cached.pageCount, draftPaper, pageBreakSuggestions, reused: true, consumptionSignature: resolvedConsumptionSignature }
       }
 
-      const html = buildDraftPaginationPrintHtml(draftPaper, {
-        versionType: normalizedVersionType,
-        canonicalConsumption,
-      })
+      const html = teacherHtml ?? buildDraftPaginationPrintHtml(draftPaper, renderInput)
       if (!html) throw new Error('请先添加题组')
       const rendered = await renderPaginatedPaper(html)
       // Same non-groupMissing, item-order group id list buildDraftPaperBlocks derives
@@ -1949,7 +1976,7 @@ export function createDraftPaperStore({
       const groupIds = draftPaper.items.filter((item) => !item.groupMissing).map((item) => item.groupId)
       const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })
 
-      draftPaginationCacheSet(cacheKey, { signature, paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount })
+      draftPaginationCacheSet(cacheKey, { signature, teacherDigest, paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount })
       const pageBreakSuggestions = derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm })
       return { paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount, draftPaper, pageBreakSuggestions, reused: false, consumptionSignature: resolvedConsumptionSignature }
     } finally {
