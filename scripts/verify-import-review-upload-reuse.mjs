@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import './lib/reviewTestLockRoot.mjs'
+import { reconcileRevision } from './import-pipeline/lib-review-upload.mjs'
 import {
   chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync,
   symlinkSync, unlinkSync, writeFileSync,
@@ -253,6 +254,39 @@ try {
     checkMetrics(response.body.metrics, response.status === 200 ? 'succeeded' : 'failed', response.status === 200 ? null : 'status')
     if (response.status === 200) assert(!('metrics' in response.body.revision))
   }
+  const voidPaper = 'paper-void-upload'
+  const abandoned = (await create(manifest('ocr', voidPaper))).revision
+  await upload(abandoned)
+  const voidRoute = `/api/import-agent-reviews/revisions/${abandoned.id}/void-upload`
+  assert.equal((await call('GET', voidRoute)).body.bundleDigest, abandoned.bundleDigest)
+  const voided = await call('POST', voidRoute, undefined, { reason: 'lost bundle' })
+  assert.equal(voided.status, 200)
+  const receipt = voided.body.voidedUpload
+  assert.equal(receipt.reason, 'lost bundle')
+  assert.equal(receipt.actor, 'import-agent-token')
+  assert.deepEqual((await call('POST', voidRoute, undefined, { reason: 'retry' })).body, voided.body)
+  assert.deepEqual(readFileSync(destination(abandoned, json)), jsonBytes)
+  assert.throws(() => store.finalizeRevision(abandoned.id), { code: 'IMPORT_REVIEW_UPLOAD_VOIDED' })
+  const afterVoid = store.agentPaperStatus(voidPaper)
+  assert.equal(afterVoid.revisions[0].state, 'superseded')
+  assert.deepEqual(afterVoid.revisions[0].voidedUpload, receipt)
+  const replacement = manifest('ocr', voidPaper)
+  assert.equal(reconcileRevision(afterVoid, replacement, 'ocr', null), undefined)
+  const fresh = (await create(replacement)).revision
+  assert.equal(reconcileRevision(store.agentPaperStatus(voidPaper), replacement, 'ocr', null).id, fresh.id)
+  const rejectVoid = id => assert.throws(() => store.voidUpload(id, 'lost bundle', 'owner'),
+    { code: 'IMPORT_REVIEW_UPLOAD_NOT_VOIDABLE' })
+  rejectVoid(busy.revision.id) // finalized
+  const blocked = new DatabaseSync(dbPath)
+  blocked.prepare("UPDATE import_review_revisions SET state = 'approved' WHERE id = ?").run(fresh.id)
+  rejectVoid(fresh.id)
+  blocked.prepare(`INSERT INTO import_review_promotions
+    (id,paper_id,revision_id,approval_id,source_digest,candidate_digest,visible_structure_digest,
+     analysis_digest,bundle_digest,guard_id,state,requested_by,requested_at,updated_at)
+    VALUES ('test',?,?, 'a','s','c','v','d','b','g','published','owner','t','t')`).run(fresh.paperId, fresh.id)
+  blocked.prepare("UPDATE import_review_revisions SET state = 'uploading' WHERE id = ?").run(fresh.id)
+  rejectVoid(fresh.id) // published receipt alone prevents voiding
+  blocked.close()
   const pendingInput = manifest()
   const pending = await create(pendingInput, {})
   const failedPut = await call('PUT', `/api/import-agent-reviews/revisions/${pending.revision.id}/files?path=${file.path}`,

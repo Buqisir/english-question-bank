@@ -17,8 +17,8 @@ export async function planOcrGeneration({ paperId, origin, projection, proofread
   if (!base || status.latest?.id !== base.id || status.latest?.state !== base.state
     || status.latest?.reviewKind !== 'ocr' || base.paperId !== paperId || base.reviewKind !== 'ocr'
     || base.state !== 'approved' || !base.finalizedAt
-    || status.revisions.some(item => item.paperId !== paperId || item.reviewKind !== 'ocr'
-      || (item.id !== base.id && item.state !== 'superseded'))
+    || status.revisions.some(item => item.paperId !== paperId || (!item.voidedUpload && (item.reviewKind !== 'ocr'
+      || (item.id !== base.id && item.state !== 'superseded'))))
     || base.manifest?.paperId !== paperId || ocrReviewBundleDigest(base.manifest) !== base.bundleDigest) {
     stop('必须是当前 approved OCR，且无 Candidate、上传中或未知修订')
   }

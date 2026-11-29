@@ -1361,7 +1361,8 @@ function statusObservation(raw, paperId, startedAt) {
   for (const revision of status.revisions) {
     if (!revision || revision.paperId !== paperId || !revision.id || !['candidate', 'ocr'].includes(revision.reviewKind)
       || typeof revision.state !== 'string') fail('UNKNOWN: Review revision 不完整')
-    if (revision.reviewKind !== 'candidate') continue
+    if (revision.reviewKind !== 'candidate' || (revision.voidedUpload && revision.state === 'superseded'
+      && revision.finalizedAt === null && revision.id !== status.latestRevisionId)) continue
     if (revision.state === 'uploading' && !revision.finalizedAt) {
       candidates.push({ id: revision.id, state: revision.state, finalizedAt: null })
       continue

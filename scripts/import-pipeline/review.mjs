@@ -454,7 +454,7 @@ const correctionFile = 'agent-ocr-correction-report-v2.json'
 const receiptFile = 'signals/agent-proofreading-receipt.json'
 
 export function matchingOcr(revisions, projection) {
-  return revisions.find(item => item.reviewKind === 'ocr' && item.manifest.sourceSetDigest === projection.sourceSetDigest
+  return revisions.find(item => !item.voidedUpload && item.reviewKind === 'ocr' && item.manifest.sourceSetDigest === projection.sourceSetDigest
     && item.manifest.evidenceDigest === projection.evidenceDigest)
 }
 
@@ -496,7 +496,7 @@ async function freezeSubmission(paperId, paperDir, fast, status) {
     const { manifest: source } = prepareReviewPush(bundle, { resolvesIssueIds: resolves })
     assertSubmissionPaper(paperId, source)
     const old = status.revisions.filter(item => item.state === 'uploading' && item.reviewKind === 'candidate')
-    const original = status.revisions.find(item => item.reviewKind === 'candidate'
+    const original = status.revisions.find(item => !item.voidedUpload && item.reviewKind === 'candidate'
       && reviewBundleDigest({ ...source, producerBuildId: item.producerBuildId }) === item.bundleDigest
       && stableStringify(item.manifest.resolvesIssueIds ?? []) === stableStringify(resolves))
     const report = source.ocrCorrectionReportDigest && read(path.join(paperDir, correctionFile))
@@ -2054,6 +2054,18 @@ async function searchSidecar(command, paperId) {
 
 async function main() {
   const [command, paperId, issueId] = process.argv.slice(2)
+  if (command === 'void-upload') {
+    const revision = option('--revision')
+    const reason = option('--reason')?.trim()
+    if (!/^rev-[a-f0-9-]{36}$/.test(revision) || !reason || reason.startsWith('--')) fail('void-upload requires --revision <id> --reason <文字>')
+    if (!isLocalReviewOrigin(origin()) && !process.argv.includes('--submit')) fail('Remote void-upload requires --submit')
+    const route = `/api/import-agent-reviews/revisions/${revision}/void-upload`
+    const summary = await api(route)
+    if (summary?.id !== revision || !summary.bundleDigest) fail('Unexpected revision summary')
+    console.log(JSON.stringify(summary))
+    console.log(JSON.stringify(await api(route, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason }) })))
+    return
+  }
   if (!['promote', 'request-publication', 'publication-status', 'redeem-publication'].includes(command)) assertNotNck1SourceOnly(paperId, command)
   if (process.argv.includes('--with-teaching-analyses')) {
     if (!['push', 'verify-analyses'].includes(command)) fail('--with-teaching-analyses requires push or verify-analyses')
@@ -2110,7 +2122,7 @@ async function main() {
       + 'search-sidecar-input <paperId> --revision rev-id [--output input.json] | get-search-sidecar <paperId> --revision rev-id [--output sidecar.json] | upload-search-sidecar <paperId> --revision rev-id --input sidecar.json | '
       + 'prepare-listening-review <paperId> --output <request.json> | finalize-listening-review <paperId> --input <review.json> | verify-listening-review <paperId> | '
       + 'prepare-listening-instruction-correction <paperId> --slot <listening slot> --count 1|2 --output <request.json> | finalize-listening-instruction-correction <paperId> --input <correction.json> | verify-listening-instruction-correction <paperId> | '
-      + 'pagination-qa <paperId> --edition largeComplete|largeNoListening|economy8 [--auto | --break-slots a,b] [--large-complete-page-limit 13 | --large-no-listening-page-limit 11 (Owner 2026-10-24 BUB-138)] [--economy-page-limit 9 --product-layout layout.json (explicit Owner-permitted economy ceiling)] [--save-plan] [--output dir] (historical friendly8|friendly10|long10|long12 still supported) | hydrate <paperId> [--revision rev-id] | '
+      + 'void-upload --revision <id> --reason <文字> [--submit] | pagination-qa <paperId> --edition largeComplete|largeNoListening|economy8 [--auto | --break-slots a,b] [--large-complete-page-limit 13 | --large-no-listening-page-limit 11 (Owner 2026-10-24 BUB-138)] [--economy-page-limit 9 --product-layout layout.json (explicit Owner-permitted economy ceiling)] [--save-plan] [--output dir] (historical friendly8|friendly10|long10|long12 still supported) | hydrate <paperId> [--revision rev-id] | '
       + 'cleanup-plan <paperId> --revision rev-id (inspection only; never deletes or certifies eligibility) | '
       + 'link-thread <paperId> --thread T-id [--from T-id] (explicit discussion handoff only) | '
       + 'plan-ocr-generation <paperId> --reason <reason> --output <plan.json> | check-ocr-generation <paperId> --ocr-generation-plan <plan.json> | '

@@ -657,6 +657,9 @@ function ensureShape(db) {
     .some(column => column.name === 'sealed_publication_manifest_digest')) {
     db.exec('ALTER TABLE import_review_product_previews ADD COLUMN sealed_publication_manifest_digest TEXT')
   }
+  if (!db.prepare('PRAGMA table_info(import_review_revisions)').all().some(column => column.name === 'void_receipt_json')) {
+    db.exec('ALTER TABLE import_review_revisions ADD COLUMN void_receipt_json TEXT')
+  }
   ensureReviewCompatibilityShape(db)
   ensurePromotionOperationShape(db)
 }
@@ -669,6 +672,7 @@ function revisionRow(row) {
     paperId: row.paper_id,
     revisionNumber: row.revision_number,
     state: row.state,
+    ...(row.void_receipt_json ? { voidedUpload: parseJson(row.void_receipt_json) } : {}),
     reviewKind: reviewKind(manifest),
     sourceDigest: row.source_digest,
     candidateDigest: row.candidate_digest,
@@ -995,7 +999,7 @@ export function createImportReviewStore({
   // bundles retain their existing identity and behavior when the base is absent.
   function assertOcrGenerationBase(db, manifest, ownRevisionId = null) {
     if (reviewKind(manifest) !== 'ocr' || !manifest.expectedBaseRevisionId) return
-    const revisions = db.prepare('SELECT * FROM import_review_revisions WHERE paper_id = ?')
+    const revisions = db.prepare('SELECT * FROM import_review_revisions WHERE paper_id = ? AND void_receipt_json IS NULL')
       .all(manifest.paperId).map(revisionRow)
     const base = revisions.find(item => item.id === manifest.expectedBaseRevisionId)
     const latestId = db.prepare('SELECT latest_revision_id FROM import_review_papers WHERE paper_id = ?')
@@ -1069,7 +1073,7 @@ export function createImportReviewStore({
         assertPaperNotShipping(db, manifest.paperId)
         const candidates = db.prepare(`
           SELECT * FROM import_review_revisions
-          WHERE paper_id = ? AND bundle_digest = ?
+          WHERE paper_id = ? AND bundle_digest = ? AND void_receipt_json IS NULL
           ORDER BY revision_number DESC
         `).all(manifest.paperId, manifest.bundleDigest)
         const latestId = db.prepare('SELECT latest_revision_id FROM import_review_papers WHERE paper_id = ?')
@@ -1148,6 +1152,27 @@ export function createImportReviewStore({
     })
     mkdirSync(revisionDirectory(result.revision.id), { recursive: true })
     return { ...result, missingFiles: uploadStatus(result.revision.id).missingFiles }
+  }
+
+  function voidUpload(revisionId, reason, actor) {
+    const receipt = { reason: requiredString(reason, 'reason', 2000), actor: requiredString(actor, 'actor'), at: nowIso() }
+    const directory = revisionDirectory(revisionId)
+    const release = tryRevisionFinalization(directory)
+    try {
+      return withDb(true, db => {
+        if (!existsSync(path.join(directory, 'sealed-publication')) && db.prepare(`
+          UPDATE import_review_revisions SET state = 'superseded', void_receipt_json = ?, updated_at = ?
+          WHERE id = ? AND state = 'uploading' AND finalized_at IS NULL AND approval_receipt_json IS NULL
+            AND NOT EXISTS (SELECT 1 FROM import_review_papers WHERE latest_revision_id = ?)
+            AND NOT EXISTS (SELECT 1 FROM import_review_product_previews WHERE revision_id = ?)
+            AND NOT EXISTS (SELECT 1 FROM import_review_promotions WHERE revision_id = ?)
+        `).run(JSON.stringify(receipt), receipt.at, revisionId, revisionId, revisionId, revisionId).changes) return receipt
+        const row = db.prepare('SELECT void_receipt_json FROM import_review_revisions WHERE id = ?').get(revisionId)
+        if (!row) throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Revision not found', 404)
+        if (row.void_receipt_json) return parseJson(row.void_receipt_json)
+        throw storeError('IMPORT_REVIEW_UPLOAD_NOT_VOIDABLE', 'Only an unsealed, non-current upload can be voided')
+      })
+    } finally { release() }
   }
 
   function uploadStatus(revisionId) {
@@ -1418,6 +1443,7 @@ export function createImportReviewStore({
   }
 
   function finalizeRevisionMeasured(revisionId, timer, prepared = null, status = uploadStatus(revisionId)) {
+    if (status.revision.voidedUpload) throw storeError('IMPORT_REVIEW_UPLOAD_VOIDED', 'Upload was voided')
     if (status.revision.state !== 'uploading') {
       // Explicit finalize/replay may prepare a pre-upgrade revision. An ordinary
       // product GET must never cold-run source validation to fill this cache.
@@ -1467,7 +1493,7 @@ export function createImportReviewStore({
         SELECT * FROM import_review_revisions WHERE id = ? AND paper_id = ?
       `).get(report.ocrRevisionId, status.revision.paperId)))
       const receipt = ocrRevision?.approval
-      if (ocrRevision?.reviewKind !== 'ocr' || ocrRevision.state === 'uploading') {
+      if (ocrRevision?.reviewKind !== 'ocr' || !ocrRevision.finalizedAt) {
         throw storeError('IMPORT_REVIEW_OCR_CORRECTION_RECEIPT_INVALID', 'Report does not match the exact server-held OCR receipt and original sources')
       }
       validateAgentOcrCorrectionReceipt(report, receipt,
@@ -1525,7 +1551,7 @@ export function createImportReviewStore({
         assertSelectedMediaConfirmations(db, projection, current)
         const newerFinalized = db.prepare(`
           SELECT id FROM import_review_revisions
-          WHERE paper_id = ? AND revision_number > ? AND state <> 'uploading'
+          WHERE paper_id = ? AND revision_number > ? AND finalized_at IS NOT NULL
           ORDER BY revision_number DESC
           LIMIT 1
         `).get(current.paperId, current.revisionNumber)
@@ -1541,7 +1567,7 @@ export function createImportReviewStore({
         db.prepare(`
           UPDATE import_review_revisions
           SET state = 'superseded', updated_at = ?
-          WHERE paper_id = ? AND id <> ? AND state <> 'uploading'
+          WHERE paper_id = ? AND id <> ? AND finalized_at IS NOT NULL
         `).run(timestamp, status.revision.paperId, revisionId)
         db.prepare(`
           UPDATE import_review_revisions
@@ -1845,7 +1871,7 @@ export function createImportReviewStore({
 
   function projectionForRevision(revisionId) {
     const revision = getRevision(revisionId)
-    if (!revision || revision.state === 'uploading') {
+    if (!revision?.finalizedAt) {
       throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision not found', 404)
     }
     if (revision.reviewKind === 'candidate') withDb(false, db => assertReviewCompatible(db, revision))
@@ -1884,7 +1910,7 @@ export function createImportReviewStore({
 
   function prepareProductPreview(revisionId) {
     const revision = getRevision(revisionId)
-    if (!revision || revision.state === 'uploading' || revision.reviewKind !== 'candidate') {
+    if (!revision?.finalizedAt || revision.reviewKind !== 'candidate') {
       throw storeError('IMPORT_REVIEW_CANDIDATE_REQUIRED', 'A finalized Candidate is required')
     }
     // GET/prepare never manufactures historical evidence with current code.
@@ -1933,7 +1959,7 @@ export function createImportReviewStore({
 
   function storedProductPreviewForRevision(revisionId) {
     const revision = getRevision(revisionId)
-    if (!revision || revision.state === 'uploading' || revision.reviewKind !== 'candidate') {
+    if (!revision?.finalizedAt || revision.reviewKind !== 'candidate') {
       throw storeError('IMPORT_REVIEW_CANDIDATE_REQUIRED', 'A finalized Candidate is required')
     }
     const row = withDb(false, db => db.prepare(
@@ -1973,7 +1999,7 @@ export function createImportReviewStore({
     const file = Array.isArray(revision?.manifest?.files)
       ? revision.manifest.files.find(file => file?.path === relativePath)
       : undefined
-    if (!revision || revision.state === 'uploading' || !file) {
+    if (!revision?.finalizedAt || !file) {
       throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision file not found', 404)
     }
     const filePath = resolveReviewFile(revisionDirectory(revisionId), relativePath)
@@ -2553,7 +2579,7 @@ export function createImportReviewStore({
       return confirmOcrRevision(paperId, revisionId, input, actor, { reviewerKind })
     }
     const revision = getRevision(revisionId)
-    if (!revision || revision.state === 'uploading') {
+    if (!revision?.finalizedAt) {
       throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision not found', 404)
     }
     const release = await acquireRevisionUpload(revisionDirectory(revisionId))
@@ -3723,6 +3749,7 @@ export function createImportReviewStore({
     createIssue,
     createRevision,
     fileForUpload,
+    voidUpload,
     finalizeRevision,
     getRevision,
     latestPromotion,

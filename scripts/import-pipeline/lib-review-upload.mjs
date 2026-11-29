@@ -60,7 +60,12 @@ export function reconcileRevision(status, manifest, kind, baseline, stranded = [
   let match
   for (const item of status.revisions) {
     if (item?.paperId !== manifest.paperId || !item.id || !['candidate', 'ocr'].includes(item.reviewKind)
-      || !item.bundleDigest || (item.state === 'uploading' ? item.finalizedAt !== null : !item.finalizedAt)) unknown()
+      || !item.bundleDigest) unknown()
+    if (item.voidedUpload) {
+      if (item.state !== 'superseded' || item.finalizedAt !== null || item.id === status.latestRevisionId) unknown()
+      continue
+    }
+    if (item.state === 'uploading' ? item.finalizedAt !== null : !item.finalizedAt) unknown()
     if (item.reviewKind === kind && item.bundleDigest === manifest.bundleDigest) {
       if (match || JSON.stringify(item.manifest?.resolvesIssueIds ?? []) !== JSON.stringify(manifest.resolvesIssueIds ?? [])) unknown()
       match = item

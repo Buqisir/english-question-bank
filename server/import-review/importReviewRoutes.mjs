@@ -573,6 +573,22 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 201, await store.createRevisionUpload(input, { blobStore: getBlobStore?.(), actor }))
   })))
 
+  for (const method of ['GET', 'POST']) {
+    routes.push(defineRoute(method, /^\/api\/import-agent-reviews\/revisions\/([^/]+)\/void-upload$/, route(async ({ request, response, context, match }) => {
+      const actor = context.session?.role === 'owner' ? context.session.username : agentIdentity(request, context, agentToken)
+      if (!actor) { context.sendJson(response, 401, { error: 'agent_auth_required' }); return }
+      if (method === 'GET') {
+        const revision = store.getRevision(match[1])
+        if (!revision) throw reviewError('IMPORT_REVIEW_NOT_FOUND', 'Revision not found', 404)
+        const { id, paperId, revisionNumber, state, bundleDigest, finalizedAt, voidedUpload } = revision
+        context.sendJson(response, 200, { id, paperId, revisionNumber, state, bundleDigest, finalizedAt, voidedUpload })
+        return
+      }
+      const input = await context.readJsonBody(request, { maxBytes: 16_384 })
+      context.sendJson(response, 200, { voidedUpload: store.voidUpload(match[1], input?.reason, actor) })
+    })))
+  }
+
   routes.push(defineRoute('PUT', /^\/api\/import-agent-reviews\/revisions\/([^/]+)\/files$/, route(async ({
     request,
     response,
