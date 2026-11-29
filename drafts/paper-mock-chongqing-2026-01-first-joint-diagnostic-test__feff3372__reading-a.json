@@ -1,0 +1,668 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a": {
+      "overview": "这是一则儿童科学与艺术学习套装的寒假促销广告，依次介绍冬日软泥、动物冬眠、玩转艺术和积木挑战日历四款套装的价格、内容和适用场合，寒假期间全部八折。",
+      "fullTranslationZh": "“小手小盒”\n“小手小盒”让科学、STEM 和艺术学习对孩子来说既能动手又简单易行。简单又实惠的项目通过真实而有趣的学习体验激发好奇心和创造力。今年寒假，在商店购买我们的任何 STEM 和项目套装，都可在原价或促销价基础上享受八折优惠！\n冬日软泥套装——3.99 美元\n孩子们的最爱！这款软泥套装有独特的季节主题，还通过写作、科学和数学活动带来更多动手学习。可打印的练习纸让软泥游戏与基础数学技能轻松结合。尝试简单的软泥科学实验，学习关键词汇，探索科学知识。非常适合学习区活动、提前完成任务的孩子，甚至课堂派对时光。\n动物冬眠项目套装——2.99 美元\n探索动物如何在冬天休息！这套材料包括活动、练习册和彩色海报，教孩子了解动物如何度过寒冷的冬季。它非常适合小学课堂、家庭教学或科学社团，通过有趣的动手任务把娱乐与学习结合起来。\n科学营周：玩转艺术——3.97 美元\n享受各种创意项目，如喷水画、冰块画、“弗里达之花”等。包含 12 个经典手工，配有分步指导、图片、图样和简短的科学小贴士。适合 5 至 10 岁儿童，非常适合雨天、周末或学校假期。\n积木挑战日历——4.99 美元\n用孩子们盒子里现有的积木块，倒数 24 天的积木主题挑战，另有额外的奖励活动。探索另外 12 个创意项目，或制作积木印章卡片和装饰品！你甚至可以按照简单的 DIY 说明，尝试制作肥皂、沐浴球和蜡笔等简单的节日礼物。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-1",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10",
+          "sourceText": "Count down 24 days of brick-inspired challenges using the pieces they already have in boxes, plus extra bonus activities.",
+          "displayText": "Count down 24 days of brick-inspired challenges using the pieces they already have in boxes, plus extra bonus activities.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:23"
+          ],
+          "translationZh": "用孩子们盒子里现有的积木块，倒数 24 天的积木主题挑战，另有额外的奖励活动。",
+          "analysisZh": "这是祈使句，主干是 Count down 24 days of … challenges（倒数 24 天的挑战）。using the pieces … 是现在分词短语，说明挑战用什么来完成；they already have in boxes 是省略了 that 的定语从句，修饰 pieces，they 指孩子们。句末 plus extra bonus activities 用 plus 补充另外还有奖励活动。可见积木是孩子现成的，“额外”的是活动。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 10,
+              "quote": "Count down"
+            },
+            {
+              "start": 48,
+              "end": 64,
+              "quote": "using the pieces"
+            },
+            {
+              "start": 93,
+              "end": 120,
+              "quote": "plus extra bonus activities"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-2",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4",
+          "sourceText": "Printable sheets make it easy to combine slime fun with basic math skills.",
+          "displayText": "Printable sheets make it easy to combine slime fun with basic math skills.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:21"
+          ],
+          "translationZh": "可打印的练习纸让软泥游戏与基础数学技能轻松结合。",
+          "analysisZh": "主干是 Printable sheets make it easy（可打印的练习纸让……变得容易）。it 是形式宾语，真正的宾语是后面的不定式 to combine slime fun with basic math skills；combine A with B 意为“把 A 和 B 结合起来”。句中的数学是 basic math skills（基础数学技能），不是难题。",
+          "underlineRanges": [
+            {
+              "start": 17,
+              "end": 29,
+              "quote": "make it easy"
+            },
+            {
+              "start": 30,
+              "end": 73,
+              "quote": "to combine slime fun with basic math skills"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:1"
+              ],
+              "start": 0,
+              "end": 6,
+              "quote": "“小手小盒”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:2"
+              ],
+              "start": 7,
+              "end": 118,
+              "quote": "“小手小盒”让科学、STEM 和艺术学习对孩子来说既能动手又简单易行。简单又实惠的项目通过真实而有趣的学习体验激发好奇心和创造力。今年寒假，在商店购买我们的任何 STEM 和项目套装，都可在原价或促销价基础上享受八折优惠！"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:3"
+              ],
+              "start": 119,
+              "end": 134,
+              "quote": "冬日软泥套装——3.99 美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4"
+              ],
+              "start": 135,
+              "end": 258,
+              "quote": "孩子们的最爱！这款软泥套装有独特的季节主题，还通过写作、科学和数学活动带来更多动手学习。可打印的练习纸让软泥游戏与基础数学技能轻松结合。尝试简单的软泥科学实验，学习关键词汇，探索科学知识。非常适合学习区活动、提前完成任务的孩子，甚至课堂派对时光。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:5"
+              ],
+              "start": 259,
+              "end": 276,
+              "quote": "动物冬眠项目套装——2.99 美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:6"
+              ],
+              "start": 277,
+              "end": 364,
+              "quote": "探索动物如何在冬天休息！这套材料包括活动、练习册和彩色海报，教孩子了解动物如何度过寒冷的冬季。它非常适合小学课堂、家庭教学或科学社团，通过有趣的动手任务把娱乐与学习结合起来。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:7"
+              ],
+              "start": 365,
+              "end": 383,
+              "quote": "科学营周：玩转艺术——3.97 美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:8"
+              ],
+              "start": 384,
+              "end": 474,
+              "quote": "享受各种创意项目，如喷水画、冰块画、“弗里达之花”等。包含 12 个经典手工，配有分步指导、图片、图样和简短的科学小贴士。适合 5 至 10 岁儿童，非常适合雨天、周末或学校假期。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:9"
+              ],
+              "start": 475,
+              "end": 490,
+              "quote": "积木挑战日历——4.99 美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10"
+              ],
+              "start": 491,
+              "end": 598,
+              "quote": "用孩子们盒子里现有的积木块，倒数 24 天的积木主题挑战，另有额外的奖励活动。探索另外 12 个创意项目，或制作积木印章卡片和装饰品！你甚至可以按照简单的 DIY 说明，尝试制作肥皂、沐浴球和蜡笔等简单的节日礼物。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-a-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:23"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10",
+                "start": 0,
+                "end": 121,
+                "quote": "Count down 24 days of brick-inspired challenges using the pieces they already have in boxes, plus extra bonus activities."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p10",
+                "start": 0,
+                "end": 39,
+                "quote": "用孩子们盒子里现有的积木块，倒数 24 天的积木主题挑战，另有额外的奖励活动。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-a-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:21"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4",
+                "start": 143,
+                "end": 217,
+                "quote": "Printable sheets make it easy to combine slime fun with basic math skills."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p4",
+                "start": 44,
+                "end": 68,
+                "quote": "可打印的练习纸让软泥游戏与基础数学技能轻松结合。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-21-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4",
+                "start": 218,
+                "end": 304,
+                "quote": "Try simple slime science experiments, learn key vocabulary, and explore science facts."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p4",
+                "start": 68,
+                "end": 94,
+                "quote": "尝试简单的软泥科学实验，学习关键词汇，探索科学知识。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-22-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:5",
+                "start": 0,
+                "end": 40,
+                "quote": "Animal Winter Sleep Project Pack - $2.99"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p5",
+                "start": 0,
+                "end": 17,
+                "quote": "动物冬眠项目套装——2.99 美元"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-23-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10",
+                "start": 122,
+                "end": 198,
+                "quote": "Explore 12 more creative projects or make brick-stamped cards and ornaments!"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a-p10",
+                "start": 39,
+                "end": 67,
+                "quote": "探索另外 12 个创意项目，或制作积木印章卡片和装饰品！"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "广告先介绍品牌特点和寒假八折优惠，再用四个小标题依次介绍四款套装的名称和价格，每个小标题下说明套装内容和适用场合。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:1",
+            "summary": "广告标题，即品牌名“小手小盒”。",
+            "function": "点明广告主体"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:2",
+            "summary": "品牌让科学和艺术学习动手又简单，寒假所有套装八折。",
+            "function": "介绍品牌并给出优惠，引出下文产品"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:3",
+            "summary": "第一款产品冬日软泥套装，售价 3.99 美元。",
+            "function": "标出产品名称和价格"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4",
+            "summary": "软泥套装结合写作、科学和数学活动，可学关键词汇，适合多种课堂场合。",
+            "function": "介绍软泥套装的内容和用途"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:5",
+            "summary": "第二款产品动物冬眠项目套装，售价 2.99 美元。",
+            "function": "标出产品名称和价格"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:6",
+            "summary": "用活动、练习册和海报讲动物如何过冬，适合小学课堂、家庭教学等。",
+            "function": "介绍动物冬眠套装的内容和用途"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:7",
+            "summary": "第三款产品科学营周：玩转艺术，售价 3.97 美元。",
+            "function": "标出产品名称和价格"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:8",
+            "summary": "包含 12 个经典手工及分步指导，适合 5 至 10 岁儿童在假期等时间玩。",
+            "function": "介绍艺术套装的内容和适用人群"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:9",
+            "summary": "第四款产品积木挑战日历，售价 4.99 美元。",
+            "function": "标出产品名称和价格"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10",
+            "summary": "用现有积木完成 24 天挑战，另有 12 个创意项目和节日礼物 DIY。",
+            "function": "介绍积木日历的内容"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "在软泥套装的介绍里找出孩子能用它做的事。",
+      "stemTranslationZh": "孩子们可以用冬日软泥套装做什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "参加季节性的派对活动。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "classroom party time",
+            "optionText": "party activities",
+            "matchType": "exact",
+            "relationNote": "选项借了 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4|even classroom party time]] 的 party 和前文的 seasonal：原文只说这套材料适合在课堂派对时间使用，没说孩子能参加派对活动。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4",
+              "quote": "Great for centers, early finishers, or even classroom party time.",
+              "anchor": "classroom party time"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "学习科学词汇。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4",
+              "quote": "Try simple slime science experiments, learn key vocabulary, and explore science facts.",
+              "anchor": "learn key vocabulary"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "创作开放式的美术作品。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Enjoy creative projects like water spray painting, ice painting, Frida’s Flowers, and more.",
+            "sourceEntity": "creative projects",
+            "optionText": "Create open-ended art projects.",
+            "optionEntity": "art projects",
+            "explanation": "绘画类创意项目（creative projects）写在 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:8]]，属于“玩转艺术”套装；软泥套装讲的是写作、科学和数学活动。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:8",
+              "quote": "Enjoy creative projects like water spray painting, ice painting, Frida’s Flowers, and more.",
+              "anchor": "creative projects"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "尝试有挑战性的数学谜题。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Printable sheets make it easy to combine slime fun with basic math skills.",
+            "sourceHighlight": "basic math skills",
+            "optionText": "Try challenging math puzzles.",
+            "optionHighlight": "challenging math puzzles",
+            "explanation": "原文确实提到数学，但说的是轻松结合基础数学技能（basic math skills），选项把它说成了有难度的数学谜题。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4",
+              "quote": "Printable sheets make it easy to combine slime fun with basic math skills.",
+              "anchor": "basic math skills"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Winter Slime Pack",
+          "sourceRole": "stem",
+          "targetText": "Try simple slime science experiments, learn key vocabulary, and explore science facts.",
+          "relationType": "locationCue",
+          "targetCue": "slime",
+          "answerText": "slime science experiments, learn key vocabulary",
+          "note": "题干 Winter Slime Pack 在介绍段里简写为 slime。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4"
+        },
+        {
+          "sourceText": "Learn science vocabulary",
+          "sourceRole": "correctOption",
+          "targetText": "learn key vocabulary",
+          "relationType": "paraphrase",
+          "note": "选项的“学词汇”就是原文的“学习关键词汇”（learn key vocabulary）；同句讲的是软泥科学实验，所以是科学词汇，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:4"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "比较四个套装小标题里的标价，找出最便宜的一个。",
+      "stemTranslationZh": "哪个套装最便宜？",
+      "locateBy": "options",
+      "locateFindZh": "四个套装名逐个回小标题找标价，再比大小",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "科学营周：玩转艺术。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Science Camp Week: Play with Art - $3.97",
+            "sourceEntity": "$3.97",
+            "optionText": "Science Camp Week: Play with Art.",
+            "optionEntity": "Science Camp Week: Play with Art",
+            "explanation": "这套标价 3.97 美元，只比软泥套装便宜 2 美分，却比动物冬眠套装贵将近 1 美元。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:7",
+              "quote": "Science Camp Week: Play with Art - $3.97",
+              "anchor": "$3.97"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "冬日软泥套装。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Winter Slime（软泥）Pack - $3.99",
+            "sourceEntity": "$3.99",
+            "optionText": "Winter Slime Pack.",
+            "optionEntity": "Winter Slime Pack",
+            "explanation": "软泥套装排在第一个，标价 3.99 美元，比动物冬眠套装的 2.99 美元贵 1 美元。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:3",
+              "quote": "Winter Slime（软泥）Pack - $3.99",
+              "anchor": "$3.99"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "动物冬眠项目套装。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:5",
+              "quote": "Animal Winter Sleep Project Pack - $2.99",
+              "anchor": "$2.99"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "积木挑战日历。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Brick Challenge Calendar - $4.99",
+            "sourceEntity": "$4.99",
+            "optionText": "Brick Challenge Calendar.",
+            "optionEntity": "Brick Challenge Calendar",
+            "explanation": "积木日历标价 4.99 美元，是四套里最贵的，和题目问的正好相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:9",
+              "quote": "Brick Challenge Calendar - $4.99",
+              "anchor": "$4.99"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Animal Winter Sleep Project Pack",
+          "sourceRole": "correctOption",
+          "targetText": "Animal Winter Sleep Project Pack - $2.99",
+          "relationType": "calculation",
+          "note": "四个小标题的标价：软泥 3.99、动物冬眠 2.99、玩转艺术 3.97、积木日历 4.99 美元，2.99 最低；寒假八折对四套都一样，不改变高低，选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:5"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把四个选项逐一放回积木日历的介绍里核对，找出与原文相符的特点。",
+      "stemTranslationZh": "积木挑战日历有什么特点？",
+      "locateBy": "options",
+      "locateFindZh": "按选项内容回 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10]] 逐句核对，留意数字和动作",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它为孩子提供简单的节日礼物。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "simple holiday gifts",
+            "optionText": "simple holiday gifts",
+            "matchType": "exact",
+            "relationNote": "选项照搬 simple holiday gifts，可原文是说按 DIY 说明自己试着做（try … with easy DIY instructions），礼物要孩子动手做，日历并不送现成的礼物。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10",
+              "quote": "You can even try simple holiday gifts like soaps, bath bombs, and crayons with easy DIY instructions.",
+              "anchor": "simple holiday gifts"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它需要另外购买一些必要的积木套装。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "extra bonus activities",
+            "optionText": "extra brick sets",
+            "matchType": "exact",
+            "relationNote": "原文的 extra 修饰的是额外的奖励活动（extra bonus activities）；积木用的是孩子盒子里已有的（the pieces they already have），不用另买。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10",
+              "quote": "Count down 24 days of brick-inspired challenges using the pieces they already have in boxes, plus extra bonus activities.",
+              "anchor": "extra bonus activities"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它提供 36 天的搭建挑战。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Count down 24 days of brick-inspired challenges using the pieces they already have in boxes, plus extra bonus activities.",
+            "sourceEntity": "24 days",
+            "optionText": "It offers 36 days of building challenges.",
+            "optionEntity": "36 days",
+            "explanation": "挑战是 24 天（24 days），另外 12 个是创意项目（12 more creative projects）；两数相加得 36，是把项目个数也算成了天数。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10",
+              "quote": "Count down 24 days of brick-inspired challenges using the pieces they already have in boxes, plus extra bonus activities.",
+              "anchor": "24 days"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它帮助孩子学习如何制作卡片。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10",
+              "quote": "Explore 12 more creative projects or make brick-stamped cards and ornaments!",
+              "anchor": "make brick-stamped cards"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "learn how to make cards",
+          "sourceRole": "correctOption",
+          "targetText": "make brick-stamped cards and ornaments",
+          "relationType": "paraphrase",
+          "note": "原文说可以制作积木印章卡片和装饰品（make brick-stamped cards），日历里安排了这个项目，孩子照着做就是在学做卡片，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-a:10"
+        }
+      ]
+    }
+  }
+}

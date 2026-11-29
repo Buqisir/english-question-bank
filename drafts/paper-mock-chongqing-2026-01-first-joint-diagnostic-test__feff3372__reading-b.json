@@ -1,0 +1,919 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b": {
+      "overview": "作者借艾略特“有经历却错过意义”的话回顾斯坦福大学时光，以读《李尔王》、读奥哈拉的诗和听凯奇的音乐为例，说明有些经历的意义要过很多年才能领会。",
+      "fullTranslationZh": "“我们有过经历，却错过了意义。”T. S. 艾略特在 1941 年这样写道。最近，回想自己在斯坦福的四年，我也有同样的感受。\n有些事一下子就很明白：世界比我想象的更有趣；我在高中学到的并非全都正确；我再也不会住在比海湾山麓更美的地方了。\n但另一些意义几十年后才显现出来。作为英语专业的学生，我读了三遍《李尔王》，但直到我当了教授、不得不教这部戏时，才真正读进去。直到那时，我才开始感受到李尔的悲伤与悔恨有多沉重。\n玛乔丽·珀洛夫当时是一颗冉冉升起的新星，她向我介绍了诗人弗兰克·奥哈拉。18 岁的我阅历太浅，看不出他写的是什么。我还没学会欣赏他那看似毫无技巧的技巧。他在我看来只是懒散。\n1992 年，也就是我大四那年，珀洛夫主办了一场关于作曲家约翰·凯奇的会议，凯奇以打破常规的风格闻名。私下里，我认为凯奇是个无害的冒牌货。他最著名的作品《4分33秒》，内容是一位或几位乐手什么也不做。这让我想起《蝙蝠侠》剧里一幅空白画作赢得艺术比赛的情节。\n直到五十多岁，我才努力去理解凯奇。当时我正在写一本关于创造力的书。是时候再听一听他的作品了。我了解到，他读了《易经》之后创作方法发生了变化，《易经》是一部为随机数字赋予意义的中国典籍。凯奇用抛硬币来选音符——音高、时长和音量都是随机的。他希望听众听到的是声音，而不是曲调。\n你可以研究凯奇，却仍然不喜欢他的音乐。珀洛夫曾说，人们记住他，也许更多是因为他的文字而不是他的音乐。她的坦率当时让我如释重负，现在依然如此。\n有些意义需要时间。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-1",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3",
+          "sourceText": "As an English major, I read King Lear three times, but I didn’t connect with the play until I became a professor and had to teach it.",
+          "displayText": "As an English major, I read King Lear three times, but I didn’t connect with the play until I became a professor and had to teach it.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:24"
+          ],
+          "translationZh": "作为英语专业的学生，我读了三遍《李尔王》，但直到我当了教授、不得不教这部戏时，才真正读进去。",
+          "analysisZh": "but 连接前后两个分句。前一分句主干是 I read King Lear three times，As an English major 交代身份。后一分句主干是 I didn’t connect with the play，not … until 意为“直到……才……”；until 后面 became a professor 和 had to teach it 是两个并列谓语，共用主语 I，it 指 the play。所以“读进去”发生在当教授以后。",
+          "underlineRanges": [
+            {
+              "start": 21,
+              "end": 49,
+              "quote": "I read King Lear three times"
+            },
+            {
+              "start": 57,
+              "end": 91,
+              "quote": "didn’t connect with the play until"
+            },
+            {
+              "start": 94,
+              "end": 132,
+              "quote": "became a professor and had to teach it"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-2",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
+          "sourceText": "It wasn’t until my 50s that I made an effort to understand Cage.",
+          "displayText": "It wasn’t until my 50s that I made an effort to understand Cage.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:27"
+          ],
+          "translationZh": "直到五十多岁，我才努力去理解凯奇。",
+          "analysisZh": "这是强调句 It was … that 和 not … until 合用，被强调的是时间状语 until my 50s。还原成普通语序是 I didn’t make an effort to understand Cage until my 50s：主干 I made an effort（我努力），不定式 to understand Cage 说明努力做什么。强调句突出“直到五十多岁才”，和结尾 Some meanings take time 呼应。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 27,
+              "quote": "It wasn’t until my 50s that"
+            },
+            {
+              "start": 30,
+              "end": 44,
+              "quote": "made an effort"
+            },
+            {
+              "start": 45,
+              "end": 63,
+              "quote": "to understand Cage"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:1"
+              ],
+              "start": 0,
+              "end": 62,
+              "quote": "“我们有过经历，却错过了意义。”T. S. 艾略特在 1941 年这样写道。最近，回想自己在斯坦福的四年，我也有同样的感受。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:2"
+              ],
+              "start": 63,
+              "end": 118,
+              "quote": "有些事一下子就很明白：世界比我想象的更有趣；我在高中学到的并非全都正确；我再也不会住在比海湾山麓更美的地方了。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3"
+              ],
+              "start": 119,
+              "end": 206,
+              "quote": "但另一些意义几十年后才显现出来。作为英语专业的学生，我读了三遍《李尔王》，但直到我当了教授、不得不教这部戏时，才真正读进去。直到那时，我才开始感受到李尔的悲伤与悔恨有多沉重。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:4"
+              ],
+              "start": 207,
+              "end": 293,
+              "quote": "玛乔丽·珀洛夫当时是一颗冉冉升起的新星，她向我介绍了诗人弗兰克·奥哈拉。18 岁的我阅历太浅，看不出他写的是什么。我还没学会欣赏他那看似毫无技巧的技巧。他在我看来只是懒散。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5"
+              ],
+              "start": 294,
+              "end": 422,
+              "quote": "1992 年，也就是我大四那年，珀洛夫主办了一场关于作曲家约翰·凯奇的会议，凯奇以打破常规的风格闻名。私下里，我认为凯奇是个无害的冒牌货。他最著名的作品《4分33秒》，内容是一位或几位乐手什么也不做。这让我想起《蝙蝠侠》剧里一幅空白画作赢得艺术比赛的情节。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6"
+              ],
+              "start": 423,
+              "end": 559,
+              "quote": "直到五十多岁，我才努力去理解凯奇。当时我正在写一本关于创造力的书。是时候再听一听他的作品了。我了解到，他读了《易经》之后创作方法发生了变化，《易经》是一部为随机数字赋予意义的中国典籍。凯奇用抛硬币来选音符——音高、时长和音量都是随机的。他希望听众听到的是声音，而不是曲调。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:7"
+              ],
+              "start": 560,
+              "end": 630,
+              "quote": "你可以研究凯奇，却仍然不喜欢他的音乐。珀洛夫曾说，人们记住他，也许更多是因为他的文字而不是他的音乐。她的坦率当时让我如释重负，现在依然如此。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:8"
+              ],
+              "start": 631,
+              "end": 640,
+              "quote": "有些意义需要时间。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-b-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:24"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3",
+                "start": 46,
+                "end": 179,
+                "quote": "As an English major, I read King Lear three times, but I didn’t connect with the play until I became a professor and had to teach it."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p3",
+                "start": 16,
+                "end": 62,
+                "quote": "作为英语专业的学生，我读了三遍《李尔王》，但直到我当了教授、不得不教这部戏时，才真正读进去。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-b-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:27"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
+                "start": 0,
+                "end": 64,
+                "quote": "It wasn’t until my 50s that I made an effort to understand Cage."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p6",
+                "start": 0,
+                "end": 17,
+                "quote": "直到五十多岁，我才努力去理解凯奇。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-24-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3",
+                "start": 46,
+                "end": 179,
+                "quote": "As an English major, I read King Lear three times, but I didn’t connect with the play until I became a professor and had to teach it."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p3",
+                "start": 16,
+                "end": 62,
+                "quote": "作为英语专业的学生，我读了三遍《李尔王》，但直到我当了教授、不得不教这部戏时，才真正读进去。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-24-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3",
+                "start": 180,
+                "end": 249,
+                "quote": "Only then did I begin to feel the weight of Lear’s sorrow and regret."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p3",
+                "start": 62,
+                "end": 87,
+                "quote": "直到那时，我才开始感受到李尔的悲伤与悔恨有多沉重。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-25-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5",
+                "start": 113,
+                "end": 163,
+                "quote": "Privately, I considered Cage a harmless pretender."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p5",
+                "start": 55,
+                "end": 68,
+                "quote": "我认为凯奇是个无害的冒牌货"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-25-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5",
+                "start": 164,
+                "end": 248,
+                "quote": "His most famous piece, 4’33”, centers on one or more musicians doing nothing at all."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p5",
+                "start": 84,
+                "end": 99,
+                "quote": "内容是一位或几位乐手什么也不做"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-25-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5",
+                "start": 249,
+                "end": 324,
+                "quote": "It reminded me of a Batman show where a blank painting wins an art contest."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p5",
+                "start": 112,
+                "end": 124,
+                "quote": "一幅空白画作赢得艺术比赛"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-26-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
+                "start": 65,
+                "end": 103,
+                "quote": "I was writing a book about creativity."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p6",
+                "start": 17,
+                "end": 33,
+                "quote": "当时我正在写一本关于创造力的书。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-27-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:8",
+                "start": 0,
+                "end": 24,
+                "quote": "Some meanings take time."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p8",
+                "start": 0,
+                "end": 9,
+                "quote": "有些意义需要时间。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-27-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3",
+                "start": 0,
+                "end": 45,
+                "quote": "But other meanings didn’t unfold for decades."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p3",
+                "start": 0,
+                "end": 16,
+                "quote": "但另一些意义几十年后才显现出来。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-27-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
+                "start": 0,
+                "end": 64,
+                "quote": "It wasn’t until my 50s that I made an effort to understand Cage."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b-p6",
+                "start": 0,
+                "end": 17,
+                "quote": "直到五十多岁，我才努力去理解凯奇。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "作者引艾略特的话引出话题，先说大学时有些意义一眼就懂，再用《李尔王》、奥哈拉和凯奇三个例子说明另一些意义多年后才明白，最后点明“有些意义需要时间”。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:1",
+            "summary": "引艾略特“有经历却错过意义”的话，作者回想斯坦福四年也有同感。",
+            "function": "引出话题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:2",
+            "summary": "列出大学时一下子就明白的几件事。",
+            "function": "先写即时明白的意义，与下文对照"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3",
+            "summary": "另一些意义几十年后才显现：读了三遍《李尔王》，当教授教这部戏时才读懂。",
+            "function": "提出中心意思并举第一个例子"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:4",
+            "summary": "18 岁时作者读不懂奥哈拉的诗，只觉得他懒。",
+            "function": "第二个例子"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5",
+            "summary": "大学时作者把凯奇看作冒牌货，觉得他的代表作空无一物。",
+            "function": "第三个例子：早年的看法"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
+            "summary": "五十多岁写书时作者才去理解凯奇，了解了他的随机创作方法。",
+            "function": "第三个例子：后来的理解"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:7",
+            "summary": "研究凯奇也未必喜欢他的音乐，珀洛夫的坦率让作者释然。",
+            "function": "补充：理解不等于喜欢"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:8",
+            "summary": "有些意义需要时间。",
+            "function": "点明主旨，呼应开头"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:24": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据作者读《李尔王》前后的变化，推断这段经历说明了什么。",
+      "stemTranslationZh": "关于读《李尔王》的经历，作者暗示了什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 but 后",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "他不认同剧中的主题。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "He disagreed with the themes in the play.",
+            "explanation": "没读进去（didn’t connect）是还体会不到，不是不认同；原文也没谈他对剧中主题的看法。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "他大学时喜欢读经典作品。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "He was fond of reading classics in college.",
+            "explanation": "读了三遍（three times）是英语专业的学习，原文没说他喜欢读经典，而且那时他并没读懂这部戏。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "他为了读懂这部戏才当了教授。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "causeEffectReversal",
+            "sourceQuote": "As an English major, I read King Lear three times, but I didn’t connect with the play until I became a professor and had to teach it.",
+            "sourceHighlight": "until I became a professor and had to teach it",
+            "optionText": "He turned professor to understand the play.",
+            "optionHighlight": "turned professor to understand the play",
+            "explanation": "原文是当了教授、不得不教这部戏之后才读懂（until … had to teach it），读懂是当教授带来的结果，选项却把它说成当教授的目的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3",
+              "quote": "As an English major, I read King Lear three times, but I didn’t connect with the play until I became a professor and had to teach it.",
+              "anchor": "until I became a professor"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "他后来才终于领会了这部戏的意蕴。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3",
+              "quote": "As an English major, I read King Lear three times, but I didn’t connect with the play until I became a professor and had to teach it.",
+              "anchor": "didn’t connect … until I became a professor"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3",
+              "quote": "Only then did I begin to feel the weight of Lear’s sorrow and regret.",
+              "anchor": "Only then"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "King Lear",
+          "sourceRole": "stem",
+          "targetText": "As an English major, I read King Lear three times, but I didn’t connect with the play until I became a professor and had to teach it.",
+          "relationType": "locationCue",
+          "answerText": "I didn’t connect with the play until I became a professor and had to teach it",
+          "note": "题干 King Lear 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3"
+        },
+        {
+          "sourceText": "finally got the play’s message later in life",
+          "sourceRole": "correctOption",
+          "targetText": "Only then did I begin to feel the weight of Lear’s sorrow and regret.",
+          "relationType": "paraphrase",
+          "note": "原文没直说“后来才懂”：读了三遍都没读进去，直到当了教授要教这部戏才体会到李尔的悲伤（Only then）；当教授已是多年以后，由此推出他是人生后来才领会这部戏，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:25": {
+      "skill": {
+        "primary": "attitude"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据作者早年对凯奇及其代表作的评价，判断他当初怎样看待凯奇的音乐。",
+      "stemTranslationZh": "作者起初如何看待约翰·凯奇的音乐？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "空洞，缺乏艺术性。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5",
+              "quote": "Privately, I considered Cage a harmless pretender.",
+              "anchor": "a harmless pretender"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5",
+              "quote": "His most famous piece, 4’33”, centers on one or more musicians doing nothing at all.",
+              "anchor": "doing nothing at all"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5",
+              "quote": "It reminded me of a Batman show where a blank painting wins an art contest.",
+              "anchor": "a blank painting"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "让人联想到影视作品。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "It reminded me of a Batman show where a blank painting wins an art contest.",
+            "sourceEntity": "a Batman show",
+            "optionText": "Suggestive of movies.",
+            "optionEntity": "movies",
+            "explanation": "作者想起的是《蝙蝠侠》剧（a Batman show）里空白画作获奖的情节，借它讽刺这首曲子空无一物，不是说音乐有影视感。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5",
+              "quote": "It reminded me of a Batman show where a blank painting wins an art contest.",
+              "anchor": "a Batman show"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "风格上具有开创性。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "rule-breaking style",
+            "optionText": "Pioneering in styling",
+            "matchType": "wordFamily",
+            "relationNote": "styling 和原文的 style 同词族：打破常规的风格（rule-breaking style）是凯奇在外的名声，作者私下却把他看作冒牌货。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5",
+              "quote": "In 1992, my senior year, Perloff hosted a conference on a composer known for his rule-breaking style, John Cage.",
+              "anchor": "rule-breaking style"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "值得再听一遍。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "timeOrderReversal",
+            "sourceQuote": "It was time to give him a second listen.",
+            "sourceHighlight": "a second listen",
+            "optionText": "Worth listening to again.",
+            "optionHighlight": "listening to again",
+            "explanation": "重听凯奇是作者五十多岁写书时的事（[[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6|It wasn’t until my 50s]]），不是起初的看法；起初他觉得凯奇是冒牌货。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
+              "quote": "It was time to give him a second listen.",
+              "anchor": "a second listen"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "think of",
+          "sourceRole": "stem",
+          "targetText": "Privately, I considered Cage a harmless pretender.",
+          "relationType": "locationCue",
+          "targetCue": "considered",
+          "sourceZh": "看待",
+          "targetCueZh": "认为",
+          "answerText": "a harmless pretender",
+          "note": "题干 think of 问看法，原文对应 considered。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5"
+        },
+        {
+          "sourceText": "Empty and lacking art",
+          "sourceRole": "correctOption",
+          "targetText": "centers on one or more musicians doing nothing at all",
+          "relationType": "paraphrase",
+          "note": "选项把作者的两层评价合在一起：“缺乏艺术”对应“冒牌货”（pretender），即不算真正的艺术家；“空洞”落在 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5|musicians doing nothing at all]]，乐手什么也不演（doing nothing at all），选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:26": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出促使作者重新听凯奇音乐的原因。",
+      "stemTranslationZh": "是什么促使作者重新听约翰·凯奇的音乐？",
+      "locateBy": "stem",
+      "locateFindZh": "往前一句找原因",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "他在为一本关于创造力的书做研究。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
+              "quote": "I was writing a book about creativity.",
+              "anchor": "writing a book about creativity"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "凯奇在音乐上的实验性手法。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "causeEffectReversal",
+            "sourceQuote": "I learned that his approach changed after reading the I Ching, a Chinese text that assigns meaning to random numbers.",
+            "sourceHighlight": "I learned that his approach changed",
+            "optionText": "Cage’s experimental approach to music.",
+            "optionHighlight": "Cage’s experimental approach",
+            "explanation": "凯奇用抛硬币选音符的手法，是作者重听、研究之后才了解到的（I learned），是重听的收获，不是重听的起因。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
+              "quote": "I learned that his approach changed after reading the I Ching, a Chinese text that assigns meaning to random numbers.",
+              "anchor": "I learned"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "他对其他音乐人看法的兴趣。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Perloff once said he might be remembered more for his writings than his music.",
+            "sourceEntity": "Perloff",
+            "optionText": "His interest in other musicians’ opinions.",
+            "optionEntity": "other musicians’ opinions",
+            "explanation": "文中提到的别人的看法只有珀洛夫（Perloff）的一句评价，说凯奇可能因文字而被记住；它出现在重听之后，也不是作者重听的动机。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:7",
+              "quote": "Perloff once said he might be remembered more for his writings than his music.",
+              "anchor": "Perloff once said"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "《易经》对凯奇音乐的影响。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "the I Ching",
+            "optionText": "The I Ching’s influence",
+            "matchType": "exact",
+            "relationNote": "选项借了原文的 I Ching：《易经》改变凯奇的创作，是作者着手理解凯奇后读到的内容，原文没说他是冲着《易经》才去重听。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
+              "quote": "I learned that his approach changed after reading the I Ching, a Chinese text that assigns meaning to random numbers.",
+              "anchor": "the I Ching"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "a second listen",
+          "sourceRole": "stem",
+          "targetText": "It was time to give him a second listen.",
+          "relationType": "locationCue",
+          "answerText": "I was writing a book about creativity",
+          "bridgeZh": "手头正在做的事让他觉得是时候重听凯奇了",
+          "note": "题干 a second listen 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6"
+        },
+        {
+          "sourceText": "His research for a book on creativity",
+          "sourceRole": "correctOption",
+          "targetText": "I was writing a book about creativity.",
+          "relationType": "paraphrase",
+          "note": "选项的“为一本讲创造力的书做研究”就是原文的“正在写一本关于创造力的书”（writing a book about creativity），选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:27": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "passage-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "把作者举的几个例子合起来，概括全文想表达的意思。",
+      "stemTranslationZh": "作者在这篇文章中想表达什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:1]] Eliot 的话读起，看后面每个例子里作者前后看法有何不同",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "他在斯坦福的经历。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Recently, I’ve been thinking the same about my four years at Stanford.",
+            "sourceHighlight": "my four years at Stanford",
+            "optionText": "What he experienced at Stanford.",
+            "optionHighlight": "What he experienced at Stanford",
+            "explanation": "斯坦福四年只是这些经历发生的背景；作者要说的是经历的意义多年后才显现，凯奇一例已写到他五十多岁。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:1",
+              "quote": "Recently, I’ve been thinking the same about my four years at Stanford.",
+              "anchor": "my four years at Stanford"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为什么音乐风格很重要。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Why music styles are important.",
+            "explanation": "凯奇的音乐只是几个例子之一，文中还有戏剧和诗歌；作者没讨论音乐风格为什么重要。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "艾略特对写作的看法是什么。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "T.S. Eliot wrote",
+            "optionText": "Eliot’s view on writing",
+            "matchType": "exact",
+            "relationNote": "选项借了开头的 Eliot 和 wrote：引艾略特的话只是为了引出“有经历却错过意义”的感受，全文没讨论艾略特怎样看待写作。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:1",
+              "quote": "“We had the experience but missed the meaning,” T.S. Eliot wrote in 1941.",
+              "anchor": "T.S. Eliot wrote"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "他的看法如何随时间而改变。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:8",
+              "quote": "Some meanings take time.",
+              "anchor": "Some meanings take time"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3",
+              "quote": "But other meanings didn’t unfold for decades.",
+              "anchor": "didn’t unfold for decades"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6",
+              "quote": "It wasn’t until my 50s that I made an effort to understand Cage.",
+              "anchor": "It wasn’t until my 50s"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "How his views changed over time",
+          "sourceRole": "correctOption",
+          "targetText": "Some meanings take time.",
+          "relationType": "paraphrase",
+          "note": "几个例子写的都是“当时不懂，多年后才明白”：[[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:3]] 当了教授才读懂《李尔王》，[[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:4]] 18 岁时看不出奥哈拉的好，[[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:6]] 五十多岁才去理解早年当作冒牌货的凯奇。选项的“看法随时间改变”把这些都包进去，也就是结尾的“有些意义需要时间”，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:8"
+        }
+      ]
+    }
+  }
+}

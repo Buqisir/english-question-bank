@@ -1,0 +1,1048 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices": {
+      "overview": "一位退休女士讲述在印度做志愿者的经历：她本想去回馈社会，却收获更多，并总结出四点自我认识：不将就、简朴不是牺牲、可以依靠身边的善意、自己和印度女性并无本质不同。",
+      "fullTranslationZh": "在印度做志愿者时我对自己的四点认识\n\n在一家非营利国际慈善机构做了一段令人满意的传播总监之后，我希望自己的退休生活能体现我的价值观和梦想。一位朋友建议我列一个等式：价值观 + 梦想 = ？我把价值观归结为“社会公正”，把梦想归结为“出国旅行”。\n\n印度那格浦尔的一家社区发展组织欢迎我在项目、翻译和资助申请书撰写方面做志愿帮助，当地一所大学也希望我免费教英语。我原本期待的是“回馈”。但我得到的远比我付出的多。\n\n无论多大年纪，我都不会“将就”。\n\n我曾安于一段对一个六十多岁的女人来说似乎很完美的感情。但他会乘坐昂贵的火车游遍印度，对慈善却只是开开支票。我选择了印度，而没有选择他。如今，我不会拿我的生活方式去换取安稳或便利。\n\n靠更少的东西过日子并不是牺牲。\n\n我那间平房里塑料地板是破的，床很硬，没有电视也没有无线网络。淋浴每分钟只滴三滴水。但很快，那个房间就成了我温馨的家。我不再上网。我读书更多了，走路更多了，还去参观寺庙、参加节日活动。生活更简单，也更自由了。\n\n我可以依靠身边的善意。\n\n我的同事们表现出温暖和慷慨。多莉不肯收我理发的钱，瓦桑蒂和文塔则照顾我。教堂里一位陌生人把我从人群中救了出来，温柔地说：“我来做你的父亲。”那一刻比别人看到的那些文字更让我难忘。\n\n我和印度女性之间的差别在于我们穿什么。\n\n小额贷款帮助印度女性创业、送孩子上学、改善家居条件。我在她们身上看到了自己。“男人在打仗的时候，我们女人在煮汤、带孩子。”我说。我们之间相同之处多于不同之处。\n\n我在那里做了四个冬天的志愿者。那不是逃避——那是使命。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:1",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:2",
+          "sourceText": "After a satisfying career as communications director for a non-profit international charity, I wanted my retirement to reflect my values and my dreams.",
+          "displayText": "After a satisfying career as communications director for a non-profit international charity, I wanted my retirement to reflect my values and my dreams.",
+          "relatedQuestionIds": [],
+          "translationZh": "在一家非营利国际慈善机构做了一段令人满意的传播总监之后，我希望自己的退休生活能体现我的价值观和梦想。",
+          "analysisZh": "主干是 I wanted my retirement to reflect my values and my dreams，用 want sth. to do 结构：想让退休生活体现什么。reflect 带两个并列宾语 my values 和 my dreams，正好对应下一句等式里的 values 和 dreams。句首 After a satisfying career 是时间状语，as communications director 说明这段职业的身份，for a non-profit international charity 再说明在哪家机构任职。",
+          "underlineRanges": [
+            {
+              "start": 93,
+              "end": 126,
+              "quote": "I wanted my retirement to reflect"
+            },
+            {
+              "start": 127,
+              "end": 150,
+              "quote": "my values and my dreams"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:2",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3",
+          "sourceText": "A community development organization in Nagpur, India, welcomed my volunteer help with programs, translation, and grant writing, and the local college wanted me to teach English for free.",
+          "displayText": "A community development organization in Nagpur, India, welcomed my volunteer help with programs, translation, and grant writing, and the local college wanted me to teach English for free.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36"
+          ],
+          "translationZh": "印度那格浦尔的一家社区发展组织欢迎我在项目、翻译和资助申请书撰写方面做志愿帮助，当地一所大学也希望我免费教英语。",
+          "analysisZh": "这是 and 连接的两个并列分句。第一个分句主干是 A community development organization welcomed my volunteer help，in Nagpur, India 说明组织在哪里，with programs, translation, and grant writing 修饰 help，三个并列名词说明帮哪些忙。第二个分句主干是 the local college wanted me to teach English for free，又是 want sb. to do。两个分句列的都是“我”去付出的事，为空里的 “give back” 和随后的 But 转折做铺垫。",
+          "underlineRanges": [
+            {
+              "start": 55,
+              "end": 81,
+              "quote": "welcomed my volunteer help"
+            },
+            {
+              "start": 87,
+              "end": 127,
+              "quote": "programs, translation, and grant writing"
+            },
+            {
+              "start": 151,
+              "end": 177,
+              "quote": "wanted me to teach English"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "开头交代作者退休后想把价值观和梦想结合，于是去印度做志愿者，并点明收获多于付出；中间用四个小标题分述四点认识，每个小标题下用亲身经历加以说明；最后一句收束，说明这段经历不是逃避而是使命。",
+        "units": [
+          {
+            "unitId": "unit-intro",
+            "heading": "Four Things I Learned About Myself While Volunteering in India",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:1",
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:2",
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3"
+            ],
+            "summary": "作者退休后想把“社会公正”和“出国旅行”结合起来，于是去印度那格浦尔做志愿者、免费教英语，本想付出，结果收获更多。"
+          },
+          {
+            "unitId": "unit-settle",
+            "heading": "I won’t “settle” no matter what my age.",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:4",
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:5"
+            ],
+            "summary": "第一点：不将就。作者放弃一段看似完美、对方却只肯开支票做慈善的感情，选择了印度，也不愿再拿这种生活去换安稳和便利。"
+          },
+          {
+            "unitId": "unit-less",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:6",
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:7"
+            ],
+            "summary": "第二点：东西少不等于牺牲。住处简陋、没有电视和网络，但房间很快变得温馨，作者读书散步、参观寺庙和节日，生活更简单也更自由。"
+          },
+          {
+            "unitId": "unit-kindness",
+            "heading": "I can depend on the kindness around me.",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:8",
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:9"
+            ],
+            "summary": "第三点：可以依靠身边的善意。同事免收理发钱、照顾作者，教堂里的陌生人把她从人群中救出，这份温暖让她难忘。"
+          },
+          {
+            "unitId": "unit-alike",
+            "heading": "The difference between me and Indian women is what we wear.",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:10",
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:11"
+            ],
+            "summary": "第四点：和印度女性差别只在穿着。印度女性借小额贷款创业养家，作者在她们身上看到自己，觉得彼此相同多于不同。"
+          },
+          {
+            "unitId": "unit-end",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:12"
+            ],
+            "summary": "作者在印度做了四个冬天的志愿者，说明这不是逃避，而是找到了使命。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "E": {
+          "target": 38,
+          "secondary": 37,
+          "kind": "shadow",
+          "shadowOf": "D",
+          "shared": [
+            "not"
+          ],
+          "text": "选项的 \"simple life\" 像在接下一段的 \"Life was simpler, freer\"，\"at first\" 也像对应破地板、硬床。但小标题要管全段，这段落在 \"But soon, that room became my cozy home\"，讲简单的好处，不讲起初多难。放进第 37 题也接不上：那段讲感情上不将就，没谈过简朴生活。",
+          "quotes": [
+            "simple life",
+            "Life was simpler, freer",
+            "at first",
+            "But soon, that room became my cozy home"
+          ]
+        },
+        "C": {
+          "target": 40,
+          "secondary": null,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项的 \"we\" 和 \"similar\" 像在接第 40 题空后的 \"we women\" 与 \"more alike than different\"。但空前写小额贷款帮她们 \"start businesses\"，空后写女人 \"cooking soup and raising children\"，说的都是在做的事，没提共同的难处（problems）。",
+          "quotes": [
+            "we",
+            "similar",
+            "we women",
+            "more alike than different",
+            "start businesses",
+            "cooking soup and raising children",
+            "problems"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 17,
+              "quote": "在印度做志愿者时我对自己的四点认识"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:2"
+              ],
+              "start": 19,
+              "end": 122,
+              "quote": "在一家非营利国际慈善机构做了一段令人满意的传播总监之后，我希望自己的退休生活能体现我的价值观和梦想。一位朋友建议我列一个等式：价值观 + 梦想 = ？我把价值观归结为“社会公正”，把梦想归结为“出国旅行”。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3"
+              ],
+              "start": 124,
+              "end": 205,
+              "quote": "印度那格浦尔的一家社区发展组织欢迎我在项目、翻译和资助申请书撰写方面做志愿帮助，当地一所大学也希望我免费教英语。我原本期待的是“回馈”。但我得到的远比我付出的多。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:4"
+              ],
+              "start": 207,
+              "end": 223,
+              "quote": "无论多大年纪，我都不会“将就”。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:5"
+              ],
+              "start": 225,
+              "end": 314,
+              "quote": "我曾安于一段对一个六十多岁的女人来说似乎很完美的感情。但他会乘坐昂贵的火车游遍印度，对慈善却只是开开支票。我选择了印度，而没有选择他。如今，我不会拿我的生活方式去换取安稳或便利。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:6"
+              ],
+              "start": 316,
+              "end": 331,
+              "quote": "靠更少的东西过日子并不是牺牲。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:7"
+              ],
+              "start": 333,
+              "end": 436,
+              "quote": "我那间平房里塑料地板是破的，床很硬，没有电视也没有无线网络。淋浴每分钟只滴三滴水。但很快，那个房间就成了我温馨的家。我不再上网。我读书更多了，走路更多了，还去参观寺庙、参加节日活动。生活更简单，也更自由了。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:8"
+              ],
+              "start": 438,
+              "end": 449,
+              "quote": "我可以依靠身边的善意。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:9"
+              ],
+              "start": 451,
+              "end": 540,
+              "quote": "我的同事们表现出温暖和慷慨。多莉不肯收我理发的钱，瓦桑蒂和文塔则照顾我。教堂里一位陌生人把我从人群中救了出来，温柔地说：“我来做你的父亲。”那一刻比别人看到的那些文字更让我难忘。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:10"
+              ],
+              "start": 542,
+              "end": 561,
+              "quote": "我和印度女性之间的差别在于我们穿什么。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:11",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:11"
+              ],
+              "start": 563,
+              "end": 642,
+              "quote": "小额贷款帮助印度女性创业、送孩子上学、改善家居条件。我在她们身上看到了自己。“男人在打仗的时候，我们女人在煮汤、带孩子。”我说。我们之间相同之处多于不同之处。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:12",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:12"
+              ],
+              "start": 644,
+              "end": 671,
+              "quote": "我在那里做了四个冬天的志愿者。那不是逃避——那是使命。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3",
+            "text": "A community development organization in Nagpur, India, welcomed my volunteer help with programs, translation, and grant writing, and the local college wanted me to teach English for free. I was expecting to “give back”. But I gained far more than I gave."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:37",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:5",
+            "text": "I had settled into a relationship that seemed perfect for a 60+ woman. But he would take an expensive rail journey through India while only writing checks to charity. I chose India over him. Now, I would not trade my lifestyle for security or convenience."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:38",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:6",
+            "text": "Getting by with less is not a sacrifice."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:39",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:9",
+            "text": "My fellow workers showed warmth and generosity. Dolly refused to take money for my haircut while Vasanti and Vinta took care of me. A stranger at a church rescued me from a crowd and said gently, “I will be your father.” That moment stayed with me more than the writings the others saw."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:40",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:11",
+            "text": "Micro-loans help Indian women start businesses, send children to school, and improve their homes. I saw myself in them. “While men are making war, we women are cooking soup and raising children,” I said. We were more alike than different."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3",
+                "start": 195,
+                "end": 229,
+                "quote": "But I gained far more than I gave."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3",
+                "start": 68,
+                "end": 81,
+                "quote": "但我得到的远比我付出的多。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:5",
+                "start": 167,
+                "end": 190,
+                "quote": "I chose India over him."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:5",
+                "start": 53,
+                "end": 67,
+                "quote": "我选择了印度，而没有选择他。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:7",
+                "start": 231,
+                "end": 255,
+                "quote": "Life was simpler, freer."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:7",
+                "start": 91,
+                "end": 103,
+                "quote": "生活更简单，也更自由了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:9",
+                "start": 7,
+                "end": 90,
+                "quote": "Dolly refused to take money for my haircut while Vasanti and Vinta took care of me."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:9",
+                "start": 14,
+                "end": 36,
+                "quote": "多莉不肯收我理发的钱，瓦桑蒂和文塔则照顾我。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:11",
+                "start": 189,
+                "end": 223,
+                "quote": "We were more alike than different."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:11",
+                "start": 64,
+                "end": 79,
+                "quote": "我们之间相同之处多于不同之处。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3",
+                "start": 188,
+                "end": 219,
+                "quote": "I was expecting to “give back”."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3",
+                "start": 56,
+                "end": 68,
+                "quote": "我原本期待的是“回馈”。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:37",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:5",
+                "start": 191,
+                "end": 255,
+                "quote": "Now, I would not trade my lifestyle for security or convenience."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:5",
+                "start": 67,
+                "end": 89,
+                "quote": "如今，我不会拿我的生活方式去换取安稳或便利。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:38",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:6",
+                "start": 0,
+                "end": 40,
+                "quote": "Getting by with less is not a sacrifice."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:6",
+                "start": 0,
+                "end": 15,
+                "quote": "靠更少的东西过日子并不是牺牲。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:39",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:9",
+                "start": 0,
+                "end": 47,
+                "quote": "My fellow workers showed warmth and generosity."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:9",
+                "start": 0,
+                "end": 14,
+                "quote": "我的同事们表现出温暖和慷慨。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:40",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:11",
+                "start": 98,
+                "end": 119,
+                "quote": "I saw myself in them."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:11",
+                "start": 26,
+                "end": 38,
+                "quote": "我在她们身上看到了自己。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:2",
+                "start": 0,
+                "end": 151,
+                "quote": "After a satisfying career as communications director for a non-profit international charity, I wanted my retirement to reflect my values and my dreams."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:2",
+                "start": 0,
+                "end": 50,
+                "quote": "在一家非营利国际慈善机构做了一段令人满意的传播总监之后，我希望自己的退休生活能体现我的价值观和梦想。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3",
+                "start": 0,
+                "end": 187,
+                "quote": "A community development organization in Nagpur, India, welcomed my volunteer help with programs, translation, and grant writing, and the local college wanted me to teach English for free."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3",
+                "start": 0,
+                "end": 56,
+                "quote": "印度那格浦尔的一家社区发展组织欢迎我在项目、翻译和资助申请书撰写方面做志愿帮助，当地一所大学也希望我免费教英语。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "volunteer help",
+        "grant writing",
+        "teach English for free",
+        "gained far more than I gave"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:3",
+        "beforeQuote": "the local college wanted me to teach English for free.",
+        "afterQuote": "But I gained far more than I gave."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "But",
+          "signalSide": "context-after",
+          "targetText": "I was expecting to “give back”.",
+          "relation": "But 表示转折，前面要先有一个相反的预期：原以为是去付出。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "give back",
+          "signalSide": "option",
+          "targetText": "gained far more than I gave",
+          "relation": "give back 是去付出，和空后 gained 的收获形成一出一进的对照。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "gained far more than I gave",
+          "signalSide": "context-after",
+          "targetText": "give back",
+          "relation": "gave 回应选项里的 give back，gained far more 是对原有预期的翻转。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "teach English for free",
+          "signalSide": "context-before",
+          "targetText": "give back",
+          "relation": "免费教英语、做志愿帮助都是付出，选项把它们归成“回馈”的打算。"
+        }
+      ],
+      "lock": [
+        "give back",
+        "But",
+        "gained far more than I gave"
+      ],
+      "find": {
+        "text": "先看空后 \"But I gained far more than I gave\"：But 前面要有一个相反的预期，B 的 \"give back\" 是去付出，正好被 gained 翻过来。",
+        "quotes": [
+          "But I gained far more than I gave",
+          "But",
+          "give back",
+          "gained"
+        ]
+      },
+      "explain": "空前列的都是“我”能为当地做的事，这句把它们归成出发时的打算；空后 But 一转，说收获反超付出，后面四个小标题讲的就是这些收获。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "volunteer help / teach English for free",
+            "optionSide": "give back",
+            "relation": "空前的志愿帮助和免费教课都是付出，选项用 give back 概括这份打算。"
+          },
+          {
+            "contextSide": "But I gained far more than I gave",
+            "optionSide": "I was expecting",
+            "relation": "expecting 是原先的预期，But 引出的收获把这个预期推翻。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "空前列的都是“我”能为当地做的事，这句把它们归成出发时的打算；空后 But 一转，说收获反超付出，后面四个小标题讲的就是这些收获。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:37": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:37",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.summary",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "settled into a relationship",
+        "seemed perfect",
+        "an expensive rail journey",
+        "I chose India over him"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:5",
+        "beforeQuote": "I had settled into a relationship that seemed perfect for a 60+ woman. But he would take an expensive rail journey through India while only writing checks to charity. I chose India over him.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "I chose India over him",
+          "signalSide": "context-before",
+          "targetText": "would not trade my lifestyle",
+          "relation": "空前已经做出取舍，选项接着表明不会再换回原来的日子。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "had settled",
+          "signalSide": "context-before",
+          "targetText": "Now",
+          "relation": "had settled 是过去安于现状，Now 把话拉到现在的态度。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "security or convenience",
+          "signalSide": "option",
+          "targetText": "a relationship that seemed perfect / an expensive rail journey",
+          "relation": "看似完美的感情给人安稳，昂贵的火车旅行代表舒适便利，选项说不拿生活方式换这些。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Now",
+          "signalSide": "option",
+          "targetText": "had settled",
+          "relation": "Now 与空前的过去完成时相对，表示取舍之后的现在。"
+        }
+      ],
+      "lock": [
+        "had settled",
+        "I chose India over him",
+        "security"
+      ],
+      "find": {
+        "text": "看空前 \"I chose India over him\"：取舍已做完，空里该说现在的态度。G 的 \"Now\" 对着空前 \"had settled\"，\"security\" 对着那段安稳的感情。",
+        "quotes": [
+          "I chose India over him",
+          "Now",
+          "had settled",
+          "security"
+        ]
+      },
+      "explain": "本段先说“我”曾安于一段看似完美的感情，再说为印度放弃了他；这句站到现在回头表态，扣回小标题里不肯 “settle” 的意思，给这段收尾。",
+      "distractors": [
+        {
+          "label": "D",
+          "text": "D 的 \"sacrifice\" 像在说放弃了他，但 D 谈的是东西少（\"less\"），本段只讲感情上的取舍，没提物质。",
+          "quotes": [
+            "sacrifice",
+            "less"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "I had settled into a relationship that seemed perfect",
+            "optionSide": "security or convenience",
+            "relation": "看似完美的感情意味着安稳，作者放弃它，选项说不拿现在的生活去换安稳和便利。"
+          },
+          {
+            "contextSide": "I chose India over him",
+            "optionSide": "would not trade my lifestyle",
+            "relation": "空前做出选择，选项说明选择后不会反悔。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "本段先说“我”曾安于一段看似完美的感情，再说为印度放弃了他；这句站到现在回头表态，扣回小标题里不肯 “settle” 的意思，给这段收尾。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "D",
+          "reason": "D 的 \"sacrifice\" 像在说放弃了他，但 D 谈的是东西少（\"less\"），本段只讲感情上的取舍，没提物质。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:38": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:38",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "a broken plastic floor",
+        "a hard bed",
+        "no TV or Wi-Fi",
+        "my cozy home",
+        "Life was simpler, freer"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:6",
+        "beforeQuote": "",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "no TV or Wi-Fi",
+          "signalSide": "context-after",
+          "targetText": "Getting by with less",
+          "relation": "下一段列出房间缺这少那，正是 with less 说的东西少。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Getting by with less",
+          "signalSide": "option",
+          "targetText": "a broken plastic floor, a hard bed, and no TV or Wi-Fi",
+          "relation": "选项用 with less 概括下一段的简陋条件。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Life was simpler, freer",
+          "signalSide": "context-after",
+          "targetText": "not a sacrifice",
+          "relation": "下一段落在生活更简单、更自由，说明东西少并没有让人吃亏。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "not a sacrifice",
+          "signalSide": "option",
+          "targetText": "my cozy home / Life was simpler, freer",
+          "relation": "not a sacrifice 概括下一段由苦转好的结果。"
+        }
+      ],
+      "lock": [
+        "with less",
+        "not a sacrifice",
+        "Life was simpler, freer"
+      ],
+      "find": {
+        "text": "小标题空，先跳过，读完下一段再回来：房间缺这少那，结尾却是 \"Life was simpler, freer\"，D 的 \"with less\" 和 \"not a sacrifice\" 正好概括这一段。",
+        "quotes": [
+          "Life was simpler, freer",
+          "with less",
+          "not a sacrifice"
+        ]
+      },
+      "explain": "这句是第二个小标题，管住下一段：先列房间缺的东西，再用 But soon 转到读书、散步、参观寺庙，说明东西少了日子反而更充实。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "a broken plastic floor, a hard bed, and no TV or Wi-Fi",
+            "optionSide": "Getting by with less",
+            "relation": "简陋的住处就是靠更少的东西过日子。"
+          },
+          {
+            "contextSide": "my cozy home / Life was simpler, freer",
+            "optionSide": "not a sacrifice",
+            "relation": "房间变温馨、生活更自由，说明这样过并不是牺牲。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "这句是第二个小标题，管住下一段：先列房间缺的东西，再用 But soon 转到读书、散步、参观寺庙，说明东西少了日子反而更充实。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "E",
+          "reason": "选项的 \"simple life\" 像在接下一段的 \"Life was simpler, freer\"，\"at first\" 也像对应破地板、硬床。但小标题要管全段，这段落在 \"But soon, that room became my cozy home\"，讲简单的好处，不讲起初多难。放进第 37 题也接不上：那段讲感情上不将就，没谈过简朴生活。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:39": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:39",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "the kindness around me",
+        "refused to take money for my haircut",
+        "took care of me",
+        "rescued me from a crowd"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:9",
+        "beforeQuote": "",
+        "afterQuote": "Dolly refused to take money for my haircut while Vasanti and Vinta took care of me."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "kindness",
+          "signalSide": "context-before",
+          "targetText": "warmth and generosity",
+          "relation": "小标题说可以依靠身边的善意，选项把善意具体成温暖和慷慨。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "generosity",
+          "signalSide": "option",
+          "targetText": "refused to take money for my haircut",
+          "relation": "不收理发钱是慷慨的具体表现。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "took care of me",
+          "signalSide": "context-after",
+          "targetText": "warmth",
+          "relation": "照顾“我”是温暖的具体表现。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "My fellow workers",
+          "signalSide": "option",
+          "targetText": "Dolly / Vasanti and Vinta",
+          "relation": "选项先点出同事，空后再报出几位同事的名字和做法。"
+        }
+      ],
+      "lock": [
+        "kindness",
+        "refused to take money",
+        "took care of me"
+      ],
+      "find": {
+        "text": "看小标题 \"kindness\" 和空后 \"refused to take money\"、\"took care of me\"：要一句概括身边人的好意，F 的 \"warmth and generosity\" 正对这两件事。",
+        "quotes": [
+          "kindness",
+          "refused to take money",
+          "took care of me",
+          "warmth and generosity"
+        ]
+      },
+      "explain": "这句开段，先总说同事怎样待“我”，空后 Dolly 免收理发钱写慷慨，Vasanti 和 Vinta 照顾“我”写温暖；再往后连教堂里的陌生人也来相助，善意从同事扩到路人。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "the kindness around me",
+            "optionSide": "warmth and generosity",
+            "relation": "选项把小标题里的善意说成温暖和慷慨两方面。"
+          },
+          {
+            "contextSide": "refused to take money for my haircut / took care of me",
+            "optionSide": "showed warmth and generosity",
+            "relation": "空后两件事分别是慷慨和温暖的例子。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "这句开段，先总说同事怎样待“我”，空后 Dolly 免收理发钱写慷慨，Vasanti 和 Vinta 照顾“我”写温暖；再往后连教堂里的陌生人也来相助，善意从同事扩到路人。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:40": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "Indian women",
+        "we women",
+        "cooking soup and raising children",
+        "more alike than different"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:seven-choices:11",
+        "beforeQuote": "Micro-loans help Indian women start businesses, send children to school, and improve their homes.",
+        "afterQuote": "“While men are making war, we women are cooking soup and raising children,” I said. We were more alike than different."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "them",
+          "signalSide": "option",
+          "targetText": "Indian women",
+          "relation": "them 回指空前的 Indian women。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "Indian women",
+          "signalSide": "context-before",
+          "targetText": "them",
+          "relation": "空前刚提到印度女性，给 them 提供先行词。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "myself",
+          "signalSide": "option",
+          "targetText": "we women / more alike than different",
+          "relation": "在她们身上看到自己，空后“我”就用 we women 把自己算进去，并说相同多于不同。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "more alike than different",
+          "signalSide": "context-after",
+          "targetText": "I saw myself in them",
+          "relation": "段尾的结论印证了选项里的认同感。"
+        }
+      ],
+      "lock": [
+        "them",
+        "Indian women",
+        "more alike than different"
+      ],
+      "find": {
+        "text": "先看空后 \"we women\" 和 \"more alike than different\"：要一句写“我”认同她们，A 的 \"them\" 回指空前 \"Indian women\"，\"myself\" 接住相似。",
+        "quotes": [
+          "we women",
+          "more alike than different",
+          "them",
+          "Indian women",
+          "myself"
+        ]
+      },
+      "explain": "空前讲印度女性靠小额贷款创业养家，这句把视线从她们转到“我”身上；空后“我”用 we women 和她们站在一起，最后归结为相同多于不同。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Indian women",
+            "optionSide": "them",
+            "relation": "them 指空前的印度女性。"
+          },
+          {
+            "contextSide": "we women / more alike than different",
+            "optionSide": "I saw myself in them",
+            "relation": "空后用 we 把作者和印度女性归为一类，印证她在她们身上看到自己。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "空前讲印度女性靠小额贷款创业养家，这句把视线从她们转到“我”身上；空后“我”用 we women 和她们站在一起，最后归结为相同多于不同。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "C",
+          "reason": "选项的 \"we\" 和 \"similar\" 像在接第 40 题空后的 \"we women\" 与 \"more alike than different\"。但空前写小额贷款帮她们 \"start businesses\"，空后写女人 \"cooking soup and raising children\"，说的都是在做的事，没提共同的难处（problems）。"
+        }
+      ]
+    }
+  }
+}

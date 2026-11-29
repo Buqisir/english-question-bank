@@ -1,0 +1,1028 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill": {
+      "overview": "“中国影坞”中国电影展在罗马开幕，五部中国影片在意大利首映。开幕片《浪浪山小妖怪》改编自《西游记》，在罗马首映座无虚席，意大利观众称赞艺术语言跨越了文化距离。",
+      "fullTranslationZh": "本月初，展映中国现代电影的“中国影坞”在罗马特拉斯提弗列区的斯切纳厅向意大利观众敞开大门，一股新的中国故事浪潮随之来到了罗马。\n为期两天的活动展映了五部在意大利首映的中国电影。该项目由意大利特雷卡尼研究所与上海意大利文化处联合主办，旨在通过电影这一跨越国界的通用语言加深相互理解。\n电影节以于水执导的动画奇幻片《浪浪山小妖怪》开幕。影片受中国古典小说《西游记》启发，透过四个顽皮小妖怪的眼睛，重新演绎了那段传奇的取经之路。自八月在国内上映以来，《浪浪山小妖怪》已在中国成为一部出人意料的票房黑马，其幽默、情感共鸣和富有创意的视觉风格广受赞誉。\n影片在罗马的首场放映座无虚席，引发了观众强烈的情感反响。“我对《西游记》的故事非常熟悉，但看到导演多么巧妙地用现代视角创作出如此动人的故事，我还是很惊叹，”意大利观众亚历克斯·基斯利亚科夫说，“能在罗马看到这样的电影真令人兴奋。”\n另一位观众莫妮卡·费博说，这部电影为她打开了“一扇窗，让她通过艺术看到一种如此不同却又如此易于亲近的文化。中国和意大利之间的文化距离或许很远，但艺术语言是相通的。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "ls-1",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+          "sourceText": "__58__ (organize) by Italy’s Treccani Institute together with the Italian Cultural Institute in Shanghai, the program aimed to deepen mutual understanding through cinema—__59__ universal language that crosses borders.",
+          "displayText": "Organized by Italy’s Treccani Institute together with the Italian Cultural Institute in Shanghai, the program aimed to deepen mutual understanding through cinema—a universal language that crosses borders.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:58",
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:59"
+          ],
+          "translationZh": "该项目由意大利特雷卡尼研究所与上海意大利文化处联合主办，旨在通过电影这一跨越国界的通用语言加深相互理解。",
+          "analysisZh": "主干是 the program aimed to deepen mutual understanding（该项目旨在加深相互理解），to deepen 作 aimed 的宾语。句首 Organized by … in Shanghai 是过去分词短语作状语，交代项目由谁主办，together with 引出另一个主办方。through cinema 说明借助什么加深理解；破折号后的 a universal language 是 cinema 的同位语，that crosses borders 是定语从句，修饰 language。",
+          "underlineRanges": [
+            {
+              "start": 98,
+              "end": 146,
+              "quote": "the program aimed to deepen mutual understanding"
+            },
+            {
+              "start": 162,
+              "end": 203,
+              "quote": "a universal language that crosses borders"
+            }
+          ]
+        },
+        {
+          "sentenceId": "ls-2",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+          "sourceText": "Since its domestic launch in August, Nobody __61__ (become) a surprise box-office hit in China, earning praise for its humor, emotional __62__ (connect), and inventive visual style.",
+          "displayText": "Since its domestic launch in August, Nobody has become a surprise box-office hit in China, earning praise for its humor, emotional connection, and inventive visual style.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:61",
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:62"
+          ],
+          "translationZh": "自八月在国内上映以来，《浪浪山小妖怪》已在中国成为一部出人意料的票房黑马，其幽默、情感共鸣和富有创意的视觉风格广受赞誉。",
+          "analysisZh": "主干是 Nobody has become a surprise box-office hit（《浪浪山小妖怪》已成为一部出人意料的票房黑马）。句首 Since 短语是时间状语，决定了现在完成时。逗号后的 earning praise for … 是现在分词短语作状语，补充说明影片因此赢得称赞；for 后面是三个并列宾语：its humor、emotional connection、inventive visual style。",
+          "underlineRanges": [
+            {
+              "start": 37,
+              "end": 80,
+              "quote": "Nobody has become a surprise box-office hit"
+            },
+            {
+              "start": 91,
+              "end": 109,
+              "quote": "earning praise for"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 63,
+              "quote": "本月初，展映中国现代电影的“中国影坞”在罗马特拉斯提弗列区的斯切纳厅向意大利观众敞开大门，一股新的中国故事浪潮随之来到了罗马。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2"
+              ],
+              "start": 64,
+              "end": 140,
+              "quote": "为期两天的活动展映了五部在意大利首映的中国电影。该项目由意大利特雷卡尼研究所与上海意大利文化处联合主办，旨在通过电影这一跨越国界的通用语言加深相互理解。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3"
+              ],
+              "start": 141,
+              "end": 271,
+              "quote": "电影节以于水执导的动画奇幻片《浪浪山小妖怪》开幕。影片受中国古典小说《西游记》启发，透过四个顽皮小妖怪的眼睛，重新演绎了那段传奇的取经之路。自八月在国内上映以来，《浪浪山小妖怪》已在中国成为一部出人意料的票房黑马，其幽默、情感共鸣和富有创意的视觉风格广受赞誉。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:4"
+              ],
+              "start": 272,
+              "end": 387,
+              "quote": "影片在罗马的首场放映座无虚席，引发了观众强烈的情感反响。“我对《西游记》的故事非常熟悉，但看到导演多么巧妙地用现代视角创作出如此动人的故事，我还是很惊叹，”意大利观众亚历克斯·基斯利亚科夫说，“能在罗马看到这样的电影真令人兴奋。”"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5"
+              ],
+              "start": 388,
+              "end": 470,
+              "quote": "另一位观众莫妮卡·费博说，这部电影为她打开了“一扇窗，让她通过艺术看到一种如此不同却又如此易于亲近的文化。中国和意大利之间的文化距离或许很远，但艺术语言是相通的。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:1",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:1",
+            "text": "A fresh wave of Chinese storytelling arrived in Rome early this month as “Chinawood”, a showcase of modern Chinese films, opened its doors to Italian audiences at Sala Scena in the city’s Trastevere district."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+            "text": "The two-day event featured five Chinese films making their first Italian showing. Organized by Italy’s Treccani Institute together with the Italian Cultural Institute in Shanghai, the program aimed to deepen mutual understanding through cinema—a universal language that crosses borders."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+            "text": "The festival opened with Nobody, an animated fantasy directed by Yu Shui. Inspired by the classic Chinese novel Journey to the West, the film reimagines the legendary expedition through the eyes of four playful little creatures. Since its domestic launch in August, Nobody has become a surprise box-office hit in China, earning praise for its humor, emotional connection, and inventive visual style."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:4",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:4",
+            "text": "Its first showing in Rome successfully drew a full house and strong emotional reactions. “I know the Journey to the West story very well, but I was amazed to see how skillfully the director used a modern point of view to create such a moving tale,” says Italian cinemagoer Alex Kislyakov. “It’s exciting to see a film like this in Rome.”"
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+            "text": "Another audience member, Monica Febbo, says the film offers her “a window into a culture so different yet so accessible through art. The cultural distance between China and Italy may be large, but / yet artistic language is shared.”"
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:1",
+                "start": 61,
+                "end": 77,
+                "quote": "early this month"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:1",
+                "start": 0,
+                "end": 3,
+                "quote": "本月初"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 27,
+                "end": 45,
+                "quote": "five Chinese films"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 19,
+                "end": 23,
+                "quote": "中国电影"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 195,
+                "end": 212,
+                "quote": "the program aimed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 24,
+                "end": 27,
+                "quote": "该项目"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 266,
+                "end": 284,
+                "quote": "universal language"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 65,
+                "end": 69,
+                "quote": "通用语言"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 185,
+                "end": 226,
+                "quote": "the eyes of four playful little creatures"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 44,
+                "end": 54,
+                "quote": "四个顽皮小妖怪的眼睛"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 228,
+                "end": 263,
+                "quote": "Since its domestic launch in August"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 70,
+                "end": 80,
+                "quote": "自八月在国内上映以来"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 343,
+                "end": 363,
+                "quote": "its humor, emotional"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 108,
+                "end": 113,
+                "quote": "幽默、情感"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:4",
+                "start": 169,
+                "end": 197,
+                "quote": "skillfully the director used"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:4",
+                "start": 51,
+                "end": 54,
+                "quote": "巧妙地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+                "start": 89,
+                "end": 108,
+                "quote": "so different yet so"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+                "start": 37,
+                "end": 45,
+                "quote": "如此不同却又如此"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+                "start": 184,
+                "end": 196,
+                "quote": "may be large"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+                "start": 66,
+                "end": 70,
+                "quote": "或许很远"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:56",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:1",
+                "start": 37,
+                "end": 44,
+                "quote": "arrived"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:1",
+                "start": 57,
+                "end": 60,
+                "quote": "来到了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:57",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 46,
+                "end": 52,
+                "quote": "making"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 16,
+                "end": 18,
+                "quote": "首映"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:58",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 82,
+                "end": 91,
+                "quote": "Organized"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 49,
+                "end": 51,
+                "quote": "主办"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:59",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 244,
+                "end": 245,
+                "quote": "a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 58,
+                "end": 60,
+                "quote": "这一"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:60",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 178,
+                "end": 185,
+                "quote": "through"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 42,
+                "end": 44,
+                "quote": "透过"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:61",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 273,
+                "end": 283,
+                "quote": "has become"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 93,
+                "end": 95,
+                "quote": "成为"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:62",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 360,
+                "end": 370,
+                "quote": "connection"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 113,
+                "end": 115,
+                "quote": "共鸣"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:63",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:4",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:4",
+                "start": 162,
+                "end": 165,
+                "quote": "how"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:4",
+                "start": 49,
+                "end": 51,
+                "quote": "多么"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:64",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+                "start": 109,
+                "end": 119,
+                "quote": "accessible"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+                "start": 45,
+                "end": 49,
+                "quote": "易于亲近"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:65",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+                "start": 193,
+                "end": 202,
+                "quote": "but / yet"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:5",
+                "start": 71,
+                "end": 72,
+                "quote": "但"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:58",
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:59"
+            ],
+            "selectedSentenceId": "ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 180,
+                "end": 228,
+                "quote": "the program aimed to deepen mutual understanding"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 244,
+                "end": 285,
+                "quote": "a universal language that crosses borders"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:2",
+                "start": 52,
+                "end": 75,
+                "quote": "旨在通过电影这一跨越国界的通用语言加深相互理解"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:61",
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:62"
+            ],
+            "selectedSentenceId": "ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 266,
+                "end": 309,
+                "quote": "Nobody has become a surprise box-office hit"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 320,
+                "end": 338,
+                "quote": "earning praise for"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+                "start": 89,
+                "end": 106,
+                "quote": "已在中国成为一部出人意料的票房黑马"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:56": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "arrive",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "arrived",
+      "role": null,
+      "similarityProfile": {
+        "route": "past-explicit-time",
+        "features": []
+      },
+      "reason": "空格作主语“一股新的中国故事浪潮”（A fresh wave of Chinese storytelling）的谓语。时间是本月初（early this month），和时间从句（as …）里的开幕（opened）同属已经发生的事，用一般过去时（arrived）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "A fresh wave of Chinese storytelling",
+          "signalSide": "passage",
+          "relation": "主语是单数的“浪潮”，空格是它的谓语。"
+        },
+        {
+          "type": "time-marker",
+          "signalText": "early this month",
+          "signalSide": "passage",
+          "relation": "本月初是已经过去的时间点，谓语用一般过去时。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "opened its doors",
+          "signalSide": "passage",
+          "relation": "同一时间发生的开幕用了过去时，两处时态一致。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:57": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:57",
+      "blankNo": 57,
+      "blankType": "given",
+      "hint": "make",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "making",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "active-relation"
+        ]
+      },
+      "reason": "句子已有谓语“展映”（featured），空格引出的短语修饰“五部中国电影”（five Chinese films），说明是哪些电影（可还原为 that made their first Italian showing）。电影与“进行首映”是主动关系，用现在分词（making）作后置定语。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "five Chinese films",
+          "signalSide": "passage",
+          "relation": "空格短语修饰这几部电影，说明它们在意大利首映。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "featured",
+          "signalSide": "passage",
+          "relation": "句子谓语已是这个词，空格只能用非谓语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:58": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "organize",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "Organized",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-passive",
+        "features": []
+      },
+      "reason": "逗号后主句的主语是“该项目”（the program），谓语是“旨在”（aimed），空格所在短语作状语，交代项目由谁主办。项目是被组织的，后面还有动作执行者（by Italy’s Treccani Institute），用过去分词，位于句首首字母大写（Organized）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "the program",
+          "signalSide": "passage",
+          "relation": "分词的逻辑主语是项目，项目是被组织的一方。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "by Italy’s Treccani Institute",
+          "signalSide": "passage",
+          "relation": "介词（by）引出动作执行者，说明是被动关系。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:59": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:59",
+      "blankNo": 59,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "answer": "a",
+      "role": null,
+      "similarityProfile": {
+        "route": "indefinite-identity-category",
+        "features": [
+          "a-consonant-sound",
+          "spelling-sound-exception"
+        ]
+      },
+      "reason": "空格限定单数可数名词“语言”（language），破折号后对“电影”（cinema）作同位解释，说电影是一种跨越国界的通用语言，表示类别用不定冠词。“通用的”（universal）虽以元音字母开头，读音却以辅音 /j/ 开头，所以用（a）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "cinema",
+          "signalSide": "passage",
+          "relation": "破折号后的名词短语对电影作解释，说明它属于哪一类事物。"
+        },
+        {
+          "type": "determiner",
+          "signalText": "universal language",
+          "signalSide": "passage",
+          "relation": "单数可数名词前需要限定词，首音为辅音，用（a）。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:60": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:60",
+      "blankNo": 60,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "through",
+      "role": null,
+      "similarityProfile": {
+        "route": "fixed-collocation",
+        "features": []
+      },
+      "reason": "空格把“四个顽皮小生灵的眼睛”（the eyes of four playful little creatures）接到谓语“重新演绎”（reimagines）上，说明从谁的视角讲这段取经故事。表示“透过……的眼睛（视角）”，用介词（through）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "reimagines the legendary expedition",
+          "signalSide": "passage",
+          "relation": "空格引出的短语修饰这个动作，说明从什么角度重新演绎。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "the eyes of four playful little creatures",
+          "signalSide": "passage",
+          "relation": "与“眼睛”连用表示视角，用（through）。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:61": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "become",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "has become",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-perfect-explicit-marker",
+        "features": []
+      },
+      "reason": "空格作主语《浪浪山小妖怪》（Nobody）的谓语，片名按单数处理。句首“自八月在国内上映以来”（Since its domestic launch in August）表示从过去持续到现在的情况，用现在完成时（has become）。",
+      "evidence": [
+        {
+          "type": "time-marker",
+          "signalText": "Since its domestic launch in August",
+          "signalSide": "passage",
+          "relation": "（since）引出从过去某时起到现在的时间段，谓语用现在完成时。"
+        },
+        {
+          "type": "subject",
+          "signalText": "Nobody",
+          "signalSide": "passage",
+          "relation": "主语是一部影片的片名，按单数处理。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:62": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "connect",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "answer": "connection",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格和“幽默”（humor）、“视觉风格”（inventive visual style）并列，作介词（for）的宾语，前面又有形容词“情感的”（emotional）修饰，需要名词。动词（connect）的名词形式是（connection）。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "its humor",
+          "signalSide": "passage",
+          "relation": "与名词并列，空格也要用名词。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "emotional",
+          "signalSide": "passage",
+          "relation": "形容词修饰名词，空格应为名词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:63": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:63",
+      "blankNo": 63,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+      "answer": "how",
+      "role": null,
+      "similarityProfile": {
+        "route": "when-where-why-how",
+        "features": [
+          "object-clause"
+        ]
+      },
+      "reason": "空格引导的从句作“看到”（see）的宾语。从句“导演用了现代视角”（the director used a modern point of view）主谓宾齐全，不缺成分；空格要修饰紧跟的副词“巧妙地”（skillfully），表示“多么巧妙”，用（how）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "amazed to see",
+          "signalSide": "passage",
+          "relation": "“看到”（see）后接从句作宾语，空格引导这个宾语从句。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "skillfully the director used",
+          "signalSide": "passage",
+          "relation": "空后是副词加完整分句，需要修饰副词的连接词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:64": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "access",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "answer": "accessible",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格与“不同的”（different）并列，同受“如此”（so）修饰，一起作“文化”（a culture）的后置修饰语，需要形容词。名词（access）的形容词是（accessible），表示“易于接近的、可以理解的”。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "so different yet so",
+          "signalSide": "passage",
+          "relation": "并列的“不同的”（different）是形容词，空格也要用形容词。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "a culture",
+          "signalSide": "passage",
+          "relation": "形容词短语后置修饰这种文化。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:65": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:65",
+      "blankNo": 65,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.coordinating",
+      "answer": "but / yet",
+      "role": null,
+      "similarityProfile": {
+        "route": "contrast",
+        "features": []
+      },
+      "reason": "空格连接两个完整分句：前句说中意文化距离可能很大（may be large），后句说艺术语言是相通的（artistic language is shared），前后意思相反，用表转折的并列连词（but / yet）。",
+      "evidence": [
+        {
+          "type": "connector",
+          "signalText": "may be large",
+          "signalSide": "passage",
+          "relation": "前句先承认距离可能很大，后句转向相通，是转折。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "artistic language is shared",
+          "signalSide": "passage",
+          "relation": "空后是完整分句，需要并列连词连接。"
+        }
+      ]
+    }
+  }
+}

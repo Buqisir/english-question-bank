@@ -1,0 +1,193 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: Looking into the ice lynx’s staring eyes, Mira felt the distance between them melt away. It was not a legend or a prize. It was a living animal, alone in the storm just like her, trying to survive on the melting ice. If she fired the flare, the others would rush over, and the lynx would end up as a specimen in the Academy’s reports. Slowly, she lowered the gun. The lynx blinked, as if it understood. Then it turned and slipped into the snow, leaving only a line of paw prints behind. Mira crouched behind a rock and waited, her heart still beating fast.\n\nParagraph 2: The storm finally died, and her uncle reached her side, asking how everything was. Mira looked at the place where the lynx had stood. The paw prints were almost gone. For a moment she thought of her dream of a great discovery. Then she thought of the little creatures in her bottles. “Everything is fine,” she said. “I just learned something about life out here.” She opened the specimen bottles and let the beetles crawl back onto the ice. Her uncle raised his eyebrows, but he only smiled and said nothing. As they rowed back, Mira kept her eyes on the shore. She no longer needed to hope. She knew the ice lynx was still there.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "主角 Mira 是第一次随叔叔参加科考的年轻人，一心想做出大发现，却又对收集小虫心怀不安；叔叔是带她出来的老科考队员。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第三人称、一般过去时，紧跟 Mira 的眼睛和心里活动来写。句子长短交替，景物描写集中在风暴一段；人物几乎不说话，只有开头一句 “Ready?” 和一句 “Yes.”。续写也以动作和心理为主，最多留一两句短的直接引语。",
+          "evidence": [
+            "He already knew the answer, but Mira said it anyway: “Yes.”"
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在 Mira 举起信号枪又犹豫的一刻：开不开枪，怎样对待这只本以为已经消失的猞猁，以及她想出名的梦想和对小生命的愧疚该怎样取舍，都留给续写。",
+          "evidence": [
+            "She raised the flare gun and hesitated."
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Mira",
+          "role": "第一次参加科考的年轻队员，叔叔的侄女",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "想加入学院，靠一项大发现出名。",
+              "evidence": "be known for a great discovery"
+            },
+            {
+              "label": "性格",
+              "text": "倔强、不服输，别人怀疑也照样上船。",
+              "evidence": "Mira took her place, ignoring their doubtful looks."
+            },
+            {
+              "label": "表现",
+              "text": "收集小虫时心生愧疚，对小生命心软。",
+              "evidence": "a feeling of guilt crept in"
+            },
+            {
+              "label": "此刻",
+              "text": "在风暴中与猞猁对视，举起信号枪又犹豫了。",
+              "evidence": "Mira and the ice lynx stood perfectly still, eye to eye."
+            }
+          ]
+        },
+        {
+          "name": "her uncle",
+          "role": "Mira 的叔叔，第三次参加科考的科学家",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "穿着仿猞猁皮毛，带 Mira 出来，把采集工具交给她。",
+              "evidence": "her uncle handed her a small bag"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "specimen bottles",
+          "use": "第 2 段用它收尾：Mira 打开标本瓶放走小虫，把原文埋下的愧疚落到动作上。"
+        },
+        {
+          "sourceQuote": "Mira narrowed her eyes at the shore",
+          "use": "第 2 段回程时再写她望向岸边，这次不用再盼，因为她知道猞猁还在。"
+        },
+        {
+          "sourceQuote": "how life survived in the melting cold",
+          "use": "第 1 段让 Mira 意识到猞猁也在融化的冰原上挣扎求生，作为她放下信号枪的理由。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "第 1 段写 Mira 放下信号枪、目送猞猁离开；第 2 段写她面对叔叔的询问没有说出猞猁，而是放走标本瓶里的小虫。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "接住段首句“距离消失”的感受，写出她对举枪这件事的决定；第 1 段结束时风暴还没停，叔叔也还没赶到。",
+          "draft": "Mira 意识到猞猁和她一样在风暴里求生，想到开枪会让它被抓去研究，于是放下信号枪；猞猁消失在雪里，她躲在石头后等风暴过去。",
+          "bridgeQuote": "her uncle reached her side, asking how everything was",
+          "bridge": "叔叔问起情况时，Mira 要不要说出见到了猞猁？"
+        },
+        {
+          "paragraph": 2,
+          "must": "风暴停了、叔叔来到身边并询问情况，第 2 段要写 Mira 怎样回答，并收住她在梦想和小生命之间的取舍。",
+          "draft": "Mira 看到脚印快被雪盖住，想起自己的发现梦，最后只说一切都好，并打开标本瓶放走小虫；回程时她望着岸边，知道猞猁还在。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: Looking into the ice lynx’s staring eyes, Mira felt the distance between them melt away. It was not a legend or a prize. It was a living animal, alone in the storm just like her, trying to survive on the melting ice. If she fired the flare, the others would rush over, and the lynx would end up as a specimen in the Academy’s reports. Slowly, she lowered the gun. The lynx blinked, as if it understood. Then it turned and slipped into the snow, leaving only a line of paw prints behind. Mira crouched behind a rock and waited, her heart still beating fast.\n\nParagraph 2: The storm finally died, and her uncle reached her side, asking how everything was. Mira looked at the place where the lynx had stood. The paw prints were almost gone. For a moment she thought of her dream of a great discovery. Then she thought of the little creatures in her bottles. “Everything is fine,” she said. “I just learned something about life out here.” She opened the specimen bottles and let the beetles crawl back onto the ice. Her uncle raised his eyebrows, but he only smiled and said nothing. As they rowed back, Mira kept her eyes on the shore. She no longer needed to hope. She knew the ice lynx was still there.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "把段首句的“距离消失”落到一个决定上：放下信号枪。",
+          "items": [
+            {
+              "quote": "It was not a legend or a prize. It was a living animal, alone in the storm just like her",
+              "explain": "先否定再肯定，把猞猁从“传说、奖品”拉回到“活生生的动物”，写出距离消失后她眼里的变化，也呼应原文里她对传说和大发现的执念。"
+            },
+            {
+              "quote": "If she fired the flare, the others would rush over, and the lynx would end up as a specimen in the Academy’s reports",
+              "explain": "用 if 写出她犹豫的真正原因：开枪就会让猞猁变成标本。因果说清了，下面放下枪才不突然。"
+            },
+            {
+              "quote": "Slowly, she lowered the gun.",
+              "explain": "短句写决定，正好回应原文最后的 raised ... and hesitated，原文的悬念在这里落地。"
+            },
+            {
+              "quote": "leaving only a line of paw prints behind",
+              "explain": "猞猁离开只留下脚印，既交代它走了，又为第 2 段脚印被雪盖住埋下伏笔。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "面对叔叔的询问作出回答，并用放走小虫收住她的取舍。",
+          "items": [
+            {
+              "quote": "For a moment she thought of her dream of a great discovery. Then she thought of the little creatures in her bottles.",
+              "explain": "两句并排写她心里的两股力量：想出名和不忍心。原文里的梦想和愧疚在这里正面相遇，决定才有分量。"
+            },
+            {
+              "quote": "“Everything is fine,” she said. “I just learned something about life out here.”",
+              "explain": "只用两句短的直接引语回答叔叔的问题，和原文很少对话的写法一致；她没有说谎，也没有说出猞猁。"
+            },
+            {
+              "quote": "She opened the specimen bottles and let the beetles crawl back onto the ice.",
+              "explain": "用动作代替说理：原文写她收集小虫时心生愧疚，这里放走小虫，愧疚有了结果。"
+            },
+            {
+              "quote": "She knew the ice lynx was still there.",
+              "explain": "回到原文开头她望着岸边盼猞猁的画面，从盼望变成知道，结尾落在具体的事上，不贴口号。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "slipped into the snow, leaving only a line of paw prints behind",
+          "function": "写动物悄悄离开，并留下可以在下一段再用的细节。"
+        },
+        {
+          "expression": "her heart still beating fast",
+          "function": "用独立主格写风暴中紧张未平的身体反应，比直接说“她很紧张”更具体。"
+        },
+        {
+          "expression": "raised his eyebrows, but he only smiled and said nothing",
+          "function": "用表情写叔叔的反应：有疑问但不追问，不替他编台词。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第 1 段就写风暴停了、叔叔赶来",
+          "why": "第 2 段首句才写 The storm finally died 和叔叔来到身边，提前写掉会和段首句重复冲突。"
+        },
+        {
+          "pitfall": "让 Mira 开枪叫人，大家一起抓住猞猁去领功",
+          "why": "原文一再铺垫她对小生命的愧疚和对猞猁的向往，第 1 段首句又写距离消失，这样写会把人物写反。"
+        },
+        {
+          "pitfall": "结尾大段议论“保护动物人人有责”",
+          "why": "原文是贴着人物写的故事，口号式结尾空占字数；结尾应落在放走小虫、望向岸边这样的具体动作上。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: Looking into the ice lynx’s staring eyes, Mira felt the distance between them melt away. This was no legend from her dreams and no trophy for the Academy. It was a living creature, alone in the storm just as she was, holding on in a world that was melting under its paws. One flash of red light, and the whole team would come running. The lynx would be measured, photographed and written into reports, and its quiet corner of the Ice Sheet would never be its own again. Her arm began to shake, and slowly she lowered the flare gun to her side. The lynx held her gaze a moment longer. Then it turned, its silver-striped fur fading into the white, and was gone, leaving only a trail of paw prints behind. Mira sank down behind a rock, hugging her knees, and waited for the wind to tire itself out.\n\nParagraph 2: The storm finally died, and her uncle reached her side, asking how everything was. Mira glanced at the spot where the lynx had stood. Fresh snow had smoothed the paw prints away. For a second the old dream flashed through her mind: her name in the Academy’s records, a great discovery all her own. Then she felt the weight of the bag at her side and heard the tiny lives tapping against the glass. “Everything’s fine,” she said. “I think I’ve learned what really counts as a discovery.” One by one, she unscrewed the specimen bottles and let the beetles and crystal spiders crawl back onto the ice. Her uncle watched without a word, and something like a smile crossed his face. On the way back, Mira kept her eyes on the shore. She was no longer searching for a legend. She knew it was out there, alive.",
+      "beyondStandard": [
+        {
+          "quote": "This was no legend from her dreams and no trophy for the Academy.",
+          "explain": "用 no ... and no ... 一口气否定两种看法，dreams 和 Academy 同时扣住原文她的梦想和学院，比标准版的 not a legend or a prize 更贴人物处境。"
+        },
+        {
+          "quote": "The lynx would be measured, photographed and written into reports",
+          "explain": "三个并列的被动动词把“被研究”拆成具体画面，读者能看见开枪的后果，比标准版的一句 end up as a specimen 更具体。"
+        },
+        {
+          "quote": "waited for the wind to tire itself out",
+          "explain": "把风写成会累的东西，既写出风暴的漫长，又自然接到第 2 段首句风暴终于停下。"
+        }
+      ]
+    }
+  }
+}

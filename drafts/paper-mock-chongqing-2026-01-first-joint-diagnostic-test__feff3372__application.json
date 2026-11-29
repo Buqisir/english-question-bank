@@ -1,0 +1,132 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Sir or Madam,\n\nI’m Li Hua, a student from our school. Having learned that our website is collecting plans for the “AI on Campus” activity, I’d like to share my suggestion.\n\nI believe this activity is meaningful. AI is changing the way we study and live, so it is important for us to understand what it can and cannot do. Using it wisely also trains us to think for ourselves instead of copying its answers.\n\nMy suggestion is to hold hands-on workshops in the computer lab. Working in small groups, students could use AI tools to solve a real problem on campus, such as reducing food waste in the canteen, and then present their ideas to the whole school.\n\nI hope my suggestion will be considered.\n\nYours truly,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "写给学校网站的建议信，沿用题面给出的称呼、首句、结束语和署名",
+        "personTense": "以第一人称“我”提建议，谈意义用一般现在时，说做法用 could、would 等情态动词",
+        "readerTone": "读者是学校网站的负责人，彼此不熟，语气礼貌、正式而真诚",
+        "goal": "说明“AI 进校园”活动的意义，并提出一项具体可行的活动建议"
+      },
+      "taskRequires": [
+        "说明“AI 进校园”活动的意义",
+        "提出具体的一项活动建议"
+      ],
+      "thisEssayChooses": "意义从两方面写：了解 AI 能做什么、不能做什么，学会独立思考而不照抄答案；建议选在机房办动手工作坊，分组用 AI 解决食堂浪费这样的校园真问题，再向全校展示。"
+    },
+    "standard": {
+      "essay": "Dear Sir or Madam,\n\nI’m Li Hua, a student from our school. Having learned that our website is collecting plans for the “AI on Campus” activity, I’d like to share my suggestion.\n\nI believe this activity is meaningful. AI is changing the way we study and live, so it is important for us to understand what it can and cannot do. Using it wisely also trains us to think for ourselves instead of copying its answers.\n\nMy suggestion is to hold hands-on workshops in the computer lab. Working in small groups, students could use AI tools to solve a real problem on campus, such as reducing food waste in the canteen, and then present their ideas to the whole school.\n\nI hope my suggestion will be considered.\n\nYours truly,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "说明“AI 进校园”活动的意义",
+          "quote": "AI is changing the way we study and live, so it is important for us to understand what it can and cannot do."
+        },
+        {
+          "point": "提出具体的一项活动建议",
+          "quote": "My suggestion is to hold hands-on workshops in the computer lab."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "接在给定首句后说明写信缘由，点出要提建议。",
+          "items": [
+            {
+              "quote": "Having learned that our website is collecting plans for the “AI on Campus” activity",
+              "explain": "用现在分词短语交代写信的起因，和题面“网站正在征集方案”对应，读者一看就知道这封信回应的是哪件事。"
+            },
+            {
+              "quote": "I’d like to share my suggestion.",
+              "explain": "开门见山说出写信目的，后面两段的意义和建议都由这句引出。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "完成第一个要点：活动的意义，并给出两层理由。",
+          "items": [
+            {
+              "quote": "AI is changing the way we study and live, so it is important for us to understand what it can and cannot do.",
+              "explain": "先摆事实（AI 正在改变学习和生活），再用 so 推出结论，理由不跳步；what it can and cannot do 说明要了解它的长处和局限，比空说“很有意义”具体。"
+            },
+            {
+              "quote": "instead of copying its answers",
+              "explain": "点出学生用 AI 最常见的问题，说明活动要教的是会用而不是依赖，第二层意义由此站得住。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "完成第二个要点：只提一项建议，并写清怎么办。",
+          "items": [
+            {
+              "quote": "My suggestion is to hold hands-on workshops in the computer lab.",
+              "explain": "首句直接亮出建议，讲清办什么、在哪里办，题目只要一项，就集中写这一项。"
+            },
+            {
+              "quote": "such as reducing food waste in the canteen",
+              "explain": "举一个学生身边的真问题，让“用 AI 解决校园问题”落到具体任务上，负责人读完能想象活动怎么开展。"
+            },
+            {
+              "quote": "and then present their ideas to the whole school",
+              "explain": "补上活动的收尾环节，让建议有始有终，也让更多同学受益。"
+            }
+          ]
+        },
+        {
+          "paragraph": 4,
+          "role": "礼貌收尾，请对方考虑建议。",
+          "items": [
+            {
+              "quote": "I hope my suggestion will be considered.",
+              "explain": "建议信落在“请对方采纳”这个下一步上；用被动语态，语气客气，不强求。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "Having learned that ..., I’d like to share my suggestion.",
+          "function": "回应征集类通知时交代缘由、点明目的，一句完成开头。"
+        },
+        {
+          "expression": "it is important for us to understand what it can and cannot do",
+          "function": "说明活动意义时，把“为什么要办”落到学生需要的具体能力上。"
+        },
+        {
+          "expression": "My suggestion is to ...",
+          "function": "直接提出建议，后面接具体做法，建议信主体段的稳妥开头。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Sir or Madam,\n\nI’m Li Hua, a student from our school. Learning that our website is inviting plans for the “AI on Campus” activity, I’m writing to share my idea.\n\nTo begin with, the activity comes at the right time. AI has become part of our daily study, from translation apps to writing assistants, yet many of us use it without knowing where its limits lie. A well-planned activity would teach us to treat AI as a helpful partner rather than a shortcut, and to check its answers with our own judgment.\n\nSpecifically, I suggest organizing hands-on workshops in the computer lab. Students from different countries could team up and use AI tools to tackle a real campus problem, for instance, reducing food waste in the canteen. Each team would then present its solution, so that everyone gains practical skills and teamwork experience.\n\nI would be grateful if you could take my suggestion into consideration.\n\nYours truly,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "说明“AI 进校园”活动的意义",
+          "quote": "A well-planned activity would teach us to treat AI as a helpful partner rather than a shortcut, and to check its answers with our own judgment."
+        },
+        {
+          "point": "提出具体的一项活动建议",
+          "quote": "Specifically, I suggest organizing hands-on workshops in the computer lab."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "from translation apps to writing assistants, yet many of us use it without knowing where its limits lie",
+          "explain": "用 from ... to ... 举出同学们真在用的两类工具，再用 yet 转到“不知道它的局限”，比标准版只说“AI 在改变生活”更具体，也更像学生自己的观察。"
+        },
+        {
+          "quote": "treat AI as a helpful partner rather than a shortcut",
+          "explain": "partner 和 shortcut 一正一反，把“会用而不依赖”说得更形象，搭配 treat ... as ... 地道自然。"
+        },
+        {
+          "quote": "Students from different countries could team up",
+          "explain": "扣住题面“国际学校”的身份，让分组合作多了一层跨文化交流的意义，建议更贴这所学校。"
+        }
+      ]
+    }
+  }
+}

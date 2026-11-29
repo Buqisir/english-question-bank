@@ -1,0 +1,1025 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: Hello! Could I speak to Shirley Lim please?\nM: Sure, just a second. Who’s calling? Sonya?\nW: No, this is Sue from work. （停10秒）",
+      "translationZh": "女：你好！请问雪莉·林在吗？\n男：在，请稍等。请问您是哪位？索尼娅吗？\n女：不是，我是她单位的同事苏。（停10秒）",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "女士打电话要找一位同事，男士接起电话，询问来电的是谁。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "你好！"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "请问雪莉·林在吗？"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "在，请稍等。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "请问您是哪位？"
+        },
+        {
+          "id": "listening-text-1:5",
+          "zh": "索尼娅吗？"
+        },
+        {
+          "id": "listening-text-1:6",
+          "zh": "不是，我是她单位的同事苏。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "M: Would you like some more?\nW: No more, thank you.\nM: Here is to our friendship and health!\nW: Bottoms up! （停10秒）",
+      "translationZh": "男：再来点儿吗？\n女：不用了，谢谢。\n男：为我们的友谊和健康干杯！\n女：干杯！（停10秒）",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "两位朋友相聚，男士问女士还要不要再添一些，随后说起祝福的话。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "再来点儿吗？"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "不用了，谢谢。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "为我们的友谊和健康干杯！"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "干杯！"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: A blouse? I would say...for, like, a nice quality one, like, 500 Thai baht.\nM: Okay. That’s not bad.\nW: Yeah. That’s alright. （停10秒）",
+      "translationZh": "女：女式衬衫？我想想……质量好一点的，大概要500泰铢吧。\n男：好的。还不错。\n女：是啊。还行。（停10秒）",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士说起一件质量好的女式衬衫在当地大概要多少钱，男士作出回应。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "女式衬衫？"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "我想想……质量好一点的，大概要500泰铢吧。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "还不错。"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "是啊。"
+        },
+        {
+          "id": "listening-text-3:6",
+          "zh": "还行。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "M: Ah, you’re from Nepal, right?\nW: Yes, I am.\nM: I was thinking about going there. Could you tell me some good places to visit while I’m in Nepal? （停10秒）",
+      "translationZh": "男：啊，你是尼泊尔人，对吧？\n女：对，我是。\n男：我一直在考虑去那儿。你能告诉我在尼泊尔期间有哪些好地方值得去吗？（停10秒）",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "男士得知女士来自尼泊尔，向她打听那里的情况。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "啊，你是尼泊尔人，对吧？"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "对，我是。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "我一直在考虑去那儿。"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "你能告诉我在尼泊尔期间有哪些好地方值得去吗？"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "M: Morning, Myra.\nW: Oh hi, Arthur!\nM: You’re taking Introduction to Computer Science too?\nW: Looks like it. It’s my only elective this term. （停5秒）",
+      "translationZh": "男：早上好，迈拉。\n女：噢，嗨，亚瑟！\n男：你也选了《计算机科学导论》？\n女：看来是的。这是我这学期唯一的选修课。（停5秒）",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "亚瑟和迈拉早上碰面，聊起这学期的一门计算机课。"
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "M: So Hana, tell me, do you cook much?\nW: Yes, Daniel. I always cook. I always make Chinese or Japanese food. How about you?\nM: Well, I don’t really cook that often. I’m really busy on weekdays. So, I always just get something at the shop. But, during the weekends, I always cook because I really like making food. That’s what I do.\nW: So, do you ever eat out?\nM: Only occasionally, because I don’t have time on weekdays, and I prefer cooking, so not really often. （停10秒）",
+      "translationZh": "男：那么汉娜，跟我说说，你常做饭吗？\n女：常做，丹尼尔。我总是自己做饭，总是做中餐或日料。你呢？\n男：嗯，我不怎么常做饭。我工作日特别忙，所以总是在店里随便买点吃的。不过到了周末，我总会做饭，因为我真的很喜欢做吃的。我就是这样。\n女：那你会出去吃饭吗？\n男：只是偶尔，因为我工作日没时间，而且我更喜欢自己做饭，所以不太常去。（停10秒）",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "汉娜和丹尼尔聊起各自平时怎么解决吃饭的问题。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "那么汉娜，跟我说说，你常做饭吗？"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "常做，丹尼尔。"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "我总是自己做饭。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "我总是做中餐或日料。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "你呢？"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "嗯，我不怎么常做饭。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "我工作日特别忙。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "所以总是在店里随便买点吃的。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "不过到了周末，我总会做饭，因为我真的很喜欢做吃的。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "我就是这样。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "那你会出去吃饭吗？"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "只是偶尔，因为我工作日没时间，而且我更喜欢自己做饭，所以不太常去。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9"
+      ],
+      "transcript": "M: OK, Keri, your father sounds like a very interesting man.\nW: Yes. My dad’s name is Robert. He’s retired now and in his free time he’s building an airplane (wow!) Yeah!\nM: So can he fly a plane as well?\nW: Yeah, he has a private pilot’s license.\nM: Wow, that must be pretty difficult.\nW: Yeah. Well, he used to be an airplane mechanic, so quite a while ago. But yeah, he’s building all the different parts of the plane and fitting them together.\nM: Wow! When is he going to be finished?\nW: I don’t know. His recent e-mail said he’s just putting the tail section on soon. （停10秒）",
+      "translationZh": "男：好的，基丽，听起来你父亲是个很有意思的人。\n女：是的。我爸爸叫罗伯特。他现在退休了，空闲时间在造一架飞机（哇！）是啊！\n男：那他也会开飞机吗？\n女：会，他有私人飞行员执照。\n男：哇，那一定挺难的。\n女：是啊。嗯，他以前是飞机机械师，不过那是很久以前的事了。不过是的，他正在打造飞机的各个部件，再把它们组装起来。\n男：哇！他什么时候能完工？\n女：我不知道。他最近一封邮件说他马上就要装尾翼部分了。（停10秒）",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "男士和基丽聊起她的父亲罗伯特，基丽介绍父亲过去的经历和近况。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "好的，基丽，听起来你父亲是个很有意思的人。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "是的。"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "我爸爸叫罗伯特。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "他现在退休了，空闲时间在造一架飞机（哇！）"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "是啊！"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "那他也会开飞机吗？"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "会，他有私人飞行员执照。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "哇，那一定挺难的。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "是啊。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "嗯，他以前是飞机机械师，不过那是很久以前的事了。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "不过是的，他正在打造飞机的各个部件，再把它们组装起来。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "哇！"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "他什么时候能完工？"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "我不知道。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "他最近一封邮件说他马上就要装尾翼部分了。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:10",
+        "question:listening:11",
+        "question:listening:12"
+      ],
+      "transcript": "W: I’ve been planning to ask you for some advice about restaurants. I need to book somewhere to celebrate my sister’s 30th birthday, and I like the sound of that place you went for your mum’s 50th.\nM: The Junction. Yeah, I definitely recommend that for a special occasion.\nW: Where is it again? I can’t remember.\nM: It’s on Grayson Street.\nW: Oh, that’s good.\nM: Yes, the location’s perfect, but that’s not necessarily why I’d recommend it. The food’s amazing.\nW: Is it really expensive?\nM: It’s certainly not cheap, but for a special occasion I think it’s fine. It’s got a great atmosphere and before dinner you can go up on the roof and have a drink. It’s really nice up there, but you need to book.\nW: Hmm... sounds good. （停15秒）",
+      "translationZh": "女：我一直想问问你餐厅方面的建议。我得订个地方给我姐姐过30岁生日，我觉得你给你妈妈过50岁生日去的那家听起来不错。\n男：“交汇”餐厅。是的，特殊场合我绝对推荐那里。\n女：它在哪儿来着？我记不起来了。\n男：在格雷森街。\n女：噢，那挺好。\n男：是的，位置是很好，但我推荐它倒不一定是因为这个。那儿的菜好吃极了。\n女：很贵吗？\n男：肯定不便宜，不过特殊场合我觉得还可以。那里氛围很好，晚饭前还可以上屋顶喝一杯。上面真的很不错，不过得提前预订。\n女：嗯……听起来不错。（停15秒）",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士想订一家餐厅为家人庆祝生日，男士向她推荐自己去过的一家并介绍情况。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "我一直想问问你餐厅方面的建议。"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "我得订个地方给我姐姐过30岁生日，我觉得你给你妈妈过50岁生日去的那家听起来不错。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "“交汇”餐厅。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "是的，特殊场合我绝对推荐那里。"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "它在哪儿来着？"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "我记不起来了。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "在格雷森街。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "噢，那挺好。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "是的，位置是很好，但我推荐它倒不一定是因为这个。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "那儿的菜好吃极了。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "很贵吗？"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "肯定不便宜，不过特殊场合我觉得还可以。"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "那里氛围很好，晚饭前还可以上屋顶喝一杯。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "上面真的很不错，不过得提前预订。"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "嗯……"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "听起来不错。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:13",
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: Now, then, Mr., uh, Johnson. How can I help you?\nM: Well, I’m thinking about transferring, but I’m, I’m not sure... I was hoping you could help me make a decision.\nW: I’ll try. Which university are you thinking of transferring to? And why do you want to leave Hillside University?\nM: Um... I’m thinking of going to Central University, because it’s in my hometown. I’ve been kind of homesick this year.\nW: I see. And would you keep the same major if you transferred?\nM: Yeah, I would. The credits I’ve earned here will transfer to Central.\nW: Why did you choose to come to Hillside University in the first place?\nM: Um, firstly you have a great business school. And secondly I wanted to get away from home.\nW: You’re right, Mr. Johnson, we do have an excellent business school. But, so does Central. The thing is, you’ve got almost a year under your belt here now. At Central, you’ll be starting from scratch.\nM: Yeah, I know that. But I’m a little bit familiar with Central. I had older friends who went there, and I visited it before I came here.\nW: You know, freshman year is usually the hardest. （停20秒）",
+      "translationZh": "女：好了，嗯，约翰逊先生。有什么能帮你的？\n男：嗯，我在考虑转学，但我，我拿不准……我希望您能帮我做个决定。\n女：我试试。你想转到哪所大学？你为什么想离开希尔赛德大学？\n男：嗯……我在考虑去中央大学，因为它在我的家乡。我今年有点想家。\n女：明白了。如果转学，你还会读同一个专业吗？\n男：会的。我在这里修到的学分可以转到中央大学。\n女：你当初为什么选择来希尔赛德大学？\n男：嗯，首先你们有很棒的商学院。其次我想离家远一点。\n女：你说得对，约翰逊先生，我们的商学院确实很优秀。不过中央大学的也一样。问题是，你在这里已经读了快一年了。到了中央大学，你就得从零开始。\n男：是的，这我知道。不过我对中央大学还算有点了解。我有几个比我年长的朋友在那儿读过，来这里之前我也去看过。\n女：要知道，大一通常是最难的。（停20秒）",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "约翰逊向学校一位女老师求助，谈自己拿不定主意的一个决定。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "好了，嗯，约翰逊先生。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "有什么能帮你的？"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "嗯，我在考虑转学，但我，我拿不准……"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "我希望您能帮我做个决定。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "我试试。"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "你想转到哪所大学？"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "你为什么想离开希尔赛德大学？"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "嗯……"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "我在考虑去中央大学，因为它在我的家乡。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "我今年有点想家。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "明白了。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "如果转学，你还会读同一个专业吗？"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "会的。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "我在这里修到的学分可以转到中央大学。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "你当初为什么选择来希尔赛德大学？"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "嗯，首先你们有很棒的商学院。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "其次我想离家远一点。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "你说得对，约翰逊先生，我们的商学院确实很优秀。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "不过中央大学的也一样。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "问题是，你在这里已经读了快一年了。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "到了中央大学，你就得从零开始。"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "是的，这我知道。"
+        },
+        {
+          "id": "listening-text-9:23",
+          "zh": "不过我对中央大学还算有点了解。"
+        },
+        {
+          "id": "listening-text-9:24",
+          "zh": "我有几个比我年长的朋友在那儿读过，来这里之前我也去看过。"
+        },
+        {
+          "id": "listening-text-9:25",
+          "zh": "要知道，大一通常是最难的。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "M: Good morning and welcome to City Football Club.\nI’d like to give you some useful information about your visit to the stadium today and then we’ll start the tour. I can see lots of children here today, so just to let mums and dads know a few things. The stadium has lots of stairs and the players’ tunnel is very dark. Please don’t let your children wander off on their own, even for a minute. We don’t want any accidents or anyone getting frightened.\nCameras are permitted everywhere and you can take pictures of your child taking a shot. It’s very hot and sunny out on the field today. You can get food and drink at the cafe and I really recommend the healthy lunch boxes for children. Also in the cafe, children are invited to do a football themed drawing. We’ll pick the best one at the end of the afternoon, so don’t forget to put your name and contact details on the back. That way if you’ve left the stadium before then, we’ll send your prize, but sadly we can’t return drawings. （停20秒）",
+      "translationZh": "男：早上好，欢迎来到城市足球俱乐部。\n我想先给大家介绍一些今天参观球场的有用信息，然后我们就开始参观。我看到今天来了很多孩子，所以有几件事要告诉各位爸爸妈妈。球场里楼梯很多，球员通道也很黑。请不要让孩子独自走开，哪怕一分钟也不行。我们不希望发生任何意外，也不希望有人受到惊吓。\n各处都允许拍照，您可以给孩子拍下射门的照片。今天球场上又热又晒。您可以在咖啡馆买到食物和饮料，我特别推荐儿童健康午餐盒。另外，咖啡馆里还邀请孩子们画一幅以足球为主题的画。我们会在下午结束时选出最好的一幅，所以别忘了在画的背面写上名字和联系方式。这样如果那时您已经离开球场，我们会把奖品寄给您，不过很遗憾，画作不能退还。（停20秒）",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "日常体育活动"
+      },
+      "summaryZh": "城市足球俱乐部的讲解员欢迎来参观的家庭，在参观开始前向大家讲话。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "早上好，欢迎来到城市足球俱乐部。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "我想先给大家介绍一些今天参观球场的有用信息，然后我们就开始参观。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "我看到今天来了很多孩子，所以有几件事要告诉各位爸爸妈妈。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "球场里楼梯很多，球员通道也很黑。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "请不要让孩子独自走开，哪怕一分钟也不行。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "我们不希望发生任何意外，也不希望有人受到惊吓。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "各处都允许拍照，您可以给孩子拍下射门的照片。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "今天球场上又热又晒。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "您可以在咖啡馆买到食物和饮料，我特别推荐儿童健康午餐盒。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "另外，咖啡馆里还邀请孩子们画一幅以足球为主题的画。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "我们会在下午结束时选出最好的一幅，所以别忘了在画的背面写上名字和联系方式。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "这样如果那时您已经离开球场，我们会把奖品寄给您，不过很遗憾，画作不能退还。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "电话要找的是谁？",
+      "optionTranslationsZh": {
+        "A": "索尼娅。",
+        "B": "雪莉。",
+        "C": "苏。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Could I speak to Shirley Lim please?"
+      },
+      "reasonZh": "女士一开口就要找雪莉（Shirley Lim），电话要找的人就是她，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "索尼娅是男士猜错的来电人名字（Sonya?），女士马上否认（No），她并不是被找的人。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "苏是打电话的女士自己（this is Sue from work），她是找人的一方，不是被找的人。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "两位说话人现在在做什么？",
+      "optionTranslationsZh": {
+        "A": "锻炼。",
+        "B": "喝酒。",
+        "C": "比赛。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Here is to our friendship and health!"
+      },
+      "reasonZh": "男士先劝对方再来点儿（some more），又说为友谊和健康干杯（Here is to …），女士回应“干杯”（Bottoms up），可见两人正在喝酒，选 B。"
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "男士认为这个价格怎么样？",
+      "optionTranslationsZh": {
+        "A": "太高。",
+        "B": "相当低。",
+        "C": "还算可以接受。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "That’s not bad."
+      },
+      "reasonZh": "女士说一件好衬衫约 500 泰铢，男士回答还不错（not bad），也就是这个价格可以接受，选 C。"
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "男士打算做什么？",
+      "optionTranslationsZh": {
+        "A": "去旅行。",
+        "B": "出国留学。",
+        "C": "看望朋友。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Could you tell me some good places to visit while I’m in Nepal?"
+      },
+      "reasonZh": "男士说一直考虑去尼泊尔（going there），又请对方推荐在那儿可去的好地方（good places to visit），可见他打算去旅行，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "录音里的 visit 指去尼泊尔的景点游览（places to visit），男士没有提到要去看望哪位朋友。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "两位说话人是什么关系？",
+      "optionTranslationsZh": {
+        "A": "同学。",
+        "B": "老板和职员。",
+        "C": "老师和学生。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "You’re taking Introduction to Computer Science too?"
+      },
+      "reasonZh": "男士问迈拉是不是也选了《计算机科学导论》（taking … too），迈拉说这是她这学期唯一的选修课（my only elective），两人选同一门课，是同学，选 A。"
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "说话人主要在谈论什么？",
+      "optionTranslationsZh": {
+        "A": "做饭。",
+        "B": "购物。",
+        "C": "工作。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "So Hana, tell me, do you cook much?"
+      },
+      "reasonZh": "男士开头就问汉娜常不常做饭（do you cook much），接着两人各说多久做一次饭、是否出去吃，都围绕做饭，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "去店里（at the shop）只是丹尼尔说工作日太忙时随便买点吃的，是一笔带过的细节。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "丹尼尔为什么不常出去吃饭？",
+      "optionTranslationsZh": {
+        "A": "他不喜欢餐馆的饭菜。",
+        "B": "他一周每天都太忙。",
+        "C": "他喜欢做饭，而且工作日很忙。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Only occasionally, because I don’t have time on weekdays, and I prefer cooking, so not really often."
+      },
+      "reasonZh": "丹尼尔给了两个原因：工作日没时间（don’t have time on weekdays），而且更喜欢自己做饭（prefer cooking），选项把两点合在一起，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "录音里的 like 和 food 出自他周末做饭的理由（I really like making food），说的是喜欢做吃的，没说不喜欢餐馆饭菜。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "丹尼尔只说工作日忙（busy on weekdays），周末他还会在家做饭，并不是一周每天都忙。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "基丽的父亲现在是做什么的？",
+      "optionTranslationsZh": {
+        "A": "他是飞机驾驶员。",
+        "B": "他已经退休了。",
+        "C": "他是机械师。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "He’s retired now and in his free time he’s building an airplane"
+      },
+      "reasonZh": "基丽说父亲现在已经退休（retired now），选项沿用原词，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "录音只说他有私人飞行员执照（private pilot’s license），会开飞机，并不是以驾驶飞机为职业。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "机械师是他以前的工作（used to be an airplane mechanic），而且是很久以前的事，不是现在。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "罗伯特最近在做什么？",
+      "optionTranslationsZh": {
+        "A": "练习考飞行员执照。",
+        "B": "修理一架旧飞机。",
+        "C": "制造一架新飞机。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "But yeah, he’s building all the different parts of the plane and fitting them together."
+      },
+      "reasonZh": "“造一架新飞机”就是基丽说的父亲在打造飞机的各个部件并组装起来（building all the different parts … fitting them together），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "执照他已经有了（he has a private pilot’s license），不需要再为考执照练习。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "录音里的 plane 是他正在亲手造的飞机，他当飞机机械师（airplane mechanic）是很久以前的事，没说在修旧飞机。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士为什么想找一家餐厅？",
+      "optionTranslationsZh": {
+        "A": "为她妈妈过生日。",
+        "B": "为她姐姐过生日。",
+        "C": "为她自己过生日。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I need to book somewhere to celebrate my sister’s 30th birthday, and I like the sound of that place you went for your mum’s 50th."
+      },
+      "reasonZh": "女士说要订个地方给姐姐过 30 岁生日（my sister’s 30th birthday），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "妈妈过生日是男士的事：那家店是男士给他妈妈过 50 岁生日时去的（your mum’s 50th）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "要过 30 岁生日的是女士的姐姐，女士没有说要给自己过生日。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "下列哪一项是推荐这家餐厅的理由之一？",
+      "optionTranslationsZh": {
+        "A": "周边环境安静。",
+        "B": "饭菜便宜。",
+        "C": "氛围很好。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "It’s got a great atmosphere and before dinner you can go up on the roof and have a drink."
+      },
+      "reasonZh": "男士介绍时说那里氛围很好（great atmosphere），选项沿用原词，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "男士夸的是菜好吃（The food’s amazing），说到价格时却说肯定不便宜（certainly not cheap）。"
+        },
+        {
+          "label": "A",
+          "explanationZh": "男士提到位置很好（the location’s perfect），又说这不一定是他推荐的原因，也没说环境安静。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "餐厅的客人可以在屋顶上做什么？",
+      "optionTranslationsZh": {
+        "A": "喝一杯。",
+        "B": "看书。",
+        "C": "享用饭菜。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "It’s got a great atmosphere and before dinner you can go up on the roof and have a drink."
+      },
+      "reasonZh": "男士说晚饭前可以上屋顶喝一杯（go up on the roof and have a drink），选项沿用原词，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "录音里的 book 是动词“预订”（you need to book），说的是要提前订位，不是看书。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "菜好吃（The food’s amazing）是在夸餐厅的饭菜，屋顶上说的是晚饭前喝一杯。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士打算做什么？",
+      "optionTranslationsZh": {
+        "A": "多修一些学分。",
+        "B": "换专业。",
+        "C": "转到另一所大学。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’m thinking of going to Central University, because it’s in my hometown."
+      },
+      "reasonZh": "约翰逊想离开希尔赛德大学，考虑去中央大学（thinking of going to Central University），就是转到另一所大学，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "学分是他已经修到的（The credits I’ve earned here），他说这些学分能转到中央大学，并不是要多修学分。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "女士问转学后是否读同一专业，他回答会的（Yeah, I would），并不换专业。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士在希尔赛德大学感觉怎么样？",
+      "optionTranslationsZh": {
+        "A": "想家。",
+        "B": "压力大。",
+        "C": "无聊。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I’ve been kind of homesick this year."
+      },
+      "reasonZh": "约翰逊直接说今年有点想家（homesick），选项沿用原词，选 A。"
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "约翰逊先生当初选择希尔赛德大学的原因之一是什么？",
+      "optionTranslationsZh": {
+        "A": "它就在他的家乡。",
+        "B": "它有一流的商学院。",
+        "C": "他年长的朋友是从那里毕业的。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Um, firstly you have a great business school."
+      },
+      "reasonZh": "“一流的商学院”就是他说的当初选这里的第一个理由：这里的商学院很棒（great business school），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "在他家乡的是他想转去的中央大学（it’s in my hometown），他当初来希尔赛德反而是想离家远一点（get away from home）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "年长的朋友读的是中央大学（older friends who went there），这是他了解中央大学的原因，与希尔赛德无关。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "关于男士的打算，女士暗示了什么？",
+      "optionTranslationsZh": {
+        "A": "约翰逊将要从头再来。",
+        "B": "中央大学的商学院更差。",
+        "C": "中央大学的大一更轻松。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "At Central, you’ll be starting from scratch."
+      },
+      "reasonZh": "女士先提醒他在这里已读了快一年（almost a year under your belt），又说到中央大学就得从零开始（starting from scratch），也就是一切要重新来过，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士说中央大学也有优秀的商学院（so does Central），并没有说它更差。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "女士说的是大一通常最难（freshman year is usually the hardest），暗示他转学后要重新经历最难的一年，没说中央大学的大一更轻松。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人在开头主要在做什么？",
+      "optionTranslationsZh": {
+        "A": "介绍城市足球俱乐部。",
+        "B": "提供参观球场的注意事项。",
+        "C": "邀请参观者看一场足球赛。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I’d like to give you some useful information about your visit to the stadium today and then we’ll start the tour."
+      },
+      "reasonZh": "“参观球场的注意事项”就是讲解员开头说的先介绍今天参观球场的有用信息（useful information about your visit to the stadium），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "城市足球俱乐部只出现在欢迎词里（welcome to City Football Club），接下来讲的是参观时要注意什么，并没有介绍俱乐部。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "录音里的 invited 和 football 出自邀请孩子画足球主题的画（invited to do a football themed drawing），没有邀请大家看比赛。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人为什么提醒家长注意球员通道？",
+      "optionTranslationsZh": {
+        "A": "对孩子来说太拥挤。",
+        "B": "很黑，可能让人害怕。",
+        "C": "只对成年参观者开放。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "The stadium has lots of stairs and the players’ tunnel is very dark."
+      },
+      "reasonZh": "讲解员说球员通道很黑（very dark），随后又说不希望有人受到惊吓（anyone getting frightened），合起来就是通道黑、可能吓到孩子，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "录音里的 children 是说今天来了很多孩子（lots of children），通道的问题是黑，没说拥挤。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "画的内容应该是关于什么的？",
+      "optionTranslationsZh": {
+        "A": "足球。",
+        "B": "球场。",
+        "C": "咖啡馆。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Also in the cafe, children are invited to do a football themed drawing."
+      },
+      "reasonZh": "讲解员说孩子们要画以足球为主题的画（football themed drawing），选项沿用原词，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "球场（stadium）是今天参观的地方，画的主题是足球，不是球场。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "咖啡馆（in the cafe）是画画的地点，不是画的内容。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "孩子们要参加绘画比赛该做什么？",
+      "optionTranslationsZh": {
+        "A": "在参观正式开始前画完。",
+        "B": "把画直接交给导游。",
+        "C": "在画的背面写上联系方式。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "We’ll pick the best one at the end of the afternoon, so don’t forget to put your name and contact details on the back."
+      },
+      "reasonZh": "“在背面写上联系方式”就是讲解员提醒的别忘了在画的背面写上名字和联系方式（put your name and contact details on the back），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "before 出自领奖安排：评选前已离开球场也会寄奖品（left the stadium before then）；参观开始（start the tour）说的是讲解完就出发，没要求那之前画完。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "录音只说下午结束时选出最好的一幅（pick the best one），没有让孩子把画交给导游。"
+        }
+      ]
+    }
+  }
+}

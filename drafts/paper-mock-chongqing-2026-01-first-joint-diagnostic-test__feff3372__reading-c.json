@@ -1,0 +1,792 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c": {
+      "overview": "文章介绍《开放思维》期刊上的一项研究：研究人员让人们通过图片、视频等判断哪个绳结更结实，人们一再失败，偶尔猜对也理由不对，说明绳结是人类物理推理中的一个新盲点。",
+      "fullTranslationZh": "研究人员给人们看两个绳结的图片，让他们指出更结实的那个。他们指不出来。研究人员又给他们看每个绳结的视频，视频里绳结慢慢转动，好让他们仔细看个够。他们还是失败了。即使研究人员把每个绳结和它的结构示意图放在一起给他们看，人们也还是做不到。\n这项发表在《开放思维》期刊上的研究揭示了我们物理推理中的一个新盲点。这个实验出自费尔斯通实验室的博士生肖莱·克鲁姆的构想。克鲁姆研究直觉物理学，也就是人们仅凭观察就能对周围环境了解到什么，她怀疑绳结可能是一个少见的盲点。\n“人们时时刻刻都在预测世界上的物理现象会如何发展，但绳结的某些地方让我觉得不那么直观，”克鲁姆说，“你不需要碰一堆书就能判断它稳不稳。你不必摸一个保龄球，也能猜出它会撞倒多少个球瓶。”\n研究人员向参与者展示了四种物理特征相似、但强度各不相同的绳结。参与者被要求每次看两个绳结，并指出更结实的那个。\n参与者始终判断错误。更重要的是，在他们少数几次猜对时，理由也是错的——他们指出的绳结特征与其强度毫无关系。这些绳结从现有最结实的基本绳结之一，到一种弱到轻轻一碰就会松开的绳结不等。即使这两个并排放在一起，人们也指不出结实的那个。\n人类的心理系统就是无法从绳结的特征中确定任何物理知识。克鲁姆说，像绳子这样的非刚性物体，可能比固体更难让人进行推理。“这是一个很好的案例，说明我们在推理周围环境的能力方面还有多少悬而未决的问题。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-1",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2",
+          "sourceText": "Croom, who studies intuitive (直觉的) physics, or what people understand about the environment just from looking at it, suspected knots might be a rare blind spot.",
+          "displayText": "Croom, who studies intuitive (直觉的) physics, or what people understand about the environment just from looking at it, suspected knots might be a rare blind spot.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:28"
+          ],
+          "translationZh": "克鲁姆研究直觉物理学，也就是人们仅凭观察就能对周围环境了解到什么，她怀疑绳结可能是一个少见的盲点。",
+          "analysisZh": "主干是 Croom … suspected knots might be a rare blind spot（克鲁姆怀疑绳结可能是个少见的盲点），suspected 后面是省略了 that 的宾语从句。两个逗号之间的 who studies intuitive physics, or what people understand … 是非限制性定语从句，修饰 Croom；其中 or 引出的 what 从句解释 intuitive physics 是什么，意为“人们仅凭观察对环境的了解”。just from looking at it 点出“只靠看”，这正是实验要测的。",
+          "underlineRanges": [
+            {
+              "start": 7,
+              "end": 42,
+              "quote": "who studies intuitive (直觉的) physics"
+            },
+            {
+              "start": 92,
+              "end": 115,
+              "quote": "just from looking at it"
+            },
+            {
+              "start": 117,
+              "end": 159,
+              "quote": "suspected knots might be a rare blind spot"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-2",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5",
+          "sourceText": "What’s more, the few times they guessed right, they did so for the wrong reasons, pointing to aspects of the knot that had nothing to do with its strength.",
+          "displayText": "What’s more, the few times they guessed right, they did so for the wrong reasons, pointing to aspects of the knot that had nothing to do with its strength.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:30"
+          ],
+          "translationZh": "更重要的是，在他们少数几次猜对时，理由也是错的——他们指出的绳结特征与其强度毫无关系。",
+          "analysisZh": "主干是 they did so for the wrong reasons（他们这样做的理由是错的），did so 指代前面的 guessed right。句首 the few times they guessed right 是名词短语作时间状语，相当于 when they guessed right。句末 pointing to aspects … 是现在分词短语，说明他们具体怎么做；that had nothing to do with its strength 是定语从句，修饰 aspects，its 指 the knot。",
+          "underlineRanges": [
+            {
+              "start": 13,
+              "end": 45,
+              "quote": "the few times they guessed right"
+            },
+            {
+              "start": 47,
+              "end": 80,
+              "quote": "they did so for the wrong reasons"
+            },
+            {
+              "start": 119,
+              "end": 154,
+              "quote": "had nothing to do with its strength"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:1"
+              ],
+              "start": 0,
+              "end": 117,
+              "quote": "研究人员给人们看两个绳结的图片，让他们指出更结实的那个。他们指不出来。研究人员又给他们看每个绳结的视频，视频里绳结慢慢转动，好让他们仔细看个够。他们还是失败了。即使研究人员把每个绳结和它的结构示意图放在一起给他们看，人们也还是做不到。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2"
+              ],
+              "start": 118,
+              "end": 228,
+              "quote": "这项发表在《开放思维》期刊上的研究揭示了我们物理推理中的一个新盲点。这个实验出自费尔斯通实验室的博士生肖莱·克鲁姆的构想。克鲁姆研究直觉物理学，也就是人们仅凭观察就能对周围环境了解到什么，她怀疑绳结可能是一个少见的盲点。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:3"
+              ],
+              "start": 229,
+              "end": 321,
+              "quote": "“人们时时刻刻都在预测世界上的物理现象会如何发展，但绳结的某些地方让我觉得不那么直观，”克鲁姆说，“你不需要碰一堆书就能判断它稳不稳。你不必摸一个保龄球，也能猜出它会撞倒多少个球瓶。”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:4"
+              ],
+              "start": 322,
+              "end": 377,
+              "quote": "研究人员向参与者展示了四种物理特征相似、但强度各不相同的绳结。参与者被要求每次看两个绳结，并指出更结实的那个。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5"
+              ],
+              "start": 378,
+              "end": 492,
+              "quote": "参与者始终判断错误。更重要的是，在他们少数几次猜对时，理由也是错的——他们指出的绳结特征与其强度毫无关系。这些绳结从现有最结实的基本绳结之一，到一种弱到轻轻一碰就会松开的绳结不等。即使这两个并排放在一起，人们也指不出结实的那个。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:6"
+              ],
+              "start": 493,
+              "end": 591,
+              "quote": "人类的心理系统就是无法从绳结的特征中确定任何物理知识。克鲁姆说，像绳子这样的非刚性物体，可能比固体更难让人进行推理。“这是一个很好的案例，说明我们在推理周围环境的能力方面还有多少悬而未决的问题。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-c-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:28"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2",
+                "start": 171,
+                "end": 331,
+                "quote": "Croom, who studies intuitive (直觉的) physics, or what people understand about the environment just from looking at it, suspected knots might be a rare blind spot."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p2",
+                "start": 61,
+                "end": 110,
+                "quote": "克鲁姆研究直觉物理学，也就是人们仅凭观察就能对周围环境了解到什么，她怀疑绳结可能是一个少见的盲点。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-c-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:30"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5",
+                "start": 42,
+                "end": 197,
+                "quote": "What’s more, the few times they guessed right, they did so for the wrong reasons, pointing to aspects of the knot that had nothing to do with its strength."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p5",
+                "start": 10,
+                "end": 53,
+                "quote": "更重要的是，在他们少数几次猜对时，理由也是错的——他们指出的绳结特征与其强度毫无关系。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-28-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2",
+                "start": 171,
+                "end": 331,
+                "quote": "Croom, who studies intuitive (直觉的) physics, or what people understand about the environment just from looking at it, suspected knots might be a rare blind spot."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p2",
+                "start": 61,
+                "end": 110,
+                "quote": "克鲁姆研究直觉物理学，也就是人们仅凭观察就能对周围环境了解到什么，她怀疑绳结可能是一个少见的盲点。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-28-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:4",
+                "start": 105,
+                "end": 191,
+                "quote": "People were asked to look at the knots, two at a time, and point to the strongest one."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p4",
+                "start": 31,
+                "end": 55,
+                "quote": "参与者被要求每次看两个绳结，并指出更结实的那个。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-29-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:3",
+                "start": 1,
+                "end": 140,
+                "quote": "People make predictions all the time about how the physics of the world will play out but something about knots didn’t feel intuitive to me"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p3",
+                "start": 25,
+                "end": 42,
+                "quote": "但绳结的某些地方让我觉得不那么直观"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-30-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5",
+                "start": 42,
+                "end": 197,
+                "quote": "What’s more, the few times they guessed right, they did so for the wrong reasons, pointing to aspects of the knot that had nothing to do with its strength."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p5",
+                "start": 10,
+                "end": 53,
+                "quote": "更重要的是，在他们少数几次猜对时，理由也是错的——他们指出的绳结特征与其强度毫无关系。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-31-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2",
+                "start": 0,
+                "end": 86,
+                "quote": "The study in the journal Open Mind reveals a new blind spot in our physical reasoning."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p2",
+                "start": 0,
+                "end": 34,
+                "quote": "这项发表在《开放思维》期刊上的研究揭示了我们物理推理中的一个新盲点。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-31-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:6",
+                "start": 0,
+                "end": 110,
+                "quote": "The human psychological system just fails to ascertain any physical knowledge from the properties of the knot."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c-p6",
+                "start": 0,
+                "end": 27,
+                "quote": "人类的心理系统就是无法从绳结的特征中确定任何物理知识。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先写实验现象：人们无论看图片、视频还是示意图都判断不出绳结强弱；再点明研究发现，介绍研究者 Croom 及她的猜想和动机，接着交代实验设计和结果，最后总结这一盲点及其意义。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:1",
+            "summary": "研究人员用图片、转动的视频和结构示意图让人判断哪个绳结更结实，人们都失败了。",
+            "function": "用实验现象开篇，引起兴趣"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2",
+            "summary": "这项研究揭示了物理推理的新盲点；研究者 Croom 研究直觉物理，怀疑绳结是盲点。",
+            "function": "点明研究发现，交代研究者和她的猜想"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:3",
+            "summary": "Croom 以书堆和保龄球为例，说明很多物理判断一看就行，绳结却不直观。",
+            "function": "用对比说明研究动机"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:4",
+            "summary": "研究让参与者每次看两个外观相似、强度不同的绳结，指出更结实的一个。",
+            "function": "介绍实验设计"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5",
+            "summary": "参与者始终判断错误，偶尔猜对理由也不对，强弱悬殊的两个结也分不出。",
+            "function": "呈现实验结果"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:6",
+            "summary": "人无法从绳结的特征获得物理知识，非刚性物体可能更难推理，这项研究显示仍有许多未解问题。",
+            "function": "总结结论并指出研究意义"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:28": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据 Croom 的研究方向和猜想，判断她设计这项研究的目的。",
+      "stemTranslationZh": "Croom 为什么设计这项研究？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看她研究什么、怀疑什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "测试不同种类绳结的强度。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The knots ranged from one of the strongest basic knots in existence to one so weak that it can come undone if you just touch it gently.",
+            "sourceEntity": "The knots",
+            "optionText": "To test the strength of different types of knots.",
+            "optionEntity": "the strength of different types of knots",
+            "explanation": "绳结谁强谁弱研究者事先清楚（from one of the strongest … to one so weak），要测的是人能不能看出来，对象是人的判断，不是绳结本身。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5",
+              "quote": "The knots ranged from one of the strongest basic knots in existence to one so weak that it can come undone if you just touch it gently.",
+              "anchor": "one of the strongest"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "探索预测绳结样式的方法。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "make predictions",
+            "optionText": "predicting",
+            "matchType": "wordFamily",
+            "relationNote": "predicting 与 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:3]] 的 make predictions 同词族：那句是说人们时时都在预测物理世界会怎样，用来引出绳结不直观；研究并不寻找预测绳结样式的方法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:3",
+              "quote": "People make predictions all the time about how the physics of the world will play out but something about knots didn’t feel intuitive to me",
+              "anchor": "make predictions"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "测试人们凭眼睛判断绳结强度的能力。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2",
+              "quote": "Croom, who studies intuitive (直觉的) physics, or what people understand about the environment just from looking at it, suspected knots might be a rare blind spot.",
+              "anchor": "just from looking at it"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:4",
+              "quote": "People were asked to look at the knots, two at a time, and point to the strongest one.",
+              "anchor": "point to the strongest one"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "衡量打绳结的直觉效果。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "intuitive (直觉的) physics",
+            "optionText": "intuitive effects",
+            "matchType": "exact",
+            "relationNote": "intuitive 在原文指 Croom 研究的直觉物理（intuitive physics），即凭观察理解环境；实验里没人动手打结，只是看结、判断强弱。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2",
+              "quote": "Croom, who studies intuitive (直觉的) physics, or what people understand about the environment just from looking at it, suspected knots might be a rare blind spot.",
+              "anchor": "intuitive (直觉的) physics"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "design the study",
+          "sourceRole": "stem",
+          "targetText": "The experiment is the brainchild of a PhD student in Firestone’s lab, Sholei Croom.",
+          "relationType": "locationCue",
+          "targetCue": "brainchild",
+          "sourceZh": "设计这项研究",
+          "targetCueZh": "构想出的成果",
+          "answerText": "what people understand about the environment just from looking at it, suspected knots might be a rare blind spot",
+          "bridgeZh": "接着交代她研究什么、怀疑什么，这就是她的出发点",
+          "note": "题干 design the study 对应原文 brainchild（某人想出的点子）。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2"
+        },
+        {
+          "sourceText": "test the visual judgment of knot strength",
+          "sourceRole": "correctOption",
+          "targetText": "point to the strongest one",
+          "relationType": "paraphrase",
+          "note": "选项把两处合在一起：“凭眼睛判断”出自 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2|just from looking at it]]，她研究人仅凭观察能懂什么（just from looking at it），并怀疑绳结是盲点；“绳结强度”出自 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:4|point to the strongest one]]，实验让人看结、指出最结实的（point to the strongest one），选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:4"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:29": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "comparison"
+      },
+      "questionFocus": "弄清 Croom 提到书堆和保龄球这两个例子，是要和什么作对比。",
+      "stemTranslationZh": "Croom 为什么提到判断“一堆书”和“保龄球”？",
+      "locateBy": "stem",
+      "locateFindZh": "往前看同段 but 后",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "列举直觉物理学研究中的常见任务。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To list common tasks in intuitive physics studies.",
+            "explanation": "书堆和保龄球是日常生活中一看就能判断的事，原文没说它们是直觉物理研究里常用的任务。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "把轻松的判断与判断绳结的难题作对比。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:3",
+              "quote": "People make predictions all the time about how the physics of the world will play out but something about knots didn’t feel intuitive to me",
+              "anchor": "didn’t feel intuitive"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "证明物理推理总是准确的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "People make predictions all the time about how the physics of the world will play out",
+            "sourceHighlight": "all the time",
+            "optionText": "To prove that physical reasoning is always accurate.",
+            "optionHighlight": "always accurate",
+            "explanation": "all the time 是说人们时时都在预测，不是说每次都准；这两个例子恰恰是拿来和判断失灵的绳结作对照的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:3",
+              "quote": "People make predictions all the time about how the physics of the world will play out but something about knots didn’t feel intuitive to me",
+              "anchor": "all the time"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "论证判断时需要触摸物体。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "You don’t need to touch a pile of books to judge its stability.",
+            "sourceHighlight": "don’t need to touch",
+            "optionText": "To argue for the need to touch objects for judgment.",
+            "optionHighlight": "the need to touch objects",
+            "explanation": "原文说的是不用碰（don’t need to touch、don’t have to feel）就能判断，选项改成了需要触摸。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:3",
+              "quote": "You don’t need to touch a pile of books to judge its stability.",
+              "anchor": "don’t need to touch"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "pile of books",
+          "sourceRole": "stem",
+          "targetText": "“You don’t need to touch a pile of books to judge its stability. You don’t have to feel a bowling ball to guess how many pins it will knock over.”",
+          "relationType": "locationCue",
+          "answerText": "but something about knots didn’t feel intuitive to me",
+          "bridgeZh": "两个例子都是一看就能判断的事，用来反衬绳结不直观",
+          "note": "题干 pile of books 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:3"
+        },
+        {
+          "sourceText": "contrast easy judgments with the knot challenge",
+          "sourceRole": "correctOption",
+          "targetText": "You don’t need to touch a pile of books to judge its stability.",
+          "relationType": "paraphrase",
+          "note": "选项的“轻松的判断”指书堆稳不稳、保龄球能撞倒几个瓶，不用碰就能判断（don’t need to touch）；“绳结难题”指 Croom 前面说的绳结不直观（didn’t feel intuitive）。两相对照，衬出看绳结之难，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:3"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:30": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从参与者猜对时的表现，推断他们靠的是什么。",
+      "stemTranslationZh": "关于研究中的参与者，可以推断出什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看猜对的那几次",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "看转动的视频时他们表现更好。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "They still failed.",
+            "sourceHighlight": "still failed",
+            "optionText": "They performed better when shown turning videos.",
+            "optionHighlight": "performed better",
+            "explanation": "视频里绳结慢慢转、能看个够（a good long look），似乎该好些，但原文紧接着说他们还是失败了（still failed）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:1",
+              "quote": "They still failed.",
+              "anchor": "still failed"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "他们根据关键特征正确辨认出了绳结。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "pointing to aspects of the knot that had nothing to do with its strength",
+            "sourceHighlight": "had nothing to do with its strength",
+            "optionText": "They correctly identified knots based on key features.",
+            "optionHighlight": "based on key features",
+            "explanation": "参与者始终判断错误（consistently incorrect），偶尔猜对时指的也是和强度无关的地方，不是关键特征。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5",
+              "quote": "What’s more, the few times they guessed right, they did so for the wrong reasons, pointing to aspects of the knot that had nothing to do with its strength.",
+              "anchor": "had nothing to do with its strength"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "他们猜对时依据的并不是相关线索。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5",
+              "quote": "What’s more, the few times they guessed right, they did so for the wrong reasons, pointing to aspects of the knot that had nothing to do with its strength.",
+              "anchor": "for the wrong reasons"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "他们完全没有打绳结的亲身经验。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "They lacked any personal experience with tying knots.",
+            "explanation": "原文没交代参与者会不会打结、打没打过，只说他们看不出哪个结更结实。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "participants",
+          "sourceRole": "stem",
+          "targetText": "Participants were consistently incorrect.",
+          "relationType": "locationCue",
+          "answerText": "the few times they guessed right, they did so for the wrong reasons, pointing to aspects of the knot that had nothing to do with its strength",
+          "bridgeZh": "What’s more 往下补充：就连少数几次猜对也有问题",
+          "note": "题干 participants 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5"
+        },
+        {
+          "sourceText": "not based on relevant clues",
+          "sourceRole": "correctOption",
+          "targetText": "had nothing to do with its strength",
+          "relationType": "paraphrase",
+          "note": "选项的“不是基于相关线索”就是原文的“指出的地方与强度毫无关系”（had nothing to do with its strength）：猜对只是碰巧，判断的依据并不对，选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:31": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括全文所写研究的发现，选出最贴切的标题。",
+      "stemTranslationZh": "下列哪项是本文的最佳标题？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:1]] 的实验结果读起，再看 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2]] 怎样概括这项研究的发现",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "不同种类绳结简介",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "A Brief Introduction to Different Types of Knots",
+            "explanation": "原文只说实验用了四种外观相似、强度不同的结，没有介绍各种结的名称和打法；重点是人看不出强弱。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "人类感知的新盲点被发现",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2",
+              "quote": "The study in the journal Open Mind reveals a new blind spot in our physical reasoning.",
+              "anchor": "a new blind spot"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:6",
+              "quote": "The human psychological system just fails to ascertain any physical knowledge from the properties of the knot.",
+              "anchor": "fails to ascertain any physical knowledge"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "直觉物理如何帮助理解世界",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "The human psychological system just fails to ascertain any physical knowledge from the properties of the knot.",
+            "sourceHighlight": "fails to ascertain any physical knowledge",
+            "optionText": "How Intuitive Physics Helps Understand the World",
+            "optionHighlight": "Helps Understand the World",
+            "explanation": "直觉物理只是 Croom 的研究领域，研究发现的恰恰是凭直觉判断在绳结上失灵（fails to ascertain），不是它怎样帮人理解世界。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:6",
+              "quote": "The human psychological system just fails to ascertain any physical knowledge from the properties of the knot.",
+              "anchor": "fails to ascertain"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为什么有些人更善于判断绳结强度",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Why Some People Are Better at Judging Knot Strength",
+            "explanation": "原文没比较哪些人更会判断；参与者普遍判断错误（consistently incorrect），偶尔猜对也是理由不对。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "A New Blind Spot in Human Perception Found",
+          "sourceRole": "correctOption",
+          "targetText": "reveals a new blind spot in our physical reasoning",
+          "relationType": "paraphrase",
+          "note": "全文写的都是一件事：人光看绳结判断不出它结不结实。[[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:1]] 和 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:5]] 写人们一再判断错误，[[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2]] 把这一发现称作物理推理中的新盲点（a new blind spot），[[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:6]] 说人无法从绳结的特征得出物理知识；标题的“发现人类感知的新盲点”正好概括了这项研究，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-c:2"
+        }
+      ]
+    }
+  }
+}

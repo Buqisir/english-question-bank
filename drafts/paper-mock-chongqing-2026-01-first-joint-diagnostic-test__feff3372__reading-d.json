@@ -1,0 +1,759 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d": {
+      "overview": "文章介绍一篇发表在《自然》上的论文观点：植树和基于自然的方案不能代替减排。科学家 Weaver 批评企业靠购买碳信用额度抵消排放，指出现有净零理解忽视了时间跨度，主张地质净零。",
+      "fullTranslationZh": "光靠植树无法阻止全球变暖，基于自然的气候解决方案也不是继续排放的许可证。这就是一组气候科学家去年秋天在《自然》杂志上发表的一篇论文所传达的深层信息。\n其中一位科学家韦弗说，越来越多的化石燃料公司和主要污染企业正在购买碳信用额度，来抵消其温室气体排放——但这反映出他们误解了实现净零排放、阻止失控变暖需要付出什么。韦弗谈到了碳抵消本末倒置的逻辑。\n基于自然的气候解决方案和碳抵消转移了人们对我们已知问题的注意力，这个问题就是：温室气体排放到大气中。它们在上升，而我们需要让它们降下来。最好的办法是从一开始就不让它们上升。但我们还必须把它们降下来——而且是永久地降下来，而不是附着在一棵树上。声称“如果你给我钱，我就不砍那边那棵树”并不是碳抵消。这就好比我对你说：“请给我一万美元，否则我就去汽车经销商那里买一辆耗油的大型 SUV。”这简直荒唐。\n我们目前对净零的理解存在的问题是，它没有体现其中涉及的时间跨度。我们燃烧化石碳时，实际上是把经过数千万年、在地表深处高压下死去并变成煤的古代森林，在短短几十年里排放到大气中，还指望一棵树长起来，以某种方式把它抵消掉。一棵树活上 100 年就会死去，把碳还给大气。这就是我们提出地质净零的原因。它指的是，化石燃料产生的排放必须由永久封存在地质储层中的碳来平衡，无论是通过碳捕获与封存，还是通过直接空气捕获与封存。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-1",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+          "sourceText": "When we burn fossil carbon, really what we’re doing is taking ancient forests that died and became coal over tens of millions of years – at high pressures deep under the Earth’s surface – and we’re putting that up in the atmosphere in just a few decades and expecting a tree to grow and somehow be an offset.",
+          "displayText": "When we burn fossil carbon, really what we’re doing is taking ancient forests that died and became coal over tens of millions of years – at high pressures deep under the Earth’s surface – and we’re putting that up in the atmosphere in just a few decades and expecting a tree to grow and somehow be an offset.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:34"
+          ],
+          "translationZh": "我们燃烧化石碳时，实际上是把经过数千万年、在地表深处高压下死去并变成煤的古代森林，在短短几十年里排放到大气中，还指望一棵树长起来，以某种方式把它抵消掉。",
+          "analysisZh": "When we burn fossil carbon 是时间状语从句。主句前半的主干是 what we’re doing is taking ancient forests（我们所做的是把古代森林……），what 引导主语从句，taking … 作表语；that died and became coal over tens of millions of years 是定语从句修饰 forests，两个破折号之间补充成煤的条件。and 后接并列分句 we’re putting that up in the atmosphere …，that 指这些变成煤的古代森林，putting 和 expecting 是这一分句里并列的两个动作。全句用“数千万年”对“短短几十年”，点出时间跨度极不对等。",
+          "underlineRanges": [
+            {
+              "start": 35,
+              "end": 77,
+              "quote": "what we’re doing is taking ancient forests"
+            },
+            {
+              "start": 104,
+              "end": 134,
+              "quote": "over tens of millions of years"
+            },
+            {
+              "start": 232,
+              "end": 253,
+              "quote": "in just a few decades"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-2",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+          "sourceText": "It means that emissions from fossil fuels must be balanced by carbon that is permanently sequestered in geological reserves, whether it be through carbon capture and storage or direct air capture and storage.",
+          "displayText": "It means that emissions from fossil fuels must be balanced by carbon that is permanently sequestered in geological reserves, whether it be through carbon capture and storage or direct air capture and storage.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:35"
+          ],
+          "translationZh": "它指的是，化石燃料产生的排放必须由永久封存在地质储层中的碳来平衡，无论是通过碳捕获与封存，还是通过直接空气捕获与封存。",
+          "analysisZh": "主干是 It means that …，It 指上一句的 geological net zero，that 引导宾语从句。从句主干是 emissions … must be balanced by carbon（排放必须由碳来平衡），是被动语态，by 引出用来平衡的东西；from fossil fuels 修饰 emissions，that is permanently sequestered in geological reserves 是定语从句修饰 carbon。句末 whether it be through A or B 是让步状语，意为“无论是通过 A 还是 B”，说明封存的途径。",
+          "underlineRanges": [
+            {
+              "start": 42,
+              "end": 68,
+              "quote": "must be balanced by carbon"
+            },
+            {
+              "start": 69,
+              "end": 123,
+              "quote": "that is permanently sequestered in geological reserves"
+            },
+            {
+              "start": 125,
+              "end": 146,
+              "quote": "whether it be through"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:1"
+              ],
+              "start": 0,
+              "end": 74,
+              "quote": "光靠植树无法阻止全球变暖，基于自然的气候解决方案也不是继续排放的许可证。这就是一组气候科学家去年秋天在《自然》杂志上发表的一篇论文所传达的深层信息。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:2"
+              ],
+              "start": 75,
+              "end": 172,
+              "quote": "其中一位科学家韦弗说，越来越多的化石燃料公司和主要污染企业正在购买碳信用额度，来抵消其温室气体排放——但这反映出他们误解了实现净零排放、阻止失控变暖需要付出什么。韦弗谈到了碳抵消本末倒置的逻辑。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:3"
+              ],
+              "start": 173,
+              "end": 371,
+              "quote": "基于自然的气候解决方案和碳抵消转移了人们对我们已知问题的注意力，这个问题就是：温室气体排放到大气中。它们在上升，而我们需要让它们降下来。最好的办法是从一开始就不让它们上升。但我们还必须把它们降下来——而且是永久地降下来，而不是附着在一棵树上。声称“如果你给我钱，我就不砍那边那棵树”并不是碳抵消。这就好比我对你说：“请给我一万美元，否则我就去汽车经销商那里买一辆耗油的大型 SUV。”这简直荒唐。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4"
+              ],
+              "start": 372,
+              "end": 577,
+              "quote": "我们目前对净零的理解存在的问题是，它没有体现其中涉及的时间跨度。我们燃烧化石碳时，实际上是把经过数千万年、在地表深处高压下死去并变成煤的古代森林，在短短几十年里排放到大气中，还指望一棵树长起来，以某种方式把它抵消掉。一棵树活上 100 年就会死去，把碳还给大气。这就是我们提出地质净零的原因。它指的是，化石燃料产生的排放必须由永久封存在地质储层中的碳来平衡，无论是通过碳捕获与封存，还是通过直接空气捕获与封存。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-d-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:34"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+                "start": 109,
+                "end": 417,
+                "quote": "When we burn fossil carbon, really what we’re doing is taking ancient forests that died and became coal over tens of millions of years – at high pressures deep under the Earth’s surface – and we’re putting that up in the atmosphere in just a few decades and expecting a tree to grow and somehow be an offset."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p4",
+                "start": 32,
+                "end": 108,
+                "quote": "我们燃烧化石碳时，实际上是把经过数千万年、在地表深处高压下死去并变成煤的古代森林，在短短几十年里排放到大气中，还指望一棵树长起来，以某种方式把它抵消掉。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-d-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:35"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+                "start": 554,
+                "end": 762,
+                "quote": "It means that emissions from fossil fuels must be balanced by carbon that is permanently sequestered in geological reserves, whether it be through carbon capture and storage or direct air capture and storage."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p4",
+                "start": 146,
+                "end": 205,
+                "quote": "它指的是，化石燃料产生的排放必须由永久封存在地质储层中的碳来平衡，无论是通过碳捕获与封存，还是通过直接空气捕获与封存。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-32-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:2",
+                "start": 289,
+                "end": 337,
+                "quote": "Weaver discusses the backwards logic of offsets."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p2",
+                "start": 81,
+                "end": 97,
+                "quote": "韦弗谈到了碳抵消本末倒置的逻辑。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-32-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:2",
+                "start": 171,
+                "end": 287,
+                "quote": "but this reflects a faulty understanding of what it will take to achieve net-zero emissions and stop runaway warming"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p2",
+                "start": 51,
+                "end": 80,
+                "quote": "但这反映出他们误解了实现净零排放、阻止失控变暖需要付出什么"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-33-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:3",
+                "start": 434,
+                "end": 561,
+                "quote": "It’s like me saying to you, “Please give me $10,000; otherwise, I’m going to go to my car dealer and buy a big, gas-heavy SUV.”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p3",
+                "start": 148,
+                "end": 192,
+                "quote": "这就好比我对你说：“请给我一万美元，否则我就去汽车经销商那里买一辆耗油的大型 SUV。”"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-34-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+                "start": 0,
+                "end": 108,
+                "quote": "The problem with our current understanding of net zero is that it doesn’t reflect the time periods involved."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p4",
+                "start": 0,
+                "end": 32,
+                "quote": "我们目前对净零的理解存在的问题是，它没有体现其中涉及的时间跨度。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-34-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+                "start": 418,
+                "end": 503,
+                "quote": "A tree lives for 100 years and then dies and gives the carbon back to the atmosphere."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p4",
+                "start": 108,
+                "end": 131,
+                "quote": "一棵树活上 100 年就会死去，把碳还给大气。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-35-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+                "start": 554,
+                "end": 762,
+                "quote": "It means that emissions from fossil fuels must be balanced by carbon that is permanently sequestered in geological reserves, whether it be through carbon capture and storage or direct air capture and storage."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d-p4",
+                "start": 146,
+                "end": 205,
+                "quote": "它指的是，化石燃料产生的排放必须由永久封存在地质储层中的碳来平衡，无论是通过碳捕获与封存，还是通过直接空气捕获与封存。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "开头点明论文观点：植树和自然方案不能代替减排；接着借 Weaver 之口批评企业靠购买碳信用额度抵消排放，再用类比说明这种抵消的荒唐，最后从时间跨度指出净零理解的问题，提出地质净零。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:1",
+            "summary": "光靠植树阻止不了全球变暖，自然方案也不是继续排放的许可，这是一篇论文传达的深层信息。",
+            "function": "提出论文的核心观点"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:2",
+            "summary": "Weaver 指出企业购买碳信用额度来抵消排放，反映出对净零的误解，并谈到碳抵消的逻辑问题。",
+            "function": "引出对碳抵消的批评"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:3",
+            "summary": "自然方案和碳抵消转移了对排放问题的注意，作者用要钱不买 SUV 的类比说明收钱不砍树的荒唐。",
+            "function": "用类比论证碳抵消不合理"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+            "summary": "现有净零理解忽视了时间跨度，树只活百年，因此要讲地质净零，把碳永久封存在地质储层中。",
+            "function": "分析问题根源并提出地质净零"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "弄清这组科学家的论文对碳抵消的做法持什么看法。",
+      "stemTranslationZh": "这组科学家的观点是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一段看论文作者之一怎么说",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "植树是阻止全球变暖的最佳方法。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "Planting trees alone won’t stop global warming",
+            "sourceHighlight": "alone won’t stop",
+            "optionText": "Planting trees is the best way to stop global warming.",
+            "optionHighlight": "the best way to stop",
+            "explanation": "原文开头就说光靠植树阻止不了全球变暖（alone won’t stop），选项反说成最佳方法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:1",
+              "quote": "Planting trees alone won’t stop global warming, and nature-based climate solutions are not a license to keep emitting (排放).",
+              "anchor": "alone won’t stop"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "基于自然的气候解决方案确实效果很好。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Nature-based climate solutions and carbon offsets distract from what we know is the problem: the emission of greenhouse gases into the atmosphere.",
+            "sourceHighlight": "distract from what we know is the problem",
+            "optionText": "Nature-based climate solutions really work very well.",
+            "optionHighlight": "really work very well",
+            "explanation": "原文说这类方案不是继续排放的许可证，还会转移人们对真正问题的注意力（distract from … the problem），是批评，不是肯定。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:3",
+              "quote": "Nature-based climate solutions and carbon offsets distract from what we know is the problem: the emission of greenhouse gases into the atmosphere.",
+              "anchor": "distract from"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "购买碳信用额度就是有效的净零排放。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Increasingly, Weaver, one of the scientists says, fossil (化石) fuel companies and major polluters are buying carbon credits to offset (抵消) their greenhouse gas emissions – but this reflects a faulty understanding of what it will take to achieve net-zero emissions and stop runaway warming.",
+            "sourceHighlight": "a faulty understanding",
+            "optionText": "Buying carbon credits is effective net-zero emissions.",
+            "optionHighlight": "effective net-zero emissions",
+            "explanation": "原文确实提到企业购买碳信用额度（buying carbon credits），但紧接着说这反映了对净零排放的错误理解（a faulty understanding）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:2",
+              "quote": "Increasingly, Weaver, one of the scientists says, fossil (化石) fuel companies and major polluters are buying carbon credits to offset (抵消) their greenhouse gas emissions – but this reflects a faulty understanding of what it will take to achieve net-zero emissions and stop runaway warming.",
+              "anchor": "a faulty understanding"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "碳抵消的逻辑或许并不完善，有待讨论。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:2",
+              "quote": "Weaver discusses the backwards logic of offsets.",
+              "anchor": "the backwards logic of offsets"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:2",
+              "quote": "but this reflects a faulty understanding of what it will take to achieve net-zero emissions and stop runaway warming",
+              "anchor": "a faulty understanding"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "group of scientists",
+          "sourceRole": "stem",
+          "targetText": "That’s the underlying message of a paper published last fall in Nature by a group of climate scientists.",
+          "relationType": "locationCue",
+          "targetCue": "group of climate scientists",
+          "answerText": "Weaver discusses the backwards logic of offsets",
+          "bridgeZh": "That 指光植树不够、不能借此继续排放；Weaver 随后细谈抵消",
+          "note": "题干 group of scientists 在原文写作 group of climate scientists。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:1"
+        },
+        {
+          "sourceText": "The logic of offsets, maybe imperfect, is to be discussed",
+          "sourceRole": "correctOption",
+          "targetText": "Weaver discusses the backwards logic of offsets.",
+          "relationType": "paraphrase",
+          "note": "选项沿用原文的“抵消的逻辑”（logic of offsets）；“有待讨论”对应 Weaver 专门谈它（discusses）；“或许不完善”是把原文的“本末倒置”（backwards）说得委婉些，方向一致，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:2"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:33": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "comparison"
+      },
+      "questionFocus": "看作者用什么手法说明“收钱不砍树”这种说法很荒唐。",
+      "stemTranslationZh": "在第 3 段中，作者是如何说明“为了钱而不砍树”是个荒唐想法的？",
+      "locateBy": "stem",
+      "locateFindZh": "往前一句看 like",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "下定义。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Claiming “I’m not going to cut down that tree over there if you give me money” is not a carbon offset.",
+            "sourceEntity": "is not a carbon offset",
+            "optionText": "By definition.",
+            "optionEntity": "definition",
+            "explanation": "这句只判断这种说法不算碳抵消（is not a carbon offset），并没给碳抵消下定义；说它荒唐靠的是 It’s like 引出的类比。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:3",
+              "quote": "Claiming “I’m not going to cut down that tree over there if you give me money” is not a carbon offset.",
+              "anchor": "is not a carbon offset"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "作比较。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:3",
+              "quote": "It’s like me saying to you, “Please give me $10,000; otherwise, I’m going to go to my car dealer and buy a big, gas-heavy SUV.”",
+              "anchor": "It’s like"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "作分析。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "By analysis.",
+            "explanation": "作者没有分析砍不砍树对排放有多大影响，而是直接拿生活里一件同样荒唐的事作比。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "作描述。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "By description.",
+            "explanation": "作者没有描写树或买车的场景；买 SUV 那句是假设的一句话，用来作比。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "silly",
+          "sourceRole": "stem",
+          "targetText": "It’s just silly.",
+          "relationType": "locationCue",
+          "answerText": "It’s like me saying to you",
+          "bridgeZh": "like 把收钱不砍树比作收钱不买 SUV，荒唐一看便知",
+          "note": "题干 silly 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:3"
+        },
+        {
+          "sourceText": "By comparison",
+          "sourceRole": "correctOption",
+          "targetText": "It’s like me saying to you",
+          "relationType": "paraphrase",
+          "note": "作者用“这就好比”（It’s like）把“给我钱，我就不砍树”比作“给我一万美元，否则我就去买耗油的 SUV”：两者都是拿“不做某事”向人要钱，后者的荒唐一眼可见，前者也就同样荒唐。这就是类比，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:3"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:34": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出作者指出的人们理解净零时存在的问题。",
+      "stemTranslationZh": "人们理解净零时存在什么问题？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "他们对相关的时间跨度视而不见。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+              "quote": "The problem with our current understanding of net zero is that it doesn’t reflect the time periods involved.",
+              "anchor": "doesn’t reflect the time periods involved"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+              "quote": "A tree lives for 100 years and then dies and gives the carbon back to the atmosphere.",
+              "anchor": "lives for 100 years"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "他们过分强调直接空气捕获的能力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "direct air capture and storage",
+            "optionText": "direct air capture",
+            "matchType": "exact",
+            "relationNote": "选项借了 direct air capture：它出自 [[block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4|It means that emissions]]，是作者提出的永久封存碳的办法之一，原文没说人们过分强调它。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+              "quote": "It means that emissions from fossil fuels must be balanced by carbon that is permanently sequestered in geological reserves, whether it be through carbon capture and storage or direct air capture and storage.",
+              "anchor": "direct air capture and storage"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "他们高估了所需树木的数量。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "They overestimate the number of trees needed.",
+            "explanation": "原文说一棵树活 100 年就死去、把碳还给大气，问题在时间太短，没谈要种多少棵树。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "他们没有考虑地质储层的能力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "geological reserves",
+            "optionText": "geological reserve",
+            "matchType": "exact",
+            "relationNote": "选项借了 geological reserves：地质储层出现在作者给出的办法里，排放要靠封存在那里的碳来平衡；作者指出的问题是没顾及时间跨度，不是没考虑储层。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+              "quote": "It means that emissions from fossil fuels must be balanced by carbon that is permanently sequestered in geological reserves, whether it be through carbon capture and storage or direct air capture and storage.",
+              "anchor": "geological reserves"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "net zero",
+          "sourceRole": "stem",
+          "targetText": "The problem with our current understanding of net zero is that it doesn’t reflect the time periods involved.",
+          "relationType": "locationCue",
+          "answerText": "it doesn’t reflect the time periods involved",
+          "note": "题干 net zero 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4"
+        },
+        {
+          "sourceText": "turn a blind eye to the relevant durations",
+          "sourceRole": "correctOption",
+          "targetText": "it doesn’t reflect the time periods involved",
+          "relationType": "paraphrase",
+          "note": "选项的“对相关时长视而不见”（turn a blind eye to the relevant durations）就是原文的“没有体现其中涉及的时间跨度”（doesn’t reflect the time periods involved），选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:35": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据上下文推断划线词 sequestered 的意思。",
+      "stemTranslationZh": "最后一段中划线词 sequestered 是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 whether 后的方式",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "释放。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "A tree lives for 100 years and then dies and gives the carbon back to the atmosphere.",
+            "sourceHighlight": "gives the carbon back to the atmosphere",
+            "optionText": "Released.",
+            "optionHighlight": "Released",
+            "explanation": "放进去就成了“碳被永久释放在地质储层里”；把碳放回大气（gives the carbon back）正是作者指出的树的毛病，这里要的是相反的动作。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+              "quote": "A tree lives for 100 years and then dies and gives the carbon back to the atmosphere.",
+              "anchor": "gives the carbon back"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "产生。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Produced.",
+            "explanation": "放进去就成了“碳在地质储层中被永久产生”，可这些碳是用来平衡排放的，要靠捕获后储存，不是新产生的。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "储存。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4",
+              "quote": "It means that emissions from fossil fuels must be balanced by carbon that is permanently sequestered in geological reserves, whether it be through carbon capture and storage or direct air capture and storage.",
+              "anchor": "capture and storage"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "销毁。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Destroyed.",
+            "explanation": "放进去就成了“碳被永久销毁”，可句末说的办法是捕获并储存（capture and storage），碳被收起来存着，并没有消失。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "sequestered",
+          "sourceRole": "stem",
+          "targetText": "It means that emissions from fossil fuels must be balanced by carbon that is permanently sequestered in geological reserves, whether it be through carbon capture and storage or direct air capture and storage.",
+          "relationType": "locationCue",
+          "answerText": "carbon capture and storage or direct air capture and storage",
+          "note": "题干 sequestered 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4"
+        },
+        {
+          "sourceText": "Stored",
+          "sourceRole": "correctOption",
+          "targetText": "carbon capture and storage or direct air capture and storage",
+          "relationType": "paraphrase",
+          "note": "这些碳要永久（permanently）留在地质储层里来平衡排放，句末又说靠捕获并储存（capture and storage）来实现，所以 sequestered 必须是把碳收起来存住。放回去：碳被永久储存在地质储层中，选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-d:4"
+        }
+      ]
+    }
+  }
+}

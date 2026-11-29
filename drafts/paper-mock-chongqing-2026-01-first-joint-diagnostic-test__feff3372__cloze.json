@@ -1,0 +1,1837 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze": {
+      "overview": "作为数据分析师，作者一向信奉效率、排斥随机。祖母来访时不看推荐，随手搜到一部老电影并为之着迷；作者受启发开始尝试，体会到生活既需要秩序也需要意外。",
+      "fullTranslationZh": "我曾经认为效率是最高的美德。作为一家流媒体平台的数据分析师，我的工作就是改进算法，用来预测用户接下来会看什么。目标很简单：把随机性降到最低，把参与度提到最高。我的生活也照着这条原则来过。\n后来我祖母来看我。我发现她盯着首页，被一排排“为你推荐”淹没了。“这就像一座图书馆，你甚至还没把书拿起来，所有的书就已经在评判你了。”她说。她没有点开任何一条推荐，而是随手在搜索栏里输入了“法国黑白电影”。随后出现的是一部20世纪60年代富有诗意的影片，我是绝不会选它的。可她却看得十分着迷。\n我被深深吸引，开始自己做些尝试。我点开了一部关于采蘑菇的纪录片，接着又点了一场天体物理学讲座。算法起初很困惑，后来开始把这些点连了起来。它不再只是强化我已有的偏好，而是在引入新的偏好。我感到一种多年未有的开阔感。\n我明白了，生活就像一个设计精良的系统，既需要条理，也需要不可预测性。精准自有其用武之地，但真正的成长在于有意识地接纳计划之外的事物。容许一点混乱的存在，我们不仅能发现新的兴趣——还能重新找回自己感受惊奇的能力。",
+      "mainLine": {
+        "theme": {
+          "text": "生活既要有秩序，也要有意外；容许一点混乱（a little chaos），才能找到新兴趣、重拾好奇。",
+          "quote": "a little chaos"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+            "text": "作者是数据分析师，信奉效率，工作和生活都力求减少随机。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+            "text": "祖母来访，不点推荐，随手搜出一部老电影并看得入迷。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+            "text": "作者受触动开始尝试，算法推荐变宽，他感到久违的开阔。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+            "text": "作者领悟生活要有秩序也要接纳意外，这样才能成长。"
+          }
+        ],
+        "emotion": "笃信效率→被祖母的选择吸引→感到久违的开阔→豁然领悟"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "ls-1",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+          "sourceText": "It was no longer just strengthening my existing __50__; it was introducing __51__ ones.",
+          "displayText": "It was no longer just strengthening my existing preferences; it was introducing new ones.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:50",
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:51"
+          ],
+          "translationZh": "它不再只是强化我已有的偏好，而是在引入新的偏好。",
+          "analysisZh": "分号连接两个并列分句，主语都是 It（指算法），谓语都是过去进行时 was doing。前句 no longer just strengthening 说它不再只是强化旧东西，后句 introducing new ones 说它在引入新东西；ones 代替前面的 preferences，避免重复。两句一旧一新，正是全文从封闭到开放的转折。",
+          "underlineRanges": [
+            {
+              "start": 7,
+              "end": 35,
+              "quote": "no longer just strengthening"
+            },
+            {
+              "start": 68,
+              "end": 88,
+              "quote": "introducing new ones"
+            }
+          ]
+        },
+        {
+          "sentenceId": "ls-2",
+          "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+          "sourceText": "Precision has its place, but true __54__ lies in the conscious adoption of the unplanned.",
+          "displayText": "Precision has its place, but true growth lies in the conscious adoption of the unplanned.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:54"
+          ],
+          "translationZh": "精准自有其用武之地，但真正的成长在于有意识地接纳计划之外的事物。",
+          "analysisZh": "but 连接两个分句。前句主干 Precision has its place，先承认精准有用；后句主干 true growth lies in …，lie in 意为“在于”，宾语 the conscious adoption of the unplanned 是名词化结构，相当于 consciously adopting the unplanned；the unplanned 是 the + 形容词，指计划之外的事。先让步再转折，重点落在后句。",
+          "underlineRanges": [
+            {
+              "start": 25,
+              "end": 48,
+              "quote": "but true growth lies in"
+            },
+            {
+              "start": 49,
+              "end": 88,
+              "quote": "the conscious adoption of the unplanned"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1"
+              ],
+              "start": 0,
+              "end": 93,
+              "quote": "我曾经认为效率是最高的美德。作为一家流媒体平台的数据分析师，我的工作就是改进算法，用来预测用户接下来会看什么。目标很简单：把随机性降到最低，把参与度提到最高。我的生活也照着这条原则来过。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2"
+              ],
+              "start": 94,
+              "end": 240,
+              "quote": "后来我祖母来看我。我发现她盯着首页，被一排排“为你推荐”淹没了。“这就像一座图书馆，你甚至还没把书拿起来，所有的书就已经在评判你了。”她说。她没有点开任何一条推荐，而是随手在搜索栏里输入了“法国黑白电影”。随后出现的是一部20世纪60年代富有诗意的影片，我是绝不会选它的。可她却看得十分着迷。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3"
+              ],
+              "start": 241,
+              "end": 347,
+              "quote": "我被深深吸引，开始自己做些尝试。我点开了一部关于采蘑菇的纪录片，接着又点了一场天体物理学讲座。算法起初很困惑，后来开始把这些点连了起来。它不再只是强化我已有的偏好，而是在引入新的偏好。我感到一种多年未有的开阔感。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4"
+              ],
+              "start": 348,
+              "end": 453,
+              "quote": "我明白了，生活就像一个设计精良的系统，既需要条理，也需要不可预测性。精准自有其用武之地，但真正的成长在于有意识地接纳计划之外的事物。容许一点混乱的存在，我们不仅能发现新的兴趣——还能重新找回自己感受惊奇的能力。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+            "text": "I used to believe efficiency was the ultimate virtue. As a data analyst for a streaming platform, my job was to refine algorithms (算法) to predict what users would watch next. The goal was simple: minimize randomness, maximize engagement. My life mirrored this principle."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+            "text": "Then my grandmother visited. I found her staring at the homepage, snowed under rows of “Recommended For You”. “It’s like a library where all the books are judging you before you even pick them up,” she said. Instead of clicking a suggestion, she randomly typed “French black-and-white film” into the search bar. What followed was a poetic story from the 1960s that I would have never chosen. Yet, she was extremely charmed."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+            "text": "Fascinated, I started experimenting. I clicked on a documentary about hunting for mushrooms, then a lecture on astrophysics. The algorithm, confused at first, began to connect these dots. It was no longer just strengthening my existing preferences; it was introducing new ones. I felt a sense of expansion I hadn’t experienced in years."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+            "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+            "text": "I’ve learned that life, like a well-designed system, needs both structure and unpredictability. Precision has its place, but true growth lies in the conscious adoption of the unplanned. By allowing for a little chaos, we don’t just find new interests – we rediscover our own capacity for wonder."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 135,
+                "end": 173,
+                "quote": "to predict what users would watch next"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 41,
+                "end": 54,
+                "quote": "用来预测用户接下来会看什么"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 196,
+                "end": 236,
+                "quote": "minimize randomness, maximize engagement"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 61,
+                "end": 78,
+                "quote": "把随机性降到最低，把参与度提到最高"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 18,
+                "end": 52,
+                "quote": "efficiency was the ultimate virtue"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 5,
+                "end": 13,
+                "quote": "效率是最高的美德"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 205,
+                "end": 237,
+                "quote": "Instead of clicking a suggestion"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 71,
+                "end": 81,
+                "quote": "没有点开任何一条推荐"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 150,
+                "end": 172,
+                "quote": "judging you before you"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 45,
+                "end": 52,
+                "quote": "还没把书拿起来"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 205,
+                "end": 237,
+                "quote": "Instead of clicking a suggestion"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 70,
+                "end": 81,
+                "quote": "她没有点开任何一条推荐"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 325,
+                "end": 354,
+                "quote": "a poetic story from the 1960s"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 109,
+                "end": 126,
+                "quote": "一部20世纪60年代富有诗意的影片"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 8,
+                "end": 31,
+                "quote": "I started experimenting"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 7,
+                "end": 15,
+                "quote": "开始自己做些尝试"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 143,
+                "end": 180,
+                "quote": "at first, began to connect these dots"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 49,
+                "end": 67,
+                "quote": "起初很困惑，后来开始把这些点连了起来"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 204,
+                "end": 229,
+                "quote": "strengthening my existing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 73,
+                "end": 79,
+                "quote": "强化我已有的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 221,
+                "end": 229,
+                "quote": "existing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 76,
+                "end": 79,
+                "quote": "已有的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 295,
+                "end": 324,
+                "quote": "I hadn’t experienced in years"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 97,
+                "end": 102,
+                "quote": "多年未有的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 71,
+                "end": 91,
+                "quote": "and unpredictability"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 25,
+                "end": 33,
+                "quote": "也需要不可预测性"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 223,
+                "end": 241,
+                "quote": "find new interests"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 81,
+                "end": 87,
+                "quote": "发现新的兴趣"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 193,
+                "end": 207,
+                "quote": "a little chaos"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 68,
+                "end": 72,
+                "quote": "一点混乱"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:41",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 112,
+                "end": 118,
+                "quote": "refine"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 36,
+                "end": 38,
+                "quote": "改进"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:42",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 188,
+                "end": 194,
+                "quote": "simple"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 58,
+                "end": 60,
+                "quote": "简单"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:43",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 260,
+                "end": 269,
+                "quote": "principle"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:1",
+                "start": 88,
+                "end": 90,
+                "quote": "原则"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:44",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 88,
+                "end": 99,
+                "quote": "Recommended"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 25,
+                "end": 27,
+                "quote": "推荐"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:45",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 178,
+                "end": 182,
+                "quote": "even"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 43,
+                "end": 45,
+                "quote": "甚至"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:46",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 246,
+                "end": 254,
+                "quote": "randomly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 84,
+                "end": 86,
+                "quote": "随手"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:47",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 384,
+                "end": 390,
+                "quote": "chosen"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:2",
+                "start": 132,
+                "end": 133,
+                "quote": "选"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:48",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 0,
+                "end": 10,
+                "quote": "Fascinated"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 2,
+                "end": 6,
+                "quote": "深深吸引"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:49",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 140,
+                "end": 148,
+                "quote": "confused"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 52,
+                "end": 54,
+                "quote": "困惑"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:50",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 236,
+                "end": 247,
+                "quote": "preferences"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 79,
+                "end": 81,
+                "quote": "偏好"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:51",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 268,
+                "end": 271,
+                "quote": "new"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 87,
+                "end": 89,
+                "quote": "新的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:52",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 296,
+                "end": 305,
+                "quote": "expansion"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 102,
+                "end": 105,
+                "quote": "开阔感"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:53",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 64,
+                "end": 73,
+                "quote": "structure"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 22,
+                "end": 24,
+                "quote": "条理"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:54",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 130,
+                "end": 136,
+                "quote": "growth"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 48,
+                "end": 50,
+                "quote": "成长"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:55",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 189,
+                "end": 201,
+                "quote": "allowing for"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 66,
+                "end": 68,
+                "quote": "容许"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:50",
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:51"
+            ],
+            "selectedSentenceId": "ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 195,
+                "end": 223,
+                "quote": "no longer just strengthening"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 256,
+                "end": 276,
+                "quote": "introducing new ones"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:3",
+                "start": 69,
+                "end": 81,
+                "quote": "不再只是强化我已有的偏好"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:54"
+            ],
+            "selectedSentenceId": "ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 121,
+                "end": 144,
+                "quote": "but true growth lies in"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 145,
+                "end": 184,
+                "quote": "the conscious adoption of the unplanned"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:cloze:4",
+                "start": 45,
+                "end": 65,
+                "quote": "真正的成长在于有意识地接纳计划之外的事物"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "笃信效率→被祖母的选择吸引→感到久违的开阔→豁然领悟"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:41": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "detail",
+      "context": "分析师对算法要做的日常工作，目的是让它把用户爱看什么预测得更准。",
+      "find": {
+        "check": "collocation",
+        "text": "空后宾语是算法（algorithms），再看目的是预测用户接下来看什么（to predict what users would watch next），要不断改进算法。",
+        "quotes": [
+          "to predict what users would watch next"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "改进",
+        "reason": "分析师对算法要做的日常工作，目的是让它把用户爱看什么预测得更准。动词看搭配：空后宾语是算法（algorithms），再看目的是预测用户接下来看什么（to predict what users would watch next），要不断改进算法。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "replace",
+          "meaning": "替换；工作是让算法预测得更准（to predict what users would watch next），不是把算法换掉。",
+          "quote": "to predict what users would watch next"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "simplify",
+          "meaning": "简化；算法要承担预测（to predict）用户下一步看什么的任务，要的是更精准，而不是更简单。",
+          "quote": "to predict"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "challenge",
+          "meaning": "质疑；作者当时信奉效率（efficiency was the ultimate virtue），他的工作是改进算法，而不是质疑它。",
+          "quote": "efficiency was the ultimate virtue"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "algorithms",
+          "signalSide": "context-after",
+          "targetText": "refine algorithms",
+          "relation": "改进的对象是算法，动宾搭配成立。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "to predict what users would watch next",
+          "signalSide": "context-after",
+          "relation": "改进算法是为了让预测更准。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:42": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:42",
+      "blankNo": 42,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "冒号后列出的目标只有两条，要一个形容目标简洁明了的词。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "冒号后只有两个短语：把随机降到最低、把参与度提到最高（minimize randomness, maximize engagement），目标简洁明了。",
+        "quotes": [
+          "minimize randomness, maximize engagement"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "简单的",
+        "reason": "冒号后列出的目标只有两条，要一个形容目标简洁明了的词。形容词看语境义：冒号后只有两个短语：把随机降到最低、把参与度提到最高（minimize randomness, maximize engagement），目标简洁明了。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "rigid",
+          "meaning": "死板的；冒号后只列了两条目标（minimize randomness, maximize engagement），作者此时信奉效率，不会贬称它死板。",
+          "quote": "minimize randomness, maximize engagement"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "ambitious",
+          "meaning": "雄心勃勃的；冒号后两条目标（minimize randomness, maximize engagement）简短直接，强调的是简单明确，不是远大。",
+          "quote": "minimize randomness, maximize engagement"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "perfect",
+          "meaning": "完美的；冒号后是在说明目标的内容（minimize randomness, maximize engagement），不是在评价目标好坏。",
+          "quote": "minimize randomness, maximize engagement"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "The goal was",
+          "signalSide": "context-before",
+          "targetText": "The goal was simple",
+          "relation": "系动词后作表语，描述目标的特点。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "minimize randomness, maximize engagement",
+          "signalSide": "context-after",
+          "relation": "冒号后的两个短语就是对目标简单明了的具体说明。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:43": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:43",
+      "blankNo": 43,
+      "pos": "noun",
+      "role": "main",
+      "context": "作者把工作中追求效率、减少随机的做法带进生活，要一个概括前文做法的名词。",
+      "find": {
+        "check": "echo",
+        "text": "指示词（this）指回前面的效率至上（efficiency was the ultimate virtue）和减少随机（minimize randomness），概括为一条原则。",
+        "quotes": [
+          "efficiency was the ultimate virtue",
+          "minimize randomness"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "原则",
+        "meaning": "效率至上的准则",
+        "reason": "作者把工作中追求效率、减少随机的做法带进生活，要一个概括前文做法的名词。名词看复现：指示词（this）指回前面的效率至上（efficiency was the ultimate virtue）和减少随机（minimize randomness），概括为一条原则。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "routine",
+          "meaning": "例行公事；空前的指示词（this）指回减少随机（minimize randomness）的追求，这是信条，不是每天重复的事务。",
+          "quote": "minimize randomness"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "myth",
+          "meaning": "神话；作者当时真心信奉效率（efficiency was the ultimate virtue），不会把它称作虚构的说法。",
+          "quote": "efficiency was the ultimate virtue"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "fantasy",
+          "meaning": "幻想；减少随机、提高参与度（minimize randomness, maximize engagement）是作者工作中实打实的目标，不是幻想。",
+          "quote": "minimize randomness, maximize engagement"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "mirrored this",
+          "signalSide": "context-before",
+          "targetText": "mirrored this principle",
+          "relation": "生活照搬的是前面那套做法，指示词（this）后接概括性名词。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "efficiency was the ultimate virtue",
+          "signalSide": "context-before",
+          "relation": "开头的效率至上被这个名词概括。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:44": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:44",
+      "blankNo": 44,
+      "pos": "adjective",
+      "role": "main",
+      "context": "首页一排排都是平台替用户挑好的内容，要一个表示“推荐给你”的词。",
+      "find": {
+        "check": "echo",
+        "text": "后文祖母不点建议（Instead of clicking a suggestion），建议一词复现首页这一排排推荐给用户的内容。",
+        "quotes": [
+          "Instead of clicking a suggestion"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "被推荐的",
+        "meaning": "平台为你推荐的内容",
+        "reason": "首页一排排都是平台替用户挑好的内容，要一个表示“推荐给你”的词。形容词看复现：后文祖母不点建议（Instead of clicking a suggestion），建议一词复现首页这一排排推荐给用户的内容。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "Reserved",
+          "meaning": "预订的；后文她不点这些建议（clicking a suggestion），说明它们是推荐给用户的，不是替人预订的。",
+          "quote": "clicking a suggestion"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "Designed",
+          "meaning": "设计的；后文用建议（a suggestion）指这些内容，“为你设计”说不出向用户提建议的意思。",
+          "quote": "a suggestion"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "Determined",
+          "meaning": "决定的；后文她可以不点建议（Instead of clicking a suggestion），这些是供人挑选的推荐，并非替人定好的。",
+          "quote": "Instead of clicking a suggestion"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "For You",
+          "signalSide": "context-after",
+          "targetText": "Recommended For You",
+          "relation": "与“为你”（For You）连成首页的推荐栏标题。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "a suggestion",
+          "signalSide": "context-after",
+          "relation": "后文的建议复现首页的推荐内容。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:45": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:45",
+      "blankNo": 45,
+      "pos": "adverb",
+      "role": "detail",
+      "context": "书在你还没拿起之前就开始评判你，要一个加强“连拿都还没拿”语气的词。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "祖母说书在你拿起之前就在评判你（judging you before you），空格加在拿起（pick them up）前，强调连拿都还没拿。",
+        "quotes": [
+          "judging you before you",
+          "pick them up"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "甚至",
+        "reason": "书在你还没拿起之前就开始评判你，要一个加强“连拿都还没拿”语气的词。副词看语境义：祖母说书在你拿起之前就在评判你（judging you before you），空格加在拿起（pick them up）前，强调连拿都还没拿。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "ever",
+          "meaning": "在任何时候；放进去只泛指时间，表达不出“还没拿起就已在评判你”（judging you before you）的惊讶语气。",
+          "quote": "judging you before you"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "still",
+          "meaning": "仍然；“仍然拿起”要以之前一直拿着为前提，而这里书还没被拿起（before you）。",
+          "quote": "before you"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "hence",
+          "meaning": "因此；表结果的副词放进来，前面的评判你（judging you before you）并不是拿起书的原因，前后没有因果。",
+          "quote": "judging you before you"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "pick them up",
+          "signalSide": "context-after",
+          "targetText": "even pick them up",
+          "relation": "副词修饰动词短语“拿起它们”（pick them up），加强语气。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "judging you before you",
+          "signalSide": "context-before",
+          "relation": "还没拿起就被评判，需要加强“连……都”的语气。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:46": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:46",
+      "blankNo": 46,
+      "pos": "adverb",
+      "role": "main",
+      "context": "祖母不按推荐挑片，这是对作者“减少随机”原则的第一次冲击。",
+      "find": {
+        "check": "echo",
+        "text": "前半句说她不点建议（Instead of clicking a suggestion），与第一段要降低的随机（minimize randomness）正好相对。",
+        "quotes": [
+          "Instead of clicking a suggestion",
+          "minimize randomness"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "随机地",
+        "meaning": "随手",
+        "reason": "祖母不按推荐挑片，这是对作者“减少随机”原则的第一次冲击。副词看复现：前半句说她不点建议（Instead of clicking a suggestion），与第一段要降低的随机（minimize randomness）正好相对。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "skillfully",
+          "meaning": "熟练地；她是放着建议不点（Instead of clicking a suggestion），重点在不按推荐挑片，不在操作技巧。",
+          "quote": "Instead of clicking a suggestion"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "fearfully",
+          "meaning": "害怕地；她只是不认同推荐，后文看得十分着迷（she was extremely charmed），找不到害怕的迹象。",
+          "quote": "she was extremely charmed"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "unwillingly",
+          "meaning": "不情愿地；不点推荐、自己搜索是她主动的选择（Instead of clicking a suggestion），没有人逼她。",
+          "quote": "Instead of clicking a suggestion"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "typed",
+          "signalSide": "context-after",
+          "targetText": "randomly typed",
+          "relation": "副词修饰谓语“输入”（typed），说明她怎样输入。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "Instead of clicking a suggestion",
+          "signalSide": "context-before",
+          "relation": "不点推荐就是不按算法走，随手输入。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:47": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:47",
+      "blankNo": 47,
+      "pos": "verb",
+      "role": "detail",
+      "context": "这部老片是作者凭自己的口味绝不会去挑的，与祖母看得入迷形成对比。",
+      "find": {
+        "check": "collocation",
+        "text": "先行词是一部60年代的诗意影片（a poetic story from the 1960s），作者从不会去挑；呼应前文挑书的动作（pick them up）。",
+        "quotes": [
+          "a poetic story from the 1960s",
+          "pick them up"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "选择",
+        "reason": "这部老片是作者凭自己的口味绝不会去挑的，与祖母看得入迷形成对比。动词看搭配：先行词是一部60年代的诗意影片（a poetic story from the 1960s），作者从不会去挑；呼应前文挑书的动作（pick them up）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "doubted",
+          "meaning": "怀疑；转折词（Yet）后是祖母看得着迷（she was extremely charmed），与之相对的是作者不会去挑这部片，不是会不会怀疑它。",
+          "quote": "she was extremely charmed"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "appreciated",
+          "meaning": "欣赏；作者随后自己也开始尝试（I started experimenting），他是平时不会挑这类片，不是看了不欣赏。",
+          "quote": "I started experimenting"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "remembered",
+          "meaning": "记得；作者此前没看过这部片，谈不上记不记得，前文说的是挑选（pick them up）。",
+          "quote": "pick them up"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "a poetic story from the 1960s",
+          "signalSide": "context-before",
+          "targetText": "would have never chosen",
+          "relation": "关系词（that）指代这部老片，在从句中作“选择”的宾语。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "pick them up",
+          "signalSide": "context-before",
+          "relation": "前文挑书的动作与这里的选择呼应。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:48": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:48",
+      "blankNo": 48,
+      "pos": "adjective",
+      "role": "main",
+      "context": "作者的情绪转折：看到祖母的选择后被吸引，才会动手尝试。",
+      "find": {
+        "check": "affect",
+        "text": "前句祖母看得十分着迷（extremely charmed），空后作者接着开始尝试（I started experimenting），情绪正面且足以推动行动。",
+        "quotes": [
+          "extremely charmed",
+          "I started experimenting"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "着迷的",
+        "meaning": "深深被吸引",
+        "reason": "作者的情绪转折：看到祖母的选择后被吸引，才会动手尝试。形容词看情感：前句祖母看得十分着迷（extremely charmed），空后作者接着开始尝试（I started experimenting），情绪正面且足以推动行动。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "Frightened",
+          "meaning": "害怕的；害怕不会让人接着主动尝试（I started experimenting），前文祖母看得着迷，气氛是正面的。",
+          "quote": "I started experimenting"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "Amused",
+          "meaning": "觉得好笑的；觉得好笑推不出认真尝试（I started experimenting），他随后接连点开纪录片和讲座。",
+          "quote": "I started experimenting"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "Annoyed",
+          "meaning": "恼怒的；恼怒不会促使他主动去试（I started experimenting），段末他还感到久违的开阔。",
+          "quote": "I started experimenting"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "I started experimenting",
+          "signalSide": "context-after",
+          "targetText": "Fascinated, I started experimenting",
+          "relation": "形容词短语作状语，说明他开始尝试时的状态。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "extremely charmed",
+          "signalSide": "context-before",
+          "relation": "祖母的着迷感染了作者，情绪同向。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:49": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:49",
+      "blankNo": 49,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "面对毫不相干的点击记录，算法起初的状态，与后来能连点成线相对。",
+      "find": {
+        "check": "direction",
+        "text": "起初（at first）与后来开始把点连起来（began to connect these dots）前后对照，起初应是理不清头绪。",
+        "quotes": [
+          "at first",
+          "began to connect these dots"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "困惑的",
+        "reason": "面对毫不相干的点击记录，算法起初的状态，与后来能连点成线相对。形容词看走向：起初（at first）与后来开始把点连起来（began to connect these dots）前后对照，起初应是理不清头绪。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "delayed",
+          "meaning": "延迟的；起初（at first）与后来连点成线对照的是从理不清到理清，不是反应快慢。",
+          "quote": "at first"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "unchanged",
+          "meaning": "没有变化的；后文说它把这些点连起来（connect these dots），与之对照的是起初理不清，而非没变化。",
+          "quote": "connect these dots"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "delighted",
+          "meaning": "高兴的；采蘑菇纪录片和天体物理讲座（a lecture on astrophysics）毫不相干，算法起初难以理解，谈不上高兴。",
+          "quote": "a lecture on astrophysics"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "The algorithm",
+          "signalSide": "context-before",
+          "targetText": "The algorithm, confused at first",
+          "relation": "形容词作插入的状语，描述主语算法起初的状态。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "began to connect these dots",
+          "signalSide": "context-after",
+          "relation": "后来能连点成线，反衬起初的困惑。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:50": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:50",
+      "blankNo": 50,
+      "pos": "noun",
+      "role": "main",
+      "context": "算法过去做的事：只会强化用户原有的口味，这是作者原先那套效率逻辑。",
+      "find": {
+        "check": "echo",
+        "text": "后半句的代词（ones）复指本空名词；结合已有的（existing）和首段预测用户爱看什么（predict what users would watch next），指已有的喜好。",
+        "quotes": [
+          "existing",
+          "predict what users would watch next"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "偏好",
+        "meaning": "原有的观看口味",
+        "reason": "算法过去做的事：只会强化用户原有的口味，这是作者原先那套效率逻辑。名词看复现：后半句的代词（ones）复指本空名词；结合已有的（existing）和首段预测用户爱看什么（predict what users would watch next），指已有的喜好。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "standards",
+          "meaning": "标准；算法原本是预测用户想看什么（predict what users would watch next），强化的是喜好，不是评判标准。",
+          "quote": "predict what users would watch next"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "bonds",
+          "meaning": "纽带；后半句引入新的（introducing）指新的兴趣，算法并不在人与人之间建立纽带。",
+          "quote": "introducing"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "biases",
+          "meaning": "偏见；后半句引入新的（introducing）是作者欢迎的变化，“引入新偏见”与段末久违的开阔感相反。",
+          "quote": "introducing"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "strengthening my existing",
+          "signalSide": "context-before",
+          "targetText": "strengthening my existing preferences",
+          "relation": "强化的对象是我已有的偏好。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "ones",
+          "signalSide": "context-after",
+          "relation": "代词（ones）复指本空名词，指新的偏好。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:51": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:51",
+      "blankNo": 51,
+      "pos": "adjective",
+      "role": "main",
+      "context": "与“已有的”相对，算法开始带来作者以前没有的东西，主线由封闭转向开放。",
+      "find": {
+        "check": "echo",
+        "text": "与前半句已有的（existing）相对，末段又说发现新的兴趣（find new interests），要的是“新的”。",
+        "quotes": [
+          "existing",
+          "find new interests"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "新的",
+        "reason": "与“已有的”相对，算法开始带来作者以前没有的东西，主线由封闭转向开放。形容词看复现：与前半句已有的（existing）相对，末段又说发现新的兴趣（find new interests），要的是“新的”。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "different",
+          "meaning": "不同的；与已有的（existing）相对的是新旧之分，末段落在发现新的兴趣（find new interests）上。",
+          "quote": "find new interests"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "satisfactory",
+          "meaning": "令人满意的；与已有的（existing）对照的是新与旧，不是好与坏，末段说的是发现新的兴趣（find new interests）。",
+          "quote": "find new interests"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "alternative",
+          "meaning": "可替代的；算法不再只（no longer just）强化旧喜好，是在旧的之外加新的，不是替换旧的。",
+          "quote": "no longer just"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "ones",
+          "signalSide": "context-after",
+          "targetText": "new ones",
+          "relation": "形容词修饰代词（ones），即新的偏好。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "existing",
+          "signalSide": "context-before",
+          "relation": "新的与已有的（existing）一新一旧形成对照。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:52": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:52",
+      "blankNo": 52,
+      "pos": "noun",
+      "role": "main",
+      "context": "接触到新喜好后作者的感受，是全文情感的高点。",
+      "find": {
+        "check": "echo",
+        "text": "前文从采蘑菇纪录片到天体物理讲座（a lecture on astrophysics），算法又在引入新的喜好（introducing），兴趣范围不断扩大。",
+        "quotes": [
+          "a lecture on astrophysics",
+          "introducing"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "扩展",
+        "meaning": "视野和兴趣的开阔",
+        "reason": "接触到新喜好后作者的感受，是全文情感的高点。名词看复现：前文从采蘑菇纪录片到天体物理讲座（a lecture on astrophysics），算法又在引入新的喜好（introducing），兴趣范围不断扩大。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "duty",
+          "meaning": "责任；这里概括的是算法引入新喜好（introducing）后的感受，与承担责任无关。",
+          "quote": "introducing"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "relief",
+          "meaning": "宽慰；前文没有让作者紧张的事要解除，他的感受来自接触新内容（introducing）。",
+          "quote": "introducing"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "security",
+          "meaning": "安全感；作者原先靠减少随机（minimize randomness）求稳，如今打破常规，得到的是开阔而非安全感。",
+          "quote": "minimize randomness"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "I felt a sense of",
+          "signalSide": "context-before",
+          "targetText": "a sense of expansion",
+          "relation": "“一种……感”（a sense of）后接表示感受的名词。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "I hadn’t experienced in years",
+          "signalSide": "context-after",
+          "relation": "多年没有过的感受，与前文封闭的生活相对。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:53": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:53",
+      "blankNo": 53,
+      "pos": "noun",
+      "role": "main",
+      "context": "作者的领悟：生活要两样东西，一样与“不可预测”相对，指秩序规划。",
+      "find": {
+        "check": "echo",
+        "text": "“既……又……”（both … and）把空格与不可预测（unpredictability）配成一对，下一句精准（Precision has its place）又呼应秩序。",
+        "quotes": [
+          "unpredictability",
+          "Precision has its place"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "结构",
+        "meaning": "秩序与条理",
+        "reason": "作者的领悟：生活要两样东西，一样与“不可预测”相对，指秩序规划。名词看复现：“既……又……”（both … and）把空格与不可预测（unpredictability）配成一对，下一句精准（Precision has its place）又呼应秩序。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "support",
+          "meaning": "支持；与不可预测（unpredictability）成对的应是有序可控，下一句的精准也指秩序，不是支持。",
+          "quote": "unpredictability"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "foundation",
+          "meaning": "基础；“既……又……”连起的应是一对相对概念，基础与不可预测（unpredictability）构不成对立。",
+          "quote": "unpredictability"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "passion",
+          "meaning": "热情；与不可预测相对、能被下一句精准（Precision has its place）呼应的是秩序，热情对不上。",
+          "quote": "Precision has its place"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "needs both",
+          "signalSide": "context-before",
+          "targetText": "needs both structure and unpredictability",
+          "relation": "“既……又……”（both … and）连接两个并列名词。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "Precision has its place",
+          "signalSide": "context-after",
+          "relation": "精准呼应秩序这一面。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:54": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:54",
+      "blankNo": 54,
+      "pos": "noun",
+      "role": "main",
+      "context": "点题：有意接纳计划之外的事，人真正得到的收获。",
+      "find": {
+        "check": "echo",
+        "text": "末句说接纳混乱后发现新兴趣（find new interests）、重拾惊奇（capacity for wonder），这些收获就是成长。",
+        "quotes": [
+          "find new interests",
+          "capacity for wonder"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "成长",
+        "reason": "点题：有意接纳计划之外的事，人真正得到的收获。名词看复现：末句说接纳混乱后发现新兴趣（find new interests）、重拾惊奇（capacity for wonder），这些收获就是成长。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "happiness",
+          "meaning": "幸福；末句的收获是发现新兴趣（find new interests），说的是自我拓展，不是幸福在于什么。",
+          "quote": "find new interests"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "problem",
+          "meaning": "问题；转折前肯定精准有用（Precision has its place），转折后要说接纳意外的好处，问题方向相反。",
+          "quote": "Precision has its place"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "value",
+          "meaning": "价值；转折前已肯定精准自有其用（Precision has its place），转折后说的是接纳意外带来的改变，即发现新兴趣。",
+          "quote": "Precision has its place"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "lies in",
+          "signalSide": "context-after",
+          "targetText": "true growth lies in",
+          "relation": "成长作主语，“在于”（lies in）说明成长靠什么得来。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "find new interests",
+          "signalSide": "context-after",
+          "relation": "发现新兴趣就是成长的具体表现。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:55": {
+      "blankId": "blank:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:55",
+      "blankNo": 55,
+      "pos": "phrase",
+      "role": "main",
+      "context": "对上句“有意接纳计划之外”的落实：容许一点混乱，才有新发现。",
+      "find": {
+        "check": "echo",
+        "text": "上句说有意接纳计划之外的事（conscious adoption of the unplanned），一点混乱（a little chaos）复现计划之外的事，要表示容许的词组。",
+        "quotes": [
+          "conscious adoption of the unplanned",
+          "a little chaos"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "为……留出余地",
+        "meaning": "容许一点混乱存在",
+        "reason": "对上句“有意接纳计划之外”的落实：容许一点混乱，才有新发现。词组看复现：上句说有意接纳计划之外的事（conscious adoption of the unplanned），一点混乱（a little chaos）复现计划之外的事，要表示容许的词组。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "escaping from",
+          "meaning": "逃离；上句说要有意接纳计划之外的事（conscious adoption of the unplanned），逃离混乱方向正相反。",
+          "quote": "conscious adoption of the unplanned"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "referring to",
+          "meaning": "提到；只是提到混乱，不会让人发现新兴趣（find new interests），要的是真正容许它存在。",
+          "quote": "find new interests"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "complaining about",
+          "meaning": "抱怨；抱怨混乱与有意接纳（conscious adoption）相反，也带不来对新事物的惊奇（capacity for wonder）。",
+          "quote": "conscious adoption"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "a little chaos",
+          "signalSide": "context-after",
+          "targetText": "allowing for a little chaos",
+          "relation": "动词短语的宾语是一点混乱。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "allowing",
+          "signalSide": "option",
+          "targetText": "allowing for",
+          "relation": "动词（allow）表示允许，介词（for）引出允许存在的事物。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "the unplanned",
+          "signalSide": "context-before",
+          "relation": "混乱复现计划之外的事。"
+        }
+      ]
+    }
+  }
+}
