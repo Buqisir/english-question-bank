@@ -1265,11 +1265,43 @@ export async function verifyPromotionWorkerMatrix({ root, seedDb, ship, scoped, 
       assert.equal(published.result?.status, 'published', JSON.stringify(published))
       const replay = await b.call(ownerMessage)
       assert.equal(replay.result.operationId, published.result.operationId)
+      assert.equal(replay.invalidations, 1)
+      assert.equal((await b.call({ type: 'cache-prime' })).result?.primed, true)
+
+      t.plan({ 'supervisor-before-outcome': 'gate' })
       const scopedMessage = { type: 'start', mode: 'scoped', paperId: scoped.paperId, input: scoped }
-      const consumed = await a.call(scopedMessage)
+      const running = a.call(scopedMessage)
+      const checkpoint = await t.checkpoint('supervisor-before-outcome', running, { flow: 'publication', transport: 'ipc' })
+      const original = t.rows().find(row => row.paper_id === scoped.paperId)
+      assert.equal(checkpoint.pid, original.supervisor_pid)
+      assert.equal(original.state, 'completed')
+      assert.equal(t.slot(original), 'reserved')
+      const pendingReplay = await b.call(scopedMessage)
+      assert.deepEqual(t.rows().find(row => row.id === original.id), original)
+      assert.equal(t.slot(original), 'reserved')
+      writeFileSync(`${t.marker}.release`, '')
+
+      const consumed = await running
       assert.equal(consumed.result?.status, 'published', JSON.stringify(consumed))
+      assert.equal(consumed.result.operationId, original.id)
+      assert.equal(t.slot(original), 'closed')
       const consumedAgain = await b.call(scopedMessage)
       assert.equal(consumedAgain.result.operationId, consumed.result.operationId)
+      assert.deepEqual(consumedAgain.result.promotion, consumed.result.promotion)
+      const repeated = await b.call(scopedMessage)
+      assert.deepEqual(repeated.result, consumedAgain.result)
+      assert.deepEqual({
+        pendingCode: pendingReplay.code,
+        pendingOperationId: pendingReplay.operationId,
+        replayInvalidations: consumedAgain.invalidations,
+        repeatedInvalidations: repeated.invalidations,
+      }, {
+        pendingCode: 'IMPORT_REVIEW_PROMOTION_UNKNOWN',
+        pendingOperationId: original.id,
+        replayInvalidations: 2,
+        repeatedInvalidations: 2,
+      })
+      await cacheProof(t, b, 2)
       assert.equal(t.promotions().length, 2)
     })
   await trial('corrupt host reservation fails closed without a fork or business mutation',

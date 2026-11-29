@@ -29,16 +29,23 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       invalidated.add(key)
     }
   }
-  function checkPublished(promotion) {
-    if (promotion?.state !== 'published') return
+  function currentPublicationMatch(promotion) {
     const db = openPromotionBank(config, { readOnly: true })
     try {
       const current = getCurrentCanonicalPublication(db, promotion.paperId)
-      if (current?.versionName !== promotion.versionName || current?.publicationDigest !== promotion.canonicalPublicationDigest) {
-        throw Object.assign(new Error(`发布回执对应 ${promotion.versionName}，当前生效版本为 ${current?.versionName ?? '无'}，版本或摘要不一致。`),
-          { status: 409, code: 'IMPORT_REVIEW_PROMOTION_STALE' })
+      return {
+        versionName: current?.versionName,
+        matches: current?.versionName === promotion.versionName && current?.publicationDigest === promotion.canonicalPublicationDigest,
       }
     } finally { db.close() }
+  }
+  function checkPublished(promotion) {
+    if (promotion?.state !== 'published') return
+    const { matches, versionName } = currentPublicationMatch(promotion)
+    if (!matches) {
+      throw Object.assign(new Error(`发布回执对应 ${promotion.versionName}，当前生效版本为 ${versionName ?? '无'}，版本或摘要不一致。`),
+        { status: 409, code: 'IMPORT_REVIEW_PROMOTION_STALE' })
+    }
   }
   function currentResult(row) {
     if (row.state === 'completed') {
@@ -222,9 +229,14 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     const store = getStore()
     const expected = store.preparePromotionOperation(paperId, mode, input, actor, secretHash)
     const duplicate = operations.find(mode, actor, expected)
-    // Completing a scoped operation requires consuming this exact grant.
-    // Its receipt can be replayed after another publication becomes current.
     if (mode === 'scoped' && duplicate?.state === 'completed') {
+      // The executor persists completion before the API ACK closes the slot.
+      const slot = inspectPromotionReservation()
+      if (slot.state === 'reserved' && (slot.operationId === duplicate.id || slot.token === duplicate.host_slot_token)) {
+        throw promotionOperationError('UNKNOWN', duplicate.id)
+      }
+      // Only a receipt for the current publication can refresh API caches.
+      if (currentPublicationMatch(duplicate.outcome.promotion).matches) invalidate(duplicate.outcome)
       return { ...duplicate.outcome, operationId: duplicate.id }
     }
     const resubmitRejected = duplicate?.state === 'rejected'
