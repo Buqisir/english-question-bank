@@ -1,0 +1,139 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Eric,\n\nAs president of our school English Club, I am writing to ask whether you could give a lecture on poetry at our special event for International Poetry Day on March 21.\n\nThat afternoon, the club will hold a poetry gathering in the school library. Members will read aloud the English poems they love, and some will share short poems of their own. A 30-minute talk from you on how to enjoy English poems would make the event complete, because many of us find poetry beautiful but hard to understand.\n\nThank you for considering our invitation. Could you let me know by March 14 whether you are available? We are all looking forward to your reply.\n\nWarm regards,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "写给外教的邮件，沿用题面给出的称呼 Dear Eric 和落款 Warm regards, Li Hua",
+        "personTense": "以英语社社长的身份用第一人称写；介绍活动安排用一般将来时，提出请求用 could、would 等委婉语气",
+        "readerTone": "读者是熟悉的外教，有求于人，语气礼貌、诚恳，不过分客套",
+        "goal": "让 Eric 读完知道活动是什么、请他讲什么，并在约定时间前回复能否来讲座"
+      },
+      "taskRequires": [
+        "写邮件目的：询问 Eric 能否在 3 月 21 日国际诗歌日活动上做一次与诗歌有关的讲座",
+        "活动介绍",
+        "感谢和期待"
+      ],
+      "thisEssayChooses": "开头直接点明请他讲诗歌；活动介绍补了时间（当天下午）、地点（学校图书馆）和环节（会员朗读、分享自己写的小诗），并说明需要他讲的内容（怎样欣赏英文诗）和理由（大家觉得诗美但难懂）；结尾感谢后请他在 3 月 14 日前答复，早于 3 月 21 日的活动。"
+    },
+    "standard": {
+      "essay": "Dear Eric,\n\nAs president of our school English Club, I am writing to ask whether you could give a lecture on poetry at our special event for International Poetry Day on March 21.\n\nThat afternoon, the club will hold a poetry gathering in the school library. Members will read aloud the English poems they love, and some will share short poems of their own. A 30-minute talk from you on how to enjoy English poems would make the event complete, because many of us find poetry beautiful but hard to understand.\n\nThank you for considering our invitation. Could you let me know by March 14 whether you are available? We are all looking forward to your reply.\n\nWarm regards,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "写邮件目的",
+          "quote": "I am writing to ask whether you could give a lecture on poetry at our special event for International Poetry Day on March 21."
+        },
+        {
+          "point": "活动介绍",
+          "quote": "That afternoon, the club will hold a poetry gathering in the school library."
+        },
+        {
+          "point": "感谢和期待",
+          "quote": "Thank you for considering our invitation."
+        },
+        {
+          "point": "感谢和期待",
+          "quote": "We are all looking forward to your reply."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "交代身份并直接说明写信目的：请 Eric 在诗歌日活动上做讲座。",
+          "items": [
+            {
+              "quote": "As president of our school English Club",
+              "explain": "先说明自己是以社长身份来请，Eric 一读就知道这是社团的正式邀请，不是个人私事。"
+            },
+            {
+              "quote": "I am writing to ask whether you could give a lecture on poetry",
+              "explain": "第一句就把请求说清楚。ask whether you could 是问对方“能不能”，比直接说 please give 更客气，也给对方留了拒绝的余地。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "介绍活动，并说明为什么需要 Eric 来讲。",
+          "items": [
+            {
+              "quote": "the club will hold a poetry gathering in the school library",
+              "explain": "补出时间和地点，Eric 才能判断自己能不能来；用 will 讲已定的安排。"
+            },
+            {
+              "quote": "Members will read aloud the English poems they love, and some will share short poems of their own",
+              "explain": "具体写出活动环节，让对方看到活动的样子；the poems they love 用定语从句，简单又自然。"
+            },
+            {
+              "quote": "because many of us find poetry beautiful but hard to understand",
+              "explain": "从同学的真实困难给理由，说明讲座对大家有什么用。find + 宾语 + 形容词，beautiful but hard 一正一反，把需求说得很具体。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "感谢对方考虑，请他在活动前答复，并表达期待。",
+          "items": [
+            {
+              "quote": "Thank you for considering our invitation.",
+              "explain": "对方还没答应，所以感谢他“考虑”，而不是感谢他“来”，分寸更准。"
+            },
+            {
+              "quote": "Could you let me know by March 14 whether you are available?",
+              "explain": "给出明确的回复期限，比活动早一周，社团来得及安排；Eric 读完就知道下一步该做什么。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "I am writing to ask whether you could ...",
+          "function": "开头一句说明来意并提出请求，问“能否”比直接要求更礼貌。"
+        },
+        {
+          "expression": "A 30-minute talk from you on ... would ...",
+          "function": "把请对方讲的内容和时长说具体，用 would 委婉地说明他的讲座会带来什么。"
+        },
+        {
+          "expression": "Could you let me know by ... whether you are available?",
+          "function": "礼貌地请对方在期限前答复，让邀请有下一步。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Eric,\n\nAs president of our school English Club, I am writing to ask if you would be willing to give a short lecture on poetry at our event for International Poetry Day on March 21.\n\nThat afternoon, we plan to turn the school library into a cozy poetry corner. Members will take turns reading aloud their favorite English poems, and a few brave ones will even present their own. What we lack, however, is someone who can show us how to truly appreciate a poem. Many of us love the sound of English poetry but often miss the feelings behind the lines, so a talk from you would mean so much to us.\n\nThank you so much for taking the time to consider our request. Could you let me know by March 14 if you are available? We are all looking forward to hearing from you.\n\nWarm regards,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "写邮件目的",
+          "quote": "I am writing to ask if you would be willing to give a short lecture on poetry at our event for International Poetry Day on March 21."
+        },
+        {
+          "point": "活动介绍",
+          "quote": "That afternoon, we plan to turn the school library into a cozy poetry corner."
+        },
+        {
+          "point": "感谢和期待",
+          "quote": "Thank you so much for taking the time to consider our request."
+        },
+        {
+          "point": "感谢和期待",
+          "quote": "We are all looking forward to hearing from you."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "if you would be willing to",
+          "explain": "比 whether you could 更进一步，问的是对方“愿不愿意”，对老师更尊重。"
+        },
+        {
+          "quote": "What we lack, however, is someone who can show us how to truly appreciate a poem.",
+          "explain": "用 What 引导的主语从句把“缺的正是会教我们欣赏诗的人”放到句首强调，自然引出请 Eric 来讲的理由，比标准版直接给原因更有层次。"
+        },
+        {
+          "quote": "Many of us love the sound of English poetry but often miss the feelings behind the lines",
+          "explain": "把“诗美但难懂”具体成“喜欢诗的声音，却读不出字里行间的情感”，讲座要解决的问题更清楚。"
+        }
+      ]
+    }
+  }
+}

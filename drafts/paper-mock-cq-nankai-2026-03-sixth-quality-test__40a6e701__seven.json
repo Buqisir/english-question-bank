@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices": {
+      "overview": "本文介绍哈佛教育研究生院的学生AI使用规定：不得用AI代写作业，可借它理解概念；用后须注明，不可轻信其信息，课程内容只能经批准平台上传，各课规定以任课教师为准。",
+      "fullTranslationZh": "哈佛大学教育研究生院（HGSE）鼓励以负责任的态度尝试使用生成式人工智能工具，但使用这些工具时，有一些重要事项需要牢记。\n除非任课教师另有规定，HGSE学术政策禁止用人工智能生成作业的全部或部分内容，再当作自己的成果提交。允许的人工智能用途包括请它解释概念或帮忙构思想法。例如，你可以借助人工智能更好地理解课程材料。用人工智能起草不作为课程作业提交的电子邮件也是可以的。\n凡是获准使用生成式人工智能工具的情况，你都必须在提交作业时注明并记录这种使用，写明自己用了哪些工具。你还应说明自己是怎样把生成的内容融入作业的。如果直接引用工具生成的内容，要用规范的引用格式注明出处。\n请记住，ChatGPT等人工智能工具提供的信息是由未经核实的众包信息生成的。大语言模型可能给出错误的说法。你不应把这些信息当作与已发表的研究同等可信。\n上传任何重要的课程内容，只能通过哈佛批准的人工智能沙箱进行。这是为了确保输入的数据保存在安全的环境中。否则，这些数据可能被用来训练公共人工智能工具，从而威胁到我们知识产权的保护。\nHGSE各门课程的学习目标不尽相同。个别任课教师可能会制定不同于本指南的课程专属政策。如果你不确定某项人工智能用途在某次作业或某门课程中是否允许，你有责任在使用之前先与任课教师讨论。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "seven-sentence-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:2",
+          "sourceText": "there are important considerations to keep in mind when using these tools.",
+          "displayText": "there are important considerations to keep in mind when using these tools.",
+          "relatedQuestionIds": [],
+          "translationZh": "使用这些工具时，有一些重要事项需要牢记。",
+          "analysisZh": "这是全文首句 but 后面的分句。主干是 there are important considerations（有一些重要事项）。to keep in mind 是不定式作后置定语，修饰 considerations，表示“需要记住的”事项，keep 的宾语就是 considerations。when using these tools 是省略的时间状语，相当于 when you are using these tools。这句点出全文要讲的就是使用 AI 时的注意事项，下面五段逐条展开。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 34,
+              "quote": "there are important considerations"
+            },
+            {
+              "start": 35,
+              "end": 50,
+              "quote": "to keep in mind"
+            },
+            {
+              "start": 51,
+              "end": 73,
+              "quote": "when using these tools"
+            }
+          ]
+        },
+        {
+          "sentenceId": "seven-sentence-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:18",
+          "sourceText": "you are responsible for discussing it with your instructor prior to using it.",
+          "displayText": "you are responsible for discussing it with your instructor prior to using it.",
+          "relatedQuestionIds": [],
+          "translationZh": "你有责任在使用之前先与任课教师讨论。",
+          "analysisZh": "这是最后一句的主句，前面接 If you have any doubt about whether a specific use of AI is permitted 这个条件从句。主干是 you are responsible for discussing it（你有责任讨论它），be responsible for 后接动名词 discussing。with your instructor 说明和谁讨论。prior to 相当于 before，其中 to 是介词，所以后面用动名词 using。两个 it 都指条件从句里的 a specific use of AI（某项具体的 AI 用法）。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 37,
+              "quote": "you are responsible for discussing it"
+            },
+            {
+              "start": 59,
+              "end": 76,
+              "quote": "prior to using it"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "全文先总说学院鼓励负责任地使用 AI 但有注意事项，再分五段逐条讲：哪些用法允许、使用后怎样注明、AI 信息不可轻信、上传内容要走批准平台，最后提醒各课规定不同，拿不准要先问老师。",
+        "units": [
+          {
+            "unitId": "seven-unit-1",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:1",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:2"
+            ],
+            "summary": "总起：鼓励负责任地尝试生成式 AI，但使用时有重要事项要注意。"
+          },
+          {
+            "unitId": "seven-unit-2",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:3",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:4",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:5",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:6"
+            ],
+            "summary": "可以和不可以：禁止用 AI 代写作业，允许借 AI 弄清概念、构思想法、起草不提交的邮件。"
+          },
+          {
+            "unitId": "seven-unit-3",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:7",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:8",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:9"
+            ],
+            "summary": "注明使用：写明用了什么工具、怎样用进作业，直接引用要规范标注。"
+          },
+          {
+            "unitId": "seven-unit-4",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:10",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:11",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:12"
+            ],
+            "summary": "慎信内容：AI 信息来自未经核查的众包内容，可能出错，不能等同已发表的研究。"
+          },
+          {
+            "unitId": "seven-unit-5",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:13",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:14",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:15"
+            ],
+            "summary": "保护数据：重要课程内容只能经学校批准的 AI 沙箱上传，以免泄露、威胁知识产权。"
+          },
+          {
+            "unitId": "seven-unit-6",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:16",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:17",
+              "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:18"
+            ],
+            "summary": "以课为准：各课目标不同，老师可另定规定，拿不准要事先问老师。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "C": {
+          "target": 36,
+          "secondary": null,
+          "kind": "shadow",
+          "shadowOf": "F",
+          "shared": [
+            "AI"
+          ],
+          "text": "选项的 \"use AI\" 和 \"That’s why\" 看似承接第 36 题空前列出的允许用途。但空前只列 \"seeking clarification on concepts, or brainstorming ideas\"，没提找例子，推不出这个结果；空后 \"also acceptable\" 要前面也是一条许可，选项只是在描述学生的做法。",
+          "quotes": [
+            "use AI",
+            "That’s why",
+            "seeking clarification on concepts, or brainstorming ideas",
+            "also acceptable"
+          ]
+        },
+        "E": {
+          "target": 36,
+          "secondary": null,
+          "kind": "shadow",
+          "shadowOf": "F",
+          "shared": [
+            "AI"
+          ],
+          "text": "选项的 \"use AI to draft\" 和第 36 题空后的 \"use AI to draft emails\" 几乎一样。但 \"It is common\" 只说现象，接不上 \"also acceptable\" 要的许可；空后特意限定 \"not being submitted as coursework\"，研究论文要交，正属于第 36 题空前禁止的代写作业。",
+          "quotes": [
+            "use AI to draft",
+            "use AI to draft emails",
+            "It is common",
+            "also acceptable",
+            "not being submitted as coursework"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "seven-source",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "seven-translation-zh",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "seven-translation-tp1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:1",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:2"
+              ],
+              "start": 0,
+              "end": 60,
+              "quote": "哈佛大学教育研究生院（HGSE）鼓励以负责任的态度尝试使用生成式人工智能工具，但使用这些工具时，有一些重要事项需要牢记。"
+            },
+            {
+              "paragraphId": "seven-translation-tp2",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:3",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:4",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:5",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:6"
+              ],
+              "start": 61,
+              "end": 185,
+              "quote": "除非任课教师另有规定，HGSE学术政策禁止用人工智能生成作业的全部或部分内容，再当作自己的成果提交。允许的人工智能用途包括请它解释概念或帮忙构思想法。例如，你可以借助人工智能更好地理解课程材料。用人工智能起草不作为课程作业提交的电子邮件也是可以的。"
+            },
+            {
+              "paragraphId": "seven-translation-tp3",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:7",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:8",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:9"
+              ],
+              "start": 186,
+              "end": 286,
+              "quote": "凡是获准使用生成式人工智能工具的情况，你都必须在提交作业时注明并记录这种使用，写明自己用了哪些工具。你还应说明自己是怎样把生成的内容融入作业的。如果直接引用工具生成的内容，要用规范的引用格式注明出处。"
+            },
+            {
+              "paragraphId": "seven-translation-tp4",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:10",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:11",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:12"
+              ],
+              "start": 287,
+              "end": 362,
+              "quote": "请记住，ChatGPT等人工智能工具提供的信息是由未经核实的众包信息生成的。大语言模型可能给出错误的说法。你不应把这些信息当作与已发表的研究同等可信。"
+            },
+            {
+              "paragraphId": "seven-translation-tp5",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:13",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:14",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:15"
+              ],
+              "start": 363,
+              "end": 452,
+              "quote": "上传任何重要的课程内容，只能通过哈佛批准的人工智能沙箱进行。这是为了确保输入的数据保存在安全的环境中。否则，这些数据可能被用来训练公共人工智能工具，从而威胁到我们知识产权的保护。"
+            },
+            {
+              "paragraphId": "seven-translation-tp6",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:16",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:17",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:18"
+              ],
+              "start": 453,
+              "end": 544,
+              "quote": "HGSE各门课程的学习目标不尽相同。个别任课教师可能会制定不同于本指南的课程专属政策。如果你不确定某项人工智能用途在某次作业或某门课程中是否允许，你有责任在使用之前先与任课教师讨论。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "seven-completed-5",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:5",
+            "text": "include seeking clarification on concepts, or brainstorming ideas. For instance, you can turn to AI to better understand course material. It is also acceptable to"
+          },
+          {
+            "textId": "seven-completed-8",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:8",
+            "text": "assignment submission by showing what tool(s) you used. You should also explain how you integrated the output into your work. If you cite directly from the"
+          },
+          {
+            "textId": "seven-completed-11",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:11",
+            "text": "unchecked crowd-sourced information. Large language models can produce false claims. You should not trust the information as if it were"
+          },
+          {
+            "textId": "seven-completed-14",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:14",
+            "text": "Sandbox. This is to ensure data entered is kept in a secure environment. Otherwise, it might be used to train public AI tools which is a threat to the"
+          },
+          {
+            "textId": "seven-completed-16",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:16",
+            "text": "Learning goals vary in courses at HGSE. Individual instructors may create course-specific policies that differ from these"
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "seven-evidence-36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:5",
+                "start": 8,
+                "end": 41,
+                "quote": "seeking clarification on concepts"
+              },
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:5",
+                "start": 80,
+                "end": 95,
+                "quote": "also acceptable"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp2",
+                "start": 61,
+                "end": 67,
+                "quote": "请它解释概念"
+              },
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp2",
+                "start": 118,
+                "end": 123,
+                "quote": "也是可以的"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-insertion-36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:36"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:36",
+            "sourceRanges": [
+              {
+                "textId": "seven-completed-5",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:5",
+                "start": 67,
+                "end": 137,
+                "quote": "For instance, you can turn to AI to better understand course material."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp2",
+                "start": 75,
+                "end": 97,
+                "quote": "例如，你可以借助人工智能更好地理解课程材料。"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-evidence-37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:8",
+                "start": 25,
+                "end": 54,
+                "quote": "showing what tool(s) you used"
+              },
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:8",
+                "start": 63,
+                "end": 92,
+                "quote": "If you cite directly from the"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp3",
+                "start": 39,
+                "end": 49,
+                "quote": "写明自己用了哪些工具"
+              },
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp3",
+                "start": 72,
+                "end": 85,
+                "quote": "如果直接引用工具生成的内容"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-insertion-37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:37"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:37",
+            "sourceRanges": [
+              {
+                "textId": "seven-completed-8",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:8",
+                "start": 56,
+                "end": 125,
+                "quote": "You should also explain how you integrated the output into your work."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp3",
+                "start": 50,
+                "end": 72,
+                "quote": "你还应说明自己是怎样把生成的内容融入作业的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-evidence-38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:11",
+                "start": 0,
+                "end": 35,
+                "quote": "unchecked crowd-sourced information"
+              },
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:11",
+                "start": 44,
+                "end": 80,
+                "quote": "You should not trust the information"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp4",
+                "start": 25,
+                "end": 34,
+                "quote": "未经核实的众包信息"
+              },
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp4",
+                "start": 53,
+                "end": 74,
+                "quote": "你不应把这些信息当作与已发表的研究同等可信"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-insertion-38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:38"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:38",
+            "sourceRanges": [
+              {
+                "textId": "seven-completed-11",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:11",
+                "start": 37,
+                "end": 84,
+                "quote": "Large language models can produce false claims."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp4",
+                "start": 38,
+                "end": 53,
+                "quote": "大语言模型可能给出错误的说法。"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-evidence-39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:14",
+                "start": 0,
+                "end": 7,
+                "quote": "Sandbox"
+              },
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:14",
+                "start": 16,
+                "end": 68,
+                "quote": "Otherwise, it might be used to train public AI tools"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp5",
+                "start": 21,
+                "end": 27,
+                "quote": "人工智能沙箱"
+              },
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp5",
+                "start": 51,
+                "end": 73,
+                "quote": "否则，这些数据可能被用来训练公共人工智能工具"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-insertion-39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:39"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:39",
+            "sourceRanges": [
+              {
+                "textId": "seven-completed-14",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:14",
+                "start": 9,
+                "end": 72,
+                "quote": "This is to ensure data entered is kept in a secure environment."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp5",
+                "start": 30,
+                "end": 51,
+                "quote": "这是为了确保输入的数据保存在安全的环境中。"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-evidence-40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:16",
+                "start": 7,
+                "end": 88,
+                "quote": "Individual instructors may create course-specific policies that differ from these"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp6",
+                "start": 18,
+                "end": 42,
+                "quote": "个别任课教师可能会制定不同于本指南的课程专属政策"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-insertion-40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:40"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:40",
+            "sourceRanges": [
+              {
+                "textId": "seven-completed-16",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:16",
+                "start": 0,
+                "end": 39,
+                "quote": "Learning goals vary in courses at HGSE."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp6",
+                "start": 0,
+                "end": 18,
+                "quote": "HGSE各门课程的学习目标不尽相同。"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "seven-sentence-1",
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:2",
+                "start": 25,
+                "end": 99,
+                "quote": "there are important considerations to keep in mind when using these tools."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp1",
+                "start": 40,
+                "end": 59,
+                "quote": "使用这些工具时，有一些重要事项需要牢记"
+              }
+            ]
+          },
+          {
+            "annotationId": "seven-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "seven-sentence-2",
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:18",
+                "start": 11,
+                "end": 88,
+                "quote": "you are responsible for discussing it with your instructor prior to using it."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "seven-translation-tp6",
+                "start": 73,
+                "end": 90,
+                "quote": "你有责任在使用之前先与任课教师讨论"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:36": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "Permissible uses of AI",
+        "seeking clarification on concepts",
+        "brainstorming ideas",
+        "also acceptable",
+        "draft emails"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:5",
+        "beforeQuote": "include seeking clarification on concepts, or brainstorming ideas.",
+        "afterQuote": "It is also acceptable to"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "For instance",
+          "signalSide": "option",
+          "targetText": "seeking clarification on concepts",
+          "relation": "For instance 表明这句在举例，例子要对上空前列出的允许用途。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "seeking clarification on concepts",
+          "signalSide": "context-before",
+          "targetText": "better understand course material",
+          "relation": "请 AI 解释概念，落到学生身上就是借 AI 把课程材料弄懂。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "better understand course material",
+          "signalSide": "option",
+          "targetText": "seeking clarification on concepts",
+          "relation": "选项把空前抽象的“弄清概念”说成学生能做的具体事。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "also acceptable",
+          "signalSide": "context-after",
+          "targetText": "you can turn to AI",
+          "relation": "also acceptable 表示再补一种可以的用法，前面得先有一句“可以这样用”。"
+        }
+      ],
+      "lock": [
+        "seeking clarification on concepts",
+        "For instance",
+        "also acceptable"
+      ],
+      "find": {
+        "text": "空前列出 \"seeking clarification on concepts\"，F 用 \"For instance\" 举例，正是借 AI 弄懂课程材料；空后 \"also acceptable\" 也要前面先有一种许可的用法。",
+        "quotes": [
+          "seeking clarification on concepts",
+          "For instance",
+          "also acceptable"
+        ]
+      },
+      "explain": "空前的允许用途说得很抽象，这句把“弄清概念”落到学生学课程时的具体做法上；空后再补一种许可（起草不交作业的邮件），整段都在回答“哪些用法被允许”。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "seeking clarification on concepts",
+            "optionSide": "For instance, you can turn to AI to better understand course material",
+            "relation": "空前的“请 AI 解释概念”是总说，选项用 For instance 给出学生借 AI 理解课程材料的具体例子。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "空前的允许用途说得很抽象，这句把“弄清概念”落到学生学课程时的具体做法上；空后再补一种许可（起草不交作业的邮件），整段都在回答“哪些用法被允许”。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "C",
+          "reason": "选项的 \"use AI\" 和 \"That’s why\" 看似承接第 36 题空前列出的允许用途。但空前只列 \"seeking clarification on concepts, or brainstorming ideas\"，没提找例子，推不出这个结果；空后 \"also acceptable\" 要前面也是一条许可，选项只是在描述学生的做法。"
+        },
+        {
+          "optionLabel": "E",
+          "reason": "选项的 \"use AI to draft\" 和第 36 题空后的 \"use AI to draft emails\" 几乎一样。但 \"It is common\" 只说现象，接不上 \"also acceptable\" 要的许可；空后特意限定 \"not being submitted as coursework\"，研究论文要交，正属于第 36 题空前禁止的代写作业。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:37": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "acknowledge and document that use",
+        "assignment submission",
+        "showing what tool(s) you used",
+        "cite directly from the",
+        "proper citation format"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:8",
+        "beforeQuote": "assignment submission by showing what tool(s) you used.",
+        "afterQuote": "If you cite directly from the"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "also",
+          "signalSide": "option",
+          "targetText": "showing what tool(s) you used",
+          "relation": "also 表示在“写明用了哪些工具”之外，再加一项要交代的内容。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "showing what tool(s) you used",
+          "signalSide": "context-before",
+          "targetText": "explain how you integrated the output",
+          "relation": "空前要求交代“用了什么”，选项接着要求交代“怎么用的”，同属注明 AI 使用情况。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "explain how you integrated the output into your work",
+          "signalSide": "option",
+          "targetText": "acknowledge and document that use",
+          "relation": "说明生成内容怎样融入作业，是“注明并记录使用情况”的又一项具体要求。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "cite directly",
+          "signalSide": "context-after",
+          "targetText": "integrated the output",
+          "relation": "空后讲直接引用时的格式，仍在说怎样交代 AI 生成的内容。"
+        }
+      ],
+      "lock": [
+        "showing what tool(s) you used",
+        "also"
+      ],
+      "find": {
+        "text": "空前只要求写明 \"showing what tool(s) you used\"，G 用 \"also\" 再加一项：说明生成内容怎样用进作业；空后 \"If you cite directly\" 仍在讲怎样注明。",
+        "quotes": [
+          "showing what tool(s) you used",
+          "also",
+          "If you cite directly"
+        ]
+      },
+      "explain": "本段先说用了 AI 就必须声明，空前给出第一项（写明工具），这句加上第二项（交代怎么用进作业），空后再讲直接引用时的格式，三项由粗到细，把“怎样注明”说全。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "acknowledge and document that use / showing what tool(s) you used",
+            "optionSide": "You should also explain how you integrated the output into your work",
+            "relation": "空前要求说明用了什么工具，选项用 also 追加说明怎样使用生成内容，都是“注明使用情况”的具体要求。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "本段先说用了 AI 就必须声明，空前给出第一项（写明工具），这句加上第二项（交代怎么用进作业），空后再讲直接引用时的格式，三项由粗到细，把“怎样注明”说全。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:38": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:38",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "information provided by AI tools like ChatGPT",
+        "unchecked crowd-sourced information",
+        "should not trust the information",
+        "published research"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:11",
+        "beforeQuote": "unchecked crowd-sourced information.",
+        "afterQuote": "You should not trust the information as if it were"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "unchecked",
+          "signalSide": "context-before",
+          "targetText": "false claims",
+          "relation": "信息来源没人核查，才会说错话；unchecked 是 false claims 的来由。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "false claims",
+          "signalSide": "option",
+          "targetText": "unchecked / should not trust",
+          "relation": "false claims 是“未经核查”的后果，又是空后“不该信任”的理由。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "should not trust",
+          "signalSide": "context-after",
+          "targetText": "false claims",
+          "relation": "空后的“不要信任”要有理由，选项说会出错，理由就有了。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Large language models",
+          "signalSide": "option",
+          "targetText": "AI tools like ChatGPT",
+          "relation": "Large language models 换个说法指上文的 AI tools like ChatGPT。"
+        }
+      ],
+      "lock": [
+        "unchecked",
+        "false claims",
+        "not trust"
+      ],
+      "find": {
+        "text": "空前 \"unchecked\" 说信息没人核查，空后 \"not trust\" 需要一个不可信的理由；B 的 \"false claims\" 正好接住：没核查，就会说错。",
+        "quotes": [
+          "unchecked",
+          "not trust",
+          "false claims"
+        ]
+      },
+      "explain": "这句把前后连成因果链：信息来源没人把关（因），模型就会说错话（果），所以不能把它当成已发表的研究来信（结论）。少了它，空后的“不要信任”就缺了直接依据。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "unchecked crowd-sourced information / should not trust",
+            "optionSide": "Large language models can produce false claims",
+            "relation": "信息未经核查，模型就可能给出错误说法，这又成为空后不该轻信的理由。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "这句把前后连成因果链：信息来源没人把关（因），模型就会说错话（果），所以不能把它当成已发表的研究来信（结论）。少了它，空后的“不要信任”就缺了直接依据。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:39": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:39",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "Uploading any important course content",
+        "Harvard-approved AI",
+        "Sandbox",
+        "train public AI tools",
+        "protection of our intellectual property"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:14",
+        "beforeQuote": "Sandbox.",
+        "afterQuote": "Otherwise, it might be used to train public AI tools which is a threat to the"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Otherwise",
+          "signalSide": "context-after",
+          "targetText": "kept in a secure environment",
+          "relation": "Otherwise 是“如果做不到这一点”，前面要先说出想做到的事，空后才讲做不到的后果。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "kept in a secure environment",
+          "signalSide": "option",
+          "targetText": "train public AI tools",
+          "relation": "数据留在安全环境里，与被拿去训练公共 AI 正好相反。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "This",
+          "signalSide": "option",
+          "targetText": "only allowable through the Harvard-approved AI Sandbox",
+          "relation": "This 回指“只能经哈佛批准的 AI 沙箱上传”这条规定，选项说明它的目的。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "it might be used",
+          "signalSide": "context-after",
+          "targetText": "data entered",
+          "relation": "it 指选项里的 data entered，即上传进去的数据。"
+        }
+      ],
+      "lock": [
+        "Sandbox",
+        "secure environment",
+        "Otherwise"
+      ],
+      "find": {
+        "text": "空后 \"Otherwise, it might be used\" 要先说出数据该怎样保护，it 指 D 的 \"data entered\"；D 的 \"This\" 回指只能经 \"Sandbox\" 上传的规定。",
+        "quotes": [
+          "Otherwise, it might be used",
+          "data entered",
+          "This",
+          "Sandbox"
+        ]
+      },
+      "explain": "空前只给出规定，这句交代规定的目的：让数据留在安全的地方；空后用 Otherwise 从反面讲做不到的后果：被拿去训练公共 AI，威胁知识产权。规定、目的、后果连成一条线。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "only allowable through the Harvard-approved AI Sandbox / Otherwise, it might be used to train public AI tools",
+            "optionSide": "This is to ensure data entered is kept in a secure environment",
+            "relation": "This 回指上传规定并说明目的；空后的 Otherwise 和 it 分别接住“安全保存”和 data entered。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "空前只给出规定，这句交代规定的目的：让数据留在安全的地方；空后用 Otherwise 从反面讲做不到的后果：被拿去训练公共 AI，威胁知识产权。规定、目的、后果连成一条线。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:40": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:40",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "Individual instructors",
+        "course-specific policies",
+        "differ from these",
+        "a specific use of AI is permitted",
+        "discussing it with your instructor"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:16",
+        "beforeQuote": "",
+        "afterQuote": "Individual instructors may create course-specific policies that differ from these"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "vary in courses",
+          "signalSide": "option",
+          "targetText": "course-specific policies that differ",
+          "relation": "vary 与空后 differ 意思相同，courses 与 course-specific 复现，选项先总说各课不一样。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "course-specific",
+          "signalSide": "context-after",
+          "targetText": "courses",
+          "relation": "空后说规定按课程来定，对应选项里的 courses。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "differ",
+          "signalSide": "context-after",
+          "targetText": "vary",
+          "relation": "differ 承接选项的 vary，从“目标不同”落到“规定不同”。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Learning goals",
+          "signalSide": "option",
+          "targetText": "course-specific policies",
+          "relation": "各课学习目标不同，是老师另定课程规定的原因。"
+        }
+      ],
+      "lock": [
+        "vary",
+        "course-specific",
+        "differ"
+      ],
+      "find": {
+        "text": "空后 \"course-specific policies that differ\" 说各门课的规定可以不同，A 的 \"vary in courses\" 先总说课与课不一样，下文才具体到老师各自定规定。",
+        "quotes": [
+          "course-specific policies that differ",
+          "vary in courses"
+        ]
+      },
+      "explain": "这句先交代各课目标不同，空后老师另定课程规定、拿不准要先问老师才说得通；全文由此从学院的通用规定转到“以各门课为准”，为结尾的提醒开了头。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "course-specific policies that differ from these",
+            "optionSide": "Learning goals vary in courses at HGSE",
+            "relation": "选项的 vary in courses 与空后的 course-specific、differ 对应，先总说各课不同，再讲老师可另定规定。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "这句先交代各课目标不同，空后老师另定课程规定、拿不准要先问老师才说得通；全文由此从学院的通用规定转到“以各门课为准”，为结尾的提醒开了头。"
+      },
+      "keyDistractors": []
+    }
+  }
+}

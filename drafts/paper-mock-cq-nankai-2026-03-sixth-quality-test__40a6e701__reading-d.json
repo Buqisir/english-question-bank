@@ -1,0 +1,823 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d": {
+      "overview": "文章批评人们追问别人怎么减肥的习惯：这种追问把减肥当成美德，源于自身的不安，在减肥药流行后更带有“是否作弊”的评判；作者呼吁不再以身材衡量价值。",
+      "fullTranslationZh": "当有人减了肥，人们会注意到、会评论，还会问是怎么减的。这个问题暗示，不管他们用了什么方法，都值得了解、效仿或钦佩。它把减肥定位成一项成就、一场道德胜利、自律或美德的标志。可如果他们的体重减轻源于悲伤、压力、抑郁，或是源于一种终于让身体化学物质恢复平衡的药物呢？\n我们对别人如何减肥的好奇很少是中立的。它往往根植于我们自身的不安全感或控制欲。我们想知道什么方法管用——因为在文化上，我们一直被教导：管理自己的身体是一项终身工程。当我们看到有人“成功”了，就想要那份秘方。然而，我们的身体并不是自我改进的工程，而是复杂的生态系统——受基因、激素、健康状况、社会经济因素、药物和情绪共同塑造。当我们把一个人的身体简化成一个前后对比的故事时，就把对方当成了物件，变成一则供人借鉴的教训。\n近来 Ozempic、Wegovy 和 Mounjaro 等 GLP-1 类药物的爆发式流行，让这个问题更具争议。许多人认定任何明显的变化一定与药物有关，问起来几乎不加掩饰地带着评判或嫉妒。“你用了那种药吗？”已经成了新版的“你是不是去整容了？”潜台词很清楚：这是你自己挣来的，还是你作弊了？\n这种看法不仅带有偏见，而且不科学。GLP-1 类药物是治疗糖尿病、代谢功能障碍和肥胖等疾病的合法医疗手段。在关于健康或康复的谈话中，羞耻感不应有一席之地。然而，我们已经把减肥道德化到这种程度：就连那些靠药物让生活得到根本改善的人，也被弄得因此感到内疚，或不得不为自己辩护。\n我们生活在一个热衷于灰姑娘故事的社会里。减肥仍被当作一个脱胎换骨的神话。但健康和自我价值并不由身材大小决定，成就也不该用磅数来衡量。当我们不再追问别人是怎么减肥的，就开始拆解这套叙事中虽小却有力的一部分。我们就给了他人和自己这样的许可：身体可以就这样存在，无需解释、无需辩解，也无需接受公众的评论。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-d-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+          "sourceText": "Yet we’ve moralized weight loss to such an extent that even those who find life-changing relief through medication are made to feel guilty or defensive for it.",
+          "displayText": "Yet we’ve moralized weight loss to such an extent that even those who find life-changing relief through medication are made to feel guilty or defensive for it.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:34"
+          ],
+          "translationZh": "然而，我们已经把减肥道德化到这种程度：就连那些靠药物让生活得到根本改善的人，也被弄得因此感到内疚，或不得不为自己辩护。",
+          "analysisZh": "主干是 we’ve moralized weight loss：我们把减肥道德化了。to such an extent that … 是“到……的程度，以致……”，that 引导结果从句。结果从句的主语是 even those who find life-changing relief through medication，who 从句修饰 those，说的是靠药物让生活大为改善的人；谓语 are made to feel guilty or defensive 是 make sb do 的被动形式，被动时要补回 to，意思是“被弄得感到内疚或戒备”。句末的 it 指他们靠药物得到的改善。",
+          "underlineRanges": [
+            {
+              "start": 4,
+              "end": 31,
+              "quote": "we’ve moralized weight loss"
+            },
+            {
+              "start": 32,
+              "end": 54,
+              "quote": "to such an extent that"
+            },
+            {
+              "start": 115,
+              "end": 151,
+              "quote": "are made to feel guilty or defensive"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-d-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+          "sourceText": "However, rather than self-improvement projects, our bodies are complex ecosystems — shaped by genetics, hormones, health conditions, socioeconomic factors, medications, and emotions.",
+          "displayText": "However, rather than self-improvement projects, our bodies are complex ecosystems — shaped by genetics, hormones, health conditions, socioeconomic factors, medications, and emotions.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:32"
+          ],
+          "translationZh": "然而，我们的身体并不是自我改进的工程，而是复杂的生态系统——受基因、激素、健康状况、社会经济因素、药物和情绪共同塑造。",
+          "analysisZh": "主干是 our bodies are complex ecosystems：我们的身体是复杂的生态系统。rather than self-improvement projects 提到主语前面，意思是“不是自我改进的工程”，与 complex ecosystems 形成对照，正面回应前文“管理身体是终身工程”的说法。破折号后的 shaped by … 是过去分词短语，补充说明 ecosystems 受哪些因素塑造，by 后列了六个并列名词。",
+          "underlineRanges": [
+            {
+              "start": 9,
+              "end": 46,
+              "quote": "rather than self-improvement projects"
+            },
+            {
+              "start": 48,
+              "end": 81,
+              "quote": "our bodies are complex ecosystems"
+            },
+            {
+              "start": 84,
+              "end": 93,
+              "quote": "shaped by"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:1"
+              ],
+              "start": 0,
+              "end": 130,
+              "quote": "当有人减了肥，人们会注意到、会评论，还会问是怎么减的。这个问题暗示，不管他们用了什么方法，都值得了解、效仿或钦佩。它把减肥定位成一项成就、一场道德胜利、自律或美德的标志。可如果他们的体重减轻源于悲伤、压力、抑郁，或是源于一种终于让身体化学物质恢复平衡的药物呢？"
+            },
+            {
+              "paragraphId": "zh-reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5"
+              ],
+              "start": 131,
+              "end": 339,
+              "quote": "我们对别人如何减肥的好奇很少是中立的。它往往根植于我们自身的不安全感或控制欲。我们想知道什么方法管用——因为在文化上，我们一直被教导：管理自己的身体是一项终身工程。当我们看到有人“成功”了，就想要那份秘方。然而，我们的身体并不是自我改进的工程，而是复杂的生态系统——受基因、激素、健康状况、社会经济因素、药物和情绪共同塑造。当我们把一个人的身体简化成一个前后对比的故事时，就把对方当成了物件，变成一则供人借鉴的教训。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p12",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:12"
+              ],
+              "start": 340,
+              "end": 486,
+              "quote": "近来 Ozempic、Wegovy 和 Mounjaro 等 GLP-1 类药物的爆发式流行，让这个问题更具争议。许多人认定任何明显的变化一定与药物有关，问起来几乎不加掩饰地带着评判或嫉妒。“你用了那种药吗？”已经成了新版的“你是不是去整容了？”潜台词很清楚：这是你自己挣来的，还是你作弊了？"
+            },
+            {
+              "paragraphId": "zh-reading-d-p16",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16"
+              ],
+              "start": 487,
+              "end": 623,
+              "quote": "这种看法不仅带有偏见，而且不科学。GLP-1 类药物是治疗糖尿病、代谢功能障碍和肥胖等疾病的合法医疗手段。在关于健康或康复的谈话中，羞耻感不应有一席之地。然而，我们已经把减肥道德化到这种程度：就连那些靠药物让生活得到根本改善的人，也被弄得因此感到内疚，或不得不为自己辩护。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p21",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:21"
+              ],
+              "start": 624,
+              "end": 773,
+              "quote": "我们生活在一个热衷于灰姑娘故事的社会里。减肥仍被当作一个脱胎换骨的神话。但健康和自我价值并不由身材大小决定，成就也不该用磅数来衡量。当我们不再追问别人是怎么减肥的，就开始拆解这套叙事中虽小却有力的一部分。我们就给了他人和自己这样的许可：身体可以就这样存在，无需解释、无需辩解，也无需接受公众的评论。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-d-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:34"
+            ],
+            "selectedSentenceId": "sentence-reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+                "start": 238,
+                "end": 397,
+                "quote": "Yet we’ve moralized weight loss to such an extent that even those who find life-changing relief through medication are made to feel guilty or defensive for it."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p16",
+                "start": 77,
+                "end": 136,
+                "quote": "然而，我们已经把减肥道德化到这种程度：就连那些靠药物让生活得到根本改善的人，也被弄得因此感到内疚，或不得不为自己辩护。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:32"
+            ],
+            "selectedSentenceId": "sentence-reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+                "start": 293,
+                "end": 475,
+                "quote": "However, rather than self-improvement projects, our bodies are complex ecosystems — shaped by genetics, hormones, health conditions, socioeconomic factors, medications, and emotions."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 103,
+                "end": 162,
+                "quote": "然而，我们的身体并不是自我改进的工程，而是复杂的生态系统——受基因、激素、健康状况、社会经济因素、药物和情绪共同塑造。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-evidence-32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+                "start": 63,
+                "end": 126,
+                "quote": "Often, it’s rooted in our own insecurity or desire for control."
+              },
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+                "start": 127,
+                "end": 241,
+                "quote": "We want to know what works – because culturally, we’ve been taught that managing our bodies is a lifelong project."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 19,
+                "end": 39,
+                "quote": "它往往根植于我们自身的不安全感或控制欲。"
+              },
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 39,
+                "end": 82,
+                "quote": "我们想知道什么方法管用——因为在文化上，我们一直被教导：管理自己的身体是一项终身工程。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-evidence-33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:12",
+                "start": 322,
+                "end": 380,
+                "quote": "The subtext is clear: Did you earn this, or did you cheat?"
+              },
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+                "start": 57,
+                "end": 175,
+                "quote": "GLP-1 medications are legal medical treatments for conditions like diabetes (糖尿病), metabolic dysfunction, and obesity."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p12",
+                "start": 123,
+                "end": 146,
+                "quote": "潜台词很清楚：这是你自己挣来的，还是你作弊了？"
+              },
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p16",
+                "start": 17,
+                "end": 53,
+                "quote": "GLP-1 类药物是治疗糖尿病、代谢功能障碍和肥胖等疾病的合法医疗手段。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-evidence-34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:21",
+                "start": 117,
+                "end": 228,
+                "quote": "But health and self-worth are not determined by body size, and accomplishments shouldn’t be measured in pounds."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p21",
+                "start": 36,
+                "end": 66,
+                "quote": "但健康和自我价值并不由身材大小决定，成就也不该用磅数来衡量。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-evidence-35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:21",
+                "start": 229,
+                "end": 341,
+                "quote": "When we cease looking into how people lost weight, we start to undo a small but powerful part of that narrative."
+              },
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+                "start": 0,
+                "end": 56,
+                "quote": "This framing is not only prejudiced – it’s unscientific."
+              },
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+                "start": 476,
+                "end": 576,
+                "quote": "When we reduce someone’s body to a before-and-after story, we dehumanize them into an object lesson."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p21",
+                "start": 66,
+                "end": 102,
+                "quote": "当我们不再追问别人是怎么减肥的，就开始拆解这套叙事中虽小却有力的一部分。"
+              },
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p16",
+                "start": 0,
+                "end": 17,
+                "quote": "这种看法不仅带有偏见，而且不科学。"
+              },
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 162,
+                "end": 208,
+                "quote": "当我们把一个人的身体简化成一个前后对比的故事时，就把对方当成了物件，变成一则供人借鉴的教训。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先描述人们追问别人怎么减肥、把减肥当美德的现象，再剖析这种好奇源于自身的不安，接着指出减肥药流行后追问变成对“是否作弊”的评判，并批评这种看法带偏见、不科学，最后呼吁不再以身材衡量价值、不再追问。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:1",
+            "summary": "人们见到别人瘦了就追问方法，把减肥当成成就和美德；作者反问：如果瘦是因为悲伤、疾病或药物呢？",
+            "function": "提出现象，引出话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+            "summary": "这种好奇源于自身的不安和控制欲；身体是复杂的生态系统，把人简化成前后对比的故事是不尊重人。",
+            "function": "分析追问背后的心理，并提出反驳。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:12",
+            "summary": "减肥药流行后，人们认定瘦身都靠药，问话里带着评判或嫉妒，潜台词是“你是不是作弊了”。",
+            "function": "写追问在新形势下变得更有争议。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+            "summary": "作者批评这种看法带偏见、不科学：减肥药是合法医疗手段，用药者却被弄得内疚、要为自己辩护。",
+            "function": "驳斥“作弊”说。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:21",
+            "summary": "健康和自我价值不由身材决定；不再追问别人怎么减肥，就能让人的身体无需解释地存在。",
+            "function": "亮明观点，发出呼吁，收束全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找到“对别人如何减肥的好奇”这句，再顺着 it 读出这份好奇的根源。",
+      "stemTranslationZh": "人们为什么会打听减肥方法？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看 it 的根源",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了管住自己的控制欲。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "desire for control",
+            "optionText": "desire for control",
+            "matchType": "exact",
+            "relationNote": "选项照搬了 desire for control。原文说好奇源于控制欲，人们是因为想掌控身体才去问；选项改成为了管住控制欲，把根源变成了要处理的对象。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+              "quote": "Often, it’s rooted in our own insecurity or desire for control.",
+              "anchor": "好奇源于控制欲"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了缓解自己的身材焦虑。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+              "quote": "Often, it’s rooted in our own insecurity or desire for control.",
+              "anchor": "好奇源于自身的不安"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+              "quote": "We want to know what works – because culturally, we’ve been taught that managing our bodies is a lifelong project.",
+              "anchor": "想知道什么方法管用"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了弄清减肥药的效果。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "medications",
+            "optionText": "medications",
+            "matchType": "exact",
+            "relationNote": "选项借了 [[block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:12]] 的 medications。那里说人们认定瘦身都靠药，问话里带着评判或嫉妒（judgment or envy），不是想弄清药效；那一段讲的是追问变得更有争议，不是追问的根源。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:12",
+              "quote": "The recent explosion of GLP-1 medications like Ozempic, Wegovy, and Mounjaro has made this question even more controversial.",
+              "anchor": "减肥药让问题更有争议"
+            },
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:12",
+              "quote": "Many people assume any visible change must be drug-related, and they ask with hardly disguised judgment or envy.",
+              "anchor": "问话带着评判或嫉妒"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了仔细研究人体生态系统。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "ecosystems",
+            "optionText": "ecosystems",
+            "matchType": "exact",
+            "relationNote": "选项借了 complex ecosystems。作者用这个说法反驳“身体是自我改进工程”的观念，说明身体受多种因素影响，不是说人们打听减肥是为了研究身体。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+              "quote": "However, rather than self-improvement projects, our bodies are complex ecosystems — shaped by genetics, hormones, health conditions, socioeconomic factors, medications, and emotions.",
+              "anchor": "身体是复杂的生态系统"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "weight loss methods",
+          "sourceRole": "stem",
+          "targetText": "Our curiosity about how someone lost weight is rarely neutral.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+          "relationType": "locationCue",
+          "sourceZh": "减肥方法",
+          "targetCue": "how someone lost weight",
+          "targetCueZh": "别人怎么瘦下来",
+          "answerText": "our own insecurity",
+          "bridgeZh": "it 指这份好奇，rooted in 说出了它的根源",
+          "note": "题干 weight loss methods 对应原文 how someone lost weight。"
+        },
+        {
+          "sourceText": "To address their own body image anxiety.",
+          "sourceRole": "correctOption",
+          "targetText": "our own insecurity",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+          "relationType": "paraphrase",
+          "note": "选项的“自己的身材焦虑”（own body image anxiety）就是原文“我们自己的不安”（our own insecurity）。后文说我们一直被教导管好身体是终身工程，看到别人瘦了就想要秘方（want the recipe），可见这份不安是对自己身材的不安，打听方法正是想缓解它，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:33": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据 This framing 回指的问法和后文的反驳，推出 framing 在这里指哪种看法。",
+      "stemTranslationZh": "第4段中画线词“framing”最可能是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "This 指什么，往前找",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "回避有争议的问题。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "controversial",
+            "optionText": "controversial",
+            "matchType": "exact",
+            "relationNote": "选项借了 even more controversial 里的 controversial。放进去就成了“回避争议问题，这种做法带偏见又不科学”，可前文的人非但没回避，还带着评判去追问。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:12",
+              "quote": "The recent explosion of GLP-1 medications like Ozempic, Wegovy, and Mounjaro has made this question even more controversial.",
+              "anchor": "问题更有争议"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "搭建支撑结构。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Building support structures.",
+            "explanation": "这是 frame（框架）的字面意思。放进去就成了“搭建支撑结构带偏见又不科学”，和这里谈的减肥问话毫不相干。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "把用药说成作弊。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:12",
+              "quote": "The subtext is clear: Did you earn this, or did you cheat?",
+              "anchor": "潜台词：你是不是作弊了"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+              "quote": "GLP-1 medications are legal medical treatments for conditions like diabetes (糖尿病), metabolic dysfunction, and obesity.",
+              "anchor": "药物是合法医疗手段"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "误判健康状况。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "GLP-1 medications are legal medical treatments for conditions like diabetes (糖尿病), metabolic dysfunction, and obesity.",
+            "sourceEntity": "conditions",
+            "optionText": "Misjudging health conditions.",
+            "optionEntity": "health conditions",
+            "explanation": "conditions（疾病）出现在后一句，指药物治疗的病症。放进去就成了“误判健康状况带偏见又不科学”，可前文问的是瘦身是挣来的还是作弊，评判的是方法正不正当。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+              "quote": "GLP-1 medications are legal medical treatments for conditions like diabetes (糖尿病), metabolic dysfunction, and obesity.",
+              "anchor": "药物治疗的疾病"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "framing",
+          "sourceRole": "stem",
+          "targetText": "This framing is not only prejudiced – it’s unscientific.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+          "relationType": "locationCue",
+          "answerText": "Did you earn this, or did you cheat?",
+          "bridgeZh": "This framing 回指把用药瘦身看成作弊的那种问法",
+          "note": "题干 framing 原词出现在原文。"
+        },
+        {
+          "sourceText": "Labelling medication as cheating.",
+          "sourceRole": "correctOption",
+          "targetText": "Did you earn this, or did you cheat?",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:12",
+          "relationType": "paraphrase",
+          "note": "framing 被评为带偏见、不科学（prejudiced, unscientific），所以它必须是一种对用药瘦身的负面看法。放回去：把用药减肥说成作弊，这种看法既带偏见又不科学；后文紧接着说 GLP-1 类药物是合法医疗手段（legal medical treatments），正好驳倒“作弊”一说，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:34": {
+      "skill": {
+        "primary": "attitude",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "把各项和作者本人的观点句对照，分清作者转述的社会看法和他自己的主张。",
+      "stemTranslationZh": "作者最可能同意下列哪种说法？",
+      "locateBy": "options",
+      "locateFindZh": "各项回原文找出处，分清是作者转述还是本人主张",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "减肥是自律和美德的标志。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "signal",
+            "optionText": "signals",
+            "matchType": "wordFamily",
+            "relationNote": "选项把 a signal of discipline or virtue 改成动词 signals。这是作者转述那句追问暗含的看法，紧接着就用 But what if 反问减肥可能源于悲伤、压力，作者并不认同。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:1",
+              "quote": "It positions weight loss as an achievement, a moral victory, a signal of discipline or virtue.",
+              "anchor": "追问暗含的看法"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "药物是万能的健康解决办法。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "GLP-1 medications are legal medical treatments for conditions like diabetes (糖尿病), metabolic dysfunction, and obesity.",
+            "sourceHighlight": "for conditions like diabetes",
+            "optionText": "Medications are universal health solutions.",
+            "optionHighlight": "universal health solutions",
+            "explanation": "作者只说 GLP-1 类药物是治疗糖尿病、肥胖等特定疾病的合法手段，用来驳斥“作弊”说，没说药物能解决一切健康问题。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+              "quote": "GLP-1 medications are legal medical treatments for conditions like diabetes (糖尿病), metabolic dysfunction, and obesity.",
+              "anchor": "治疗特定疾病"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "节食者应当捍卫自己的权利。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "We give others and ourselves permission to exist without explanation, justification, or public commentary on our bodies.",
+            "sourceHighlight": "without explanation, justification",
+            "optionText": "Dieters should defend their own rights.",
+            "optionHighlight": "defend their own rights",
+            "explanation": "作者批评用药者被弄得要为自己辩护（defensive），希望身体无需解释、无需辩解（without explanation, justification）；选项反倒要减肥者去为自己辩护。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+              "quote": "even those who find life-changing relief through medication are made to feel guilty or defensive for it",
+              "anchor": "被弄得要辩护"
+            },
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:21",
+              "quote": "We give others and ourselves permission to exist without explanation, justification, or public commentary on our bodies.",
+              "anchor": "无需解释和辩解"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "自我价值与身材大小无关。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:21",
+              "quote": "But health and self-worth are not determined by body size, and accomplishments shouldn’t be measured in pounds.",
+              "anchor": "自我价值不由身材决定"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Self-worth is independent of body size.",
+          "sourceRole": "correctOption",
+          "targetText": "self-worth are not determined by body size",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:21",
+          "relationType": "paraphrase",
+          "note": "选项的“与身材大小无关”（independent of body size）就是原文的“不由身材大小决定”（not determined by body size）。这句跟在 But 后，是作者驳斥灰姑娘式减肥神话时亮出的本人观点，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:35": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "看各段对“追问别人怎么减肥”的态度，选出能统领全文的标题。",
+      "stemTranslationZh": "最适合本文的标题是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:1]] 人们追问怎么瘦的现象读起，看作者在 [[block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:21]] 提出不再追问",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为身材变化喝彩",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "It positions weight loss as an achievement, a moral victory, a signal of discipline or virtue.",
+            "sourceHighlight": "positions weight loss as an achievement",
+            "optionText": "Celebrating Body Changes",
+            "optionHighlight": "Celebrating",
+            "explanation": "把减肥当成就来夸，正是作者批评的做法；作者希望人们别再追问、评论别人的身体，不是为身材变化喝彩。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:1",
+              "quote": "It positions weight loss as an achievement, a moral victory, a signal of discipline or virtue.",
+              "anchor": "把减肥当成就"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "减肥心理学",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Often, it’s rooted in our own insecurity or desire for control.",
+            "sourceEntity": "our own insecurity",
+            "optionText": "Psychology of Losing Weight",
+            "optionEntity": "Losing Weight",
+            "explanation": "原文分析的心理是追问者自己的不安和控制欲，只在 [[block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5]] 谈到；选项说成减肥这件事本身的心理学，对象和范围都不对。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+              "quote": "Often, it’s rooted in our own insecurity or desire for control.",
+              "anchor": "追问者的心理"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "别再评判减肥",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:21",
+              "quote": "When we cease looking into how people lost weight, we start to undo a small but powerful part of that narrative.",
+              "anchor": "呼吁不再追问"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+              "quote": "This framing is not only prejudiced – it’s unscientific.",
+              "anchor": "批评这种看法"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
+              "quote": "When we reduce someone’s body to a before-and-after story, we dehumanize them into an object lesson.",
+              "anchor": "追问是在把人物化"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "超重的医疗解决方案",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "GLP-1 medications are legal medical treatments for conditions like diabetes (糖尿病), metabolic dysfunction, and obesity.",
+            "sourceHighlight": "legal medical treatments",
+            "optionText": "Medical Solutions to Overweight",
+            "optionHighlight": "Medical Solutions",
+            "explanation": "药物只在谈用药争议时出现，作者提它是为了说明用药减肥不是作弊；全文并不介绍治疗超重的医疗方案。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+              "quote": "GLP-1 medications are legal medical treatments for conditions like diabetes (糖尿病), metabolic dysfunction, and obesity.",
+              "anchor": "提药物是为驳斥作弊说"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Stop Judging Weight Loss",
+          "sourceRole": "correctOption",
+          "targetText": "When we cease looking into how people lost weight, we start to undo a small but powerful part of that narrative.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:21",
+          "relationType": "paraphrase",
+          "note": "几段都在批评人们对别人减肥的评判：先说追问把减肥当成美德的证明，再说这份好奇把人简化成前后对比的教训，接着说追问用没用药是在问对方是否作弊，作者斥之为带偏见、不科学，最后呼吁不再追问（cease looking into how people lost weight）。选项的“别再评判减肥”把这几层都包了进去，选 C。"
+        }
+      ]
+    }
+  }
+}

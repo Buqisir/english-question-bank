@@ -1,0 +1,867 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: I hate having to wear school uniform. (1) I’d prefer to choose what I wear.\nM: I don’t mind it. It makes everyone equal and saves us a lot of time in the morning.",
+      "translationZh": "女：我讨厌非得穿校服。我更想自己选穿什么。\n男：我倒不介意。校服让大家都一样，早上还能给我们省不少时间。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "一男一女谈起穿校服这件事，两人各自说出对校服的看法。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "我讨厌非得穿校服。"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "我更想自己选穿什么。"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "我倒不介意。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "校服让大家都一样，早上还能给我们省不少时间。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "W: I’m starving! Let’s try making pizza with the chicken left over from yesterday. Do we have any cheese and tomatoes? (2)\nM: Let me see... looks like we've finished all the cheese, and there are no tomatoes either.",
+      "translationZh": "女：我饿坏了！我们用昨天剩下的鸡肉试着做个比萨吧。我们有奶酪和番茄吗？\n男：我看看……好像奶酪都吃完了，番茄也没有了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "女士饿了，想用昨天剩下的鸡肉做比萨，让男士查看还有哪些配料。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "我饿坏了！"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "我们用昨天剩下的鸡肉试着做个比萨吧。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "我们有奶酪和番茄吗？"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "我看看……"
+        },
+        {
+          "id": "listening-text-2:5",
+          "zh": "好像奶酪都吃完了，番茄也没有了。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: The printer ran out of ink. We also need to buy some paper. Can we print the report tomorrow?\nM: I'll get some ink on the way home and check if the store has paper. The deadline’s tight, but maybe we can manage.",
+      "translationZh": "女：打印机没墨了。我们还得买些纸。报告能明天再打印吗？\n男：我回家路上去买墨水，再看看商店有没有纸。期限很紧，不过也许我们能赶上。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "打印机没墨了，纸也不够，两人商量怎样准备，赶在期限前把报告打印出来。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "打印机没墨了。"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "我们还得买些纸。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "报告能明天再打印吗？"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "我回家路上去买墨水，再看看商店有没有纸。"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "期限很紧，不过也许我们能赶上。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "M: I have so much spare time these days. Maybe I should take up a hobby. (4)\nW: You are very creative. Have you ever thought about painting?\nM: That’s a good idea. Or photography, perhaps.",
+      "translationZh": "男：我最近空闲时间太多了。也许我该培养个爱好。\n女：你很有创造力。你想过画画吗？\n男：好主意。或者学摄影也行。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "丰富自我"
+      },
+      "summaryZh": "男士说自己最近空闲时间很多，女士根据他的特点帮他出主意。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "我最近空闲时间太多了。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "也许我该培养个爱好。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "你很有创造力。"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "你想过画画吗？"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "好主意。"
+        },
+        {
+          "id": "listening-text-4:6",
+          "zh": "或者学摄影也行。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: Excuse me, I’m new to the university and I’m looking for the Newton Building. (5)\nM: Oh, the Newton Building? Just continue walking until you reach the lake. Walk around the lake and then you'll see the building.",
+      "translationZh": "女：打扰一下，我刚来这所大学，正在找牛顿楼。\n男：哦，牛顿楼？你一直往前走，走到湖边。绕过湖就能看到那栋楼了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "初到大学的女士在校园里和一名男士交谈，男士说明怎样走到牛顿楼。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "打扰一下，我刚来这所大学，正在找牛顿楼。"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "哦，牛顿楼？"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "你一直往前走，走到湖边。"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "绕过湖就能看到那栋楼了。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "M: My school bag’s so heavy today, Mum!\nW: Well, can’t you leave some things at home?\nM: Not really, I need my football kit for my sports class this afternoon and I really need my laptop, because I have to prepare a presentation for history class. (6)\nW: Could you do that on a computer in the library?\nM: That’s a good idea, Mum.\nW: Well, at least your violin lesson isn’t until tomorrow, or you’d really have a lot to carry! Just a reminder, don’t leave home without your violin tomorrow. ",
+      "translationZh": "男：妈妈，我今天的书包好重啊！\n女：那你不能把一些东西留在家里吗？\n男：不行啊，下午体育课要用足球装备，我还非得带笔记本电脑，因为我得为历史课准备一个演讲。\n女：你能在图书馆的电脑上做这件事吗？\n男：好主意，妈妈。\n女：好在你的小提琴课明天才上，不然你要带的东西就真多了！提醒你一下，明天出门别忘了带小提琴。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "儿子出门前抱怨今天书包太重，妈妈和他商量哪些东西可以不用带。"
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9"
+      ],
+      "transcript": "W: What inspired you to become an artist, Colm?\nM: My father was an oil painting artist. He used to work in the living room. One day when I was six, I put some paint on one of his paintings when he was out. At first, he was mad. Then he laughed. That’s when he knew I had a feeling for art. (8)\nW: How do you describe your work?\nM: My work speaks to the five-year-olds in all of us. Though we become experienced when we grow up, we’re always five years old at heart. We all want to have fun. (9)\nW: That’s a unique idea.",
+      "translationZh": "女：科尔姆，是什么激励你成为艺术家的？\n男：我父亲是一位油画家。他以前在客厅里作画。我六岁那年的一天，趁他不在，在他的一幅画上涂了些颜料。起初他很生气，后来他笑了。就在那时，他知道我对艺术有感觉。\n女：你怎样描述自己的作品？\n男：我的作品是说给我们每个人心里那个五岁孩子听的。虽然长大后我们变得有阅历了，但内心永远是五岁。我们都想玩得开心。\n女：这个想法很独特。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "绘画领域的代表性作品和人物"
+      },
+      "summaryZh": "女士采访艺术家科尔姆，谈他走上艺术之路的经过和他怎样看自己的作品。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "科尔姆，是什么激励你成为艺术家的？"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "我父亲是一位油画家。"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "他以前在客厅里作画。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "我六岁那年的一天，趁他不在，在他的一幅画上涂了些颜料。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "起初他很生气。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "后来他笑了。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "就在那时，他知道我对艺术有感觉。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "你怎样描述自己的作品？"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "我的作品是说给我们每个人心里那个五岁孩子听的。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "虽然长大后我们变得有阅历了，但内心永远是五岁。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "我们都想玩得开心。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "这个想法很独特。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:10",
+        "question:listening:11",
+        "question:listening:12"
+      ],
+      "transcript": "W: Li Feng, have you heard of the DK English series?\nM: Not really. What’s that?\nW: Well, it’s a great self-study tool covering all four language skills: listening, speaking, reading, and writing. It uses DK’s huge image library, making learning more visual – a key reason for its popularity among English learners. (10)\nM: Sounds interesting. But is it suitable for high school students like me? (11)\nW: Absolutely! It meets the needs of modern learners with busy schedules. The visual approach helps you understand natural English expressions better by showing them in real-life contexts.\nM: Great. I’ve been struggling with grammar lately, so how can I be sure it will help me? (12)\nW: Well, the grammar guide in the series covers 120 core grammar points with clear explanations. And professors from top universities highly recommend it.",
+      "translationZh": "女：李峰，你听说过 DK 英语丛书吗？\n男：没怎么听说过。那是什么？\n女：嗯，它是很好的自学工具，涵盖听、说、读、写四项语言技能。它用上了 DK 庞大的图片库，让学习更直观，这是它受英语学习者欢迎的一个重要原因。\n男：听起来挺有意思。不过它适合像我这样的高中生吗？\n女：当然！它满足了日程繁忙的现代学习者的需要。这种直观的方法把自然的英语表达放在真实的生活情境里展示，帮你更好地理解它们。\n男：太好了。我最近一直在语法上吃力，我怎么确定它对我有帮助呢？\n女：嗯，丛书里的语法指南涵盖 120 个核心语法点，讲解清楚。而且顶尖大学的教授都极力推荐它。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "语言学习的方法"
+      },
+      "summaryZh": "女士向李峰介绍 DK 英语丛书，李峰就这套书是否适合自己提出疑问。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "李峰，你听说过 DK 英语丛书吗？"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "没怎么听说过。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "那是什么？"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "嗯，它是很好的自学工具，涵盖听、说、读、写四项语言技能。"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "它用上了 DK 庞大的图片库，让学习更直观，这是它受英语学习者欢迎的一个重要原因。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "听起来挺有意思。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "不过它适合像我这样的高中生吗？"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "当然！"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "它满足了日程繁忙的现代学习者的需要。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "这种直观的方法把自然的英语表达放在真实的生活情境里展示，帮你更好地理解它们。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "太好了。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "我最近一直在语法上吃力，我怎么确定它对我有帮助呢？"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "嗯，丛书里的语法指南涵盖 120 个核心语法点，讲解清楚。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "而且顶尖大学的教授都极力推荐它。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:13",
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: Welcome back to “Education Today”. Our guest is Dr. Lee, an expert in children’s education. Dr. Lee, let’s talk about community gardening projects for kids. What makes them valuable?\nM: Kids learn plant biology and ecology hands-on – watching seeds grow is more effective than learning from textbooks. They mainly teach responsibility. (13)\nW: How do these projects connect to school subjects?\nM: Math, through measuring growth; art, through making garden posters. They’re also a bridge to life skills. For example, “Kids Grow Together” teaches teamwork. Kids learn everyone has a role – planting, watering or weeding.\nW: Where are these gardening activities usually held?\nM: Mostly in local community gardens, but sometimes in schoolyards – and even in shared neighborhood spaces.\nW: Some kids dislike getting dirty. Any tips for engaging them?\nM: Let them plan the garden, use games like “Name That Plant”, or share stories – like how tomatoes become tomato sauce. Ownership builds interest.",
+      "translationZh": "女：欢迎回到《今日教育》。我们的嘉宾是儿童教育专家李博士。李博士，我们来谈谈面向孩子的社区园艺项目吧。它们的价值在哪里？\n男：孩子们能亲手学到植物生物学和生态学知识，看着种子长大比从课本上学更有效。这些项目主要培养的是责任感。\n女：这些项目怎样和学校的科目联系起来？\n男：数学，可以通过测量植物的生长；美术，可以通过制作园艺海报。它们也是通向生活技能的桥梁。比如，“孩子们一起成长”项目培养团队合作。孩子们会明白每个人都有分工，有的种植，有的浇水，有的除草。\n女：这些园艺活动通常在哪里举办？\n男：大多在当地的社区花园，但有时也在校园里，甚至在邻里共享的空间。\n女：有些孩子不喜欢弄脏自己。有什么办法让他们投入进来吗？\n男：让他们规划花园，用“说出那种植物”这样的游戏，或者讲故事，比如番茄怎样变成番茄酱。有了主人翁意识，兴趣就来了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "劳动实践"
+      },
+      "summaryZh": "节目主持人采访儿童教育专家李博士，谈面向孩子的社区园艺项目有什么价值、怎样开展。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "欢迎回到《今日教育》。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "我们的嘉宾是儿童教育专家李博士。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "李博士，我们来谈谈面向孩子的社区园艺项目吧。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "它们的价值在哪里？"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "孩子们能亲手学到植物生物学和生态学知识，看着种子长大比从课本上学更有效。"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "这些项目主要培养的是责任感。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "这些项目怎样和学校的科目联系起来？"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "数学，可以通过测量植物的生长；美术，可以通过制作园艺海报。"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "它们也是通向生活技能的桥梁。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "比如，“孩子们一起成长”项目培养团队合作。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "孩子们会明白每个人都有分工，有的种植，有的浇水，有的除草。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "这些园艺活动通常在哪里举办？"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "大多在当地的社区花园，但有时也在校园里，甚至在邻里共享的空间。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "有些孩子不喜欢弄脏自己。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "有什么办法让他们投入进来吗？"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "让他们规划花园，用“说出那种植物”这样的游戏，或者讲故事，比如番茄怎样变成番茄酱。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "有了主人翁意识，兴趣就来了。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "First, let me just thank all the fans in the stands here, as well as those watching at home, for your support. Not just today, but throughout my whole career – there have been a lot of memorable moments and I can’t imagine any of them without you. I would like to have won my last ever game, but I gave it my best shot. Of course, I have to say that Carlston played an incredible match. It was definitely the toughest match of my career, but it was an honor to play against such a talented player. I have to admit that it was a really difficult tournament for me. I got injured very early in the tournament. After that, it was a real struggle to play through to the finals with a knee injury. I just told myself to focus on playing my best for as long as possible. Fortunately, I made it to the final and got to play against Carlston, so when I look back on this, I think I’m just going to be proud. I did leave everything out there on the court.",
+      "translationZh": "首先，我要感谢看台上的所有球迷，也感谢在家里观看的各位，谢谢你们的支持。不只是今天，在我整个职业生涯里，有过许多难忘的时刻，没有你们，这些时刻我都无法想象。我本想赢下职业生涯的最后一场比赛，但我已经尽了全力。当然，我得说卡尔斯顿打出了一场精彩的比赛。这无疑是我职业生涯中最艰难的一场比赛，但能和这样一位天赋出众的选手交手是我的荣幸。我得承认，这次赛事对我来说非常艰难。赛事刚开始不久我就受伤了。从那以后，带着膝伤一路打进决赛真是一场苦战。我只是告诉自己，尽可能长时间地专注于打出最好的水平。幸运的是，我进了决赛，还和卡尔斯顿交了手，所以回头看这一切，我想我只会感到自豪。我确实在场上拼尽了全力。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "体育精神"
+      },
+      "summaryZh": "一名运动员向现场和电视机前的球迷致谢，回顾自己最后一项赛事的经历。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "首先，我要感谢看台上的所有球迷，也感谢在家里观看的各位，谢谢你们的支持。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "不只是今天，在我整个职业生涯里，有过许多难忘的时刻，没有你们，这些时刻我都无法想象。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "我本想赢下职业生涯的最后一场比赛，但我已经尽了全力。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "当然，我得说卡尔斯顿打出了一场精彩的比赛。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "这无疑是我职业生涯中最艰难的一场比赛，但能和这样一位天赋出众的选手交手是我的荣幸。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "我得承认，这次赛事对我来说非常艰难。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "赛事刚开始不久我就受伤了。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "从那以后，带着膝伤一路打进决赛真是一场苦战。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "我只是告诉自己，尽可能长时间地专注于打出最好的水平。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "幸运的是，我进了决赛，还和卡尔斯顿交了手，所以回头看这一切，我想我只会感到自豪。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "我确实在场上拼尽了全力。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "两位说话人最可能是什么关系？",
+      "optionTranslationsZh": {
+        "A": "同学。",
+        "B": "同事。",
+        "C": "老师和学生。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "It makes everyone equal and saves us a lot of time in the morning."
+      },
+      "reasonZh": "女士讨厌非得穿校服（have to wear school uniform），男士说校服给“我们”省时间（saves us），可见两人都穿校服、都是学生，最可能是同学，选 A。"
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "这段对话最可能发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在办公室。",
+        "B": "在家里。",
+        "C": "在餐馆。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Let’s try making pizza with the chicken left over from yesterday."
+      },
+      "reasonZh": "女士要用昨天剩下的鸡肉（chicken left over from yesterday）自己做比萨，男士查看后说奶酪已经吃完（we've finished all the cheese），这是在自家厨房找食材，选 B。"
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "男士会先做什么？",
+      "optionTranslationsZh": {
+        "A": "修打印机。",
+        "B": "买墨水和纸。",
+        "C": "交报告。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I'll get some ink on the way home and check if the store has paper."
+      },
+      "reasonZh": "男士说回家路上去买墨水（get some ink），再看看商店有没有纸（check if the store has paper），就是去买打印要用的墨水和纸，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "打印机（printer）只是没墨了（ran out of ink），要补的是墨水，两人没有说打印机坏了要修。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "报告（report）是女士问能不能明天再打印的东西，男士说期限很紧（deadline’s tight），交报告要等打印之后。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "两位说话人主要在谈论什么？",
+      "optionTranslationsZh": {
+        "A": "培养一个爱好。",
+        "B": "买一台相机。",
+        "C": "挑选一幅画。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Maybe I should take up a hobby."
+      },
+      "reasonZh": "男士说空闲时间多，想培养个爱好（take up a hobby），后面说的画画和摄影都是在挑哪种爱好，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "摄影（photography）是男士想到的另一种爱好，两人没有谈买相机。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "画画（painting）是女士建议他培养的爱好，问的是“想过画画吗”，不是要挑一幅画。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "女士为什么和男士说话？",
+      "optionTranslationsZh": {
+        "A": "为了表示感谢。",
+        "B": "为了预订。",
+        "C": "为了求助。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Excuse me, I’m new to the university and I’m looking for the Newton Building."
+      },
+      "reasonZh": "女士说自己刚来这所大学，正在找牛顿楼（looking for the Newton Building），是在向男士问路求助，选 C。"
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "男士今天为什么要用电脑？",
+      "optionTranslationsZh": {
+        "A": "为了看比赛直播。",
+        "B": "为了上网课。",
+        "C": "为了准备演讲。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Not really, I need my football kit for my sports class this afternoon and I really need my laptop, because I have to prepare a presentation for history class."
+      },
+      "reasonZh": "男士说非带笔记本电脑不可，因为要为历史课准备演讲（prepare a presentation），妈妈也建议他在图书馆的电脑上做这件事，选 C。"
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士提醒男士明天带什么？",
+      "optionTranslationsZh": {
+        "A": "他的小提琴。",
+        "B": "他的足球装备。",
+        "C": "他的历史书。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Just a reminder, don’t leave home without your violin tomorrow."
+      },
+      "reasonZh": "妈妈直接提醒他明天出门别落下小提琴（violin），选项沿用，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "足球装备（football kit）是今天下午体育课要用的（this afternoon），男士今天已经背在书包里。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "历史（history）出现在今天要为历史课准备演讲（presentation for history class）这句里，为此要带的是笔记本电脑，不是书。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "谁发现了科尔姆的艺术天赋？",
+      "optionTranslationsZh": {
+        "A": "他的父亲。",
+        "B": "他的老师。",
+        "C": "他的朋友。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "That’s when he knew I had a feeling for art."
+      },
+      "reasonZh": "这里的“他”（he）就是前面说的当油画家的父亲（My father），父亲看到科尔姆往自己的画上涂颜料，才知道他对艺术有感觉，选 A。"
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "科尔姆的艺术特别在哪里？",
+      "optionTranslationsZh": {
+        "A": "它对鲜艳色彩的运用。",
+        "B": "它对老年人生活的关注。",
+        "C": "它与童年乐趣的联系。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "My work speaks to the five-year-olds in all of us."
+      },
+      "reasonZh": "科尔姆说作品是说给每个人心里那个五岁孩子听的（the five-year-olds in all of us），又说我们都想玩得开心（want to have fun），合起来就是和童年的乐趣相连，选 C。"
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "DK 英语丛书的主要特点是什么？",
+      "optionTranslationsZh": {
+        "A": "价格低。",
+        "B": "直观学习。",
+        "C": "课程短。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "It uses DK’s huge image library, making learning more visual – a key reason for its popularity among English learners."
+      },
+      "reasonZh": "女士说丛书用上大量图片，让学习更直观（more visual），这是它受欢迎的重要原因，选项沿用了“直观”，选 B。"
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "男士在哪里上学？",
+      "optionTranslationsZh": {
+        "A": "在小学。",
+        "B": "在高中。",
+        "C": "在大学。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "But is it suitable for high school students like me?"
+      },
+      "reasonZh": "李峰问丛书是否适合像他这样的高中生（high school students like me），可见他在读高中，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "学校（school）出现在李峰说的高中生（high school students）里，他读的是高中，不是小学。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "男士想提高什么？",
+      "optionTranslationsZh": {
+        "A": "发音。",
+        "B": "词汇。",
+        "C": "语法。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’ve been struggling with grammar lately, so how can I be sure it will help me?"
+      },
+      "reasonZh": "李峰直接说最近一直在语法（grammar）上吃力，选项沿用，选 C。"
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "这些项目主要教给孩子什么？",
+      "optionTranslationsZh": {
+        "A": "责任感。",
+        "B": "创造力。",
+        "C": "耐心。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "They mainly teach responsibility."
+      },
+      "reasonZh": "李博士直接说这些项目主要（mainly）培养责任感（responsibility），选项沿用，选 A。"
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士举了什么例子说明园艺和美术的联系？",
+      "optionTranslationsZh": {
+        "A": "制作园艺海报。",
+        "B": "按图案除草。",
+        "C": "设计花盆。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Math, through measuring growth; art, through making garden posters."
+      },
+      "reasonZh": "讲园艺怎样连上学校科目时，李博士说美术是通过制作园艺海报（making garden posters），选项沿用，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "除草（weeding）是讲团队合作时列出的分工之一，和种植、浇水并列，不是联系美术的例子。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "园艺活动通常在哪里开展？",
+      "optionTranslationsZh": {
+        "A": "在当地校园里。",
+        "B": "在社区花园里。",
+        "C": "在邻里共享空间里。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Mostly in local community gardens, but sometimes in schoolyards – and even in shared neighborhood spaces."
+      },
+      "reasonZh": "女士问活动通常在哪里办，李博士答大多（Mostly）在当地的社区花园（local community gardens），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "校园只是有时候才用（sometimes in schoolyards），当地（local）修饰的是社区花园。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "邻里共享空间（shared neighborhood spaces）前面有“甚至”（even），是偶尔才用的场地，不是通常的地点。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "“说出那种植物”游戏是为哪些孩子设计的？",
+      "optionTranslationsZh": {
+        "A": "喜欢大自然的孩子。",
+        "B": "喜欢画画的孩子。",
+        "C": "讨厌弄脏自己的孩子。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Let them plan the garden, use games like “Name That Plant”, or share stories – like how tomatoes become tomato sauce."
+      },
+      "reasonZh": "女士先问有些孩子不喜欢弄脏自己（dislike getting dirty）怎么办，李博士回答时提到这个游戏（Name That Plant），所以它是为讨厌弄脏的孩子准备的，选 C。"
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人最可能在做什么？",
+      "optionTranslationsZh": {
+        "A": "致欢迎辞。",
+        "B": "接受赛后采访。",
+        "C": "领取冠军奖品。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I would like to have won my last ever game, but I gave it my best shot."
+      },
+      "reasonZh": "说话人先感谢看台上的球迷（fans in the stands），又说本想赢下职业生涯最后一场比赛（my last ever game），可见比赛刚结束，他在赛后谈感受，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "开头的感谢（let me just thank）是谢谢球迷一直以来的支持，接着谈的都是刚打完的比赛，不是欢迎来宾。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "他说本想赢下这场比赛（would like to have won），说明他输了，不是上台领冠军奖。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "卡尔斯顿是谁？",
+      "optionTranslationsZh": {
+        "A": "说话人的队友。",
+        "B": "说话人的教练。",
+        "C": "说话人的对手。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "It was definitely the toughest match of my career, but it was an honor to play against such a talented player."
+      },
+      "reasonZh": "说话人先夸卡尔斯顿打得精彩（Carlston played an incredible match），接着说能和这样有天赋的选手交手（play against）是荣幸，可见卡尔斯顿是对手，选 C。"
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "赛事期间什么伤病困扰着说话人？",
+      "optionTranslationsZh": {
+        "A": "膝伤。",
+        "B": "肩伤。",
+        "C": "背伤。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "After that, it was a real struggle to play through to the finals with a knee injury."
+      },
+      "reasonZh": "说话人说受伤后带着膝伤（with a knee injury）一路打进决赛，选项沿用，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "受伤（injury）在录音里听到过，但说的部位是膝盖（knee injury），不是肩膀。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "录音里的回头看（look back on this）是回顾这次比赛，不是指后背；受伤的是膝盖（knee injury）。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人对自己在决赛中的表现有何感受？",
+      "optionTranslationsZh": {
+        "A": "后悔且羞愧。",
+        "B": "自豪且满意。",
+        "C": "失望且厌倦。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Fortunately, I made it to the final and got to play against Carlston, so when I look back on this, I think I’m just going to be proud."
+      },
+      "reasonZh": "说话人说回头看这一切只会感到自豪（going to be proud），又说已在场上拼尽全力（leave everything out there），对表现是满意的，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "他确实说过本想赢下最后一场（would like to have won），但紧接着说已经尽了全力（gave it my best shot），没有羞愧的意思。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: With the money gripped tightly in his hand, Fausto headed to the music shop. There it was in the window, a shining red guitar. Fausto went in and asked to hold it, and when his fingers touched the strings, the sound was just like the music of his favorite band. But as he reached into his pocket, the two bills suddenly felt heavy. He remembered the warm apple pie and the woman’s caring eyes. “You’re a good boy,” she had said. Fausto knew he was not. A guitar bought with a lie would never sound right to him. Slowly, he handed the guitar back to the shopkeeper.\n\nParagraph 2: Turning his back on the shining guitar, Fausto walked with determination towards the woman's house. This time he did not need a story. When the woman opened the door, Roger ran out to greet him. Fausto held out the money. “Ma’am, I can’t keep this,” he said, his face burning. “I didn’t find Roger by the freeway. He came up to me in the park. I just wanted a reward to buy a guitar.” The woman was quiet for a moment. Then she took the money and smiled. “Roger needs a walk every afternoon, and I need someone honest to do it. Would you like the job?” Fausto nodded hard. The next afternoon, he rode his sister’s bike north again, this time to earn his guitar.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "Fausto 是一心想买吉他的 13 岁男孩，为了赏钱撒了谎，被女主人的善意弄得越来越羞愧；女主人热情、信任他，真心把他当成好孩子。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第三人称、一般过去时，跟着 Fausto 的眼睛和感受讲。句子多为中短句，几处短的直接引语推进情节（敲门、吃完、给钱时各有一两句），心理多用身体感觉写，如胃里发紧、脸发烫。续写照这个写法：以叙述为主，在认错、回应这些关键处留几句短对话。",
+          "evidence": [
+            "a small, cold knot of unease tightened unexpectedly in his stomach",
+            "his face burning with a sudden feeling of shame"
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在 Fausto 拿着靠谎言换来的两百美元、羞愧得不敢看女主人。钱怎么处理、谎言要不要说破，都还没有解决；他买吉他的心愿也还悬着。",
+          "evidence": [
+            "pressing two hundred dollars into his hand"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Fausto",
+          "role": "13 岁男孩，想组乐队、弹吉他",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "赚钱买一把吉他，在自己的乐队里弹。",
+              "evidence": "Fausto decided to earn money to buy a guitar."
+            },
+            {
+              "label": "表现",
+              "text": "肯吃苦：挨家挨户找活干了三个小时，只挣到一枚硬币。",
+              "evidence": "He went from door to door"
+            },
+            {
+              "label": "此刻",
+              "text": "谎言被当成“诚实”受到奖赏，他的羞愧已经超过了难为情。",
+              "evidence": "a sudden feeling of shame that went deeper than"
+            }
+          ]
+        },
+        {
+          "name": "女主人",
+          "role": "Roger 的主人，住在 Fresno 较富裕的街区",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "热情、信任人：请 Fausto 进屋，给他牛奶和苹果派，又给了两百美元。",
+              "evidence": "bringing Fausto a tall glass of milk and a warm apple pie"
+            },
+            {
+              "label": "此刻",
+              "text": "真心认为 Fausto 诚实可靠。",
+              "evidence": "“You’re a good boy.”"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "“For your honesty and help,”",
+          "use": "第 1 段用：Fausto 在琴行掏钱时想起这句话，“诚实”二字刺痛他，促使他放下吉他。"
+        },
+        {
+          "sourceQuote": "I found your dog by the freeway.",
+          "use": "第 2 段用：认错时说破这句谎话，交代 Roger 其实是在公园里自己走过来的。"
+        },
+        {
+          "sourceQuote": "Fausto decided to earn money to buy a guitar.",
+          "use": "第 2 段结尾用：女主人请他遛狗，他终于能靠自己挣钱买吉他，呼应开头的“赚钱买琴”。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "Fausto 在琴行摸到心爱的吉他，却因想起女主人的信任而放下它，回去认错还钱，女主人原谅他并请他每天遛狗挣钱。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "写 Fausto 攥着钱到了琴行、见到吉他；第二段首句要他“转身背对吉他”走向女主人家，所以第一段结束时他必须已经放弃用这笔钱买琴、决定回去，但还不能写到女主人家。",
+          "draft": "Fausto 在橱窗里看到闪亮的红吉他，试弹时仿佛听到了乐队的声音；掏钱时想起苹果派和那句 “You’re a good boy”，明白用谎言换来的吉他弹起来也不会心安，于是把吉他还给店主。",
+          "bridgeQuote": "Turning his back on the shining guitar",
+          "bridge": "他放下吉他之后要去做什么：认错，还是只把钱还回去？"
+        },
+        {
+          "paragraph": 2,
+          "must": "写 Fausto 坚定地走到女主人家之后的事：解决两百美元和那个谎言，给出女主人的反应和故事的结果。",
+          "draft": "Fausto 交出钱，说出 Roger 不是在高速路边找到的，自己只是想要赏钱买吉他；女主人收回钱，笑着说需要一个诚实的人每天下午遛 Roger，问他愿不愿意干；第二天他又骑着姐姐的自行车去挣钱。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: With the money gripped tightly in his hand, Fausto headed to the music shop. There it was in the window, a shining red guitar. Fausto went in and asked to hold it, and when his fingers touched the strings, the sound was just like the music of his favorite band. But as he reached into his pocket, the two bills suddenly felt heavy. He remembered the warm apple pie and the woman’s caring eyes. “You’re a good boy,” she had said. Fausto knew he was not. A guitar bought with a lie would never sound right to him. Slowly, he handed the guitar back to the shopkeeper.\n\nParagraph 2: Turning his back on the shining guitar, Fausto walked with determination towards the woman's house. This time he did not need a story. When the woman opened the door, Roger ran out to greet him. Fausto held out the money. “Ma’am, I can’t keep this,” he said, his face burning. “I didn’t find Roger by the freeway. He came up to me in the park. I just wanted a reward to buy a guitar.” The woman was quiet for a moment. Then she took the money and smiled. “Roger needs a walk every afternoon, and I need someone honest to do it. Would you like the job?” Fausto nodded hard. The next afternoon, he rode his sister’s bike north again, this time to earn his guitar.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "让 Fausto 先靠近梦想，再在掏钱的一刻因想起女主人的信任而放手，为第二段“转身离开吉他”铺好路。",
+          "items": [
+            {
+              "quote": "the sound was just like the music of his favorite band",
+              "explain": "回扣原文开头他在电视上看到的乐队，写出吉他对他有多大吸引力，后面的放弃才显得难。"
+            },
+            {
+              "quote": "the two bills suddenly felt heavy",
+              "explain": "钱本身没变重，是心里的负担变重了。用身体感觉写羞愧，接住原文“胃里发紧”“脸发烫”的写法。"
+            },
+            {
+              "quote": "“You’re a good boy,” she had said. Fausto knew he was not.",
+              "explain": "借用女主人原话，再用一句很短的否定转折，把他心里的冲突一下子摆出来；had said 用过去完成时，表示这是先前说过的话。"
+            },
+            {
+              "quote": "Slowly, he handed the guitar back to the shopkeeper.",
+              "explain": "用一个看得见的动作收住第一段，决定已经做出，第二段首句的“转身背对吉他”顺势接上。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "说破谎言、交还赏钱，让女主人的回应把买吉他的心愿引回“靠自己挣钱”的正路。",
+          "items": [
+            {
+              "quote": "This time he did not need a story.",
+              "explain": "“这一次不需要编故事”，一句话对照第一次敲门时的谎话，交代他是来说真话的。"
+            },
+            {
+              "quote": "“I didn’t find Roger by the freeway. He came up to me in the park.",
+              "explain": "认错要具体：点破原文那句 by the freeway 的谎话，说出狗其实是在公园里自己走过来的。"
+            },
+            {
+              "quote": "Roger needs a walk every afternoon, and I need someone honest to do it.",
+              "explain": "女主人的回应来自她对 Fausto 的新认识：他诚实。请他遛狗，让他能靠劳动挣钱，而不是白白给他吉他。"
+            },
+            {
+              "quote": "this time to earn his guitar",
+              "explain": "结尾落在骑车去挣钱这个动作上，呼应原文他骑姐姐的车往北找活干，心愿有了着落，不用喊口号。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "the bills suddenly felt heavy",
+          "function": "用钱“变重”写出内疚，比直接说 he felt guilty 更具体。"
+        },
+        {
+          "expression": "hand ... back to sb.",
+          "function": "把东西还回去，一个动作就表明 Fausto 放弃了买琴。"
+        },
+        {
+          "expression": "his face burning",
+          "function": "独立主格写认错时的羞愧，借用原文 burning 的写法，前后呼应。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第一段就写他走到女主人家认错",
+          "why": "第二段首句才写他背对吉他走向女主人家，第一段写掉认错，第二段就没东西可写了。"
+        },
+        {
+          "pitfall": "让女主人直接送他一把吉他，或者让他带着钱把吉他买了",
+          "why": "前者是天降的帮助，后者和第二段首句“背对吉他”矛盾；心愿应该靠 Fausto 自己的诚实和劳动来解决。"
+        },
+        {
+          "pitfall": "只写还钱，不说破谎言",
+          "why": "原文的问题是那句 by the freeway 的谎话和他的羞愧，只还钱不认错，羞愧没有解开，女主人也会莫名其妙。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: With the money gripped tightly in his hand, Fausto headed to the music shop. There it was, hanging in the shop window: a red electric guitar, its body shining under the lights. Fausto pushed the door open and went in. The shopkeeper lifted the guitar down and let him try it. As his fingers pressed the strings, a few rough notes filled the room, and for one sweet moment he was on stage with his favorite band. He reached into his pocket for the money. The two bills felt strangely heavy, as if they were made of stone instead of paper. He saw again the tall glass of milk, the warm apple pie and the woman’s caring eyes. “For your honesty,” she had said. Honesty. The word stung like a slap. Then, slowly, he passed the guitar back across the counter.\n\nParagraph 2: Turning his back on the shining guitar, Fausto walked with determination towards the woman's house. He no longer needed to invent anything about the freeway. When the woman opened the door, Roger rushed out, wagging his tail. Fausto held out the two bills with a trembling hand. “Ma’am, I can’t keep this,” he said, forcing himself to look at her. “I lied to you. Roger wasn’t near the freeway. He walked up to me in the park while I was eating an orange. I only brought him back because I wanted a reward for a guitar.” For a long moment the woman said nothing. Then she took the money, and her eyes grew soft. “Telling me that took more courage than finding a dog,” she said. “Roger needs someone to walk him every afternoon. I’d pay you for it.” Fausto’s heart leapt. The guitar would have to wait a little longer, but this time every coin would be his own.",
+      "beyondStandard": [
+        {
+          "quote": "as if they were made of stone instead of paper",
+          "explain": "用比喻把“钱变重”写得更具体，学生也能模仿：as if 后用虚拟语气 were。"
+        },
+        {
+          "quote": "Honesty. The word stung like a slap.",
+          "explain": "单独一个词成句，再用 stung like a slap 写出被刺痛，比标准版直接引用 “good boy” 更紧地扣住原文的 “For your honesty”。"
+        },
+        {
+          "quote": "Telling me that took more courage than finding a dog",
+          "explain": "女主人的话正面回应他的认错，像真人说的话，也点出“诚实需要勇气”，但没有喊口号。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,738 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c": {
+      "overview": "文章介绍内华达州 Project Red 的增强型地热系统：打深井压裂热岩、让水循环吸热发电，不再依赖火山地带，还能择时供电；文末写地热应用正向更多领域扩展。",
+      "fullTranslationZh": "Project Red 矗立在内华达州干旱的土地上，采用新方法获取地热能。旧式电站需要靠近火山的天然热水储藏区，而这座设施与之不同，它采用增强型地热系统（EGS）从坚硬的岩石中获取热量。工人们首先钻出两口深度超过8000英尺的井，直达热得足以烤熟一只火鸡的岩层。高压水经第一口井被泵入地下，压裂岩石，形成通道。一个关键步骤是再钻一口3250英尺长的水平井，以扩大系统所接触的热岩面积——这是石油和天然气行业为使产量最大化而采用的一种技术。\n水在这些人造裂缝中流动24至48小时，不断吸收热量，直到温度超过380华氏度。被加热的水经第二口井上升时，地表附近的压力变化会使其中约20%变成蒸汽。蒸汽驱动与发电机相连的机器，产生清洁电力。随后，蒸汽冷却并凝结成热水，这些热水被用来加热另一种沸点低得多的液体（例如丁烷），以驱动第二台发电机，之后再被输送回系统。\n这一进展消除了地热能过去必须依赖火山地带的障碍。传统电站只是从天然温泉中收集蒸汽，而 EGS 则在人无法到达的地下建立储水区。该系统的另一个特点是，可以利用能源价格的变动来提高盈利。运营者可以封住出水井，让水在系统内积聚，使压力和热量不断升高。然后，在能源最有价值的时候再把它提取出来——比如在太阳能或风能无法工作的阴天或无风时段。\n一些石油和天然气公司认识到能源格局正在变化，对建设地热系统越来越感兴趣。甚至有越来越多的人推动直接利用地热为建筑供暖，既可以通过浅层热泵为住宅供暖，也可以采用为整个城区设计的综合系统——巴黎和慕尼黑已经这样做了。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-c-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+          "sourceText": "Then the steam cools and condenses (凝结) back into hot water, which is used to heat a different kind of liquid with a much lower boiling point, such as butane, to drive a second generator before it is transported back to the system.",
+          "displayText": "Then the steam cools and condenses (凝结) back into hot water, which is used to heat a different kind of liquid with a much lower boiling point, such as butane, to drive a second generator before it is transported back to the system.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:29"
+          ],
+          "translationZh": "随后，蒸汽冷却并凝结成热水，这些热水被用来加热另一种沸点低得多的液体（例如丁烷），以驱动第二台发电机，之后再被输送回系统。",
+          "analysisZh": "主干是 the steam cools and condenses back into hot water：蒸汽冷却并凝结成热水，两个谓语共用主语 the steam。逗号后的 which 引导非限制性定语从句，修饰 hot water；从句里 is used to heat … 说热水被用来加热一种低沸点液体，with a much lower boiling point 修饰 liquid，such as butane 举例，to drive a second generator 说明加热这种液体的目的。最后的 before 从句仍在 which 从句之内，其中的 it 和 which 指同一样东西，即热水：热水用完之后才被送回系统。",
+          "underlineRanges": [
+            {
+              "start": 5,
+              "end": 34,
+              "quote": "the steam cools and condenses"
+            },
+            {
+              "start": 50,
+              "end": 74,
+              "quote": "hot water, which is used"
+            },
+            {
+              "start": 187,
+              "end": 216,
+              "quote": "before it is transported back"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-c-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:1",
+          "sourceText": "A key procedure involves drilling another 3,250-foot horizontal well to expand the area of hot rock that the system contacts – a technique used in the oil and gas industry in order to maximize yield.",
+          "displayText": "A key procedure involves drilling another 3,250-foot horizontal well to expand the area of hot rock that the system contacts – a technique used in the oil and gas industry in order to maximize yield.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:28"
+          ],
+          "translationZh": "一个关键步骤是再钻一口3250英尺长的水平井，以扩大系统所接触的热岩面积——这是石油和天然气行业为使产量最大化而采用的一种技术。",
+          "analysisZh": "主干是 A key procedure involves drilling another … well：一个关键步骤包括再钻一口水平井，involve 后接动名词 drilling 作宾语。to expand the area of hot rock 是不定式，说明钻这口井的目的；that the system contacts 是定语从句，修饰 the area of hot rock，contacts 的宾语就是这片面积。破折号后的 a technique … 是同位语，补充说明“钻水平井”这种做法，其中 used in the oil and gas industry 是过去分词作定语，in order to maximize yield 再说这门技术原本的目的。",
+          "underlineRanges": [
+            {
+              "start": 16,
+              "end": 33,
+              "quote": "involves drilling"
+            },
+            {
+              "start": 69,
+              "end": 99,
+              "quote": "to expand the area of hot rock"
+            },
+            {
+              "start": 127,
+              "end": 143,
+              "quote": "a technique used"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:1"
+              ],
+              "start": 0,
+              "end": 219,
+              "quote": "Project Red 矗立在内华达州干旱的土地上，采用新方法获取地热能。旧式电站需要靠近火山的天然热水储藏区，而这座设施与之不同，它采用增强型地热系统（EGS）从坚硬的岩石中获取热量。工人们首先钻出两口深度超过8000英尺的井，直达热得足以烤熟一只火鸡的岩层。高压水经第一口井被泵入地下，压裂岩石，形成通道。一个关键步骤是再钻一口3250英尺长的水平井，以扩大系统所接触的热岩面积——这是石油和天然气行业为使产量最大化而采用的一种技术。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8"
+              ],
+              "start": 220,
+              "end": 377,
+              "quote": "水在这些人造裂缝中流动24至48小时，不断吸收热量，直到温度超过380华氏度。被加热的水经第二口井上升时，地表附近的压力变化会使其中约20%变成蒸汽。蒸汽驱动与发电机相连的机器，产生清洁电力。随后，蒸汽冷却并凝结成热水，这些热水被用来加热另一种沸点低得多的液体（例如丁烷），以驱动第二台发电机，之后再被输送回系统。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p14",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14"
+              ],
+              "start": 378,
+              "end": 544,
+              "quote": "这一进展消除了地热能过去必须依赖火山地带的障碍。传统电站只是从天然温泉中收集蒸汽，而 EGS 则在人无法到达的地下建立储水区。该系统的另一个特点是，可以利用能源价格的变动来提高盈利。运营者可以封住出水井，让水在系统内积聚，使压力和热量不断升高。然后，在能源最有价值的时候再把它提取出来——比如在太阳能或风能无法工作的阴天或无风时段。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p20",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:20"
+              ],
+              "start": 545,
+              "end": 651,
+              "quote": "一些石油和天然气公司认识到能源格局正在变化，对建设地热系统越来越感兴趣。甚至有越来越多的人推动直接利用地热为建筑供暖，既可以通过浅层热泵为住宅供暖，也可以采用为整个城区设计的综合系统——巴黎和慕尼黑已经这样做了。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-c-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:29"
+            ],
+            "selectedSentenceId": "sentence-reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+                "start": 295,
+                "end": 526,
+                "quote": "Then the steam cools and condenses (凝结) back into hot water, which is used to heat a different kind of liquid with a much lower boiling point, such as butane, to drive a second generator before it is transported back to the system."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p8",
+                "start": 96,
+                "end": 157,
+                "quote": "随后，蒸汽冷却并凝结成热水，这些热水被用来加热另一种沸点低得多的液体（例如丁烷），以驱动第二台发电机，之后再被输送回系统。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:28"
+            ],
+            "selectedSentenceId": "sentence-reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:1",
+                "start": 450,
+                "end": 649,
+                "quote": "A key procedure involves drilling another 3,250-foot horizontal well to expand the area of hot rock that the system contacts – a technique used in the oil and gas industry in order to maximize yield."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p1",
+                "start": 155,
+                "end": 219,
+                "quote": "一个关键步骤是再钻一口3250英尺长的水平井，以扩大系统所接触的热岩面积——这是石油和天然气行业为使产量最大化而采用的一种技术。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-evidence-28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:1",
+                "start": 519,
+                "end": 648,
+                "quote": "to expand the area of hot rock that the system contacts – a technique used in the oil and gas industry in order to maximize yield"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p1",
+                "start": 178,
+                "end": 218,
+                "quote": "以扩大系统所接触的热岩面积——这是石油和天然气行业为使产量最大化而采用的一种技术"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-evidence-29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+                "start": 300,
+                "end": 436,
+                "quote": "the steam cools and condenses (凝结) back into hot water, which is used to heat a different kind of liquid with a much lower boiling point"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p8",
+                "start": 99,
+                "end": 130,
+                "quote": "蒸汽冷却并凝结成热水，这些热水被用来加热另一种沸点低得多的液体"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-evidence-30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14",
+                "start": 433,
+                "end": 584,
+                "quote": "Then the energy could be extracted during times when it is most valuable – such as during cloudy or windless periods when solar or wind aren’t working."
+              },
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14",
+                "start": 318,
+                "end": 432,
+                "quote": "Operators could plug the exit wells, causing water to accumulate inside the system, building up pressure and heat."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p14",
+                "start": 122,
+                "end": 166,
+                "quote": "然后，在能源最有价值的时候再把它提取出来——比如在太阳能或风能无法工作的阴天或无风时段。"
+              },
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p14",
+                "start": 91,
+                "end": 122,
+                "quote": "运营者可以封住出水井，让水在系统内积聚，使压力和热量不断升高。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-evidence-31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:20",
+                "start": 0,
+                "end": 138,
+                "quote": "Some oil and gas companies, recognizing that the energy landscape is changing, are increasingly interested in building geothermal systems."
+              },
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:20",
+                "start": 139,
+                "end": 361,
+                "quote": "There’s even a growing push to use direct geothermal heat to warm buildings, either through shallow heat pumps for residential buildings or integrated systems designed for entire districts – as Paris and Munich already do."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p20",
+                "start": 0,
+                "end": 36,
+                "quote": "一些石油和天然气公司认识到能源格局正在变化，对建设地热系统越来越感兴趣。"
+              },
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p20",
+                "start": 36,
+                "end": 58,
+                "quote": "甚至有越来越多的人推动直接利用地热为建筑供暖"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先介绍 Project Red 用增强型地热系统打井、压裂热岩的做法，再讲水循环吸热、两级发电的过程，接着说明这一系统摆脱火山限制、可择时供电的优势，最后写地热应用向油气公司和建筑供暖扩展。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:1",
+            "summary": "Project Red 不依赖火山热水，靠深井、高压注水压裂热岩，并加钻水平井扩大接触的热岩面积。",
+            "function": "引出话题，说明系统的建造方法。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+            "summary": "水在裂缝中吸热后从第二口井上升，部分化为蒸汽发电，冷凝后的热水再加热丁烷带动第二台发电机，随后送回系统。",
+            "function": "说明系统如何发电。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14",
+            "summary": "系统不必依赖火山地带，还能封井蓄热，在太阳能、风能停摆时供电，借价格变动提高收益。",
+            "function": "说明系统的优势。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:20",
+            "summary": "油气公司对地热越来越感兴趣，直接用地热为住宅和整个城区供暖的呼声也在上升。",
+            "function": "介绍地热的新应用，收束全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:28": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "在建井步骤里找到那口额外钻出的水平井，读出它的目的。",
+      "stemTranslationZh": "打第二口井的主要目的是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看 to 后的目的",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了加快压裂岩石。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Through the first well, high-pressure water is pumped down, breaking the rock to create paths.",
+            "sourceEntity": "the first well",
+            "optionText": "To speed up rock breaking.",
+            "optionEntity": "rock breaking",
+            "explanation": "压裂岩石是高压水从第一口井（the first well）灌下去完成的；再钻的水平井是为了扩大接触的热岩面积，原文没说它加快压裂。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:1",
+              "quote": "Through the first well, high-pressure water is pumped down, breaking the rock to create paths.",
+              "anchor": "第一口井负责压裂"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了提高热量传递的效率。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:1",
+              "quote": "to expand the area of hot rock that the system contacts – a technique used in the oil and gas industry in order to maximize yield",
+              "anchor": "扩大接触面积、提高产出"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了降低钻井难度。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To reduce drilling difficulty.",
+            "explanation": "原文只说这口井用来扩大系统接触的热岩面积，没提钻井难度；多钻一口3250英尺的水平井，本身就是额外的工程。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了调节井内的压力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "pressure",
+            "optionText": "pressure",
+            "matchType": "exact",
+            "relationNote": "选项借了 [[block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14]] 的 pressure。那里说运营者封住出水井，让系统里积聚压力和热量、择时发电，这是运营方式，不是钻这口井的目的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14",
+              "quote": "Operators could plug the exit wells, causing water to accumulate inside the system, building up pressure and heat.",
+              "anchor": "封井积聚压力"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "the second well",
+          "sourceRole": "stem",
+          "targetText": "A key procedure involves drilling another 3,250-foot horizontal well to expand the area of hot rock that the system contacts – a technique used in the oil and gas industry in order to maximize yield.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:1",
+          "relationType": "locationCue",
+          "sourceZh": "第二口井",
+          "targetCue": "another 3,250-foot horizontal well",
+          "targetCueZh": "再钻的那口水平井",
+          "answerText": "to expand the area of hot rock that the system contacts",
+          "note": "题干 the second well 对应原文 another 3,250-foot horizontal well。"
+        },
+        {
+          "sourceText": "To improve the efficiency of heat transfer.",
+          "sourceRole": "correctOption",
+          "targetText": "to expand the area of hot rock that the system contacts",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:1",
+          "relationType": "paraphrase",
+          "note": "选项的“提高传热效率”由同句两层推出：扩大系统接触的热岩面积（expand the area of hot rock），水就能从更多岩石里吸热；这门技术本是油气行业用来让产量最大化的（maximize yield）。接触面更大、取热更多，就是传热更高效，选 B。后文热水正是从第二口井（the second well）升上来，可见这口井就是第一口井之外的那口。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:29": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "reference",
+        "subtype": "reference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据 it 所在句“被送回系统”这个条件，判断它指哪一种物质。",
+      "stemTranslationZh": "第2段中画线词“it”指的是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看 before 前热水做了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "丁烷。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "a different kind of liquid with a much lower boiling point, such as butane",
+            "sourceEntity": "butane",
+            "optionText": "Butane.",
+            "optionEntity": "Butane",
+            "explanation": "丁烷离 it 最近，但它只是被热水加热的另一种液体；放进去就成了“丁烷被送回系统”，而在井里循环、被送回系统的是从地下抽上来的水。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+              "quote": "a different kind of liquid with a much lower boiling point, such as butane",
+              "anchor": "被加热的低沸点液体"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "电。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "This steam powers machines connected to generators, creating clean electricity.",
+            "sourceEntity": "electricity",
+            "optionText": "Electricity.",
+            "optionEntity": "Electricity",
+            "explanation": "电是发电机产出、送出去供人使用的；放进去就成了“电被送回地热系统”，和水在井里循环的过程对不上。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+              "quote": "This steam powers machines connected to generators, creating clean electricity.",
+              "anchor": "蒸汽发电"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "水。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+              "quote": "the steam cools and condenses (凝结) back into hot water, which is used to heat a different kind of liquid with a much lower boiling point",
+              "anchor": "冷凝出的热水被用来加热丁烷"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "蒸汽。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "the steam cools and condenses (凝结) back into hot water",
+            "sourceEntity": "the steam",
+            "optionText": "Steam.",
+            "optionEntity": "Steam",
+            "explanation": "这一句开头的蒸汽已经冷却凝结成了热水；放进去就成了“蒸汽被送回系统”，可送回去的时候它已经不是蒸汽了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+              "quote": "the steam cools and condenses (凝结) back into hot water",
+              "anchor": "蒸汽已变回热水"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "it",
+          "sourceRole": "stem",
+          "targetText": "Then the steam cools and condenses (凝结) back into hot water, which is used to heat a different kind of liquid with a much lower boiling point, such as butane, to drive a second generator before it is transported back to the system.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+          "relationType": "locationCue",
+          "answerText": "hot water",
+          "note": "题干 it 原词出现在原文。"
+        },
+        {
+          "sourceText": "Water.",
+          "sourceRole": "correctOption",
+          "targetText": "hot water",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+          "relationType": "paraphrase",
+          "note": "it 是被送回系统（transported back to the system）的东西，所以它必须是在系统里循环、用完还要回到地下的物质。这一句里接着 which 往下讲的一直是冷凝出的热水（hot water）。放回去：热水加热丁烷、带动第二台发电机，之后再被送回系统，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:30": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "读懂这一段讲的封井蓄热、择时取用，推出地热能在供电上的特点。",
+      "stemTranslationZh": "从第3段可以推断出什么？",
+      "locateBy": "passage",
+      "locateFindZh": "读 [[block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14]] 后半讲的封井蓄热，看它在别的能源停摆时能否供电",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "增强型地热系统依赖特定的地层类型。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "This progress eliminates geothermal’s old obstacle of needing volcanic zones.",
+            "sourceHighlight": "eliminates geothermal’s old obstacle",
+            "optionText": "EGS depends on specific ground types.",
+            "optionHighlight": "depends on specific ground types",
+            "explanation": "原文说这一进展消除了地热必须依赖火山地带的老障碍（eliminates … obstacle），EGS 能在人到不了的地下自建储水区；选项却说它要依赖特定地层。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14",
+              "quote": "This progress eliminates geothermal’s old obstacle of needing volcanic zones.",
+              "anchor": "不再依赖火山地带"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "传统电站将被增强型地热系统取代。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Traditional plants will be replaced by EGS.",
+            "explanation": "这一段只拿传统电站收集天然温泉蒸汽和 EGS 自建储水区作对比，没有预言传统电站会被取代。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "地热能是一种稳定的电力来源。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14",
+              "quote": "Then the energy could be extracted during times when it is most valuable – such as during cloudy or windless periods when solar or wind aren’t working.",
+              "anchor": "太阳能、风能停摆时取用"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14",
+              "quote": "Operators could plug the exit wells, causing water to accumulate inside the system, building up pressure and heat.",
+              "anchor": "封井蓄热"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "增强型地热系统比太阳能和风能更先进。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "such as during cloudy or windless periods when solar or wind aren’t working",
+            "sourceHighlight": "when solar or wind aren’t working",
+            "optionText": "EGS is more advanced than solar and wind.",
+            "optionHighlight": "more advanced than solar and wind",
+            "explanation": "原文提太阳能和风能，只是说它们停摆时地热还能补上，没有比较哪种技术更先进。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14",
+              "quote": "such as during cloudy or windless periods when solar or wind aren’t working",
+              "anchor": "太阳能、风能停摆时"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Geothermal energy is a stable power source.",
+          "sourceRole": "correctOption",
+          "targetText": "when solar or wind aren’t working",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:14",
+          "relationType": "paraphrase",
+          "note": "选项的“稳定的电源”要往前推一步：原文说封住出水井能把压力和热量存起来（building up pressure and heat），等阴天、无风，太阳能和风能都停摆时再取用（when solar or wind aren’t working）。别的能源看天吃饭时它照样能供电，由此推出地热是稳定的电力来源，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:31": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "paragraph-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括这一段两句话共同说明的地热能新动向。",
+      "stemTranslationZh": "最后一段提到了什么关键进展？",
+      "locateBy": "passage",
+      "locateFindZh": "看 [[block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:20]] 两句各说谁在用地热、用在哪里",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "地热能正在改变地貌。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "landscape",
+            "optionText": "landscape",
+            "matchType": "exact",
+            "relationNote": "选项借了 the energy landscape is changing 里的 landscape。原文是说能源格局在变，油气公司因此看好地热；选项说成地热改变了地貌，主语和意思都换了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:20",
+              "quote": "Some oil and gas companies, recognizing that the energy landscape is changing, are increasingly interested in building geothermal systems.",
+              "anchor": "能源格局在变"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "传统能源正在失去竞争力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Traditional energy losing competitiveness.",
+            "explanation": "原文只说能源格局在变、一些油气公司对地热越来越感兴趣，没说传统能源的竞争力在下降。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "能源公司正在放弃化石燃料。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Some oil and gas companies, recognizing that the energy landscape is changing, are increasingly interested in building geothermal systems.",
+            "sourceHighlight": "increasingly interested in building geothermal systems",
+            "optionText": "Energy companies abandoning fossil fuel.",
+            "optionHighlight": "abandoning fossil fuel",
+            "explanation": "原文只说一些油气公司（Some oil and gas companies）对建地热系统越来越感兴趣，没说它们要放弃石油和天然气。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:20",
+              "quote": "Some oil and gas companies, recognizing that the energy landscape is changing, are increasingly interested in building geothermal systems.",
+              "anchor": "只是越来越感兴趣"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "地热能的应用范围在扩大。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:20",
+              "quote": "Some oil and gas companies, recognizing that the energy landscape is changing, are increasingly interested in building geothermal systems.",
+              "anchor": "油气公司看好地热"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:20",
+              "quote": "There’s even a growing push to use direct geothermal heat to warm buildings, either through shallow heat pumps for residential buildings or integrated systems designed for entire districts – as Paris and Munich already do.",
+              "anchor": "地热用于建筑供暖"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Geothermal energy expanding applications.",
+          "sourceRole": "correctOption",
+          "targetText": "a growing push to use direct geothermal heat to warm buildings",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:20",
+          "relationType": "paraphrase",
+          "note": "两句写的都是地热被用到新的地方：一些油气公司也想建地热系统（interested in building geothermal systems），直接用地热给住宅乃至整个城区供暖的呼声也在上升（warm buildings）。选项的“应用范围扩大”（expanding applications）正好把这两件事都包进去，选 D。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,837 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b": {
+      "overview": "文章讲述 Dian Fossey 在卢旺达靠模仿融入大猩猩群体，大猩猩 Digit 被杀后转向激烈的反偷猎行动并最终遇害，而她的奉献推动了拯救大猩猩的全球运动。",
+      "fullTranslationZh": "1967年，Dian Fossey 来到卢旺达云雾缭绕的群山。她没有受过正规的科学训练，却开创了一种新的研究方式——融入，旨在弥合人类与大猩猩之间的隔阂。这需要耐心地模仿它们——嚼野草、发出低沉的声音、四肢着地行走——以此建立相互理解。随着时间推移，这些努力让她被这些曾被视为凶残野兽的动物所接纳，也让人们看到它们温和、合群的一面。\n但 Fossey 找到的这片乐园正受到威胁。手持弓箭和陷阱的非法猎人不断深入森林。1978年，一只名叫 Digit 的年轻大猩猩被杀，她从它出生起就认识它。深切的个人悲痛似乎让她的决心更加坚定。她的重心果断地从观察转向直接行动。与非法捕猎的斗争耗尽了 Fossey 的一生。她开始抓捕并审问非法猎人，烧毁他们的营地，还假装使用巫术，让当地人相信她是女巫。她的极端手段使她与另一些人关系紧张，那些人更愿意通过旅游和教育来保护大猩猩。\nFossey 把旅游视为直接威胁。独居在研究中心的她越来越确信，只有直接行动才能拯救大猩猩。这让她树敌众多。1985年12月26日，她孤独的斗争以暴力告终。她被发现遇害于自己的小屋中。此案始终未破——许多人认为它与非法捕猎、走私或土地与金钱纠纷有关。正如她的前助手所说，她“挡了某些人赚钱的路”。\n她被安葬在 Digit 等大猩猩朋友的身旁，她留下的精神遗产在这片群山中延续。虽然她没能亲眼看到，但她炽热的奉献精神激发了一场全球运动，使这一物种免于灭绝。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-b-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+          "sourceText": "She began capturing and questioning illegal hunters, burning down their camps, and pretending to use black magic to make locals believe she was a witch.",
+          "displayText": "She began capturing and questioning illegal hunters, burning down their camps, and pretending to use black magic to make locals believe she was a witch.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:25"
+          ],
+          "translationZh": "她开始抓捕并审问非法猎人，烧毁他们的营地，还假装使用巫术，让当地人相信她是女巫。",
+          "analysisZh": "主干是 She began doing：began 后面跟三组由逗号和 and 连接的动名词短语，都是“开始做”的内容。第一组 capturing and questioning illegal hunters 里两个动词共用宾语 illegal hunters；第二组是 burning down their camps；第三组是 pretending to use black magic，其后的 to make locals believe she was a witch 是不定式，说明她装作施巫术的目的，believe 后又带一个省略 that 的宾语从句。三组做法一组比一组激烈，具体说明了她所说的“直接行动”是什么。",
+          "underlineRanges": [
+            {
+              "start": 10,
+              "end": 51,
+              "quote": "capturing and questioning illegal hunters"
+            },
+            {
+              "start": 53,
+              "end": 77,
+              "quote": "burning down their camps"
+            },
+            {
+              "start": 83,
+              "end": 112,
+              "quote": "pretending to use black magic"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-b-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:20",
+          "sourceText": "Though she did not live to see it, her fierce devotion inspired a global movement that saved the species from extinction.",
+          "displayText": "Though she did not live to see it, her fierce devotion inspired a global movement that saved the species from extinction.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:27"
+          ],
+          "translationZh": "虽然她没能亲眼看到，但她炽热的奉献精神激发了一场全球运动，使这一物种免于灭绝。",
+          "analysisZh": "主干是 her fierce devotion inspired a global movement：她的奉献激发了一场全球运动。that saved the species from extinction 是定语从句，修饰 movement，说明这场运动让物种免于灭绝。句首 Though 引导让步状语从句，其中的 it 指后面才说出的“物种得救”这件事，意思是她生前没能看到这个结果。前半句写代价，后半句写成就，这正是概括她一生的关键句。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 33,
+              "quote": "Though she did not live to see it"
+            },
+            {
+              "start": 35,
+              "end": 81,
+              "quote": "her fierce devotion inspired a global movement"
+            },
+            {
+              "start": 82,
+              "end": 104,
+              "quote": "that saved the species"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1"
+              ],
+              "start": 0,
+              "end": 166,
+              "quote": "1967年，Dian Fossey 来到卢旺达云雾缭绕的群山。她没有受过正规的科学训练，却开创了一种新的研究方式——融入，旨在弥合人类与大猩猩之间的隔阂。这需要耐心地模仿它们——嚼野草、发出低沉的声音、四肢着地行走——以此建立相互理解。随着时间推移，这些努力让她被这些曾被视为凶残野兽的动物所接纳，也让人们看到它们温和、合群的一面。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7"
+              ],
+              "start": 167,
+              "end": 382,
+              "quote": "但 Fossey 找到的这片乐园正受到威胁。手持弓箭和陷阱的非法猎人不断深入森林。1978年，一只名叫 Digit 的年轻大猩猩被杀，她从它出生起就认识它。深切的个人悲痛似乎让她的决心更加坚定。她的重心果断地从观察转向直接行动。与非法捕猎的斗争耗尽了 Fossey 的一生。她开始抓捕并审问非法猎人，烧毁他们的营地，还假装使用巫术，让当地人相信她是女巫。她的极端手段使她与另一些人关系紧张，那些人更愿意通过旅游和教育来保护大猩猩。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p14",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14"
+              ],
+              "start": 383,
+              "end": 531,
+              "quote": "Fossey 把旅游视为直接威胁。独居在研究中心的她越来越确信，只有直接行动才能拯救大猩猩。这让她树敌众多。1985年12月26日，她孤独的斗争以暴力告终。她被发现遇害于自己的小屋中。此案始终未破——许多人认为它与非法捕猎、走私或土地与金钱纠纷有关。正如她的前助手所说，她“挡了某些人赚钱的路”。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p20",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:20"
+              ],
+              "start": 532,
+              "end": 610,
+              "quote": "她被安葬在 Digit 等大猩猩朋友的身旁，她留下的精神遗产在这片群山中延续。虽然她没能亲眼看到，但她炽热的奉献精神激发了一场全球运动，使这一物种免于灭绝。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-b-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:25"
+            ],
+            "selectedSentenceId": "sentence-reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+                "start": 397,
+                "end": 549,
+                "quote": "She began capturing and questioning illegal hunters, burning down their camps, and pretending to use black magic to make locals believe she was a witch."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p7",
+                "start": 137,
+                "end": 177,
+                "quote": "她开始抓捕并审问非法猎人，烧毁他们的营地，还假装使用巫术，让当地人相信她是女巫。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:27"
+            ],
+            "selectedSentenceId": "sentence-reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:20",
+                "start": 98,
+                "end": 219,
+                "quote": "Though she did not live to see it, her fierce devotion inspired a global movement that saved the species from extinction."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p20",
+                "start": 39,
+                "end": 78,
+                "quote": "虽然她没能亲眼看到，但她炽热的奉献精神激发了一场全球运动，使这一物种免于灭绝。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-evidence-24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+                "start": 203,
+                "end": 350,
+                "quote": "This involved patiently imitating them – chewing wild grass, making deep sounds, and walking on all fours – as a way to build mutual understanding."
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+                "start": 362,
+                "end": 445,
+                "quote": "these efforts allowed her to be accepted by creatures once feared as violent beasts"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p1",
+                "start": 109,
+                "end": 117,
+                "quote": "以此建立相互理解"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p1",
+                "start": 125,
+                "end": 148,
+                "quote": "这些努力让她被这些曾被视为凶残野兽的动物所接纳"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-evidence-25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+                "start": 125,
+                "end": 212,
+                "quote": "In 1978, a young gorilla named Digit, whom she had known since it was born, was killed."
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+                "start": 213,
+                "end": 273,
+                "quote": "A profound and personal sorrow seemed to harden her resolve."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p7",
+                "start": 41,
+                "end": 78,
+                "quote": "1978年，一只名叫 Digit 的年轻大猩猩被杀，她从它出生起就认识它。"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p7",
+                "start": 78,
+                "end": 97,
+                "quote": "深切的个人悲痛似乎让她的决心更加坚定。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-evidence-26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+                "start": 399,
+                "end": 495,
+                "quote": "As her former assistant said, she was “standing in the way of certain individuals making money”."
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+                "start": 273,
+                "end": 398,
+                "quote": "The crime was never solved – many believe it was linked to illegal hunting, smuggling (走私), or conflicts over land and money."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p14",
+                "start": 135,
+                "end": 147,
+                "quote": "她“挡了某些人赚钱的路”"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p14",
+                "start": 100,
+                "end": 124,
+                "quote": "许多人认为它与非法捕猎、走私或土地与金钱纠纷有关"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-evidence-27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:20",
+                "start": 98,
+                "end": 219,
+                "quote": "Though she did not live to see it, her fierce devotion inspired a global movement that saved the species from extinction."
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+                "start": 175,
+                "end": 235,
+                "quote": "On December 26, 1985, her lonely struggle ended in violence."
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+                "start": 338,
+                "end": 396,
+                "quote": "Fossey’s battle against illegal hunting consumed her life."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p20",
+                "start": 39,
+                "end": 78,
+                "quote": "虽然她没能亲眼看到，但她炽热的奉献精神激发了一场全球运动，使这一物种免于灭绝。"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p14",
+                "start": 54,
+                "end": 78,
+                "quote": "1985年12月26日，她孤独的斗争以暴力告终。"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p7",
+                "start": 114,
+                "end": 137,
+                "quote": "与非法捕猎的斗争耗尽了 Fossey 的一生。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章按时间顺序展开：先写 Fossey 用模仿融入大猩猩、改变人们对它们的认识，再写 Digit 被杀后她转向直接行动并与他人产生矛盾，接着写她树敌遇害、案件未破，最后写她的奉献推动全球保护运动。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+            "summary": "Fossey 1967年来到卢旺达，靠耐心模仿大猩猩建立相互理解，被它们接纳，也让人们看到它们温和合群。",
+            "function": "交代人物和她独特的研究方式。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+            "summary": "偷猎威胁加剧，Digit 被杀后她从观察转向直接行动，手段激烈，与主张旅游和教育保护的人关系紧张。",
+            "function": "写转折：保护方式为什么变、怎么变。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+            "summary": "她坚持直接行动，树敌众多，1985年遇害；案件未破，多认为与非法捕猎、走私等利益有关。",
+            "function": "写她付出的代价和遇害的可能原因。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:20",
+            "summary": "她被葬在大猩猩朋友身旁，她的奉献激发全球运动，使物种免于灭绝。",
+            "function": "收束全文，评价她留下的影响。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 Fossey 模仿大猩猩动作的目的，并把它和后文的结果联系起来。",
+      "stemTranslationZh": "Fossey 为什么模仿大猩猩的行为？",
+      "locateBy": "stem",
+      "locateFindZh": "看两个破折号之后的目的",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了赢得大猩猩的信任。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+              "quote": "This involved patiently imitating them – chewing wild grass, making deep sounds, and walking on all fours – as a way to build mutual understanding.",
+              "anchor": "模仿是为了相互理解"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+              "quote": "these efforts allowed her to be accepted by creatures once feared as violent beasts",
+              "anchor": "她因此被大猩猩接纳"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了在丛林里过得更舒适。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To feel more comfortable in jungle.",
+            "explanation": "原文写她模仿大猩猩的动作和声音，是为了和它们相互理解，没提她想借此让自己在丛林里过得舒服些。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了研究它们的饮食习惯。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "chewing wild grass, making deep sounds, and walking on all fours",
+            "sourceEntity": "chewing wild grass",
+            "optionText": "To study their eating habit.",
+            "optionEntity": "eating habit",
+            "explanation": "嚼野草（chewing wild grass）是她模仿的动作之一，是手段；同一句交代的目的是建立相互理解，不是研究它们吃什么。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+              "quote": "chewing wild grass, making deep sounds, and walking on all fours",
+              "anchor": "模仿的具体动作"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了证明大猩猩是温和的动物。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "causeEffectReversal",
+            "sourceQuote": "Over time, these efforts allowed her to be accepted by creatures once feared as violent beasts, revealing them as gentle and social.",
+            "sourceHighlight": "revealing them as gentle and social",
+            "optionText": "To prove gorillas were gentle creatures.",
+            "optionHighlight": "To prove gorillas were gentle creatures",
+            "explanation": "大猩猩温和合群，是她长期努力、被接纳之后才显露出来的（revealing them as gentle），选项把这个后来的结果说成了她模仿的目的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+              "quote": "Over time, these efforts allowed her to be accepted by creatures once feared as violent beasts, revealing them as gentle and social.",
+              "anchor": "温和是后来显露的结果"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "imitate gorillas’ behavior",
+          "sourceRole": "stem",
+          "targetText": "This involved patiently imitating them – chewing wild grass, making deep sounds, and walking on all fours – as a way to build mutual understanding.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+          "relationType": "locationCue",
+          "sourceZh": "模仿大猩猩的行为",
+          "targetCue": "imitating them",
+          "targetCueZh": "模仿它们",
+          "answerText": "as a way to build mutual understanding",
+          "note": "题干 imitate gorillas’ behavior 对应原文 imitating them。"
+        },
+        {
+          "sourceText": "To gain gorillas’ trust.",
+          "sourceRole": "correctOption",
+          "targetText": "build mutual understanding",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+          "relationType": "paraphrase",
+          "note": "选项的“赢得信任”合了两处：模仿是为了建立相互理解（build mutual understanding），接着这些努力让她被大猩猩接纳（be accepted）。曾被当作凶兽的大猩猩接纳了她，说明它们信任了她，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:25": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "顺着题干的 directly，找出紧挨在她转向直接行动之前、促成这一转变的那件事。",
+      "stemTranslationZh": "是什么直接导致 Fossey 改变了保护方式？",
+      "locateBy": "stem",
+      "locateFindZh": "往前两句找转变的起因",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "她个人生活中的不幸。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "personal",
+            "optionText": "personal",
+            "matchType": "exact",
+            "relationNote": "选项借了 personal sorrow 里的 personal。原文这份个人悲痛正是 Digit 被杀引起的；选项说成她个人生活里的不幸，丢掉了 Digit 之死这件具体的事。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+              "quote": "A profound and personal sorrow seemed to harden her resolve.",
+              "anchor": "悲痛来自 Digit 之死"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一只与她亲近的大猩猩之死。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+              "quote": "In 1978, a young gorilla named Digit, whom she had known since it was born, was killed.",
+              "anchor": "Digit 被杀"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+              "quote": "A profound and personal sorrow seemed to harden her resolve.",
+              "anchor": "悲痛坚定了决心"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "她想获得当地人认可的愿望。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Her desire to gain local recognition.",
+            "explanation": "原文没提她想得到当地人认可；她后来假装施巫术、让当地人以为她是女巫，做法并不是为了讨当地人喜欢。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "与旅游业支持者的分歧。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "causeEffectReversal",
+            "sourceQuote": "Her extreme methods created tension with others who preferred tourism and education as a way to protect the gorillas.",
+            "sourceHighlight": "Her extreme methods created tension",
+            "optionText": "Disagreements with tourism supporters.",
+            "optionHighlight": "Disagreements with tourism supporters",
+            "explanation": "和主张旅游保护的人关系紧张，是她改用极端手段之后才出现的（created tension），选项把这个结果当成了转变的起因。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+              "quote": "Her extreme methods created tension with others who preferred tourism and education as a way to protect the gorillas.",
+              "anchor": "矛盾是新手段的结果"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "change in protection methods",
+          "sourceRole": "stem",
+          "targetText": "Her focus shifted decisively from observation to direct action.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+          "relationType": "locationCue",
+          "sourceZh": "保护方式的改变",
+          "targetCue": "focus shifted",
+          "targetCueZh": "重心转移",
+          "answerText": "a young gorilla named Digit, whom she had known since it was born, was killed",
+          "bridgeZh": "Digit 被杀让她悲痛，悲痛坚定了决心，随即转向行动",
+          "note": "题干 change in protection methods 对应原文 focus shifted。"
+        },
+        {
+          "sourceText": "The death of a gorilla close to her.",
+          "sourceRole": "correctOption",
+          "targetText": "a young gorilla named Digit, whom she had known since it was born, was killed",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+          "relationType": "paraphrase",
+          "note": "选项的“与她亲近的大猩猩”指 Digit：她从它出生起就认识它（had known since it was born）；“死亡”对应 was killed，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:26": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "把案件可能牵涉的事和前助手的评价合起来，判断她遇害最可能的原因。",
+      "stemTranslationZh": "她遇害背后的主要原因可能是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句读助手的话",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一起随机的暴力事件。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "violence",
+            "optionText": "violent",
+            "matchType": "wordFamily",
+            "relationNote": "选项把 ended in violence 里的 violence 改成同族词 violent。原文只说她的斗争以暴力收场，紧接着就说凶案多被认为与非法捕猎、走私等利益有关，并非随机。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+              "quote": "On December 26, 1985, her lonely struggle ended in violence.",
+              "anchor": "斗争以暴力告终"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "与研究人员的冲突。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "conflicts over land and money",
+            "sourceEntity": "land and money",
+            "optionText": "Conflicts with researchers.",
+            "optionEntity": "researchers",
+            "explanation": "原文的冲突（conflicts）是围绕土地和金钱的纠纷；她独自待在研究中心，原文没说她和研究人员结仇。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+              "quote": "conflicts over land and money",
+              "anchor": "土地与金钱纠纷"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "当地人的愤怒。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "standing in the way of certain individuals making money",
+            "sourceHighlight": "certain individuals",
+            "optionText": "Anger from local people.",
+            "optionHighlight": "local people",
+            "explanation": "她确实让当地人以为她是女巫，但助手说她挡的是“某些人”（certain individuals）的财路，选项把少数牟利的人扩大成了当地人。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+              "quote": "standing in the way of certain individuals making money",
+              "anchor": "挡了某些人的财路"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "她阻止了非法获利。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+              "quote": "As her former assistant said, she was “standing in the way of certain individuals making money”.",
+              "anchor": "挡了某些人赚钱的路"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+              "quote": "The crime was never solved – many believe it was linked to illegal hunting, smuggling (走私), or conflicts over land and money.",
+              "anchor": "与非法捕猎、走私有关"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "her murder",
+          "sourceRole": "stem",
+          "targetText": "The crime was never solved – many believe it was linked to illegal hunting, smuggling (走私), or conflicts over land and money.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+          "relationType": "locationCue",
+          "sourceZh": "她遇害一事",
+          "targetCue": "The crime",
+          "targetCueZh": "这起罪案",
+          "answerText": "standing in the way of certain individuals making money",
+          "bridgeZh": "助手的话点明她挡了别人的财路，和非法捕猎、走私连在一起",
+          "note": "题干 her murder 对应原文 The crime。"
+        },
+        {
+          "sourceText": "Her prevention of illegal profits.",
+          "sourceRole": "correctOption",
+          "targetText": "standing in the way of certain individuals making money",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+          "relationType": "paraphrase",
+          "note": "选项的“阻止非法获利”合了两处：先是案件可能牵涉非法捕猎、走私（illegal hunting, smuggling），这是“非法”；接着助手说她挡了某些人赚钱（standing in the way of … making money），这是“阻止获利”。她一直在打击偷猎，挡的正是这类非法财路，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:27": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "把 Fossey 的做法带来的成果和她付出的代价合起来，概括她的保护策略。",
+      "stemTranslationZh": "下列哪项最能描述 Fossey 的策略？",
+      "locateBy": "options",
+      "locateFindZh": "逐项核对她的做法是否被接受、结果如何、付出什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一种被普遍接受的方法。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "Her extreme methods created tension with others who preferred tourism and education as a way to protect the gorillas.",
+            "sourceHighlight": "created tension with others",
+            "optionText": "A universally accepted approach.",
+            "optionHighlight": "universally accepted",
+            "explanation": "她的极端做法让她和主张旅游、教育保护的人关系紧张，后来还树敌众多（earned her many enemies），谈不上人人认可。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+              "quote": "Her extreme methods created tension with others who preferred tourism and education as a way to protect the gorillas.",
+              "anchor": "做法引起矛盾"
+            },
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+              "quote": "This earned her many enemies.",
+              "anchor": "树敌众多"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一项以个人代价换来的巨大成功。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:20",
+              "quote": "Though she did not live to see it, her fierce devotion inspired a global movement that saved the species from extinction.",
+              "anchor": "激发全球运动、物种得救"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+              "quote": "On December 26, 1985, her lonely struggle ended in violence.",
+              "anchor": "孤独的斗争以暴力告终"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
+              "quote": "Fossey’s battle against illegal hunting consumed her life.",
+              "anchor": "斗争耗尽一生"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一种直接解决大猩猩灭绝问题的办法。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "direct action",
+            "optionText": "direct",
+            "matchType": "exact",
+            "relationNote": "选项借了 direct action 里的 direct。直接行动是她认定的办法，让物种免于灭绝的却是她的奉献激发的全球运动，而且发生在她死后。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+              "quote": "Isolated at her research center, she grew more convinced that only direct action could save the gorillas.",
+              "anchor": "她坚信直接行动"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "一种科学且合作的模式。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Isolated at her research center, she grew more convinced that only direct action could save the gorillas.",
+            "sourceHighlight": "Isolated",
+            "optionText": "A scientific and cooperative model.",
+            "optionHighlight": "cooperative",
+            "explanation": "她没受过正规科学训练（no formal scientific training），后来又孤身（Isolated）坚持直接行动、和别人关系紧张，既不是科学范式，也不是合作模式。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+              "quote": "With no formal scientific training, she pioneered a new way of study",
+              "anchor": "没受过正规科学训练"
+            },
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14",
+              "quote": "Isolated at her research center, she grew more convinced that only direct action could save the gorillas.",
+              "anchor": "孤身坚持直接行动"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "A great success at a personal cost.",
+          "sourceRole": "correctOption",
+          "targetText": "her fierce devotion inspired a global movement that saved the species from extinction",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:20",
+          "relationType": "paraphrase",
+          "note": "选项的“个人代价”和“巨大成功”分落两处：先是[[block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:14|her lonely struggle ended in violence]]，她孤身斗争、最终遇害（ended in violence），这是代价；接着[[block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:20|inspired a global movement]]，她的奉献激发全球运动，使物种免于灭绝（saved the species from extinction），这是成功，选 B。"
+        }
+      ]
+    }
+  }
+}

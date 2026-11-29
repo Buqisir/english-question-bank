@@ -1,0 +1,1869 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze": {
+      "overview": "作者坐飞机时，邻座一路数落如今的年轻人。下机后他在报纸内页读到：少年布赖恩因治疗脑瘤掉光头发，同年级男生纷纷剃光头陪伴他。作者由此表明自己对今天的孩子并不失望。",
+      "fullTranslationZh": "因为工作，我经常坐飞机。有时我会发现自己坐在这样一个人旁边：他只想发泄怒气，或者在六百英里的航程里把自己的悲观看法强加给可怜的听众。那天就是这样。我刚坐定，邻座就开始了他对世界糟糕现状的说教：“你知道，现在的孩子啊……”他说个没完，大谈自己对青少年和年轻人糟糕状况的批评看法，而这些看法只是基于他相当有选择地看了晚上六点的新闻。\n能下飞机、赶到酒店，真是如释重负。我在酒店买了一份当地报纸。就在报纸的一个内页上，有一篇我认为本该登上头版头条的文章。在印第安纳州的一个小镇，15岁的男孩布赖恩被诊断出脑瘤。他正在接受放疗和化疗，结果头发都掉光了。我不知道别人会怎么想，但我知道在他那个年纪，我会有什么感受——我会吓坏的。\n这个年轻人的同学们立刻出手相助：他所在年级的所有男生都问自己的母亲，能不能把头发剃光，好让布赖恩不再是高中里唯一的光头男孩。报纸上有一张照片，一位母亲正在给儿子剃头，家人在一旁赞许地看着。背景里是一群同样剃了光头的年轻人。\n不，我对如今的孩子并不失望。",
+      "mainLine": {
+        "theme": {
+          "text": "今天的孩子（kids today）并不像只看新闻的人说的那样糟，同学们的善举就是证明。",
+          "quote": "kids today"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+            "text": "航班上邻座一路发泄，对如今的年轻人大加批评。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:2",
+            "text": "接上段：他的看法只来自有选择地看晚间新闻。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+            "text": "下机后作者在报纸内页读到患脑瘤少年布赖恩的报道。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:4",
+            "text": "接上段：作者设想自己在那个年纪会多么害怕。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+            "text": "同年级男生都剃光头陪他，家人在旁赞许。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:6",
+            "text": "作者表明自己对今天的孩子并不失望。"
+          }
+        ],
+        "emotion": "厌烦→如释重负→同情→感动→对孩子们有信心"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "cloze-ls-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+          "sourceText": "Sometimes I find myself sitting next to someone who just wants to __41__ his anger or force his pessimistic views on a(an) __42__ audience for 600 miles.",
+          "displayText": "Sometimes I find myself sitting next to someone who just wants to let out his anger or force his pessimistic views on a(an) poor audience for 600 miles.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:41",
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:42"
+          ],
+          "translationZh": "有时我会发现自己坐在这样一个人旁边：他只想发泄怒气，或者在六百英里的航程里把自己的悲观看法强加给可怜的听众。",
+          "analysisZh": "主干是“我发现自己坐在某人旁边”（I find myself sitting next to someone）：反身代词（myself）指主语我本人，现在分词（sitting）补充说明我所处的状态。关系代词（who）引导定语从句修饰某人（someone），从句里“想要”（wants to）后面带两个由或者（or）连接的并列动作：发泄怒气（let out his anger）和把悲观看法强加给听众（force his pessimistic views on a(an) poor audience），第二个动作前省略了（to）。句末（for 600 miles）说明这种折磨要持续六百英里的航程。",
+          "underlineRanges": [
+            {
+              "start": 10,
+              "end": 47,
+              "quote": "I find myself sitting next to someone"
+            },
+            {
+              "start": 48,
+              "end": 83,
+              "quote": "who just wants to let out his anger"
+            },
+            {
+              "start": 84,
+              "end": 117,
+              "quote": "or force his pessimistic views on"
+            }
+          ]
+        },
+        {
+          "sentenceId": "cloze-ls-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+          "sourceText": "This young man’s classmates immediately came to the __51__: all the boys in his grade asked their mothers if they could __52__ their heads so that Brian wouldn’t be the only bald (秃头) boy in the high school.",
+          "displayText": "This young man’s classmates immediately came to the rescue: all the boys in his grade asked their mothers if they could shave their heads so that Brian wouldn’t be the only bald (秃头) boy in the high school.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:51",
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:52"
+          ],
+          "translationZh": "这个年轻人的同学们立刻出手相助：他所在年级的所有男生都问自己的母亲，能不能把头发剃光，好让布赖恩不再是高中里唯一的光头男孩。",
+          "analysisZh": "冒号前是主干“同学们立刻出手相助”（classmates immediately came to the rescue），冒号后具体说明怎样相助。后半句主干是“全年级男生问各自的母亲”（all the boys in his grade asked their mothers），连词（if）引导宾语从句，说明问的内容是能不能剃光头；（so that）引导目的状语从句，交代剃头是为了让布赖恩不再是高中里唯一的光头男孩。",
+          "underlineRanges": [
+            {
+              "start": 40,
+              "end": 58,
+              "quote": "came to the rescue"
+            },
+            {
+              "start": 86,
+              "end": 137,
+              "quote": "asked their mothers if they could shave their heads"
+            },
+            {
+              "start": 138,
+              "end": 177,
+              "quote": "so that Brian wouldn’t be the only bald"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-cloze-1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:2"
+              ],
+              "start": 0,
+              "end": 164,
+              "quote": "因为工作，我经常坐飞机。有时我会发现自己坐在这样一个人旁边：他只想发泄怒气，或者在六百英里的航程里把自己的悲观看法强加给可怜的听众。那天就是这样。我刚坐定，邻座就开始了他对世界糟糕现状的说教：“你知道，现在的孩子啊……”他说个没完，大谈自己对青少年和年轻人糟糕状况的批评看法，而这些看法只是基于他相当有选择地看了晚上六点的新闻。"
+            },
+            {
+              "paragraphId": "tr-cloze-2",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:4"
+              ],
+              "start": 165,
+              "end": 309,
+              "quote": "能下飞机、赶到酒店，真是如释重负。我在酒店买了一份当地报纸。就在报纸的一个内页上，有一篇我认为本该登上头版头条的文章。在印第安纳州的一个小镇，15岁的男孩布赖恩被诊断出脑瘤。他正在接受放疗和化疗，结果头发都掉光了。我不知道别人会怎么想，但我知道在他那个年纪，我会有什么感受——我会吓坏的。"
+            },
+            {
+              "paragraphId": "tr-cloze-3",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5"
+              ],
+              "start": 310,
+              "end": 421,
+              "quote": "这个年轻人的同学们立刻出手相助：他所在年级的所有男生都问自己的母亲，能不能把头发剃光，好让布赖恩不再是高中里唯一的光头男孩。报纸上有一张照片，一位母亲正在给儿子剃头，家人在一旁赞许地看着。背景里是一群同样剃了光头的年轻人。"
+            },
+            {
+              "paragraphId": "tr-cloze-4",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:6"
+              ],
+              "start": 422,
+              "end": 436,
+              "quote": "不，我对如今的孩子并不失望。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-cloze-1",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+            "text": "I am a frequent flyer due to my work. Sometimes I find myself sitting next to someone who just wants to let out his anger or force his pessimistic views on a(an) poor audience for 600 miles. It was one of those days. I settled in as my seatmate began his lecture about the terrible state of the world, “You know, kids today are...”. He went on and on, sharing critical views of the"
+          },
+          {
+            "textId": "done-cloze-2",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:2",
+            "text": "terrible state of teens and young adults, based on watching the six o’clock news rather selectively."
+          },
+          {
+            "textId": "done-cloze-3",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+            "text": "It was a relief to get off that plane and make it to my hotel, where I bought the local paper. There, on an inside page, was an article I believe ought to have been the front-page headline news. In a little Indiana town, Brian, a 15-year-old boy, was diagnosed with a brain tumor (肿瘤). He was receiving radiation and chemotherapy treatments, as a result of which he had lost hair. I"
+          },
+          {
+            "textId": "done-cloze-4",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:4",
+            "text": "don’t know about other people, but I know how I would have felt about that at his age – I would have been terrified."
+          },
+          {
+            "textId": "done-cloze-5",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+            "text": "This young man’s classmates immediately came to the rescue: all the boys in his grade asked their mothers if they could shave their heads so that Brian wouldn’t be the only bald (秃头) boy in the high school. There, on the page, was a photograph of a mother removing her son’s hair with the family looking on approvingly. And in the background was a group of similar young men."
+          },
+          {
+            "textId": "done-cloze-6",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:6",
+            "text": "No, I am not disappointed about kids today."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "start": 124,
+                "end": 154,
+                "quote": "force his pessimistic views on"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 49,
+                "end": 60,
+                "quote": "把自己的悲观看法强加给"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "start": 177,
+                "end": 190,
+                "quote": "for 600 miles"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 40,
+                "end": 49,
+                "quote": "在六百英里的航程里"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "start": 333,
+                "end": 350,
+                "quote": "He went on and on"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 110,
+                "end": 115,
+                "quote": "他说个没完"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "start": 134,
+                "end": 151,
+                "quote": "pessimistic views"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:2",
+                "start": 0,
+                "end": 40,
+                "quote": "terrible state of teens and young adults"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 53,
+                "end": 57,
+                "quote": "悲观看法"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 121,
+                "end": 132,
+                "quote": "青少年和年轻人糟糕状况"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:2",
+                "start": 42,
+                "end": 80,
+                "quote": "based on watching the six o’clock news"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 154,
+                "end": 163,
+                "quote": "看了晚上六点的新闻"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+                "start": 19,
+                "end": 37,
+                "quote": "get off that plane"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-2",
+                "start": 0,
+                "end": 4,
+                "quote": "能下飞机"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+                "start": 171,
+                "end": 195,
+                "quote": "front-page headline news"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-2",
+                "start": 51,
+                "end": 55,
+                "quote": "头版头条"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+                "start": 302,
+                "end": 339,
+                "quote": "radiation and chemotherapy treatments"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-2",
+                "start": 92,
+                "end": 97,
+                "quote": "放疗和化疗"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 165,
+                "end": 178,
+                "quote": "the only bald"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 54,
+                "end": 61,
+                "quote": "唯一的光头男孩"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+                "start": 270,
+                "end": 281,
+                "quote": "brain tumor"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:4",
+                "start": 75,
+                "end": 85,
+                "quote": "at his age"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-2",
+                "start": 84,
+                "end": 86,
+                "quote": "脑瘤"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-2",
+                "start": 122,
+                "end": 128,
+                "quote": "在他那个年纪"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 60,
+                "end": 105,
+                "quote": "all the boys in his grade asked their mothers"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 16,
+                "end": 33,
+                "quote": "他所在年级的所有男生都问自己的母亲"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 165,
+                "end": 178,
+                "quote": "the only bald"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 257,
+                "end": 280,
+                "quote": "removing her son’s hair"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 54,
+                "end": 61,
+                "quote": "唯一的光头男孩"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 77,
+                "end": 82,
+                "quote": "给儿子剃头"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 304,
+                "end": 318,
+                "quote": "on approvingly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 85,
+                "end": 91,
+                "quote": "在一旁赞许地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 60,
+                "end": 85,
+                "quote": "all the boys in his grade"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 16,
+                "end": 26,
+                "quote": "他所在年级的所有男生"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "start": 313,
+                "end": 327,
+                "quote": "kids today are"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 101,
+                "end": 107,
+                "quote": "现在的孩子啊"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:41"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:41",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "start": 104,
+                "end": 111,
+                "quote": "let out"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 33,
+                "end": 35,
+                "quote": "发泄"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:42"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:42",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "start": 162,
+                "end": 166,
+                "quote": "poor"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 60,
+                "end": 63,
+                "quote": "可怜的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:43"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:43",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "start": 255,
+                "end": 262,
+                "quote": "lecture"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 93,
+                "end": 95,
+                "quote": "说教"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:44"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:44",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "start": 360,
+                "end": 368,
+                "quote": "critical"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 133,
+                "end": 135,
+                "quote": "批评"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:45"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:45",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:2",
+                "start": 88,
+                "end": 99,
+                "quote": "selectively"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 150,
+                "end": 154,
+                "quote": "有选择地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:46"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:46",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+                "start": 9,
+                "end": 15,
+                "quote": "relief"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-2",
+                "start": 12,
+                "end": 16,
+                "quote": "如释重负"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:47"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:47",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+                "start": 115,
+                "end": 119,
+                "quote": "page"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-2",
+                "start": 37,
+                "end": 39,
+                "quote": "内页"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:48"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:48",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+                "start": 293,
+                "end": 302,
+                "quote": "receiving"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-2",
+                "start": 90,
+                "end": 92,
+                "quote": "接受"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:49"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:49",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:3",
+                "start": 375,
+                "end": 379,
+                "quote": "hair"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-2",
+                "start": 100,
+                "end": 102,
+                "quote": "头发"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:50"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:50",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:4",
+                "start": 106,
+                "end": 115,
+                "quote": "terrified"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-2",
+                "start": 140,
+                "end": 142,
+                "quote": "吓坏"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:51"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:51",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-5",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 52,
+                "end": 58,
+                "quote": "rescue"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 11,
+                "end": 15,
+                "quote": "出手相助"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:52"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:52",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-5",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 120,
+                "end": 125,
+                "quote": "shave"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 40,
+                "end": 42,
+                "quote": "剃光"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:53"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:53",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-5",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 296,
+                "end": 303,
+                "quote": "looking"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 91,
+                "end": 93,
+                "quote": "看着"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:54"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:54",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-5",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 357,
+                "end": 364,
+                "quote": "similar"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 100,
+                "end": 102,
+                "quote": "同样"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:55"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:55",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-6",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:6",
+                "start": 13,
+                "end": 25,
+                "quote": "disappointed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-4",
+                "start": 11,
+                "end": 13,
+                "quote": "失望"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-cloze-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:41",
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:42"
+            ],
+            "selectedSentenceId": "cloze-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:1",
+                "start": 38,
+                "end": 190,
+                "quote": "Sometimes I find myself sitting next to someone who just wants to let out his anger or force his pessimistic views on a(an) poor audience for 600 miles."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-1",
+                "start": 12,
+                "end": 66,
+                "quote": "有时我会发现自己坐在这样一个人旁边：他只想发泄怒气，或者在六百英里的航程里把自己的悲观看法强加给可怜的听众。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-cloze-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:51",
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:52"
+            ],
+            "selectedSentenceId": "cloze-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-cloze-5",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:cloze:5",
+                "start": 0,
+                "end": 206,
+                "quote": "This young man’s classmates immediately came to the rescue: all the boys in his grade asked their mothers if they could shave their heads so that Brian wouldn’t be the only bald (秃头) boy in the high school."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-cloze-3",
+                "start": 0,
+                "end": 62,
+                "quote": "这个年轻人的同学们立刻出手相助：他所在年级的所有男生都问自己的母亲，能不能把头发剃光，好让布赖恩不再是高中里唯一的光头男孩。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "厌烦→如释重负→同情→感动→对孩子们有信心"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:41": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:41",
+      "blankNo": 41,
+      "pos": "phrase",
+      "role": "detail",
+      "context": "这类邻座想把怒气往外发，和后面硬塞看法一样都冲着身边的人。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "怒气（his anger）与后面的强加看法（force his pessimistic views on）由或者（or）并列，都是向外撒给别人。",
+        "quotes": [
+          "his anger",
+          "force his pessimistic views on"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "发泄",
+        "reason": "这类邻座想把怒气往外发，和后面硬塞看法一样都冲着身边的人。词组看语境义：怒气（his anger）与后面的强加看法（force his pessimistic views on）由或者（or）并列，都是向外撒给别人。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "choke back",
+          "meaning": "强忍住；邻座把悲观看法强加于人（force his pessimistic views on），并不克制自己。",
+          "quote": "force his pessimistic views on"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "wrestle with",
+          "meaning": "努力克服；邻座是在向旁人发作（force his pessimistic views on），没在和自己的怒气较劲。",
+          "quote": "force his pessimistic views on"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "bottle up",
+          "meaning": "憋在心里；与并列的强加看法（force his pessimistic views on）方向相反，憋着就不会烦到旁人。",
+          "quote": "force his pessimistic views on"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "his anger",
+          "signalSide": "context-after",
+          "targetText": "let out his anger",
+          "relation": "空格的宾语是他的怒气，要一个把情绪释放出来的动作。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "out",
+          "signalSide": "option",
+          "targetText": "let out",
+          "relation": "小品词（out）表示向外，把怒气放出来。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:42": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:42",
+      "blankNo": 42,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "被迫听人抱怨一路的听众处境可怜，这里要一个替听众叫苦的词。",
+      "find": {
+        "check": "affect",
+        "text": "看法是被硬塞给听众的（force his pessimistic views on），还要听上六百英里（for 600 miles）。",
+        "quotes": [
+          "force his pessimistic views on",
+          "for 600 miles"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "可怜的",
+        "reason": "被迫听人抱怨一路的听众处境可怜，这里要一个替听众叫苦的词。形容词看情感：看法是被硬塞给听众的（force his pessimistic views on），还要听上六百英里（for 600 miles）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "eager",
+          "meaning": "渴望的；看法是被硬塞给听众的（force his pessimistic views on），听众并不想听。",
+          "quote": "force his pessimistic views on"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "willing",
+          "meaning": "愿意的；强加（force his pessimistic views on）本身就说明听众不是自愿的。",
+          "quote": "force his pessimistic views on"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "attentive",
+          "meaning": "专心的；这里要说听众被迫听六百英里（for 600 miles）的苦处，不是夸他们听得认真。",
+          "quote": "for 600 miles"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "audience",
+          "signalSide": "context-after",
+          "targetText": "poor audience",
+          "relation": "修饰听众（audience），说出他们被迫听抱怨的处境。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "force his pessimistic views on",
+          "signalSide": "context-before",
+          "relation": "看法是被强加的，听众是受罪的一方。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:43": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:43",
+      "blankNo": 43,
+      "pos": "noun",
+      "role": "main",
+      "context": "邻座开始对世界的糟糕现状长篇大论，这是作者这一路受罪的开始。",
+      "find": {
+        "check": "echo",
+        "text": "后面引出他的话（You know, kids today are），又说他说个没完（He went on and on），这是一番说教。",
+        "quotes": [
+          "You know, kids today are",
+          "He went on and on"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "训诫",
+        "meaning": "长篇大论的说教",
+        "reason": "邻座开始对世界的糟糕现状长篇大论，这是作者这一路受罪的开始。名词看复现：后面引出他的话（You know, kids today are），又说他说个没完（He went on and on），这是一番说教。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "show",
+          "meaning": "表演；他是在对世界的糟糕现状（the terrible state of the world）发议论，不是表演节目。",
+          "quote": "the terrible state of the world"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "question",
+          "meaning": "问题；他一开口就下断言（kids today are），接着说个没完，是在说教而不是提问。",
+          "quote": "kids today are"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "joke",
+          "meaning": "笑话；他谈的是世界的糟糕现状（the terrible state of the world），一点也不好笑。",
+          "quote": "the terrible state of the world"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "began his",
+          "signalSide": "context-before",
+          "targetText": "began his lecture about",
+          "relation": "开始了他的一番什么，后面接谈论的内容（about）。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "He went on and on",
+          "signalSide": "context-after",
+          "relation": "说个没完，复现了长篇说教的样子。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:44": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:44",
+      "blankNo": 44,
+      "pos": "adjective",
+      "role": "main",
+      "context": "邻座对青少年和年轻人的看法是负面的，要一个表示挑毛病的形容词。",
+      "find": {
+        "check": "affect",
+        "text": "前面说他的看法悲观（pessimistic views），后面说的是青少年糟糕的状况（terrible state of teens），全是负面。",
+        "quotes": [
+          "pessimistic views",
+          "terrible state of teens"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "批评的",
+        "reason": "邻座对青少年和年轻人的看法是负面的，要一个表示挑毛病的形容词。形容词看情感：前面说他的看法悲观（pessimistic views），后面说的是青少年糟糕的状况（terrible state of teens），全是负面。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "optimistic",
+          "meaning": "乐观的；与前面说他的看法悲观（pessimistic views）正好相反。",
+          "quote": "pessimistic views"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "convincing",
+          "meaning": "令人信服的；作者随后点出这些看法只凭看新闻得来（based on watching the six o’clock news），并不服气。",
+          "quote": "based on watching the six o’clock news"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "universal",
+          "meaning": "普遍的；这是邻座一个人说个没完（He went on and on）的看法，不是人人都认同。",
+          "quote": "He went on and on"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "views of the",
+          "signalSide": "context-after",
+          "targetText": "critical views of the",
+          "relation": "修饰看法（views），说明他对青少年状况持什么态度。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "pessimistic views",
+          "signalSide": "context-before",
+          "relation": "前文已说他的看法悲观，这里同样是负面。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:45": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:45",
+      "blankNo": 45,
+      "pos": "adverb",
+      "role": "main",
+      "context": "作者点出邻座的看法来源片面，要一个说他看新闻方式有偏的副词。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "只凭看晚间新闻（watching the six o’clock news）就断定青少年都很糟（terrible state of teens），看到的只是一部分。",
+        "quotes": [
+          "watching the six o’clock news",
+          "terrible state of teens"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "有选择地",
+        "meaning": "只挑一部分看",
+        "reason": "作者点出邻座的看法来源片面，要一个说他看新闻方式有偏的副词。副词看语境义：只凭看晚间新闻（watching the six o’clock news）就断定青少年都很糟（terrible state of teens），看到的只是一部分。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "quietly",
+          "meaning": "安静地；作者要指出他的看法以新闻为依据（based on）有多片面，看时安不安静无关紧要。",
+          "quote": "based on"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "regularly",
+          "meaning": "定期地；按时看新闻（watching the six o’clock news）反倒像是了解情况，与作者批评他片面相反。",
+          "quote": "watching the six o’clock news"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "thoroughly",
+          "meaning": "彻底地；看得全面就不该得出青少年都很糟（terrible state of teens）的结论。",
+          "quote": "terrible state of teens"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "watching the six o’clock news",
+          "signalSide": "context-before",
+          "targetText": "watching the six o’clock news rather selectively",
+          "relation": "副词修饰看新闻的方式，说明看法从哪里来。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:46": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:46",
+      "blankNo": 46,
+      "pos": "noun",
+      "role": "main",
+      "context": "听了一路抱怨终于下飞机，作者的心情是解脱，情绪从这里转好。",
+      "find": {
+        "check": "affect",
+        "text": "前面邻座说个没完（He went on and on），终于能下飞机（get off that plane），作者松了口气。",
+        "quotes": [
+          "He went on and on",
+          "get off that plane"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "宽慰",
+        "meaning": "终于解脱的事",
+        "reason": "听了一路抱怨终于下飞机，作者的心情是解脱，情绪从这里转好。名词看情感：前面邻座说个没完（He went on and on），终于能下飞机（get off that plane），作者松了口气。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "surprise",
+          "meaning": "意外的事；飞机落地后下飞机（get off that plane）是意料之中的，作者感到的是摆脱邻座的轻松。",
+          "quote": "get off that plane"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "regret",
+          "meaning": "遗憾的事；邻座说个没完（He went on and on），离开他不会让作者遗憾。",
+          "quote": "He went on and on"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "dream",
+          "meaning": "梦想；下飞机去酒店（make it to my hotel）只是普通行程，谈不上梦想。",
+          "quote": "make it to my hotel"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "to get off that plane",
+          "signalSide": "context-after",
+          "targetText": "a relief to get off that plane",
+          "relation": "能下飞机这件事本身，对作者来说是一种解脱。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "He went on and on",
+          "signalSide": "context-before",
+          "relation": "邻座说个没完，所以离开他让人松口气。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:47": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:47",
+      "blankNo": 47,
+      "pos": "noun",
+      "role": "detail",
+      "context": "报道登在报纸的哪个位置，要一个报纸版面的名词。",
+      "find": {
+        "check": "echo",
+        "text": "作者买的是当地报纸（the local paper），后面说这篇文章本该上头版头条（front-page headline news），对应的是内页。",
+        "quotes": [
+          "the local paper",
+          "front-page headline news"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "页",
+        "meaning": "报纸内页",
+        "reason": "报道登在报纸的哪个位置，要一个报纸版面的名词。名词看复现：作者买的是当地报纸（the local paper），后面说这篇文章本该上头版头条（front-page headline news），对应的是内页。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "line",
+          "meaning": "行；空格后是一整篇报道（an article），说的是它登在哪一页，不是哪一行。",
+          "quote": "an article"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "story",
+          "meaning": "报道；空格后已经有报道（an article），这里要说它登在报纸的什么地方。",
+          "quote": "an article"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "section",
+          "meaning": "栏目；后文拿它和头版（front-page headline news）相比，对应的是页面而不是栏目。",
+          "quote": "front-page headline news"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "on an inside",
+          "signalSide": "context-before",
+          "targetText": "on an inside page",
+          "relation": "在报纸里面的某一处，要和里面的（inside）搭配成内页。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "front-page",
+          "signalSide": "context-after",
+          "relation": "头版与内页相对，复现的都是报纸的页。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:48": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:48",
+      "blankNo": 48,
+      "pos": "verb",
+      "role": "detail",
+      "context": "患脑瘤的布赖恩正在接受放疗和化疗。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是放疗和化疗（radiation and chemotherapy treatments），病人对治疗只能是接受。",
+        "quotes": [
+          "radiation and chemotherapy treatments"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "接受",
+        "reason": "患脑瘤的布赖恩正在接受放疗和化疗。动词看搭配：宾语是放疗和化疗（radiation and chemotherapy treatments），病人对治疗只能是接受。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "exploring",
+          "meaning": "探索；病人不是去研究疗法，后文写的是治疗带来的后果（as a result of which）。",
+          "quote": "as a result of which"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "avoiding",
+          "meaning": "回避；后文说治疗让他掉了头发（as a result of which），可见他在接受治疗，没有躲开。",
+          "quote": "as a result of which"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "testing",
+          "meaning": "试验；布赖恩是病人，后文写的是治疗在他身上造成的后果（as a result of which）。",
+          "quote": "as a result of which"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "radiation and chemotherapy treatments",
+          "signalSide": "context-after",
+          "targetText": "receiving radiation and chemotherapy treatments",
+          "relation": "治疗作宾语，病人接受治疗。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:49": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:49",
+      "blankNo": 49,
+      "pos": "noun",
+      "role": "main",
+      "context": "放化疗的后果，也是后文同学们剃光头的起因。",
+      "find": {
+        "check": "echo",
+        "text": "后文说同学们剃头，是为了让他不再是唯一的秃头男孩（the only bald），可见他掉了头发。",
+        "quotes": [
+          "the only bald"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "头发",
+        "reason": "放化疗的后果，也是后文同学们剃光头的起因。名词看复现：后文说同学们剃头，是为了让他不再是唯一的秃头男孩（the only bald），可见他掉了头发。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "strength",
+          "meaning": "力气；后文同学们为他剃成光头（the only bald），对应的是他掉了头发，不是没了力气。",
+          "quote": "the only bald"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "weight",
+          "meaning": "体重；照片上母亲在剃儿子的头发（removing her son’s hair），回应的是掉发，不是变瘦。",
+          "quote": "removing her son’s hair"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "energy",
+          "meaning": "精力；后文的秃头（the only bald）说明他失去的是头发。",
+          "quote": "the only bald"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "had lost",
+          "signalSide": "context-before",
+          "targetText": "had lost hair",
+          "relation": "治疗的结果是失去了什么。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "bald",
+          "signalSide": "context-after",
+          "relation": "秃头和掉光头发说的是同一件事。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:50": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:50",
+      "blankNo": 50,
+      "pos": "adjective",
+      "role": "main",
+      "context": "作者设想自己在布赖恩那个年纪遭遇这些，要一个强烈的负面感受。",
+      "find": {
+        "check": "affect",
+        "text": "前面是脑瘤（brain tumor）和掉光头发，作者设想在他那个年纪（at his age）自己会怎样，答案是害怕。",
+        "quotes": [
+          "brain tumor",
+          "at his age"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "非常害怕的",
+        "reason": "作者设想自己在布赖恩那个年纪遭遇这些，要一个强烈的负面感受。形容词看情感：前面是脑瘤（brain tumor）和掉光头发，作者设想在他那个年纪（at his age）自己会怎样，答案是害怕。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "inspired",
+          "meaning": "受鼓舞的；患脑瘤（brain tumor）又掉光头发，换作自己只会害怕，谈不上受鼓舞。",
+          "quote": "brain tumor"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "confused",
+          "meaning": "困惑的；作者说自己清楚那种感受（I know how I would have felt），并不困惑。",
+          "quote": "I know how I would have felt"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "motivated",
+          "meaning": "有动力的；在他那个年纪（at his age）患重病掉光头发，不会让人更有干劲。",
+          "quote": "at his age"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "I would have been",
+          "signalSide": "context-before",
+          "targetText": "I would have been terrified",
+          "relation": "设想自己当时会处于什么心情，后接表示感受的形容词。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "brain tumor",
+          "signalSide": "context-before",
+          "relation": "脑瘤和放化疗都是可怕的遭遇。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:51": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:51",
+      "blankNo": 51,
+      "pos": "noun",
+      "role": "main",
+      "context": "同学们出手帮布赖恩，故事从这里由低落转向温暖。",
+      "find": {
+        "check": "collocation",
+        "text": "与前面的立刻赶来（immediately came to the）连成出手相助，冒号后（all the boys in his grade）就是他们怎么帮。",
+        "quotes": [
+          "immediately came to the",
+          "all the boys in his grade"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "救援",
+        "meaning": "出手相助",
+        "reason": "同学们出手帮布赖恩，故事从这里由低落转向温暖。名词看搭配：与前面的立刻赶来（immediately came to the）连成出手相助，冒号后（all the boys in his grade）就是他们怎么帮。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "scene",
+          "meaning": "现场；冒号后写的是男生们想办法陪他（so that Brian wouldn’t be the only bald），不是赶到事发地点。",
+          "quote": "so that Brian wouldn’t be the only bald"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "edge",
+          "meaning": "边缘；接不上冒号后同学们为他剃头（so that Brian wouldn’t be the only bald）的善举。",
+          "quote": "so that Brian wouldn’t be the only bald"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "party",
+          "meaning": "聚会；男生们问母亲的是能不能剃头（asked their mothers if they could），不是来参加聚会。",
+          "quote": "asked their mothers if they could"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "came to the",
+          "signalSide": "context-before",
+          "targetText": "came to the rescue",
+          "relation": "与前面的来到（came to the）组成出手相助的说法。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:52": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:52",
+      "blankNo": 52,
+      "pos": "verb",
+      "role": "main",
+      "context": "男生们要让自己也变成光头陪布赖恩，动作是把头发剃掉。",
+      "find": {
+        "check": "echo",
+        "text": "目的是让他不再是唯一的秃头（the only bald），照片上母亲正在剃掉儿子的头发（removing her son’s hair）。",
+        "quotes": [
+          "the only bald",
+          "removing her son’s hair"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "剃",
+        "reason": "男生们要让自己也变成光头陪布赖恩，动作是把头发剃掉。动词看复现：目的是让他不再是唯一的秃头（the only bald），照片上母亲正在剃掉儿子的头发（removing her son’s hair）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "wash",
+          "meaning": "洗；洗头不会让人变秃，接不上不让他成为唯一秃头（the only bald）的目的。",
+          "quote": "the only bald"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "dye",
+          "meaning": "染；染发后头发还在，照片上母亲是在剃掉儿子的头发（removing her son’s hair）。",
+          "quote": "removing her son’s hair"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "comb",
+          "meaning": "梳；梳头改变不了他是唯一的秃头（the only bald）这件事。",
+          "quote": "the only bald"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "their heads",
+          "signalSide": "context-after",
+          "targetText": "shave their heads",
+          "relation": "动作对象是自己的头，结果要变成光头。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "removing her son’s hair",
+          "signalSide": "context-after",
+          "relation": "母亲剃掉儿子的头发，复现了剃头这一动作。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:53": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:53",
+      "blankNo": 53,
+      "pos": "verb",
+      "role": "detail",
+      "context": "母亲给儿子剃头时，家人在一旁看着。",
+      "find": {
+        "check": "collocation",
+        "text": "与后面的小品词连成在旁观看，赞许地（on approvingly）说明家人在一旁看着并认可。",
+        "quotes": [
+          "on approvingly"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "看",
+        "meaning": "在一旁观看",
+        "reason": "母亲给儿子剃头时，家人在一旁看着。动词看搭配：与后面的小品词连成在旁观看，赞许地（on approvingly）说明家人在一旁看着并认可。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "moving",
+          "meaning": "移动；家人是在一旁赞许地（approvingly）看着剃头，不是在走动离开。",
+          "quote": "approvingly"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "passing",
+          "meaning": "经过；路过的人谈不上赞许地（approvingly）看自家孩子剃头，何况这是一家人（the family）。",
+          "quote": "approvingly"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "going",
+          "meaning": "去；家人赞许地（approvingly）看着，说明人在现场，没有离开。",
+          "quote": "approvingly"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "on approvingly",
+          "signalSide": "context-after",
+          "targetText": "looking on approvingly",
+          "relation": "与小品词（on）连用表示在一旁看，赞许地（approvingly）说明看的态度。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:54": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:54",
+      "blankNo": 54,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "照片背景里的一群年轻人和剃头的男孩一样，也都剃了光头。",
+      "find": {
+        "check": "echo",
+        "text": "前面说全年级男生（all the boys in his grade）都要剃头，背景里这群年轻人就是同样剃光头的同学。",
+        "quotes": [
+          "all the boys in his grade"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "相似的",
+        "meaning": "同样剃了光头的",
+        "reason": "照片背景里的一群年轻人和剃头的男孩一样，也都剃了光头。形容词看复现：前面说全年级男生（all the boys in his grade）都要剃头，背景里这群年轻人就是同样剃光头的同学。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "fortunate",
+          "meaning": "幸运的；照片要表现的是全年级男生（all the boys in his grade）都剃了头，与幸运无关。",
+          "quote": "all the boys in his grade"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "thankful",
+          "meaning": "感激的；该感激的是布赖恩，背景里是为他剃头的同学（all the boys in his grade）。",
+          "quote": "all the boys in his grade"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "bored",
+          "meaning": "厌倦的；家人在一旁赞许（approvingly），同学们是主动剃头，不会百无聊赖。",
+          "quote": "approvingly"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "young men",
+          "signalSide": "context-after",
+          "targetText": "similar young men",
+          "relation": "修饰这群年轻人，说明他们和前面剃头的男孩一样。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "all the boys in his grade",
+          "signalSide": "context-before",
+          "relation": "全年级男生都剃了头，背景里的年轻人就是他们。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:55": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:55",
+      "blankNo": 55,
+      "pos": "adjective",
+      "role": "main",
+      "context": "结尾回应开头邻座对孩子们的数落，表明作者对他们的态度。",
+      "find": {
+        "check": "affect",
+        "text": "回扣开头邻座的话（kids today are），读完同学们剃头的报道，作者用否定（No）回答自己并不失望。",
+        "quotes": [
+          "kids today are",
+          "No"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "失望的",
+        "reason": "结尾回应开头邻座对孩子们的数落，表明作者对他们的态度。形容词看情感：回扣开头邻座的话（kids today are），读完同学们剃头的报道，作者用否定（No）回答自己并不失望。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "cautious",
+          "meaning": "谨慎的；结尾回应的是邻座对孩子们的悲观看法（pessimistic views），与谨不谨慎无关。",
+          "quote": "pessimistic views"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "sympathetic",
+          "meaning": "同情的；说不同情今天的孩子（kids today）与作者被同学们打动的心情相反。",
+          "quote": "kids today"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "curious",
+          "meaning": "好奇的；结尾是在反驳邻座对孩子们的悲观看法（pessimistic views），不是谈好奇。",
+          "quote": "pessimistic views"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "about kids today",
+          "signalSide": "context-after",
+          "targetText": "disappointed about kids today",
+          "relation": "说的是对今天的孩子（about kids today）持什么态度，要一个表感受的形容词。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "pessimistic views",
+          "signalSide": "context-before",
+          "relation": "开头邻座的悲观看法正是作者要否定的。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    }
+  }
+}

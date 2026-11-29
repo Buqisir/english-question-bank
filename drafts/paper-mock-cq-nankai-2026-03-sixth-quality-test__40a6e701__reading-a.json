@@ -1,0 +1,669 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a": {
+      "overview": "一家教育研究机构介绍其面向教师的四门专业进修课程，分别写明开课日期，并介绍每门课依托的研究、主要内容和学员能获得的收获。",
+      "fullTranslationZh": "我们让研究成果惠及世界各地的方式之一，是提供专业教育。这些课程安排在全年的不同时段。\n让思维可见（2月19日至3月15日）\n在本课程中，你将了解最有成效的教师如何运用倾听、提问和记录这几项核心做法，让思维常规发挥最大作用。更深入地理解思维常规的力量。尝试与“让思维可见”相关的核心做法，并了解它们彼此之间如何关联、如何相互作用。\n观察、倾听、解读、教学（3月17日至4月6日）\n本课程借鉴“零点项目”（Project Zero）与意大利瑞吉欧·艾米利亚的教授们的联合研究，让你有机会学习如何记录学生的学习，使学生学了什么、怎样学的“变得可见”，并为反思和改进教学提供有用的数据。\n游戏化学习（4月6日至5月3日）\n游戏是儿童学习的核心方式。然而，把游戏融入正规的学校环境可能颇具挑战，因为游戏的本质和学校的本质常常相互冲突。本课程以 PZ“游戏教学法”项目（由乐高基金会资助）所建立的框架为基础，介绍游戏化学习的核心原则和做法，并让你有机会在自己的教学环境中设计并尝试一种游戏化学习方法。\n行动中的思维文化（4月16日至5月23日）\n本课程以 Ron Ritchhart 的同名新书（2023年）中的观点为基础，让你有机会探索支持更深层学习与思考的10种思维方式。你还将提升运用各种工具的能力，借助这些工具把你的课堂或学习环境变成一个重视思考、让思考可见并积极促进思考的共同体。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-a-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:14",
+          "sourceText": "This course, based on the frameworks developed in PZ’s “Pedagogy of Play” project, (financed by the Lego Foundation) introduces core principles and practices of playful learning and gives you the opportunity to design and try out a playful learning approach in your own context.",
+          "displayText": "This course, based on the frameworks developed in PZ’s “Pedagogy of Play” project, (financed by the Lego Foundation) introduces core principles and practices of playful learning and gives you the opportunity to design and try out a playful learning approach in your own context.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:22"
+          ],
+          "translationZh": "本课程以 PZ“游戏教学法”项目（由乐高基金会资助）所建立的框架为基础，介绍游戏化学习的核心原则和做法，并让你有机会在自己的教学环境中设计并尝试一种游戏化学习方法。",
+          "analysisZh": "主干是 This course introduces … and gives you the opportunity …：主语“这门课”带两个并列谓语，一是介绍原则和做法，二是给你机会去设计、尝试。主语后插入的 based on the frameworks … 是过去分词短语，说明课程以什么框架为基础；developed in PZ’s “Pedagogy of Play” project 修饰 frameworks，说明框架出自哪个项目；括号里的 financed by the Lego Foundation 紧跟 project，补充这个项目由乐高基金会出资。读时先跳过两层插入，抓住 This course introduces … and gives …，再回头看插入语交代的来源和资金。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 11,
+              "quote": "This course"
+            },
+            {
+              "start": 117,
+              "end": 127,
+              "quote": "introduces"
+            },
+            {
+              "start": 182,
+              "end": 187,
+              "quote": "gives"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-a-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:9",
+          "sourceText": "Drawing on the joint research between Project Zero and professors in Reggio Emilia, Italy, this course offers you the opportunity to learn how to document student learning in ways that “make visible” what and how students learn and that provide useful data for reflecting on and improving teaching.",
+          "displayText": "Drawing on the joint research between Project Zero and professors in Reggio Emilia, Italy, this course offers you the opportunity to learn how to document student learning in ways that “make visible” what and how students learn and that provide useful data for reflecting on and improving teaching.",
+          "relatedQuestionIds": [],
+          "translationZh": "本课程借鉴“零点项目”（Project Zero）与意大利瑞吉欧·艾米利亚的教授们的联合研究，让你有机会学习如何记录学生的学习，使学生学了什么、怎样学的“变得可见”，并为反思和改进教学提供有用的数据。",
+          "analysisZh": "主干是 this course offers you the opportunity to learn how to document student learning。句首 Drawing on … 是现在分词短语，说明课程借鉴了谁的研究。in ways 后面跟两个由 and 连接的 that 从句，都修饰 ways：一个说这些记录方式让学生学了什么、怎样学“变得可见”，一个说它们为反思和改进教学提供数据。第一个从句里 make visible 的宾语 what and how students learn 较长，被放到了 visible 后面，正常语序是 make what and how students learn visible。",
+          "underlineRanges": [
+            {
+              "start": 91,
+              "end": 129,
+              "quote": "this course offers you the opportunity"
+            },
+            {
+              "start": 172,
+              "end": 184,
+              "quote": "in ways that"
+            },
+            {
+              "start": 228,
+              "end": 244,
+              "quote": "and that provide"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:1"
+              ],
+              "start": 0,
+              "end": 42,
+              "quote": "我们让研究成果惠及世界各地的方式之一，是提供专业教育。这些课程安排在全年的不同时段。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:3"
+              ],
+              "start": 43,
+              "end": 61,
+              "quote": "让思维可见（2月19日至3月15日）"
+            },
+            {
+              "paragraphId": "zh-reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:4"
+              ],
+              "start": 62,
+              "end": 164,
+              "quote": "在本课程中，你将了解最有成效的教师如何运用倾听、提问和记录这几项核心做法，让思维常规发挥最大作用。更深入地理解思维常规的力量。尝试与“让思维可见”相关的核心做法，并了解它们彼此之间如何关联、如何相互作用。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:8"
+              ],
+              "start": 165,
+              "end": 188,
+              "quote": "观察、倾听、解读、教学（3月17日至4月6日）"
+            },
+            {
+              "paragraphId": "zh-reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:9"
+              ],
+              "start": 189,
+              "end": 289,
+              "quote": "本课程借鉴“零点项目”（Project Zero）与意大利瑞吉欧·艾米利亚的教授们的联合研究，让你有机会学习如何记录学生的学习，使学生学了什么、怎样学的“变得可见”，并为反思和改进教学提供有用的数据。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p13",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:13"
+              ],
+              "start": 290,
+              "end": 306,
+              "quote": "游戏化学习（4月6日至5月3日）"
+            },
+            {
+              "paragraphId": "zh-reading-a-p14",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:14"
+              ],
+              "start": 307,
+              "end": 444,
+              "quote": "游戏是儿童学习的核心方式。然而，把游戏融入正规的学校环境可能颇具挑战，因为游戏的本质和学校的本质常常相互冲突。本课程以 PZ“游戏教学法”项目（由乐高基金会资助）所建立的框架为基础，介绍游戏化学习的核心原则和做法，并让你有机会在自己的教学环境中设计并尝试一种游戏化学习方法。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p19",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:19"
+              ],
+              "start": 445,
+              "end": 466,
+              "quote": "行动中的思维文化（4月16日至5月23日）"
+            },
+            {
+              "paragraphId": "zh-reading-a-p20",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:20"
+              ],
+              "start": 467,
+              "end": 589,
+              "quote": "本课程以 Ron Ritchhart 的同名新书（2023年）中的观点为基础，让你有机会探索支持更深层学习与思考的10种思维方式。你还将提升运用各种工具的能力，借助这些工具把你的课堂或学习环境变成一个重视思考、让思考可见并积极促进思考的共同体。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-a-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:22"
+            ],
+            "selectedSentenceId": "sentence-reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:14",
+                "start": 183,
+                "end": 461,
+                "quote": "This course, based on the frameworks developed in PZ’s “Pedagogy of Play” project, (financed by the Lego Foundation) introduces core principles and practices of playful learning and gives you the opportunity to design and try out a playful learning approach in your own context."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p14",
+                "start": 55,
+                "end": 137,
+                "quote": "本课程以 PZ“游戏教学法”项目（由乐高基金会资助）所建立的框架为基础，介绍游戏化学习的核心原则和做法，并让你有机会在自己的教学环境中设计并尝试一种游戏化学习方法。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-a-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:9",
+                "start": 0,
+                "end": 298,
+                "quote": "Drawing on the joint research between Project Zero and professors in Reggio Emilia, Italy, this course offers you the opportunity to learn how to document student learning in ways that “make visible” what and how students learn and that provide useful data for reflecting on and improving teaching."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p9",
+                "start": 0,
+                "end": 100,
+                "quote": "本课程借鉴“零点项目”（Project Zero）与意大利瑞吉欧·艾米利亚的教授们的联合研究，让你有机会学习如何记录学生的学习，使学生学了什么、怎样学的“变得可见”，并为反思和改进教学提供有用的数据。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-a-evidence-21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:8",
+                "start": 0,
+                "end": 52,
+                "quote": "Look, Listen, Interpret, Teach (March 17 to April 6)"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p8",
+                "start": 0,
+                "end": 23,
+                "quote": "观察、倾听、解读、教学（3月17日至4月6日）"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-a-evidence-22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:14",
+                "start": 266,
+                "end": 299,
+                "quote": "(financed by the Lego Foundation)"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p14",
+                "start": 71,
+                "end": 81,
+                "quote": "（由乐高基金会资助）"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-a-evidence-23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:1",
+                "start": 0,
+                "end": 109,
+                "quote": "One of the ways we make our research accessible around the world is through providing professional education."
+              },
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:1",
+                "start": 110,
+                "end": 177,
+                "quote": "These offerings are scheduled at various times throughout the year."
+              },
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:4",
+                "start": 0,
+                "end": 179,
+                "quote": "In this course, you’ll learn how the most effective teachers use thinking routines for maximum impact by employing the core practices of listening, questioning, and documentation."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p1",
+                "start": 0,
+                "end": 27,
+                "quote": "我们让研究成果惠及世界各地的方式之一，是提供专业教育。"
+              },
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p1",
+                "start": 27,
+                "end": 42,
+                "quote": "这些课程安排在全年的不同时段。"
+              },
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p4",
+                "start": 6,
+                "end": 36,
+                "quote": "你将了解最有成效的教师如何运用倾听、提问和记录这几项核心做法"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "开头说明机构通过全年分时段开设的专业教育课程推广研究成果，随后依次列出四门课程，每门都先给课名和起止日期，再介绍课程依托的研究、学习内容和学员收获。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:1",
+            "summary": "机构通过全年不同时段开设的专业教育课程，让研究成果惠及世界各地。",
+            "function": "引出全文，说明下面介绍的是一组专业进修课程。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:4",
+            "summary": "Making Thinking Visible（2月19日至3月15日）教教师运用倾听、提问和记录等核心做法，用好思维常规。",
+            "function": "介绍四门课中开课最早的一门。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:9",
+            "summary": "Look, Listen, Interpret, Teach（3月17日至4月6日）借鉴 Project Zero 与瑞吉欧教授的联合研究，教教师记录学生的学习过程。",
+            "function": "介绍第二门课，交代它的研究来源和学习内容。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:14",
+            "summary": "Playful Learning（4月6日至5月3日）以乐高基金会资助的“游戏教学法”项目框架为基础，教教师在课堂中设计游戏化学习。",
+            "function": "介绍第三门课，先点出游戏与学校的矛盾，再说课程如何解决。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:20",
+            "summary": "Cultures of Thinking in Action（4月16日至5月23日）依托 Ron Ritchhart 的同名新书，帮助教师营造重视思考的学习共同体。",
+            "function": "介绍最后一门课，交代它的思想来源和收获。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "calculation",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "根据四门课标题后括号里的起止日期算出各自的天数，比较哪门最短。",
+      "stemTranslationZh": "哪门课程用时最短？",
+      "locateBy": "options",
+      "locateFindZh": "四个课名逐个找标题括号里的日期，算出天数",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "让思维可见",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Making Thinking Visible (February 19 to March 15)",
+            "sourceEntity": "February 19 to March 15",
+            "optionText": "Making Thinking Visible",
+            "optionEntity": "Making Thinking Visible",
+            "explanation": "这门课从2月19日到3月15日，2月按28天算也有24天，比 Look, Listen, Interpret, Teach 的20天长。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:3",
+              "quote": "Making Thinking Visible (February 19 to March 15)",
+              "anchor": "课程时间 2月19日至3月15日"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "观察、倾听、解读、教学",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:8",
+              "quote": "Look, Listen, Interpret, Teach (March 17 to April 6)",
+              "anchor": "课程时间 3月17日至4月6日"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "游戏化学习",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Playful Learning (April 6 to May 3)",
+            "sourceEntity": "April 6 to May 3",
+            "optionText": "Playful Learning",
+            "optionEntity": "Playful Learning",
+            "explanation": "它的开课日4月6日正是上一门课的结课日，两门课首尾相接，看着像是短课；实际从4月6日到5月3日有27天。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:13",
+              "quote": "Playful Learning (April 6 to May 3)",
+              "anchor": "课程时间 4月6日至5月3日"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "行动中的思维文化",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Cultures of Thinking in Action (April 16 to May 23)",
+            "sourceEntity": "April 16 to May 23",
+            "optionText": "Cultures of Thinking in Action",
+            "optionEntity": "Cultures of Thinking in Action",
+            "explanation": "这门课从4月16日到5月23日，跨度37天，是四门课里用时最长的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:19",
+              "quote": "Cultures of Thinking in Action (April 16 to May 23)",
+              "anchor": "课程时间 4月16日至5月23日"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Look, Listen, Interpret, Teach",
+          "sourceRole": "correctOption",
+          "targetText": "March 17 to April 6",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:8",
+          "relationType": "calculation",
+          "note": "选项的课名就是标题原文，时长要从标题括号里的日期算。3月有31天，3月17日到4月6日是 31−17+6=20 天；其余三门依次约24天（2月按28天算）、27天和37天，这门最短，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "在 Playful Learning 的介绍里找出与“资助”对应的词，读出出资方。",
+      "stemTranslationZh": "谁资助了“游戏化学习”？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "零点项目。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "based on the frameworks developed in PZ’s “Pedagogy of Play” project",
+            "sourceEntity": "PZ’s",
+            "optionText": "Project Zero.",
+            "optionEntity": "Project Zero",
+            "explanation": "PZ 就是前面提到的 Project Zero，原文说课程框架出自它的“游戏教学法”项目，它是开发框架的一方；出钱的是括号里的乐高基金会。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:14",
+              "quote": "based on the frameworks developed in PZ’s “Pedagogy of Play” project",
+              "anchor": "课程框架出自 PZ 的项目"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "瑞吉欧·艾米利亚的教授们。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Drawing on the joint research between Project Zero and professors in Reggio Emilia, Italy",
+            "sourceEntity": "professors in Reggio Emilia",
+            "optionText": "Reggio Emilia professors.",
+            "optionEntity": "Reggio Emilia professors",
+            "explanation": "瑞吉欧的教授出现在 Look, Listen, Interpret, Teach 的介绍里，是和 Project Zero 合作做研究的人，和 Playful Learning 的资金没有关系。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:9",
+              "quote": "Drawing on the joint research between Project Zero and professors in Reggio Emilia, Italy",
+              "anchor": "另一门课借鉴的联合研究"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "乐高基金会。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:14",
+              "quote": "(financed by the Lego Foundation)",
+              "anchor": "由乐高基金会资助"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "Ron Ritchhart 的研究。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The course builds on the ideas of Ron Ritchhart’s new book of the same name (2023).",
+            "sourceEntity": "Ron Ritchhart’s new book",
+            "optionText": "Ron Ritchhart’s research.",
+            "optionEntity": "Ron Ritchhart’s research",
+            "explanation": "Ron Ritchhart 的新书是 Cultures of Thinking in Action 这门课的思想来源，原文没把他和 Playful Learning 联系起来，更没说他出过钱。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:20",
+              "quote": "The course builds on the ideas of Ron Ritchhart’s new book of the same name (2023).",
+              "anchor": "另一门课依托的新书"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "funds",
+          "sourceRole": "stem",
+          "targetText": "This course, based on the frameworks developed in PZ’s “Pedagogy of Play” project, (financed by the Lego Foundation) introduces core principles and practices of playful learning and gives you the opportunity to design and try out a playful learning approach in your own context.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:14",
+          "relationType": "locationCue",
+          "sourceZh": "出资资助",
+          "targetCue": "financed",
+          "targetCueZh": "提供资金",
+          "answerText": "financed by the Lego Foundation",
+          "note": "题干 funds 对应原文 financed。"
+        },
+        {
+          "sourceText": "The Lego Foundation.",
+          "sourceRole": "correctOption",
+          "targetText": "(financed by the Lego Foundation)",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:14",
+          "relationType": "paraphrase",
+          "note": "选项的“乐高基金会”就是括号里的 the Lego Foundation。括号紧跟在“游戏教学法”项目后面，出资的是这门课所依托的项目；四个选项里只有它和出钱有关，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:23": {
+      "skill": {
+        "primary": "authorPurpose"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "writing-purpose",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从开头交代的课程性质和四门课的共同写法，判断这篇文字写给谁、为了什么。",
+      "stemTranslationZh": "这篇文字的主要目的是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "先读开头两句说的 professional education，再看四门课都给了开课日期和能学到什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "在全球范围内比较各种教学方法。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To compare teaching methods globally.",
+            "explanation": "开头的 around the world 是说让研究成果惠及世界各地；四门课只是一门接一门地介绍，没有拿各国或各种教学方法作比较。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "推介职业发展项目。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:1",
+              "quote": "One of the ways we make our research accessible around the world is through providing professional education.",
+              "anchor": "通过专业教育推广研究"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:1",
+              "quote": "These offerings are scheduled at various times throughout the year.",
+              "anchor": "课程全年分时段开设"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:4",
+              "quote": "In this course, you’ll learn how the most effective teachers use thinking routines for maximum impact by employing the core practices of listening, questioning, and documentation.",
+              "anchor": "学员是教师"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为 Ron Ritchhart 的新书做广告。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "The course builds on the ideas of Ron Ritchhart’s new book of the same name (2023).",
+            "sourceHighlight": "Ron Ritchhart’s new book",
+            "optionText": "To advertise Ron Ritchhart’s new book.",
+            "optionHighlight": "Ron Ritchhart’s new book",
+            "explanation": "这本新书只在 Cultures of Thinking in Action 的介绍里出现，是这一门课的思想来源；全文推介的是四门课，不是一本书。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:20",
+              "quote": "The course builds on the ideas of Ron Ritchhart’s new book of the same name (2023).",
+              "anchor": "只有一门课提到新书"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "总结教育研究的成果。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "research",
+            "optionText": "research",
+            "matchType": "exact",
+            "relationNote": "选项借了开头的 research。原文说的是通过专业教育课程让研究成果惠及各地，后面列的是开课时间和学习内容，没有归纳任何一项研究发现。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:1",
+              "quote": "One of the ways we make our research accessible around the world is through providing professional education.",
+              "anchor": "研究借课程推广"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "career development programs",
+          "sourceRole": "correctOption",
+          "targetText": "providing professional education",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-a:1",
+          "relationType": "paraphrase",
+          "note": "选项的“职业发展项目”（career development programs）就是开头说的“专业教育”（professional education）课程。接下来四门课都写明起止日期，并告诉读者能学到什么（you’ll learn）；读者是想提升教学的教师，全文是在向他们推介这些进修课，选 B。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,999 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill": {
+      "overview": "手游《王者荣耀》与三星堆博物馆、导演张艺谋合作推出三星堆主题皮肤，把古蜀文物变成数字符号。文章还介绍了三星堆博物馆多年来的数字化探索，以及数字展览在人才培养上面临的挑战。",
+      "fullTranslationZh": "随着古代文明进入大众数字娱乐生态，游戏被要求充当新的文化表现形式。今年，这两个世界连在了一起。为庆祝上线十周年，手游《王者荣耀》正与三星堆博物馆和电影导演张艺谋合作，推出受三星堆启发的游戏皮肤，这一系列皮肤把古代文物转化为数字符号。\n这一系列皮肤运用了这一文明最具标志性的意象，从大眼睛到神圣的青铜神树，向数百万玩家重新介绍古蜀文化的神秘与力量，也证明了即便是最古老的故事，也能在现代战场上焕发新生。\n它在让玩家于游戏中感受青铜文化经久不衰的魅力的同时，也代表着三星堆博物馆在数字互动探索上又向前迈出了一步。三星堆博物馆位于四川广汉，过去十年来一直致力于借助数字技术让文物“活”起来。2023年，新的三星堆博物馆开馆，馆内设有20多个数字装置。\n三星堆管理委员会主任朱亚蓉指出，当今数字展览面临的最大挑战之一在于人才培养。一名设计师既要懂历史文化，又要掌握快速发展的数字技术的逻辑，这使得跨学科技能变得越来越稀缺和宝贵。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "grammar-ls-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:4",
+          "sourceText": "A __64__ (design) must understand history and culture, and also master the logic of rapidly developing digital technologies, making multidisciplinary skills __65__ (increasing) rare and valuable.",
+          "displayText": "A designer must understand history and culture, and also master the logic of rapidly developing digital technologies, making multidisciplinary skills increasingly rare and valuable.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:64",
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:65"
+          ],
+          "translationZh": "一名设计师既要懂历史文化，又要掌握快速发展的数字技术的逻辑，这使得跨学科技能变得越来越稀缺和宝贵。",
+          "analysisZh": "主干是“一名设计师必须懂历史文化，还要掌握……的逻辑”（A designer must understand ... and also master ...）：情态动词（must）后接两个由并列连词（and）连接的动词原形（understand、master），主语都是设计师。句末现在分词短语（making ...）作结果状语，说明上面这种双重要求带来的结果；其中（make + 宾语 + 形容词）里，宾语是跨学科技能（multidisciplinary skills），宾补是稀缺和宝贵（rare and valuable），副词（increasingly）修饰这两个形容词。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 26,
+              "quote": "A designer must understand"
+            },
+            {
+              "start": 48,
+              "end": 63,
+              "quote": "and also master"
+            },
+            {
+              "start": 118,
+              "end": 180,
+              "quote": "making multidisciplinary skills increasingly rare and valuable"
+            }
+          ]
+        },
+        {
+          "sentenceId": "grammar-ls-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+          "sourceText": "While enabling players to experience the lasting appeal __60__ bronze culture within the game, it also represents another step forward in the Sanxingdui Museum’s __61__ (explore) of digital engagement.",
+          "displayText": "While enabling players to experience the lasting appeal of bronze culture within the game, it also represents another step forward in the Sanxingdui Museum’s exploration of digital engagement.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:60",
+            "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:61"
+          ],
+          "translationZh": "它在让玩家于游戏中感受青铜文化经久不衰的魅力的同时，也代表着三星堆博物馆在数字互动探索上又向前迈出了一步。",
+          "analysisZh": "主干是“它也代表着又向前迈出的一步”（it also represents another step forward），它（it）指上文推出的这一系列游戏皮肤。句首（While enabling players to experience ...）是连词加现在分词的状语，意思是“在让玩家体验……的同时”，其中（enable sb to do）表示让玩家去体验。介词短语（in the Sanxingdui Museum’s exploration of digital engagement）说明在哪方面迈出一步：所有格（Museum’s）后接中心名词（exploration），再由（of）引出探索的对象。",
+          "underlineRanges": [
+            {
+              "start": 91,
+              "end": 130,
+              "quote": "it also represents another step forward"
+            },
+            {
+              "start": 0,
+              "end": 36,
+              "quote": "While enabling players to experience"
+            },
+            {
+              "start": 134,
+              "end": 191,
+              "quote": "the Sanxingdui Museum’s exploration of digital engagement"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-grammar-1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 116,
+              "quote": "随着古代文明进入大众数字娱乐生态，游戏被要求充当新的文化表现形式。今年，这两个世界连在了一起。为庆祝上线十周年，手游《王者荣耀》正与三星堆博物馆和电影导演张艺谋合作，推出受三星堆启发的游戏皮肤，这一系列皮肤把古代文物转化为数字符号。"
+            },
+            {
+              "paragraphId": "tr-grammar-2",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:2"
+              ],
+              "start": 117,
+              "end": 200,
+              "quote": "这一系列皮肤运用了这一文明最具标志性的意象，从大眼睛到神圣的青铜神树，向数百万玩家重新介绍古蜀文化的神秘与力量，也证明了即便是最古老的故事，也能在现代战场上焕发新生。"
+            },
+            {
+              "paragraphId": "tr-grammar-3",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3"
+              ],
+              "start": 201,
+              "end": 322,
+              "quote": "它在让玩家于游戏中感受青铜文化经久不衰的魅力的同时，也代表着三星堆博物馆在数字互动探索上又向前迈出了一步。三星堆博物馆位于四川广汉，过去十年来一直致力于借助数字技术让文物“活”起来。2023年，新的三星堆博物馆开馆，馆内设有20多个数字装置。"
+            },
+            {
+              "paragraphId": "tr-grammar-4",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:4"
+              ],
+              "start": 323,
+              "end": 410,
+              "quote": "三星堆管理委员会主任朱亚蓉指出，当今数字展览面临的最大挑战之一在于人才培养。一名设计师既要懂历史文化，又要掌握快速发展的数字技术的逻辑，这使得跨学科技能变得越来越稀缺和宝贵。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-grammar-1",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:1",
+            "text": "As ancient civilizations enter the mass digital entertainment ecosystem, games are being requested to serve as new forms of cultural representation. This year, these two worlds are connected. To celebrate the game’s 10th anniversary, the mobile game Honor of Kings is cooperating with the Sanxingdui Museum and film director Zhang Yimou to introduce Sanxingdui-inspired in-game skins, a series that/which transforms ancient relics into digital symbols."
+          },
+          {
+            "textId": "done-grammar-2",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:2",
+            "text": "Using the civilization’s most iconic imagery, from its big eyes to the sacred bronze tree, reintroduces the mystery and power of the ancient Shu culture to millions of players and proves that even the oldest stories can find new life on a modern battlefield."
+          },
+          {
+            "textId": "done-grammar-3",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+            "text": "While enabling players to experience the lasting appeal of bronze culture within the game, it also represents another step forward in the Sanxingdui Museum’s exploration of digital engagement. Located in Guanghan, Sichuan, the museum has spent the past decade committed to bringing cultural relics to life through the use of digital technologies. In 2023, the new Sanxingdui Museum was launched, featuring more than 20 digital installations."
+          },
+          {
+            "textId": "done-grammar-4",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:4",
+            "text": "Zhu Yarong, director of the Sanxingdui management committee, notes that one of the greatest challenges facing digital exhibitions today lies in talent development. A designer must understand history and culture, and also master the logic of rapidly developing digital technologies, making multidisciplinary skills increasingly rare and valuable."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:1",
+                "start": 79,
+                "end": 98,
+                "quote": "are being requested"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-1",
+                "start": 19,
+                "end": 22,
+                "quote": "被要求"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:1",
+                "start": 391,
+                "end": 399,
+                "quote": "a series"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-1",
+                "start": 97,
+                "end": 103,
+                "quote": "这一系列皮肤"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:2",
+                "start": 188,
+                "end": 204,
+                "quote": "proves that even"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-2",
+                "start": 56,
+                "end": 60,
+                "quote": "也证明了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:2",
+                "start": 212,
+                "end": 226,
+                "quote": "oldest stories"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-2",
+                "start": 63,
+                "end": 69,
+                "quote": "最古老的故事"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 37,
+                "end": 55,
+                "quote": "the lasting appeal"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 15,
+                "end": 22,
+                "quote": "经久不衰的魅力"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 138,
+                "end": 161,
+                "quote": "the Sanxingdui Museum’s"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 179,
+                "end": 200,
+                "quote": "of digital engagement"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 30,
+                "end": 37,
+                "quote": "三星堆博物馆在"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 37,
+                "end": 41,
+                "quote": "数字互动"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 269,
+                "end": 281,
+                "quote": "committed to"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 71,
+                "end": 76,
+                "quote": "一直致力于"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 362,
+                "end": 369,
+                "quote": "In 2023"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 371,
+                "end": 396,
+                "quote": "the new Sanxingdui Museum"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 91,
+                "end": 96,
+                "quote": "2023年"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 97,
+                "end": 105,
+                "quote": "新的三星堆博物馆"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:4",
+                "start": 182,
+                "end": 217,
+                "quote": "must understand history and culture"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-4",
+                "start": 43,
+                "end": 50,
+                "quote": "既要懂历史文化"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:4",
+                "start": 341,
+                "end": 358,
+                "quote": "rare and valuable"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-4",
+                "start": 81,
+                "end": 86,
+                "quote": "稀缺和宝贵"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:56"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:56",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:1",
+                "start": 99,
+                "end": 107,
+                "quote": "to serve"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-1",
+                "start": 22,
+                "end": 24,
+                "quote": "充当"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:57"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:57",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:1",
+                "start": 394,
+                "end": 404,
+                "quote": "that/which"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-1",
+                "start": 97,
+                "end": 115,
+                "quote": "这一系列皮肤把古代文物转化为数字符号"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:58"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:58",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:2",
+                "start": 91,
+                "end": 103,
+                "quote": "reintroduces"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-2",
+                "start": 41,
+                "end": 45,
+                "quote": "重新介绍"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:59"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:59",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:2",
+                "start": 197,
+                "end": 200,
+                "quote": "the"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-2",
+                "start": 63,
+                "end": 67,
+                "quote": "最古老的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:60"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:60",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 56,
+                "end": 58,
+                "quote": "of"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 11,
+                "end": 22,
+                "quote": "青铜文化经久不衰的魅力"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:61"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:61",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 158,
+                "end": 169,
+                "quote": "exploration"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 41,
+                "end": 43,
+                "quote": "探索"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:62"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:62",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 273,
+                "end": 281,
+                "quote": "bringing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 82,
+                "end": 90,
+                "quote": "让文物“活”起来"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:63"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:63",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 382,
+                "end": 394,
+                "quote": "was launched"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 105,
+                "end": 107,
+                "quote": "开馆"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:64"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:64",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:4",
+                "start": 166,
+                "end": 174,
+                "quote": "designer"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-4",
+                "start": 40,
+                "end": 43,
+                "quote": "设计师"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:65"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:65",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:4",
+                "start": 314,
+                "end": 326,
+                "quote": "increasingly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-4",
+                "start": 78,
+                "end": 81,
+                "quote": "越来越"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-grammar-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:64",
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:65"
+            ],
+            "selectedSentenceId": "grammar-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:4",
+                "start": 164,
+                "end": 345,
+                "quote": "A designer must understand history and culture, and also master the logic of rapidly developing digital technologies, making multidisciplinary skills increasingly rare and valuable."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-4",
+                "start": 38,
+                "end": 87,
+                "quote": "一名设计师既要懂历史文化，又要掌握快速发展的数字技术的逻辑，这使得跨学科技能变得越来越稀缺和宝贵。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-grammar-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:60",
+              "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:61"
+            ],
+            "selectedSentenceId": "grammar-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-grammar-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:grammar-fill:3",
+                "start": 0,
+                "end": 192,
+                "quote": "While enabling players to experience the lasting appeal of bronze culture within the game, it also represents another step forward in the Sanxingdui Museum’s exploration of digital engagement."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-grammar-3",
+                "start": 0,
+                "end": 53,
+                "quote": "它在让玩家于游戏中感受青铜文化经久不衰的魅力的同时，也代表着三星堆博物馆在数字互动探索上又向前迈出了一步。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:56": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "serve",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to serve",
+      "role": "subject-complement",
+      "similarityProfile": {
+        "route": "subject-complement-general-passive",
+        "features": []
+      },
+      "reason": "空格接在被要求（are being requested）后面，作主语补足语，说明游戏被要求去做什么。主动说法是要求某物做某事（request sth to do），变成被动后不定式保留下来，填（to serve）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "are being requested",
+          "signalSide": "passage",
+          "relation": "被动的“被要求”后面接不定式，说明被要求做的事。"
+        },
+        {
+          "type": "subject",
+          "signalText": "games",
+          "signalSide": "passage",
+          "relation": "游戏是被要求的一方，也是“充当”这一动作的逻辑主语。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:57": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:57",
+      "blankNo": 57,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "that/which",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-subject",
+        "features": [
+          "thing",
+          "restrictive"
+        ]
+      },
+      "reason": "空格引导定语从句，修饰前面的一个系列（a series）。从句里有谓语转化（transforms），却缺主语，先行词指物，所以用（that）或（which）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "a series",
+          "signalSide": "passage",
+          "relation": "先行词是一个系列（指这套皮肤），指物。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "transforms ancient relics into digital symbols",
+          "signalSide": "passage",
+          "relation": "从句有谓语和宾语，缺的是主语。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:58": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "reintroduce",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "reintroduces",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-stable-description",
+        "features": []
+      },
+      "reason": "空格作谓语，和后面的证明（proves）由并列连词（and）连成两个并列谓语。原句空格前缺主语，开头的现在分词短语（Using ...）不能作主语，按语境做这件事的是上段那一系列皮肤（a series），规范写法应在空格前补上（it）。照并列的（proves）用一般现在时第三人称单数，填（reintroduces）。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "proves",
+          "signalSide": "passage",
+          "relation": "并列谓语用一般现在时第三人称单数，空格与它一致。"
+        },
+        {
+          "type": "antecedent",
+          "signalText": "a series",
+          "signalSide": "passage",
+          "relation": "按语境做这件事的是这一系列皮肤，单数。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:59": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:59",
+      "blankNo": 59,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "answer": "the",
+      "role": null,
+      "similarityProfile": {
+        "route": "the-structural",
+        "features": [
+          "superlative"
+        ]
+      },
+      "reason": "空格作限定词，限定由最高级（oldest）修饰的故事（stories）。形容词最高级前用定冠词，填（the）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "oldest stories",
+          "signalSide": "passage",
+          "relation": "最高级修饰名词，前面要用定冠词。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:60": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:60",
+      "blankNo": 60,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "of",
+      "role": null,
+      "similarityProfile": {
+        "route": "contextual-relation",
+        "features": []
+      },
+      "reason": "空格要把青铜文化（bronze culture）接到名词魅力（the lasting appeal）上，说明是谁的魅力。表示所属关系用介词（of）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "the lasting appeal",
+          "signalSide": "passage",
+          "relation": "魅力属于后面的青铜文化，要用表所属的介词。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:61": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "explore",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "answer": "exploration",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格作介词（in）后名词短语的中心词：前面是所有格（the Sanxingdui Museum’s），后面由（of）接探索的对象，这个位置要名词，把动词（explore）变成名词（exploration）。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "the Sanxingdui Museum’s",
+          "signalSide": "passage",
+          "relation": "所有格后面要接名词。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "of digital engagement",
+          "signalSide": "passage",
+          "relation": "名词后由（of）引出探索的对象。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:62": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "bring",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "bringing",
+      "role": "object",
+      "similarityProfile": {
+        "route": "object-preposition",
+        "features": []
+      },
+      "reason": "空格作介词（to）的宾语：致力于（committed to）里的（to）是介词，不是不定式符号，后面要接动名词，填（bringing）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "committed to",
+          "signalSide": "passage",
+          "relation": "致力于做某事，其中的（to）是介词，后接动名词。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:63": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:63",
+      "blankNo": 63,
+      "blankType": "given",
+      "hint": "launch",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "was launched",
+      "role": null,
+      "similarityProfile": {
+        "route": "past-explicit-time",
+        "features": []
+      },
+      "reason": "空格作句子谓语，主语新三星堆博物馆（the new Sanxingdui Museum）是被推出的对象，用被动语态；句首有明确的过去时间（In 2023），主语为单数，填（was launched）。",
+      "evidence": [
+        {
+          "type": "time-marker",
+          "signalText": "In 2023",
+          "signalSide": "passage",
+          "relation": "明确的过去时间，用一般过去时。"
+        },
+        {
+          "type": "subject",
+          "signalText": "the new Sanxingdui Museum",
+          "signalSide": "passage",
+          "relation": "博物馆是被推出的，用被动；单数主语配 was。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:64": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "design",
+      "facetKey": "grammar-fill.given.conversion.noun-to-noun",
+      "answer": "designer",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格作主语，由不定冠词（A）限定，后接谓语必须懂（must understand）。能懂历史文化、掌握技术的是人，所以把（design）变成表示人的名词（designer）。",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "must understand history and culture",
+          "signalSide": "passage",
+          "relation": "空格后直接是谓语，空格作主语；能懂历史文化的应是人。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-03-sixth-quality-test:65": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-03-sixth-quality-test:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "increasing",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+      "answer": "increasingly",
+      "role": null,
+      "similarityProfile": {
+        "route": "modify-adjective",
+        "features": []
+      },
+      "reason": "空格修饰后面的形容词稀缺和宝贵（rare and valuable），修饰形容词要用副词，把（increasing）变成（increasingly），表示越来越。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "rare and valuable",
+          "signalSide": "passage",
+          "relation": "被修饰的是形容词，要用副词。"
+        }
+      ]
+    }
+  }
+}
