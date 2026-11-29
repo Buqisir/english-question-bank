@@ -1,16 +1,19 @@
 import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { committedAssetPaths } from '../paper-canonical/visibility.mjs'
 import path from 'node:path'
 
-export function resolveStaticPublicationPath(urlPath, reader) {
+export function resolveStaticPublicationPath(urlPath, reader, root) {
   let decoded
   try { decoded = decodeURIComponent(urlPath) } catch { return null }
   const match = /^\/paper-assets\/([a-z0-9][a-z0-9._-]*)\/(?:latest|versions\/(v[1-9]\d*))\/(.+)$/.exec(decoded)
   if (!match || match[3].split('/').some(part => !part || part === '.' || part === '..' || part.includes('\\'))) return null
   const row = reader.assetPublication(match[1], match[2])
-  if (!row) return null
+  const paths = committedAssetPaths(root, match[1], row)
+  if (!paths) return null
   return {
     legacy: row.legacy,
-    urlPath: `/paper-assets/${match[1]}/versions/${row.version_name}/${match[3].split('/').map(encodeURIComponent).join('/')}`,
+    version: row.version_name,
+    urlPath: `/paper-assets/${path.relative(root, paths.baseDir)}/${match[3].split('/').map(encodeURIComponent).join('/')}`,
     cacheControl: row.visibility === 'staff' || (!row.legacy && reader.resolveReadablePublication(match[1]).visibility === 'staff')
       ? 'private, no-store' : undefined,
   }
@@ -31,13 +34,13 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
   // Frozen products are approval-bound private blobs, never mutable static
   // files or the highest directory left behind by a failed publication.
   if (/(?:^|\/)products(?:\/|$)/.test(relativePath)) return fail(404, 'Paper asset file not found')
-  const audio = /^[a-z0-9][a-z0-9._-]*\/versions\/v[1-9]\d*\/listening\/playback\.mp3$/.test(relativePath)
+  const audio = /^[a-z0-9][a-z0-9._-]*\/(?:versions\/v[1-9]\d*|latest)\/listening\/playback\.mp3$/.test(relativePath)
   if (!audio && (/\.(?:mp3|wav|m4a)$/i.test(relativePath) || /(?:^|\/)(?:listening-audio|asr-v1|check-v1)/.test(relativePath))) {
     return fail(404, 'Paper asset file not found')
   }
   let filePath = path.resolve(paperAssetsDir, relativePath)
   if (!existsSync(filePath)) return fail(404, 'Paper asset file not found')
-  const root = path.resolve(realpathSync(paperAssetsDir), ...relativePath.split('/').slice(0, 3))
+  const root = path.resolve(realpathSync(paperAssetsDir), ...relativePath.split('/').slice(0, relativePath.split('/')[1] === 'latest' ? 2 : 3))
   filePath = realpathSync(filePath)
   if (!filePath.startsWith(`${root}${path.sep}`) || !statSync(filePath).isFile()) return fail(404, 'Paper asset file not found')
   if (!audio) {

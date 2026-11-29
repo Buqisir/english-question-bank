@@ -1,18 +1,10 @@
-import { paperHidden } from '../paper-canonical/visibility.mjs'
+import { createPublicationReader, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { defineRoute } from '../router/index.mjs'
 
 const safePaperId = /^[a-z0-9][a-z0-9._-]{0,127}$/u
-
-function currentPublication(db, paperId) {
-  return db.prepare(`
-    SELECT paper_id, version_name, source_asset_version, publication_digest
-    FROM canonical_paper_publications
-    WHERE paper_id = ? AND is_current = 1
-  `).get(paperId)
-}
 
 export function readCurrentListeningMaterialProjection({
   db,
@@ -21,8 +13,8 @@ export function readCurrentListeningMaterialProjection({
   topic = {},
 }) {
   if (!safePaperId.test(paperId) || paperId === '.' || paperId === '..') return null
-  if (paperHidden(paperId)) return null
-  const current = currentPublication(db, paperId)
+  const reader = requestPublicationReader() ?? createPublicationReader(db, null)
+  const current = reader.resolveReadablePublication(paperId)
   if (!current) return null
   const filePath = path.join(
     paperAssetsDir,

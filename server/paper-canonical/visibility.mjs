@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
 
@@ -51,11 +53,11 @@ export function createPublicationReader(db, actor, onStaffRead = () => {}) {
   }
   function legacyAsset(id, version) {
     if (version && !/^v[1-9]\d*$/.test(version)) return null
-    const sql = `SELECT asset_version FROM paper_asset_versions AS asset WHERE paper_id = ? AND status = 'published'
+    const sql = `SELECT asset_version, source_file_sha256 FROM paper_asset_versions AS asset WHERE paper_id = ? AND status = 'published'
       AND NOT EXISTS (SELECT 1 FROM canonical_paper_publications WHERE paper_id = asset.paper_id)`
     const row = version ? query(`${sql} AND asset_version = ?`).get(id, Number(version.slice(1)))
       : query(`${sql} ORDER BY asset_version DESC LIMIT 1`).get(id)
-    return row ? { version_name: `v${row.asset_version}`, visibility: 'public', legacy: true } : null
+    return row ? { version_name: `v${row.asset_version}`, visibility: 'public', legacy: true, sourceHash: row.source_file_sha256 } : null
   }
   function sourceHidden(fileRef) {
     const ref = /(?:^|\/)paper-assets\/([^/]+)\/(?:latest|versions\/(v\d+))\//.exec(fileRef || '')
@@ -68,9 +70,9 @@ export function createPublicationReader(db, actor, onStaffRead = () => {}) {
     assetPublication(id, version) {
       return currentPublication(id).recorded ? resolveReadablePublication(id, version) : legacyAsset(id, version)
     },
-    indexedVersion(id) {
+    indexedPublication(id) {
       const canonical = currentPublication(id)
-      return canonical.recorded ? canonical.row?.version_name : legacyAsset(id)?.version_name
+      return canonical.recorded ? canonical.row : legacyAsset(id)
     },
     paperHidden: id => currentPublication(id).recorded && !resolveReadablePublication(id),
     groupHidden: id => sourceHidden(query(`${groupSources} WHERE g.id = ?`).get(id)?.file_ref),
@@ -105,9 +107,29 @@ export function requireReadablePublication(id, version) {
   if (reader && !reader.resolveReadablePublication(id, version)) throw publicationNotFound()
 }
 
+export function committedAssetPaths(root, paperId, row) {
+  if (!row) return null
+  const version = resolvePaperAssetReadPaths(root, paperId, row.version_name)
+  if (existsSync(version.baseDir)) return version
+  const latest = resolvePaperAssetReadPaths(root, paperId)
+  if (latest.baseDir !== path.join(root, paperId, 'latest')) return null
+  try {
+    if (row.legacy) {
+      const { paper } = JSON.parse(readFileSync(latest.assetPath, 'utf8'))
+      const meta = JSON.parse(readFileSync(path.join(latest.baseDir, 'import-meta.json'), 'utf8'))
+      if (paper?.paperId !== paperId || `v${paper.assetVersion}` !== row.version_name ||
+          meta.paperId !== paperId || !row.sourceHash || meta.sourceFileSha256 !== row.sourceHash) return null
+    } else {
+      const ref = JSON.parse(readFileSync(path.join(latest.baseDir, 'canonical-paper-publication-ref-v1.json'), 'utf8'))
+      if (ref.paperId !== paperId || ref.versionName !== row.version_name ||
+          ref.sourceAssetVersion !== row.source_asset_version || ref.publicationDigest !== row.publication_digest) return null
+    }
+    return latest
+  } catch { return null }
+}
+
 export function publishedAssetPaths(root, paperId) {
   const reader = requestPublicationReader()
   if (!reader) return resolvePaperAssetReadPaths(root, paperId)
-  const version = reader.indexedVersion(paperId)
-  return version ? resolvePaperAssetReadPaths(root, paperId, version) : null
+  return committedAssetPaths(root, paperId, reader.indexedPublication(paperId))
 }

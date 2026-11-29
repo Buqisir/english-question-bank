@@ -2,7 +2,7 @@ import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -10,7 +10,8 @@ import { DatabaseSync } from 'node:sqlite'
 import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape } from '../server/auth/auth.mjs'
 import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
 import { acquireReviewCompatibilityLeader } from '../server/import-review/reviewCompatibilityScheduling.mjs'
-import { createPublicationReader } from '../server/paper-canonical/visibility.mjs'
+import { createPublicationReader, withPublicationReader } from '../server/paper-canonical/visibility.mjs'
+import { readCurrentListeningMaterialProjection } from '../server/search/listeningMaterialProjection.mjs'
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
 import { loadCanonicalImportRequest } from '../server/paper-canonical/importRequest.mjs'
 import { publishUniversalNck1Import } from '../server/paper-import/publisher.mjs'
@@ -55,6 +56,11 @@ try {
   const ref = db.prepare('SELECT publication_digest FROM canonical_paper_publications WHERE paper_id = ?').get(paperId)
   const reading = Object.values(projection.paperAsset.content.groups).find(group => group.groupType === 'reading')
   const groupId = reading.groupId
+  const traceLog = path.join(directory, 'audit.jsonl')
+  const events = [{ traceId: 'probe', questionGroupId: publicPaper.groupIds[0] },
+    { traceId: 'probe', questionGroupId: groupId, reason: 'fixture-reason', correctAnswer: 'fixture-answer' }]
+  writeFileSync(traceLog, events.map(event => JSON.stringify(event)).join('\n'))
+
   db.prepare("INSERT INTO paper_sets(id, title) VALUES ('probe', 'Probe')").run()
   db.prepare("INSERT INTO paper_items(id,paper_set_id,item_type,item_id) VALUES ('item','probe','question_group',?)").run(groupId)
   ensureAuthDatabaseShape(users)
@@ -72,7 +78,7 @@ try {
   await new Promise(resolve => reservation.close(resolve))
   async function startApi() {
     child = spawn(process.execPath, ['server/api.mjs'], { cwd: root, env: {
-      ...process.env, QUESTION_BANK_DB: bankPath, USER_DATA_DB: usersPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
+      ...process.env, QUESTION_BANK_VERIFY_AUDIT_LOG: traceLog, QUESTION_BANK_DB: bankPath, USER_DATA_DB: usersPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
       QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
       QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'api-ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'api.sqlite'),
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'ops/blobs'), QUESTION_BANK_FILE_STORE: 'local',
@@ -106,6 +112,9 @@ try {
     await check(headers, `/api/question-groups/${groupId}`, status)
     await check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, status)
     await check(headers, `/api/papers/${paperId}/listening-materials`, status)
+    const trace = JSON.parse(await check(headers, '/api/ai/verify-trace?traceId=probe', status))
+    if (visible) assert.deepEqual(trace.events, events)
+    else assert.deepEqual(trace, { error: 'Publication not found' })
     const facets = JSON.parse(await check(headers, '/api/teaching-facets', 200)).groups
     assert.equal(Object.hasOwn(facets, groupId), visible)
     await check(headers, '/api/similar-passages', status, { body: { groupId } })
@@ -198,6 +207,50 @@ try {
   await check(owner, `/paper-assets/${paperId}/versions/v2/archive.txt`, 200)
   db.prepare("UPDATE canonical_paper_publications SET visibility = 'withdrawn' WHERE paper_id = ? AND version_name = 'v2'").run(paperId)
   await check(owner, `/paper-assets/${paperId}/versions/v2/archive.txt`, 404)
+  // Commit the first publication after the reader has observed an empty catalog.
+  db.prepare('DELETE FROM canonical_paper_publications WHERE paper_id=?').run(paperId)
+  const raceConnection = new DatabaseSync(bankPath, { readOnly: true })
+  await withPublicationReader(null, () => ({
+    prepare(sql) {
+      const stmt = raceConnection.prepare(sql)
+      if (!sql.startsWith('SELECT 1 FROM canonical_paper_publications')) return stmt
+      return { get(id) {
+        const row = stmt.get(id)
+        assert.equal(row, undefined)
+        db.prepare(`INSERT INTO canonical_paper_publications
+          (paper_id,version_name,source_asset_version,publication_digest,is_current,visibility)
+          VALUES (?,'v1',1,?,1,'staff')`).run(id, ref.publication_digest)
+        return row
+      } }
+    },
+    close() { raceConnection.close() },
+  }), {}, () => {
+    assert.equal(readCurrentListeningMaterialProjection({ db, paperAssetsDir: assets, paperId }), null)
+  })
+  assert.equal(db.prepare('SELECT visibility FROM canonical_paper_publications WHERE paper_id=?').get(paperId).visibility, 'staff')
+
+  const shipped = new DatabaseSync(path.join(root, 'data/question-bank.sqlite'), { readOnly: true })
+  try {
+    for (const id of ['paper-960d0f8d', 'paper-mock-gd-2026-m1', 'paper-mock-sz-2026-m1']) {
+      const latest = path.join(assets, id, 'latest')
+      cpSync(path.join(root, 'app/public/paper-assets', id, 'latest'), latest, { recursive: true })
+      const asset = shipped.prepare("SELECT * FROM paper_asset_versions WHERE paper_id=? AND status='published' ORDER BY asset_version DESC LIMIT 1").get(id)
+      db.prepare('INSERT INTO paper_asset_versions(id,paper_id,asset_version,version_name,version_dir,source_file_sha256) VALUES(?,?,?,?,?,?)')
+        .run(asset.id, id, asset.asset_version, asset.version_name, asset.version_dir, asset.source_file_sha256)
+      const pub = shipped.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(id)
+      if (pub) db.prepare('INSERT INTO canonical_paper_publications(paper_id,version_name,source_asset_version,publication_digest,is_current) VALUES(?,?,?,?,1)')
+        .run(id, pub.version_name, pub.source_asset_version, pub.publication_digest)
+      const route = `/paper-assets/${id}/latest/paper-asset.json`
+      const current = JSON.parse(await check(member, route, 200))
+      assert.equal(current.paper.paperId, id)
+      assert.equal(current.paper.assetVersion, asset.asset_version)
+      const group = Object.keys(current.content.groups)[0]
+      assert.equal(JSON.parse(await check(member, `/api/question-groups/${group}`, 200)).questionGroup.paperId, id)
+      writeFileSync(path.join(latest, pub ? 'canonical-paper-publication-ref-v1.json' : 'import-meta.json'), '{}')
+      await check(member, route, 404)
+    }
+  } finally { shipped.close() }
+
   const stopped = once(child, 'exit')
   child.kill()
   await stopped

@@ -86,7 +86,7 @@ const userSpaceFilesDir = process.env.QUESTION_BANK_USER_SPACE_ROOT || path.join
 const importReviewDbPath = process.env.QUESTION_BANK_IMPORT_OPS_DB || path.join(rootDir, 'data/import-ops.sqlite')
 const importReviewFilesRoot = process.env.QUESTION_BANK_IMPORT_OPS_ROOT || path.join(rootDir, 'data/import-ops/files')
 const promptsDir = path.join(__dirname, 'prompts')
-const verifyAuditLogPath = path.join(rootDir, 'server', 'logs', 'verify-audit.log')
+const verifyAuditLogPath = process.env.QUESTION_BANK_VERIFY_AUDIT_LOG || path.join(rootDir, 'server', 'logs', 'verify-audit.log')
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
 
@@ -4048,11 +4048,11 @@ const server = createServer(async (request, response) => {
     const publicationActor = url.pathname.startsWith('/api/public/') ? null : authResult
     const handled = await withPublicationReader(publicationActor, openDatabase, response, async () => {
       if (['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith('/paper-assets/')) {
-        const resolved = resolveStaticPublicationPath(url.pathname, requestPublicationReader())
+        const resolved = resolveStaticPublicationPath(url.pathname, requestPublicationReader(), paperAssetsDir)
         if (!resolved) throw publicationNotFound()
-        const audio = /^\/paper-assets\/([a-z0-9][a-z0-9._-]{0,127})\/versions\/(v[1-9]\d*)\/listening\/playback\.mp3$/.exec(resolved.urlPath)
+        const audio = /^\/paper-assets\/([a-z0-9][a-z0-9._-]{0,127})\/(?:versions\/v[1-9]\d*|latest)\/listening\/playback\.mp3$/.exec(resolved.urlPath)
         if (audio && !resolved.legacy) {
-          const consumption = loadCanonicalConsumption({ paperId: audio[1], version: audio[2], consumerId: 'screen' })
+          const consumption = loadCanonicalConsumption({ paperId: audio[1], version: resolved.version, consumerId: 'screen' })
           const db = openDatabase({ readOnly: true })
           try {
             const bytes = await loadStoredPlayback({ db, consumption })
@@ -4066,44 +4066,47 @@ const server = createServer(async (request, response) => {
         return true
       }
 
-      return runRoutes(serverRoutes, {
+      if (await runRoutes(serverRoutes, {
         request,
         response,
         url,
         context: authResult.session
           ? { ...serverContext, session: authResult.session, authMode: authResult.authMode }
           : { ...serverContext, authMode: authResult.authMode, ...(authResult.agent ? { agent: authResult.agent } : {}) },
-      }, { beforeHandle: ownerGateBeforeHandle })
+      }, { beforeHandle: ownerGateBeforeHandle })) return true
+
+      if (request.method === 'GET' && url.pathname === '/api/ai/verify-trace') {
+        const traceId = url.searchParams.get('traceId')?.trim()
+        if (!traceId) {
+          sendJson(response, 400, { error: 'Missing traceId' })
+          return true
+        }
+        if (!existsSync(verifyAuditLogPath)) {
+          sendJson(response, 200, { traceId, events: [] })
+          return true
+        }
+
+        const events = []
+        const raw = readFileSync(verifyAuditLogPath, 'utf8')
+        for (const line of raw.split('\n')) {
+          if (!line.trim()) continue
+          try {
+            const parsed = JSON.parse(line)
+            if (parsed.traceId === traceId) {
+              events.push(parsed)
+            }
+          } catch {
+            // ignore invalid lines
+          }
+        }
+        const groups = new Set(events.map(event => event.questionGroupId).filter(Boolean))
+        if ([...groups].some(id => !getQuestionGroupDetail(id))) throw publicationNotFound()
+        sendJson(response, 200, { traceId, events })
+        return true
+      }
+      return false
     })
     if (handled) return
-
-    if (request.method === 'GET' && url.pathname === '/api/ai/verify-trace') {
-      const traceId = url.searchParams.get('traceId')?.trim()
-      if (!traceId) {
-        sendJson(response, 400, { error: 'Missing traceId' })
-        return
-      }
-      if (!existsSync(verifyAuditLogPath)) {
-        sendJson(response, 200, { traceId, events: [] })
-        return
-      }
-
-      const events = []
-      const raw = readFileSync(verifyAuditLogPath, 'utf8')
-      for (const line of raw.split('\n')) {
-        if (!line.trim()) continue
-        try {
-          const parsed = JSON.parse(line)
-          if (parsed.traceId === traceId) {
-            events.push(parsed)
-          }
-        } catch {
-          // ignore invalid lines
-        }
-      }
-      sendJson(response, 200, { traceId, events })
-      return
-    }
 
     sendJson(response, 404, { error: 'Not found' })
   } catch (error) {
