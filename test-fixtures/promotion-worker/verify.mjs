@@ -956,14 +956,36 @@ export async function verifyPromotionWorkerMatrix({ root, seedDb, ship, scoped, 
       const newer = await a.call({ type: 'start', mode: 'ship', paperId: scoped.paperId, input: { ...next.result, intent: 'ship' } })
       assert.equal(newer.result?.status, 'published', JSON.stringify(newer))
       assert.notEqual(newer.result.promotion.promotionId, consumed.result.promotion.promotionId)
+      const b = await t.client()
+      const slots = () => readdirSync(path.join(t.directory, 'locks')).filter(name => /^(promotion$|\.promotion-closed-)/.test(name)).sort()
+      const originalSlots = slots()
+      const operationIds = t.rows().map(row => row.id)
+      const replayWithOperation = await b.call(message)
+      assert.equal(replayWithOperation.result?.operationId, consumed.result.operationId, JSON.stringify(replayWithOperation))
+      assert.equal(replayWithOperation.result.status, consumed.result.status)
+      assert.deepEqual(replayWithOperation.result.promotion, consumed.result.promotion)
+      assert.equal(replayWithOperation.invalidations, 0)
+      assert.deepEqual(t.rows().map(row => row.id), operationIds)
+      assert.deepEqual(slots(), originalSlots)
+
       const db = new DatabaseSync(t.dbPath)
       try { db.prepare('DELETE FROM import_review_promotion_operations WHERE id=?').run(consumed.result.operationId) }
       finally { db.close() }
-      const replay = await a.call(message)
+      const replay = await b.call(message)
       assert.equal(replay.result?.promotion?.promotionId, consumed.result.promotion.promotionId, JSON.stringify(replay))
-      assert.equal(replay.result.promotion.revisionId, consumed.result.promotion.revisionId)
+      assert.equal(replay.result.operationId, undefined)
+      assert.equal(replay.result.status, consumed.result.status)
+      assert.deepEqual(replay.result.promotion, consumed.result.promotion)
+      assert.equal(replay.invalidations, 0)
+      assert.deepEqual(t.rows().map(row => row.id), [newer.result.operationId])
+      assert.deepEqual(slots(), originalSlots)
       assert.equal(t.promotions().length, 2)
       assert.equal(query(t.dbPath, 'SELECT state FROM import_review_publication_requests WHERE id=?', [scoped.requestId])[0].state, 'consumed')
+      const current = query(t.env.QUESTION_BANK_DB, `SELECT version_name, publication_digest
+        FROM canonical_paper_publications WHERE paper_id=? AND is_current=1`, [scoped.paperId])
+      assert.equal(current.length, 1)
+      assert.equal(current[0].version_name, 'v2')
+      assert.equal(current[0].publication_digest, newer.result.promotion.canonicalPublicationDigest)
     })
   await trial('supervisor SIGKILL after durable slot release preserves completed receipt and no unresolved operation',
     'after-slot-release', 'block', async t => {

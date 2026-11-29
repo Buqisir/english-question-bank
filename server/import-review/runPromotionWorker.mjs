@@ -221,20 +221,23 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
   async function start(paperId, mode, input, actor, secretHash = null) {
     const store = getStore()
     const expected = store.preparePromotionOperation(paperId, mode, input, actor, secretHash)
-    let duplicate = operations.find(mode, actor, expected)
+    const duplicate = operations.find(mode, actor, expected)
+    // Completing a scoped operation requires consuming this exact grant.
+    // Its receipt can be replayed after another publication becomes current.
+    if (mode === 'scoped' && duplicate?.state === 'completed') {
+      return { ...duplicate.outcome, operationId: duplicate.id }
+    }
     const resubmitRejected = duplicate?.state === 'rejected'
       && (mode === 'retry_ship' || duplicate.outcome?.reasonCode === 'NOT_BEGUN'
         || (duplicate.outcome?.compatibility && !duplicate.promotion_id)
         || (mode === 'owner_publish' && !duplicate.promotion_id))
     if (duplicate && duplicate.state !== 'unknown' && !resubmitRejected) return currentResult(duplicate)
     if (duplicate?.state === 'unknown' && mode !== 'retry_ship') return currentResult(duplicate)
-    // Owner's second click and consumed scoped requests are status reads.
-    const prior = store.latestPromotion(paperId)
     const request = mode === 'scoped' ? store.publicationRequest(expected.requestId, actor) : null
     if (request?.state === 'consumed') {
-      checkPublished(request.promotion)
       return { status: request.promotion?.state || 'consumed', promotion: request.promotion }
     }
+    const prior = store.latestPromotion(paperId)
     if (mode === 'owner_publish' && prior?.revisionId === expected.revisionId) {
       checkPublished(prior)
       return { status: prior?.state || 'consumed', promotion: prior }
