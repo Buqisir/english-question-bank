@@ -110,9 +110,17 @@ function assertUsableAdjustment(machine, adjusted, asrByPath, windows, {
       const narrowed = cuts.filter(([cut, from]) => inward(cut, from))
       const widened = extension.startSeconds < extension.endSeconds
       if (!narrowed.length && !widened) continue
-      if (narrowed.length && observedEdges[side].some(word => !machinePaths.has(word.path)
-        && asrByPath.get(word.path).audioSha256 !== playbackAudioSha256)) {
-        fail(`${label} ${side}: supplemental ASR does not match bound playback audio`)
+      if (narrowed.length) {
+        for (const word of observedEdges[side]) {
+          if (machinePaths.has(word.path)) continue
+          const { audioSha256, window, recordWindow } = asrByPath.get(word.path)
+          if (audioSha256 !== playbackAudioSha256) {
+            fail(`${label} ${side}: supplemental ASR does not match bound playback audio`)
+          }
+          if (recordWindow?.startSeconds !== window.startSeconds || recordWindow?.endSeconds !== window.endSeconds) {
+            fail(`${label} ${side}: supplemental ASR window bounds do not match the descriptor`)
+          }
+        }
       }
       const anchors = originalStreams.flatMap(({ path, words }) => words.filter(atMachineEdge).map(word => ({ ...word, path })))
       const nearestByAnchor = new Map()

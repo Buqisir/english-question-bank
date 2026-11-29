@@ -91,7 +91,8 @@ function readAsrWindow(record, window) {
     segmentSpeech.push(...untimedSegmentSpeech(transcript, span, timedTokens))
     if (!timed.length && nonempty(transcript)) speech.push({ ...span, text: transcript })
   }
-  return { words, speech, segmentSpeech, window, audioSha256: record.audioSha256 }
+  return { words, speech, segmentSpeech, window, audioSha256: record.audioSha256,
+    recordWindow: { startSeconds: record.startSeconds, endSeconds: record.endSeconds } }
 }
 
 export function listeningReviewSubject(loaded, candidate) {
