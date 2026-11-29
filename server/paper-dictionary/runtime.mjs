@@ -1,3 +1,4 @@
+import { paperHidden } from '../paper-canonical/visibility.mjs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import {
@@ -378,7 +379,11 @@ export function createPaperDictionaryRuntime({
   }
 
   function withRelatedPhrases(entry) {
-    return entry?.relatedPhrases ? { ...entry, relatedPhraseLinks: otter.relatedPhrases(entry) } : entry || null
+    if (!entry) return null
+    const senses = entry.senses.map(sense => ({
+      ...sense, examples: sense.examples.filter(example => !paperHidden(example.source.paperId)),
+    }))
+    return { ...entry, senses, ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }) }
   }
 
   function entry({ surface, entryId, context, userId }) {

@@ -6,11 +6,12 @@ export function resolveStaticPublicationPath(urlPath, reader) {
   try { decoded = decodeURIComponent(urlPath) } catch { return null }
   const match = /^\/paper-assets\/([a-z0-9][a-z0-9._-]*)\/(?:latest|versions\/(v[1-9]\d*))\/(.+)$/.exec(decoded)
   if (!match || match[3].split('/').some(part => !part || part === '.' || part === '..' || part.includes('\\'))) return null
-  const row = reader.resolveReadablePublication(match[1], match[2])
+  const row = reader.assetPublication(match[1], match[2])
   if (!row) return null
   return {
+    legacy: row.legacy,
     urlPath: `/paper-assets/${match[1]}/versions/${row.version_name}/${match[3].split('/').map(encodeURIComponent).join('/')}`,
-    cacheControl: row.visibility === 'staff' || reader.resolveReadablePublication(match[1]).visibility === 'staff'
+    cacheControl: row.visibility === 'staff' || (!row.legacy && reader.resolveReadablePublication(match[1]).visibility === 'staff')
       ? 'private, no-store' : undefined,
   }
 }

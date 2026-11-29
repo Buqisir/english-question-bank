@@ -9,6 +9,8 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape } from '../server/auth/auth.mjs'
 import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
+import { acquireReviewCompatibilityLeader } from '../server/import-review/reviewCompatibilityScheduling.mjs'
+import { createPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
 import { loadCanonicalImportRequest } from '../server/paper-canonical/importRequest.mjs'
 import { publishUniversalNck1Import } from '../server/paper-import/publisher.mjs'
@@ -68,18 +70,21 @@ try {
   await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve))
   const port = reservation.address().port
   await new Promise(resolve => reservation.close(resolve))
-  child = spawn(process.execPath, ['server/api.mjs'], { cwd: root, env: {
-    ...process.env, QUESTION_BANK_DB: bankPath, USER_DATA_DB: usersPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
-    QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
-    QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'api-ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'api.sqlite'),
-    QUESTION_BANK_BLOB_ROOT: path.join(directory, 'ops/blobs'), QUESTION_BANK_FILE_STORE: 'local',
-    DEEPSEEK_API_URL: `http://127.0.0.1:${provider.address().port}`, DEEPSEEK_API_KEY: 'fixture',
-  }, stdio: ['ignore', 'pipe', 'inherit'] })
-  let startup = ''
-  await Promise.race([new Promise(resolve => child.stdout.on('data', chunk => {
-    startup = (startup + chunk).slice(-500)
-    if (startup.includes('Question bank API listening')) resolve()
-  })), once(child, 'exit').then(() => { throw new Error('API exited during startup') })])
+  async function startApi() {
+    child = spawn(process.execPath, ['server/api.mjs'], { cwd: root, env: {
+      ...process.env, QUESTION_BANK_DB: bankPath, USER_DATA_DB: usersPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
+      QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
+      QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'api-ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'api.sqlite'),
+      QUESTION_BANK_BLOB_ROOT: path.join(directory, 'ops/blobs'), QUESTION_BANK_FILE_STORE: 'local',
+      DEEPSEEK_API_URL: `http://127.0.0.1:${provider.address().port}`, DEEPSEEK_API_KEY: 'fixture',
+    }, stdio: ['ignore', 'pipe', 'inherit'] })
+    let startup = ''
+    await Promise.race([new Promise(resolve => child.stdout.on('data', chunk => {
+      startup = (startup + chunk).slice(-500)
+      if (startup.includes('Question bank API listening')) resolve()
+    })), once(child, 'exit').then(() => { throw new Error('API exited during startup') })])
+  }
+  await startApi()
 
   async function check(headers, route, status, { method = 'GET', body, range } = {}) {
     const response = await fetch(`http://127.0.0.1:${port}${route}`, {
@@ -121,6 +126,52 @@ try {
     const add = await check(headers, '/api/draft-papers/current/items', visible ? 201 : 404, { body: { groupId } })
     if (visible) return JSON.parse(add).draftPaper.id
   }
+  const legacyId = 'paper-legacy-probe'
+  const versionDir = path.join(assets, legacyId, 'versions/v1')
+  mkdirSync(versionDir, { recursive: true })
+  writeFileSync(path.join(versionDir, 'paper-asset.json'), JSON.stringify({
+    schemaVersion: 'paper-asset-v1', paper: { paperId: legacyId },
+    content: { blocks: [{ type: 'group', groupId: 'pending-probe' }],
+      groups: { 'pending-probe': { groupId: 'pending-probe', title: 'Pending', groupType: 'reading' } } },
+  }))
+  // Files exist while the publisher's rows are still invisible to a second connection.
+  db.exec('BEGIN IMMEDIATE')
+  db.prepare(`INSERT INTO paper_asset_versions (id,paper_id,asset_version,version_name,version_dir,status)
+    VALUES ('legacy-row',?,1,'v1',?,'published')`).run(legacyId, versionDir)
+  await check(member, '/api/question-groups/pending-probe', 404)
+  await check(member, `/paper-assets/${legacyId}/latest/paper-asset.json`, 404)
+  db.exec('COMMIT')
+  const committedGroup = JSON.parse(await check(member, '/api/question-groups/pending-probe', 200))
+  assert.equal(committedGroup.questionGroup.paperId, legacyId)
+  for (const version of ['latest', 'versions/v1']) {
+    await check(member, `/paper-assets/${legacyId}/${version}/paper-asset.json`, 200)
+  }
+  await check(member, `/paper-assets/${legacyId}/versions/v2/paper-asset.json`, 404)
+
+  const word = '/api/paper-dictionary/entry?w=town'
+  const examples = entry => JSON.parse(entry).senses.flatMap(sense => sense.examples)
+  const sample = examples(await check(member, word, 200))[0]
+  const examplePaper = sample.source.paperId
+  db.prepare(`INSERT INTO canonical_paper_publications
+    (paper_id,version_name,source_asset_version,publication_digest,is_current,visibility)
+    VALUES (?,'v1',1,'fixture-example',1,'staff')`).run(examplePaper)
+  assert.ok(examples(await check(owner, word, 200)).some(item => item.exampleId === sample.exampleId))
+  const filtered = await check(member, word, 200)
+  for (const privateValue of [sample.text, examplePaper, sample.source.paperTitle, sample.source.groupId]) assert.ok(!filtered.includes(privateValue))
+  db.prepare('DELETE FROM canonical_paper_publications WHERE paper_id = ?').run(examplePaper)
+  assert.ok(examples(await check(member, word, 200)).some(item => item.exampleId === sample.exampleId))
+
+  const queries = []
+  const reader = createPublicationReader({ prepare(sql) { queries.push(sql); return db.prepare(sql) } }, null)
+  reader.assetPublication(publicPaper.paperId, 'v1')
+  reader.assetPublication(publicPaper.paperId, 'v999')
+  reader.assetPublication(legacyId)
+  reader.groupHidden(groupId)
+  for (const sql of queries) {
+    const args = Array.from(sql.matchAll(/\?/g), () => publicPaper.paperId)
+    const plan = db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args).map(row => row.detail)
+    assert.ok(plan.every(step => !step.startsWith('SCAN ')), plan.join(', '))
+  }
   const draft = await verify(owner, true)
   await verify(member, false)
   assert.ok(!(await check(bearer, '/api/agent/v1/papers', 200)).includes(paperId))
@@ -147,6 +198,19 @@ try {
   await check(owner, `/paper-assets/${paperId}/versions/v2/archive.txt`, 200)
   db.prepare("UPDATE canonical_paper_publications SET visibility = 'withdrawn' WHERE paper_id = ? AND version_name = 'v2'").run(paperId)
   await check(owner, `/paper-assets/${paperId}/versions/v2/archive.txt`, 404)
+  const stopped = once(child, 'exit')
+  child.kill()
+  await stopped
+  const lease = acquireReviewCompatibilityLeader()
+  assert.ok(lease)
+  try {
+    db.exec('ALTER TABLE canonical_paper_publications DROP COLUMN visibility')
+    assert.ok(createPublicationReader(db, null).resolveReadablePublication(publicPaper.paperId))
+    await startApi()
+    assert.equal(db.prepare('SELECT visibility FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(publicPaper.paperId).visibility, 'public')
+    await check(member, `/api/paper-canonical/consumption?paperId=${publicPaper.paperId}`, 200)
+  } finally { lease.release() }
+  console.log('PASS migration under compatibility lock, legacy and pending assets, point query plans and dictionary examples')
   console.log('PASS publication read gate across discovery, search, canonical, drafts, products, token catalog and audio')
 } finally {
   if (child && child.exitCode === null && child.signalCode === null) {

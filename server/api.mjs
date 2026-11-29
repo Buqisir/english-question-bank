@@ -892,7 +892,6 @@ function ensureDatabaseShape() {
       db.exec('ALTER TABLE paper_sets ADD COLUMN layout_json TEXT')
     }
     ensurePaperImportDatabaseShape(db)
-    ensureCanonicalPublicationDatabaseShape(db)
     ensureSearchSidecarDatabaseShape(db)
   } finally {
     db.close()
@@ -4052,7 +4051,7 @@ const server = createServer(async (request, response) => {
         const resolved = resolveStaticPublicationPath(url.pathname, requestPublicationReader())
         if (!resolved) throw publicationNotFound()
         const audio = /^\/paper-assets\/([a-z0-9][a-z0-9._-]{0,127})\/versions\/(v[1-9]\d*)\/listening\/playback\.mp3$/.exec(resolved.urlPath)
-        if (audio) {
+        if (audio && !resolved.legacy) {
           const consumption = loadCanonicalConsumption({ paperId: audio[1], version: audio[2], consumerId: 'screen' })
           const db = openDatabase({ readOnly: true })
           try {
@@ -4117,6 +4116,14 @@ const server = createServer(async (request, response) => {
 })
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  if (existsSync(dbPath)) {
+    const db = openDatabase({ readOnly: false })
+    try {
+      db.exec('PRAGMA busy_timeout = 5000; BEGIN IMMEDIATE')
+      ensureCanonicalPublicationDatabaseShape(db)
+      db.exec('COMMIT')
+    } finally { db.close() }
+  }
   // Cleanup mutates the publisher journal's working directories. Serialize it
   // with admission; an API restart must preserve an orphan executor's files.
   const cleanupLeader = acquireReviewCompatibilityLeader()
