@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { resolveStaticPublicationPath, sendPaperAssetStatic } from '../server/paper-import/paperAssetStatic.mjs'
+import { verifyListeningNotebookApi } from '../test-fixtures/listening-notebook-api.mjs'
 
 const root = mkdtempSync(path.join(tmpdir(), 'listening-serving-'))
 const assets = path.join(root, 'paper-assets')
@@ -83,3 +84,5 @@ try {
   await new Promise((resolve) => server.close(resolve))
   rmSync(root, { recursive: true, force: true })
 }
+
+await verifyListeningNotebookApi()

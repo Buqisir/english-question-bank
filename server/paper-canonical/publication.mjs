@@ -1929,12 +1929,14 @@ function validateConsumptionPublication({
     }
   }
   let paperSourceType = null
+  let paperTitle = null
   const paperHeaderTitle = validatedPaperHeaderTitle(manifest.paperHeader)
   try {
     const paperAssetBytes = store.readVersionArtifact(ref, 'paper-asset.json')
     if (paperAssetBytes) {
       const asset = readJsonBytes(paperAssetBytes, 'paper asset')
       paperSourceType = asset.sources?.sourceType
+      if (asset.paper?.paperId === manifest.paperId && typeof asset.paper.title === 'string') paperTitle = asset.paper.title
       // Compatibility metadata is not bound for Universal NCK1. It cannot
       // enable or override the approved publication-envelope title.
     }
@@ -1954,11 +1956,19 @@ function validateConsumptionPublication({
       versionName: ref.versionName,
       sourceAssetVersion: ref.sourceAssetVersion,
       publicationDigest: manifest.publicationDigest,
+      paperTitle,
       authorityRef: Object.freeze(structuredClone(manifest.authority)),
       // The compiler rejects conflicting official assertions. A listening-only
       // unofficial answer can survive compilation when its provenance is proven.
       answers: Object.freeze(Object.fromEntries(['unofficial', 'official'].flatMap(authority =>
         validated.sourceCapture.assertions.filter(a => a.authority === authority).map(a => [a.questionId, a.answer])))),
+      officialListeningAnswers: Object.freeze(Object.fromEntries(validated.sourceCapture.assertions
+        .filter(a => a.authority === 'official' && a.questionId.startsWith('question:listening:'))
+        .map(a => [a.questionId, a.answer]))),
+      listeningTranscripts: Object.freeze(Object.fromEntries(validated.groups
+        .filter(group => group.variant.family === 'listening')
+        .flatMap(group => group.variant.transcriptSegments.filter(segment => segment.content?.length)
+          .map(segment => [segment.segmentId, segment.content.map(node => node.text).join('')])))),
       documentId: validated.sourceAssetDocument.documentId,
       mediaType: validated.sourceAssetDocument.mediaType,
       sha256: validated.sourceAssetDocument.sha256,

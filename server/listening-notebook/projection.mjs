@@ -1,0 +1,175 @@
+import { projectCanonicalConsumerGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
+import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
+import { readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
+import { answerCorrectionsByQuestion, effectiveAnswer } from '../paper-import/answerCorrections.mjs'
+import { readPublishedAnswerCorrections } from '../paper-import/sourceReferencePublication.mjs'
+import { notebookError } from './store.mjs'
+
+function readSource(load, reader, paperId, version = null) {
+  const row = reader?.resolveReadablePublication(paperId, version)
+  if (!row) return null
+  try {
+    const consumption = load({ paperId, consumerId: 'screen', version })
+    const source = immutablePublicationSourceForConsumption(consumption)
+    return source && row.version_name === source.versionName
+      && row.source_asset_version === source.sourceAssetVersion
+      && row.publication_digest === source.publicationDigest ? { row, consumption, source } : null
+  } catch (error) {
+    if (['PUBLICATION_NOT_FOUND', 'CANONICAL_CONSUMPTION_REJECTED'].includes(error.code)) return null
+    throw error
+  }
+}
+
+function publication({ versionName, sourceAssetVersion, publicationDigest }) {
+  return { versionName, sourceAssetVersion, publicationDigest }
+}
+
+function matchesVersion(expected, source) {
+  return expected.sourceAssetVersion === source.sourceAssetVersion
+    && expected.publicationDigest === source.publicationDigest
+}
+
+function segmentAudio(audio, segment, questionNo) {
+  const matching = audio?.segments?.filter(entry => entry.questionNumbers.includes(questionNo))
+  if (matching?.length !== 1) return null
+  const { segmentId, firstQuestionId, questionNumbers, startSeconds, endSeconds } = matching[0]
+  if (segmentId !== segment.segmentId || firstQuestionId !== segment.questionIds[0]
+    || questionNumbers.map(number => `question:listening:${number}`).join(',') !== segment.questionIds.join(',')
+    || !Number.isFinite(startSeconds) || !Number.isFinite(endSeconds)
+    || startSeconds < 0 || startSeconds >= endSeconds || endSeconds > audio.durationSeconds) return null
+  return { url: audio.url, segmentId, firstQuestionId, questionNumbers, startSeconds, endSeconds }
+}
+
+export function createListeningNotebookProjection({ loadCanonicalConsumption, paperAssetsDir, openDatabase }) {
+  const reader = requestPublicationReader()
+  const papers = new Map()
+  const archives = new Map()
+
+  function current(paperId) {
+    if (!papers.has(paperId)) {
+      const paper = readSource(loadCanonicalConsumption, reader, paperId)
+      if (paper) paper.groups = new Map()
+      papers.set(paperId, paper)
+    }
+    return papers.get(paperId)
+  }
+
+  function canReadSnapshot(paperId, row) {
+    const key = JSON.stringify([paperId, row.version_name])
+    if (!archives.has(key)) {
+      archives.set(key, readSource(loadCanonicalConsumption, reader, paperId, row.version_name))
+    }
+    const archived = archives.get(key)
+    return archived && archived.source.sourceAssetVersion === row.source_asset_version
+      && archived.source.publicationDigest === row.publication_digest
+  }
+
+  function questionFrom(paper, groupId, questionId) {
+    const { consumption, source, groups } = paper
+    if (!groups.has(groupId)) {
+      const selection = consumption.selections.find(entry => entry.familyContractId === 'listening'
+        && entry.mode === 'canonical' && entry.groupIds.includes(groupId))
+      groups.set(groupId, selection ? projectCanonicalConsumerGroup({ consumption, groupId, familyContractId: 'listening' }) : null)
+    }
+    const group = groups.get(groupId)
+    const selected = group?.questions.find(question => question.questionId === questionId)
+    if (!selected) return null
+    const { questionNo, stem } = selected
+    const options = selected.options.map(({ optionId, label, text }) => ({ optionId, label, text }))
+    const officialAnswer = source.officialListeningAnswers[questionId] ?? null
+    if (officialAnswer && !options.some(option => option.label === officialAnswer)) {
+      throw notebookError(409, 'LISTENING_NOTEBOOK_SOURCE_INVALID', '题目与官方答案不匹配，请刷新试卷。')
+    }
+    if (!paper.corrections) {
+      const db = openDatabase()
+      try {
+        paper.corrections = answerCorrectionsByQuestion(readPublishedAnswerCorrections({ db, consumption }))
+      } finally { db.close() }
+    }
+    const answer = effectiveAnswer(paper.corrections, questionId, officialAnswer)
+    const correction = paper.corrections.get(questionId)
+    if ((correction && correction.officialAnswer !== officialAnswer)
+      || (answer && !options.some(option => option.label === answer))) {
+      throw notebookError(409, 'LISTENING_NOTEBOOK_SOURCE_INVALID', '题目与生效答案不匹配，请刷新试卷。')
+    }
+    const segment = group.segments.find(entry => entry.questionIds.includes(questionId))
+    return { question: { questionId, questionNo, stem, options, officialAnswer, answer }, segment }
+  }
+
+  function segmentContent(paper, segment, question) {
+    if (!segment) return { audio: null, transcript: null, material: null, analysis: null }
+    const { source, consumption, row } = paper
+    if (!Object.hasOwn(paper, 'analyses')) {
+      const { paperId, sourceAssetVersion } = source
+      const sidecar = readCommittedAssetJson(paperAssetsDir, paperId, row, 'analyses/listening-analysis-v1.json')
+      paper.analyses = sidecar?.schemaVersion === 'listening-analysis-v1'
+        && sidecar.paperId === paperId && sidecar.sourceAssetVersion === sourceAssetVersion ? sidecar : null
+    }
+    const { segmentId, questionIds } = segment
+    const material = paper.analyses?.materials?.[segmentId]
+    const selectedMaterial = material?.segmentId === segmentId
+      && Array.isArray(material.questionIds) && material.questionIds.join(',') === questionIds.join(',') ? material : null
+    const entry = paper.analyses?.questions?.[question.questionId]
+    const analysis = selectedMaterial && entry?.questionId === question.questionId && entry.segmentId === segmentId
+      && entry.officialAnswer === question.answer ? entry : null
+    return {
+      audio: segmentAudio(consumption.listeningAudio, segment, question.questionNo),
+      transcript: selectedMaterial?.transcript || source.listeningTranscripts[segmentId] || null,
+      material: selectedMaterial,
+      analysis,
+    }
+  }
+
+  function selection({ paperId, groupId, questionId, ...requested }) {
+    const paper = current(paperId)
+    if (!paper) throw notebookError(404, 'LISTENING_NOTEBOOK_SOURCE_UNAVAILABLE', '找不到可读取的听力试卷。')
+    if (!matchesVersion(requested, paper.source)) {
+      throw notebookError(409, 'LISTENING_NOTEBOOK_SOURCE_CHANGED', '试卷已更新，请刷新后重新选题。')
+    }
+    const selected = questionFrom(paper, groupId, questionId)
+    if (!selected) throw notebookError(400, 'LISTENING_NOTEBOOK_QUESTION_INVALID', '所选题目不属于这组听力题。')
+    const { question, segment } = selected
+    return {
+      source: { paperId, groupId, questionId, ...publication(paper.source) },
+      paperTitle: paper.source.paperTitle,
+      question,
+      ...segmentContent(paper, segment, question),
+    }
+  }
+
+  function present(row, selected = null) {
+    const { id, position, added_at: addedAt, paper_id: paperId, group_id: groupId, question_id: questionId } = row
+    const base = { id, position, addedAt, source: { paperId, groupId, questionId } }
+    const unavailable = { ...base, availability: 'unavailable' }
+    const paper = current(paperId)
+    if (!paper) return unavailable
+    try {
+      if (!selected) {
+        const existing = questionFrom(paper, groupId, questionId)
+        if (existing) selected = { question: existing.question, ...segmentContent(paper, existing.segment, existing.question) }
+      }
+      if (selected) {
+        const { question, audio, transcript, material, analysis } = selected
+        return { ...base, availability: 'ready', publication: publication(paper.source),
+          paperTitle: paper.source.paperTitle, question, audio, transcript, material, analysis }
+      }
+    } catch (error) {
+      if (['CANONICAL_CONSUMPTION_REJECTED', 'SOURCE_REFERENCE_PUBLICATION_INVALID', 'LISTENING_NOTEBOOK_SOURCE_INVALID']
+        .includes(error.code)) return unavailable
+      throw error
+    }
+    if (!canReadSnapshot(paperId, row)) return unavailable
+    const { question, paperTitle } = JSON.parse(row.snapshot_json)
+    return {
+      ...base,
+      availability: 'changed',
+      publication: { versionName: row.version_name, sourceAssetVersion: row.source_asset_version, publicationDigest: row.publication_digest },
+      currentPublication: publication(paper.source),
+      question,
+      paperTitle,
+      notice: '原题已变更，音频不可用',
+    }
+  }
+
+  return { selection, present }
+}

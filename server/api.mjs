@@ -39,6 +39,8 @@ import { createAiProxyRoutes } from './ai-proxy/routes.mjs'
 import { defineRoute, readJsonRouteBody, runRoutes } from './router/index.mjs'
 import { ensureMySpaceDatabaseShape, ensureMySpaceFilesRoot } from './my-space/mySpace.mjs'
 import { createMySpaceRoutes } from './my-space/mySpaceRoutes.mjs'
+import { createListeningNotebookRoutes } from './listening-notebook/routes.mjs'
+import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
@@ -530,6 +532,7 @@ const serverRoutes = [
   ...createAuthRoutes(),
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
   ...createMySpaceRoutes(),
+  ...createListeningNotebookRoutes(),
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),
   ...createPaperCanonicalConsumerRoutes(),
@@ -711,6 +714,7 @@ export function ensureUserDatabaseShape(db) {
   ensureAgentTokenShape(db)
   ensureAgentSubmissionShape(db)
   ensureUserVocabularyShape(db)
+  ensureListeningNotebookDatabaseShape(db)
 
   const userVersionRow = db.prepare('PRAGMA user_version').get()
   const userVersion = Number(userVersionRow?.user_version || 0)
