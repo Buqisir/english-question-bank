@@ -723,6 +723,7 @@ export function ensureCanonicalPublicationDatabaseShape(db) {
       version_name TEXT NOT NULL,
       source_asset_version INTEGER NOT NULL,
       publication_digest TEXT NOT NULL,
+      visibility TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('staff','public','withdrawn')),
       is_current INTEGER NOT NULL DEFAULT 0 CHECK (is_current IN (0, 1)),
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       PRIMARY KEY (paper_id, version_name),
@@ -731,6 +732,9 @@ export function ensureCanonicalPublicationDatabaseShape(db) {
     CREATE INDEX IF NOT EXISTS idx_canonical_paper_publications_current
       ON canonical_paper_publications (paper_id, is_current);
   `)
+  if (!db.prepare('PRAGMA table_info(canonical_paper_publications)').all().some(column => column.name === 'visibility')) {
+    db.exec("ALTER TABLE canonical_paper_publications ADD COLUMN visibility TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('staff','public','withdrawn'))")
+  }
 }
 
 export function recordCanonicalPublicationCurrent(db, ref) {
@@ -739,7 +743,7 @@ export function recordCanonicalPublicationCurrent(db, ref) {
     'UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?',
   ).run(ref.paperId)
   db.prepare(
-    'INSERT INTO canonical_paper_publications (paper_id, version_name, source_asset_version, publication_digest, is_current) VALUES (?, ?, ?, ?, 1)',
+    "INSERT INTO canonical_paper_publications (paper_id, version_name, source_asset_version, publication_digest, is_current, visibility) VALUES (?, ?, ?, ?, 1, 'public')",
   ).run(
     ref.paperId,
     ref.versionName,

@@ -15,6 +15,7 @@ import { createDraftPaperRoutes } from './draft-paper/draftPaperRoutes.mjs'
 import { createDraftPaperStore } from './draft-paper/draftPaperStore.mjs'
 import { createExportImplementation } from './exports/exportImplementation.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
+import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
 import { loadCanonicalSourceAssetRepresentation } from './paper-canonical/sourceAssetRepresentation.mjs'
 import { createPaperCanonicalConsumerRoutes } from './paper-canonical/consumerRoutes.mjs'
@@ -884,6 +885,7 @@ function ensureDatabaseShape() {
       db.exec('ALTER TABLE paper_sets ADD COLUMN layout_json TEXT')
     }
     ensurePaperImportDatabaseShape(db)
+    ensureCanonicalPublicationDatabaseShape(db)
     ensureSearchSidecarDatabaseShape(db)
   } finally {
     db.close()
