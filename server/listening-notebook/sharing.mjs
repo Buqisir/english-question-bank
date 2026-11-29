@@ -1,0 +1,198 @@
+import { defineRoute } from '../router/index.mjs'
+import { boundPublicationPaths, withPublicationReader } from '../paper-canonical/visibility.mjs'
+import { sendListeningAudioFile } from '../paper-import/paperAssetStatic.mjs'
+import { createListeningNotebookProjection } from './projection.mjs'
+import { createSharedClipCache, sharedClip } from './shareAudio.mjs'
+import { listeningNotebookStore, notebookError, readSharedNotebook, shareUnavailable } from './store.mjs'
+
+const publicPath = '/api/public/listening-notebooks'
+const detailPattern = /^\/api\/public\/listening-notebooks\/([^/]+)$/
+const audioPattern = /^\/api\/public\/listening-notebooks\/([^/]+)\/items\/([^/]+)\/audio\/([^/]+)$/
+export const publicListeningNotebookRoutes = [
+  { method: 'GET', pattern: detailPattern },
+  { method: 'GET', pattern: audioPattern },
+  { method: 'HEAD', pattern: audioPattern },
+]
+
+function shareNotFound() {
+  return notebookError(404, 'LISTENING_NOTEBOOK_SHARE_NOT_FOUND', '找不到可用的听力题本分享或音频。')
+}
+
+function readUserData(context, action) {
+  const db = context.openUserDatabase({ readOnly: true })
+  try { return action(db) }
+  finally { db.close() }
+}
+
+function publicProjection(context, rows, unavailable) {
+  const projection = createListeningNotebookProjection(context)
+  const items = rows.map(row => projection.present(row))
+  if (items.some(item => item.availability === 'unavailable')) throw unavailable()
+  return { projection, items }
+}
+
+export async function createNotebookShare({ context, response, notebookId }) {
+  const userId = context.resolveDataUserId(context)
+  const rows = await withPublicationReader(null, context.openDatabase, response, () => {
+    const { rows } = readUserData(context, db => listeningNotebookStore(db, userId).detail(notebookId))
+    publicProjection(context, rows, shareUnavailable)
+    return rows
+  })
+  const db = context.openUserDatabase()
+  try { return { shareId: listeningNotebookStore(db, userId).createShare(notebookId, rows) } }
+  finally { db.close() }
+}
+
+function readPublicNotebook(context, shareId) {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(shareId)) throw shareNotFound()
+  const shared = readUserData(context, db => readSharedNotebook(db, shareId))
+  if (!shared) throw shareNotFound()
+  const { projection, items } = publicProjection(context, shared.rows, shareNotFound)
+  return { notebook: shared.notebook, items, projection }
+}
+
+function publicSentences(sentences, transcript, clip, questionNo) {
+  if (!clip || !Array.isArray(sentences) || !sentences.length) return undefined
+  const { startSeconds, endSeconds } = clip
+  const previousEnds = [startSeconds, startSeconds]
+  const passCount = sentences[0]?.passes?.length
+  const secondPassStart = sentences[0]?.passes?.[1]?.start
+  let previousOffset = 0
+  const result = []
+  for (const sentence of sentences) {
+    const { id, speaker, en, zh, utf16Start, utf16End, passes, questionNumbers } = sentence || {}
+    if (typeof id !== 'string' || typeof en !== 'string'
+      || !Number.isSafeInteger(utf16Start) || !Number.isSafeInteger(utf16End)
+      || utf16Start < previousOffset || utf16Start >= utf16End || utf16End > transcript.length
+      || en !== transcript.slice(utf16Start, utf16End)
+      || !Array.isArray(passes) || passes.length !== passCount
+      || passes.length < 1 || passes.length > 2) return undefined
+    const rebased = []
+    for (const [index, pass] of passes.entries()) {
+      const { start, end } = pass || {}
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start < previousEnds[index]
+        || end <= start || end > endSeconds || (index === 0 && end > secondPassStart)) return undefined
+      const relativeStart = start - startSeconds
+      const relativeEnd = end - startSeconds
+      if (relativeStart >= relativeEnd) return undefined
+      rebased.push({ start: relativeStart, end: relativeEnd })
+      previousEnds[index] = end
+    }
+    previousOffset = utf16End
+    result.push({
+      id, en, utf16Start, utf16End, passes: rebased,
+      ...(typeof speaker === 'string' && { speaker }),
+      ...(typeof zh === 'string' && { zh }),
+      ...(Array.isArray(questionNumbers) && questionNumbers.includes(questionNo) && { questionNumbers: [questionNo] }),
+    })
+  }
+  return result
+}
+
+const text = value => typeof value === 'string' ? value : ''
+const optionLabels = ['A', 'B', 'C']
+
+function publicMaterial(material, question, clip) {
+  if (!material) return null
+  const { segmentId, transcript, translationZh, topic, summaryZh } = material
+  const sentences = publicSentences(material.sentences, text(transcript), clip, question.questionNo)
+  return {
+    segmentId, questionIds: [question.questionId],
+    transcript: text(transcript), translationZh: text(translationZh), summaryZh: text(summaryZh),
+    topic: { theme: text(topic?.theme), themeGroup: text(topic?.themeGroup), subtopic: text(topic?.subtopic) },
+    ...(sentences && { sentences }),
+  }
+}
+
+function publicAnalysis(analysis) {
+  if (!analysis) return null
+  const { questionId, segmentId, officialAnswer, stemTranslationZh, optionTranslationsZh, evidence, reasonZh, distractors } = analysis
+  return {
+    questionId, segmentId, officialAnswer,
+    stemTranslationZh: text(stemTranslationZh),
+    optionTranslationsZh: Object.fromEntries(optionLabels.map(label => [label, text(optionTranslationsZh?.[label])])),
+    evidence: { quote: text(evidence?.quote) },
+    reasonZh: text(reasonZh),
+    ...(Array.isArray(distractors) && { distractors: distractors.filter(entry => optionLabels.includes(entry?.label))
+      .map(({ label, explanationZh }) => ({ label, explanationZh: text(explanationZh) })) }),
+  }
+}
+
+function publicItem(item, shareId, projection) {
+  const { id, position, source, availability, publication, question, paperTitle } = item
+  const { questionId, questionNo, stem, options, officialAnswer, answer } = question
+  const base = {
+    id, position, source, availability, publication, paperTitle,
+    question: {
+      questionId, questionNo, stem, officialAnswer, answer,
+      options: options.map(({ optionId, label, text }) => ({ optionId, label, text })),
+    },
+  }
+  if (availability === 'changed') return { ...base, currentPublication: item.currentPublication, notice: item.notice }
+  const clip = sharedClip(item, projection.listeningAudio(source.paperId))
+  return {
+    ...base,
+    audio: clip ? {
+      url: `${publicPath}/${shareId}/items/${id}/audio/${clip.clipIdentity}`,
+      segmentId: item.audio.segmentId, firstQuestionId: questionId, questionNumbers: [questionNo],
+      startSeconds: 0, endSeconds: clip.endSeconds - clip.startSeconds,
+    } : null,
+    transcript: typeof item.transcript === 'string' ? item.transcript : null,
+    material: publicMaterial(item.material, question, clip),
+    analysis: publicAnalysis(item.analysis),
+  }
+}
+
+function readAuthorizedClip(context, shareId, itemId, clipIdentity) {
+  const { items, projection } = readPublicNotebook(context, shareId)
+  const item = items.find(entry => entry.id === itemId)
+  if (item?.availability !== 'ready') throw shareNotFound()
+  const clip = sharedClip(item, projection.listeningAudio(item.source.paperId))
+  if (!clip || clip.clipIdentity !== clipIdentity) throw shareNotFound()
+  const { sealed } = boundPublicationPaths(context.paperAssetsDir, clip.source)
+  return { ...clip, root: context.paperAssetsDir, baseDir: sealed.baseDir }
+}
+
+function publicRoute(method, pattern, action) {
+  return defineRoute(method, pattern, async ({ request, response, context, match }) => {
+    response.setHeader('cache-control', 'private, no-store')
+    const read = callback => withPublicationReader(null, context.openDatabase, response, callback)
+    try { await action({ request, response, context, match, read }) }
+    catch (caught) {
+      if (response.destroyed) return
+      const error = caught.code === 'PUBLICATION_NOT_FOUND' ? shareNotFound() : caught
+      if (!error.status) {
+        if (error.errcode === 5 || error.code === 'SQLITE_BUSY') throw error
+        context.sendJson(response, 500, { error: '暂时无法读取听力题本分享。' })
+        return
+      }
+      context.sendJson(response, error.status, { error: error.message, code: error.code })
+    }
+  })
+}
+
+export function createPublicListeningNotebookRoutes() {
+  const cache = createSharedClipCache()
+  const audio = async ({ request, response, context, match: [, shareId, itemId, clipIdentity], read }) => {
+    const check = () => readAuthorizedClip(context, shareId, itemId, clipIdentity)
+    const clip = await read(check)
+    let bytes
+    let failure
+    try { bytes = await cache.get(clip) }
+    catch (error) { failure = error }
+    await read(check)
+    if (failure) throw failure
+    if (!response.destroyed) sendListeningAudioFile(request, response, null, { bytes, cacheControl: 'private, no-store' })
+  }
+  return [
+    publicRoute('GET', detailPattern, async ({ response, context, match: [, shareId], read }) => {
+      const result = await read(() => {
+        const { notebook, items, projection } = readPublicNotebook(context, shareId)
+        return { notebook, items: items.map(item => publicItem(item, shareId, projection)) }
+      })
+      context.sendJson(response, 200, result)
+    }),
+    publicRoute('GET', audioPattern, audio),
+    publicRoute('HEAD', audioPattern, audio),
+  ]
+}

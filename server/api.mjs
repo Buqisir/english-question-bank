@@ -40,6 +40,7 @@ import { defineRoute, readJsonRouteBody, runRoutes } from './router/index.mjs'
 import { ensureMySpaceDatabaseShape, ensureMySpaceFilesRoot } from './my-space/mySpace.mjs'
 import { createMySpaceRoutes } from './my-space/mySpaceRoutes.mjs'
 import { createListeningNotebookRoutes } from './listening-notebook/routes.mjs'
+import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
@@ -3963,6 +3964,7 @@ const AUTH_PUBLIC_ROUTES = [
   { method: 'GET', pattern: /^\/api\/health$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/listen\/[^/]+$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/dictation\/[^/]+$/ },
+  ...publicListeningNotebookRoutes,
   { method: 'GET', pattern: /^\/api\/import-agent-reviews(?:\/.*)?$/ },
   { method: 'POST', pattern: /^\/api\/import-agent-reviews(?:\/.*)?$/ },
   { method: 'PUT', pattern: /^\/api\/import-agent-reviews(?:\/.*)?$/ },
@@ -4091,6 +4093,9 @@ const server = createServer(async (request, response) => {
   }
 
   const url = new URL(request.url, `http://${request.headers.host || '127.0.0.1'}`)
+  if (publicListeningNotebookRoutes.some(route => route.method === request.method && route.pattern.test(url.pathname))) {
+    response.setHeader('cache-control', 'private, no-store')
+  }
 
   try {
     const authResult = applyAuthGate(request, response, url.pathname)

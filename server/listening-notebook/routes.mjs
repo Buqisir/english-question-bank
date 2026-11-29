@@ -1,6 +1,7 @@
 import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from './projection.mjs'
+import { createNotebookShare, createPublicListeningNotebookRoutes } from './sharing.mjs'
 import { listeningNotebookStore, notebookError } from './store.mjs'
 
 const root = '/api/listening-notebooks'
@@ -31,7 +32,7 @@ function selections(input) {
   })
 }
 
-function route(method, path, handle, { json = false, status = 200 } = {}) {
+function notebookRoute(method, path, handle, { json = false, status = 200 } = {}) {
   return defineRoute(method, new RegExp(`^${path}$`), async ({ request, response, context, match }) => {
     response.setHeader('cache-control', 'private, no-store')
     if (context.session?.accountKind !== 'human' || !['owner', 'member'].includes(context.session.role)) {
@@ -49,11 +50,8 @@ function route(method, path, handle, { json = false, status = 200 } = {}) {
           throw invalid('请求正文不是有效的 JSON。')
         }
       }
-      const db = context.openUserDatabase({ readOnly: method === 'GET' })
-      try {
-        const store = listeningNotebookStore(db, context.resolveDataUserId(context))
-        context.sendJson(response, status, handle({ store, context, input, notebookId: match[1], itemId: match[2] }))
-      } finally { db.close() }
+      const result = await handle({ context, response, input, notebookId: match[1], itemId: match[2] })
+      context.sendJson(response, status, result)
     } catch (error) {
       if (response.destroyed) return
       if (error.code === 'TRANSLATION_CSRF') {
@@ -64,6 +62,16 @@ function route(method, path, handle, { json = false, status = 200 } = {}) {
       context.sendJson(response, error.status, { error: error.message, code: error.code })
     }
   })
+}
+
+function route(method, path, handle, options) {
+  return notebookRoute(method, path, ({ context, ...params }) => {
+    const db = context.openUserDatabase({ readOnly: method === 'GET' })
+    try {
+      const store = listeningNotebookStore(db, context.resolveDataUserId(context))
+      return handle({ store, context, ...params })
+    } finally { db.close() }
+  }, options)
 }
 
 export function createListeningNotebookRoutes() {
@@ -82,6 +90,11 @@ export function createListeningNotebookRoutes() {
     route('DELETE', notebookPath, ({ store, notebookId }) => {
       store.delete(notebookId)
       return { deleted: true }
+    }),
+    notebookRoute('POST', `${notebookPath}/share`, createNotebookShare),
+    route('DELETE', `${notebookPath}/share`, ({ store, notebookId }) => {
+      store.revokeShare(notebookId)
+      return { shareId: null }
     }),
     route('POST', `${notebookPath}/items`, ({ store, context, input, notebookId }) => {
       store.notebook(notebookId)
@@ -104,5 +117,6 @@ export function createListeningNotebookRoutes() {
       if (!['up', 'down'].includes(input?.direction)) throw invalid('请选择上移或下移。')
       return { positions: store.move(notebookId, itemId, input.direction) }
     }, { json: true }),
+    ...createPublicListeningNotebookRoutes(),
   ]
 }

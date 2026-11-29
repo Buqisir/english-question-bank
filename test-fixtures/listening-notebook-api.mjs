@@ -1,22 +1,25 @@
 import '../scripts/lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape, setUserAccountKind } from '../server/auth/auth.mjs'
 import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
+import { createSharedClipCache } from '../server/listening-notebook/shareAudio.mjs'
+import { ensureListeningNotebookDatabaseShape } from '../server/listening-notebook/store.mjs'
 import { ensureCanonicalPublicationDatabaseShape, recordCanonicalPublicationCurrent, snapshotCanonicalReviewCompilation } from '../server/paper-canonical/publication.mjs'
 import { LISTENING_AUDIO_PATHS } from '../server/paper-import/listeningAudioEvidence.mjs'
 import { importCanonicalCandidate, rederiveConfirmedCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
-import { digestJson } from '../shared/paper-canonical/stable.mjs'
+import { digestJson, sha256 } from '../shared/paper-canonical/stable.mjs'
 import { addUnofficialListening } from '../scripts/verify-nck1-source-materialization.mjs'
 
 const repository = path.resolve(import.meta.dirname, '..')
 const api = '/api/listening-notebooks'
+const sharingApi = '/api/public/listening-notebooks'
 const fixtureA = 'paper-notebook-alpha'
 const fixtureB = 'paper-notebook-bravo'
 const unofficialPaper = 'paper-notebook-unofficial'
@@ -28,17 +31,17 @@ function put(root, relative, bytes) {
   writeFileSync(file, bytes)
 }
 
-function compileUnofficialListening(sourceInput) {
+function compileFixtureListening(sourceInput, unofficial) {
   const materialization = JSON.parse(Buffer.from(sourceInput.materializationBytes))
   const { listeningAudio, documents } = sourceInput
-  const { documentId, bytes } = addUnofficialListening(materialization, paragraphs => {
+  const supplemental = unofficial ? addUnofficialListening(materialization, paragraphs => {
     paragraphs[1] = `录音 SHA-256：${listeningAudio.sha256}`
     return paragraphs
-  })
+  }) : null
   const { candidate, issues } = importCanonicalCandidate({
     ...sourceInput,
     materializationBytes: Buffer.from(JSON.stringify(materialization)),
-    documents: [...documents, { documentId, bytes }],
+    documents: supplemental ? [...documents, { documentId: supplemental.documentId, bytes: supplemental.bytes }] : documents,
   })
   assert.deepEqual(issues, [])
   const confirmed = rederiveConfirmedCanonicalCandidate(candidate, {
@@ -48,9 +51,143 @@ function compileUnofficialListening(sourceInput) {
     confirmed: true,
   })
   assert.equal(confirmed.compilation?.disposition, 'ready', JSON.stringify(confirmed.unresolvedIssues))
-  const answers = confirmed.compilation.artifacts.sourceCapture.assertions.filter(entry => entry.questionId === questionId(6))
-  assert.deepEqual(answers.map(({ authority, answer }) => ({ authority, answer })), [{ authority: 'unofficial', answer: 'A' }])
+  if (unofficial) {
+    const answers = confirmed.compilation.artifacts.sourceCapture.assertions.filter(entry => entry.questionId === questionId(6))
+    assert.deepEqual(answers.map(({ authority, answer }) => ({ authority, answer })), [{ authority: 'unofficial', answer: 'A' }])
+  }
   return confirmed.compilation
+}
+
+async function createEncodingGate(directory, ffmpeg) {
+  let queued
+  let held
+  let calls = 0
+  const server = createServer((_request, response) => {
+    calls++
+    if (!queued) return response.end('run')
+    held = response
+    const notify = queued
+    queued = null
+    notify()
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const command = path.join(directory, 'bin/ffmpeg')
+  put(directory, 'bin/ffmpeg', `#!${process.execPath}
+const { spawn } = require('node:child_process')
+const { writeFileSync } = require('node:fs')
+;(async () => {
+  const response = await fetch('http://127.0.0.1:${server.address().port}/', { method: 'POST' })
+  const mode = await response.text()
+  if (mode === 'empty') {
+    writeFileSync(process.argv.at(-1), Buffer.alloc(0))
+    process.stdin.resume()
+    return
+  }
+  if (mode === 'missing') { process.exitCode = 127; return }
+  const child = spawn(${JSON.stringify(ffmpeg)}, process.argv.slice(2), { stdio: 'inherit' })
+  child.on('exit', code => { process.exitCode = code ?? 1 })
+})().catch(() => { process.exitCode = 1 })
+`)
+  chmodSync(command, 0o700)
+  return {
+    bin: path.dirname(command),
+    get calls() { return calls },
+    pause() {
+      assert.equal(queued, undefined)
+      return new Promise(resolve => { queued = resolve })
+    },
+    release(mode = 'run') {
+      assert(held)
+      held.end(mode)
+      held = null
+      queued = undefined
+    },
+    async close() {
+      if (held) held.end('missing')
+      await new Promise(resolve => server.close(resolve))
+    },
+  }
+}
+
+async function waitForEncoding(arrived) {
+  let timer
+  try {
+    await Promise.race([arrived, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('No ffmpeg invocation reached the gate')), 10_000)
+    })])
+  } finally { clearTimeout(timer) }
+}
+
+function assertClipTone(ffmpeg, mp3, duration) {
+  const pcm = execFileSync(ffmpeg, ['-v', 'error', '-i', 'pipe:0', '-f', 's16le', '-ac', '1', '-ar', '44100', 'pipe:1'],
+    { input: mp3 })
+  const seconds = pcm.length / 2 / 44100
+  assert.ok(Math.abs(seconds - duration) < 0.045, `decoded duration ${seconds}, expected ${duration}`)
+  function power(frequency, center) {
+    let real = 0
+    let imaginary = 0
+    for (let sample = Math.floor((center - 0.025) * 44100); sample < (center + 0.025) * 44100; sample++) {
+      const value = pcm.readInt16LE(sample * 2)
+      const angle = sample * 2 * Math.PI * frequency / 44100
+      real += value * Math.cos(angle)
+      imaginary += value * Math.sin(angle)
+    }
+    return Math.hypot(real, imaginary)
+  }
+  for (const center of [0.04, duration / 2, duration - 0.04]) {
+    const segment = power(760, center)
+    assert.ok(segment > 100_000 && segment > 20 * Math.max(power(330, center), power(1320, center)),
+      `expected only the selected 760 Hz tone near ${center}s`)
+  }
+}
+
+async function verifyClipCache(root, gate, source) {
+  const baseDir = path.join(root, source.paperId, 'versions', source.versionName)
+  const input = readFileSync(path.join(baseDir, 'listening/playback.mp3'))
+  const clip = { root, baseDir, byteLength: input.length, sourceSha256: sha256(input),
+    startSeconds: 2, endSeconds: 3.5, clipIdentity: 'first' }
+  const other = { ...clip, endSeconds: 3.25, clipIdentity: 'second' }
+  const unavailable = { code: 'LISTENING_NOTEBOOK_AUDIO_UNAVAILABLE', status: 503 }
+  const originalPath = process.env.PATH
+  process.env.PATH = `${gate.bin}${path.delimiter}${originalPath}`
+  try {
+    const cache = createSharedClipCache({ maxEntries: 1, maxConcurrent: 1 })
+    const calls = gate.calls
+    const arrived = gate.pause()
+    const first = cache.get(clip)
+    const duplicate = cache.get(clip)
+    await waitForEncoding(arrived)
+    try {
+      await assert.rejects(cache.get(other), unavailable)
+      assert.equal(gate.calls, calls + 1)
+    } finally { gate.release() }
+    const buffer = await first
+    assert.equal(await duplicate, buffer)
+    assert.equal(await cache.get(clip), buffer)
+    await assert.rejects(cache.get({ ...clip, byteLength: input.length - 1 }), unavailable)
+    const heldBytes = Buffer.from(buffer)
+    await cache.get(other)
+    assert.deepEqual(buffer, heldBytes, 'eviction keeps the already bound response bytes')
+    const regenerated = await cache.get(clip)
+    assert.notEqual(regenerated, buffer)
+    assert.deepEqual(regenerated, heldBytes)
+    assert.equal(gate.calls, calls + 3)
+    await assert.rejects(cache.get({ ...clip, startSeconds: 15, endSeconds: 16, clipIdentity: 'empty' }), unavailable)
+
+    const timeout = createSharedClipCache({ maxConcurrent: 1, timeoutMs: 1500 })
+    const stalled = gate.pause()
+    const failure = assert.rejects(timeout.get(clip), unavailable)
+    await waitForEncoding(stalled)
+    try { await failure }
+    finally { gate.release('missing') }
+    assert.deepEqual(await timeout.get(clip), buffer)
+
+    process.env.PATH = path.join(gate.bin, 'missing')
+    await assert.rejects(createSharedClipCache().get(clip), unavailable)
+  } finally {
+    process.env.PATH = originalPath
+  }
+  console.log('PASS shared clip cache: source length, same-key dedupe, concurrency bound, eviction, empty trim, timeout and missing ffmpeg')
 }
 
 export async function verifyListeningNotebookApi() {
@@ -60,6 +197,7 @@ export async function verifyListeningNotebookApi() {
   if (oldMode === undefined) delete process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
   else process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = oldMode
 
+  const ffmpeg = execFileSync('which', ['ffmpeg'], { encoding: 'utf8' }).trim()
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-listening-notebook-api-'))
   const assets = path.join(directory, 'assets')
   const bankPath = path.join(directory, 'bank.sqlite')
@@ -67,19 +205,47 @@ export async function verifyListeningNotebookApi() {
   const bank = new DatabaseSync(bankPath)
   const users = new DatabaseSync(userPath)
   let child
+  let gate
 
   // Construct exact, validator-readable Canonical versions with the repository's
   // sealed publication builder. Only the fixture installs the files and rows.
-  function publish(paperId, version, { visibility = 'public', listening = true, analysis = false, unofficial = false } = {}) {
+  function makeCurrent(ref, visibility) {
+    if (visibility === 'public') put(path.join(assets, ref.paperId), 'latest/canonical-paper-publication-ref-v1.json', JSON.stringify(ref))
+    bank.exec('BEGIN IMMEDIATE')
+    bank.prepare('UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?').run(ref.paperId)
+    recordCanonicalPublicationCurrent(bank, ref, visibility)
+    bank.exec('COMMIT')
+  }
+
+  function publish(paperId, version, { visibility = 'public', listening = true, analysis = false, unofficial = false, current = true } = {}) {
     const versionName = `v${version}`
     const openingListeningText = version === 2 ? 'We will meet at the station before lunch.' : undefined
     const { projection, reviewRoot } = makeReviewRoot(path.join(directory, `${paperId}-${versionName}`), paperId,
       undefined, { listening, openingListeningText })
-    const compilation = unofficial ? compileUnofficialListening(projection.sourceInput) : projection.compilation
+    const threeTones = paperId === fixtureB && listening
+    const startSeconds = version === 1 ? 1.5 : 2
+    const endSeconds = version + 1.5
+    let playbackFile = path.join(reviewRoot, LISTENING_AUDIO_PATHS.playback)
+    if (threeTones) {
+      playbackFile = path.join(reviewRoot, '..', 'three-tone.mp3')
+      execFileSync(ffmpeg, [
+        '-v', 'error',
+        ...[[330, startSeconds], [760, endSeconds - startSeconds], [1320, 12 - endSeconds]]
+          .flatMap(([frequency, duration]) => ['-f', 'lavfi', '-i', `sine=frequency=${frequency}:duration=${duration}`]),
+        '-filter_complex', '[0:a][1:a][2:a]concat=n=3:v=0:a=1', '-c:a', 'libmp3lame', playbackFile,
+      ])
+    }
+    const listeningAudioBytes = listening ? readFileSync(playbackFile) : null
+    const sourceInput = threeTones ? {
+      ...projection.sourceInput,
+      listeningAudio: { ...projection.sourceInput.listeningAudio,
+        sha256: sha256(listeningAudioBytes), byteLength: listeningAudioBytes.length },
+    } : projection.sourceInput
+    const compilation = unofficial || threeTones ? compileFixtureListening(sourceInput, unofficial) : projection.compilation
     const document = compilation.artifacts.sourceCapture.documents.find(entry => entry.inputKey === 'nck1_source_materialization')
     const sealed = snapshotCanonicalReviewCompilation({
       compilation, sourceAssetVersion: version, sourceAsset: Buffer.from(document.encodedBytes, 'base64'),
-      listeningAudioBytes: listening ? readFileSync(path.join(reviewRoot, LISTENING_AUDIO_PATHS.playback)) : null,
+      listeningAudioBytes,
     })
     const { manifest } = sealed
     const ref = { paperId, versionName, sourceAssetVersion: version, publicationDigest: manifest.publicationDigest }
@@ -96,7 +262,7 @@ export async function verifyListeningNotebookApi() {
         segments: [
           { segmentId: 'text:1', questionNumbers: [1], firstQuestionId: questionId(1), startSeconds: 0.2, endSeconds: 1.2 },
           { segmentId: 'text:6', questionNumbers: [6, 7, 8], firstQuestionId: questionId(6),
-            startSeconds: version === 1 ? 1.5 : 2, endSeconds: version + 1.5 },
+            startSeconds, endSeconds },
         ],
       }
       put(archive, 'listening/playback-ui-v1.json', JSON.stringify({ ...playback, digest: digestJson(playback) }))
@@ -104,16 +270,11 @@ export async function verifyListeningNotebookApi() {
     if (analysis) {
       const sidecar = projection.analysisSidecars['listening-analysis-v1.json']
       sidecar.sourceAssetVersion = version
-      sidecar.questions[questionId(6)].officialAnswer = 'C'
+      sidecar.questions[questionId(6)].officialAnswer = paperId === fixtureA ? 'C' : 'A'
       sidecar.questions[questionId(6)].reasonZh = '第二版合成讲评'
       put(archive, 'analyses/listening-analysis-v1.json', JSON.stringify(sidecar))
     }
-    if (visibility === 'public') put(paperRoot, 'latest/canonical-paper-publication-ref-v1.json', JSON.stringify(ref))
-    bank.exec('BEGIN IMMEDIATE')
-    // The access fixture includes a public successor of a staff archive.
-    bank.prepare('UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?').run(paperId)
-    recordCanonicalPublicationCurrent(bank, ref, visibility)
-    bank.exec('COMMIT')
+    if (current) makeCurrent(ref, visibility)
     return ref
   }
 
@@ -133,7 +294,7 @@ export async function verifyListeningNotebookApi() {
     setUserAccountKind(users, agent.id, 'import_agent')
     const bearer = { headers: { authorization: `Bearer ${createAgentToken(users, { name: 'notebook fixture' }).token}` } }
     const a1 = publish(fixtureA, 1, { visibility: 'staff' })
-    const b1 = publish(fixtureB, 1)
+    const b1 = publish(fixtureB, 1, { analysis: true })
     const unofficialV1 = publish(unofficialPaper, 1, { unofficial: true })
     assert.equal(existsSync(path.join(assets, fixtureA, 'latest')), false)
 
@@ -142,8 +303,18 @@ export async function verifyListeningNotebookApi() {
     const { port } = reservation.address()
     await new Promise(resolve => reservation.close(resolve))
     const origin = `http://127.0.0.1:${port}`
+    ensureListeningNotebookDatabaseShape(users)
+    users.prepare('INSERT INTO listening_notebooks (id, user_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
+      .run('legacy-notebook', owner.id, '旧题本', '2026-01-01', '2026-01-01')
+    users.prepare(`INSERT INTO listening_notebook_items
+      (id, notebook_id, paper_id, group_id, question_id, version_name, source_asset_version, publication_digest, snapshot_json, position, added_at)
+      VALUES ('legacy-item', 'legacy-notebook', ?, ?, ?, 'v1', 1, ?, '{}', 0, '2026-01-01')`)
+      .run(fixtureB, `group:${fixtureB}:listening.long-form`, questionId(6), b1.publicationDigest)
+    users.exec('DROP INDEX idx_listening_notebooks_share; ALTER TABLE listening_notebooks DROP COLUMN share_id')
+    gate = await createEncodingGate(directory, ffmpeg)
     child = spawn(process.execPath, ['server/api.mjs'], { cwd: repository, env: {
-      ...process.env, QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_DB: bankPath,
+      ...process.env, PATH: `${gate.bin}${path.delimiter}${process.env.PATH}`,
+      QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_DB: bankPath,
       USER_DATA_DB: userPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets, QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
       QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'ops.sqlite'),
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'blobs'), QUESTION_BANK_FILE_STORE: 'local',
@@ -163,7 +334,9 @@ export async function verifyListeningNotebookApi() {
       })
       const json = await response.json()
       assert.equal(response.status, status, `${method} ${route}: ${JSON.stringify(json).slice(0, 300)}`)
-      if (actor === owner || actor === member) assert.equal(response.headers.get('cache-control'), 'private, no-store')
+      if (actor === owner || actor === member || route.startsWith(`${sharingApi}/`)) {
+        assert.equal(response.headers.get('cache-control'), 'private, no-store')
+      }
       return json
     }
 
@@ -177,6 +350,17 @@ export async function verifyListeningNotebookApi() {
     const a6 = select(a1, 6)
     const a7 = select(a1, 7)
     const b6 = select(b1, 6)
+
+    const legacyPath = `${api}/legacy-notebook`
+    const legacyShare = await request(owner, `${legacyPath}/share`, 200, { method: 'POST' })
+    assert.match(legacyShare.shareId, /^[A-Za-z0-9_-]{43}$/)
+    assert.equal((await open(owner, legacyPath)).items[0].id, 'legacy-item')
+    ensureListeningNotebookDatabaseShape(users)
+    ensureListeningNotebookDatabaseShape(users)
+    assert.equal((await open(owner, legacyPath)).notebook.shareId, legacyShare.shareId)
+    const index = users.prepare("SELECT sql FROM sqlite_schema WHERE name = 'idx_listening_notebooks_share'").get()
+    assert.match(index.sql, /UNIQUE INDEX .*WHERE share_id IS NOT NULL/s)
+    await request(owner, legacyPath, 200, { method: 'DELETE' })
 
     await request(null, api, 401)
     await request(agent, api, 403)
@@ -320,12 +504,266 @@ export async function verifyListeningNotebookApi() {
     await assertHidden()
     setDigest.run(a3.publicationDigest, fixtureA, 'v3')
 
+    const share = (actor, notebook, status = 200, options = {}) =>
+      request(actor, `${notebook}/share`, status, { method: 'POST', ...options })
+    const revoke = (actor, notebook, status = 200, options = {}) =>
+      request(actor, `${notebook}/share`, status, { method: 'DELETE', ...options })
+    const sharedPath = token => `${sharingApi}/${token}`
+    const shared = (url, status = 200, actor = null) => request(actor, url, status)
+    const shareMissing = await shared(sharedPath('bogus'), 404)
+    assert.equal(shareMissing.code, 'LISTENING_NOTEBOOK_SHARE_NOT_FOUND')
+    const audio = async (url, status, { method = 'GET', range, actor = null } = {}) => {
+      const response = await fetch(origin + url, {
+        method, headers: { ...actor?.headers, ...(range && { range }) }, signal: AbortSignal.timeout(20_000),
+      })
+      assert.equal(response.status, status, `${method} ${url}`)
+      assert.equal(response.headers.get('cache-control'), 'private, no-store')
+      if (status === 404 && method === 'GET') assert.deepEqual(await response.json(), shareMissing)
+      return response
+    }
+    async function staleAudio(url) {
+      await audio(url, 404)
+      assert.equal(await (await audio(url, 404, { method: 'HEAD', actor: owner })).text(), '')
+      await audio(url, 404, { range: 'bytes=0-7' })
+    }
+
+    assert.deepEqual(await share(member, ownerPath, 404), missing)
+    assert.deepEqual(await revoke(owner, memberPath, 404), missing)
+    assert.equal((await share(null, memberPath, 401)).error, 'not_authenticated')
+    for (const action of [share, revoke]) {
+      assert.equal((await action(member, memberPath, 403, { requestOrigin: 'https://other.invalid' })).code, 'same_origin_required')
+    }
+    const sharedMemberPath = sharedPath((await share(member, memberPath)).shareId)
+    const oldSnapshotClip = (await shared(sharedMemberPath)).items.find(item => item.id === unofficialItem.id).audio.url
     publish(unofficialPaper, 2, { listening: false })
     const unofficialSnapshot = (await open(member, memberPath)).items.find(item => item.id === unofficialItem.id)
     assert.equal(unofficialSnapshot.availability, 'changed')
     assert.equal(unofficialSnapshot.question.officialAnswer, null)
     assert.equal(unofficialSnapshot.question.answer, 'A')
     assert.equal(Object.hasOwn(unofficialSnapshot, 'audio'), false)
+    const memberView = await shared(sharedMemberPath)
+    assert.deepEqual(memberView.notebook, { id: memberNotebook.id, name: '练习本', itemCount: 2 })
+    const publicSnapshot = memberView.items.find(item => item.id === unofficialItem.id)
+    assert.equal(publicSnapshot.availability, 'changed')
+    assert.deepEqual(publicSnapshot.question, unofficialSnapshot.question)
+    assert.equal(Object.hasOwn(publicSnapshot, 'audio'), false)
+    await staleAudio(oldSnapshotClip)
+
+    const practicePath = `${api}/${(await create(owner, '匿名练习')).id}`
+    const { items: [practice, practiceOpening] } = await add(owner, practicePath, [b6, select(b1, 1)])
+    const [initialShare, repeatedShare] = await Promise.all([share(owner, practicePath), share(owner, practicePath)])
+    assert.match(initialShare.shareId, /^[A-Za-z0-9_-]{43}$/)
+    assert.deepEqual(repeatedShare, initialShare)
+    assert.equal((await open(owner, practicePath)).notebook.shareId, initialShare.shareId)
+    assert.throws(() => users.prepare('UPDATE listening_notebooks SET share_id = ? WHERE id = ?')
+      .run(initialShare.shareId, memberNotebook.id), /UNIQUE constraint/)
+    const practiceUrl = sharedPath(initialShare.shareId)
+
+    const currentVersion = bank.prepare('UPDATE canonical_paper_publications SET is_current = (version_name = ?) WHERE paper_id = ?')
+    currentVersion.run('v2', fixtureA)
+    const b1Archive = path.join(assets, fixtureB, 'versions', 'v1')
+    const sidecarPath = path.join(b1Archive, 'analyses/listening-analysis-v1.json')
+    const sidecar = JSON.parse(readFileSync(sidecarPath))
+    const material = sidecar.materials['text:6']
+    material.transcript = 'Hello. Goodbye.'
+    material.privateAssetUrl = '/paper-assets/whole.mp3'
+    material.topic.privateAssetUrl = material.privateAssetUrl
+    material.sentences = [
+      { id: 's1', en: 'Hello.', utf16Start: 0, utf16End: 6, questionNumbers: [6, 7], privateAssetUrl: material.privateAssetUrl,
+        passes: [{ start: 1.5, end: 1.625, privateAssetUrl: material.privateAssetUrl }, { start: 2, end: 2.125 }] },
+      { id: 's2', en: 'Goodbye.', utf16Start: 7, utf16End: 15, questionNumbers: [8],
+        passes: [{ start: 1.625, end: 1.75 }, { start: 2.125, end: 2.25 }] },
+    ]
+    const analysis = sidecar.questions[questionId(6)]
+    analysis.evidence.privateAssetUrl = material.privateAssetUrl
+    analysis.optionTranslationsZh.D = material.privateAssetUrl
+    analysis.groupAnswers = { 7: 'A', 8: 'B' }
+    const writeSidecar = () => writeFileSync(sidecarPath, JSON.stringify(sidecar))
+    writeSidecar()
+    const playbackUiPath = path.join(b1Archive, 'listening/playback-ui-v1.json')
+    const { digest: originalUiDigest, ...playbackUi } = JSON.parse(readFileSync(playbackUiPath))
+    const segment = playbackUi.segments.find(entry => entry.segmentId === 'text:6')
+    const writePlaybackUi = () => writeFileSync(playbackUiPath, JSON.stringify({ ...playbackUi, digest: digestJson(playbackUi) }))
+
+    const beforeClips = gate.calls
+    const firstPublic = await shared(practiceUrl)
+    assert.deepEqual(await shared(practiceUrl, 200, owner), firstPublic)
+    assert.equal(gate.calls, beforeClips)
+    assert.equal(JSON.stringify(firstPublic).includes('/paper-assets/'), false)
+    assert.equal(JSON.stringify(firstPublic).includes(owner.id), false)
+    const [publicItem, publicOpening] = firstPublic.items
+    assert.equal(publicItem.id, practice.id)
+    assert.equal(Object.hasOwn(publicItem, 'addedAt'), false)
+    assert.deepEqual(publicItem.audio, {
+      url: publicItem.audio.url, segmentId: 'text:6', firstQuestionId: questionId(6),
+      questionNumbers: [6], startSeconds: 0, endSeconds: 1,
+    })
+    assert.match(publicItem.audio.url, new RegExp(`^${practiceUrl}/items/${practice.id}/audio/[a-f0-9]{64}$`))
+    assert.deepEqual(publicItem.material.questionIds, [questionId(6)])
+    assert.deepEqual(publicItem.material.sentences, [
+      { id: 's1', en: 'Hello.', utf16Start: 0, utf16End: 6, questionNumbers: [6],
+        passes: [{ start: 0, end: 0.125 }, { start: 0.5, end: 0.625 }] },
+      { id: 's2', en: 'Goodbye.', utf16Start: 7, utf16End: 15,
+        passes: [{ start: 0.125, end: 0.25 }, { start: 0.625, end: 0.75 }] },
+    ])
+    assert.deepEqual(Object.keys(publicItem.analysis.optionTranslationsZh), ['A', 'B', 'C'])
+    assert.deepEqual(Object.keys(publicItem.analysis.evidence), ['quote'])
+    assert.equal(Object.hasOwn(publicItem.analysis, 'groupAnswers'), false)
+    assert.equal(publicOpening.id, practiceOpening.id)
+    material.sentences[1].passes[1].end = 2.51
+    writeSidecar()
+    const downgraded = (await shared(practiceUrl)).items[0].material
+    assert.equal(Object.hasOwn(downgraded, 'sentences'), false)
+    assert.equal(downgraded.transcript, material.transcript)
+    material.sentences[1].passes[1].end = 2.25
+    writeSidecar()
+    playbackUi.segments = playbackUi.segments.filter(entry => entry !== segment)
+    writePlaybackUi()
+    const noAudio = (await shared(practiceUrl)).items[0]
+    assert.equal(noAudio.audio, null)
+    assert.equal(Object.hasOwn(noAudio.material, 'sentences'), false)
+    assert.equal(noAudio.material.transcript, material.transcript)
+    playbackUi.segments.push(segment)
+    assert.equal(digestJson(playbackUi), originalUiDigest)
+    writePlaybackUi()
+
+    const clipUrl = publicItem.audio.url
+    const fullClipResponse = await audio(clipUrl, 200)
+    assert.equal(fullClipResponse.headers.get('content-type'), 'audio/mpeg')
+    const fullClip = Buffer.from(await fullClipResponse.arrayBuffer())
+    assertClipTone(ffmpeg, fullClip, 1)
+    const hotCalls = gate.calls
+    const checkedHead = await audio(clipUrl, 200, { method: 'HEAD', actor: owner })
+    assert.equal(Number(checkedHead.headers.get('content-length')), fullClip.length)
+    assert.equal(await checkedHead.text(), '')
+    const range = await audio(clipUrl, 206, { range: 'bytes=2-7' })
+    assert.equal(range.headers.get('content-range'), `bytes 2-7/${fullClip.length}`)
+    assert.deepEqual(Buffer.from(await range.arrayBuffer()), fullClip.subarray(2, 8))
+    const badRange = await audio(clipUrl, 416, { range: 'bytes=9999999-' })
+    assert.equal(badRange.headers.get('content-range'), `bytes */${fullClip.length}`)
+    assert.equal(gate.calls, hotCalls)
+
+    const playbackFile = path.join(b1Archive, 'listening/playback.mp3')
+    const savedPlayback = readFileSync(playbackFile)
+    const tampered = Buffer.from(savedPlayback)
+    tampered[tampered.length - 1] ^= 1
+    writeFileSync(playbackFile, tampered)
+    const tamperedResponse = await fetch(origin + clipUrl)
+    assert.ok([404, 503].includes(tamperedResponse.status))
+    assert.equal(tamperedResponse.headers.get('cache-control'), 'private, no-store')
+    assert.match(tamperedResponse.headers.get('content-type'), /json/)
+    writeFileSync(playbackFile, savedPlayback)
+    renameSync(playbackFile, path.join(directory, 'original.mp3'))
+    try {
+      symlinkSync(path.join(directory, 'original.mp3'), playbackFile)
+      const escapedResponse = await fetch(origin + clipUrl)
+      assert.ok([404, 503].includes(escapedResponse.status))
+      assert.equal(escapedResponse.headers.get('cache-control'), 'private, no-store')
+    } finally {
+      rmSync(playbackFile)
+      renameSync(path.join(directory, 'original.mp3'), playbackFile)
+    }
+
+    const itemUrl = `${practicePath}/items/${practice.id}`
+    const currentClip = async url => (await shared(url)).items.find(item => item.id === practice.id).audio.url
+    async function duringEncoding(url, mutation, status = 404, mode = 'run') {
+      const arrived = gate.pause()
+      const pending = audio(url, status).then(response => ({ response }), error => ({ error }))
+      await waitForEncoding(arrived)
+      try { await mutation() }
+      finally { gate.release(mode) }
+      const { response, error } = await pending
+      if (error) throw error
+      return response
+    }
+
+    segment.endSeconds = 2.49
+    writePlaybackUi()
+    await duringEncoding(await currentClip(practiceUrl),
+      () => request(owner, itemUrl, 200, { method: 'DELETE' }))
+    assert.deepEqual((await shared(practiceUrl)).items.map(item => item.id), [practiceOpening.id])
+    await request(owner, `${itemUrl}/restore`, 200, { method: 'POST' })
+    segment.endSeconds = 2.48
+    writePlaybackUi()
+    let staffItem
+    await duringEncoding(await currentClip(practiceUrl), async () => {
+      const added = await add(owner, practicePath, [select(a2, 6)])
+      staffItem = added.items[0]
+      for (const actor of [null, owner]) assert.deepEqual(await shared(practiceUrl, 404, actor), shareMissing)
+      assert.equal((await share(owner, practicePath, 409)).code, 'LISTENING_NOTEBOOK_SHARE_UNAVAILABLE')
+    })
+    await request(owner, `${practicePath}/items/${staffItem.id}`, 200, { method: 'DELETE' })
+    segment.endSeconds = 2.47
+    writePlaybackUi()
+    await duringEncoding(await currentClip(practiceUrl), async () => {
+      setVisibility.run('withdrawn', fixtureB, 'v1')
+      assert.deepEqual(await shared(practiceUrl, 404), shareMissing)
+    })
+    setVisibility.run('public', fixtureB, 'v1')
+    segment.endSeconds = 2.5
+    writePlaybackUi()
+    setVisibility.run('staff', fixtureB, 'v1')
+    assert.deepEqual(await shared(practiceUrl, 404, owner), shareMissing)
+    await staleAudio(clipUrl)
+    setVisibility.run('public', fixtureB, 'v1')
+
+    segment.endSeconds = 2.46
+    writePlaybackUi()
+    const revokedClip = await currentClip(practiceUrl)
+    await duringEncoding(revokedClip, async () => {
+      assert.deepEqual(await revoke(owner, practicePath), { shareId: null })
+      assert.equal((await open(owner, practicePath)).notebook.shareId, null)
+    })
+    assert.deepEqual(await shared(practiceUrl, 404), shareMissing)
+    await staleAudio(revokedClip)
+    const callsBeforeRebuild = gate.calls
+    const replacement = (await share(owner, practicePath)).shareId
+    assert.notEqual(replacement, initialShare.shareId)
+    const replaceUrl = sharedPath(replacement)
+    await staleAudio(clipUrl)
+    const { items: [beforeVersion, coldOpening] } = await shared(replaceUrl)
+    await audio(beforeVersion.audio.url, 200)
+    assert.equal(gate.calls, callsBeforeRebuild)
+    segment.endSeconds = 2.5
+    writePlaybackUi()
+    const hotV1 = await currentClip(replaceUrl)
+    await audio(hotV1, 200)
+    segment.endSeconds = 2.45
+    writePlaybackUi()
+    const inFlightV1 = await currentClip(replaceUrl)
+    const b2 = publish(fixtureB, 2, { current: false })
+    await duringEncoding(inFlightV1, () => makeCurrent(b2, 'public'))
+    const v2Item = (await shared(replaceUrl)).items[0]
+    assert.equal(v2Item.publication.publicationDigest, b2.publicationDigest)
+    assert.equal(v2Item.audio.endSeconds, 1.5)
+    assert.notEqual(v2Item.audio.url, beforeVersion.audio.url)
+    const callsAfterVersion = gate.calls
+    for (const expired of [hotV1, coldOpening.audio.url, inFlightV1]) await staleAudio(expired)
+    assert.equal(gate.calls, callsAfterVersion)
+    const failedClip = await duringEncoding(v2Item.audio.url, () => {}, 503, 'empty')
+    assert.equal((await failedClip.json()).code, 'LISTENING_NOTEBOOK_AUDIO_UNAVAILABLE')
+    const missingFfmpeg = await duringEncoding(v2Item.audio.url, () => {}, 503, 'missing')
+    assert.equal((await missingFfmpeg.json()).code, 'LISTENING_NOTEBOOK_AUDIO_UNAVAILABLE')
+    const v2Clip = Buffer.from(await (await audio(v2Item.audio.url, 200)).arrayBuffer())
+    assert.equal(v2Item.analysis, null)
+    assert.equal(v2Item.question.answer, 'A')
+    assertClipTone(ffmpeg, v2Clip, 1.5)
+
+    setVisibility.run('public', fixtureA, 'v2')
+    put(path.join(assets, fixtureA), 'latest/canonical-paper-publication-ref-v1.json', JSON.stringify(a2))
+    const staffArchiveUrl = sharedPath((await share(owner, ownerPath)).shareId)
+    await shared(staffArchiveUrl)
+    currentVersion.run('v3', fixtureA)
+    put(path.join(assets, fixtureA), 'latest/canonical-paper-publication-ref-v1.json', JSON.stringify(a3))
+    setVisibility.run('staff', fixtureA, 'v2')
+    assert.deepEqual(await shared(staffArchiveUrl, 404, owner), shareMissing)
+    assert.equal((await share(owner, ownerPath, 409)).code, 'LISTENING_NOTEBOOK_SHARE_UNAVAILABLE')
+    assert.deepEqual(await revoke(owner, ownerPath), { shareId: null })
+    await request(owner, practicePath, 200, { method: 'DELETE' })
+    assert.deepEqual(await shared(replaceUrl, 404), shareMissing)
+    await staleAudio(v2Item.audio.url)
+    console.log('PASS shared listening notebook HTTP: migration, ownership, public-only projection, timed whitelist, exact audio, stale URLs and five await races')
+    await verifyClipCache(assets, gate, b2)
 
     await request(owner, itemPath, 200, { method: 'DELETE' })
     await request(owner, ownerPath, 200, { method: 'DELETE' })
@@ -340,6 +778,7 @@ export async function verifyListeningNotebookApi() {
       child.kill()
       await exited
     }
+    if (gate) await gate.close()
     users.close()
     bank.close()
     rmSync(directory, { recursive: true, force: true })

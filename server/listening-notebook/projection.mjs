@@ -171,5 +171,9 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
     }
   }
 
-  return { selection, present }
+  return {
+    selection,
+    present,
+    listeningAudio: paperId => current(paperId)?.consumption.listeningAudio,
+  }
 }
