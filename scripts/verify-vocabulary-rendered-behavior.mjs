@@ -496,7 +496,7 @@ async function installApiFixtures(page, {
         await route.fulfill({ status: 404, json: { message: '没有找到这份听写练习。' } })
       } else {
         const count = Number(shareId?.replace('share-', ''))
-        assert.ok([1, 15, 60].includes(count), `Unexpected public dictation fixture share: ${shareId}`)
+        assert.ok([1, 2, 15, 60].includes(count), `Unexpected public dictation fixture share: ${shareId}`)
         await route.fulfill({ json: { vocabularySet: {
           title: `固定生词组 ${count} 词`,
           entryCount: count,
@@ -1370,8 +1370,8 @@ async function verifyDictationPlayer(page) {
     }
     HTMLMediaElement.prototype.load = function load() {}
   })
-  await page.goto(`${origin}/vocabulary/dictation/share-1?accent=british`, { waitUntil: 'networkidle' })
-  await page.getByRole('heading', { name: '固定生词组 1 词' }).waitFor()
+  await page.goto(`${origin}/vocabulary/dictation/share-2?accent=british`, { waitUntil: 'networkidle' })
+  await page.getByRole('heading', { name: '固定生词组 2 词' }).waitFor()
   assert.equal(await page.locator('audio').count(), 1)
   assert.equal(await page.getByText('about', { exact: true }).count(), 0)
   assert.equal(await page.getByRole('button', { name: '2遍' }).getAttribute('aria-pressed'), 'true')
@@ -1379,12 +1379,13 @@ async function verifyDictationPlayer(page) {
   assert.equal(await page.getByRole('slider', { name: '播放音量' }).count(), 1)
   await page.screenshot({ path: path.join(evidenceRoot, 'dictation-player-mobile-390x844.png'), fullPage: true })
 
+  await page.getByRole('button', { name: '下一题' }).click()
   await page.getByRole('button', { name: '开始听写' }).click()
   await page.getByText('3 秒后开始', { exact: true }).waitFor()
   await page.waitForFunction(() => window.__dictationAudioLog.some((item) => item.type === 'play'), undefined, { timeout: 4_500 })
   const audio = page.locator('audio')
   let plays = await page.evaluate(() => window.__dictationAudioLog.filter((item) => item.type === 'play'))
-  assert.equal(plays.at(-1).src, '/vocabulary-assets/wanwei-round-one-v1/audio/eqb-british-cori-high-v1/fixture-0001.mp3')
+  assert.equal(plays.at(-1).src, '/vocabulary-assets/wanwei-round-one-v1/audio/eqb-british-cori-high-v1/fixture-0002.mp3')
   const firstEndAt = await audio.evaluate((node) => {
     const at = performance.now()
     node.dispatchEvent(new Event('ended'))
