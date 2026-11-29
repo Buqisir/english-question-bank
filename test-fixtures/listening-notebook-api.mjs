@@ -11,18 +11,46 @@ import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape, s
 import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
 import { ensureCanonicalPublicationDatabaseShape, recordCanonicalPublicationCurrent, snapshotCanonicalReviewCompilation } from '../server/paper-canonical/publication.mjs'
 import { LISTENING_AUDIO_PATHS } from '../server/paper-import/listeningAudioEvidence.mjs'
+import { importCanonicalCandidate, rederiveConfirmedCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
 import { digestJson } from '../shared/paper-canonical/stable.mjs'
+import { addUnofficialListening } from '../scripts/verify-nck1-source-materialization.mjs'
 
 const repository = path.resolve(import.meta.dirname, '..')
 const api = '/api/listening-notebooks'
 const fixtureA = 'paper-notebook-alpha'
 const fixtureB = 'paper-notebook-bravo'
+const unofficialPaper = 'paper-notebook-unofficial'
 const questionId = number => `question:listening:${number}`
 
 function put(root, relative, bytes) {
   const file = path.join(root, relative)
   mkdirSync(path.dirname(file), { recursive: true })
   writeFileSync(file, bytes)
+}
+
+function compileUnofficialListening(sourceInput) {
+  const materialization = JSON.parse(Buffer.from(sourceInput.materializationBytes))
+  const { listeningAudio, documents } = sourceInput
+  const { documentId, bytes } = addUnofficialListening(materialization, paragraphs => {
+    paragraphs[1] = `录音 SHA-256：${listeningAudio.sha256}`
+    return paragraphs
+  })
+  const { candidate, issues } = importCanonicalCandidate({
+    ...sourceInput,
+    materializationBytes: Buffer.from(JSON.stringify(materialization)),
+    documents: [...documents, { documentId, bytes }],
+  })
+  assert.deepEqual(issues, [])
+  const confirmed = rederiveConfirmedCanonicalCandidate(candidate, {
+    schemaVersion: 'teacher-confirmation-v1',
+    candidateDigest: candidate.candidateDigest,
+    sourceDigest: candidate.source.sha256,
+    confirmed: true,
+  })
+  assert.equal(confirmed.compilation?.disposition, 'ready', JSON.stringify(confirmed.unresolvedIssues))
+  const answers = confirmed.compilation.artifacts.sourceCapture.assertions.filter(entry => entry.questionId === questionId(6))
+  assert.deepEqual(answers.map(({ authority, answer }) => ({ authority, answer })), [{ authority: 'unofficial', answer: 'A' }])
+  return confirmed.compilation
 }
 
 export async function verifyListeningNotebookApi() {
@@ -42,12 +70,12 @@ export async function verifyListeningNotebookApi() {
 
   // Construct exact, validator-readable Canonical versions with the repository's
   // sealed publication builder. Only the fixture installs the files and rows.
-  function publish(paperId, version, { visibility = 'public', listening = true, analysis = false } = {}) {
+  function publish(paperId, version, { visibility = 'public', listening = true, analysis = false, unofficial = false } = {}) {
     const versionName = `v${version}`
     const openingListeningText = version === 2 ? 'We will meet at the station before lunch.' : undefined
     const { projection, reviewRoot } = makeReviewRoot(path.join(directory, `${paperId}-${versionName}`), paperId,
       undefined, { listening, openingListeningText })
-    const { compilation } = projection
+    const compilation = unofficial ? compileUnofficialListening(projection.sourceInput) : projection.compilation
     const document = compilation.artifacts.sourceCapture.documents.find(entry => entry.inputKey === 'nck1_source_materialization')
     const sealed = snapshotCanonicalReviewCompilation({
       compilation, sourceAssetVersion: version, sourceAsset: Buffer.from(document.encodedBytes, 'base64'),
@@ -106,6 +134,7 @@ export async function verifyListeningNotebookApi() {
     const bearer = { headers: { authorization: `Bearer ${createAgentToken(users, { name: 'notebook fixture' }).token}` } }
     const a1 = publish(fixtureA, 1, { visibility: 'staff' })
     const b1 = publish(fixtureB, 1)
+    const unofficialV1 = publish(unofficialPaper, 1, { unofficial: true })
     assert.equal(existsSync(path.join(assets, fixtureA, 'latest')), false)
 
     const reservation = createServer()
@@ -176,6 +205,11 @@ export async function verifyListeningNotebookApi() {
     assert.equal((await open(member, memberPath)).notebook.itemCount, 0)
     const { items: [memberItem] } = await add(member, memberPath, [b6])
     assert.equal(memberItem.question.officialAnswer, 'A')
+    const { items: [unofficialItem] } = await add(member, memberPath, [select(unofficialV1, 6)])
+    assert.equal(unofficialItem.question.officialAnswer, null)
+    assert.equal(unofficialItem.question.answer, 'A', 'the sealed unofficial answer should be available for practice')
+    assert.deepEqual((await open(member, memberPath)).items.find(item => item.id === unofficialItem.id).question,
+      unofficialItem.question)
     for (const change of [
       { questionId: questionId(1), status: 400 },
       { groupId: select(a1, 1).groupId, status: 400 },
@@ -286,13 +320,20 @@ export async function verifyListeningNotebookApi() {
     await assertHidden()
     setDigest.run(a3.publicationDigest, fixtureA, 'v3')
 
+    publish(unofficialPaper, 2, { listening: false })
+    const unofficialSnapshot = (await open(member, memberPath)).items.find(item => item.id === unofficialItem.id)
+    assert.equal(unofficialSnapshot.availability, 'changed')
+    assert.equal(unofficialSnapshot.question.officialAnswer, null)
+    assert.equal(unofficialSnapshot.question.answer, 'A')
+    assert.equal(Object.hasOwn(unofficialSnapshot, 'audio'), false)
+
     await request(owner, itemPath, 200, { method: 'DELETE' })
     await request(owner, ownerPath, 200, { method: 'DELETE' })
     await request(member, memberPath, 200, { method: 'DELETE' })
     assert.deepEqual(await request(owner, ownerPath, 404), missing)
     assert.equal(users.prepare('SELECT COUNT(*) AS count FROM listening_notebook_items').get().count, 0)
     assert.equal(bank.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'listening_notebooks'").get(), undefined)
-    console.log('PASS listening notebook API: session and origin, ownership, batch and ordering, official answers and segments, version changes and snapshot visibility')
+    console.log('PASS listening notebook API: session and origin, ownership, batch and ordering, official and unofficial answers, segments, version changes and snapshot visibility')
   } finally {
     if (child && child.exitCode === null && child.signalCode === null) {
       const exited = once(child, 'exit')

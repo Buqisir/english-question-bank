@@ -86,7 +86,7 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
         paper.corrections = answerCorrectionsByQuestion(readPublishedAnswerCorrections({ db, consumption }))
       } finally { db.close() }
     }
-    const answer = effectiveAnswer(paper.corrections, questionId, officialAnswer)
+    const answer = effectiveAnswer(paper.corrections, questionId, source.answers[questionId] ?? null)
     const correction = paper.corrections.get(questionId)
     if ((correction && correction.officialAnswer !== officialAnswer)
       || (answer && !options.some(option => option.label === answer))) {
