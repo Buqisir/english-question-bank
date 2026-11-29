@@ -180,6 +180,24 @@ try {
   assert.equal(invalidations, 1)
   console.log('PASS promotion executes through independent supervisor/executor, durable receipt, cache invalidation and exact replay')
   {
+    const bank = new DatabaseSync(process.env.QUESTION_BANK_DB)
+    const paperId = reviewed.manifest.paperId
+    // Model a rollback selecting a different immutable publication while Review retains the successful receipt.
+    bank.prepare('UPDATE canonical_paper_publications SET is_current=0 WHERE paper_id=?').run(paperId)
+    bank.prepare(`INSERT INTO canonical_paper_publications
+      (paper_id, version_name, source_asset_version, publication_digest, is_current) VALUES (?, 'v2', 2, ?, 1)`)
+      .run(paperId, sha256('other reviewed version'))
+    try {
+      await assert.rejects(service.promote(paperId, { ...reviewed.approval, intent: 'ship' }, 'synthetic-ship'), /当前生效版本为 v2/)
+      await assert.rejects(service.promoteOwner(paperId, reviewed.revision.id,
+        { ...reviewed.approval, intent: 'publish' }, 'synthetic-owner'), /当前生效版本为 v2/)
+    } finally {
+      bank.prepare("DELETE FROM canonical_paper_publications WHERE paper_id=? AND version_name='v2'").run(paperId)
+      bank.prepare("UPDATE canonical_paper_publications SET is_current=1 WHERE paper_id=? AND version_name='v1'").run(paperId)
+      bank.close()
+    }
+  }
+  {
     // Recreate the durable state of a legacy writer lost after bank commit but
     // before marking Review published, with no operation association.
     const reviewDb = new DatabaseSync(process.env.QUESTION_BANK_IMPORT_OPS_DB)
@@ -277,6 +295,22 @@ try {
     assert.equal(operations.get(retried.operationId).state, 'completed')
     assert.deepEqual(operations.unresolved(), [])
     console.log('PASS subsequent explicit retry compares equal and publishes the same promotion as v1')
+  }
+  {
+    // The Owner operation has a different request identity from CLI ship.
+    const paperId = reviewed.manifest.paperId
+    const fixture = makeReviewRoot(path.join(root, 'owner-then-cli'), paperId, 'revised question source for Owner v2')
+    const owner = finalizeReviewFixture({ directory: fixture.reviewRoot, output: root, projection: freezeReviewFixture(fixture.reviewRoot), store })
+    const ownerResult = await service.promoteOwner(paperId, owner.revision.id,
+      { ...owner.approval, intent: 'publish' }, 'synthetic-owner')
+    assert.equal(ownerResult.status, 'published')
+    assert.equal(ownerResult.promotion.versionName, 'v2')
+    assert.equal(service.rollback(paperId, randomUUID(), { expectedVersion: 'v2', targetVersion: 'v1', confirm: true }).status, 'committed')
+    const ship = { ...owner.approval, intent: 'ship' }
+    await assert.rejects(service.promote(paperId, ship, 'cli-after-owner'), { status: 409, code: 'IMPORT_REVIEW_PROMOTION_STALE' })
+    assert.equal(operations.find('ship', 'cli-after-owner', store.preparePromotionOperation(paperId, 'ship', ship, 'cli-after-owner')), null)
+    assert.deepEqual(operations.unresolved(), [])
+    assert.equal(inspectPromotionReservation().state, 'missing')
   }
   if (!onDemandOnly) await verifyPromotionWorkerMatrix({ root, seedDb, ship: reviewed.approval,
     scoped: { paperId: second.manifest.paperId, requestId, secretHash },

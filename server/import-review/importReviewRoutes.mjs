@@ -471,6 +471,20 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 200, searchSidecars.upsert(input, { groups: body.groups, segments: body.segments }))
   })))
 
+  for (const method of ['GET', 'POST']) {
+    routes.push(defineRoute(method, /^\/api\/import-agent-reviews\/papers\/([^/]+)\/rollbacks\/([a-f0-9-]{36})$/, route(async ({
+      request, response, context, match,
+    }) => {
+      if (!shippingIdentity(request, shipToken)) {
+        context.sendJson(response, 401, { error: 'shipping_auth_required' }); return
+      }
+      const paperId = decodeURIComponent(match[1]), operationId = match[2]
+      const result = method === 'GET' ? promotionService.rollbackStatus(paperId, operationId)
+        : promotionService.rollback(paperId, operationId, await context.readJsonBody(request, { maxBytes: 1024 }))
+      context.sendJson(response, 200, result)
+    })))
+  }
+
   routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/promotions$/, route(async ({
     request,
     response,

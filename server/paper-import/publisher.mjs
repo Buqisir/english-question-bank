@@ -1980,19 +1980,27 @@ export function rollbackPaperImportPublication({
   paperAssetsDir,
   paperId,
   versionName,
+  expectedVersion = null,
   failurePoint = null,
 }) {
   if (!/^v[1-9]\d*$/.test(versionName)) {
     throw new Error(`Invalid rollback version for ${paperId}`)
   }
   recoverInterruptedPaperImportPublish({ db, paperAssetsDir, paperId })
-  const row = db.prepare(
-    `
-    SELECT paper_id, version_name, source_asset_version, publication_digest
-    FROM canonical_paper_publications
-    WHERE paper_id = ? AND version_name = ?
-    `,
-  ).get(paperId, versionName)
+  function assertRollbackVersions() {
+    const currents = db.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id = ? AND is_current = 1').all(paperId)
+    if (currents.length !== 1 || (expectedVersion && currents[0].version_name !== expectedVersion)) {
+      throw Object.assign(new Error('Rollback current version differs from the expected version'), { code: 'CANONICAL_PUBLICATION_ROLLBACK_CURRENT_CONFLICT' })
+    }
+    const target = db.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id = ? AND version_name = ?').get(paperId, versionName)
+    for (const [role, row] of [['CURRENT', currents[0]], ['TARGET', target]]) {
+      if (row && Object.hasOwn(row, 'visibility') && row.visibility !== 'public') {
+        throw Object.assign(new Error(`Rollback ${role.toLowerCase()} version is not public`), { code: `CANONICAL_PUBLICATION_ROLLBACK_${role}_NOT_PUBLIC` })
+      }
+    }
+    return target
+  }
+  const row = assertRollbackVersions()
   if (!row) {
     const error = new Error(`Canonical rollback target is not published: ${paperId} ${versionName}`)
     error.code = 'CANONICAL_PUBLICATION_ROLLBACK_TARGET_MISSING'
@@ -2085,7 +2093,11 @@ export function rollbackPaperImportPublication({
   let latestSwap = null
   let dbCommitted = false
   try {
-    db.exec('BEGIN')
+    db.exec('BEGIN IMMEDIATE')
+    const checked = assertRollbackVersions()
+    if (checked?.publication_digest !== target.publicationDigest || checked.source_asset_version !== target.sourceAssetVersion) {
+      throw Object.assign(new Error('Rollback target identity changed'), { code: 'CANONICAL_PUBLICATION_ROLLBACK_TARGET_CONFLICT' })
+    }
     upsertPaperAssetToDb(
       db,
       loadPublishedCompatibilityPackage(targetVersionDir),

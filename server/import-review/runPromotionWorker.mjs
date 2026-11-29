@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { setTimeout as yieldFor } from 'node:timers/promises'
 import { realpathSync } from 'node:fs'
-import { promotionBootstrap, forkPromotionProcess } from './promotionBootstrap.mjs'
+import { createPaperRollbackService } from './paperRollback.mjs'
+import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
+import { openPromotionBank, promotionBootstrap, forkPromotionProcess } from './promotionBootstrap.mjs'
 import { createReviewCompatibilityStore } from './reviewCompatibilityStore.mjs'
 import { createPromotionOperationStore, promotionOperationError, PROMOTION_PROTOCOL } from './promotionOperationStore.mjs'
 import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reservePromotionSlot,
@@ -15,6 +17,8 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
   const config = promotionBootstrap()
   const operations = createPromotionOperationStore({ dbPath: config.reviewDbPath })
   const compatibilityStore = createReviewCompatibilityStore({ dbPath: config.reviewDbPath, filesRoot: config.filesRoot })
+  const rollbackService = createPaperRollbackService(config, { afterPublish,
+    canStart: () => !operations.unresolved().length && !operations.legacyPublishing() })
   const invalidated = new Set()
   let recovery, recoveryTimer
   function invalidate(outcome) {
@@ -25,8 +29,20 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       invalidated.add(key)
     }
   }
+  function checkPublished(promotion) {
+    if (promotion?.state !== 'published') return
+    const db = openPromotionBank(config, { readOnly: true })
+    try {
+      const current = getCurrentCanonicalPublication(db, promotion.paperId)
+      if (current?.versionName !== promotion.versionName || current?.publicationDigest !== promotion.canonicalPublicationDigest) {
+        throw Object.assign(new Error(`发布回执对应 ${promotion.versionName}，当前生效版本为 ${current?.versionName ?? '无'}，版本或摘要不一致。`),
+          { status: 409, code: 'IMPORT_REVIEW_PROMOTION_STALE' })
+      }
+    } finally { db.close() }
+  }
   function currentResult(row) {
     if (row.state === 'completed') {
+      checkPublished(row.outcome.promotion)
       invalidate(row.outcome)
       return { ...row.outcome, operationId: row.id }
     }
@@ -130,6 +146,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     const pending = operations.unresolved()
     if (slot.state === 'missing') return { pending: pending.map(row => row.id) }
     if (slot.state !== 'reserved' || slot.dbIdentity !== realpathSync(config.reviewDbPath)) return { blocked: 'AMBIGUOUS_RESERVATION' }
+    if (slot.rollback) return rollbackService.reconcileRollback(slot)
     let row = operations.get(slot.operationId)
     if (!row || row.host_slot_token !== slot.token) return { blocked: 'FILE_WITHOUT_OPERATION', operationId: slot.operationId }
     const supervisor = readPromotionSlotProcess(slot.token, 'supervisor')
@@ -214,8 +231,12 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     // Owner's second click and consumed scoped requests are status reads.
     const prior = store.latestPromotion(paperId)
     const request = mode === 'scoped' ? store.publicationRequest(expected.requestId, actor) : null
-    if (request?.state === 'consumed') return { status: request.promotion?.state || 'consumed', promotion: request.promotion }
+    if (request?.state === 'consumed') {
+      checkPublished(request.promotion)
+      return { status: request.promotion?.state || 'consumed', promotion: request.promotion }
+    }
     if (mode === 'owner_publish' && prior?.revisionId === expected.revisionId) {
+      checkPublished(prior)
       return { status: prior?.state || 'consumed', promotion: prior }
     }
     let replacesOperationId = null
@@ -243,6 +264,10 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     const nonce = randomUUID(), id = randomUUID()
     try {
       if (!replacesOperationId && reviewCompatibilityBusy()) throw promotionOperationError('BUSY')
+      // Match the exact approval the executor could link, under the same
+      // admission lock as rollback and before creating an operation or slot.
+      const approvalId = expected.approvalId || request?.approvalId || store.getRevision(expected.revisionId)?.approval?.approvalId
+      if (approvalId) checkPublished(store.promotionForApproval(paperId, approvalId))
       if (replacesOperationId) {
         const current = inspectPromotionReservation()
         if (current.state !== 'reserved' || current.token !== recoverySlot.token
@@ -313,6 +338,8 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     return supervise(row, nonce)
   }
   return {
+    rollback: rollbackService.rollback,
+    rollbackStatus: rollbackService.rollbackStatus,
     promote: (paperId, input, actor) => start(paperId, input?.intent, input, actor),
     promoteOwner: (paperId, revisionId, input, actor) => start(paperId, 'owner_publish', { ...input, revisionId }, actor),
     promoteScoped: (paperId, requestId, secretHash, actor) => start(paperId, 'scoped', { requestId }, actor, secretHash),

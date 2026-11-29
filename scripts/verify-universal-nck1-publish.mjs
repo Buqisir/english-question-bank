@@ -4,6 +4,8 @@ import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
+import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reservePromotionSlot } from '../server/import-review/reviewCompatibilityScheduling.mjs'
+import { createPaperRollbackService } from '../server/import-review/paperRollback.mjs'
 import {
   existsSync,
   mkdirSync,
@@ -1289,6 +1291,7 @@ function promotionRequest(approval, intent = 'ship') {
 async function startPromotionServer(context, promotionService) {
   const routes = createImportReviewRoutes({
     getStore: () => context.reviewStore,
+    openDatabase: context.openDatabase,
     agentToken: 'synthetic-agent-token',
     shipToken: 'synthetic-ship-token',
     buildPrintHtml,
@@ -3579,6 +3582,9 @@ try {
 } finally { close(referenceRecovery) }
 
 const referenceRollback = makeContext('references-rollback')
+const previousLockRoot = process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT
+process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT = path.join(referenceRollback.tempRoot, 'host-locks')
+let rollbackServer
 try {
   const original = publish(referenceRollback)
   assert(readSourceReferencePublication({ db: referenceRollback.db, paperAssetsDir: referenceRollback.paperAssetsDir,
@@ -3596,14 +3602,103 @@ try {
   const months = () => referenceRollback.db.prepare('SELECT DISTINCT month FROM sources').all().map(row => row.month)
   assert.deepEqual(months(), [11])
   const exact = readFileSync(path.join(current.publish.versionDir, SOURCE_REFERENCES_FILE))
-  rollbackPaperImportPublication({ db: referenceRollback.db, paperAssetsDir: referenceRollback.paperAssetsDir, paperId, versionName: 'v1' })
+  let invalidations = 0
+  const localDb = path.join(referenceRollback.tempRoot, 'question-bank.sqlite')
+  const service = createPaperRollbackService({ dbPath: localDb, reviewDbPath: localDb,
+    paperAssetsDir: referenceRollback.paperAssetsDir, releaseIdentity: 'test' },
+  { canStart: () => true, afterPublish: () => {
+    if (++invalidations === 3) throw new Error('Lost acknowledgement')
+  } })
+  rollbackServer = await startPromotionServer(referenceRollback, service)
+  const env = { QUESTION_BANK_IMPORT_OPS_ORIGIN: rollbackServer.origin, QUESTION_BANK_IMPORT_OPS_SHIP_TOKEN: 'synthetic-ship-token' }
+  const run = async args => JSON.parse((await runReviewCommand(args, env)).stdout)
+  const rollback = (from, to) => run(['rollback', paperId, from, to, '--owner-said-rollback'])
+  const status = id => run(['rollback-status', paperId, id])
+  await assert.rejects(run(['rollback', paperId, 'v2', 'v1']), /owner-said-rollback/)
+  await assert.rejects(rollback('v1', 'v2'), /precondition failed/)
+  assert.equal((await status(randomUUID())).status, 'unknown')
+  const failed = service.rollback(paperId, randomUUID(), { expectedVersion: 'v2', targetVersion: 'v99', confirm: true })
+  assert.equal((await status(failed.operationId)).status, 'not_committed')
+  const paperRoot = path.join(referenceRollback.paperAssetsDir, paperId)
+  const backfill = path.join('analyses', 'writing-analysis-v1.json')
+  const sample = JSON.stringify({ sample: 'latest-only reviewed writing sample' })
+  mkdirSync(path.join(paperRoot, 'latest', 'analyses'), { recursive: true })
+  writeFileSync(path.join(paperRoot, 'latest', backfill), sample)
+  for (const [version, role] of [['v1', 'TARGET'], ['v2', 'CURRENT']]) {
+    for (const visibility of ['staff', 'withdrawn']) {
+      const change = referenceRollback.db.prepare('UPDATE canonical_paper_publications SET visibility = ? WHERE paper_id = ? AND version_name = ?')
+      change.run(visibility, paperId, version)
+      const refused = service.rollback(paperId, randomUUID(), { expectedVersion: 'v2', targetVersion: 'v1', confirm: true })
+      assert.equal(refused.status, 'not_committed')
+      assert.equal(refused.reason, `CANONICAL_PUBLICATION_ROLLBACK_${role}_NOT_PUBLIC`)
+      assert.equal(readFileSync(path.join(paperRoot, 'latest', backfill), 'utf8'), sample)
+      assert.deepEqual(months(), [11])
+      change.run('public', paperId, version)
+    }
+  }
+  const backups = path.join(paperRoot, '.rollback-backups')
+  writeFileSync(backups, 'prevent backup creation')
+  assert.equal(service.rollback(paperId, randomUUID(), { expectedVersion: 'v2', targetVersion: 'v1', confirm: true }).status, 'not_committed')
+  assert.deepEqual(months(), [11])
+  rmSync(backups)
+  const first = await rollback('v2', 'v1')
+  assert.equal(first.status, 'committed')
+  const saved = readdirSync(backups)
+  assert.equal(saved.length, 1)
+  assert.equal(readFileSync(path.join(backups, saved[0], backfill), 'utf8'), sample)
+
+  assert.deepEqual(await status(first.operationId), first)
   const latest = path.join(referenceRollback.paperAssetsDir, paperId, 'latest', SOURCE_REFERENCES_FILE)
   assert(readFileSync(latest).equals(originalReferences), 'rollback restores the exact first approved answer sidecar')
   assert.deepEqual(months(), [10], 'the first approved month replaces the newer month during rollback')
-  rollbackPaperImportPublication({ db: referenceRollback.db, paperAssetsDir: referenceRollback.paperAssetsDir, paperId, versionName: 'v2' })
+  assert.equal((await rollback('v1', 'v2')).status, 'committed')
+  assert.equal(invalidations, 2)
   assert(readFileSync(latest).equals(exact))
   assert.deepEqual(months(), [11])
-} finally { close(referenceRollback) }
+  const interrupted = randomUUID()
+  const request = { expectedVersion: 'v2', targetVersion: 'v1', confirm: true }
+  assert.throws(() => service.rollback(paperId, interrupted, request), /Lost acknowledgement/)
+  const observed = await status(interrupted)
+  assert.equal(observed.status, 'committed')
+  assert.equal(observed.reservationRetained, true)
+  const journal = path.join(referenceRollback.paperAssetsDir, paperId, '.latest-swap.json')
+  writeJson(journal, { operation: 'publish', targetVersion: 'v2' })
+  assert.equal((await status(interrupted)).status, 'unknown')
+  assert.equal(JSON.parse(readFileSync(journal)).targetVersion, 'v2')
+  assert.throws(() => service.rollback(paperId, randomUUID(), request), { code: 'IMPORT_REVIEW_PROMOTION_BUSY' })
+  const retained = inspectPromotionReservation()
+  assert.equal(service.reconcileRollback(retained).blocked, 'ROLLBACK_EVIDENCE_AMBIGUOUS')
+  rmSync(journal)
+  assert.equal(service.reconcileRollback(retained).rollback.status, 'committed')
+  assert.equal(invalidations, 4)
+  assert.equal(inspectPromotionReservation().state, 'missing')
+  assert.equal((await status(interrupted)).reservationRetained, false)
+  await rollback('v1', 'v2')
+  const leader = acquireReviewCompatibilityLeader()
+  const operationId = randomUUID()
+  const slot = reservePromotionSlot(leader.lease, { operationId, dbIdentity: localDb, releaseIdentity: 'test',
+    rollback: { paperId, expectedVersion: 'v2', targetVersion: 'v1' } })
+  try {
+    assert.throws(() => execFileSync(process.execPath, ['--input-type=module', '-e', `
+      import { DatabaseSync } from 'node:sqlite'
+      import { rollbackPaperImportPublication } from './server/paper-import/publisher.mjs'
+      const [dbPath, paperAssetsDir, paperId] = process.argv.slice(1)
+      rollbackPaperImportPublication({ db: new DatabaseSync(dbPath), paperAssetsDir, paperId,
+        versionName: 'v1', failurePoint: 'process-exit-after-latest-swap' })`,
+    localDb, referenceRollback.paperAssetsDir, paperId], { cwd: root }), { status: 88 })
+  } finally { leader.release() }
+  assert(readFileSync(latest).equals(originalReferences))
+  assert.deepEqual(months(), [11])
+  assert.equal(service.reconcileRollback(slot).rollback.status, 'not_committed')
+  assert(readFileSync(latest).equals(exact))
+  assert.equal(existsSync(journal), false)
+  assert.equal(inspectPromotionReservation().state, 'missing')
+} finally {
+  if (rollbackServer) await new Promise(resolve => rollbackServer.server.close(resolve))
+  if (previousLockRoot === undefined) delete process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT
+  else process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT = previousLockRoot
+  close(referenceRollback)
+}
 
 const postCommit = makeContext('post-commit', { listening: true })
 try {

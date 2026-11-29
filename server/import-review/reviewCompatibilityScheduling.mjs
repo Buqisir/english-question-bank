@@ -338,14 +338,17 @@ export function inspectPromotionReservation() {
     return { state: 'unknown', reasonCode: error.code || 'INVALID_JSON' }
   }
 }
-export function reservePromotionSlot(lease, { operationId, dbIdentity, releaseIdentity }) {
+export function reservePromotionSlot(lease, { operationId, dbIdentity, releaseIdentity, rollback = null }) {
   if (!validReviewCompatibilityLease(lease) || inspectPromotionReservation().state !== 'missing') return null
   const root = initialize()
-  const token = randomUUID()
+  // A rollback's client-generated ID also locates its archived reservation after a lost response.
+  if (rollback && !uuid.test(operationId)) throw new Error('Invalid rollback operation ID')
+  const token = rollback ? operationId : randomUUID()
+  if (rollback && rollbackSlotRecord(operationId)) throw new Error('Rollback operation already exists')
   const stage = path.join(root, `.promotion-stage-${token}`)
   mkdirSync(stage, { mode: 0o700 })
   const record = { version: 1, token, operationId, dbIdentity: realpathSync(dbIdentity),
-    releaseIdentity, createdAt: new Date().toISOString() }
+    releaseIdentity, createdAt: new Date().toISOString(), ...(rollback ? { rollback } : {}) }
   try {
     durableRecord(path.join(stage, 'reservation.json'), record)
     syncDirectory(stage)
@@ -419,10 +422,30 @@ export function handoffPromotionSlot(lease, token, operationId) {
 }
 // Only terminal durable reconciliation plus proven process-tree exit can call
 // this seam. Preserve the complete directory as a nonempty audit tombstone.
-export function releasePromotionSlot(token) {
+export function rollbackSlotRecord(operationId) {
+  if (!uuid.test(operationId)) throw new Error('Invalid rollback operation ID')
+  const active = inspectPromotionReservation()
+  if (active.state === 'reserved' && active.operationId === operationId) return { active: true, record: active }
+  const directory = path.join(initialize(), `.promotion-closed-${operationId}`)
+  try {
+    if (!safeDirectory(directory)) throw new Error('Unsafe closed rollback reservation')
+  } catch (error) { if (error.code === 'ENOENT') return null; throw error }
+  const record = JSON.parse(readFileSync(path.join(directory, 'reservation.json'), 'utf8'))
+  if (record.operationId !== operationId || record.token !== operationId) throw new Error('Rollback identity mismatch')
+  return { active: false, record, outcome: JSON.parse(readFileSync(path.join(directory, 'rollback-result.json'), 'utf8')) }
+}
+
+export function releasePromotionSlot(token, rollbackOutcome = null) {
   const current = inspectPromotionReservation()
   if (current.state !== 'reserved' || current.token !== token) return false
   const root = initialize()
+  if (rollbackOutcome) {
+    // Recovery may resume after the receipt write but before the slot rename.
+    const staged = path.join(root, 'promotion', `.rollback-result-${randomUUID()}`)
+    durableRecord(staged, rollbackOutcome)
+    renameSync(staged, path.join(root, 'promotion', 'rollback-result.json'))
+    syncDirectory(path.join(root, 'promotion'))
+  }
   renameSync(path.join(root, 'promotion'), path.join(root, `.promotion-closed-${token}`))
   syncDirectory(root)
   return true

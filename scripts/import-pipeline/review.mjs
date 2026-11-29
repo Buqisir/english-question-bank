@@ -1962,6 +1962,22 @@ async function promote(paperId) {
   }, null, 2))
 }
 
+async function rollback(paperId, args, inspect) {
+  const [expectedVersion, targetVersion, confirmation] = args
+  if (!paperId || (inspect ? args.length !== 1 || !/^[a-f0-9-]{36}$/u.test(args[0])
+    : args.length !== 3 || confirmation !== '--owner-said-rollback'
+      || ![expectedVersion, targetVersion].every(v => /^v[1-9]\d*$/u.test(v)) || expectedVersion === targetVersion)) {
+    fail('rollback <paperId> <expectedVersion> <targetVersion> --owner-said-rollback | rollback-status <paperId> <operationId>')
+  }
+  const operationId = inspect ? args[0] : randomUUID()
+  if (!inspect) console.error(`只读对账：review.mjs rollback-status ${paperId} ${operationId}`)
+  const url = `/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/rollbacks/${operationId}`
+  const result = await api(url, inspect ? {} : { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ expectedVersion, targetVersion, confirm: true }) }, { credential: 'shipping' })
+  console.log(JSON.stringify(result, null, 2))
+  if (!inspect && (result.status !== 'committed' || result.reservationRetained)) process.exitCode = 1
+}
+
 async function requestPublication(paperId) {
   const revisionId = option('--revision')
   if (!revisionId) fail('request-publication requires --revision <exact preview revision ID>')
@@ -2066,7 +2082,7 @@ async function main() {
     console.log(JSON.stringify(await api(route, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason }) })))
     return
   }
-  if (!['promote', 'request-publication', 'publication-status', 'redeem-publication'].includes(command)) assertNotNck1SourceOnly(paperId, command)
+  if (!['rollback', 'rollback-status', 'promote', 'request-publication', 'publication-status', 'redeem-publication'].includes(command)) assertNotNck1SourceOnly(paperId, command)
   if (process.argv.includes('--with-teaching-analyses')) {
     if (!['push', 'verify-analyses'].includes(command)) fail('--with-teaching-analyses requires push or verify-analyses')
     const configPath = path.join(paperDirectory(paperId), 'config.json')
@@ -2113,6 +2129,7 @@ async function main() {
   else if (command === 'accept') await accept(paperId)
   else if (command === 'publish') await publish(paperId)
   else if (command === 'promote') await promote(paperId)
+  else if (['rollback', 'rollback-status'].includes(command)) await rollback(paperId, process.argv.slice(4), command === 'rollback-status')
   else if (command === 'request-publication') await requestPublication(paperId)
   else if (command === 'publication-status') await publicationStatus(paperId)
   else if (command === 'redeem-publication') await redeemPublication(paperId)

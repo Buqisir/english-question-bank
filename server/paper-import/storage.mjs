@@ -6,6 +6,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  rmdirSync,
   writeFileSync,
 } from 'node:fs'
 import path from 'node:path'
@@ -683,6 +684,10 @@ export function removePaperImportVersion({ paperAssetsDir, paperId, versionName 
   }
 }
 
+export function isRollbackBackupName(name) {
+  return typeof name === 'string' && /^\.rollback-backups\/[a-f0-9-]+$/u.test(name)
+}
+
 export function swapPaperImportLatest({
   paperAssetsDir,
   paperId,
@@ -695,7 +700,9 @@ export function swapPaperImportLatest({
   const paperDir = path.join(paperAssetsDir, paperId)
   const tempLatest = path.join(paperDir, `.latest-tmp-${randomUUID()}`)
   const latestDir = path.join(paperDir, 'latest')
-  const previousLatest = path.join(paperDir, `.latest-prev-${randomUUID()}`)
+  const keepPrevious = operation === 'rollback'
+  const previousName = keepPrevious ? `.rollback-backups/${randomUUID()}` : `.latest-prev-${randomUUID()}`
+  const previousLatest = path.join(paperDir, previousName)
   const journalPath = path.join(paperDir, latestSwapJournalFileName)
 
   let stagedJournal = null
@@ -808,7 +815,12 @@ export function swapPaperImportLatest({
   }
 
   let movedPrevious = false
+  let createdBackupDir
   try {
+    if (keepPrevious) {
+      if (!existsSync(latestDir)) throw new Error('Rollback requires an existing latest directory')
+      createdBackupDir = mkdirSync(path.dirname(previousLatest), { recursive: true })
+    }
     writeJson(journalPath, {
       schemaVersion: 'paper-import-latest-swap-v1',
       phase: 'latest_prepared',
@@ -816,10 +828,10 @@ export function swapPaperImportLatest({
       targetVersion: path.basename(versionDir),
       tempVersion: stagedJournal?.tempVersion || null,
       tempLatest: path.basename(tempLatest),
-      previousLatest: path.basename(previousLatest),
+      previousLatest: previousName,
       hadLatest: existsSync(latestDir),
     })
-    if (existsSync(latestDir)) {
+    if (keepPrevious || existsSync(latestDir)) {
       renameSync(latestDir, previousLatest)
       movedPrevious = true
     }
@@ -827,7 +839,7 @@ export function swapPaperImportLatest({
       throw new Error('Forced latest-swap failure')
     }
     renameSync(tempLatest, latestDir)
-    if (!deferCleanup && movedPrevious) {
+    if (!deferCleanup && movedPrevious && !keepPrevious) {
       rmSync(previousLatest, { recursive: true, force: true })
     }
     if (!deferCleanup) {
@@ -839,6 +851,7 @@ export function swapPaperImportLatest({
       if (movedPrevious && existsSync(previousLatest) && !existsSync(latestDir)) {
         renameSync(previousLatest, latestDir)
       }
+      if (createdBackupDir) rmdirSync(createdBackupDir)
       if (existsSync(journalPath)) rmSync(journalPath, { force: true })
     } catch {
       // Preserve the original swap failure.
@@ -851,12 +864,14 @@ export function swapPaperImportLatest({
     latestDir,
     previousLatest,
     movedPrevious,
+    keepPrevious,
+    createdBackupDir,
     journalPath,
   }
 }
 
 export function commitPaperImportLatestSwap(swap) {
-  if (swap?.movedPrevious && existsSync(swap.previousLatest)) {
+  if (swap?.movedPrevious && !swap.keepPrevious && existsSync(swap.previousLatest)) {
     rmSync(swap.previousLatest, { recursive: true, force: true })
   }
   if (swap?.journalPath && existsSync(swap.journalPath)) {
@@ -872,6 +887,7 @@ export function rollbackPaperImportLatestSwap(swap) {
   if (swap.movedPrevious && existsSync(swap.previousLatest)) {
     renameSync(swap.previousLatest, swap.latestDir)
   }
+  if (swap.createdBackupDir) rmdirSync(swap.createdBackupDir)
   if (swap.journalPath && existsSync(swap.journalPath)) {
     rmSync(swap.journalPath, { force: true })
   }
@@ -919,7 +935,8 @@ export function recoverPaperImportLatestSwap({
       phase === 'latest_prepared'
       && (
         !/^\.latest-tmp-[a-f0-9-]+$/.test(journal.tempLatest)
-        || !/^\.latest-prev-[a-f0-9-]+$/.test(journal.previousLatest)
+        || (!/^\.latest-prev-[a-f0-9-]+$/.test(journal.previousLatest)
+          && !(operation === 'rollback' && isRollbackBackupName(journal.previousLatest)))
         || typeof journal.hadLatest !== 'boolean'
       )
     )
@@ -952,7 +969,7 @@ export function recoverPaperImportLatestSwap({
       throw new Error(`Committed latest swap is incomplete for ${paperId}`)
     }
     if (validateCommitted) validateCommitted(targetVersion)
-    if (previousLatest && existsSync(previousLatest)) {
+    if (!isRollbackBackupName(journal.previousLatest) && previousLatest && existsSync(previousLatest)) {
       rmSync(previousLatest, { recursive: true, force: true })
     }
     if (tempLatest && existsSync(tempLatest)) rmSync(tempLatest, { recursive: true, force: true })

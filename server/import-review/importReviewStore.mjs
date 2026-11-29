@@ -3760,6 +3760,11 @@ export function createImportReviewStore({
     finalizeRevision,
     getRevision,
     latestPromotion,
+    promotionForApproval(paperId, approvalId) {
+      return withDb(false, db => promotionRow(db, db.prepare(
+        'SELECT * FROM import_review_promotions WHERE paper_id = ? AND approval_id = ?',
+      ).get(paperId, approvalId)))
+    },
     linkDiscussionThread,
     listAwaitingCandidateRevisions,
     agentPaperAssetForRevision,
