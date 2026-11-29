@@ -1,0 +1,1105 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: My mom called just now, saying she’ll visit us at the end of the week. We need to clear out the kitchen.\nM: Good idea. I don’t want her to criticize us. The first thing we should do is throw out the bad fruit.",
+      "translationZh": "女：我妈刚才打电话来，说她周末要来看我们。我们得把厨房好好清理一下。\n男：好主意。我可不想让她数落我们。我们要做的第一件事就是把坏掉的水果扔掉。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "女士说母亲刚来电话、周末要来家里，两人商量母亲来之前要先做些什么。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "我妈刚才打电话来，说她周末要来看我们。"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "我们得把厨房好好清理一下。"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "好主意。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "我可不想让她数落我们。"
+        },
+        {
+          "id": "listening-text-1:5",
+          "zh": "我们要做的第一件事就是把坏掉的水果扔掉。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "M: Excuse me, is this seat taken?\nW: No. Please have a seat.\nM: Thanks. By the way, do they have Wi-Fi?\nW: Yes. Just ask the server for the password.\nM: Awesome, thanks for the info.",
+      "translationZh": "男：打扰一下，这个座位有人吗？\n女：没有。请坐吧。\n男：谢谢。顺便问一下，他们这儿有无线网络吗？\n女：有。问服务员要密码就行。\n男：太好了，谢谢你告诉我。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "男士在一家店里问女士身边的座位有没有人坐，又向她打听店里能不能上网。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "打扰一下，这个座位有人吗？"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "没有。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "请坐吧。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "谢谢。"
+        },
+        {
+          "id": "listening-text-2:5",
+          "zh": "顺便问一下，他们这儿有无线网络吗？"
+        },
+        {
+          "id": "listening-text-2:6",
+          "zh": "有。"
+        },
+        {
+          "id": "listening-text-2:7",
+          "zh": "问服务员要密码就行。"
+        },
+        {
+          "id": "listening-text-2:8",
+          "zh": "太好了，谢谢你告诉我。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: Did you attend Friday night’s basketball game?\nM: No, I couldn’t make it.\nW: You should have been there. It was intense. Our team won, 101-98.\nM: I wish I’d been free that night. I’m kind of mad that I didn’t go.",
+      "translationZh": "女：你去看周五晚上的篮球赛了吗？\n男：没有，我没能去成。\n女：你真该去的。比赛很激烈。我们队以101比98赢了。\n男：要是那天晚上我有空就好了。没去看，我有点生自己的气。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "日常体育活动"
+      },
+      "summaryZh": "女士问男士有没有去看周五晚上的篮球赛，并讲了比赛情况，男士谈起自己没去的事。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "你去看周五晚上的篮球赛了吗？"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "没有，我没能去成。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "你真该去的。"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "比赛很激烈。"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "我们队以101比98赢了。"
+        },
+        {
+          "id": "listening-text-3:6",
+          "zh": "要是那天晚上我有空就好了。"
+        },
+        {
+          "id": "listening-text-3:7",
+          "zh": "没去看，我有点生自己的气。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "W: Have you seen Rita lately?\nM: Yes. I saw her last week when I was out picking up some medicine. On the way, I stopped for gas and saw her going into a pet store.",
+      "translationZh": "女：你最近见过丽塔吗？\n男：见过。上周我出去取药的时候看见她了。路上我停下来加油，看见她走进了一家宠物店。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士问男士最近有没有见过丽塔，男士讲了自己上周外出时碰见她的经过。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "你最近见过丽塔吗？"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "见过。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "上周我出去取药的时候看见她了。"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "路上我停下来加油，看见她走进了一家宠物店。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "M: Did you hear Lisa got caught texting while driving? She had to pay a fine. It hasn’t even been a month since she was fined for parking in the wrong place.\nW: Well, that’s good. It’s so dangerous – about as dangerous as driving drunk, in my opinion.",
+      "translationZh": "男：你听说了吗？丽莎开车时发短信被抓了，还被罚了款。她上次因为乱停车被罚，到现在还不到一个月呢。\n女：嗯，罚得好。这样太危险了——在我看来，差不多和酒后驾车一样危险。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "灾害防范",
+        "subtopic": "安全常识"
+      },
+      "summaryZh": "男士告诉女士丽莎开车时被抓到违规并罚了款，两人谈论这种行为有多危险。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "你听说了吗？丽莎开车时发短信被抓了。"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "她被罚了款。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "她上次因为乱停车被罚，到现在还不到一个月呢。"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "嗯，罚得好。"
+        },
+        {
+          "id": "listening-text-5:5",
+          "zh": "这样太危险了——在我看来，差不多和酒后驾车一样危险。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "M: I noticed your voice didn’t sound quite right during your presentation just now. I hope you’re not getting this horrible cold that’s been going around our school.\nW: Definitely not. I was at Taylor Swift’s concert last Saturday. I guess I got a bit carried away showing my support!\nM: Haha! Well, I’m sure that’s a once-in-a-lifetime craze!\nW: Yeah! I hope my voice can get better soon. My uncle’s getting married this weekend, and I’m meant to be singing at the wedding.\nM: Oh, wow! I’ll keep my fingers crossed for you, then!",
+      "translationZh": "男：我注意到你刚才做展示的时候声音不太对劲。希望你没得上学校里正在流行的那种重感冒。\n女：肯定不是。上周六我去看了泰勒·斯威夫特的演唱会。我想是我给她加油时有点太投入了！\n男：哈哈！嗯，我敢说那可是一辈子一次的疯狂！\n女：是啊！希望我的嗓子能快点好起来。我叔叔这个周末结婚，我还要在婚礼上唱歌呢。\n男：哦，哇！那我就替你祈祷吧！",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "男士发现女士刚才做展示时嗓子不对劲，两人聊起她上周末的经历和这个周末的安排。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "我注意到你刚才做展示的时候声音不太对劲。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "希望你没得上学校里正在流行的那种重感冒。"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "肯定不是。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "上周六我去看了泰勒·斯威夫特的演唱会。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "我想是我给她加油时有点太投入了！"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "哈哈！"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "嗯，我敢说那可是一辈子一次的疯狂！"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "是啊！"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "希望我的嗓子能快点好起来。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "我叔叔这个周末结婚，我还要在婚礼上唱歌呢。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "哦，哇！"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "那我就替你祈祷吧！"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9",
+        "question:listening:10"
+      ],
+      "transcript": "W: Philip, are you free this afternoon? The product design team is scheduled to make a presentation on Trend IV – our latest mobile phone – at 3 p.m. .\nM: Actually, I’m occupied with writing an urgent survey report.\nW: I know you’re quite busy because you just came to our design department from the marketing department. But it will really help you settle in here if you attend it.\nM: OK. I think I can fit it into my schedule. Where will it be held?\nW: It will take place in our main conference room on the 5th floor of the Enterprises East Wing. It’s just a 5-minute walk from your office. If you’d like, I’ll walk you over there.\nM: I’d appreciate it. I’m still a stranger here. I’ll stop by your office a quarter before the presentation begins.",
+      "translationZh": "女：菲利普，你今天下午有空吗？产品设计组定在下午3点做一场介绍会，介绍我们最新的手机Trend IV。\n男：其实我正忙着写一份急用的调查报告。\n女：我知道你很忙，因为你刚从市场部调到我们设计部。但你要是去参加，会很有助于你在这里安顿下来。\n男：好吧。我想我能把它排进日程。在哪里举行？\n女：在企业东翼楼5层的主会议室。从你办公室走过去只要5分钟。你愿意的话，我陪你走过去。\n男：那太感谢了。我在这儿还人生地不熟呢。介绍会开始前一刻钟我去你办公室找你。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "良好的人际关系"
+      },
+      "summaryZh": "女同事邀请刚调到设计部的菲利普参加下午的一场介绍会，并说明地点、约好碰面。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "菲利普，你今天下午有空吗？"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "产品设计组定在下午3点做一场介绍会，介绍我们最新的手机Trend IV。"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "其实我正忙着写一份急用的调查报告。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "我知道你很忙，因为你刚从市场部调到我们设计部。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "但你要是去参加，会很有助于你在这里安顿下来。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "好吧。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "我想我能把它排进日程。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "在哪里举行？"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "在企业东翼楼5层的主会议室。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "从你办公室走过去只要5分钟。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "你愿意的话，我陪你走过去。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "那太感谢了。"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "我在这儿还人生地不熟呢。"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "介绍会开始前一刻钟我去你办公室找你。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:11",
+        "question:listening:12",
+        "question:listening:13"
+      ],
+      "transcript": "M: Hey, Emma! My sister is going to have a housewarming party in her new house. I was thinking of getting her some indoor plants as a gift. But plants aren’t really my thing.\nW: How about a lucky bamboo? It is believed to bring luck to the household. She can place it in the living room.\nM: Quite interesting!\nW: According to Chinese traditions, the significance of the lucky bamboo is tied to how many sticks\nit has. For example, two sticks represent double happiness, five represent blessings, and with three more, growth.\nM: Nice! What about something for her study room?\nW: A Chinese money plant would be great. It only needs watering weekly. I placed one in my bedroom and it is growing well. Spider plants are also a good choice.\nM: Thanks, Emma!",
+      "translationZh": "男：嘿，艾玛！我姐姐要在新家办乔迁聚会。我想送她几盆室内植物当礼物。可我对植物实在不在行。\n女：送富贵竹怎么样？人们相信它能给家里带来好运。她可以把它摆在客厅里。\n男：挺有意思！\n女：按照中国传统，富贵竹的寓意和它有几根枝干有关。比如，两根代表双喜，五根代表福气，再多三根，代表成长。\n男：不错！那她的书房放点什么好呢？\n女：放一盆金钱草就很好。它只需要每周浇一次水。我在卧室里放了一盆，长得很好。吊兰也是个不错的选择。\n男：谢谢你，艾玛！",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "历史、社会与文化",
+        "subtopic": "文化习俗"
+      },
+      "summaryZh": "男士和艾玛谈起姐姐的乔迁聚会，艾玛介绍了富贵竹等几种室内植物及其寓意。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "嘿，艾玛！"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "我姐姐要在新家办乔迁聚会。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "我想送她几盆室内植物当礼物。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "可我对植物实在不在行。"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "送富贵竹怎么样？"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "人们相信它能给家里带来好运。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "她可以把它摆在客厅里。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "挺有意思！"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "按照中国传统，富贵竹的寓意和它有几根"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "枝干有关。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "比如，两根代表双喜，五根代表福气，再多三根，代表成长。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "不错！"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "那她的书房放点什么好呢？"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "放一盆金钱草就很好。"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "它只需要每周浇一次水。"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "我在卧室里放了一盆，长得很好。"
+        },
+        {
+          "id": "listening-text-8:17",
+          "zh": "吊兰也是个不错的选择。"
+        },
+        {
+          "id": "listening-text-8:18",
+          "zh": "谢谢你，艾玛！"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: Carl, my sister recommended a local restaurant. Let’s go there tonight.\nM: Is that the one the hotel receptionists just talked about?\nW: No, not that one. It’s a bit far from our hotel. Let me check a map.\nM: Oh, sorry. I’ve just got an email from my manager. He says there will be a staff meeting scheduled for this evening.\nW: What? No way! It’s at least a four-hour flight from Mexico to Los Angeles. How can you attend the meeting?\nM: Take it easy. We can have online meetings anywhere now. In the past, I had to wait for a fax or a letter to get the information. If I needed to sign a contract with a client who was far away, I had to go there in person. But nowadays, a simple video call can solve everything.\nW: But sometimes, the convenience comes at a cost. Right now, it feels like our vacation time is being consumed by work. This is our first trip since we got married in Cairo.\nM: Sorry, but I promise it will be over soon and then we can enjoy our time together.",
+      "translationZh": "女：卡尔，我姐姐推荐了一家当地餐厅。我们今晚去那儿吧。\n男：就是酒店前台刚才说的那家吗？\n女：不，不是那家。它离我们酒店有点远。我查一下地图。\n男：哦，抱歉。我刚收到经理的一封邮件。他说今晚安排了一个员工会议。\n女：什么？不会吧！从墨西哥飞洛杉矶至少要四个小时。你怎么参加会议？\n男：别着急。现在我们在哪儿都能开线上会议。过去，我得等传真或信件才能拿到信息。要是需要和远方的客户签合同，我还得亲自跑过去。可现在，一个简单的视频电话就能解决所有问题。\n女：可有时候，方便也是有代价的。现在，感觉我们的假期时间都被工作占用了。这可是我们在开罗结婚以来的第一次旅行。\n男：对不起，不过我保证会议很快就结束，然后我们就能好好享受二人时光了。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "科学与技术",
+        "subtopic": "信息技术创新"
+      },
+      "summaryZh": "一对夫妻度假时商量晚上去哪家餐厅，丈夫卡尔却收到经理的开会通知，两人谈起远程办公。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "卡尔，我姐姐推荐了一家当地餐厅。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "我们今晚去那儿吧。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "就是酒店前台刚才说的那家吗？"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "不，不是那家。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "它离我们酒店有点远。"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "我查一下地图。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "哦，抱歉。"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "我刚收到经理的一封邮件。"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "他说今晚安排了一个员工会议。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "什么？"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "不会吧！"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "从墨西哥飞洛杉矶至少要四个小时。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "你怎么参加会议？"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "别着急。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "现在我们在哪儿都能开线上会议。"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "过去，我得等传真或信件才能拿到信息。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "要是需要和远方的客户签合同，我还得亲自跑过去。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "可现在，一个简单的视频电话就能解决所有问题。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "可有时候，方便也是有代价的。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "现在，感觉我们的假期时间都被工作占用了。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "这可是我们在开罗结婚以来的第一次旅行。"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "对不起，不过我保证会议很快就结束，然后我们就能好好享受二人时光了。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "W: Good afternoon. I’m Ella. My blog is about clothes for students. I didn’t get many hits at first, but one newspaper wrote something about me, and more people started to look at the blog. Then, a local TV channel interviewed me for a program. Since then, the blog has developed even faster, so I’m no longer working alone. A photographer agreed to take some shots for the site. To better show the clothes, my brother Eden offered to be my model. I also considered hiring a make-up artist. Luckily, Bonnie, my talented friend, helped me.\nI make sure I include all kinds of clothes to suit a range of tastes for my readers. I try to think about their budgets, too. Most of the clothes I talk about are readily available. As well as showing the latest styles, I also feature classic clothes I’ve found in second-hand shops. Believe it or not, those from the 1920s are the richest sources of ideas for my recent blog posts, although people enjoyed the clothes from the 1970s most. I also got positive comments about stuff from the 1980s.",
+      "translationZh": "女：下午好。我是埃拉。我的博客是关于学生服装的。一开始博客的点击量不多，但有一家报纸写了一篇关于我的文章，看博客的人就多了起来。后来，当地一家电视台为一档节目采访了我。从那以后，博客发展得更快了，所以我不再单打独斗。一位摄影师答应为网站拍一些照片。为了更好地展示衣服，我哥哥伊登主动当我的模特。我还考虑过请一位化妆师。幸运的是，我多才多艺的朋友邦妮帮了我。\n我会确保收录各式各样的衣服，满足读者不同的品位。我也会尽量考虑他们的预算。我介绍的大多数衣服都很容易买到。除了展示最新款式，我还会介绍我在二手店里淘到的经典服装。信不信由你，20世纪20年代的衣服是我最近博客文章最丰富的灵感来源，尽管大家最喜欢的是70年代的衣服。80年代的东西也收到了好评。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "创业意识"
+      },
+      "summaryZh": "博主埃拉介绍自己的学生服装博客怎样发展起来、谁在帮忙，以及她怎样挑选衣服。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "下午好。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "我是埃拉。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "我的博客是关于学生服装的。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "一开始博客的点击量不多，但有一家报纸写了一篇关于我的文章，看博客的人就多了起来。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "后来，当地一家电视台为一档节目采访了我。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "从那以后，博客发展得更快了，所以我不再单打独斗。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "一位摄影师答应为网站拍一些照片。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "为了更好地展示衣服，我哥哥伊登主动当我的模特。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "我还考虑过请一位化妆师。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "幸运的是，我多才多艺的朋友邦妮帮了我。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "我会确保收录各式各样的衣服，满足读者不同的品位。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "我也会尽量考虑他们的预算。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "我介绍的大多数衣服都很容易买到。"
+        },
+        {
+          "id": "listening-text-10:14",
+          "zh": "除了展示最新款式，我还会介绍我在二手店里淘到的经典服装。"
+        },
+        {
+          "id": "listening-text-10:15",
+          "zh": "信不信由你，20世纪20年代的衣服是我最近博客文章最丰富的灵感来源，尽管大家最喜欢的是70年代的衣服。"
+        },
+        {
+          "id": "listening-text-10:16",
+          "zh": "80年代的东西也收到了好评。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "说话人接下来要做什么？",
+      "optionTranslationsZh": {
+        "A": "打扫卫生。",
+        "B": "打几个电话。",
+        "C": "买些水果。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "We need to clear out the kitchen."
+      },
+      "reasonZh": "“打扫卫生”概括了女士说的清理厨房（clear out the kitchen）和男士说的先扔掉坏水果（throw out the bad fruit），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "打电话的是女士的母亲（My mom called just now），这是已经发生的事，两人接下来要做的是收拾厨房。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士说的是把坏水果扔掉（throw out the bad fruit），不是去买水果。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "说话人是什么关系？",
+      "optionTranslationsZh": {
+        "A": "陌生人。",
+        "B": "同事。",
+        "C": "顾客和服务员。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Excuse me, is this seat taken?"
+      },
+      "reasonZh": "男士开口先说打扰一下、问座位有没有人（Excuse me, is this seat taken），之后还要向对方打听上网的事，可见两人素不相识，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "女士让男士去问服务员要密码（ask the server for the password），说明她自己不是服务员，和男士一样是店里的客人。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "男士现在感觉如何？",
+      "optionTranslationsZh": {
+        "A": "紧张。",
+        "B": "兴奋。",
+        "C": "后悔。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I wish I’d been free that night."
+      },
+      "reasonZh": "男士希望那晚有空（I wish I’d been free），接着说有点气自己没去（mad that I didn’t go），这种心情就是后悔，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "比赛激烈（It was intense）、球队获胜是女士讲的比赛情况，男士没去现场，他说的是对没去的懊恼。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "男士看见丽塔时在哪里？",
+      "optionTranslationsZh": {
+        "A": "在诊所。",
+        "B": "在加油站。",
+        "C": "在宠物店。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "On the way, I stopped for gas and saw her going into a pet store."
+      },
+      "reasonZh": "男士说路上停车加油（stopped for gas）时看见了丽塔，停下来加油的地方就是加油站，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "取药（picking up some medicine）是男士这趟出门的目的，看见丽塔是在去的路上停车加油的时候。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "走进宠物店的是丽塔（saw her going into a pet store），男士是在加油站看着她进去的。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "丽莎这次因为什么被罚款？",
+      "optionTranslationsZh": {
+        "A": "酒后驾车。",
+        "B": "乱停车。",
+        "C": "开车时使用手机。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Did you hear Lisa got caught texting while driving?"
+      },
+      "reasonZh": "“开车时使用手机”就是男士说的开车时发短信（texting while driving），这次罚款正是为此，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "酒后驾车（driving drunk）是女士拿来作比较的，她说边开车边发短信和酒驾差不多危险，丽莎并没有酒驾。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "乱停车被罚（fined for parking in the wrong place）是不到一个月前的上一次，这次是开车发短信。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "这段对话可能发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在演唱会上。",
+        "B": "在教室里。",
+        "C": "在婚礼上。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I noticed your voice didn’t sound quite right during your presentation just now."
+      },
+      "reasonZh": "男士说女士刚才（just now）做展示时声音不对，又提到学校里（our school）流行的感冒，可见两人刚在学校上完展示课，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "演唱会（concert）是女士上周六去的地方，现在两人在谈刚才的展示。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "婚礼（wedding）在这个周末，女士只是说到时要在婚礼上唱歌，现在还没举行。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士嗓子哑的原因是什么？",
+      "optionTranslationsZh": {
+        "A": "给歌手加油。",
+        "B": "做展示。",
+        "C": "患感冒。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I guess I got a bit carried away showing my support!"
+      },
+      "reasonZh": "女士先说上周六去看了歌手斯威夫特的演唱会（Taylor Swift’s concert），接着说给她加油太投入（carried away showing my support），“给歌手加油”就是这个意思，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "展示（presentation）只是男士注意到她声音不对的场合，嗓子哑是在这之前看演唱会时喊的。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士猜她得了感冒（this horrible cold），女士马上否认（Definitely not）。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "这场介绍会是关于什么的？",
+      "optionTranslationsZh": {
+        "A": "一项调查结果。",
+        "B": "一款新产品。",
+        "C": "一份工作日程。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "The product design team is scheduled to make a presentation on Trend IV – our latest mobile phone – at 3 p.m."
+      },
+      "reasonZh": "“新产品”就是女士说的我们最新的手机（our latest mobile phone）Trend IV，介绍会讲的就是它，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "调查报告（survey report）是男士手头正在赶写的工作，他拿它说明自己很忙，介绍会讲的是新手机。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士说能把介绍会排进日程（fit it into my schedule），日程是他安排时间用的，不是介绍会的内容。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士为什么建议男士参加介绍会？",
+      "optionTranslationsZh": {
+        "A": "为了更多了解市场营销。",
+        "B": "为了给他的报告找灵感。",
+        "C": "为了熟悉新团队。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "But it will really help you settle in here if you attend it."
+      },
+      "reasonZh": "女士先说男士刚从市场部调来设计部，再说参加会帮他在这里安顿下来（settle in here），“熟悉新团队”就是这个意思，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "市场部（the marketing department）是男士原来所在的部门，女士提它是说他刚调来，不是要他去了解市场营销。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "报告（report）是男士推托时说的手头工作，女士没说介绍会对写报告有帮助。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士将在几点和女士碰面？",
+      "optionTranslationsZh": {
+        "A": "下午2:45。",
+        "B": "下午3:00。",
+        "C": "下午3:15。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I’ll stop by your office a quarter before the presentation begins."
+      },
+      "reasonZh": "女士说介绍会下午3点开始（at 3 p.m.），男士说开始前一刻钟（a quarter before）去找她，3:00 − 15分钟 = 2:45，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "3点是介绍会开始的时间，男士要在开始前一刻钟就去女士办公室。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "3:15 是把一刻钟加到了3点上，男士说的是开始之前（before），应当往前减。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "男士为什么来找女士？",
+      "optionTranslationsZh": {
+        "A": "发出聚会邀请。",
+        "B": "为礼物征求建议。",
+        "C": "询问房屋装修。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I was thinking of getting her some indoor plants as a gift."
+      },
+      "reasonZh": "男士说想送姐姐室内植物当礼物（as a gift），又说自己不懂植物（plants aren’t really my thing），所以是来请女士出主意，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "聚会（party）是男士姐姐办的乔迁聚会，男士没有邀请女士参加。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "女士说植物可以摆在客厅、书房，这是在替礼物出主意，男士没有问装修房子的事。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "八根枝干的富贵竹代表什么？",
+      "optionTranslationsZh": {
+        "A": "成长。",
+        "B": "双喜。",
+        "C": "福气。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "For example, two sticks represent double happiness, five represent blessings, and with three more, growth."
+      },
+      "reasonZh": "五根代表福气，再多三根（with three more）就是 5 + 3 = 8 根，对应成长（growth），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "双喜（double happiness）对应的是两根枝干，不是八根。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "福气（blessings）对应的是五根，八根要在五根上再加三根。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士卧室里放的是下列哪种植物？",
+      "optionTranslationsZh": {
+        "A": "富贵竹。",
+        "B": "吊兰。",
+        "C": "金钱草。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I placed one in my bedroom and it is growing well."
+      },
+      "reasonZh": "女士刚推荐完金钱草（A Chinese money plant），紧接着说卧室里放了一盆（placed one），这个 one 指的就是金钱草，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "富贵竹（lucky bamboo）是女士建议男士送给姐姐摆在客厅的，不是她卧室里的。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "吊兰（Spider plants）是女士最后补充推荐的另一种选择，她没说自己养了吊兰。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士是怎么知道这家餐厅的？",
+      "optionTranslationsZh": {
+        "A": "从地图上。",
+        "B": "从家人那里。",
+        "C": "从酒店前台那里。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Carl, my sister recommended a local restaurant."
+      },
+      "reasonZh": "女士说是她姐姐推荐的（my sister recommended），姐姐就是家人，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "地图（map）是女士说餐厅有点远、要查一下怎么走时用的，她是先听姐姐推荐才知道这家餐厅。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士问是不是酒店前台说的那家（the one the hotel receptionists just talked about），女士马上否认（No, not that one）。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士的公司在哪里？",
+      "optionTranslationsZh": {
+        "A": "在开罗。",
+        "B": "在墨西哥。",
+        "C": "在洛杉矶。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "It’s at least a four-hour flight from Mexico to Los Angeles."
+      },
+      "reasonZh": "经理通知今晚开员工会，女士急着说从墨西哥飞到洛杉矶（from Mexico to Los Angeles）要四小时，怎么赶得上，可见两人在墨西哥度假，公司在洛杉矶，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "开罗（Cairo）是两人结婚的地方，女士说这是婚后第一次旅行，和公司在哪无关。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "墨西哥（Mexico）是两人现在度假的地方，女士担心的正是从这里飞回洛杉矶开会太远。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "过去男士是怎样和远方的客户签合同的？",
+      "optionTranslationsZh": {
+        "A": "寄信。",
+        "B": "发传真。",
+        "C": "亲自到客户那里去。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "If I needed to sign a contract with a client who was far away, I had to go there in person."
+      },
+      "reasonZh": "“亲自到客户那里去”就是男士说的签合同得亲自去一趟（go there in person），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "信件（a letter）是男士过去等着拿信息的方式（to get the information），签合同靠的是亲自去。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "传真（a fax）和信件一样，是过去获取信息的途径，签合同还得亲自跑过去。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "是什么最先让公众知道了这个博客？",
+      "optionTranslationsZh": {
+        "A": "一篇报纸报道。",
+        "B": "一档电视节目。",
+        "C": "一张照片。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I didn’t get many hits at first, but one newspaper wrote something about me, and more people started to look at the blog."
+      },
+      "reasonZh": "“报纸报道”就是埃拉说的一家报纸写了她（one newspaper wrote something about me），之后看博客的人才多起来，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "电视节目（a program）是在报纸报道之后（Then）才有的采访，不是最先让人知道博客的。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "摄影师拍照（take some shots）是博客发展起来、埃拉不再单干之后的事。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "邦妮为博客做什么？",
+      "optionTranslationsZh": {
+        "A": "她拍照片。",
+        "B": "她当模特。",
+        "C": "她负责化妆。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Luckily, Bonnie, my talented friend, helped me."
+      },
+      "reasonZh": "埃拉先说考虑过请化妆师（hiring a make-up artist），接着说幸好朋友邦妮帮了忙（Bonnie … helped me），帮的就是化妆，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "拍照的是一位摄影师（A photographer），埃拉没有说他的名字，邦妮是在化妆师这件事上帮忙的朋友。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "当模特的是埃拉的哥哥伊登（my brother Eden offered to be my model），不是邦妮。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "埃拉挑选衣服时会考虑什么？",
+      "optionTranslationsZh": {
+        "A": "是不是手工做的。",
+        "B": "价格是否负担得起。",
+        "C": "是否舒适。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I try to think about their budgets, too."
+      },
+      "reasonZh": "“负担得起”就是埃拉说的考虑读者的预算（think about their budgets），选 B。"
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "最近哪个年代给埃拉的启发最大？",
+      "optionTranslationsZh": {
+        "A": "20世纪20年代。",
+        "B": "20世纪70年代。",
+        "C": "20世纪80年代。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Believe it or not, those from the 1920s are the richest sources of ideas for my recent blog posts, although people enjoyed the clothes from the 1970s most."
+      },
+      "reasonZh": "埃拉说20年代（the 1920s）的衣服是她最近博客文章最丰富的灵感来源（richest sources of ideas），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "70年代的衣服是读者最喜欢的（people enjoyed the clothes from the 1970s most），这是 although 后面说的读者喜好，不是给她的灵感。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "80年代（the 1980s）的东西只是收到了好评（positive comments），也是读者的反应。"
+        }
+      ]
+    }
+  }
+}

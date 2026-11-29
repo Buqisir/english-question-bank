@@ -1,0 +1,2036 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:cloze": {
+      "overview": "作者回忆童年趣事：爸爸在橡树上搭树屋时地板一角塌落，他滑下翻出却在空中翻身稳稳落地。恰好在窗边的妈妈只看到这一幕，以为他在孩子面前炫耀，父子几人忍不住大笑。",
+      "fullTranslationZh": "我长大的那片地方有一个巨大的院子、一条林木茂密的沟壑和一个小池塘，对七个男孩来说是再好不过的去处。\n我家的房子坐落在沟壑旁边，俯视着周围的整片景致。站在厨房窗前的水槽边，妈妈能看到整个后院，那里的一切都逃不过她警觉的眼睛。她会说：“你们把草坪都踩坏了！”爸爸则会回答：“我们这是在养男孩呢。”\n爸爸是个勤劳的人，但并不反对偶尔逗逗乐、耍耍宝。这一点妈妈再清楚不过了。\n有一年夏天，爸爸决定在后院篱笆外的一棵橡树上搭一座树屋。于是就有了一个美好的星期六下午：爸爸在唯一完工的部分——地板上——不停地敲敲打打。当时，我和兄弟们正在橡树下干活，做着爸爸分派的活儿。\n突然，我们看见地板的一角塌了下去。我的一个兄弟尖叫着“爸爸！”，我则惊恐地看着。爸爸伸手去抓离他最近的树枝，可都离得太远了。他手膝着地，顺着倾斜的地板往下滑，整个人头朝下从边上翻了出去。\n就在那一刻，妈妈恰好走到水槽边，从那里她看见爸爸在半空中完成了一个完美的空翻，然后稳稳地双脚落地。她立刻气冲冲地冲出来，大喊：“杰克！别在孩子们面前炫耀了！”\n妈妈走回屋里后，爸爸看着他的儿子们，我们全都放声大笑起来。要是妈妈知道就好了……",
+      "mainLine": {
+        "theme": {
+          "text": "爸爸意外摔下却被妈妈当成炫耀，这场误会成了全家的笑谈（we all burst out laughing）。",
+          "quote": "we all burst out laughing"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:1",
+            "text": "院子、沟壑和池塘是七个男孩的乐园。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+            "text": "妈妈在水槽边盯着后院，爸爸觉得男孩就该这样玩。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+            "text": "爸爸勤劳却也爱偶尔耍宝，妈妈对此心知肚明。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+            "text": "爸爸动手搭树屋，孩子们在树下帮忙干活。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+            "text": "地板塌落，爸爸抓不到树枝，滑下后头朝下翻出。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+            "text": "妈妈只看见空翻和稳稳落地，以为他在炫耀，气冲冲地斥责。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:7",
+            "text": "父子相视大笑，妈妈并不知道刚才是意外。"
+          }
+        ],
+        "emotion": "轻松→惊恐→意外→好笑"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "cloze-ls-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+          "sourceText": "From the sink at the kitchen’s window, Mom could look over the entire backyard, where nothing __42__ her watchful eyes.",
+          "displayText": "From the sink at the kitchen’s window, Mom could look over the entire backyard, where nothing escaped her watchful eyes.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:42"
+          ],
+          "translationZh": "站在厨房窗前的水槽边，妈妈能看到整个后院，那里的一切都逃不过她警觉的眼睛。",
+          "analysisZh": "主干是 Mom could look over the entire backyard（妈妈能看到整个后院）。句首的介词短语 From the sink at the kitchen’s window 交代她站在哪里看；逗号后 where 引导非限制性定语从句，修饰 backyard，说后院里什么都逃不过她的眼睛。这个水槽边的位置在第六段再次出现，妈妈正是从那里看见爸爸空翻。",
+          "underlineRanges": [
+            {
+              "start": 39,
+              "end": 78,
+              "quote": "Mom could look over the entire backyard"
+            },
+            {
+              "start": 80,
+              "end": 119,
+              "quote": "where nothing escaped her watchful eyes"
+            }
+          ]
+        },
+        {
+          "sentenceId": "cloze-ls-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+          "sourceText": "At that precise moment, Mom happened to step to the __51__, where she witnessed Dad perform a perfect somersault（空翻） in midair and land __52__ on his feet.",
+          "displayText": "At that precise moment, Mom happened to step to the sink, where she witnessed Dad perform a perfect somersault（空翻） in midair and land safely on his feet.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:51",
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:52"
+          ],
+          "translationZh": "就在那一刻，妈妈恰好走到水槽边，从那里她看见爸爸在半空中完成了一个完美的空翻，然后稳稳地双脚落地。",
+          "analysisZh": "主干是 Mom happened to step to the sink，happened to 表示碰巧，说明妈妈不是特意来看。where 引导非限制性定语从句，修饰 sink。从句里是 witness sb do 结构：Dad 是宾语，perform a perfect somersault 和 land safely on his feet 由 and 并列，都是不带 to 的不定式作宾补。妈妈只看到空翻和落地这两个动作，没看到前面地板塌落，这正是后文误会的来源。",
+          "underlineRanges": [
+            {
+              "start": 24,
+              "end": 56,
+              "quote": "Mom happened to step to the sink"
+            },
+            {
+              "start": 68,
+              "end": 89,
+              "quote": "witnessed Dad perform"
+            },
+            {
+              "start": 125,
+              "end": 152,
+              "quote": "and land safely on his feet"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:1"
+              ],
+              "start": 0,
+              "end": 49,
+              "quote": "我长大的那片地方有一个巨大的院子、一条林木茂密的沟壑和一个小池塘，对七个男孩来说是再好不过的去处。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2"
+              ],
+              "start": 50,
+              "end": 146,
+              "quote": "我家的房子坐落在沟壑旁边，俯视着周围的整片景致。站在厨房窗前的水槽边，妈妈能看到整个后院，那里的一切都逃不过她警觉的眼睛。她会说：“你们把草坪都踩坏了！”爸爸则会回答：“我们这是在养男孩呢。”"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3"
+              ],
+              "start": 147,
+              "end": 183,
+              "quote": "爸爸是个勤劳的人，但并不反对偶尔逗逗乐、耍耍宝。这一点妈妈再清楚不过了。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4"
+              ],
+              "start": 184,
+              "end": 279,
+              "quote": "有一年夏天，爸爸决定在后院篱笆外的一棵橡树上搭一座树屋。于是就有了一个美好的星期六下午：爸爸在唯一完工的部分——地板上——不停地敲敲打打。当时，我和兄弟们正在橡树下干活，做着爸爸分派的活儿。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5"
+              ],
+              "start": 280,
+              "end": 373,
+              "quote": "突然，我们看见地板的一角塌了下去。我的一个兄弟尖叫着“爸爸！”，我则惊恐地看着。爸爸伸手去抓离他最近的树枝，可都离得太远了。他手膝着地，顺着倾斜的地板往下滑，整个人头朝下从边上翻了出去。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6"
+              ],
+              "start": 374,
+              "end": 453,
+              "quote": "就在那一刻，妈妈恰好走到水槽边，从那里她看见爸爸在半空中完成了一个完美的空翻，然后稳稳地双脚落地。她立刻气冲冲地冲出来，大喊：“杰克！别在孩子们面前炫耀了！”"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:7"
+              ],
+              "start": 454,
+              "end": 494,
+              "quote": "妈妈走回屋里后，爸爸看着他的儿子们，我们全都放声大笑起来。要是妈妈知道就好了……"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+            "text": "Situated next to the ravine, our house dominated the landscape. From the sink at the kitchen’s window, Mom could look over the entire backyard, where nothing escaped her watchful eyes. She’d say, “You’re tearing up the grass!” Dad would reply, “We’re raising boys.”"
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+            "text": "Dad was a hard-working man, but not opposed to the occasional clowning-around-for-a-laugh. And Mom knew that all too well."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+            "text": "One summer, Dad decided to build a tree house in an oak just beyond the backyard fence. This led to a beautiful Saturday afternoon, with Dad hammering away on the only finished part – the floor. At the time, my brothers and I were working beneath the oak, doing jobs that Dad assigned."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+            "text": "Suddenly, we saw one corner of the floor give way. My brother screamed “Dad!” while I watched in horror. Dad grabbed for the nearest branches, but they were too far away. He slid on his hands and knees down the sloping floor, and his body launched headfirst over the side."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+            "text": "At that precise moment, Mom happened to step to the sink, where she witnessed Dad perform a perfect somersault（空翻） in midair and land safely on his feet. Immediately, she stormed out and yelled “Jack! Quit showing off in front of the boys!”"
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:7",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:7",
+            "text": "After Mom walked back into the house, Dad looked at his sons, and we all burst out laughing. If Mom only knew …"
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev:41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:1",
+                "start": 14,
+                "end": 68,
+                "quote": "a gigantic yard, a wooded ravine（沟壑）, and a small pond"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 0,
+                "end": 27,
+                "quote": "Situated next to the ravine"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:1",
+                "start": 9,
+                "end": 32,
+                "quote": "一个巨大的院子、一条林木茂密的沟壑和一个小池塘"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 5,
+                "end": 12,
+                "quote": "坐落在沟壑旁边"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 110,
+                "end": 139,
+                "quote": "look over the entire backyard"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 162,
+                "end": 179,
+                "quote": "her watchful eyes"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 38,
+                "end": 44,
+                "quote": "看到整个后院"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 54,
+                "end": 60,
+                "quote": "她警觉的眼睛"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 200,
+                "end": 220,
+                "quote": "tearing up the grass"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 68,
+                "end": 75,
+                "quote": "把草坪都踩坏了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+                "start": 8,
+                "end": 35,
+                "quote": "a hard-working man, but not"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+                "start": 94,
+                "end": 120,
+                "quote": "Mom knew that all too well"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+                "start": 4,
+                "end": 12,
+                "quote": "勤劳的人，但并不"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+                "start": 24,
+                "end": 35,
+                "quote": "这一点妈妈再清楚不过了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 34,
+                "end": 46,
+                "quote": "a tree house"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 157,
+                "end": 179,
+                "quote": "the only finished part"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 23,
+                "end": 27,
+                "quote": "一座树屋"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 47,
+                "end": 54,
+                "quote": "唯一完工的部分"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 89,
+                "end": 102,
+                "quote": "This led to a"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 139,
+                "end": 153,
+                "quote": "hammering away"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 28,
+                "end": 33,
+                "quote": "于是就有了"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 61,
+                "end": 68,
+                "quote": "不停地敲敲打打"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 229,
+                "end": 252,
+                "quote": "working beneath the oak"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 254,
+                "end": 273,
+                "quote": "doing jobs that Dad"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 77,
+                "end": 84,
+                "quote": "正在橡树下干活"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 85,
+                "end": 94,
+                "quote": "做着爸爸分派的活儿"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 17,
+                "end": 49,
+                "quote": "one corner of the floor give way"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 51,
+                "end": 77,
+                "quote": "My brother screamed “Dad!”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 7,
+                "end": 16,
+                "quote": "地板的一角塌了下去"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 17,
+                "end": 31,
+                "quote": "我的一个兄弟尖叫着“爸爸！”"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 47,
+                "end": 56,
+                "quote": "in an oak"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 109,
+                "end": 132,
+                "quote": "grabbed for the nearest"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 17,
+                "end": 22,
+                "quote": "一棵橡树上"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 42,
+                "end": 51,
+                "quote": "伸手去抓离他最近的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 179,
+                "end": 224,
+                "quote": "on his hands and knees down the sloping floor"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 63,
+                "end": 77,
+                "quote": "手膝着地，顺着倾斜的地板往下"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 61,
+                "end": 98,
+                "quote": "From the sink at the kitchen’s window"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 60,
+                "end": 83,
+                "quote": "where she witnessed Dad"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 24,
+                "end": 34,
+                "quote": "站在厨房窗前的水槽边"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 16,
+                "end": 24,
+                "quote": "从那里她看见爸爸"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 92,
+                "end": 112,
+                "quote": "a perfect somersault"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 143,
+                "end": 154,
+                "quote": "on his feet"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 31,
+                "end": 38,
+                "quote": "一个完美的空翻"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 44,
+                "end": 48,
+                "quote": "双脚落地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 180,
+                "end": 194,
+                "quote": "out and yelled"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 56,
+                "end": 62,
+                "quote": "冲出来，大喊"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 202,
+                "end": 206,
+                "quote": "Quit"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 214,
+                "end": 234,
+                "quote": "in front of the boys"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 67,
+                "end": 68,
+                "quote": "别"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 68,
+                "end": 74,
+                "quote": "在孩子们面前"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+                "start": 94,
+                "end": 120,
+                "quote": "Mom knew that all too well"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:7",
+                "start": 73,
+                "end": 91,
+                "quote": "burst out laughing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+                "start": 24,
+                "end": 35,
+                "quote": "这一点妈妈再清楚不过了"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:7",
+                "start": 22,
+                "end": 28,
+                "quote": "放声大笑起来"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:41",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 53,
+                "end": 62,
+                "quote": "landscape"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 21,
+                "end": 23,
+                "quote": "景致"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:42",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 158,
+                "end": 165,
+                "quote": "escaped"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 51,
+                "end": 54,
+                "quote": "逃不过"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:43",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 251,
+                "end": 258,
+                "quote": "raising"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 90,
+                "end": 91,
+                "quote": "养"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:44",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+                "start": 36,
+                "end": 43,
+                "quote": "opposed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:3",
+                "start": 12,
+                "end": 14,
+                "quote": "反对"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:45",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 27,
+                "end": 32,
+                "quote": "build"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 22,
+                "end": 23,
+                "quote": "搭"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:46",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 102,
+                "end": 111,
+                "quote": "beautiful"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 35,
+                "end": 38,
+                "quote": "美好的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:47",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 276,
+                "end": 284,
+                "quote": "assigned"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:4",
+                "start": 89,
+                "end": 92,
+                "quote": "分派的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:48",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 97,
+                "end": 103,
+                "quote": "horror"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 34,
+                "end": 37,
+                "quote": "惊恐地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:49",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 133,
+                "end": 141,
+                "quote": "branches"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 51,
+                "end": 53,
+                "quote": "树枝"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:50",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 174,
+                "end": 178,
+                "quote": "slid"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:5",
+                "start": 77,
+                "end": 78,
+                "quote": "滑"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:51",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 52,
+                "end": 56,
+                "quote": "sink"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 12,
+                "end": 15,
+                "quote": "水槽边"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:52",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 134,
+                "end": 140,
+                "quote": "safely"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 41,
+                "end": 44,
+                "quote": "稳稳地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:53",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 171,
+                "end": 178,
+                "quote": "stormed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 52,
+                "end": 57,
+                "quote": "气冲冲地冲"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:54",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 206,
+                "end": 217,
+                "quote": "showing off"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 74,
+                "end": 76,
+                "quote": "炫耀"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:55",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:7",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:7",
+                "start": 105,
+                "end": 109,
+                "quote": "knew"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:7",
+                "start": 33,
+                "end": 35,
+                "quote": "知道"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss:cloze-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:42"
+            ],
+            "selectedSentenceId": "cloze-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 64,
+                "end": 184,
+                "quote": "From the sink at the kitchen’s window, Mom could look over the entire backyard, where nothing escaped her watchful eyes."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:2",
+                "start": 24,
+                "end": 61,
+                "quote": "站在厨房窗前的水槽边，妈妈能看到整个后院，那里的一切都逃不过她警觉的眼睛。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss:cloze-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:51",
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:52"
+            ],
+            "selectedSentenceId": "cloze-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 0,
+                "end": 153,
+                "quote": "At that precise moment, Mom happened to step to the sink, where she witnessed Dad perform a perfect somersault（空翻） in midair and land safely on his feet."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:cloze:6",
+                "start": 0,
+                "end": 49,
+                "quote": "就在那一刻，妈妈恰好走到水槽边，从那里她看见爸爸在半空中完成了一个完美的空翻，然后稳稳地双脚落地。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "轻松→惊恐→意外→好笑"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:41": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:41",
+      "blankNo": 41,
+      "pos": "noun",
+      "role": "detail",
+      "context": "房子建在沟壑边，压过了周围的一切，要一个指院子、沟壑、池塘这片地面景物的名词。",
+      "find": {
+        "check": "echo",
+        "text": "回看首段列出的院子、沟壑和池塘（a gigantic yard, a wooded ravine（沟壑）, and a small pond），空格用一个词把这片景物概括起来。",
+        "quotes": [
+          "a gigantic yard, a wooded ravine（沟壑）, and a small pond"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "风景",
+        "meaning": "院子沟壑池塘这片景致",
+        "reason": "房子建在沟壑边，压过了周围的一切，要一个指院子、沟壑、池塘这片地面景物的名词。名词看复现：回看首段列出的院子、沟壑和池塘（a gigantic yard, a wooded ravine（沟壑）, and a small pond），空格用一个词把这片景物概括起来。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "sky",
+          "meaning": "天空；房子坐落在沟壑旁边（Situated next to the ravine），压过的是周围地面上的景物，谈不上压过天空。",
+          "quote": "Situated next to the ravine"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "earth",
+          "meaning": "地球、大地；后文只写自家院子和池塘（a small pond）这一小片地方，说房子压过整个大地太夸张。",
+          "quote": "a small pond"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "market",
+          "meaning": "市场；首段写的是一家人住的院子（a gigantic yard）和沟壑，周围没有集市可让房子俯视。",
+          "quote": "a gigantic yard"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "our house dominated the",
+          "signalSide": "context-before",
+          "targetText": "our house dominated the landscape",
+          "relation": "房子居高临下地压过（dominated）的对象，应是它周围的一片景物。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "a gigantic yard, a wooded ravine",
+          "signalSide": "context-before",
+          "relation": "首段列出的院子和沟壑，就是空格要概括的那片景致。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:42": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:42",
+      "blankNo": 42,
+      "pos": "verb",
+      "role": "detail",
+      "context": "妈妈从窗边能看清整个后院，要说后院里没有什么能躲过她的眼睛。",
+      "find": {
+        "check": "collocation",
+        "text": "主语是什么都没有（nothing），宾语是她警觉的眼睛（her watchful eyes），又紧接能看清整个后院（look over the entire backyard），只能是逃过。",
+        "quotes": [
+          "her watchful eyes",
+          "look over the entire backyard"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "逃过",
+        "meaning": "没被看到",
+        "reason": "妈妈从窗边能看清整个后院，要说后院里没有什么能躲过她的眼睛。动词看搭配：主语是什么都没有（nothing），宾语是她警觉的眼睛（her watchful eyes），又紧接能看清整个后院（look over the entire backyard），只能是逃过。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "impressed",
+          "meaning": "给……留下印象；说后院里没有什么让她印象深刻，和她警觉的眼睛（watchful eyes）盯着后院的意思接不上。",
+          "quote": "watchful eyes"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "covered",
+          "meaning": "遮住；说没有东西遮住她的眼睛，可这句的重点是她能看清整个后院（look over the entire backyard），后院里的事都在她眼里。",
+          "quote": "look over the entire backyard"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "widened",
+          "meaning": "使变宽、使睁大；说没有什么让她睁大眼睛，和她时刻警觉（watchful）地盯着后院不符。",
+          "quote": "watchful"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "her watchful eyes",
+          "signalSide": "context-after",
+          "targetText": "nothing escaped her watchful eyes",
+          "relation": "什么都逃不过（escaped）她警觉的眼睛，主语 nothing 与宾语 eyes 搭配成立。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "look over the entire backyard",
+          "signalSide": "context-before",
+          "relation": "能看清整个后院，说明后院里的事都在她眼里。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:43": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:43",
+      "blankNo": 43,
+      "pos": "verb",
+      "role": "detail",
+      "context": "妈妈嫌孩子们踩坏草坪，爸爸替他们开脱，要说家里是在抚养男孩。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是男孩（boys），针对的是把草坪都踩坏了（tearing up the grass），爸爸的意思是养男孩就是这样，用 raise boys。",
+        "quotes": [
+          "boys",
+          "tearing up the grass"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "抚养",
+        "reason": "妈妈嫌孩子们踩坏草坪，爸爸替他们开脱，要说家里是在抚养男孩。动词看搭配：宾语是男孩（boys），针对的是把草坪都踩坏了（tearing up the grass），爸爸的意思是养男孩就是这样，用 raise boys。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "inviting",
+          "meaning": "邀请；这些男孩是自家的七个儿子（seven boys），不是请来的客人。",
+          "quote": "seven boys"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "protecting",
+          "meaning": "保护；妈妈抱怨的是孩子们把草坪踩坏了（tearing up the grass），爸爸回答的不是怎样保护他们。",
+          "quote": "tearing up the grass"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "discovering",
+          "meaning": "发现；孩子们一直在后院玩（tearing up the grass），爸爸不是刚发现他们。",
+          "quote": "tearing up the grass"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "boys",
+          "signalSide": "context-after",
+          "targetText": "raising boys",
+          "relation": "抚养（raising）的宾语是男孩，说的是带男孩就免不了这样。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "tearing up the grass",
+          "signalSide": "context-before",
+          "relation": "爸爸这句回答针对的是妈妈说孩子们踩坏了草坪。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:44": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:44",
+      "blankNo": 44,
+      "pos": "adjective",
+      "role": "main",
+      "context": "先说爸爸勤劳，再转到他也爱偶尔耍宝，这是后文妈妈误会的伏笔。",
+      "find": {
+        "check": "affect",
+        "text": "前面说勤劳（a hard-working man），but 一转，加上妈妈再清楚不过（Mom knew that all too well），说明他并不排斥逗乐，not 后要一个反对义的词。",
+        "quotes": [
+          "a hard-working man",
+          "Mom knew that all too well"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "反对的",
+        "reason": "先说爸爸勤劳，再转到他也爱偶尔耍宝，这是后文妈妈误会的伏笔。形容词看情感：前面说勤劳（a hard-working man），but 一转，加上妈妈再清楚不过（Mom knew that all too well），说明他并不排斥逗乐，not 后要一个反对义的词。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "devoted",
+          "meaning": "全心投入的；说他并不热衷耍宝，可妈妈对他爱逗乐再清楚不过（Mom knew that all too well）。",
+          "quote": "Mom knew that all too well"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "accustomed",
+          "meaning": "习惯的；说他不习惯开玩笑，和妈妈深知他爱逗乐（Mom knew that all too well）相反。",
+          "quote": "Mom knew that all too well"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "addicted",
+          "meaning": "上瘾的；耍宝只是偶尔的（occasional），谈不上上瘾不上瘾，这里要说的是他并不排斥。",
+          "quote": "occasional"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "to the occasional clowning-around-for-a-laugh",
+          "signalSide": "context-after",
+          "targetText": "not opposed to the occasional clowning-around-for-a-laugh",
+          "relation": "be opposed to 后接反对的对象，这里是偶尔逗乐耍宝。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "but not",
+          "signalSide": "context-before",
+          "relation": "but 从勤劳转到爱玩的一面，not 加反对义的词，合起来是并不反对。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:45": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:45",
+      "blankNo": 45,
+      "pos": "verb",
+      "role": "main",
+      "context": "故事从爸爸动手建树屋开始，要一个建造类的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是一座树屋（a tree house），后文爸爸在唯一完工的部分（the only finished part）地板上敲打，说明树屋正在建。",
+        "quotes": [
+          "a tree house",
+          "the only finished part"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "建造",
+        "reason": "故事从爸爸动手建树屋开始，要一个建造类的动作。动词看搭配：宾语是一座树屋（a tree house），后文爸爸在唯一完工的部分（the only finished part）地板上敲打，说明树屋正在建。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "visit",
+          "meaning": "参观；树屋只完工了地板（the only finished part），还没建好，无从参观。",
+          "quote": "the only finished part"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "decorate",
+          "meaning": "装饰；树屋只有地板完工（the only finished part），爸爸还在敲敲打打地建，谈不上装饰。",
+          "quote": "the only finished part"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "pick",
+          "meaning": "挑选；爸爸亲手在地板上敲打（hammering away），树屋是他自己建的，不是挑来的。",
+          "quote": "hammering away"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "a tree house",
+          "signalSide": "context-after",
+          "targetText": "build a tree house",
+          "relation": "建造（build）的宾语是树屋。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "the only finished part",
+          "signalSide": "context-after",
+          "relation": "只有地板完工，说明树屋还在建造中。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:46": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:46",
+      "blankNo": 46,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "事故发生前，父子各自忙着建树屋，这个周六下午要一个正面的形容词。",
+      "find": {
+        "check": "affect",
+        "text": "这个下午是建树屋带来的（This led to a），爸爸敲个不停（hammering away），孩子们在树下帮忙，一派美好的忙碌景象。",
+        "quotes": [
+          "This led to a",
+          "hammering away"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "美好的",
+        "reason": "事故发生前，父子各自忙着建树屋，这个周六下午要一个正面的形容词。形容词看情感：这个下午是建树屋带来的（This led to a），爸爸敲个不停（hammering away），孩子们在树下帮忙，一派美好的忙碌景象。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "cloudy",
+          "meaning": "多云的；这个下午是建树屋的决定带来的（This led to a），决定建树屋改变不了天气。",
+          "quote": "This led to a"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "boring",
+          "meaning": "无聊的；爸爸敲个不停（hammering away），孩子们在树下干活，一家人忙得热火朝天。",
+          "quote": "hammering away"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "leisurely",
+          "meaning": "悠闲的；爸爸在敲打（hammering away），孩子们也在干活（working beneath the oak），大家都在忙。",
+          "quote": "hammering away"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "Saturday afternoon",
+          "signalSide": "context-after",
+          "targetText": "a beautiful Saturday afternoon",
+          "relation": "形容词修饰周六下午，说这个下午过得怎样。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "hammering away",
+          "signalSide": "context-after",
+          "relation": "爸爸干劲十足地敲打，孩子们帮忙，下午的气氛是正面的。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:47": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:47",
+      "blankNo": 47,
+      "pos": "verb",
+      "role": "detail",
+      "context": "孩子们在树下干的活是爸爸安排的，要一个表示分派的动词。",
+      "find": {
+        "check": "collocation",
+        "text": "主语是爸爸（Dad），宾语是活儿（doing jobs that Dad），孩子们在树下干活（working beneath the oak）是给建树屋帮忙，活由爸爸来分派。",
+        "quotes": [
+          "doing jobs that Dad",
+          "working beneath the oak"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "分配",
+        "reason": "孩子们在树下干的活是爸爸安排的，要一个表示分派的动词。动词看搭配：主语是爸爸（Dad），宾语是活儿（doing jobs that Dad），孩子们在树下干活（working beneath the oak）是给建树屋帮忙，活由爸爸来分派。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "hated",
+          "meaning": "讨厌；爸爸是个勤劳的人（a hard-working man），正干劲十足地建树屋，不会讨厌这些活。",
+          "quote": "a hard-working man"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "obtained",
+          "meaning": "获得；孩子们做着这些活（doing jobs that Dad），活是爸爸交给孩子们的，不是他自己得来的。",
+          "quote": "doing jobs that Dad"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "created",
+          "meaning": "创造；孩子们在树下干活（working beneath the oak）是帮爸爸建树屋，是爸爸让他们做，不是爸爸创造工作。",
+          "quote": "working beneath the oak"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "doing jobs that Dad",
+          "signalSide": "context-before",
+          "targetText": "jobs that Dad assigned",
+          "relation": "爸爸分派（assigned）活儿，jobs 是 assign 的逻辑宾语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:48": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:48",
+      "blankNo": 48,
+      "pos": "noun",
+      "role": "main",
+      "context": "地板塌下，爸爸遇险，这是情感从轻松转为惊恐的转折，要一个害怕义的名词。",
+      "find": {
+        "check": "affect",
+        "text": "地板一角塌了（one corner of the floor give way），兄弟尖叫（My brother screamed “Dad!”），我在一旁看着，同样是惊恐。",
+        "quotes": [
+          "one corner of the floor give way",
+          "My brother screamed “Dad!”"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "恐惧",
+        "reason": "地板塌下，爸爸遇险，这是情感从轻松转为惊恐的转折，要一个害怕义的名词。名词看情感：地板一角塌了（one corner of the floor give way），兄弟尖叫（My brother screamed “Dad!”），我在一旁看着，同样是惊恐。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "anticipation",
+          "meaning": "期待；地板塌了（one corner of the floor give way），爸爸眼看要摔下去，我不会怀着期待看。",
+          "quote": "one corner of the floor give way"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "confusion",
+          "meaning": "困惑；地板塌落（give way）一眼就看得明白，兄弟已经尖叫着喊爸爸，我感到的是害怕。",
+          "quote": "give way"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "surprise",
+          "meaning": "惊讶；兄弟尖叫（screamed）说明大家是吓坏了，单说惊讶写不出爸爸遇险时的害怕。",
+          "quote": "screamed"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "watched in",
+          "signalSide": "context-before",
+          "targetText": "watched in horror",
+          "relation": "watch in horror 表示惊恐地看着。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "My brother screamed",
+          "signalSide": "context-before",
+          "relation": "兄弟尖叫，和我同时看到爸爸遇险，情绪都是惊恐。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:49": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:49",
+      "blankNo": 49,
+      "pos": "noun",
+      "role": "detail",
+      "context": "爸爸在橡树上往下滑，要抓住身边可抓的东西，应是树上的部分。",
+      "find": {
+        "check": "topic",
+        "text": "树屋建在橡树上（in an oak），爸爸伸手去抓最近的（grabbed for the nearest）东西想稳住自己，树上能抓的是树枝。",
+        "quotes": [
+          "in an oak",
+          "grabbed for the nearest"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "树枝",
+        "reason": "爸爸在橡树上往下滑，要抓住身边可抓的东西，应是树上的部分。名词看话题：树屋建在橡树上（in an oak），爸爸伸手去抓最近的（grabbed for the nearest）东西想稳住自己，树上能抓的是树枝。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "roots",
+          "meaning": "树根；爸爸在高处的树屋地板上（on the only finished part），树根埋在地下，够不着也抓不住。",
+          "quote": "the only finished part"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "houses",
+          "meaning": "房屋；树屋建在后院篱笆外的橡树上（in an oak），爸爸伸手要抓的是树上的东西，不是远处的房子。",
+          "quote": "in an oak"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "tools",
+          "meaning": "工具；爸爸要的是抓住东西稳住身子（grabbed for the nearest），抓到工具也止不住往下滑。",
+          "quote": "grabbed for the nearest"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "grabbed for the nearest",
+          "signalSide": "context-before",
+          "targetText": "grabbed for the nearest branches",
+          "relation": "伸手去抓最近的树枝（branches），想稳住身体。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "in an oak",
+          "signalSide": "context-before",
+          "relation": "树屋建在橡树上，身边能抓的就是树枝。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:50": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:50",
+      "blankNo": 50,
+      "pos": "verb",
+      "role": "main",
+      "context": "没抓到树枝，爸爸顺着斜地板往下溜，这是摔出去之前的一步动作。",
+      "find": {
+        "check": "action-sequence",
+        "text": "没抓到树枝之后，他手膝着地、顺着倾斜的地板往下（on his hands and knees down the sloping floor），再头朝下翻出去（launched headfirst over the side），中间是滑。",
+        "quotes": [
+          "on his hands and knees down the sloping floor",
+          "launched headfirst over the side"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "滑动",
+        "reason": "没抓到树枝，爸爸顺着斜地板往下溜，这是摔出去之前的一步动作。动词看动作顺序：没抓到树枝之后，他手膝着地、顺着倾斜的地板往下（on his hands and knees down the sloping floor），再头朝下翻出去（launched headfirst over the side），中间是滑。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "rested",
+          "meaning": "休息、停靠；下一步他就头朝下翻了出去（launched headfirst over the side），身体并没有停住。",
+          "quote": "launched headfirst over the side"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "turned",
+          "meaning": "转身；他是顺着倾斜的地板往下（down the sloping floor）移动，不是原地转身。",
+          "quote": "down the sloping floor"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "fell",
+          "meaning": "掉落；这时他还手膝着地在斜地板上（on his hands and knees），从边上翻出去（over the side）才是掉下去。",
+          "quote": "over the side"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "down the sloping floor",
+          "signalSide": "context-after",
+          "targetText": "slid on his hands and knees down the sloping floor",
+          "relation": "slide down 顺着斜面往下滑，斜地板正好让人滑下去。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "launched headfirst over the side",
+          "signalSide": "context-after",
+          "relation": "滑到边上之后才头朝下翻出去，动作前后相接。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.verb.action-sequence"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:51": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:51",
+      "blankNo": 51,
+      "pos": "noun",
+      "role": "main",
+      "context": "妈妈恰好走到能看到后院的地方，正好看见空翻，这是误会的起点。",
+      "find": {
+        "check": "echo",
+        "text": "第二段说妈妈站在水槽边就能看到整个后院（From the sink at the kitchen’s window），这里她走到同一处看见了爸爸（where she witnessed Dad）。",
+        "quotes": [
+          "From the sink at the kitchen’s window",
+          "where she witnessed Dad"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "水槽",
+        "meaning": "厨房窗前的水槽边",
+        "reason": "妈妈恰好走到能看到后院的地方，正好看见空翻，这是误会的起点。名词看复现：第二段说妈妈站在水槽边就能看到整个后院（From the sink at the kitchen’s window），这里她走到同一处看见了爸爸（where she witnessed Dad）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "yard",
+          "meaning": "院子；她看见后才冲出来大喊（out and yelled），说明刚才人在屋里，不在院子。",
+          "quote": "out and yelled"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "pond",
+          "meaning": "池塘；她骂完就走回屋里（walked back into the house），先前是在屋里的窗边看到的，不是在池塘边。",
+          "quote": "walked back into the house"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "house",
+          "meaning": "房子；妈妈本来就在屋里，随后才冲出来大喊（out and yelled），她走到的是屋里能看见后院的地方。",
+          "quote": "out and yelled"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "step to the",
+          "signalSide": "context-before",
+          "targetText": "step to the sink",
+          "relation": "走到（step to）某处，后接地点，这里是水槽边。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "From the sink at the kitchen’s window",
+          "signalSide": "context-before",
+          "relation": "第二段交代过妈妈站在水槽边能看到整个后院，这里原词复现。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:52": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:52",
+      "blankNo": 52,
+      "pos": "adverb",
+      "role": "main",
+      "context": "爸爸翻下来竟然双脚着地没受伤，这一点让妈妈以为他在表演。",
+      "find": {
+        "check": "collocation",
+        "text": "修饰落地（land … on his feet），前面是完美的空翻（a perfect somersault），双脚稳稳落地没受伤，是安全地。",
+        "quotes": [
+          "on his feet",
+          "a perfect somersault"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "安全地",
+        "meaning": "稳稳地",
+        "reason": "爸爸翻下来竟然双脚着地没受伤，这一点让妈妈以为他在表演。副词看搭配：修饰落地（land … on his feet），前面是完美的空翻（a perfect somersault），双脚稳稳落地没受伤，是安全地。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "gently",
+          "meaning": "轻轻地；他是头朝下从边上翻出去的（launched headfirst over the side），要说的是没摔伤，不是落地轻柔。",
+          "quote": "launched headfirst over the side"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "awkwardly",
+          "meaning": "笨拙地；前面是一个完美的空翻（a perfect somersault），落地不会是狼狈的。",
+          "quote": "a perfect somersault"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "painfully",
+          "meaning": "痛苦地；妈妈骂他别在孩子面前耍宝，随后大家放声大笑（burst out laughing），可见他并没有受伤。",
+          "quote": "burst out laughing"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "on his feet",
+          "signalSide": "context-after",
+          "targetText": "land safely on his feet",
+          "relation": "land safely on his feet 表示稳稳地双脚落地。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "a perfect somersault",
+          "signalSide": "context-before",
+          "relation": "完美的空翻之后稳稳落地，前后都是一套漂亮的动作。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:53": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:53",
+      "blankNo": 53,
+      "pos": "verb",
+      "role": "main",
+      "context": "妈妈以为爸爸在耍宝，立刻生气地冲出屋子，要一个带怒气的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "后接 out，又立刻大喊（yelled）让爸爸别再这样（Quit），可见是气冲冲地冲出去。",
+        "quotes": [
+          "yelled",
+          "Quit"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "气冲冲地走",
+        "reason": "妈妈以为爸爸在耍宝，立刻生气地冲出屋子，要一个带怒气的动作。动词看搭配：后接 out，又立刻大喊（yelled）让爸爸别再这样（Quit），可见是气冲冲地冲出去。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "helped",
+          "meaning": "帮忙；她出来是大喊着让爸爸住手（Quit），并没有帮什么忙。",
+          "quote": "Quit"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "pointed",
+          "meaning": "指出；她出来后大喊（yelled），是在发火，不是平静地指出什么。",
+          "quote": "yelled"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "set",
+          "meaning": "出发；她喊完就走回屋里（walked back into the house），并没有动身去哪里。",
+          "quote": "walked back into the house"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "out and yelled",
+          "signalSide": "context-after",
+          "targetText": "stormed out and yelled",
+          "relation": "storm out 表示气冲冲地冲出去，和随后的大喊连在一起。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:54": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:54",
+      "blankNo": 54,
+      "pos": "phrase",
+      "role": "main",
+      "context": "妈妈把爸爸的意外跌落看成故意在孩子面前耍帅，空格说出她的误会。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "妈妈只看见完美的空翻（a perfect somersault），又说在孩子们面前（in front of the boys），以为他在显摆本事，是炫耀。",
+        "quotes": [
+          "a perfect somersault",
+          "in front of the boys"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "炫耀",
+        "reason": "妈妈把爸爸的意外跌落看成故意在孩子面前耍帅，空格说出她的误会。词组看语境义：妈妈只看见完美的空翻（a perfect somersault），又说在孩子们面前（in front of the boys），以为他在显摆本事，是炫耀。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "making up",
+          "meaning": "编造、化妆；妈妈看到的是一个完美的空翻（a perfect somersault），她怪的是动作，不是爸爸编了什么话。",
+          "quote": "a perfect somersault"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "breaking down",
+          "meaning": "出故障、情绪崩溃；爸爸稳稳双脚落地（on his feet），在妈妈眼里是表演，不是崩溃。",
+          "quote": "on his feet"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "standing out",
+          "meaning": "出众、显眼；妈妈喝令别再这样（Quit），是怪他故意在孩子面前耍宝，出众没有故意显摆的意思。",
+          "quote": "Quit"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "show",
+          "signalSide": "option",
+          "targetText": "showing off",
+          "relation": "炫耀（show off）拆开看，show 是展示自己。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "in front of the boys",
+          "signalSide": "context-after",
+          "targetText": "showing off in front of the boys",
+          "relation": "在孩子们面前炫耀，正是妈妈眼里爸爸做的事。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "clowning-around-for-a-laugh",
+          "signalSide": "context-before",
+          "relation": "第三段说爸爸爱耍宝逗乐，妈妈据此把空翻当成又一次炫耀。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:55": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:55",
+      "blankNo": 55,
+      "pos": "verb",
+      "role": "main",
+      "context": "结尾点出笑点：妈妈并不了解刚才是意外，要说她要是了解真相就好了。",
+      "find": {
+        "check": "echo",
+        "text": "第三段说妈妈对爸爸爱耍宝再清楚不过（Mom knew that all too well），这次她却看走了眼，结尾用同一个 know 收住，父子几人才放声大笑（burst out laughing）。",
+        "quotes": [
+          "Mom knew that all too well",
+          "burst out laughing"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "知道",
+        "meaning": "知道其实是意外",
+        "reason": "结尾点出笑点：妈妈并不了解刚才是意外，要说她要是了解真相就好了。动词看复现：第三段说妈妈对爸爸爱耍宝再清楚不过（Mom knew that all too well），这次她却看走了眼，结尾用同一个 know 收住，父子几人才放声大笑（burst out laughing）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "remembered",
+          "meaning": "记得；妈妈是当场亲眼看见（witnessed）爸爸空翻的，不是回想往事，遗憾的是她不了解实情。",
+          "quote": "witnessed"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "suspected",
+          "meaning": "怀疑；妈妈对自己的判断毫不怀疑，立刻冲出来大喊（yelled），遗憾的是她不知道实情。",
+          "quote": "yelled"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "emphasized",
+          "meaning": "强调；全家放声大笑（burst out laughing）笑的是妈妈蒙在鼓里，和她强调什么无关。",
+          "quote": "burst out laughing"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "If Mom only",
+          "signalSide": "context-before",
+          "targetText": "If Mom only knew",
+          "relation": "If only 后接过去式 knew，表示与现在事实相反的愿望：妈妈其实不知道。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "Mom knew that all too well",
+          "signalSide": "context-before",
+          "relation": "第三段的 knew 在结尾复现：妈妈以为自己了解爸爸，这次却误会了。"
+        }
+      ]
+    }
+  }
+}

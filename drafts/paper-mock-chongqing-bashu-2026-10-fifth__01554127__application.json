@@ -1,0 +1,141 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Mike,\n\nI hope this email finds you well. Our school Reading Club is holding an activity called “Into Public Libraries” next month, and I’m writing to invite you to make a short video for it.\n\nDuring the activity, we will show short videos in which high school students from other countries introduce public libraries in their hometowns. We hope the videos will help our members see how libraries serve readers in different places.\n\nIn your video, you could show us around a public library near you, introduce its main areas and services, and tell us how teenagers like you use it. Three to five minutes would be perfect.\n\nCould you send it to me by the end of this month? Thanks a lot!\n\nYours,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "给英国笔友的邀请邮件，沿用题面给出的称呼、首句、结束语和署名",
+        "personTense": "用第一人称；介绍活动安排用将来时，提出请求用 could 等委婉说法",
+        "readerTone": "写给熟悉的笔友，语气亲切真诚，请对方帮忙时要客气",
+        "goal": "让 Mike 明白活动是什么，并愿意录制一段介绍当地公共图书馆的短片"
+      },
+      "taskRequires": [
+        "邀请 Mike 录制介绍当地公共图书馆的视频",
+        "介绍“走进公共图书馆”主题活动",
+        "说明视频要拍哪些内容"
+      ],
+      "thisEssayChooses": "标准版把活动定在下个月，用“让社员看到各国图书馆怎样服务读者、多用本市图书馆”说明展播短片的目的；视频内容选了带看一座图书馆、介绍主要区域和服务、讲青少年怎么用，再给出三到五分钟的时长和本月底前发来的期限。"
+    },
+    "standard": {
+      "essay": "Dear Mike,\n\nI hope this email finds you well. Our school Reading Club is holding an activity called “Into Public Libraries” next month, and I’m writing to invite you to make a short video for it.\n\nDuring the activity, we will show short videos in which high school students from other countries introduce public libraries in their hometowns. We hope the videos will help our members see how libraries serve readers in different places.\n\nIn your video, you could show us around a public library near you, introduce its main areas and services, and tell us how teenagers like you use it. Three to five minutes would be perfect.\n\nCould you send it to me by the end of this month? Thanks a lot!\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "邀请录制视频",
+          "quote": "I’m writing to invite you to make a short video for it"
+        },
+        {
+          "point": "活动介绍",
+          "quote": "During the activity, we will show short videos in which high school students from other countries introduce public libraries in their hometowns."
+        },
+        {
+          "point": "视频内容",
+          "quote": "In your video, you could show us around a public library near you, introduce its main areas and services, and tell us how teenagers like you use it."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "接在给定首句后面，一句话交代活动名称、时间和写信目的。",
+          "items": [
+            {
+              "quote": "Our school Reading Club is holding an activity called “Into Public Libraries” next month",
+              "explain": "先说是谁办、叫什么、什么时候办，Mike 一读就知道背景。现在进行时 is holding 表示已经定好的安排。"
+            },
+            {
+              "quote": "I’m writing to invite you to make a short video for it",
+              "explain": "开头就点明邀请，读者不用读到最后才猜你要他做什么；for it 指刚说的活动，把邀请和活动连在一起。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "完成第一个要点：活动怎么进行、为什么办。",
+          "items": [
+            {
+              "quote": "in which high school students from other countries introduce public libraries in their hometowns",
+              "explain": "用 in which 把“展播什么短片”说具体，Mike 由此明白自己的视频会和别国同学的放在一起。"
+            },
+            {
+              "quote": "We hope the videos will help our members see how libraries serve readers in different places.",
+              "explain": "交代办活动的目的：让社员看到别处的图书馆怎样服务读者。Mike 知道自己的视频有什么用，更愿意帮忙。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "完成第二个要点：视频拍什么、拍多长。",
+          "items": [
+            {
+              "quote": "show us around a public library near you, introduce its main areas and services, and tell us how teenagers like you use it",
+              "explain": "三个并列动作给出拍摄清单：带看、介绍区域和服务、讲青少年怎么用。用 could 提建议，不像下命令。"
+            },
+            {
+              "quote": "Three to five minutes would be perfect.",
+              "explain": "补一个时长，对方拍之前心里有数，这是让请求可执行的细节。"
+            }
+          ]
+        },
+        {
+          "paragraph": 4,
+          "role": "给出交片期限，礼貌收尾。",
+          "items": [
+            {
+              "quote": "Could you send it to me by the end of this month?",
+              "explain": "活动在下个月，本月底前交片，时间对得上；用问句提出期限，比 You must 客气。"
+            },
+            {
+              "quote": "Thanks a lot!",
+              "explain": "请人帮忙，最后一句真诚道谢；笔友之间不必用 I would appreciate it ... 这类公文腔。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "I’m writing to invite you to do ...",
+          "function": "邀请信开门见山说明来意，本题用来直接提出录视频的请求。"
+        },
+        {
+          "expression": "In your video, you could ...",
+          "function": "用 could 列出建议内容，既说清要拍什么，又给对方留出选择。"
+        },
+        {
+          "expression": "Could you send it to me by ...?",
+          "function": "用问句提出交片期限，期限具体又不生硬。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Mike,\n\nI hope this email finds you well. I’m writing to ask you a favour: would you be willing to star in a short video for our Reading Club? Next month, we are holding an activity called “Into Public Libraries”.\n\nWe will screen short videos made by teenagers from different countries, each introducing a public library in their hometown. Since many of our members only use the library to prepare for exams, we hope these videos will show them how much more a library can offer.\n\nIn your video, you could take us on a quick tour of a library in your town, from its reading rooms to services such as book clubs or weekend events. Please also tell us how you and your friends use it. Three to five minutes would be ideal.\n\nIf you’re happy to help, could you send it by the end of this month? I can’t wait to see your library!\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "邀请录制视频",
+          "quote": "would you be willing to star in a short video for our Reading Club?"
+        },
+        {
+          "point": "活动介绍",
+          "quote": "We will screen short videos made by teenagers from different countries, each introducing a public library in their hometown."
+        },
+        {
+          "point": "视频内容",
+          "quote": "you could take us on a quick tour of a library in your town, from its reading rooms to services such as book clubs or weekend events"
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "I’m writing to ask you a favour: would you be willing to star in a short video",
+          "explain": "先说“想请你帮个忙”，再用 would you be willing to 询问意愿；star in 带点玩笑口吻，像朋友之间说话，比标准版的直接邀请更贴近笔友关系。"
+        },
+        {
+          "quote": "Since many of our members only use the library to prepare for exams",
+          "explain": "补出社员只把图书馆当自习室的现状，活动目的因此有了具体针对的问题，理由比标准版更站得住。"
+        },
+        {
+          "quote": "from its reading rooms to services such as book clubs or weekend events",
+          "explain": "用 from ... to ... 和 such as 把“介绍区域和服务”落到具体例子上，Mike 拿到就知道镜头该对准哪里。"
+        }
+      ]
+    }
+  }
+}

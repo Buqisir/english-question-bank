@@ -1,0 +1,925 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices": {
+      "overview": "文章为身体脂肪正名：脂肪不是被动的累赘，而是与大脑、骨骼协作的器官；这种新认识让人把肥胖看作器官失常，推动改造脂肪细胞的研究，健康未必要靠大幅减重。",
+      "fullTranslationZh": "果冻肚、象腿、游泳圈。说到身体脂肪，我们从不缺刻薄的词来形容它。许多社会往往把脂肪看作柔软的身体组织，往好里说是给我们保暖，往坏里说就是恼人、只想甩掉的东西。但现在是时候改变这种看法了。\n当然，身体脂肪过多确实有严重的坏处。我们再清楚不过，肥胖与许多健康问题有关，包括癌症和2型糖尿病。即便如此，许多肥胖的人并没有出现这些不良后果，这说明其中有更复杂的情况。原来，脂肪远不是被动的。相反，它是一个至关重要、充满活力的身体部位，本身就是一个器官，与大脑、骨骼等协同工作，帮助我们保持健康。\n对脂肪的这种根本性的重新认识，帮助我们更好地理解肥胖——不把它看作品行上的失败，而看作器官功能的失常。这能让我们不再羞辱胖人，转而去开发更好的医学疗法。事实上，人们正在努力寻找新方法来“重新编程”功能失常的脂肪细胞，以恢复健康，甚至可能把“不健康”的肥胖转变为一种更良性的形式。\n令人鼓舞的是，这可能并不需要大幅减重。如今减肥药的许多益处，似乎并不来自它们帮我们减掉的那些公斤，而是来自脂肪分布和功能的改善。实现这种转变将是革命性的，不仅能改善健康，还能重新定义什么样的体形才算健康。\n如果脂肪能够被重新编程，我们当中就可能有更多人活得更长、更健康，而不必为自己的体形纠结不已。要把这一希望变为现实，还需要细致的工作。而更好地了解脂肪的生物学特性，就是一个很好的起点。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+          "sourceText": "Instead, it is a vital, dynamic body part, an organ in its own right that works with the brain, the bones and more to help keep us healthy.",
+          "displayText": "Instead, it is a vital, dynamic body part, an organ in its own right that works with the brain, the bones and more to help keep us healthy.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:37"
+          ],
+          "translationZh": "相反，它是一个至关重要、充满活力的身体部位，本身就是一个器官，与大脑、骨骼等协同工作，帮助我们保持健康。",
+          "analysisZh": "主干是 it is a vital, dynamic body part，it 指脂肪。逗号后的 an organ in its own right 是同位语，进一步说明这个身体部位本身就是器官；that 引导的定语从句修饰 an organ，从句谓语是 works with，宾语并列了 the brain、the bones 和 more 三项；to help keep us healthy 是目的状语。开头的 Instead 表示“不是被动的，而是……”，要求前一句先否定脂肪被动的旧看法。",
+          "underlineRanges": [
+            {
+              "start": 9,
+              "end": 41,
+              "quote": "it is a vital, dynamic body part"
+            },
+            {
+              "start": 43,
+              "end": 68,
+              "quote": "an organ in its own right"
+            },
+            {
+              "start": 69,
+              "end": 84,
+              "quote": "that works with"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+          "sourceText": "Many of the benefits of today’s weight-loss drugs seem to come not from the kilograms they help us lose, but rather from improving fat distribution and function.",
+          "displayText": "Many of the benefits of today’s weight-loss drugs seem to come not from the kilograms they help us lose, but rather from improving fat distribution and function.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:39"
+          ],
+          "translationZh": "如今减肥药的许多益处，似乎并不来自它们帮我们减掉的那些公斤，而是来自脂肪分布和功能的改善。",
+          "analysisZh": "主干是 Many of the benefits seem to come from ...，of today’s weight-loss drugs 修饰 benefits。come 后接 not from ... but rather from ... 的对比结构，把“减掉的重量”和“脂肪分布与功能的改善”两种来源对照。they help us lose 是省略关系词的定语从句，修饰 the kilograms，they 指减肥药。improving 是动名词，作第二个 from 的宾语。这句对比正好支撑本段开头说的不必大幅减重。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 20,
+              "quote": "Many of the benefits"
+            },
+            {
+              "start": 63,
+              "end": 85,
+              "quote": "not from the kilograms"
+            },
+            {
+              "start": 105,
+              "end": 130,
+              "quote": "but rather from improving"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "先摆出人们把脂肪当累赘的旧看法并提出要改变；再承认脂肪过多的害处，转而说明脂肪是活跃的器官；接着讲新认识带来的变化：从羞辱转向治疗；然后说改善脂肪功能未必要大幅减重；最后指出实现希望要从了解脂肪生物学做起。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1"
+            ],
+            "summary": "列出对脂肪的刻薄说法和大众看法，提出要改变这种看法。"
+          },
+          {
+            "unitId": "unit-2",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2"
+            ],
+            "summary": "承认脂肪过多有害，但许多肥胖者并未得病，由此说明脂肪是活跃的器官。"
+          },
+          {
+            "unitId": "unit-3",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3",
+              "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4"
+            ],
+            "summary": "把肥胖看作器官失常，转向研究改造脂肪细胞；改善脂肪分布和功能未必要大幅减重。"
+          },
+          {
+            "unitId": "unit-4",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5"
+            ],
+            "summary": "展望改造脂肪的前景，指出要从了解脂肪生物学起步。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "A": {
+          "target": 37,
+          "secondary": 40,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项的 \"at play\" 和第 37 题空前的 \"something more complex is going on\" 意思相近。但空后 \"Instead, it is a vital, dynamic body part\" 要前面先否定一种说法，A 没有否定，it 只能指 \"another problem\"，成了问题是重要器官。放进第 40 题也接不上：空前 \"careful work\" 要说从哪下手，A 却在结尾抛出新问题，没有下文。",
+          "quotes": [
+            "at play",
+            "something more complex is going on",
+            "Instead, it is a vital, dynamic body part",
+            "another problem",
+            "careful work"
+          ]
+        },
+        "D": {
+          "target": 38,
+          "secondary": 39,
+          "kind": "shadow",
+          "shadowOf": "E",
+          "shared": [
+            "this"
+          ],
+          "text": "选项的 \"This\" 和 \"obesity\" 像能接第 38 题空前的 \"organ failure\"：This 会指器官失常，说它是肥胖增多的主因。但全文没谈肥胖增多，空后 \"Indeed, efforts are now being directed towards new ways\" 讲治疗，要前面先提到治疗。放进第 39 题也接不上：空后讲减肥药的好处从何而来，与肥胖为何增多无关。",
+          "quotes": [
+            "This",
+            "obesity",
+            "organ failure",
+            "Indeed, efforts are now being directed towards new ways"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 93,
+              "quote": "果冻肚、象腿、游泳圈。说到身体脂肪，我们从不缺刻薄的词来形容它。许多社会往往把脂肪看作柔软的身体组织，往好里说是给我们保暖，往坏里说就是恼人、只想甩掉的东西。但现在是时候改变这种看法了。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2"
+              ],
+              "start": 94,
+              "end": 243,
+              "quote": "当然，身体脂肪过多确实有严重的坏处。我们再清楚不过，肥胖与许多健康问题有关，包括癌症和2型糖尿病。即便如此，许多肥胖的人并没有出现这些不良后果，这说明其中有更复杂的情况。原来，脂肪远不是被动的。相反，它是一个至关重要、充满活力的身体部位，本身就是一个器官，与大脑、骨骼等协同工作，帮助我们保持健康。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3"
+              ],
+              "start": 244,
+              "end": 383,
+              "quote": "对脂肪的这种根本性的重新认识，帮助我们更好地理解肥胖——不把它看作品行上的失败，而看作器官功能的失常。这能让我们不再羞辱胖人，转而去开发更好的医学疗法。事实上，人们正在努力寻找新方法来“重新编程”功能失常的脂肪细胞，以恢复健康，甚至可能把“不健康”的肥胖转变为一种更良性的形式。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4"
+              ],
+              "start": 384,
+              "end": 486,
+              "quote": "令人鼓舞的是，这可能并不需要大幅减重。如今减肥药的许多益处，似乎并不来自它们帮我们减掉的那些公斤，而是来自脂肪分布和功能的改善。实现这种转变将是革命性的，不仅能改善健康，还能重新定义什么样的体形才算健康。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5"
+              ],
+              "start": 487,
+              "end": 578,
+              "quote": "如果脂肪能够被重新编程，我们当中就可能有更多人活得更长、更健康，而不必为自己的体形纠结不已。要把这一希望变为现实，还需要细致的工作。而更好地了解脂肪的生物学特性，就是一个很好的起点。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+            "text": "Jelly belly. Thunder thighs. Muffin top. When it comes to body fat, we aren’t short of unkind words for it. Many societies tend to view fat as soft body tissue that keeps us warm at best, if not something annoying to be rid of. But it is time to reshape that thinking."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+            "text": "There is, of course, a serious downside to too much body fat. We know only too well that obesity (肥胖) is linked to numerous health conditions, including cancers and type 2 diabetes. Even so, many people who are obese don’t experience these ill effects, a clue that something more complex is going on. It turns out that fat is far from passive. Instead, it is a vital, dynamic body part, an organ in its own right that works with the brain, the bones and more to help keep us healthy."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3",
+            "text": "This fundamental reframing of fat helps us better understand obesity – not as moral failure, but as organ failure. It can move us on from fat-shaming to developing better medical treatments. Indeed, efforts are now being directed towards new ways to “reprogram” malfunctioning fat cells to restore health and perhaps even transform “unhealthy” obesity into a more benign (良性) form."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+            "text": "Encouragingly, this may not require dramatic weight loss. Many of the benefits of today’s weight-loss drugs seem to come not from the kilograms they help us lose, but rather from improving fat distribution and function. Achieving this transformation would be revolutionary, not only in improving health but also in reframing what healthy body shapes look like."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5",
+            "text": "If fat could be reprogrammed, many more of us might live longer, healthier lives without obsessing over our size. Turning that hope into reality will take careful work. And a better understanding of fat’s biology is a good place to start."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-fifth:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+                "start": 108,
+                "end": 227,
+                "quote": "Many societies tend to view fat as soft body tissue that keeps us warm at best, if not something annoying to be rid of."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+                "start": 32,
+                "end": 79,
+                "quote": "许多社会往往把脂肪看作柔软的身体组织，往好里说是给我们保暖，往坏里说就是恼人、只想甩掉的东西。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-fifth:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+                "start": 308,
+                "end": 349,
+                "quote": "Instead, it is a vital, dynamic body part"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+                "start": 97,
+                "end": 118,
+                "quote": "相反，它是一个至关重要、充满活力的身体部位"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-fifth:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3",
+                "start": 71,
+                "end": 113,
+                "quote": "not as moral failure, but as organ failure"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3",
+                "start": 28,
+                "end": 50,
+                "quote": "不把它看作品行上的失败，而看作器官功能的失常"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-fifth:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+                "start": 70,
+                "end": 110,
+                "quote": "not from the kilograms they help us lose"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+                "start": 32,
+                "end": 48,
+                "quote": "并不来自它们帮我们减掉的那些公斤"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-fifth:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5",
+                "start": 114,
+                "end": 168,
+                "quote": "Turning that hope into reality will take careful work."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5",
+                "start": 46,
+                "end": 66,
+                "quote": "要把这一希望变为现实，还需要细致的工作。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-fifth:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+                "start": 228,
+                "end": 268,
+                "quote": "But it is time to reshape that thinking."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+                "start": 79,
+                "end": 93,
+                "quote": "但现在是时候改变这种看法了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-fifth:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+                "start": 301,
+                "end": 343,
+                "quote": "It turns out that fat is far from passive."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+                "start": 85,
+                "end": 97,
+                "quote": "原来，脂肪远不是被动的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-fifth:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3",
+                "start": 115,
+                "end": 190,
+                "quote": "It can move us on from fat-shaming to developing better medical treatments."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3",
+                "start": 51,
+                "end": 76,
+                "quote": "这能让我们不再羞辱胖人，转而去开发更好的医学疗法。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-fifth:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+                "start": 0,
+                "end": 57,
+                "quote": "Encouragingly, this may not require dramatic weight loss."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+                "start": 0,
+                "end": 19,
+                "quote": "令人鼓舞的是，这可能并不需要大幅减重。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-fifth:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5",
+                "start": 169,
+                "end": 238,
+                "quote": "And a better understanding of fat’s biology is a good place to start."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5",
+                "start": 66,
+                "end": 91,
+                "quote": "而更好地了解脂肪的生物学特性，就是一个很好的起点。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:37"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+                "start": 308,
+                "end": 447,
+                "quote": "Instead, it is a vital, dynamic body part, an organ in its own right that works with the brain, the bones and more to help keep us healthy."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+                "start": 97,
+                "end": 149,
+                "quote": "相反，它是一个至关重要、充满活力的身体部位，本身就是一个器官，与大脑、骨骼等协同工作，帮助我们保持健康。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:39"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+                "start": 7,
+                "end": 168,
+                "quote": "Many of the benefits of today’s weight-loss drugs seem to come not from the kilograms they help us lose, but rather from improving fat distribution and function."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+                "start": 19,
+                "end": 64,
+                "quote": "如今减肥药的许多益处，似乎并不来自它们帮我们减掉的那些公斤，而是来自脂肪分布和功能的改善。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:36": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:36",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "unkind words",
+        "tend to view fat as",
+        "soft body tissue",
+        "keeps us warm",
+        "something annoying to be rid of"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:1",
+        "beforeQuote": "Many societies tend to view fat as soft body tissue that keeps us warm at best, if not something annoying to be rid of.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "But",
+          "signalSide": "option",
+          "targetText": "view fat as soft body tissue ... something annoying to be rid of",
+          "relation": "But 把话头从大众对脂肪的看法转到作者要改变这种看法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "that thinking",
+          "signalSide": "option",
+          "targetText": "tend to view fat as",
+          "relation": "that thinking 回指空前社会对脂肪的看法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "tend to view fat as",
+          "signalSide": "context-before",
+          "targetText": "that thinking",
+          "relation": "空前这一看法就是 that thinking 的所指。"
+        }
+      ],
+      "lock": [
+        "view fat as",
+        "that thinking",
+        "But"
+      ],
+      "find": {
+        "text": "先看空前：\"view fat as\" 摆出一种看法，段尾正缺一句回应它；B 的 \"that thinking\" 回指这个看法，\"But\" 表明要改掉它。",
+        "quotes": [
+          "view fat as",
+          "that thinking",
+          "But"
+        ]
+      },
+      "explain": "文章开头先列刻薄的叫法，再说社会只把脂肪当保暖组织或累赘；这句在段尾转向，亮出全文要推翻的旧观念，下一段起作者才开始讲脂肪真正的样子。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "tend to view fat as soft body tissue",
+            "optionSide": "that thinking",
+            "relation": "选项用 that thinking 概括空前的看法，并用 But 提出要重塑它。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "文章开头先列刻薄的叫法，再说社会只把脂肪当保暖组织或累赘；这句在段尾转向，亮出全文要推翻的旧观念，下一段起作者才开始讲脂肪真正的样子。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:37": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "something more complex is going on",
+        "vital, dynamic body part",
+        "an organ in its own right",
+        "help keep us healthy"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:2",
+        "beforeQuote": "Even so, many people who are obese don’t experience these ill effects, a clue that something more complex is going on.",
+        "afterQuote": "Instead, it is a vital, dynamic body part"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Instead",
+          "signalSide": "context-after",
+          "targetText": "far from passive",
+          "relation": "Instead 表示“不是那样，而是这样”，前一句必须先否定一种说法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "far from passive",
+          "signalSide": "option",
+          "targetText": "vital, dynamic",
+          "relation": "far from passive 否定脂肪被动，空后用 vital, dynamic 给出相反的一面。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "it",
+          "signalSide": "context-after",
+          "targetText": "fat",
+          "relation": "空后的 it 要有单数先行词，正是选项里的 fat。"
+        }
+      ],
+      "lock": [
+        "Instead",
+        "far from passive",
+        "dynamic"
+      ],
+      "find": {
+        "text": "先看空后 \"Instead\"：前面要先否定一种说法。只有 C 的 \"far from passive\" 是否定，空后 \"dynamic\" 正好和 passive 相反。",
+        "quotes": [
+          "Instead",
+          "far from passive",
+          "dynamic"
+        ]
+      },
+      "explain": "空前说许多肥胖者没出现病症，暗示另有隐情；这句把隐情落到脂肪本身，空后再把脂肪说成与大脑、骨骼协作的器官，把开头的旧印象正式推翻。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Instead, it is a vital, dynamic body part",
+            "optionSide": "fat is far from passive",
+            "relation": "选项先否定被动，空后用 Instead 接上脂肪活跃、重要的一面。"
+          }
+        ],
+        "correctOptionLabel": "C",
+        "fitSummary": "空前说许多肥胖者没出现病症，暗示另有隐情；这句把隐情落到脂肪本身，空后再把脂肪说成与大脑、骨骼协作的器官，把开头的旧印象正式推翻。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "A",
+          "reason": "选项的 \"at play\" 和第 37 题空前的 \"something more complex is going on\" 意思相近。但空后 \"Instead, it is a vital, dynamic body part\" 要前面先否定一种说法，A 没有否定，it 只能指 \"another problem\"，成了问题是重要器官。放进第 40 题也接不上：空前 \"careful work\" 要说从哪下手，A 却在结尾抛出新问题，没有下文。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:38": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:38",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "This fundamental reframing of fat",
+        "moral failure",
+        "organ failure",
+        "“reprogram” malfunctioning fat cells",
+        "restore health"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:3",
+        "beforeQuote": "This fundamental reframing of fat helps us better understand obesity – not as moral failure, but as organ failure.",
+        "afterQuote": "Indeed, efforts are now being directed towards new ways to “reprogram” malfunctioning fat cells to restore health and perhaps even transform “unhealthy” obesity into a more benign (良性) form."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "It",
+          "signalSide": "option",
+          "targetText": "This fundamental reframing of fat",
+          "relation": "It 指空前对脂肪的重新认识，说这种认识能带来什么。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "fat-shaming",
+          "signalSide": "option",
+          "targetText": "moral failure",
+          "relation": "把肥胖当品行失败，才会羞辱胖人；fat-shaming 承接 moral failure。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "medical treatments",
+          "signalSide": "option",
+          "targetText": "organ failure / restore health",
+          "relation": "把肥胖当器官失常，就该治疗；medical treatments 承接 organ failure，又引出空后的 reprogram。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "reprogram",
+          "signalSide": "context-after",
+          "targetText": "better medical treatments",
+          "relation": "空后改造脂肪细胞的研究，就是选项说的更好疗法的实例。"
+        }
+      ],
+      "lock": [
+        "moral failure",
+        "fat-shaming",
+        "medical treatments"
+      ],
+      "find": {
+        "text": "空前把肥胖从 \"moral failure\" 改看成 \"organ failure\"；G 的 \"fat-shaming\" 对前者，\"medical treatments\" 对后者，空后 \"reprogram\" 正是新疗法。",
+        "quotes": [
+          "moral failure",
+          "organ failure",
+          "fat-shaming",
+          "medical treatments",
+          "reprogram"
+        ]
+      },
+      "explain": "空前只说换了看法，这句说换看法的好处：从羞辱转向治疗；空后 \"Indeed\" 用正在进行的脂肪细胞研究证明治疗方向已经起步。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "not as moral failure, but as organ failure",
+            "optionSide": "from fat-shaming to developing better medical treatments",
+            "relation": "选项里一前一后的两件事，正好分别对应空前的两种看法。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "空前只说换了看法，这句说换看法的好处：从羞辱转向治疗；空后 \"Indeed\" 用正在进行的脂肪细胞研究证明治疗方向已经起步。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "D",
+          "reason": "选项的 \"This\" 和 \"obesity\" 像能接第 38 题空前的 \"organ failure\"：This 会指器官失常，说它是肥胖增多的主因。但全文没谈肥胖增多，空后 \"Indeed, efforts are now being directed towards new ways\" 讲治疗，要前面先提到治疗。放进第 39 题也接不上：空后讲减肥药的好处从何而来，与肥胖为何增多无关。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:39": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:39",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "today’s weight-loss drugs",
+        "the kilograms they help us lose",
+        "fat distribution and function",
+        "Achieving this transformation"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:4",
+        "beforeQuote": "",
+        "afterQuote": "Many of the benefits of today’s weight-loss drugs seem to come not from the kilograms they help us lose, but rather from improving fat distribution and function."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "this",
+          "signalSide": "option",
+          "targetText": "transform “unhealthy” obesity into a more benign (良性) form",
+          "relation": "this 指上一段末尾把不健康的肥胖转成良性的那种改变。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "transform “unhealthy” obesity into a more benign",
+          "signalSide": "context-before",
+          "targetText": "this",
+          "relation": "上一段末尾的这一改变，是选项 this 的所指，空后又用 this transformation 再提一次。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "dramatic weight loss",
+          "signalSide": "option",
+          "targetText": "the kilograms they help us lose",
+          "relation": "选项说不必大幅减重，空后说好处不来自减掉的公斤。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "not from the kilograms they help us lose",
+          "signalSide": "context-after",
+          "targetText": "may not require dramatic weight loss",
+          "relation": "空后减肥药的例子证明了段首的判断。"
+        }
+      ],
+      "lock": [
+        "weight loss",
+        "kilograms"
+      ],
+      "find": {
+        "text": "先看空后：减肥药的好处 \"not from the kilograms they help us lose\"，这正好证明 E 的 \"may not require dramatic weight loss\"。",
+        "quotes": [
+          "not from the kilograms they help us lose",
+          "may not require dramatic weight loss"
+        ]
+      },
+      "explain": "选项里的 this 指上一段末尾把不健康的肥胖变成良性的那种转变；这句在段首先下判断，后面拿减肥药的好处来自脂肪分布改善作证据，段中的 \"this transformation\" 再回扣它。",
+      "distractors": [
+        {
+          "label": "G",
+          "text": "G 的 \"medical treatments\" 像能引出空后的 \"weight-loss drugs\"，但空后讲的是好处不靠减重，G 没提减重。",
+          "quotes": [
+            "medical treatments",
+            "weight-loss drugs"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "not from the kilograms they help us lose",
+            "optionSide": "may not require dramatic weight loss",
+            "relation": "空后的减肥药事实正好支持选项“不必大幅减重”的判断。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "选项里的 this 指上一段末尾把不健康的肥胖变成良性的那种转变；这句在段首先下判断，后面拿减肥药的好处来自脂肪分布改善作证据，段中的 \"this transformation\" 再回扣它。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "G",
+          "reason": "G 的 \"medical treatments\" 像能引出空后的 \"weight-loss drugs\"，但空后讲的是好处不靠减重，G 没提减重。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:40": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:40",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.summary",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "If fat could be reprogrammed",
+        "Turning that hope into reality",
+        "careful work"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:seven-choices:5",
+        "beforeQuote": "If fat could be reprogrammed, many more of us might live longer, healthier lives without obsessing over our size. Turning that hope into reality will take careful work.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "And",
+          "signalSide": "option",
+          "targetText": "Turning that hope into reality will take careful work.",
+          "relation": "And 顺着空前“需要细致工作”往下补：工作从哪里做起。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "a good place to start",
+          "signalSide": "option",
+          "targetText": "careful work",
+          "relation": "说要做细致工作，接着就点出起点。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "careful work",
+          "signalSide": "context-before",
+          "targetText": "a good place to start",
+          "relation": "空前提出要做的工作，选项回答从哪儿开始。"
+        }
+      ],
+      "lock": [
+        "careful work",
+        "a good place to start"
+      ],
+      "find": {
+        "text": "先看空前 \"will take careful work\"：说了要下功夫，下一步该说从哪里下手，F 的 \"a good place to start\" 正好回答。",
+        "quotes": [
+          "will take careful work",
+          "a good place to start"
+        ]
+      },
+      "explain": "全文最后一句：要让改造脂肪的希望成真，起点是读懂脂肪的生物学，呼应前文把脂肪重新认识为器官的主线，也和开头只把脂肪当累赘的旧看法形成对照。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Turning that hope into reality will take careful work.",
+            "optionSide": "a good place to start",
+            "relation": "空前说要做细致工作，选项指出工作的起点。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "全文最后一句：要让改造脂肪的希望成真，起点是读懂脂肪的生物学，呼应前文把脂肪重新认识为器官的主线，也和开头只把脂肪当累赘的旧看法形成对照。"
+      },
+      "keyDistractors": []
+    }
+  }
+}

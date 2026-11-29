@@ -1,0 +1,803 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b": {
+      "overview": "作者平时通勤戴着耳机埋头读书，对周围不闻不问；一次把书收起、观察身边的人之后，她借诗人 David Whyte 的诗反思：与其把自己隔绝起来，不如放下孤独，融入身边的人。",
+      "fullTranslationZh": "平时，我早上通勤时总是戴着耳机埋头读书。身边发生的很多事我都错过了，可我读书的时间实在太少，“2025 年已读书目”又短得让人难为情，所以我宁可不顾身边的一切，也要挤时间读上几章。\n不过，最近有一天，我把书留在包里，玩起了一个游戏：看看身边的人，想象他们的声音是什么样的。论好玩，这个游戏算不上有趣，但它让我有事可做，让我留心观察，让我投入身边的世界，而不是对它视而不见。\n在诗作《万物都在等你》中，David Whyte 谈到一个根本性的错误：以为自己与万事万物、与所有人都是隔开的。“仿佛生活／是一场不断推进的狡猾罪行／那些细小隐秘的越界无人目睹。”他劝读者保持警觉。“你必须留意／肥皂盒怎样成全你，窗户插销怎样给你自由。”在他对世界的解读里，我们身边的寻常物件都是有生命的。不仅如此，它们很可能善待我们，成全我们，给我们自由。\n我在火车上躲进书里，只有一部分是为了读完书。这也是为了挡住干扰，因为我觉得，身边发生的一切都会打扰我，至少也和我的主要目的——从 A 地到 B 地——毫不相干。\n和陌生人坐在一起，只是同处一个空间，而不是躲进书本或手机里，有时需要转变一下心态。这里还有谁、还有什么？要是这副降噪耳机让我听不到身边人那其实相当动听的声音呢？如果我想和别人有更多联结，那么起保护作用的东西未必总有益处。\n或者，正如 Whyte 所教导的：“放下孤独的重负，自然地融入／交谈吧。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:1",
+          "sourceText": "I miss a lot of what’s going on around me, but my reading hours are so limited and my “Books Read in 2025” list is so embarrassingly short that I give up presence to get a couple of chapters in.",
+          "displayText": "I miss a lot of what’s going on around me, but my reading hours are so limited and my “Books Read in 2025” list is so embarrassingly short that I give up presence to get a couple of chapters in.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:24"
+          ],
+          "translationZh": "身边发生的很多事我都错过了，可我读书的时间实在太少，“2025 年已读书目”又短得让人难为情，所以我宁可不顾身边的一切，也要挤时间读上几章。",
+          "analysisZh": "but 连接前后两个分句。前一句主干是 I miss a lot of ...，what’s going on around me 是 of 的宾语从句，意思是“身边发生的事”。but 后面是 so ... that 结构：so 前并列了两个主系表，my reading hours are so limited 和 my list is so embarrassingly short，两个 so 都指向同一个 that 结果从句 I give up presence（我宁可放弃对当下的留意）。to get a couple of chapters in 是目的状语，get ... in 意为“挤出时间做完”。整句先认错过身边的事，再交代原因。",
+          "underlineRanges": [
+            {
+              "start": 43,
+              "end": 46,
+              "quote": "but"
+            },
+            {
+              "start": 64,
+              "end": 78,
+              "quote": "are so limited"
+            },
+            {
+              "start": 112,
+              "end": 138,
+              "quote": "is so embarrassingly short"
+            },
+            {
+              "start": 139,
+              "end": 162,
+              "quote": "that I give up presence"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4",
+          "sourceText": "It’s also about shutting out distraction, because I think that whatever is happening around me is disturbing, at the very least extraneous to my central purpose, which is getting from A to B.",
+          "displayText": "It’s also about shutting out distraction, because I think that whatever is happening around me is disturbing, at the very least extraneous to my central purpose, which is getting from A to B.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:26"
+          ],
+          "translationZh": "这也是为了挡住干扰，因为我觉得，身边发生的一切都会打扰我，至少也和我的主要目的——从 A 地到 B 地——毫不相干。",
+          "analysisZh": "主干是 It’s also about shutting out distraction（这也是为了挡住干扰），It 指前一句说的躲进书里。because 引出原因，原因里 I think 后接 that 宾语从句。宾语从句的主语是 whatever is happening around me（身边发生的一切），谓语 is 后跟两个表语：disturbing 和 extraneous to my central purpose，中间的 at the very least（至少）表示退一步，后一个说法比前一个轻。which is getting from A to B 是非限制性定语从句，解释 my central purpose 是什么。",
+          "underlineRanges": [
+            {
+              "start": 16,
+              "end": 40,
+              "quote": "shutting out distraction"
+            },
+            {
+              "start": 63,
+              "end": 94,
+              "quote": "whatever is happening around me"
+            },
+            {
+              "start": 110,
+              "end": 127,
+              "quote": "at the very least"
+            },
+            {
+              "start": 162,
+              "end": 190,
+              "quote": "which is getting from A to B"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:1"
+              ],
+              "start": 0,
+              "end": 90,
+              "quote": "平时，我早上通勤时总是戴着耳机埋头读书。身边发生的很多事我都错过了，可我读书的时间实在太少，“2025 年已读书目”又短得让人难为情，所以我宁可不顾身边的一切，也要挤时间读上几章。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:2"
+              ],
+              "start": 91,
+              "end": 186,
+              "quote": "不过，最近有一天，我把书留在包里，玩起了一个游戏：看看身边的人，想象他们的声音是什么样的。论好玩，这个游戏算不上有趣，但它让我有事可做，让我留心观察，让我投入身边的世界，而不是对它视而不见。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:3"
+              ],
+              "start": 187,
+              "end": 366,
+              "quote": "在诗作《万物都在等你》中，David Whyte 谈到一个根本性的错误：以为自己与万事万物、与所有人都是隔开的。“仿佛生活／是一场不断推进的狡猾罪行／那些细小隐秘的越界无人目睹。”他劝读者保持警觉。“你必须留意／肥皂盒怎样成全你，窗户插销怎样给你自由。”在他对世界的解读里，我们身边的寻常物件都是有生命的。不仅如此，它们很可能善待我们，成全我们，给我们自由。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4"
+              ],
+              "start": 367,
+              "end": 447,
+              "quote": "我在火车上躲进书里，只有一部分是为了读完书。这也是为了挡住干扰，因为我觉得，身边发生的一切都会打扰我，至少也和我的主要目的——从 A 地到 B 地——毫不相干。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:5"
+              ],
+              "start": 448,
+              "end": 558,
+              "quote": "和陌生人坐在一起，只是同处一个空间，而不是躲进书本或手机里，有时需要转变一下心态。这里还有谁、还有什么？要是这副降噪耳机让我听不到身边人那其实相当动听的声音呢？如果我想和别人有更多联结，那么起保护作用的东西未必总有益处。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:6"
+              ],
+              "start": 559,
+              "end": 596,
+              "quote": "或者，正如 Whyte 所教导的：“放下孤独的重负，自然地融入／交谈吧。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-q24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:1",
+                "start": 122,
+                "end": 268,
+                "quote": "my reading hours are so limited and my “Books Read in 2025” list is so embarrassingly short that I give up presence to get a couple of chapters in"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p1",
+                "start": 35,
+                "end": 89,
+                "quote": "我读书的时间实在太少，“2025 年已读书目”又短得让人难为情，所以我宁可不顾身边的一切，也要挤时间读上几章"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-q25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:3",
+                "start": 390,
+                "end": 542,
+                "quote": "The ordinary items around us are animate in his reading of the world. And not only that – they’re likely to look on us favorably, to enable us, free us."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p3",
+                "start": 127,
+                "end": 179,
+                "quote": "在他对世界的解读里，我们身边的寻常物件都是有生命的。不仅如此，它们很可能善待我们，成全我们，给我们自由。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-q26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4",
+                "start": 187,
+                "end": 279,
+                "quote": "disturbing, at the very least extraneous to my central purpose, which is getting from A to B"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p4",
+                "start": 38,
+                "end": 79,
+                "quote": "身边发生的一切都会打扰我，至少也和我的主要目的——从 A 地到 B 地——毫不相干"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-q27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:5",
+                "start": 156,
+                "end": 284,
+                "quote": "What if these noise-canceling headphones are keeping me from hearing the actually quite charming voices of the people beside me?"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:6",
+                "start": 25,
+                "end": 96,
+                "quote": "Put down the weight of your aloneness and ease into the / conversation."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p5",
+                "start": 52,
+                "end": 80,
+                "quote": "要是这副降噪耳机让我听不到身边人那其实相当动听的声音呢？"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p6",
+                "start": 18,
+                "end": 36,
+                "quote": "放下孤独的重负，自然地融入／交谈吧。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-s1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:24"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:1",
+                "start": 75,
+                "end": 269,
+                "quote": "I miss a lot of what’s going on around me, but my reading hours are so limited and my “Books Read in 2025” list is so embarrassingly short that I give up presence to get a couple of chapters in."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p1",
+                "start": 20,
+                "end": 90,
+                "quote": "身边发生的很多事我都错过了，可我读书的时间实在太少，“2025 年已读书目”又短得让人难为情，所以我宁可不顾身边的一切，也要挤时间读上几章。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-s2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:26"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4",
+                "start": 89,
+                "end": 280,
+                "quote": "It’s also about shutting out distraction, because I think that whatever is happening around me is disturbing, at the very least extraneous to my central purpose, which is getting from A to B."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-b-p4",
+                "start": 22,
+                "end": 80,
+                "quote": "这也是为了挡住干扰，因为我觉得，身边发生的一切都会打扰我，至少也和我的主要目的——从 A 地到 B 地——毫不相干。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章从作者通勤时埋头读书的习惯写起，转到某天放下书观察旁人的经历，再借 David Whyte 的诗说明人与周围世界并不隔绝；作者随后剖析自己躲进书里的原因，最后反思并借诗句发出呼吁：放下孤独，融入他人。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:1",
+            "summary": "作者平时通勤戴耳机读书，因为读书时间太少，宁可错过身边的事",
+            "function": "交代作者的习惯和原因"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:2",
+            "summary": "However 一转：某天她收起书观察身边的人，觉得自己更投入这个世界",
+            "function": "写一次不同的尝试，引出反思"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:3",
+            "summary": "引 David Whyte 的诗：以为自己与万物隔绝是错误，身边的寻常物件有生命，还会善待、成全我们",
+            "function": "借诗句提出观点"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4",
+            "summary": "作者剖析躲进书里的另一层原因：挡住她认为无关的干扰",
+            "function": "回到自身，揭示问题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:5",
+            "summary": "她反思：和陌生人同处需要转变心态，降噪耳机可能让她错过身边人的声音",
+            "function": "自我反思，承上启下"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:6",
+            "summary": "借 Whyte 的诗句收尾：放下孤独，融入交谈",
+            "function": "点明主旨，发出呼吁"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出作者通勤时埋头读书的原因。",
+      "stemTranslationZh": "作者通勤时为什么通常埋头读书？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看 so…that 交代的缘由",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了补上阅读量。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:1",
+              "quote": "my reading hours are so limited and my “Books Read in 2025” list is so embarrassingly short that I give up presence to get a couple of chapters in",
+              "anchor": "读书时间太少，挤时间读几章"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4",
+              "quote": "My retreat (躲避) into books while on the train is only partly about getting reading done.",
+              "anchor": "躲进书里部分是为了读完书"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了改善她的公众形象。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To improve her public image",
+            "explanation": "原文没提她在意别人怎么看她；她读书是因为书单太短，另外也想挡住干扰（shutting out distraction）。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了偷偷观察陌生人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "On a recent day, however, I kept my book in my bag and made a game of looking at the people around me",
+            "sourceEntity": "On a recent day",
+            "optionText": "To observe strangers secretly.",
+            "optionEntity": "observe strangers secretly",
+            "explanation": "观察身边的人（looking at the people around me）是她某一天把书收进包里才玩的游戏，平时埋头读书时恰恰顾不上周围。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:2",
+              "quote": "On a recent day, however, I kept my book in my bag and made a game of looking at the people around me",
+              "anchor": "某天收起书才观察旁人"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了让通勤显得短一些。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To make the commute feel shorter",
+            "explanation": "通勤时看书打发时间是常见想法，但原文没这样说；作者说的是读书时间有限，想多读几章。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "bury herself in a book",
+          "targetText": "Normally I pass my morning commute (通勤) absorbed in a book, headphones on.",
+          "targetCue": "absorbed in a book",
+          "sourceZh": "埋头读书",
+          "targetCueZh": "沉浸在书里",
+          "answerText": "my reading hours are so limited and my “Books Read in 2025” list is so embarrassingly short that I give up presence to get a couple of chapters in",
+          "bridgeZh": "so…that 前是读书时间少，后是她宁可不顾周围",
+          "note": "题干 bury herself in a book 对应原文 absorbed in a book。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:1",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "catch up on reading",
+          "targetText": "to get a couple of chapters in",
+          "relationType": "paraphrase",
+          "note": "原文说读书时间太少、书单短得难为情（embarrassingly short），只好通勤时挤着读几章（get a couple of chapters in），这就是选项的“补上阅读量”；[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4|only partly about getting reading done]] 也承认读书是原因之一，选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:1",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:25": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据作者对 David Whyte 诗句的解读，概括诗人眼中的世界。",
+      "stemTranslationZh": "David Whyte 在诗中似乎怎样看待这个世界？",
+      "locateBy": "stem",
+      "locateFindZh": "顺着 And 往后读递进的一层",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一场挑战我们的考验。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "A test that challenges us",
+            "explanation": "诗里的万物是成全、解放我们的（enable us, free us），原文没把世界说成考验或挑战。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一种支持我们的存在。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:3",
+              "quote": "The ordinary items around us are animate in his reading of the world. And not only that – they’re likely to look on us favorably, to enable us, free us.",
+              "anchor": "万物有生命，还会成全我们"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:3",
+              "quote": "“You must note / the way the soap dish enables you, or the window latch grants you freedom.”",
+              "anchor": "诗句举例"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一个我们独自表演的舞台。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "David Whyte addresses the fundamental error of assuming separateness from everything and everyone else.",
+            "sourceHighlight": "the fundamental error of assuming separateness",
+            "optionText": "A stage where we perform alone.",
+            "optionHighlight": "perform alone",
+            "explanation": "Whyte 恰恰认为以为自己和万物、他人隔开（assuming separateness）是根本错误，“独自表演”正是他反对的看法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:3",
+              "quote": "David Whyte addresses the fundamental error of assuming separateness from everything and everyone else.",
+              "anchor": "以为彼此隔绝是错误"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "一个我们犯错的地方。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "David Whyte addresses the fundamental error of assuming separateness from everything and everyone else.",
+            "sourceEntity": "the fundamental error",
+            "optionText": "A place where we make mistakes.",
+            "optionEntity": "make mistakes",
+            "explanation": "诗里的“错误”（error）指人以为自己与万物隔绝的想法，罪行、越界那几行也是在写这种想法，不是说世界是犯错的地方。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:3",
+              "quote": "David Whyte addresses the fundamental error of assuming separateness from everything and everyone else.",
+              "anchor": "错误指的是自认隔绝"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "think of the world",
+          "targetText": "The ordinary items around us are animate in his reading of the world.",
+          "targetCue": "his reading of the world",
+          "sourceZh": "怎样看待世界",
+          "targetCueZh": "他对世界的解读",
+          "answerText": "animate in his reading of the world. And not only that – they’re likely to look on us favorably, to enable us, free us",
+          "bridgeZh": "And not only that 递进：万物不只活着，还会善待我们",
+          "note": "题干 think of the world 对应原文 his reading of the world。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:3",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "A presence that supports us",
+          "targetText": "they’re likely to look on us favorably, to enable us, free us",
+          "relationType": "paraphrase",
+          "note": "选项两层各有落点：“存在”落在身边寻常物件是活的（animate）；“支持我们”落在它们会善待、成全、解放我们（enable us, free us），诗里肥皂盒成全你、窗户插销给你自由就是例子，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:3",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:26": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据画线词前后的递进和“与目的的关系”推断 extraneous 的意思。",
+      "stemTranslationZh": "第 4 段画线词 extraneous 是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "不相关的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4",
+              "quote": "whatever is happening around me is disturbing, at the very least extraneous to my central purpose, which is getting from A to B",
+              "anchor": "至少与赶路这一目的无关"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "危险的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "disturbing, at the very least extraneous to my central purpose",
+            "sourceHighlight": "at the very least",
+            "optionText": "Dangerous.",
+            "optionHighlight": "Dangerous",
+            "explanation": "放进去成了“身边的事至少对我赶路是危险的”；at the very least 后应比“打扰”更轻，“危险”反而更重，原文也只说这些事让人分心。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4",
+              "quote": "disturbing, at the very least extraneous to my central purpose",
+              "anchor": "至少一词表示退一步"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "不寻常的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Unusual",
+            "explanation": "放进去成了“身边的事至少对我的主要目的来说不寻常”；后面 to my central purpose 讲的是与目的有没有关系，而身边那些日常琐事也谈不上稀奇。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "必不可少的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "It’s also about shutting out distraction",
+            "sourceHighlight": "shutting out distraction",
+            "optionText": "Essential.",
+            "optionHighlight": "Essential",
+            "explanation": "放进去成了“身边的事至少对赶路必不可少”，可作者要挡住的正是这些干扰（shutting out distraction），意思正好反了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4",
+              "quote": "It’s also about shutting out distraction",
+              "anchor": "作者要挡住干扰"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "extraneous",
+          "targetText": "It’s also about shutting out distraction, because I think that whatever is happening around me is disturbing, at the very least extraneous to my central purpose, which is getting from A to B.",
+          "answerText": "my central purpose, which is getting from A to B",
+          "note": "题干 extraneous 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "Irrelevant",
+          "targetText": "disturbing, at the very least extraneous to my central purpose",
+          "relationType": "paraphrase",
+          "note": "画线词前是“打扰人的”（disturbing），at the very least（至少）把语气往回收一层，后面又说“对我的主要目的（从 A 地到 B 地）而言”，所以 extraneous 必须是比“打扰”轻、讲与目的关系的词。放回去：身边的事就算不打扰我，至少也和我赶路这件正事不相干，选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:4",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:27": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "从作者的反思和结尾引用的诗句中找出她对读者的呼吁。",
+      "stemTranslationZh": "作者鼓励读者做什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "独来独往，避免闲聊。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Put down the weight of your aloneness and ease into the / conversation.",
+            "sourceHighlight": "ease into the / conversation",
+            "optionText": "Keep to yourself and avoid small talk.",
+            "optionHighlight": "Keep to yourself and avoid small talk",
+            "explanation": "结尾劝人放下孤独、融入交谈（ease into the conversation），选项反成独来独往、不与人搭话。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:6",
+              "quote": "Put down the weight of your aloneness and ease into the / conversation.",
+              "anchor": "劝人融入交谈"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "躲进书里，屏蔽噪音。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Sitting and just being in space with strangers, instead of retreating into a book or a phone, sometimes requires a mental shift.",
+            "sourceHighlight": "instead of retreating into a book or a phone",
+            "optionText": "Escape into books and block out noise.",
+            "optionHighlight": "Escape into books",
+            "explanation": "躲进书里、挡住噪音是作者平时的做法，她反思时恰恰说要和陌生人同处，不再躲进书本或手机（instead of retreating into a book）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:5",
+              "quote": "instead of retreating into a book or a phone",
+              "anchor": "不再躲进书本或手机"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "倾听内心想法并加以反思。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "hearing the actually quite charming voices of the people beside me",
+            "sourceEntity": "the people beside me",
+            "optionText": "Listen to inner thoughts and reflect on them.",
+            "optionEntity": "inner thoughts",
+            "explanation": "作者想听的是身边人的声音（voices of the people beside me），选项换成了自己的内心想法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:5",
+              "quote": "hearing the actually quite charming voices of the people beside me",
+              "anchor": "想听身边人的声音"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "摘下耳机，留意身边的人。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:6",
+              "quote": "Put down the weight of your aloneness and ease into the / conversation.",
+              "anchor": "Whyte 劝人放下孤独、融入交谈"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:5",
+              "quote": "What if these noise-canceling headphones are keeping me from hearing the actually quite charming voices of the people beside me?",
+              "anchor": "耳机让她听不到身边人的声音"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:5",
+              "quote": "If I want to feel more connected to other people, then what’s protective isn’t always productive.",
+              "anchor": "想和他人有联结"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "encourage",
+          "targetText": "Or, as Whyte instructs, “Put down the weight of your aloneness and ease into the / conversation.”",
+          "targetCue": "Put down",
+          "sourceZh": "鼓励",
+          "targetCueZh": "放下（祈使句劝告）",
+          "answerText": "Put down the weight of your aloneness and ease into the / conversation",
+          "note": "题干 encourage 对应原文祈使句 Put down，劝人放下。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:6",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "Put down the headphones",
+          "targetText": "these noise-canceling headphones are keeping me from hearing",
+          "relationType": "paraphrase",
+          "note": "选项两层各有落点：先是 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:5|noise-canceling headphones are keeping me]] 担心降噪耳机让她听不到身边人的声音，这是“摘下耳机”；接着 Whyte 劝人放下孤独、融入交谈（ease into the conversation），这是“留意他人”（tune in to others），选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:5",
+          "sourceRole": "correctOption"
+        },
+        {
+          "sourceText": "tune in to others",
+          "targetText": "ease into the / conversation",
+          "relationType": "paraphrase",
+          "note": "选项两层各有落点：先是 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:5|noise-canceling headphones are keeping me]] 担心降噪耳机让她听不到身边人的声音，这是“摘下耳机”；接着 Whyte 劝人放下孤独、融入交谈（ease into the conversation），这是“留意他人”（tune in to others），选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-b:6",
+          "sourceRole": "correctOption"
+        }
+      ]
+    }
+  }
+}

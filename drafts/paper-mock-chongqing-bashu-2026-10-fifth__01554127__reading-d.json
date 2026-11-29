@@ -1,0 +1,803 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d": {
+      "overview": "文章用拟人手法写一枚即将停产的一分钱硬币：它被冷落在窗台上，自认在经济和慈善上仍有价值，却没能说服决策者，只好谦卑地接受当纽扣、垫椅腿等新用途，盼着将来变得稀有珍贵。",
+      "fullTranslationZh": "那枚棕色的小硬币孤零零地躺在窗台上。偶尔有蜘蛛或苍蝇路过；他身上挂着蛛网，落着一层薄灰。早晨的阳光把他晒暖，随后又移开了。他被放在那里是“以防万一”，于是他就等着。\n如今，几乎没有人需要他做什么了。政策制定者一再说（这话很伤他的心），每造一枚一分钱硬币的成本（2024 年为 3.69 美分）比它的面值还高。他们解释说，正因如此，他们将在 2026 年停止铸造。\n一段时间以来，人们已经对他心生厌烦。找零时递给他们，顾客会摆摆手说“一分钱不用找了”。越来越多的人干脆刷卡，对他视而不见。他闲躺着的时间越来越长。\n不过，从经济角度看，他愿意相信自己依然重要，能促使人们精打细算。价格要算到最小的单位（也就是他）。一件商品标价 19.99 美元而不是 20 美元时，人们更愿意购买，从而拉动经济。\n还有慈善这件事。要是没有像他这样的硬币，那些募捐箱会在哪儿呢？在好几个城市，人们收集一分钱硬币用于公益事业；学生们把硬币装进布袋里。就这样一点一点地，筹到了成千上万美元。\n然而，这些理由显然没能说服政策制定者。那么，他的未来——还有其他所有一分钱硬币的未来——会怎样呢？也许是当个饰品。毕竟，一分钱硬币是幸运的象征。作为一枚还算好看的硬币，他可以变成一颗纽扣。粘在椅子腿上，他可以让椅子不再摇晃。还有更糟的下场，比如被扔进喷泉。\n这些都不是他被造出来的初衷。于是，他怀着谦卑接受了自己在国民生活中的新用途。也许有一天，他会听到主人说：“幸好我留着那枚硬币。”在遥远的将来，他可能会变得稀有而珍贵。这是他最大的安慰：至少还有一些人会明白，面值和真正的价值根本不是一回事。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:2",
+          "sourceText": "Policymakers kept remarking, woundingly, that it cost more to make each penny (in 2024, 3.69 cents) than it was worth.",
+          "displayText": "Policymakers kept remarking, woundingly, that it cost more to make each penny (in 2024, 3.69 cents) than it was worth.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:32"
+          ],
+          "translationZh": "政策制定者一再说（这话很伤他的心），每造一枚一分钱硬币的成本（2024 年为 3.69 美分）比它的面值还高。",
+          "analysisZh": "主干是 Policymakers kept remarking that ...（政策制定者一再说……），keep doing 表示反复做。woundingly 夹在中间作插入语，从硬币的角度说这些话“很伤人”。that 从句里 it 是形式主语，真正的主语是 to make each penny（造每一枚一分钱硬币）；cost more ... than it was worth 是比较结构，后一个 it 指一枚一分钱的面值。括号里的 in 2024, 3.69 cents 补充具体成本。",
+          "underlineRanges": [
+            {
+              "start": 13,
+              "end": 27,
+              "quote": "kept remarking"
+            },
+            {
+              "start": 29,
+              "end": 39,
+              "quote": "woundingly"
+            },
+            {
+              "start": 46,
+              "end": 77,
+              "quote": "it cost more to make each penny"
+            },
+            {
+              "start": 100,
+              "end": 117,
+              "quote": "than it was worth"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+          "sourceText": "This was his chief comfort: that some people, at least, would still appreciate that face value and true worth are not at all the same thing.",
+          "displayText": "This was his chief comfort: that some people, at least, would still appreciate that face value and true worth are not at all the same thing.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:34"
+          ],
+          "translationZh": "这是他最大的安慰：至少还有一些人会明白，面值和真正的价值根本不是一回事。",
+          "analysisZh": "主干是 This was his chief comfort（这是他最大的安慰）。冒号后的 that 从句是同位语，解释安慰的内容。从句主干是 some people would still appreciate that ...，appreciate 在这里意为“明白、懂得”，at least 是插入语，意为“至少”。appreciate 后又接一个 that 宾语从句：face value and true worth are not at all the same thing，face value 指面值，true worth 指真正的价值，not at all 意为“根本不”。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 26,
+              "quote": "This was his chief comfort"
+            },
+            {
+              "start": 33,
+              "end": 78,
+              "quote": "some people, at least, would still appreciate"
+            },
+            {
+              "start": 114,
+              "end": 139,
+              "quote": "not at all the same thing"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:1"
+              ],
+              "start": 0,
+              "end": 82,
+              "quote": "那枚棕色的小硬币孤零零地躺在窗台上。偶尔有蜘蛛或苍蝇路过；他身上挂着蛛网，落着一层薄灰。早晨的阳光把他晒暖，随后又移开了。他被放在那里是“以防万一”，于是他就等着。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:2"
+              ],
+              "start": 83,
+              "end": 181,
+              "quote": "如今，几乎没有人需要他做什么了。政策制定者一再说（这话很伤他的心），每造一枚一分钱硬币的成本（2024 年为 3.69 美分）比它的面值还高。他们解释说，正因如此，他们将在 2026 年停止铸造。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:3"
+              ],
+              "start": 182,
+              "end": 255,
+              "quote": "一段时间以来，人们已经对他心生厌烦。找零时递给他们，顾客会摆摆手说“一分钱不用找了”。越来越多的人干脆刷卡，对他视而不见。他闲躺着的时间越来越长。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:4"
+              ],
+              "start": 256,
+              "end": 346,
+              "quote": "不过，从经济角度看，他愿意相信自己依然重要，能促使人们精打细算。价格要算到最小的单位（也就是他）。一件商品标价 19.99 美元而不是 20 美元时，人们更愿意购买，从而拉动经济。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5"
+              ],
+              "start": 347,
+              "end": 432,
+              "quote": "还有慈善这件事。要是没有像他这样的硬币，那些募捐箱会在哪儿呢？在好几个城市，人们收集一分钱硬币用于公益事业；学生们把硬币装进布袋里。就这样一点一点地，筹到了成千上万美元。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:6"
+              ],
+              "start": 433,
+              "end": 561,
+              "quote": "然而，这些理由显然没能说服政策制定者。那么，他的未来——还有其他所有一分钱硬币的未来——会怎样呢？也许是当个饰品。毕竟，一分钱硬币是幸运的象征。作为一枚还算好看的硬币，他可以变成一颗纽扣。粘在椅子腿上，他可以让椅子不再摇晃。还有更糟的下场，比如被扔进喷泉。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7"
+              ],
+              "start": 562,
+              "end": 681,
+              "quote": "这些都不是他被造出来的初衷。于是，他怀着谦卑接受了自己在国民生活中的新用途。也许有一天，他会听到主人说：“幸好我留着那枚硬币。”在遥远的将来，他可能会变得稀有而珍贵。这是他最大的安慰：至少还有一些人会明白，面值和真正的价值根本不是一回事。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-q32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:4",
+                "start": 0,
+                "end": 100,
+                "quote": "In economic terms, however, he liked to think he was still important, encouraging careful budgeting."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p4",
+                "start": 0,
+                "end": 32,
+                "quote": "不过，从经济角度看，他愿意相信自己依然重要，能促使人们精打细算。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-q33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5",
+                "start": 0,
+                "end": 37,
+                "quote": "Then there was the matter of charity."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5",
+                "start": 198,
+                "end": 258,
+                "quote": "Thousands of dollars were raised that way, little by little."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p5",
+                "start": 0,
+                "end": 8,
+                "quote": "还有慈善这件事。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p5",
+                "start": 66,
+                "end": 85,
+                "quote": "就这样一点一点地，筹到了成千上万美元。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-q34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+                "start": 191,
+                "end": 243,
+                "quote": "In the far future he might become rare and valuable."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p7",
+                "start": 64,
+                "end": 83,
+                "quote": "在遥远的将来，他可能会变得稀有而珍贵。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-q35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:3",
+                "start": 80,
+                "end": 125,
+                "quote": "shoppers waved him away with “Keep the penny”"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:6",
+                "start": 240,
+                "end": 291,
+                "quote": "Glued to a leg, he could stop a chair from wobbling"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+                "start": 44,
+                "end": 116,
+                "quote": "And so, with humility（谦卑）, he accepted his new purpose in national life."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p3",
+                "start": 26,
+                "end": 42,
+                "quote": "顾客会摆摆手说“一分钱不用找了”"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p6",
+                "start": 94,
+                "end": 111,
+                "quote": "粘在椅子腿上，他可以让椅子不再摇晃"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p7",
+                "start": 14,
+                "end": 38,
+                "quote": "于是，他怀着谦卑接受了自己在国民生活中的新用途。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-s1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:32"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:2",
+                "start": 52,
+                "end": 170,
+                "quote": "Policymakers kept remarking, woundingly, that it cost more to make each penny (in 2024, 3.69 cents) than it was worth."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p2",
+                "start": 16,
+                "end": 71,
+                "quote": "政策制定者一再说（这话很伤他的心），每造一枚一分钱硬币的成本（2024 年为 3.69 美分）比它的面值还高。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-s2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:34"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+                "start": 244,
+                "end": 384,
+                "quote": "This was his chief comfort: that some people, at least, would still appreciate that face value and true worth are not at all the same thing."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-d-p7",
+                "start": 83,
+                "end": 119,
+                "quote": "这是他最大的安慰：至少还有一些人会明白，面值和真正的价值根本不是一回事。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章以硬币的视角展开：先写它被冷落的处境和政策制定者停产的决定，再写它为自己辩护的两条理由（经济和慈善），接着用 however 说明理由没能奏效，转而设想自己的新用途，最后写它谦卑接受现实，并从“将来可能变得珍贵”中得到安慰。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:1",
+            "summary": "硬币孤零零躺在窗台上积灰，被放在那里“以防万一”",
+            "function": "用拟人手法交代处境，引出主角"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:2",
+            "summary": "政策制定者嫌一分钱造价比面值高，决定 2026 年停产",
+            "function": "交代事件起因：停产的决定"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:3",
+            "summary": "人们嫌弃一分钱，找零时不要，刷卡时不理",
+            "function": "进一步写它被冷落"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:4",
+            "summary": "however 一转：它认为自己在经济上仍重要，标价精确到分能促进消费",
+            "function": "为自己辩护的第一条理由"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5",
+            "summary": "Then 再添一条：慈善募捐靠一分钱积少成多",
+            "function": "为自己辩护的第二条理由"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:6",
+            "summary": "这些理由没能说服决策者，它设想自己当饰品、纽扣、垫椅腿，也想到更糟的下场",
+            "function": "转折，写它为将来打算"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+            "summary": "它谦卑地接受新用途，最大的安慰是将来可能变得珍贵，有人懂得面值不等于真正价值",
+            "function": "收束全文，点出主题"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:32": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "viewpoint-support"
+      },
+      "questionFocus": "先弄清政策制定者的决定，再找出哪一段在为一分钱辩护、反驳这一决定。",
+      "stemTranslationZh": "哪一段提出了反对政策制定者决定的理由？",
+      "locateBy": "stem",
+      "locateFindZh": "Such 指哪些理由，往前找",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "第 1 段。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Paragraph 1",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:1]] 只写硬币孤零零躺在窗台上积灰、等着被用，交代处境，没有为它辩护。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "第 2 段。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Policymakers kept remarking, woundingly, that it cost more to make each penny (in 2024, 3.69 cents) than it was worth.",
+            "sourceEntity": "Policymakers",
+            "optionText": "Paragraph 2.",
+            "optionEntity": "Paragraph 2",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:2]] 摆的是政策制定者自己的理由：一分钱造价 3.69 美分，比面值还高，这是支持停产的一方。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:2",
+              "quote": "Policymakers kept remarking, woundingly, that it cost more to make each penny (in 2024, 3.69 cents) than it was worth.",
+              "anchor": "决策者停产的理由"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "第 3 段。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Paragraph 3",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:3]] 写人们嫌弃一分钱、刷卡不用它（ignored him），反倒说明它没人需要，没有反驳停产。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "第 4 段。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:4",
+              "quote": "In economic terms, however, he liked to think he was still important, encouraging careful budgeting.",
+              "anchor": "经济上仍然重要"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:4",
+              "quote": "When a product was priced at $19.99, rather than $20, people were more willing to buy it, boosting the economy.",
+              "anchor": "精确定价促进消费"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "policymakers",
+          "targetText": "Such arguments, however, plainly did not persuade policymakers.",
+          "answerText": "however, he liked to think he was still important",
+          "bridgeZh": "Such arguments 回指前文为一分钱辩护的理由",
+          "note": "题干 policymakers 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:6",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "Paragraph 4",
+          "targetText": "In economic terms, however, he liked to think he was still important, encouraging careful budgeting.",
+          "relationType": "paraphrase",
+          "note": "原文没直接说“反对”，要推一步：[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:2]] 的决定是嫌一分钱造价高于面值、要停产；[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:4]] 用 however 一转，说它在经济上仍然重要（still important），标价精确到分能促进消费，这就是反驳停产的理由。[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5]] 的慈善也是理由，但不在选项里，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:4",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:33": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "example"
+      },
+      "questionFocus": "判断第 5 段提到慈善是为了支持什么观点。",
+      "stemTranslationZh": "第 5 段为什么提到慈善？",
+      "locateBy": "stem",
+      "locateFindZh": "往后读慈善靠它做成了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了介绍慈善工作中的新问题。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To introduce new problems in charity work",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5]] 只讲一分钱怎样帮慈善攒钱，没提慈善工作出了什么新问题。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了表达对浪费小硬币的担忧。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To raise concerns about wasting small coins",
+            "explanation": "这一段讲小硬币积少成多能做善事（little by little），是在说它有用，原文没表达对浪费硬币的担忧。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了进一步证明一分钱硬币的价值。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5",
+              "quote": "Thousands of dollars were raised that way, little by little.",
+              "anchor": "积少成多筹到数千美元"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5",
+              "quote": "Then there was the matter of charity.",
+              "anchor": "Then 引出又一条理由"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了把捐赠和消费作对比。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To make a contrast between giving and spending",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:4]] 的消费和 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5]] 的捐赠是并列的两条理由，都在说一分钱有用，作者没拿两者对比。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "charity",
+          "targetText": "Then there was the matter of charity.",
+          "answerText": "Thousands of dollars were raised that way",
+          "bridgeZh": "Then 表示再添一条：慈善也离不开一分钱",
+          "note": "题干 charity 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "give further evidence of the penny’s value",
+          "targetText": "Thousands of dollars were raised that way, little by little.",
+          "relationType": "paraphrase",
+          "note": "选项两层各有落点：“进一步”是因为 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:4]] 已经讲过它的经济作用，这里接着再说一条；“价值”落在一分一分攒出成千上万美元（Thousands of dollars were raised）。所以写慈善是再给一分钱有用举证，选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:5",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:34": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从硬币对将来的设想中推出它心目中最好的结局。",
+      "stemTranslationZh": "这枚一分钱硬币会把什么想象成自己最好的将来？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "成为收藏品。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+              "quote": "In the far future he might become rare and valuable.",
+              "anchor": "将来可能稀有又值钱"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+              "quote": "This was his chief comfort",
+              "anchor": "这是最大的安慰"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "最后被扔进喷泉。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "There were worse fates, such as being thrown in a fountain.",
+            "sourceHighlight": "worse fates",
+            "optionText": "Ending up in a fountain.",
+            "optionHighlight": "Ending up in a fountain",
+            "explanation": "原文把扔进喷泉列为更糟的下场（worse fates），选项却当成最好的将来。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:6",
+              "quote": "There were worse fates, such as being thrown in a fountain.",
+              "anchor": "扔进喷泉是更糟的下场"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "被用作装饰品。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "As an accessory, perhaps.",
+            "sourceEntity": "an accessory",
+            "optionText": "Being used as a decoration.",
+            "optionEntity": "a decoration",
+            "explanation": "当饰品（accessory）、做纽扣是它退而求其次的出路，下文说这些都不是它生来的用途（None of this），它只是谦卑地接受，算不上最好的将来。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:6",
+              "quote": "As an accessory, perhaps.",
+              "anchor": "也许当个饰品"
+            },
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+              "quote": "None of this was what he had been made for.",
+              "anchor": "这些都不是它的初衷"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "被重新铸成新硬币。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Being remade into a new coin",
+            "explanation": "原文说 2026 年起就停止铸造（ending production），没提把它回炉重铸成新硬币。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "future",
+          "targetText": "In the far future he might become rare and valuable.",
+          "answerText": "he might become rare and valuable",
+          "note": "题干 future 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "Becoming a collectible",
+          "targetText": "he might become rare and valuable",
+          "relationType": "paraphrase",
+          "note": "“收藏品”是推一步得出的：原文说遥远的将来它可能变得稀有又值钱（rare and valuable），稀有值钱的旧硬币正是收藏的对象；当纽扣、垫椅腿只是它谦卑接受的出路，所以最好的将来是成为收藏品，选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:35": {
+      "skill": {
+        "primary": "attitude"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从拟人写法和硬币的处境体会全文的语气。",
+      "stemTranslationZh": "本文总体的语气是怎样的？",
+      "locateBy": "passage",
+      "locateFindZh": "看 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:3]] 顾客说 Keep the penny、[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:6]] 设想垫椅腿这类写法好不好笑，再看 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7]] 它怎样接受结局",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "非常正式，但有点枯燥。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Glued to a leg, he could stop a chair from wobbling",
+            "sourceHighlight": "stop a chair from wobbling",
+            "optionText": "Very formal but a bit dry.",
+            "optionHighlight": "Very formal",
+            "explanation": "全文用拟人写硬币的心事，还设想它粘在椅子腿上防摇晃（stop a chair from wobbling），语气轻松，谈不上正式枯燥。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:6",
+              "quote": "Glued to a leg, he could stop a chair from wobbling",
+              "anchor": "垫椅腿的玩笑"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "略带幽默，又有点伤感。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:6",
+              "quote": "Glued to a leg, he could stop a chair from wobbling",
+              "anchor": "幽默的设想"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+              "quote": "And so, with humility（谦卑）, he accepted his new purpose in national life.",
+              "anchor": "无奈接受结局"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:3",
+              "quote": "For some time now, people had soured on him.",
+              "anchor": "被人冷落"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "看似平静，但有点疏远。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "he liked to think he was still important",
+            "sourceHighlight": "he liked to think",
+            "optionText": "Seemingly calm but a bit distant.",
+            "optionHighlight": "a bit distant",
+            "explanation": "作者贴着硬币的心思写，连它自我安慰都写出来（he liked to think），满带同情，并不疏远。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:4",
+              "quote": "he liked to think he was still important",
+              "anchor": "写出硬币的心思"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "十分浪漫，但有点不切实际。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "they would be ending production in 2026",
+            "sourceHighlight": "ending production in 2026",
+            "optionText": "Highly romantic but a bit unreal.",
+            "optionHighlight": "Highly romantic",
+            "explanation": "文章写的是一分钱要停产这件实事，笔调幽默克制，说不上“十分浪漫”；拟人只是写法，不等于脱离现实。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:2",
+              "quote": "they would be ending production in 2026",
+              "anchor": "停产是实事"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Mildly humorous but a bit sad",
+          "targetText": "And so, with humility（谦卑）, he accepted his new purpose in national life.",
+          "relationType": "paraphrase",
+          "note": "全文把一分钱写成有心事的人：被顾客摆手打发（Keep the penny），盘算着当纽扣、垫椅腿（stop a chair from wobbling），读来好笑；可它被冷落、被停产，只能谦卑地（with humility）接受新用途，又透着伤感。两面都在，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-d:7",
+          "sourceRole": "correctOption"
+        }
+      ]
+    }
+  }
+}

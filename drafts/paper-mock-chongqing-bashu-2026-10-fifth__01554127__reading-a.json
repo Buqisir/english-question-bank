@@ -1,0 +1,682 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a": {
+      "overview": "文章谈教师用哪种方式联系家长：专家提醒用科技工具要讲策略、定规矩；一项非正式调查显示半数教师认为科技有帮助，几位教师的原话则说出各自看重和头疼的地方。",
+      "fullTranslationZh": "短信、电子邮件、应用程序，还是纸条？教师喜欢怎样与家长沟通\n如今，教师联系家长的沟通方式多种多样——简报、电子邮件、即时通讯应用、电话，还有传统的传单或纸质通知。\n现代应用程序和平台让教师能够分享视频和图片、向家长展示学生的进步，并向班里所有家庭发布实时动态和通知。不过，专家表示，教师应当讲究策略地使用科技工具与家长沟通。例如，他们应当留意，并不是每个家庭都有能上网的智能手机。教师还应当讲清楚使用这些工具的期望和界限，这样家长就不会总指望下班之后还能得到即时回复。\n教育工作者参与了一项非正式调查，内容是科技如何影响了他们与家长的沟通。510 名受访者中，一半表示科技起到了帮助作用，5% 表示科技妨碍了沟通，45% 表示有利也有弊。以下是他们的部分回答。\n“文件发出去就有凭证。他们选择不看、不回，那不是我的问题。再也不会有‘他说这样、她说那样’的扯皮了。”——Elle M.\n“再也没有沟通上的误会了。所有材料都为家长、学生、管理人员和教师保存着。是的，我们布置了作业。是的，截止日期早早就告诉他们了。作业交了吗？在你的电脑上［给我看看］。”——Phil K.\n“我觉得，我把一张纸交到孩子手里时，家长会更上心。我可以发很多电子提醒，可家长照样不理会。我们手机上都有闹钟和日历，可我们就是不用。”——Christina W.\n“家长还是不看电子邮件，还是只看短信、只回短信。我们到现在都没弄明白这一点，真是不可思议。”——Shawn R.",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+          "sourceText": "And teachers should be clear with their expectations and boundaries for using the tools, so parents don’t always expect immediate responses after working hours.",
+          "displayText": "And teachers should be clear with their expectations and boundaries for using the tools, so parents don’t always expect immediate responses after working hours.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:21"
+          ],
+          "translationZh": "教师还应当讲清楚使用这些工具的期望和界限，这样家长就不会总指望下班之后还能得到即时回复。",
+          "analysisZh": "主干是 teachers should be clear with their expectations and boundaries（教师应当讲清楚期望和界限），be clear with 意为“把……说清楚”。for using the tools 修饰前面的 expectations and boundaries，说明是哪方面的期望和界限。逗号后的 so 引出这样做要达到的结果：家长不会总指望下班后立刻得到回复。don’t always 是部分否定，意思是“不总是”，不是“从不”，所以老师并非完全不回，只是不必随时秒回。",
+          "underlineRanges": [
+            {
+              "start": 4,
+              "end": 33,
+              "quote": "teachers should be clear with"
+            },
+            {
+              "start": 89,
+              "end": 99,
+              "quote": "so parents"
+            },
+            {
+              "start": 100,
+              "end": 119,
+              "quote": "don’t always expect"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+          "sourceText": "Modern apps and platforms have allowed teachers to share videos and images, show parents student progress, and provide live updates and announcements to all the families in their class.",
+          "displayText": "Modern apps and platforms have allowed teachers to share videos and images, show parents student progress, and provide live updates and announcements to all the families in their class.",
+          "relatedQuestionIds": [],
+          "translationZh": "现代应用程序和平台让教师能够分享视频和图片、向家长展示学生的进步，并向班里所有家庭发布实时动态和通知。",
+          "analysisZh": "主干是 Modern apps and platforms have allowed teachers to do（应用和平台让教师能够做……），allow sb to do 意为“允许、使某人能够做某事”。to 后面并列了三个动词：share（分享）、show（展示）、provide（提供），由逗号和 and 连接，三个动词共用前面的 to。show parents student progress 是双宾语，parents 是给谁看，student progress 是看什么。to all the families in their class 说明 provide 的对象。",
+          "underlineRanges": [
+            {
+              "start": 26,
+              "end": 56,
+              "quote": "have allowed teachers to share"
+            },
+            {
+              "start": 76,
+              "end": 105,
+              "quote": "show parents student progress"
+            },
+            {
+              "start": 107,
+              "end": 118,
+              "quote": "and provide"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:1"
+              ],
+              "start": 0,
+              "end": 29,
+              "quote": "短信、电子邮件、应用程序，还是纸条？教师喜欢怎样与家长沟通"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:2"
+              ],
+              "start": 30,
+              "end": 81,
+              "quote": "如今，教师联系家长的沟通方式多种多样——简报、电子邮件、即时通讯应用、电话，还有传统的传单或纸质通知。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3"
+              ],
+              "start": 82,
+              "end": 234,
+              "quote": "现代应用程序和平台让教师能够分享视频和图片、向家长展示学生的进步，并向班里所有家庭发布实时动态和通知。不过，专家表示，教师应当讲究策略地使用科技工具与家长沟通。例如，他们应当留意，并不是每个家庭都有能上网的智能手机。教师还应当讲清楚使用这些工具的期望和界限，这样家长就不会总指望下班之后还能得到即时回复。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:4"
+              ],
+              "start": 235,
+              "end": 330,
+              "quote": "教育工作者参与了一项非正式调查，内容是科技如何影响了他们与家长的沟通。510 名受访者中，一半表示科技起到了帮助作用，5% 表示科技妨碍了沟通，45% 表示有利也有弊。以下是他们的部分回答。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:5",
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:6"
+              ],
+              "start": 331,
+              "end": 391,
+              "quote": "“文件发出去就有凭证。他们选择不看、不回，那不是我的问题。再也不会有‘他说这样、她说那样’的扯皮了。”——Elle M."
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:7",
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:8"
+              ],
+              "start": 392,
+              "end": 484,
+              "quote": "“再也没有沟通上的误会了。所有材料都为家长、学生、管理人员和教师保存着。是的，我们布置了作业。是的，截止日期早早就告诉他们了。作业交了吗？在你的电脑上［给我看看］。”——Phil K."
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:9",
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:10"
+              ],
+              "start": 485,
+              "end": 566,
+              "quote": "“我觉得，我把一张纸交到孩子手里时，家长会更上心。我可以发很多电子提醒，可家长照样不理会。我们手机上都有闹钟和日历，可我们就是不用。”——Christina W."
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:11",
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:12"
+              ],
+              "start": 567,
+              "end": 623,
+              "quote": "“家长还是不看电子邮件，还是只看短信、只回短信。我们到现在都没弄明白这一点，真是不可思议。”——Shawn R."
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-q21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+                "start": 412,
+                "end": 499,
+                "quote": "And teachers should be clear with their expectations and boundaries for using the tools"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p3",
+                "start": 108,
+                "end": 128,
+                "quote": "教师还应当讲清楚使用这些工具的期望和界限"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-q22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:5",
+                "start": 1,
+                "end": 29,
+                "quote": "Proof of documentation sent."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:7",
+                "start": 27,
+                "end": 91,
+                "quote": "All papers are saved for parents, students, admin, and teachers."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p5",
+                "start": 1,
+                "end": 11,
+                "quote": "文件发出去就有凭证。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p6",
+                "start": 13,
+                "end": 36,
+                "quote": "所有材料都为家长、学生、管理人员和教师保存着。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-q23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:9",
+                "start": 1,
+                "end": 77,
+                "quote": "I think parents pay more attention when I hand their child a piece of paper."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p7",
+                "start": 1,
+                "end": 25,
+                "quote": "我觉得，我把一张纸交到孩子手里时，家长会更上心。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-s1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:21"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+                "start": 412,
+                "end": 572,
+                "quote": "And teachers should be clear with their expectations and boundaries for using the tools, so parents don’t always expect immediate responses after working hours."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p3",
+                "start": 108,
+                "end": 152,
+                "quote": "教师还应当讲清楚使用这些工具的期望和界限，这样家长就不会总指望下班之后还能得到即时回复。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-s2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+                "start": 0,
+                "end": 185,
+                "quote": "Modern apps and platforms have allowed teachers to share videos and images, show parents student progress, and provide live updates and announcements to all the families in their class."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-a-p3",
+                "start": 0,
+                "end": 51,
+                "quote": "现代应用程序和平台让教师能够分享视频和图片、向家长展示学生的进步，并向班里所有家庭发布实时动态和通知。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先列出教师联系家长的各种方式，再转述专家对使用科技工具的提醒，然后用一项调查的数据引出几位教师的原话：有人看重电子记录留有凭证，有人认为纸条更管用，有人发现家长只看短信。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:1",
+            "summary": "以设问点出话题：教师更愿意用哪种方式和家长沟通",
+            "function": "标题，提出全文讨论的问题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:2",
+            "summary": "列举教师联系家长的多种渠道，从电子邮件、应用到传统纸质通知",
+            "function": "引出话题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+            "summary": "先说应用平台的便利，再用 Still 转到专家提醒：要考虑家庭有没有能上网的手机，要讲清使用规则",
+            "function": "交代专家的观点和建议"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:4",
+            "summary": "介绍调查结果：一半认为科技有帮助，5% 认为有害，45% 认为利弊兼有",
+            "function": "用数据过渡到教师的原话"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:5",
+            "summary": "Elle M. 说电子文件留有凭证，家长看不看是他们的事，不再各说各话",
+            "function": "列举第一种看法：看重留有凭证"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:7",
+            "summary": "Phil K. 说所有材料都存档，作业和截止日期都有据可查",
+            "function": "列举第二种看法：看重存档可查"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:9",
+            "summary": "Christina W. 认为把纸条交到孩子手里家长更上心，电子提醒常被忽略",
+            "function": "列举相反看法：纸条更管用"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:11",
+            "summary": "Shawn R. 说家长不看邮件，只看短信、只回短信",
+            "function": "再补一种看法，收束全文"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出专家对教师使用科技工具提出的具体建议。",
+      "stemTranslationZh": "专家建议教师在用科技工具与家长沟通时做什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后两句找专家给的具体做法",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "即时回复。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "so parents don’t always expect immediate responses after working hours",
+            "sourceHighlight": "don’t always expect immediate responses",
+            "optionText": "Make instant responses.",
+            "optionHighlight": "Make instant responses",
+            "explanation": "原文要让家长别总指望下班后得到即时回复（immediate responses），选项反成要老师即时回复。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+              "quote": "so parents don’t always expect immediate responses after working hours",
+              "anchor": "讲清界限，免得家长指望秒回"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "制定沟通规则。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+              "quote": "And teachers should be clear with their expectations and boundaries for using the tools, so parents don’t always expect immediate responses after working hours.",
+              "anchor": "专家建议讲清期望和界限"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "提供个性化的图片视频。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Modern apps and platforms have allowed teachers to share videos and images",
+            "sourceEntity": "Modern apps and platforms",
+            "optionText": "Provide personalized visuals.",
+            "optionEntity": "Provide personalized visuals",
+            "explanation": "分享视频图片（share videos and images）是应用平台的功能，不是专家的建议，原文也没提“个性化”。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+              "quote": "Modern apps and platforms have allowed teachers to share videos and images",
+              "anchor": "应用平台的功能"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "推荐智能手机应用。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "smartphone",
+            "optionText": "smartphone",
+            "matchType": "exact",
+            "relationNote": "选项借用“智能手机”（smartphones），原文用它提醒并非家家都有能上网的手机，没让老师推荐手机应用。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+              "quote": "not every family has access to smartphones with internet access",
+              "anchor": "并非家家都有能上网的手机"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "experts",
+          "targetText": "Still, experts say teachers should be strategic about how they use tech tools to communicate with parents.",
+          "answerText": "teachers should be clear with their expectations and boundaries for using the tools",
+          "bridgeZh": "For instance 起列出 be strategic 的具体做法，讲规矩是其中一条",
+          "note": "题干 experts 原词出现在原文，专家的话从这里开始。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "Set communication rules",
+          "targetText": "be clear with their expectations and boundaries for using the tools",
+          "relationType": "paraphrase",
+          "note": "选项的“定下沟通规则”（Set communication rules）就是原文的“讲清使用工具的期望和界限”（expectations and boundaries）。规矩讲在前面，家长就不会指望下班后秒回，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:3",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:22": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把 Elle M. 和 Phil K. 两人的话合起来，概括他们共同看重电子沟通的哪一点。",
+      "stemTranslationZh": "Elle M. 和 Phil K. 两人最看重与家长电子沟通的哪一点？",
+      "locateBy": "options",
+      "locateFindZh": "把两人的话放在一起，看共同看重电子记录的哪种用处",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "效率更高。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Higher efficiency",
+            "explanation": "两人都没提省时或办事更快；他们说的是文件有凭证、有存档，出了争议说得清。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "减少纸张使用。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "papers",
+            "optionText": "paper",
+            "matchType": "exact",
+            "relationNote": "选项借用 Phil K. 话里的“材料”（papers），他说的是所有材料都存档备查，不是少用纸。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:7",
+              "quote": "All papers are saved for parents, students, admin, and teachers.",
+              "anchor": "Phil K. 说材料都存档"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "责任更加明确。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:5",
+              "quote": "Proof of documentation sent.",
+              "anchor": "Elle M.：发出即有凭证"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:7",
+              "quote": "All papers are saved for parents, students, admin, and teachers.",
+              "anchor": "Phil K.：材料全部存档"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:5",
+              "quote": "There is no more, ‘he said, she said’.",
+              "anchor": "不再各说各话"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "家长参与度更高。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "If they choose not to read it or respond, not my problem.",
+            "sourceHighlight": "choose not to read it or respond",
+            "optionText": "Greater parent engagement.",
+            "optionHighlight": "Greater parent engagement",
+            "explanation": "Elle M. 说家长不看不回（choose not to read it or respond）不关她的事，两人都没说家长因此更投入。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:5",
+              "quote": "If they choose not to read it or respond, not my problem.",
+              "anchor": "家长不看不回也不是她的问题"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Improved accountability",
+          "targetText": "Proof of documentation sent.",
+          "relationType": "paraphrase",
+          "note": "两处合起来：先是 Elle M. 说文件发出就有凭证（Proof of documentation），不再各说各话；接着 Phil K. 说材料全部存档（All papers are saved）。两人看重的都是有据可查、谁的责任说得清楚，正是“责任更明确”，选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:5",
+          "sourceRole": "correctOption"
+        },
+        {
+          "sourceText": "Improved accountability",
+          "targetText": "All papers are saved for parents, students, admin, and teachers.",
+          "relationType": "paraphrase",
+          "note": "两处合起来：先是 Elle M. 说文件发出就有凭证（Proof of documentation），不再各说各话；接着 Phil K. 说材料全部存档（All papers are saved）。两人看重的都是有据可查、谁的责任说得清楚，正是“责任更明确”，选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:7",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "从 Christina W. 的原话里找出她认为最管用的沟通方式。",
+      "stemTranslationZh": "Christina W. 认为哪种沟通方式最有效？",
+      "locateBy": "stem",
+      "locateFindZh": "往前读署名上面她说的话",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "打电话。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "phones",
+            "optionText": "Phone",
+            "matchType": "exact",
+            "relationNote": "选项借用她话里的“手机”（phones），她是说手机上的闹钟日历大家都不用，没说打电话管用。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:9",
+              "quote": "We have alarms and calendars on our phones, and we avoid using them.",
+              "anchor": "手机提醒也没人用"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "发短信。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Parents still don’t read emails and still only read and respond to text messages.",
+            "sourceEntity": "text messages",
+            "optionText": "Text messages.",
+            "optionEntity": "Text messages",
+            "explanation": "说家长只看短信（text messages）的是 Shawn R.，不是 Christina W.。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:11",
+              "quote": "Parents still don’t read emails and still only read and respond to text messages.",
+              "anchor": "Shawn R. 说家长只看短信"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "纸质便条。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:9",
+              "quote": "I think parents pay more attention when I hand their child a piece of paper.",
+              "anchor": "Christina W.：纸条更能引起家长注意"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "电子邮件提醒。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "I can send so many reminders electronically and still have parents not pay attention.",
+            "sourceHighlight": "still have parents not pay attention",
+            "optionText": "Email reminders.",
+            "optionHighlight": "Email reminders",
+            "explanation": "她说电子提醒（reminders electronically）发得再多，家长照样不理，可见她不认为这样有效。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:9",
+              "quote": "I can send so many reminders electronically and still have parents not pay attention.",
+              "anchor": "电子提醒没人理"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Christina W.",
+          "targetText": "Christina W.",
+          "answerText": "parents pay more attention when I hand their child a piece of paper",
+          "bridgeZh": "署名写在引语后面，上面那段话就是她说的",
+          "note": "题干 Christina W. 原词出现在原文，是她那段话的署名。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:10",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "Paper notes",
+          "targetText": "I hand their child a piece of paper",
+          "relationType": "paraphrase",
+          "note": "她说把一张纸（a piece of paper）交到孩子手里，家长更上心（pay more attention）；电子提醒发再多也没人理。“一张纸”就是选项的“纸条”，选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-a:9",
+          "sourceRole": "correctOption"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,780 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c": {
+      "overview": "文章指出英国街头的车越变越大带来的问题：大型 SUV 撞人更危险、挤占道路空间、产生更多轮胎和刹车颗粒污染，并提出多收停车许可费、调整车辆税等让大车变少的办法。",
+      "fullTranslationZh": "在英国，街上的运动型多用途车（SUV）和类似的大型汽车越来越多。汽车越变越大，这是个问题。\n大车撞到人更危险，这不难理解。它们的车头比其他车高，一旦被这类车撞上，对骑车人和行人来说就是坏消息。汽车还变得越来越宽——这种趋势被称为“汽车扩张”。道路空间就那么多，被汽车占去的越多，留给骑车或使用其他交通方式的人的就越少。\n车身更大还会带来更多空气污染。即便 SUV 是电动的，轮胎和刹车产生的细颗粒物如今也是城市空气的主要污染源。由于 SUV 比其他车重，它们往往会产生更多轮胎和刹车颗粒物，因此电动 SUV 在净化空气上的好处比不上较小的电动车。\n那么，我们能做些什么来减少这些体型庞大、危险又高排放的 SUV 呢？这里有几条建议。现在一些大城市设立了清洁空气区。这些区域促使人们关注旧车造成的污染，尽管它们并不针对车辆尺寸。不过，这种情况在英国正在改变：加的夫市议会 10 月批准了一项计划，向 SUV 和较大汽车的车主收取更高的住宅停车许可费。\n除了停车规定，各国政府还可以考虑调整车辆税等措施，以鼓励人们使用较小的汽车。对大型车辆多征税，也与它们因道路危险和污染给社会造成的代价相符。\n有些人确实有理由需要一辆大一些的车。但如今新车销量中约有一半是 SUV，我们需要清楚认识它们带来的危险。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3",
+          "sourceText": "As SUVs are heavier than other cars, they tend to produce more tyre and brake particles, so we don’t see the same clean air benefits from electric SUVs as we do from smaller electric cars.",
+          "displayText": "As SUVs are heavier than other cars, they tend to produce more tyre and brake particles, so we don’t see the same clean air benefits from electric SUVs as we do from smaller electric cars.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:29"
+          ],
+          "translationZh": "由于 SUV 比其他车重，它们往往会产生更多轮胎和刹车颗粒物，因此电动 SUV 在净化空气上的好处比不上较小的电动车。",
+          "analysisZh": "这是一条因果链。As 引出原因：SUV 比其他车重（heavier than other cars）。主句 they tend to produce more tyre and brake particles 是这个原因的直接结果，they 指 SUVs。so 再引出进一步的结果。so 后面用 the same ... as ... 作比较：we don’t see the same clean air benefits from electric SUVs as we do from smaller electric cars，as 后的 do 代替 see clean air benefits，比较的是电动 SUV 和较小的电动车。not the same ... as 意为“比不上……”。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 19,
+              "quote": "As SUVs are heavier"
+            },
+            {
+              "start": 37,
+              "end": 87,
+              "quote": "they tend to produce more tyre and brake particles"
+            },
+            {
+              "start": 105,
+              "end": 132,
+              "quote": "the same clean air benefits"
+            },
+            {
+              "start": 152,
+              "end": 160,
+              "quote": "as we do"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+          "sourceText": "There is only so much road space, and more of it being taken up by cars means there is less of it for people cycling or using other modes of transport.",
+          "displayText": "There is only so much road space, and more of it being taken up by cars means there is less of it for people cycling or using other modes of transport.",
+          "relatedQuestionIds": [],
+          "translationZh": "道路空间就那么多，被汽车占去的越多，留给骑车或使用其他交通方式的人的就越少。",
+          "analysisZh": "and 连接两个分句。前一句 There is only so much road space 中 only so much 意为“就那么多、有限”。后一句的主语是动名词复合结构 more of it being taken up by cars（更多道路被汽车占用），it 指 road space；谓语是 means，后面接宾语从句 there is less of it for people ...。cycling 和 using other modes of transport 由 or 并列，作后置定语修饰 people，指骑车的人和使用其他交通方式的人。",
+          "underlineRanges": [
+            {
+              "start": 9,
+              "end": 21,
+              "quote": "only so much"
+            },
+            {
+              "start": 38,
+              "end": 71,
+              "quote": "more of it being taken up by cars"
+            },
+            {
+              "start": 72,
+              "end": 77,
+              "quote": "means"
+            },
+            {
+              "start": 109,
+              "end": 125,
+              "quote": "cycling or using"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:1"
+              ],
+              "start": 0,
+              "end": 45,
+              "quote": "在英国，街上的运动型多用途车（SUV）和类似的大型汽车越来越多。汽车越变越大，这是个问题。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2"
+              ],
+              "start": 46,
+              "end": 159,
+              "quote": "大车撞到人更危险，这不难理解。它们的车头比其他车高，一旦被这类车撞上，对骑车人和行人来说就是坏消息。汽车还变得越来越宽——这种趋势被称为“汽车扩张”。道路空间就那么多，被汽车占去的越多，留给骑车或使用其他交通方式的人的就越少。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3"
+              ],
+              "start": 160,
+              "end": 273,
+              "quote": "车身更大还会带来更多空气污染。即便 SUV 是电动的，轮胎和刹车产生的细颗粒物如今也是城市空气的主要污染源。由于 SUV 比其他车重，它们往往会产生更多轮胎和刹车颗粒物，因此电动 SUV 在净化空气上的好处比不上较小的电动车。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:4"
+              ],
+              "start": 274,
+              "end": 424,
+              "quote": "那么，我们能做些什么来减少这些体型庞大、危险又高排放的 SUV 呢？这里有几条建议。现在一些大城市设立了清洁空气区。这些区域促使人们关注旧车造成的污染，尽管它们并不针对车辆尺寸。不过，这种情况在英国正在改变：加的夫市议会 10 月批准了一项计划，向 SUV 和较大汽车的车主收取更高的住宅停车许可费。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:5"
+              ],
+              "start": 425,
+              "end": 495,
+              "quote": "除了停车规定，各国政府还可以考虑调整车辆税等措施，以鼓励人们使用较小的汽车。对大型车辆多征税，也与它们因道路危险和污染给社会造成的代价相符。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:6"
+              ],
+              "start": 496,
+              "end": 548,
+              "quote": "有些人确实有理由需要一辆大一些的车。但如今新车销量中约有一半是 SUV，我们需要清楚认识它们带来的危险。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-q28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+                "start": 20,
+                "end": 71,
+                "quote": "larger cars are more dangerous if they run you over"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+                "start": 118,
+                "end": 193,
+                "quote": "this is bad news for cyclists and pedestrians if one of these cars hits you"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p2",
+                "start": 0,
+                "end": 8,
+                "quote": "大车撞到人更危险"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p2",
+                "start": 26,
+                "end": 49,
+                "quote": "一旦被这类车撞上，对骑车人和行人来说就是坏消息"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-q29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3",
+                "start": 182,
+                "end": 269,
+                "quote": "As SUVs are heavier than other cars, they tend to produce more tyre and brake particles"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p3",
+                "start": 54,
+                "end": 84,
+                "quote": "由于 SUV 比其他车重，它们往往会产生更多轮胎和刹车颗粒物"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-q30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:4",
+                "start": 354,
+                "end": 432,
+                "quote": "charge the owners of SUVs and larger cars more for residential parking permits"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:5",
+                "start": 135,
+                "end": 161,
+                "quote": "Taxing large vehicles more"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p4",
+                "start": 123,
+                "end": 149,
+                "quote": "向 SUV 和较大汽车的车主收取更高的住宅停车许可费"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p5",
+                "start": 38,
+                "end": 46,
+                "quote": "对大型车辆多征税"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-q31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:1",
+                "start": 113,
+                "end": 160,
+                "quote": "Cars are getting bigger, and that is a problem."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+                "start": 258,
+                "end": 290,
+                "quote": "There is only so much road space"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p1",
+                "start": 32,
+                "end": 45,
+                "quote": "汽车越变越大，这是个问题。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p2",
+                "start": 75,
+                "end": 83,
+                "quote": "道路空间就那么多"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-s1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:29"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3",
+                "start": 182,
+                "end": 370,
+                "quote": "As SUVs are heavier than other cars, they tend to produce more tyre and brake particles, so we don’t see the same clean air benefits from electric SUVs as we do from smaller electric cars."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p3",
+                "start": 54,
+                "end": 113,
+                "quote": "由于 SUV 比其他车重，它们往往会产生更多轮胎和刹车颗粒物，因此电动 SUV 在净化空气上的好处比不上较小的电动车。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-s2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+                "start": 258,
+                "end": 409,
+                "quote": "There is only so much road space, and more of it being taken up by cars means there is less of it for people cycling or using other modes of transport."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-fifth:reading-c-p2",
+                "start": 75,
+                "end": 113,
+                "quote": "道路空间就那么多，被汽车占去的越多，留给骑车或使用其他交通方式的人的就越少。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先提出“车越变越大是个问题”，接着分两方面说明问题：撞人更危险、挤占道路，以及车重带来更多颗粒污染；然后用设问转入对策，列出清洁空气区、停车许可收费和车辆税；最后承认有人确需大车，但仍呼吁正视 SUV 的危险。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:1",
+            "summary": "英国街头大车越来越多，作者直言车变大是个问题",
+            "function": "提出话题和观点"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+            "summary": "大车车头高，撞人更危险；车越来越宽，挤占骑车人等的道路空间",
+            "function": "说明第一方面的危害：安全和道路"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3",
+            "summary": "SUV 更重，产生更多轮胎和刹车颗粒，电动 SUV 也不够环保",
+            "function": "说明第二方面的危害：污染"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:4",
+            "summary": "设问转入对策：清洁空气区不针对车型，加的夫开始对大车多收停车许可费",
+            "function": "提出对策"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:5",
+            "summary": "政府还可调整车辆税，对大车多征税，与其社会代价相符",
+            "function": "补充对策"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:6",
+            "summary": "承认有人确需大车，但 SUV 已占新车销量约一半，必须正视其危险",
+            "function": "总结全文，发出呼吁"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:28": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出文中对大型车辆的一项担忧，并与选项对应。",
+      "stemTranslationZh": "人们对大型车辆有什么担忧？",
+      "locateBy": "stem",
+      "locateFindZh": "往后读这个问题具体指什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它们造成更多交通堵塞。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "They cause more traffic jams",
+            "explanation": "原文说大车多占路，留给骑车和其他出行方式的空间就少（less of it for people cycling），没说会造成更多堵车。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它们会让其他道路使用者分心。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "They distract other road users",
+            "explanation": "原文讲的是撞人更危险、挤占道路、污染更多，没提大车会让别人分心。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它们挡住小车的视线。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Their fronts are taller than other cars’ and this is bad news for cyclists and pedestrians if one of these cars hits you.",
+            "sourceEntity": "cyclists and pedestrians",
+            "optionText": "They block smaller cars from view.",
+            "optionEntity": "smaller cars",
+            "explanation": "车头更高（fronts are taller）原文说的是撞到骑车人和行人时伤害更大，没说会挡住小车的视线。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+              "quote": "Their fronts are taller than other cars’ and this is bad news for cyclists and pedestrians if one of these cars hits you.",
+              "anchor": "车头高，撞人更危险"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它们增加了事故中受伤的风险。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+              "quote": "It makes sense that larger cars are more dangerous if they run you over.",
+              "anchor": "大车撞人更危险"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+              "quote": "Their fronts are taller than other cars’ and this is bad news for cyclists and pedestrians if one of these cars hits you.",
+              "anchor": "车头高，被撞者受害更重"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "concern",
+          "targetText": "Cars are getting bigger, and that is a problem.",
+          "targetCue": "a problem",
+          "sourceZh": "担忧",
+          "targetCueZh": "问题",
+          "answerText": "larger cars are more dangerous if they run you over",
+          "bridgeZh": "a problem 先亮出观点，随后逐条说大车的害处",
+          "note": "题干 concern 对应原文 a problem。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:1",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "They increase injury risk in an accident",
+          "targetText": "larger cars are more dangerous if they run you over",
+          "relationType": "paraphrase",
+          "note": "原文说大车撞到人更危险（more dangerous if they run you over），车头更高，被撞的骑车人和行人更倒霉（bad news）。“撞上”就是选项的“事故中”，“更危险”就是“受伤风险更高”，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:29": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "viewpoint-support"
+      },
+      "questionFocus": "判断第 3 段用什么方法说明 SUV 的污染问题。",
+      "stemTranslationZh": "作者在第 3 段是如何解释 SUV 的污染问题的？",
+      "locateBy": "options",
+      "locateFindZh": "按选项看 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3]] 有没有专家话、司机故事、数据或因果",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "通过引用专家的观点。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "By quoting experts’ opinions",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3]] 没有引用任何专家的话，从头到尾是作者自己在讲车重和污染的关系。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "通过讲述司机的亲身经历。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "By giving drivers’ personal stories",
+            "explanation": "这一段没有写任何司机的经历，只讲 SUV 为什么产生更多颗粒。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "通过提供车辆污染的统计数据。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "By providing statistics on vehicle pollution",
+            "explanation": "这一段只说颗粒物是城市空气的主要污染源（major sources），没有给出任何数字；全文唯一的比例 around half 在 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:6]]，说的是销量。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "通过把车辆重量与颗粒污染联系起来。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3",
+              "quote": "As SUVs are heavier than other cars, they tend to produce more tyre and brake particles",
+              "anchor": "车重导致颗粒更多"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3",
+              "quote": "Even if SUVs are electric, fine particles (颗粒) from tyres and brakes are now major sources of pollution in urban air.",
+              "anchor": "轮胎刹车颗粒是主要污染源"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "linking vehicle weight to particle pollution",
+          "targetText": "As SUVs are heavier than other cars, they tend to produce more tyre and brake particles",
+          "relationType": "paraphrase",
+          "note": "作者用 As 把两件事连起来：SUV 比别的车重（heavier），所以轮胎和刹车颗粒更多（more tyre and brake particles），连电动 SUV 也没那么干净。这就是选项的“把车重和颗粒污染联系起来”，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:30": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把文中提出的几条对策合起来，概括它们共同的思路。",
+      "stemTranslationZh": "文中提出的解决办法以什么思路为核心？",
+      "locateBy": "stem",
+      "locateFindZh": "往后找建议里真正针对大车的措施",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "提高拥有成本。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:4",
+              "quote": "This is changing in the UK, however, as Cardiff Council in October approved plans to charge the owners of SUVs and larger cars more for residential parking permits.",
+              "anchor": "大车车主多付停车许可费"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:5",
+              "quote": "Taxing large vehicles more would be in line with their cost to society through road danger and pollution.",
+              "anchor": "对大车多征税"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "升级停车设施。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "parking",
+            "optionText": "parking",
+            "matchType": "exact",
+            "relationNote": "选项借用原文的“停车”（parking），原文是向大车车主多收停车许可费（parking permits），没说要改造停车设施。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:4",
+              "quote": "charge the owners of SUVs and larger cars more for residential parking permits",
+              "anchor": "多收停车许可费"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "提供政府资金。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "national governments could consider changes to vehicle taxes",
+            "sourceHighlight": "changes to vehicle taxes",
+            "optionText": "Providing government funds.",
+            "optionHighlight": "Providing government funds",
+            "explanation": "原文提到政府（governments），是让它调整车辆税、向大车多收钱，选项反成政府往外拿钱。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:5",
+              "quote": "national governments could consider changes to vehicle taxes",
+              "anchor": "政府调整车辆税"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "开展媒体宣传活动。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Launching media campaigns",
+            "explanation": "文中的办法是清洁空气区、停车许可收费和车辆税，没提借媒体做宣传。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "suggested solutions",
+          "targetText": "Here are a few suggestions.",
+          "targetCue": "a few suggestions",
+          "sourceZh": "提出的解决办法",
+          "targetCueZh": "几条建议",
+          "answerText": "charge the owners of SUVs and larger cars more for residential parking permits",
+          "bridgeZh": "针对大车的两条建议：停车许可和车辆税，落点相同",
+          "note": "题干 suggested solutions 对应原文 a few suggestions。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:4",
+          "sourceRole": "stem",
+          "relationType": "locationCue"
+        },
+        {
+          "sourceText": "Increasing ownership costs",
+          "targetText": "charge the owners of SUVs and larger cars more for residential parking permits",
+          "relationType": "paraphrase",
+          "note": "两处合起来：先是加的夫向 SUV 和大车车主多收停车许可费（charge … more），接着政府可以对大车多征税（Taxing large vehicles more）。两条都让养大车更花钱，正是“提高拥有成本”；清洁空气区并不针对车型，选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:4",
+          "sourceRole": "correctOption"
+        },
+        {
+          "sourceText": "Increasing ownership costs",
+          "targetText": "Taxing large vehicles more",
+          "relationType": "paraphrase",
+          "note": "两处合起来：先是加的夫向 SUV 和大车车主多收停车许可费（charge … more），接着政府可以对大车多征税（Taxing large vehicles more）。两条都让养大车更花钱，正是“提高拥有成本”；清洁空气区并不针对车型，选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:5",
+          "sourceRole": "correctOption"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:31": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括全文围绕“车越变越大”讲的问题和对策，选出最贴切的标题。",
+      "stemTranslationZh": "下列哪项最适合作本文标题？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:1]] 的 Cars are getting bigger 说起，看后文讲了大车哪些害处、怎样让它变少",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "走向电动化",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Even if SUVs are electric",
+            "sourceHighlight": "electric",
+            "optionText": "Going Electric",
+            "optionHighlight": "Going Electric",
+            "explanation": "太窄：电动车只在 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3]] 提到，而且原文说电动 SUV 照样产生轮胎和刹车颗粒，全文并没有提倡换电动车。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3",
+              "quote": "Even if SUVs are electric, fine particles (颗粒) from tyres and brakes are now major sources of pollution in urban air.",
+              "anchor": "电动 SUV 也有颗粒污染"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "路不够用了",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+              "quote": "There is only so much road space, and more of it being taken up by cars means there is less of it for people cycling or using other modes of transport.",
+              "anchor": "道路空间有限，被大车挤占"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:1",
+              "quote": "Cars are getting bigger, and that is a problem.",
+              "anchor": "车变大是个问题"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "SUV 卷土重来",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "SUVs",
+            "optionText": "SUVs",
+            "matchType": "exact",
+            "relationNote": "选项借用全文反复出现的 SUVs，可原文只说 SUV 越来越多，从没说它们消失后又回来；文章讲的是大车的危害和对策，不是 SUV 复兴。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:1",
+              "quote": "In the UK, there are more and more sport utility vehicles (SUVs) and similar types of large cars on the streets.",
+              "anchor": "SUV 越来越多"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "汽车为何越变越大",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "getting bigger",
+            "optionText": "Getting Bigger",
+            "matchType": "exact",
+            "relationNote": "选项照搬 [[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:1|Cars are getting bigger]] 的 getting bigger，但原文只把车变大当作问题提出，接着讲危害和对策，从没解释车为什么越变越大。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:1",
+              "quote": "Cars are getting bigger, and that is a problem.",
+              "anchor": "车变大是个问题"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Running Out of Road",
+          "targetText": "There is only so much road space",
+          "relationType": "paraphrase",
+          "note": "[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:1]] 说车变大是个问题，[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2]]、[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:3]] 讲撞人危险、挤占道路（only so much road space）和污染，[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:4]]、[[block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:5]] 讲怎样让大车变少。标题字面是“路不够用了”，扣住大车挤占道路，又暗含“走到尽头”，指车越变越大的势头该刹住了，问题和对策都盖得住，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:reading-c:2",
+          "sourceRole": "correctOption"
+        }
+      ]
+    }
+  }
+}

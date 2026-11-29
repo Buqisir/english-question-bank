@@ -1,0 +1,189 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: Soon, her conversation was finished, and I invited her to sit down. I poured her a cup of coffee and pushed the Help Wanted ads aside, a little embarrassed. Melba pointed at my résumé. “Are you looking for work?” she asked. I nodded and told her how I had lost my job when the government contract ended. To my surprise, her eyes lit up. She explained that she had moved here to open a new office for her company, and she needed someone to organize its paperwork and projects. “That’s just what you’ve been doing,” she said, tapping the page. Then she picked up my résumé and began asking me questions.\n\nParagraph 2: It was the most informal job interview I’d ever had. There was no desk between us, only two coffee cups and my daughter’s toys on the floor. Melba asked about my last job, and I answered honestly, without trying to sound wonderful. After half an hour, she stood up and smiled. “Can you start next Monday?” she asked. I could hardly believe my ears. For weeks I had knocked on every door, and in the end the job had knocked on mine. When she went back upstairs, I looked at the stack of résumés on the table. For the first time in weeks, I wasn’t worried about the rent.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "“我”（Carole）失业数周、独自带着女儿，担心付不起房租；Melba 是刚搬到楼上的邻居，来借电话，等待时看到了“我”的简历。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第一人称“我”回忆往事，一般过去时，句子短、口语化；人物的话有几处用引号直接说出（打招呼、借电话），描写很少。续写仍用 I 叙述、过去时，可以让两人说几句短的直接引语，其余转述。",
+          "evidence": [
+            "“Hi,” said a smiling woman in jeans when I opened the door."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在 Melba 一边等电话、一边低头看“我”的简历；“我”能不能找到工作、交得起房租，还没有着落。",
+          "evidence": [
+            "I wouldn’t be able to pay the rent on my apartment",
+            "Apparently, the phone-company rep had placed her on hold for a moment."
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Carole（我）",
+          "role": "刚失业的求职者，带着年幼的女儿",
+          "lines": [
+            {
+              "label": "此刻",
+              "text": "找了好几周工作都没成，越来越怕。",
+              "evidence": "I searched diligently and tried everything I knew to find work, but without success."
+            },
+            {
+              "label": "性格",
+              "text": "对自己的能力有信心，邻居有难处也愿意帮忙。",
+              "evidence": "A neighbor in need – of course, I would help."
+            },
+            {
+              "label": "想要",
+              "text": "尽快找到一份全职工作。",
+              "evidence": "My full-time job now was finding a full-time job."
+            }
+          ]
+        },
+        {
+          "name": "Melba",
+          "role": "刚搬到楼上的新邻居，三十出头",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "热情直爽，进门就自我介绍、开口借电话；等电话时注意到了桌上的简历。",
+              "evidence": "I just moved in upstairs. Can I borrow your phone for a minute?"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "looking down at my résumé on the table",
+          "use": "第 1 段：Melba 挂了电话就从这份简历开口，问“我”是不是在找工作，谈话自然转到工作上。"
+        },
+        {
+          "sourceQuote": "Write a hello-I’m-wonderful cover letter",
+          "use": "第 2 段：面对面聊天时，“我”不再像求职信那样夸自己（sound wonderful），只照实说，写出这场面试的随意。"
+        },
+        {
+          "sourceQuote": "Make phone calls and knock on every door.",
+          "use": "第 2 段结尾：“我”四处敲门找工作，最后工作敲上了自己的门，回扣“the knock came on my door”。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "Melba 从简历得知“我”失业，说出她正要在本地开新办公室、缺一个管文书和项目的人，当场问起“我”的经历；第二段这场厨房里的面试以她请“我”下周一上班收尾。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "以 Melba 打完电话、“我”请她坐下开头；第二段首句说这是一场面试，所以第一段结束时，Melba 必须已经有用人的需要，并开始问“我”的工作情况。",
+          "draft": "“我”端上咖啡、推开招聘广告；Melba 指着简历问“我”是否在找工作，得知“我”因合同结束失业，说她来开新办公室、正缺人，随后拿起简历提问。",
+          "bridgeQuote": "It was the most informal job interview I’d ever had.",
+          "bridge": "一个来借电话的邻居，凭什么会坐下来面试“我”？"
+        },
+        {
+          "paragraph": 2,
+          "must": "以“这是我经历过的最随意的面试”开头，写出面试随意在哪里、结果怎样，收住原文里找工作和房租的问题。",
+          "draft": "没有办公桌，只有咖啡杯和女儿的玩具；“我”照实回答，不再硬夸自己；半小时后她请“我”下周一上班；“我”看着桌上的简历，不再为房租发愁。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: Soon, her conversation was finished, and I invited her to sit down. I poured her a cup of coffee and pushed the Help Wanted ads aside, a little embarrassed. Melba pointed at my résumé. “Are you looking for work?” she asked. I nodded and told her how I had lost my job when the government contract ended. To my surprise, her eyes lit up. She explained that she had moved here to open a new office for her company, and she needed someone to organize its paperwork and projects. “That’s just what you’ve been doing,” she said, tapping the page. Then she picked up my résumé and began asking me questions.\n\nParagraph 2: It was the most informal job interview I’d ever had. There was no desk between us, only two coffee cups and my daughter’s toys on the floor. Melba asked about my last job, and I answered honestly, without trying to sound wonderful. After half an hour, she stood up and smiled. “Can you start next Monday?” she asked. I could hardly believe my ears. For weeks I had knocked on every door, and in the end the job had knocked on mine. When she went back upstairs, I looked at the stack of résumés on the table. For the first time in weeks, I wasn’t worried about the rent.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "把一次借电话变成谈工作：Melba 从简历开口，说出她缺人，开始提问，为第二段的“面试”铺好路。",
+          "items": [
+            {
+              "quote": "pushed the Help Wanted ads aside, a little embarrassed",
+              "explain": "借用原文桌上的招聘广告，用一个推开的动作写出“我”被看到失业的难为情，不用直接说“我很尴尬”。"
+            },
+            {
+              "quote": "Melba pointed at my résumé. “Are you looking for work?” she asked.",
+              "explain": "接住原文最后 Melba 低头看简历的细节，让她自然地把话题转到工作上，问句短，像邻居随口一问。"
+            },
+            {
+              "quote": "she needed someone to organize its paperwork and projects",
+              "explain": "这是整篇的转折点：先交代 Melba 为什么会面试“我”——她正缺人。有了这一步，第二段的“面试”才不是天上掉下来的。"
+            },
+            {
+              "quote": "Then she picked up my résumé and began asking me questions.",
+              "explain": "段末停在她开始提问，正好接第二段首句“the most informal job interview”，没有提前写出面试结果。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "写出面试随意在哪里、结果如何，把失业和房租两个问题收住。",
+          "items": [
+            {
+              "quote": "There was no desk between us, only two coffee cups and my daughter’s toys on the floor.",
+              "explain": "用看得见的东西解释“informal”：没有办公桌，只有咖啡杯和玩具。女儿的玩具来自原文“got my daughter settled down with her toys”。"
+            },
+            {
+              "quote": "without trying to sound wonderful",
+              "explain": "回扣原文求职信“hello-I’m-wonderful”，写出“我”这次不用硬夸自己，只照实说，这也是面试随意的一面。"
+            },
+            {
+              "quote": "For weeks I had knocked on every door, and in the end the job had knocked on mine.",
+              "explain": "回收原文“knock on every door”和“the knock came on my door”，用两次敲门的对照点出转机，不用另加道理。"
+            },
+            {
+              "quote": "For the first time in weeks, I wasn’t worried about the rent.",
+              "explain": "结尾落在原文开头的房租担忧上，问题解决了就停，不喊口号。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "her eyes lit up",
+          "function": "写 Melba 听说“我”失业后眼睛一亮，用表情暗示她有了主意，转折来得有触发。"
+        },
+        {
+          "expression": "There was no desk between us, only ...",
+          "function": "用“没有……只有……”的对照写场景，把“随意的面试”变成具体画面。"
+        },
+        {
+          "expression": "I could hardly believe my ears.",
+          "function": "写听到录用时的惊喜，一句话交代情绪，后面马上接动作和回想。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第一段就让 Melba 当场录用“我”",
+          "why": "第二段首句还要写“面试”，录用提前写掉，第二段就只剩重复；第一段只写到她开始提问为止。"
+        },
+        {
+          "pitfall": "让 Melba 突然说“我公司正好缺人”，前面没有任何铺垫",
+          "why": "转折要有触发：原文让她看到了桌上的简历，续写应从简历问起，再引出她缺人，因果才接得上。"
+        },
+        {
+          "pitfall": "第二段写成正式面试：换衣服、去办公室、见经理",
+          "why": "段首句说的是“最随意的一次面试”，场景就该留在厨房餐桌旁，也不必请出新人物来决定录用。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: Soon, her conversation was finished, and I invited her to sit down. I cleared a corner of the kitchen table, sweeping the Help Wanted ads into an untidy pile, and put the kettle on. Her eyes kept drifting back to my résumé. “I hope you don’t mind,” she said, “but I couldn’t help reading this. You managed all the paperwork for that government contract?” A little embarrassed, I admitted that I had, and that the job had disappeared when the contract ran out. Instead of offering sympathy, Melba leaned forward. She had just moved to town, she told me, to set up a new branch office for her firm, and she needed someone who could keep projects and paperwork in order. Then she picked up the résumé, turned it over and started firing questions at me.\n\nParagraph 2: It was the most informal job interview I’d ever had. I was wearing an old sweater, my hair was still uncombed, and halfway through, my daughter wandered in to show our guest her stuffed rabbit. Melba admired the rabbit seriously and went straight back to asking how I had handled tight deadlines and difficult clients. Strangely, without a desk between us, I stopped trying to sound wonderful and simply told her what I could do. By the time the tea had gone cold, she was smiling. “Can you start next Monday?” she asked. I managed a yes before my voice gave out. After she had gone back upstairs to wait for her own phone to be connected, I sat at the table and stared at the pile of envelopes I had been about to mail. For weeks I had knocked on every door I could find. In the end, the job had come knocking on mine.",
+      "beyondStandard": [
+        {
+          "quote": "“I hope you don’t mind,” she said, “but I couldn’t help reading this.",
+          "explain": "让 Melba 先客气地承认自己偷看了简历，比标准版直接问“你在找工作吗”更像真实的邻居，也更符合她刚认识“我”的分寸。"
+        },
+        {
+          "quote": "started firing questions at me",
+          "explain": "fire questions at sb. 写出她一连串发问的劲头，比 began asking me questions 更有画面，也为下一段“面试”定了调。"
+        },
+        {
+          "quote": "I was wearing an old sweater, my hair was still uncombed, and halfway through, my daughter wandered in to show our guest her stuffed rabbit.",
+          "explain": "用旧毛衣、没梳的头发、闯进来的女儿三个细节堆出“informal”，比标准版只说没有办公桌更具体，也更贴原文居家的场景。"
+        }
+      ]
+    }
+  }
+}

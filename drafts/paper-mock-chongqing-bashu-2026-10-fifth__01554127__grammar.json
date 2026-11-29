@@ -1,0 +1,1086 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill": {
+      "overview": "文章探讨高尔夫的起源：苏格兰人规范了现代高尔夫，罗马和荷兰也有过类似游戏，但最有说服力的早期证据来自中国宋代的捶丸，元代还有专门的规则书，这项运动似乎在清代消失。",
+      "fullTranslationZh": "苏格兰人很可能把高尔夫规范成了我们今天所知的样子，使它成为一项18洞的运动。但究竟是谁最先想出了这个主意，至今仍不确定。罗马人玩一种叫作paganica的游戏，游戏中，一个塞满羽毛和羊毛的球被人用一根弯曲的棍子击打；而荷兰人早在13世纪就玩一种叫作golf的棍球游戏。\n但有史以来记载下来的关于高尔夫早期形式的证据中，最有趣、在许多方面也最有说服力的来自中国。宋代流行一种叫作“捶丸”的游戏。玩家用十根球杖把木球击向色彩鲜艳的旗子——听起来是不是很熟悉？他们有一种击远球用的球杖，相当于现代一号木的前身；球座叫作“基”，用英语说就是base（底座）。\n甚至还有一部早期版本的《R&A高尔夫规则》：元代出版的《丸经》。它阐述了各项规则，并十分强调体育精神和得体的举止——这一点与现代高尔夫相似。一部古籍中还提到，南唐有一位官员叫女儿“在地上挖洞”，好让他用一根特制的棍子把球打进洞里。\n这项运动在清代的中国似乎已经消亡，但它无疑称得上是一项古老的皇家运动。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "grammar-ls-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+          "sourceText": "But the most interesting – and in many ways convincing – evidence ever __59__ (document) of an early version of golf comes from China.",
+          "displayText": "But the most interesting – and in many ways convincing – evidence ever documented of an early version of golf comes from China.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:59"
+          ],
+          "translationZh": "但有史以来记载下来的关于高尔夫早期形式的证据中，最有趣、在许多方面也最有说服力的来自中国。",
+          "analysisZh": "主干是 the most interesting … evidence comes from China（最有趣的证据来自中国），主语核心词是 evidence，谓语是 comes。两个破折号之间的 and in many ways convincing 是插入的并列成分，和 most interesting 一起修饰 evidence，相当于“最有趣、也在许多方面最有说服力的”。evidence 后面还有两个后置修饰：ever documented 说明是有史以来被记载下来的，of an early version of golf 说明是关于什么的证据。",
+          "underlineRanges": [
+            {
+              "start": 57,
+              "end": 65,
+              "quote": "evidence"
+            },
+            {
+              "start": 66,
+              "end": 81,
+              "quote": "ever documented"
+            },
+            {
+              "start": 110,
+              "end": 126,
+              "quote": "comes from China"
+            }
+          ]
+        },
+        {
+          "sentenceId": "grammar-ls-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+          "sourceText": "There’s also a reference in an ancient book to an official of the Southern Tang dynasty __64__ (tell) his daughter to “dig holes in the ground” so he could hit a ball into them using a special stick.",
+          "displayText": "There’s also a reference in an ancient book to an official of the Southern Tang dynasty telling his daughter to “dig holes in the ground” so he could hit a ball into them using a special stick.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-fifth:64"
+          ],
+          "translationZh": "一部古籍中还提到，南唐有一位官员叫女儿“在地上挖洞”，好让他用一根特制的棍子把球打进洞里。",
+          "analysisZh": "主干是 There’s also a reference（还有一处记载）。in an ancient book 插在中间交代出处，后面的 to an official of the Southern Tang dynasty 接回 reference，a reference to sb 表示提到某人。telling his daughter to “dig holes in the ground” 修饰 official，说的是哪位官员。so 引导目的从句，相当于 so that（好让他……），从句里的 them 指前面挖的洞，using a special stick 说明他用什么击球。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 24,
+              "quote": "There’s also a reference"
+            },
+            {
+              "start": 88,
+              "end": 111,
+              "quote": "telling his daughter to"
+            },
+            {
+              "start": 138,
+              "end": 170,
+              "quote": "so he could hit a ball into them"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 134,
+              "quote": "苏格兰人很可能把高尔夫规范成了我们今天所知的样子，使它成为一项18洞的运动。但究竟是谁最先想出了这个主意，至今仍不确定。罗马人玩一种叫作paganica的游戏，游戏中，一个塞满羽毛和羊毛的球被人用一根弯曲的棍子击打；而荷兰人早在13世纪就玩一种叫作golf的棍球游戏。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2"
+              ],
+              "start": 135,
+              "end": 275,
+              "quote": "但有史以来记载下来的关于高尔夫早期形式的证据中，最有趣、在许多方面也最有说服力的来自中国。宋代流行一种叫作“捶丸”的游戏。玩家用十根球杖把木球击向色彩鲜艳的旗子——听起来是不是很熟悉？他们有一种击远球用的球杖，相当于现代一号木的前身；球座叫作“基”，用英语说就是base（底座）。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3"
+              ],
+              "start": 276,
+              "end": 391,
+              "quote": "甚至还有一部早期版本的《R&A高尔夫规则》：元代出版的《丸经》。它阐述了各项规则，并十分强调体育精神和得体的举止——这一点与现代高尔夫相似。一部古籍中还提到，南唐有一位官员叫女儿“在地上挖洞”，好让他用一根特制的棍子把球打进洞里。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4"
+              ],
+              "start": 392,
+              "end": 427,
+              "quote": "这项运动在清代的中国似乎已经消亡，但它无疑称得上是一项古老的皇家运动。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+            "text": "The Scots may well have standardized golf as we know it, making it a game of 18 holes. But it is still uncertain who first came up with the idea. The Romans played a game called paganica, in which a ball stuffed with feathers and wool was hit with a bent stick, while the Dutch played a stick-and-ball game called golf as early as the 13th century."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+            "text": "But the most interesting – and in many ways convincing – evidence ever documented of an early version of golf comes from China. A game called chuiwan became popular in the Song dynasty. Players used ten clubs to hit wooden balls towards brightly coloured flags – sound familiar? They had a club for long distances, a precursor (前身) of the modern-day driver, and the tee was called the ji, or base in English."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+            "text": "There was even an early version of the R&A Rules of Golf: Wan Jing, or The Classic of the Ball, published during the Yuan dynasty. It lays out the rules, and places great emphasis on sportsmanship and correct behaviour – similar to modern golf. There’s also a reference in an ancient book to an official of the Southern Tang dynasty telling his daughter to “dig holes in the ground” so he could hit a ball into them using a special stick."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4",
+            "text": "The game seems to have died out in China during the Qing dynasty, but it certainly qualifies as a royal and ancient game."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev:56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 57,
+                "end": 63,
+                "quote": "making"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 24,
+                "end": 41,
+                "quote": "standardized golf"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 25,
+                "end": 26,
+                "quote": "使"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 7,
+                "end": 13,
+                "quote": "把高尔夫规范"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 95,
+                "end": 116,
+                "quote": "it is still uncertain"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 124,
+                "end": 151,
+                "quote": "first came up with the idea"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 53,
+                "end": 59,
+                "quote": "至今仍不确定"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 43,
+                "end": 52,
+                "quote": "最先想出了这个主意"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 204,
+                "end": 241,
+                "quote": "a ball stuffed with feathers and wool"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 153,
+                "end": 170,
+                "quote": "The Romans played"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 84,
+                "end": 95,
+                "quote": "一个塞满羽毛和羊毛的球"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 60,
+                "end": 64,
+                "quote": "罗马人玩"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 57,
+                "end": 70,
+                "quote": "evidence ever"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 117,
+                "end": 133,
+                "quote": "comes from China"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 1,
+                "end": 5,
+                "quote": "有史以来"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 40,
+                "end": 44,
+                "quote": "来自中国"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 260,
+                "end": 274,
+                "quote": "coloured flags"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 73,
+                "end": 80,
+                "quote": "色彩鲜艳的旗子"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 418,
+                "end": 425,
+                "quote": "English"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 126,
+                "end": 128,
+                "quote": "英语"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 162,
+                "end": 178,
+                "quote": "and places great"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 41,
+                "end": 44,
+                "quote": "并十分"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 166,
+                "end": 178,
+                "quote": "places great"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 198,
+                "end": 236,
+                "quote": "on sportsmanship and correct behaviour"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 42,
+                "end": 44,
+                "quote": "十分"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 46,
+                "end": 56,
+                "quote": "体育精神和得体的举止"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 310,
+                "end": 350,
+                "quote": "an official of the Southern Tang dynasty"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 365,
+                "end": 380,
+                "quote": "his daughter to"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 79,
+                "end": 86,
+                "quote": "南唐有一位官员"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 87,
+                "end": 89,
+                "quote": "女儿"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4",
+                "start": 0,
+                "end": 14,
+                "quote": "The game seems"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4",
+                "start": 41,
+                "end": 64,
+                "quote": "during the Qing dynasty"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4",
+                "start": 0,
+                "end": 4,
+                "quote": "这项运动"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4",
+                "start": 4,
+                "end": 7,
+                "quote": "在清代"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:56",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 64,
+                "end": 66,
+                "quote": "it"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 26,
+                "end": 27,
+                "quote": "它"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:57",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 113,
+                "end": 116,
+                "quote": "who"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 41,
+                "end": 43,
+                "quote": "是谁"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:58",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 235,
+                "end": 242,
+                "quote": "was hit"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:1",
+                "start": 95,
+                "end": 107,
+                "quote": "被人用一根弯曲的棍子击打"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:59",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 71,
+                "end": 81,
+                "quote": "documented"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 5,
+                "end": 10,
+                "quote": "记载下来的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:60",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 237,
+                "end": 245,
+                "quote": "brightly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 75,
+                "end": 77,
+                "quote": "鲜艳"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:61",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 397,
+                "end": 399,
+                "quote": "in"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 125,
+                "end": 129,
+                "quote": "用英语说"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:62",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 134,
+                "end": 138,
+                "quote": "lays"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 33,
+                "end": 36,
+                "quote": "阐述了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:63",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 171,
+                "end": 179,
+                "quote": "emphasis"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 44,
+                "end": 46,
+                "quote": "强调"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:64",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 333,
+                "end": 340,
+                "quote": "telling"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 86,
+                "end": 87,
+                "quote": "叫"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:65",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4",
+                "start": 15,
+                "end": 27,
+                "quote": "to have died"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:4",
+                "start": 12,
+                "end": 16,
+                "quote": "已经消亡"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss:grammar-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:59"
+            ],
+            "selectedSentenceId": "grammar-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 0,
+                "end": 127,
+                "quote": "But the most interesting – and in many ways convincing – evidence ever documented of an early version of golf comes from China."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:2",
+                "start": 0,
+                "end": 45,
+                "quote": "但有史以来记载下来的关于高尔夫早期形式的证据中，最有趣、在许多方面也最有说服力的来自中国。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss:grammar-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-fifth:64"
+            ],
+            "selectedSentenceId": "grammar-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 245,
+                "end": 438,
+                "quote": "There’s also a reference in an ancient book to an official of the Southern Tang dynasty telling his daughter to “dig holes in the ground” so he could hit a ball into them using a special stick."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-fifth:grammar-fill:3",
+                "start": 70,
+                "end": 115,
+                "quote": "一部古籍中还提到，南唐有一位官员叫女儿“在地上挖洞”，好让他用一根特制的棍子把球打进洞里。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:56": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:56",
+      "blankNo": 56,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.pronoun",
+      "answer": "it",
+      "role": null,
+      "similarityProfile": {
+        "route": "referential-it",
+        "features": []
+      },
+      "reason": "空格作「使」（making）的宾语，后面的「一项18洞的运动」（a game of 18 holes）是宾语补足语。这个宾语指的是前面被苏格兰人规范的高尔夫（golf），是单数事物，所以用代词（it）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "making",
+          "signalSide": "passage",
+          "relation": "make 后接宾语再接名词作宾补，空格是 make 的宾语。"
+        },
+        {
+          "type": "antecedent",
+          "signalText": "standardized golf",
+          "signalSide": "passage",
+          "relation": "宾语回指前面的高尔夫，单数事物用 it。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:57": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:57",
+      "blankNo": 57,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+      "answer": "who",
+      "role": null,
+      "similarityProfile": {
+        "route": "who",
+        "features": [
+          "subject-clause"
+        ]
+      },
+      "reason": "空格引导真正的主语从句：句首的（it）是形式主语，不确定的是「谁最先想出这个主意」。从句里想出主意（came up with the idea）前缺主语，而且指人，所以用（who）。",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "it is still uncertain",
+          "signalSide": "passage",
+          "relation": "it 是形式主语，真正的主语是后面的从句。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "first came up with the idea",
+          "signalSide": "passage",
+          "relation": "从句缺少想出主意的人，连接词要在从句中作主语并指人。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:58": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "hit",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "was hit",
+      "role": null,
+      "similarityProfile": {
+        "route": "past-context-cue",
+        "features": []
+      },
+      "reason": "空格作定语从句（in which …）的谓语，从句主语是「塞满羽毛和羊毛的球」（a ball stuffed with feathers and wool）。球是被弯棍击打的，用被动语态；罗马人玩这种游戏是过去的事（played），主语单数，所以用（was hit）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "a ball stuffed with feathers and wool",
+          "signalSide": "passage",
+          "relation": "从句主语是球，它是被击打的对象，谓语用被动。"
+        },
+        {
+          "type": "time-marker",
+          "signalText": "The Romans played",
+          "signalSide": "passage",
+          "relation": "主句用过去时 played，讲的是过去的游戏，从句也用一般过去时。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:59": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:59",
+      "blankNo": 59,
+      "blankType": "given",
+      "hint": "document",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "documented",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "空格作后置定语，修饰名词「证据」（evidence）；句子谓语已经是（comes），这里只能用非谓语。证据是被记载下来的，与「记载」（document）是被动关系，用过去分词（documented）；（ever）表示有史以来。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "evidence ever",
+          "signalSide": "passage",
+          "relation": "空格修饰 evidence，证据是被记载的，用过去分词。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "comes from China",
+          "signalSide": "passage",
+          "relation": "句子已有谓语 comes，空格不能再作谓语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:60": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "bright",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+      "answer": "brightly",
+      "role": null,
+      "similarityProfile": {
+        "route": "modify-adjective",
+        "features": []
+      },
+      "reason": "空格修饰后面的「着了色的」（coloured），说明颜色有多鲜亮。修饰形容词要用副词，所以由（bright）变为（brightly）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "coloured flags",
+          "signalSide": "passage",
+          "relation": "空格修饰 coloured，修饰形容词用副词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:61": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:61",
+      "blankNo": 61,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "in",
+      "role": null,
+      "similarityProfile": {
+        "route": "fixed-collocation",
+        "features": []
+      },
+      "reason": "空格把「英语」（English）接到前面的「底座」（base）上，说明「基」用英语说就叫底座。表示「用某种语言」，用介词（in）。",
+      "evidence": [
+        {
+          "type": "collocation",
+          "signalText": "English",
+          "signalSide": "passage",
+          "relation": "in English 表示用英语说，介词 in 接语言名称。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:62": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "lay",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "lays",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-stable-description",
+        "features": []
+      },
+      "reason": "空格作主语（It，指《丸经》）的谓语，和（and）后面的并列谓语（places）时态一致，用一般现在时，说的是书中一直写着的内容；主语是第三人称单数，「阐述」（lay out）要写成（lays）。前面出现过（published）也不能据此改用过去式，并列的 places 已经定下现在时。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "and places great",
+          "signalSide": "passage",
+          "relation": "并列谓语 places 是一般现在时第三人称单数，空格与之一致。"
+        },
+        {
+          "type": "subject",
+          "signalText": "It",
+          "signalSide": "passage",
+          "relation": "主语 It 指《丸经》，第三人称单数。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:63": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:63",
+      "blankNo": 63,
+      "blankType": "given",
+      "hint": "emphasize",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "answer": "emphasis",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格作谓语（places）的宾语，前面又有形容词（great）修饰，需要名词。「强调」（emphasize）的名词形式是（emphasis），构成「重视」（place emphasis on）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "places great",
+          "signalSide": "passage",
+          "relation": "places 需要宾语，great 是修饰它的形容词，空格要用名词。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "on sportsmanship and correct behaviour",
+          "signalSide": "passage",
+          "relation": "place emphasis on 后接重视的对象。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:64": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "tell",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "telling",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "active-relation"
+        ]
+      },
+      "reason": "空格作后置定语，修饰前面的「南唐的一位官员」（an official of the Southern Tang dynasty），可改写成定语从句（an official who told his daughter …）；句子谓语已经是（There’s），这里用非谓语。官员主动叫女儿挖洞，与「叫」（tell）是主动关系，用现在分词（telling）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "an official of the Southern Tang dynasty",
+          "signalSide": "passage",
+          "relation": "空格修饰这位官员，官员是叫人的一方，用现在分词。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "his daughter to",
+          "signalSide": "passage",
+          "relation": "tell sb to do 叫某人做某事，官员是动作的发出者。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-fifth:65": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-fifth:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "die",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to have died",
+      "role": "subject-complement",
+      "similarityProfile": {
+        "route": "subject-complement-linking",
+        "features": []
+      },
+      "reason": "空格接在（seems）后作主语补足语，构成（seem to do），说明这项运动看起来怎样。消亡发生在清代（during the Qing dynasty），早于说话时的（seems），所以用不定式的完成式（to have died）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "The game seems",
+          "signalSide": "passage",
+          "relation": "seem 后接不定式说明主语的情况。"
+        },
+        {
+          "type": "time-marker",
+          "signalText": "during the Qing dynasty",
+          "signalSide": "passage",
+          "relation": "消亡发生在过去的清代，先于现在的 seems，用完成式。"
+        }
+      ]
+    }
+  }
+}
