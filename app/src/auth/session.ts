@@ -19,8 +19,29 @@ export type MeResponse =
   | { authRequired: false; user: null }
   | { authRequired: true; user: SessionUser | null }
 
+export const SESSION_CHANGE_EVENT = 'eqb:auth-session-change'
+
+export function openSessionChannel(): BroadcastChannel | null {
+  try {
+    return new BroadcastChannel(SESSION_CHANGE_EVENT)
+  } catch {
+    // Focus revalidation also works when this browser disables messaging.
+    return null
+  }
+}
+
+export function refreshSession() {
+  window.dispatchEvent(new Event(SESSION_CHANGE_EVENT))
+}
+
+function notifyOtherTabs() {
+  const channel = openSessionChannel()
+  channel?.postMessage(null)
+  channel?.close()
+}
+
 export async function fetchMe(): Promise<MeResponse> {
-  const response = await fetch(apiPath('/api/auth/me'))
+  const response = await fetch(apiPath('/api/auth/me'), { cache: 'no-store' })
   // 401 means forced mode with no valid session — same shape the caller would
   // use to decide "show the login page", so normalize it instead of throwing.
   if (response.status === 401) {
@@ -41,10 +62,12 @@ export async function login(username: string, password: string): Promise<Session
     throw new Error(await readError(response, `登录失败: ${response.status}`))
   }
   const data = (await response.json()) as { user: SessionUser }
+  notifyOtherTabs()
   return data.user
 }
 
 export async function logout(): Promise<void> {
   const response = await fetch(apiPath('/api/auth/logout'), { method: 'POST' })
   if (!response.ok) throw new Error(await readError(response, `退出失败: ${response.status}`))
+  notifyOtherTabs()
 }

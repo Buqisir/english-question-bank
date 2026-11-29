@@ -90,6 +90,14 @@ function draftPaperRouteParams(draftPaperId?: string | null, focusGroupId?: stri
   return { groupId: null, draftPaperId: draftPaperId || null, focusGroupId: focusGroupId || null }
 }
 
+function readAiPreference(key: 'ai-api-key' | 'ai-thinking-mode') {
+  try {
+    return window.localStorage.getItem(key) ?? ''
+  } catch {
+    return ''
+  }
+}
+
 function App() {
   const currentUser = useCurrentUser()
   const notebookUserId = currentUser?.accountKind !== 'import_agent' ? currentUser?.id : undefined
@@ -145,11 +153,11 @@ function App() {
   // (spec data contract, chips 数据源 §阅读). See verify-classic-retire-2.mjs
   // for the matching anchor update.
   const [readingParseResult, setReadingParseResult] = useState<ReadingParseQuestionGroupResult | null>(null)
-  const [aiApiKey] = useState(() => localStorage.getItem('ai-api-key') || '')
-  const [aiThinkingMode, setAiThinkingMode] = useState(() => localStorage.getItem('ai-thinking-mode') === 'on')
+  const [aiApiKey] = useState(() => readAiPreference('ai-api-key'))
+  const [aiThinkingMode, setAiThinkingMode] = useState(() => readAiPreference('ai-thinking-mode') === 'on')
   // 首页是归来 — the teacher's own trail of opened passages (localStorage only).
   // Scoped by user id so a shared browser never shows another teacher's trail;
-  // `currentUser` is fixed for App's lifetime (AuthGate remounts on logout).
+  // AuthGate remounts App when the session identity changes.
   const recentlyOpenedScope = currentUser?.id ?? RECENTLY_OPENED_OPEN_SCOPE
   const [recentlyOpened, setRecentlyOpened] = useState<RecentlyOpenedEntry[]>(() => readRecentlyOpened(recentlyOpenedScope))
   const conciergeDesk = useConciergeDesk({

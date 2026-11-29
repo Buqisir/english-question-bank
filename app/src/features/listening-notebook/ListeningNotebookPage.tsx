@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { refreshSession } from '../../auth/session'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { Menu } from '../../shared-ui/Menu'
@@ -12,7 +13,7 @@ import './listeningNotebook.css'
 
 type Data = Awaited<ReturnType<typeof readNotebook>>
 type Operation = 'up' | 'down' | 'remove' | 'restore'
-type Problem = { text: string; action?: NoticeAction }
+type Problem = { text: string; action?: NoticeAction; blocksWrites?: boolean }
 
 export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, onBrowse }: {
   notebookId: string
@@ -52,17 +53,21 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     if (!userId || !notebookId) return
     let current = true
     readNotebook(notebookId).then(result => {
-      if (!current) return
+      if (!current || !alive.current) return
       setData(result)
       void ensurePaperFonts(result.items).catch(() => {})
     }).catch(error => {
-      if (current) setProblem({ text: notebookErrorCopy(error, '读取题本'), action: { label: '重试', onClick: retryRead } })
+      if (!current || !alive.current) return
+      if (error instanceof NotebookError && error.status === 401) refreshSession()
+      else setProblem({ text: notebookErrorCopy(error, '读取题本'), action: { label: '重试', onClick: retryRead } })
     })
     return () => { current = false }
   }, [notebookId, userId, attempt, retryRead])
 
   const items = data?.items ?? []
   const current = items.find(item => item.id === selected) ?? items[0]
+  const writesDisabled = !!busy || !!problem?.blocksWrites
+
   function choose(id: string) {
     if (current?.id === id) return
     audio.current?.pause()
@@ -70,7 +75,7 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
   }
 
   async function mutate(id: string, operation: Operation) {
-    if (!data || !alive.current || writePending.current) return
+    if (!data || !alive.current || writePending.current || problem?.blocksWrites) return
     writePending.current = true
     if (operation === 'remove' && current?.id === id) audio.current?.pause()
     setBusy({ id, operation })
@@ -109,15 +114,30 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
       }
     } catch (error) {
       if (!alive.current) return
+      if (error instanceof NotebookError) {
+        if (error.status === 401) {
+          audio.current?.pause()
+          setData(null)
+          setRemoved(null)
+          refreshSession()
+          return
+        }
+        if (error.status === 404) {
+          setRemoved(null)
+          retryRead()
+          return
+        }
+      }
       const action = operation === 'remove' ? '移出题目' : operation === 'restore' ? '撤销移出' : '移动题目'
       const text = notebookErrorCopy(error, action)
       if (error instanceof NotebookError && error.code === 'LISTENING_NOTEBOOK_ITEM_ALREADY_ADDED') {
         setRemoved(null)
         setProblem({ text, action: { label: '刷新题本', onClick: retryRead } })
+      } else if (operation === 'up' || operation === 'down') {
+        // The server may already have committed the swap without a response.
+        setProblem({ text, blocksWrites: true, action: { label: '重试', onClick: retryRead } })
       } else {
-        setProblem({ text, action: error instanceof NotebookError && error.status === 404
-          ? { label: '刷新题本', onClick: retryRead }
-          : { label: '重试', onClick: () => void mutate(id, operation) } })
+        setProblem({ text, action: { label: '重试', onClick: () => void mutate(id, operation) } })
       }
     } finally {
       writePending.current = false
@@ -150,12 +170,12 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
       {current && <NotebookWorkspace items={items} current={current} answerKey={answerKey} memory={answers.current}
         onChoose={choose} onAudio={registerAudio} audioBlocked={busy?.operation === 'remove' && busy.id === current.id}
         renderItemActions={(id, title, row) => <Menu label={`${title}的更多操作`} gapClick={false} items={[
-          { key: 'up', label: '上移', disabled: !!busy || row === 0, onSelect: () => void mutate(id, 'up') },
-          { key: 'down', label: '下移', disabled: !!busy || row === items.length - 1, onSelect: () => void mutate(id, 'down') },
-          { key: 'remove', label: '移出题本', tone: 'danger', disabled: !!busy, onSelect: () => void mutate(id, 'remove') },
+          { key: 'up', label: '上移', disabled: writesDisabled || row === 0, onSelect: () => void mutate(id, 'up') },
+          { key: 'down', label: '下移', disabled: writesDisabled || row === items.length - 1, onSelect: () => void mutate(id, 'down') },
+          { key: 'remove', label: '移出题本', tone: 'danger', disabled: writesDisabled, onSelect: () => void mutate(id, 'remove') },
         ]} />} />}
     </main>
     <Toast message={removed ? '已移出听力题' : null} token={removed} duration={6000} onClose={() => setRemoved(null)}
-      action={removed ? { label: '撤销', busy: busy?.operation === 'restore', onClick: () => void mutate(removed, 'restore') } : undefined} />
+      action={removed && !problem?.blocksWrites ? { label: '撤销', busy: busy?.operation === 'restore', onClick: () => void mutate(removed, 'restore') } : undefined} />
   </div>
 }

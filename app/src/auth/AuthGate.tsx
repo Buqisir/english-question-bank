@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { LoginPage } from './LoginPage.tsx'
-import { fetchMe, type SessionUser } from './session.ts'
+import { fetchMe, openSessionChannel, SESSION_CHANGE_EVENT, type SessionUser } from './session.ts'
 
 const CurrentUserContext = createContext<SessionUser | null>(null)
 
@@ -59,10 +59,16 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GateState>({ status: 'loading' })
 
   useEffect(() => {
-    let cancelled = false
-    fetchMe()
-      .then((me) => {
-        if (cancelled) return
+    let revision = 0
+    let checking = false
+
+    async function checkSession(hideCurrentView: boolean) {
+      const request = ++revision
+      checking = true
+      if (hideCurrentView) setState({ status: 'loading' })
+      try {
+        const me = await fetchMe()
+        if (request !== revision) return
         if (!me.authRequired) {
           setState({ status: 'open' })
         } else if (me.user) {
@@ -70,14 +76,27 @@ export function AuthGate({ children }: { children: ReactNode }) {
         } else {
           setState({ status: 'unauthenticated' })
         }
-      })
-      .catch(() => {
-        // If the session probe itself fails (network/server error), fail
-        // closed to the login page rather than silently granting access.
-        if (!cancelled) setState({ status: 'unauthenticated' })
-      })
+      } catch {
+        // A failed background check must preserve the teacher's current work.
+        if (request === revision && hideCurrentView) setState({ status: 'unauthenticated' })
+      } finally {
+        if (request === revision) checking = false
+      }
+    }
+
+    const refresh = () => { void checkSession(true) }
+    const onFocus = () => { if (!checking) void checkSession(false) }
+    const channel = openSessionChannel()
+    channel?.addEventListener('message', refresh)
+    window.addEventListener(SESSION_CHANGE_EVENT, refresh)
+    window.addEventListener('focus', onFocus)
+    refresh()
+
     return () => {
-      cancelled = true
+      revision += 1
+      channel?.close()
+      window.removeEventListener(SESSION_CHANGE_EVENT, refresh)
+      window.removeEventListener('focus', onFocus)
     }
   }, [])
 
@@ -94,7 +113,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   // full surface; only an authenticated member does not.
   const isOwnerView = state.status !== 'authenticated' || state.user.role === 'owner'
   return (
-    <CurrentUserContext.Provider value={currentUser}>
+    <CurrentUserContext.Provider value={currentUser}
+      key={currentUser ? JSON.stringify([currentUser.id, currentUser.role, currentUser.accountKind]) : 'open'}>
       <IsOwnerViewContext.Provider value={isOwnerView}>
         <IsOpenModeContext.Provider value={state.status === 'open'}>{children}</IsOpenModeContext.Provider>
       </IsOwnerViewContext.Provider>
