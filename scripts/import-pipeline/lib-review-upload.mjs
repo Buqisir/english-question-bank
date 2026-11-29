@@ -41,6 +41,11 @@ export function writeUploadReceipt(file, receipt) {
   } finally { rmSync(staging, { force: true }) }
 }
 
+export function isVoidedUpload(revision, latestRevisionId) {
+  return Boolean(revision.voidedUpload && revision.state === 'superseded'
+    && revision.finalizedAt === null && revision.id !== latestRevisionId)
+}
+
 // Finalizing an older upload cannot advance the paper's latest revision.
 export function supersededUpload({ paperId, latest, latestRevisionId }, row) {
   return Boolean(paperId && row.paperId === paperId
@@ -62,7 +67,7 @@ export function reconcileRevision(status, manifest, kind, baseline, stranded = [
     if (item?.paperId !== manifest.paperId || !item.id || !['candidate', 'ocr'].includes(item.reviewKind)
       || !item.bundleDigest) unknown()
     if (item.voidedUpload) {
-      if (item.state !== 'superseded' || item.finalizedAt !== null || item.id === status.latestRevisionId) unknown()
+      if (!isVoidedUpload(item, status.latestRevisionId)) unknown()
       continue
     }
     if (item.state === 'uploading' ? item.finalizedAt !== null : !item.finalizedAt) unknown()

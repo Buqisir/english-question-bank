@@ -40,6 +40,7 @@ import { ECONOMY_NINE_PAGE_OWNER_DATE, ECONOMY_NINE_PAGE_RULE, canRetryEconomyNi
 import { LARGE_PAGE_LIMIT_AUTHORIZATION, EXTENDED_PAGE_LIMIT_AUTHORIZATION } from '../../server/paper-import/pdfPageLimits.mjs'
 import { trailingHeadingHints, trailingHeadingMessage } from './trailing-heading-guard.mjs'
 import { analysisPdfDigest, declareFastListening, fastProductSet } from './lib-fast-products.mjs'
+import { isVoidedUpload } from './lib-review-upload.mjs'
 import { assertImportSubmissionReady } from './lib-import-submit-gate.mjs'
 import { LISTENING_SEGMENT_RULE, expectedListeningReadings } from './lib-listening-segment-rule.mjs'
 import { segmentListening } from './listening-segment.mjs'
@@ -1361,8 +1362,7 @@ function statusObservation(raw, paperId, startedAt) {
   for (const revision of status.revisions) {
     if (!revision || revision.paperId !== paperId || !revision.id || !['candidate', 'ocr'].includes(revision.reviewKind)
       || typeof revision.state !== 'string') fail('UNKNOWN: Review revision 不完整')
-    if (revision.reviewKind !== 'candidate' || (revision.voidedUpload && revision.state === 'superseded'
-      && revision.finalizedAt === null && revision.id !== status.latestRevisionId)) continue
+    if (revision.reviewKind !== 'candidate' || isVoidedUpload(revision, status.latestRevisionId)) continue
     if (revision.state === 'uploading' && !revision.finalizedAt) {
       candidates.push({ id: revision.id, state: revision.state, finalizedAt: null })
       continue
@@ -1544,11 +1544,11 @@ export async function reconcileOcrGeneration(ctx, failurePath, { readStatus, ori
       || !status.revisions.some(revision => revision?.id === status.latestRevisionId)
       || status.revisions.some(revision => !revision || revision.paperId !== ctx.paperId || !revision.id
         || !revision.manifest || typeof revision.candidateDigest !== 'string'
-        || (plan.confirmationRevision
-          ? !/^sha256:[a-f0-9]{64}$/u.test(plan.bundleDigest || '')
-            || typeof revision.bundleDigest !== 'string' || revision.bundleDigest === plan.bundleDigest
+        || (plan.confirmationRevision && (!/^sha256:[a-f0-9]{64}$/u.test(plan.bundleDigest || '') || typeof revision.bundleDigest !== 'string'))
+        || (!isVoidedUpload(revision, status.latestRevisionId) && (plan.confirmationRevision
+          ? revision.bundleDigest === plan.bundleDigest
           : [revision.candidateDigest, revision.evidenceDigest, revision.manifest.candidateDigest,
-            revision.manifest.evidenceDigest].includes(plan.evidenceDigest)))) fail('UNKNOWN: Review status 不完整或已有新修订')
+            revision.manifest.evidenceDigest].includes(plan.evidenceDigest))))) fail('UNKNOWN: Review status 不完整或已有新修订')
     if (!readFileSync(operationPath).equals(operationBytes) || !readFileSync(failurePath).equals(bytes)) fail('UNKNOWN: 对账期间证据发生变化')
     const now = new Date().toISOString()
     writeJson(operationPath, { ...op, rejectedAt: now, rejection: { status: failure.httpStatus,

@@ -3,6 +3,8 @@ import path from 'node:path'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { ocrReviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
 
+import { isVoidedUpload } from './lib-review-upload.mjs'
+
 // Read-only reconciliation. Never infer a finished step from a local receipt
 // alone, and never turn an inconsistent sealed generation into a new upload.
 export async function reuseSealedOcrConfirmation({ paperId, paperDir, proofreadInputPath, loadProjection, readRemote }) {
@@ -28,8 +30,7 @@ export async function reuseSealedOcrConfirmation({ paperId, paperDir, proofreadI
         || status.revisions.some(item => !item || item.paperId !== paperId
           || typeof item.id !== 'string' || !item.id || typeof item.state !== 'string'
           || !['ocr', 'candidate'].includes(item.reviewKind))) unknown()
-      const revisions = status.revisions.filter(item => !(item.voidedUpload && item.state === 'superseded'
-        && item.finalizedAt === null && item.id !== status.latestRevisionId))
+      const revisions = status.revisions.filter(item => !isVoidedUpload(item, status.latestRevisionId))
       const latest = revisions.find(item => item.id === status.latestRevisionId)
       if (revisions.length
         ? !latest || status.latest?.id !== latest.id || status.latest?.reviewKind !== latest.reviewKind

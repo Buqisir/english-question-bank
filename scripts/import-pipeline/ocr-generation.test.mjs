@@ -269,6 +269,15 @@ test('reconcile rejected OCR archives evidence, releases lock and permits same p
   assert(existsSync(path.join(ctx.fast, 'ocr-generation.lock')))
 }))
 
+test('reconcile a 400 after registration once the matching OCR upload is voided', () => rejectedGeneration(async ({ ctx, planPath, file, options, status }) => {
+  const plan = JSON.parse(readFileSync(planPath))
+  status.revisions.push({ ...status.latest, id: 'rev-voided', state: 'superseded', finalizedAt: null,
+    candidateDigest: plan.evidenceDigest, voidedUpload: { actor: 'owner', reason: 'lost bundle' } })
+  assert.equal((await reconcileOcrGeneration(ctx, file, options)).status, 400)
+  assert.equal(existsSync(path.join(ctx.fast, 'ocr-generation.lock')), false)
+  await startOcrGeneration(ctx, planPath, async () => {})
+}))
+
 for (const scenario of ['500', 'timeout', '408', '408 timeout', '429', 'fetch then 400', '503 then 400', 'revisionId', 'new revision', 'latest changed', 'wrong origin', 'status error']) {
   test(`reconcile rejects ${scenario} without altering operation or lock`, () => rejectedGeneration(async ({ ctx, file, receipt, options, status }) => {
     const operation = path.join(ctx.fast, 'ocr-generation-operation.json')
@@ -297,8 +306,8 @@ for (const scenario of ['500', 'timeout', '408', '408 timeout', '429', 'fetch th
   }))
 }
 
-for (const remoteWritten of [false, true]) {
-  test(`same-evidence declaration reconciliation checks bundle identity (remote written: ${remoteWritten})`,
+for (const remoteState of ['absent', 'present', 'voided']) {
+  test(`same-evidence declaration reconciliation checks bundle identity (remote state: ${remoteState})`,
     () => rejectedGeneration(async ({ ctx, planPath, file, options, status }) => {
       const operation = path.join(ctx.fast, 'ocr-generation-operation.json')
       const op = JSON.parse(readFileSync(operation))
@@ -307,9 +316,10 @@ for (const remoteWritten of [false, true]) {
       op.plan.bundleDigest = identity('new text revision bundle')
       writeFileSync(planPath, JSON.stringify(op.plan))
       writeFileSync(operation, JSON.stringify(op))
-      if (remoteWritten) status.revisions.push({ ...status.latest, id: 'rev-new',
-        bundleDigest: op.plan.bundleDigest })
-      if (remoteWritten) {
+      if (remoteState !== 'absent') status.revisions.push({ ...status.latest, id: 'rev-new',
+        bundleDigest: op.plan.bundleDigest,
+        ...(remoteState === 'voided' && { state: 'superseded', finalizedAt: null, voidedUpload: { reason: 'lost bundle' } }) })
+      if (remoteState === 'present') {
         const before = readFileSync(operation)
         await assert.rejects(() => reconcileOcrGeneration(ctx, file, options), /UNKNOWN/)
         assert.deepEqual(readFileSync(operation), before)
