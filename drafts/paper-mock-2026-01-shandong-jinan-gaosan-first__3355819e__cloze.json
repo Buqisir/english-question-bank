@@ -1,0 +1,1951 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze": {
+      "overview": "雨夜里，“我”和丈夫开车看到一对冒雨推轮椅前行的夫妇，车小载不下；丈夫默默掉头送去新伞。这件小事让“我”明白，小小的善举也能带来改变。",
+      "fullTranslationZh": "我和丈夫马克离开一家很不错的费城餐馆时，大雨倾盆而下。我们一手拿着钱包，一手提着打包的剩菜，飞奔向停车场，跳进了车里。\n车子开出去时，我们俩都注意到有一对夫妇正在雨中艰难地前行。女士推着坐在轮椅上的男士。虽然夜里又冷又湿，两人却都没有穿暖和。我们开着车从他们身边慢慢经过，两人心里都希望能帮上忙。可是我们的车太小，后座容纳不下他们两个人。\n车里一片沉默。突然，丈夫迅速向左转，接着又左转了一次。我明白他是在往回开，去找那对夫妇，却不知道为什么。一看到他们，马克就把车停到路边，走到后备箱，拿出了我那把崭新的大伞。之前打开后备箱时，他就注意到了这把伞。他冒着倾盆大雨走近那对夫妇，把伞递给男士，一言不发地冲他笑了笑。然后我们开车走了。回头看见大伞下的两个陌生人，我宽慰地笑了，我永远不会忘记他们脸上那感激的神情。\n马克从没对任何人说起过这件事。但那件事至今留在我心里，我发现自己会去寻找帮助别人的机会，即使看起来我并不处在能帮忙的境地，因为我知道，我做的一点小事也能带来改变。",
+      "mainLine": {
+        "theme": {
+          "text": "即使看上去帮不上忙，一点小小的举动也能带来改变（some little action I take can make a difference）。",
+          "quote": "some little action I take can make a difference"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+            "text": "雨夜，我和丈夫离开餐馆，冒雨赶上车。"
+          },
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+            "text": "看见雨中推轮椅艰难前行的夫妇，想帮却载不下。"
+          },
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+            "text": "丈夫默默掉头送伞，我宽慰，对方满怀感激。"
+          },
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+            "text": "丈夫从不提起，这件事却让我开始主动找机会助人。"
+          }
+        ],
+        "emotion": "同情→无奈→不解→宽慰"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "cloze-ls-1",
+          "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+          "sourceText": "I smiled with __50__ when I looked back at the two strangers under the huge umbrella and I’d never forget the __51__ looks on their faces.",
+          "displayText": "I smiled with relief when I looked back at the two strangers under the huge umbrella and I’d never forget the appreciative looks on their faces.",
+          "relatedQuestionIds": [
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:50",
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:51"
+          ],
+          "translationZh": "回头看见大伞下的两个陌生人，我宽慰地笑了，我永远不会忘记他们脸上那感激的神情。",
+          "analysisZh": "先找主干：并列连词（and）连接两个分句，“我宽慰地笑了”（I smiled with relief）和“我永远不会忘记那感激的神情”（I’d never forget the appreciative looks）。第一个分句后接时间状语从句（when I looked back at the two strangers），介词短语（under the huge umbrella）修饰陌生人，说明他们在伞下；（with relief）说明笑时的心情。第二个分句里（on their faces）修饰神情。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 20,
+              "quote": "I smiled with relief"
+            },
+            {
+              "start": 21,
+              "end": 60,
+              "quote": "when I looked back at the two strangers"
+            },
+            {
+              "start": 89,
+              "end": 128,
+              "quote": "I’d never forget the appreciative looks"
+            }
+          ]
+        },
+        {
+          "sentenceId": "cloze-ls-2",
+          "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+          "sourceText": "But that event __53__ with me now, and I find myself looking for __54__ to help others out even when it seems that I am not in a __55__ to help, because I know some little action I take can make a difference.",
+          "displayText": "But that event stays with me now, and I find myself looking for opportunities to help others out even when it seems that I am not in a position to help, because I know some little action I take can make a difference.",
+          "relatedQuestionIds": [
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:53",
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:54",
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:55"
+          ],
+          "translationZh": "但那件事至今留在我心里，我发现自己会去寻找帮助别人的机会，即使看起来我并不处在能帮忙的境地，因为我知道，我做的一点小事也能带来改变。",
+          "analysisZh": "先找主干：并列连词（and）连接两个分句，“那件事至今留在我心里”（that event stays with me now）和“我发现自己在寻找机会”（I find myself looking for opportunities）。第二个分句后面挂了三层：不定式（to help others out）修饰机会，说明是帮人的机会；让步状语从句（even when it seems that I am not in a position to help）说即使看上去没条件也照样找；原因状语从句（because I know ...）交代理由，其中宾语从句的主语是（some little action），（I take）是省略关系词的定语从句，修饰它。",
+          "underlineRanges": [
+            {
+              "start": 4,
+              "end": 32,
+              "quote": "that event stays with me now"
+            },
+            {
+              "start": 38,
+              "end": 77,
+              "quote": "I find myself looking for opportunities"
+            },
+            {
+              "start": 97,
+              "end": 151,
+              "quote": "even when it seems that I am not in a position to help"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1"
+              ],
+              "start": 0,
+              "end": 59,
+              "quote": "我和丈夫马克离开一家很不错的费城餐馆时，大雨倾盆而下。我们一手拿着钱包，一手提着打包的剩菜，飞奔向停车场，跳进了车里。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2"
+              ],
+              "start": 60,
+              "end": 169,
+              "quote": "车子开出去时，我们俩都注意到有一对夫妇正在雨中艰难地前行。女士推着坐在轮椅上的男士。虽然夜里又冷又湿，两人却都没有穿暖和。我们开着车从他们身边慢慢经过，两人心里都希望能帮上忙。可是我们的车太小，后座容纳不下他们两个人。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3"
+              ],
+              "start": 170,
+              "end": 355,
+              "quote": "车里一片沉默。突然，丈夫迅速向左转，接着又左转了一次。我明白他是在往回开，去找那对夫妇，却不知道为什么。一看到他们，马克就把车停到路边，走到后备箱，拿出了我那把崭新的大伞。之前打开后备箱时，他就注意到了这把伞。他冒着倾盆大雨走近那对夫妇，把伞递给男士，一言不发地冲他笑了笑。然后我们开车走了。回头看见大伞下的两个陌生人，我宽慰地笑了，我永远不会忘记他们脸上那感激的神情。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4"
+              ],
+              "start": 356,
+              "end": 437,
+              "quote": "马克从没对任何人说起过这件事。但那件事至今留在我心里，我发现自己会去寻找帮助别人的机会，即使看起来我并不处在能帮忙的境地，因为我知道，我做的一点小事也能带来改变。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+            "text": "Rain began to pour down as my husband Mark and I left a lovely Philadelphia restaurant. Purse in one hand, dinner leftovers in the other, we raced toward the parking lot and jumped into our car."
+          },
+          {
+            "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+            "text": "As we pulled out, we both noticed a couple struggling along in the rain. The woman was pushing the man, who was in a wheelchair. Although the night was cold and wet, neither was dressed warmly. We drove slowly by them, each of us wishing we could help. But our car was small; we couldn’t fit both of them in the back."
+          },
+          {
+            "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+            "text": "It was silent in the car. Suddenly, my husband made a quick left and then another. I understood he was heading back and looking for the couple, but I didn’t know why. Upon seeing them, Mark pulled over, went back to the trunk and brought out my big, brand-new umbrella. He’d noticed it when we opened the trunk earlier. He approached the couple in the pouring rain, handed it to the man and smiled at him without saying a word. Then we drove away. I smiled with relief when I looked back at the two strangers under the huge umbrella and I’d never forget the appreciative looks on their faces."
+          },
+          {
+            "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+            "text": "Mark never told a soul about this. But that event stays with me now, and I find myself looking for opportunities to help others out even when it seems that I am not in a position to help, because I know some little action I take can make a difference."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+                "start": 0,
+                "end": 23,
+                "quote": "Rain began to pour down"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+                "start": 175,
+                "end": 194,
+                "quote": "jumped into our car"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+                "start": 20,
+                "end": 26,
+                "quote": "大雨倾盆而下"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+                "start": 53,
+                "end": 58,
+                "quote": "跳进了车里"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:41"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:41",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+                "start": 141,
+                "end": 146,
+                "quote": "raced"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:1",
+                "start": 46,
+                "end": 48,
+                "quote": "飞奔"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 50,
+                "end": 67,
+                "quote": "along in the rain"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 69,
+                "end": 123,
+                "quote": "The woman was pushing the man, who was in a wheelchair"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 20,
+                "end": 23,
+                "quote": "在雨中"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 29,
+                "end": 41,
+                "quote": "女士推着坐在轮椅上的男士"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:42"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:42",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 43,
+                "end": 53,
+                "quote": "struggling"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 23,
+                "end": 28,
+                "quote": "艰难地前行"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 125,
+                "end": 160,
+                "quote": "Although the night was cold and wet"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 42,
+                "end": 50,
+                "quote": "虽然夜里又冷又湿"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:43"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:43",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 186,
+                "end": 192,
+                "quote": "warmly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 57,
+                "end": 60,
+                "quote": "穿暖和"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 193,
+                "end": 213,
+                "quote": "drove slowly by them"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 248,
+                "end": 269,
+                "quote": "But our car was small"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 66,
+                "end": 75,
+                "quote": "从他们身边慢慢经过"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 88,
+                "end": 96,
+                "quote": "可是我们的车太小"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:44"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:44",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 230,
+                "end": 237,
+                "quote": "wishing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 81,
+                "end": 83,
+                "quote": "希望"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 252,
+                "end": 269,
+                "quote": "our car was small"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 90,
+                "end": 96,
+                "quote": "我们的车太小"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:45"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:45",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 288,
+                "end": 291,
+                "quote": "fit"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 99,
+                "end": 101,
+                "quote": "容纳"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 26,
+                "end": 34,
+                "quote": "Suddenly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 7,
+                "end": 9,
+                "quote": "突然"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:46"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:46",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 7,
+                "end": 13,
+                "quote": "silent"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 2,
+                "end": 6,
+                "quote": "一片沉默"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 47,
+                "end": 81,
+                "quote": "made a quick left and then another"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 114,
+                "end": 136,
+                "quote": "looking for the couple"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 12,
+                "end": 26,
+                "quote": "迅速向左转，接着又左转了一次"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 37,
+                "end": 43,
+                "quote": "去找那对夫妇"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:47"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:47",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 103,
+                "end": 115,
+                "quote": "heading back"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 33,
+                "end": 36,
+                "quote": "往回开"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 497,
+                "end": 520,
+                "quote": "under the huge umbrella"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 150,
+                "end": 153,
+                "quote": "大伞下"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:48"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:48",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 260,
+                "end": 268,
+                "quote": "umbrella"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 83,
+                "end": 85,
+                "quote": "大伞"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 184,
+                "end": 195,
+                "quote": "pulled over"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 354,
+                "end": 374,
+                "quote": "handed it to the man"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 61,
+                "end": 67,
+                "quote": "把车停到路边"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 119,
+                "end": 125,
+                "quote": "把伞递给男士"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:49"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:49",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 323,
+                "end": 333,
+                "quote": "approached"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 112,
+                "end": 114,
+                "quote": "走近"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 497,
+                "end": 520,
+                "quote": "under the huge umbrella"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 271,
+                "end": 282,
+                "quote": "we couldn’t"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 150,
+                "end": 159,
+                "quote": "大伞下的两个陌生人"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:2",
+                "start": 99,
+                "end": 108,
+                "quote": "容纳不下他们两个人"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:50"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:50",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 462,
+                "end": 468,
+                "quote": "relief"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 161,
+                "end": 163,
+                "quote": "宽慰"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 354,
+                "end": 374,
+                "quote": "handed it to the man"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 119,
+                "end": 125,
+                "quote": "把伞递给男士"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:51"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:51",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 558,
+                "end": 570,
+                "quote": "appreciative"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 179,
+                "end": 181,
+                "quote": "感激"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 5,
+                "end": 17,
+                "quote": "never told a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 2,
+                "end": 11,
+                "quote": "从没对任何人说起过"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:52"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:52",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 18,
+                "end": 22,
+                "quote": "soul"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 5,
+                "end": 8,
+                "quote": "任何人"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 59,
+                "end": 70,
+                "quote": "with me now"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 19,
+                "end": 26,
+                "quote": "至今留在我心里"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:53"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:53",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 50,
+                "end": 55,
+                "quote": "stays"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 21,
+                "end": 26,
+                "quote": "留在我心里"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 90,
+                "end": 101,
+                "quote": "looking for"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 109,
+                "end": 127,
+                "quote": "to help others out"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 34,
+                "end": 36,
+                "quote": "寻找"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 36,
+                "end": 40,
+                "quote": "帮助别人"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:54"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:54",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 99,
+                "end": 112,
+                "quote": "opportunities"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 41,
+                "end": 43,
+                "quote": "机会"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 128,
+                "end": 165,
+                "quote": "even when it seems that I am not in a"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 197,
+                "end": 244,
+                "quote": "some little action I take can make a difference"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 44,
+                "end": 54,
+                "quote": "即使看起来我并不处在"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 67,
+                "end": 80,
+                "quote": "我做的一点小事也能带来改变"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:55"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:55",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 170,
+                "end": 178,
+                "quote": "position"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 58,
+                "end": 60,
+                "quote": "境地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-cloze-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:50",
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:51"
+            ],
+            "selectedSentenceId": "cloze-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 448,
+                "end": 592,
+                "quote": "I smiled with relief when I looked back at the two strangers under the huge umbrella and I’d never forget the appreciative looks on their faces."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:3",
+                "start": 146,
+                "end": 185,
+                "quote": "回头看见大伞下的两个陌生人，我宽慰地笑了，我永远不会忘记他们脸上那感激的神情。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-cloze-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:53",
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:54",
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:55"
+            ],
+            "selectedSentenceId": "cloze-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 35,
+                "end": 251,
+                "quote": "But that event stays with me now, and I find myself looking for opportunities to help others out even when it seems that I am not in a position to help, because I know some little action I take can make a difference."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:cloze:4",
+                "start": 15,
+                "end": 81,
+                "quote": "但那件事至今留在我心里，我发现自己会去寻找帮助别人的机会，即使看起来我并不处在能帮忙的境地，因为我知道，我做的一点小事也能带来改变。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "同情→无奈→不解→宽慰"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:41": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "detail",
+      "context": "大雨里拿着东西赶去停车场，要一个急匆匆往前跑的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "大雨倾盆（Rain began to pour down），两人奔向停车场（toward the parking lot）就跳上车（jumped into our car），动作急促。",
+        "quotes": [
+          "Rain began to pour down",
+          "toward the parking lot",
+          "jumped into our car"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "飞奔",
+        "reason": "大雨里拿着东西赶去停车场，要一个急匆匆往前跑的动作。动词看搭配：大雨倾盆（Rain began to pour down），两人奔向停车场（toward the parking lot）就跳上车（jumped into our car），动作急促。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "slid",
+          "meaning": "滑行；两人是冒雨赶向停车场（toward the parking lot）上车，不是脚下打滑滑过去。",
+          "quote": "toward the parking lot"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "wandered",
+          "meaning": "漫无目的地闲逛；大雨倾盆（Rain began to pour down），两人急着上车，不会慢悠悠地走。",
+          "quote": "Rain began to pour down"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "marched",
+          "meaning": "列队行进、阔步走；冒雨赶去跳上车（jumped into our car）是匆忙奔跑，不是迈着步子行进。",
+          "quote": "jumped into our car"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "toward the parking lot",
+          "signalSide": "context-after",
+          "targetText": "raced toward the parking lot",
+          "relation": "奔向停车场，空格要一个移动方向明确的快速动作。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "Rain began to pour down",
+          "signalSide": "context-before",
+          "relation": "大雨倾盆，两人急着躲雨上车。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:42": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:42",
+      "blankNo": 42,
+      "pos": "verb",
+      "role": "main",
+      "context": "引出后文要帮的人：雨里推着轮椅的一对夫妇正吃力地往前走。",
+      "find": {
+        "check": "collocation",
+        "text": "空后接（along in the rain）表示在雨里往前走，下句说女士推着坐轮椅的男士（in a wheelchair），走得吃力。",
+        "quotes": [
+          "along in the rain",
+          "in a wheelchair"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "艰难地行进",
+        "reason": "引出后文要帮的人：雨里推着轮椅的一对夫妇正吃力地往前走。动词看搭配：空后接（along in the rain）表示在雨里往前走，下句说女士推着坐轮椅的男士（in a wheelchair），走得吃力。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "waiting",
+          "meaning": "等待；下句说女士正推着轮椅（The woman was pushing the man）往前走，不是停在雨里等人。",
+          "quote": "The woman was pushing the man"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "sheltering",
+          "meaning": "躲避、避雨；两人就在雨里（along in the rain）往前走，并没有找地方躲雨。",
+          "quote": "along in the rain"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "escaping",
+          "meaning": "逃脱；女士推着坐轮椅的男士（in a wheelchair）冒雨赶路，是吃力前行而不是逃离危险。",
+          "quote": "in a wheelchair"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "along",
+          "signalSide": "context-after",
+          "targetText": "struggling along",
+          "relation": "与副词连用表示艰难地向前走。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "in a wheelchair",
+          "signalSide": "context-after",
+          "relation": "推着坐轮椅的人在雨里走，走得很吃力。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:43": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:43",
+      "blankNo": 43,
+      "pos": "adverb",
+      "role": "detail",
+      "context": "夜里又冷又湿，前面用了“虽然”，空里要说两人衣服穿得不够暖和。",
+      "find": {
+        "check": "collocation",
+        "text": "又冷又湿（cold and wet）的夜里本该穿暖，“虽然”（Although）一转，说两人都没穿暖（neither was dressed）。",
+        "quotes": [
+          "cold and wet",
+          "Although",
+          "neither was dressed"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "暖和地",
+        "reason": "夜里又冷又湿，前面用了“虽然”，空里要说两人衣服穿得不够暖和。副词看搭配：又冷又湿（cold and wet）的夜里本该穿暖，“虽然”（Although）一转，说两人都没穿暖（neither was dressed）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "neatly",
+          "meaning": "整齐地；前半句强调夜里又冷又湿（cold and wet），关心的是保暖，不是衣着整不整齐。",
+          "quote": "cold and wet"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "formally",
+          "meaning": "正式地；冒雨赶路的夜晚又冷又湿（cold and wet），要说的是穿得暖不暖，不是正式不正式。",
+          "quote": "cold and wet"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "lightly",
+          "meaning": "单薄地；放进去成了两人都没穿单薄，与“虽然夜里又冷又湿”（Although the night was cold and wet）的转折相反。",
+          "quote": "Although the night was cold and wet"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "dressed",
+          "signalSide": "context-before",
+          "targetText": "dressed warmly",
+          "relation": "穿着（dressed）后接副词说明穿得怎样。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "Although the night was cold and wet",
+          "signalSide": "context-before",
+          "relation": "虽然夜里又冷又湿，后半句转为两人没穿暖。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:44": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:44",
+      "blankNo": 44,
+      "pos": "verb",
+      "role": "main",
+      "context": "慢慢开过这对夫妇时，两人心里都盼着能帮上忙，这是想帮的念头。",
+      "find": {
+        "check": "collocation",
+        "text": "空后接（we could help），用过去式情态动词表达做不到的心愿；后句车太小（our car was small），只能空盼。",
+        "quotes": [
+          "we could help",
+          "our car was small"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "希望",
+        "reason": "慢慢开过这对夫妇时，两人心里都盼着能帮上忙，这是想帮的念头。动词看搭配：空后接（we could help），用过去式情态动词表达做不到的心愿；后句车太小（our car was small），只能空盼。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "admitting",
+          "meaning": "承认；能帮忙（we could help）此时还只是心愿，后文说车小载不下，谈不上承认什么。",
+          "quote": "we could help"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "recalling",
+          "meaning": "回想起；两人刚从他们身边开过（drove slowly by them），想的是眼下能否帮忙，不是回忆往事。",
+          "quote": "drove slowly by them"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "doubting",
+          "meaning": "怀疑；后句用“但是”（But our car was small）才说出帮不了的原因，前面应是想帮，不是先怀疑。",
+          "quote": "But our car was small"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "we could help",
+          "signalSide": "context-after",
+          "targetText": "wishing we could help",
+          "relation": "心愿动词后接带过去式情态动词的从句，表示难以实现的愿望。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "But our car was small",
+          "signalSide": "context-after",
+          "relation": "但是车太小，说明这份心愿一时实现不了。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:45": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:45",
+      "blankNo": 45,
+      "pos": "verb",
+      "role": "detail",
+      "context": "车太小，后座放不下他们两个人。",
+      "find": {
+        "check": "collocation",
+        "text": "空格以他们两个（both of them）为宾语，后接在后座（in the back），前面说车小（our car was small），是装不下。",
+        "quotes": [
+          "both of them",
+          "in the back",
+          "our car was small"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "容纳",
+        "reason": "车太小，后座放不下他们两个人。动词看搭配：空格以他们两个（both of them）为宾语，后接在后座（in the back），前面说车小（our car was small），是装不下。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "engage",
+          "meaning": "吸引、使参与；后座（in the back）的问题是空间够不够，不是能否吸引他们。",
+          "quote": "in the back"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "catch",
+          "meaning": "抓住、赶上；车小（our car was small）影响的是能坐几个人，不是抓不抓得住人。",
+          "quote": "our car was small"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "leave",
+          "meaning": "留下；车小（our car was small）的后果是装不下人，说不能把他们留在后座前后矛盾。",
+          "quote": "our car was small"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "both of them in the back",
+          "signalSide": "context-after",
+          "targetText": "fit both of them in the back",
+          "relation": "把两个人放进后座，要表示容纳得下。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "our car was small",
+          "signalSide": "context-before",
+          "relation": "车太小，所以装不下两个人。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:46": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:46",
+      "blankNo": 46,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "想帮却载不下，车里两人都不说话，下面丈夫突然掉头。",
+      "find": {
+        "check": "affect",
+        "text": "前面想帮却载不下，后句的突然（Suddenly）打破了这份安静，丈夫转弯时也没说原因（I didn’t know why）。",
+        "quotes": [
+          "Suddenly",
+          "I didn’t know why"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "沉默的",
+        "reason": "想帮却载不下，车里两人都不说话，下面丈夫突然掉头。形容词看情感：前面想帮却载不下，后句的突然（Suddenly）打破了这份安静，丈夫转弯时也没说原因（I didn’t know why）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "messy",
+          "meaning": "凌乱的；这句承接帮不上忙的心情，后面丈夫一声不吭地转弯（I didn’t know why），写的是气氛，不是车里乱。",
+          "quote": "I didn’t know why"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "crowded",
+          "meaning": "拥挤的；车里只有我们两人，车小装不下的是那对夫妇（both of them），车内并不挤。",
+          "quote": "both of them"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "cold",
+          "meaning": "寒冷的；冷的是车外的夜晚（the night was cold and wet），这里接的是车内两人不说话的气氛。",
+          "quote": "the night was cold and wet"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "It was",
+          "signalSide": "context-before",
+          "targetText": "It was silent in the car",
+          "relation": "系动词后接形容词，描写车里的气氛。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "Suddenly",
+          "signalSide": "context-after",
+          "relation": "突然一词打破了车里的沉默。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:47": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:47",
+      "blankNo": 47,
+      "pos": "phrase",
+      "role": "main",
+      "context": "丈夫连着左转，是要掉头回去找那对夫妇，这是转折的开始。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "连着两次左转（made a quick left and then another），又在找那对夫妇（looking for the couple），是在往回开。",
+        "quotes": [
+          "made a quick left and then another",
+          "looking for the couple"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "往回走",
+        "meaning": "掉头往回开",
+        "reason": "丈夫连着左转，是要掉头回去找那对夫妇，这是转折的开始。词组看语境义：连着两次左转（made a quick left and then another），又在找那对夫妇（looking for the couple），是在往回开。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "pulling away",
+          "meaning": "驶离、开走；他在找那对夫妇（looking for the couple），要回到他们那边，不是开得更远。",
+          "quote": "looking for the couple"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "slowing down",
+          "meaning": "减速；连着左转（made a quick left and then another）是在掉转方向，单说减速交代不了回去找人。",
+          "quote": "made a quick left and then another"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "hanging around",
+          "meaning": "闲逛、逗留；他目标明确地找那对夫妇（looking for the couple），找到就停车，不是四处闲逛。",
+          "quote": "looking for the couple"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "looking for the couple",
+          "signalSide": "context-after",
+          "targetText": "heading back and looking for the couple",
+          "relation": "往回开与找那对夫妇并列，说明是回去找人。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "back",
+          "signalSide": "option",
+          "targetText": "heading back",
+          "relation": "小品词（back）表示往回的方向。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:48": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:48",
+      "blankNo": 48,
+      "pos": "noun",
+      "role": "main",
+      "context": "丈夫从后备箱拿出要送给那对夫妇的东西，是能为他们挡雨的物品。",
+      "find": {
+        "check": "echo",
+        "text": "后文“大伞下的两个陌生人”（under the huge umbrella）复现了这件东西，大（big）与巨大（huge）也对得上。",
+        "quotes": [
+          "under the huge umbrella",
+          "big"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "雨伞",
+        "reason": "丈夫从后备箱拿出要送给那对夫妇的东西，是能为他们挡雨的物品。名词看复现：后文“大伞下的两个陌生人”（under the huge umbrella）复现了这件东西，大（big）与巨大（huge）也对得上。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "raincoat",
+          "meaning": "雨衣；后文写两个陌生人一起站在大伞下（under the huge umbrella），送出去的是伞。",
+          "quote": "under the huge umbrella"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "blanket",
+          "meaning": "毯子；后文复现的是大伞（the huge umbrella），而且两人在雨里要挡的是雨。",
+          "quote": "the huge umbrella"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "backpack",
+          "meaning": "背包；递过去以后两人是站在大伞下（under the huge umbrella），背包挡不了雨。",
+          "quote": "under the huge umbrella"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "the huge umbrella",
+          "signalSide": "context-after",
+          "relation": "后文的大伞复现了丈夫拿出来的东西。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "big, brand-new",
+          "signalSide": "context-before",
+          "targetText": "my big, brand-new umbrella",
+          "relation": "大而崭新，修饰后备箱里拿出的物品。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:49": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:49",
+      "blankNo": 49,
+      "pos": "verb",
+      "role": "detail",
+      "context": "丈夫冒雨走到那对夫妇面前，下一步才能递伞。",
+      "find": {
+        "check": "action-sequence",
+        "text": "先靠边停车（pulled over）取出伞，后面把伞递给男士（handed it to the man），中间一步是走到他们跟前。",
+        "quotes": [
+          "pulled over",
+          "handed it to the man"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "走近",
+        "reason": "丈夫冒雨走到那对夫妇面前，下一步才能递伞。动词看动作顺序：先靠边停车（pulled over）取出伞，后面把伞递给男士（handed it to the man），中间一步是走到他们跟前。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "invited",
+          "meaning": "邀请；丈夫一句话也没说（without saying a word），只是递伞微笑，谈不上邀请他们。",
+          "quote": "without saying a word"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "recognized",
+          "meaning": "认出；他们是两个陌生人（the two strangers），不是丈夫认识的人。",
+          "quote": "the two strangers"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "accompanied",
+          "meaning": "陪同；递完伞我们就开车走了（Then we drove away），丈夫并没有陪他们一起走。",
+          "quote": "Then we drove away"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the couple",
+          "signalSide": "context-after",
+          "targetText": "approached the couple",
+          "relation": "走近的对象是那对夫妇。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "handed it to the man",
+          "signalSide": "context-after",
+          "relation": "走到跟前后才把伞递给男士。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.verb.action-sequence"
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:50": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:50",
+      "blankNo": 50,
+      "pos": "noun",
+      "role": "main",
+      "context": "先前帮不上忙的牵挂此刻放下了，这是情感的落点。",
+      "find": {
+        "check": "affect",
+        "text": "先前想帮却载不下（we couldn’t），这时看到两人在大伞下（under the huge umbrella），我笑了（I smiled）。",
+        "quotes": [
+          "we couldn’t",
+          "under the huge umbrella",
+          "I smiled"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "宽慰",
+        "reason": "先前帮不上忙的牵挂此刻放下了，这是情感的落点。名词看情感：先前想帮却载不下（we couldn’t），这时看到两人在大伞下（under the huge umbrella），我笑了（I smiled）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "confidence",
+          "meaning": "自信；我笑是因为两人终于有伞挡雨（under the huge umbrella），与我对自己有没有把握无关。",
+          "quote": "under the huge umbrella"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "patience",
+          "meaning": "耐心；我回头看（when I looked back）时伞已经送到，这里不是耐着性子等待。",
+          "quote": "when I looked back"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "surprise",
+          "meaning": "惊讶；吃惊该在丈夫掉头、我不明白原因（I didn’t know why）时，回头看两人有伞时心里是放下了。",
+          "quote": "I didn’t know why"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "I smiled with",
+          "signalSide": "context-before",
+          "targetText": "I smiled with relief",
+          "relation": "带着某种心情微笑，空格是笑时的心情。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "under the huge umbrella",
+          "signalSide": "context-after",
+          "relation": "两人有了大伞挡雨，我的担心放下了。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:51": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:51",
+      "blankNo": 51,
+      "pos": "adjective",
+      "role": "main",
+      "context": "陌生人在雨里得到一把伞，脸上流露出谢意。",
+      "find": {
+        "check": "affect",
+        "text": "丈夫冒雨把伞递给男士（handed it to the man）还对他微笑，对方受了帮助，让我难忘（never forget）的是这份谢意。",
+        "quotes": [
+          "handed it to the man",
+          "never forget"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "感激的",
+        "reason": "陌生人在雨里得到一把伞，脸上流露出谢意。形容词看情感：丈夫冒雨把伞递给男士（handed it to the man）还对他微笑，对方受了帮助，让我难忘（never forget）的是这份谢意。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "curious",
+          "meaning": "好奇的；对方接过伞（handed it to the man），得到的是实实在在的帮助，该流露的是谢意。",
+          "quote": "handed it to the man"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "awkward",
+          "meaning": "尴尬的；丈夫微笑着递伞（smiled at him），对方是受了照顾，脸上不该是难堪。",
+          "quote": "smiled at him"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "innocent",
+          "meaning": "天真的；这是两个在雨里受助的陌生人（the two strangers），天真接不上受助后的反应。",
+          "quote": "the two strangers"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "looks on their faces",
+          "signalSide": "context-after",
+          "targetText": "appreciative looks on their faces",
+          "relation": "形容词修饰脸上的神情。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "never forget",
+          "signalSide": "context-before",
+          "relation": "让我永远难忘的是受助者的感激。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:52": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:52",
+      "blankNo": 52,
+      "pos": "noun",
+      "role": "detail",
+      "context": "丈夫从没对任何人讲过这件事，空里指“人”。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "从没告诉过（never told）后面要接人；他递伞时也一言不发（without saying a word），做了好事不声张。",
+        "quotes": [
+          "never told",
+          "without saying a word"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "人",
+        "meaning": "任何一个人",
+        "reason": "丈夫从没对任何人讲过这件事，空里指“人”。名词看语境义：从没告诉过（never told）后面要接人；他递伞时也一言不发（without saying a word），做了好事不声张。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "fact",
+          "meaning": "事实；空后的关于这件事（about this）已交代讲的内容，前面要的是讲给谁听。",
+          "quote": "about this"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "joke",
+          "meaning": "笑话；他递伞时一言不发（without saying a word），事后也不声张，谈不上拿这事说笑。",
+          "quote": "without saying a word"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "lie",
+          "meaning": "谎言；放进去成了从没就此撒过谎，而下句“但是”（But that event）转到我的记忆，对照的是他从不提起。",
+          "quote": "But that event"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "never told a",
+          "signalSide": "context-before",
+          "targetText": "never told a soul",
+          "relation": "从没告诉过一个人，即对谁都没说。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "But that event",
+          "signalSide": "context-after",
+          "relation": "他从不提起，但这件事留在了我心里。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:53": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:53",
+      "blankNo": 53,
+      "pos": "verb",
+      "role": "main",
+      "context": "丈夫从不提起，可这件事一直留在我心里，引出我后来的改变。",
+      "find": {
+        "check": "collocation",
+        "text": "空后接（with me now），说至今仍留在我心里；“但是”（But）与丈夫从不提起（never told）形成对照。",
+        "quotes": [
+          "with me now",
+          "But",
+          "never told"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "停留",
+        "meaning": "留在记忆里",
+        "reason": "丈夫从不提起，可这件事一直留在我心里，引出我后来的改变。动词看搭配：空后接（with me now），说至今仍留在我心里；“但是”（But）与丈夫从不提起（never told）形成对照。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "mixes",
+          "meaning": "混合、交往；这件事至今（with me now）还在推动我去帮人，说的是留在记忆里，不是和我混在一起。",
+          "quote": "with me now"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "fades",
+          "meaning": "逐渐淡去；后文说我至今还在寻找机会（looking for）帮人，这件事没有被淡忘。",
+          "quote": "looking for"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "agrees",
+          "meaning": "同意；主语是那件事（that event），事情本身谈不上同意我。",
+          "quote": "that event"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "with me now",
+          "signalSide": "context-after",
+          "targetText": "stays with me now",
+          "relation": "与人连用表示一直留在某人心里。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "But",
+          "signalSide": "context-before",
+          "relation": "但是一词把丈夫的不提与我的难忘对照起来。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:54": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:54",
+      "blankNo": 54,
+      "pos": "noun",
+      "role": "main",
+      "context": "受这件事影响，我主动去寻找帮助别人的时机。",
+      "find": {
+        "check": "collocation",
+        "text": "我寻找（looking for）的东西后面接去帮助别人（to help others out），找的是帮人的时机。",
+        "quotes": [
+          "looking for",
+          "to help others out"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "机会",
+        "reason": "受这件事影响，我主动去寻找帮助别人的时机。名词看搭配：我寻找（looking for）的东西后面接去帮助别人（to help others out），找的是帮人的时机。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "clues",
+          "meaning": "线索；我寻找的是去帮助别人（to help others out）的时机，不是查找什么线索。",
+          "quote": "to help others out"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "excuses",
+          "meaning": "借口；找借口是为了推掉不做，与我主动去帮助别人（to help others out）方向相反。",
+          "quote": "to help others out"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "inspirations",
+          "meaning": "灵感；这件事已经启发了我，我现在要找的是动手帮助别人（to help others out）的时机。",
+          "quote": "to help others out"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "to help others out",
+          "signalSide": "context-after",
+          "targetText": "opportunities to help others out",
+          "relation": "不定式修饰名词，说明是帮助别人的机会。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "looking for",
+          "signalSide": "context-before",
+          "relation": "寻找的宾语是机会。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:55": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:55",
+      "blankNo": 55,
+      "pos": "noun",
+      "role": "detail",
+      "context": "即使看起来我没有条件帮忙，空里要“能帮忙的处境”。",
+      "find": {
+        "check": "collocation",
+        "text": "空前（not in a）与空后（to help）合起来是不处在能帮忙的境地；后文说小小举动（some little action）也有用。",
+        "quotes": [
+          "not in a",
+          "to help",
+          "some little action"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "处境",
+        "meaning": "能帮忙的条件",
+        "reason": "即使看起来我没有条件帮忙，空里要“能帮忙的处境”。名词看搭配：空前（not in a）与空后（to help）合起来是不处在能帮忙的境地；后文说小小举动（some little action）也有用。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "process",
+          "meaning": "过程；放进去成了不在帮忙的过程中，可后文说的是条件不够时小事（some little action）也管用。",
+          "quote": "some little action"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "mood",
+          "meaning": "心情；后文的理由是小举动也能带来改变（make a difference），针对的是能力条件，不是心情好坏。",
+          "quote": "make a difference"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "routine",
+          "meaning": "常规、惯例；后文强调小举动（some little action）也能起作用，说的是条件不足也去帮，不是日常惯例。",
+          "quote": "some little action"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "not in a",
+          "signalSide": "context-before",
+          "targetText": "not in a position to help",
+          "relation": "处在某种处境中，否定表示没有条件。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "some little action I take can make a difference",
+          "signalSide": "context-after",
+          "relation": "小小举动也能带来改变，所以条件不足也去帮。"
+        }
+      ]
+    }
+  }
+}

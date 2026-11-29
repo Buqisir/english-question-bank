@@ -1,0 +1,193 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: Nick soon started experimenting. He pulled out the old boards and began cutting and sanding them into simple shapes. At first his hands were still weak, and the saw often slipped. Some pieces cracked, and he almost gave up. But the volunteers held the boards steady, reminding him that every cut was also an exercise for his fingers. Slowly, his hands grew stronger and his shapes grew neater. One day, as he sanded deep into a board, colorful layers appeared like rings in a tree. He shaped them into a small skater in mid-jump and put a photo of it on Etsy. To his surprise, it sold in two days, and more orders followed.\n\nParagraph 2: With the money he earned, Nick chose to give back. He remembered how heavy his hospital days had felt, and how Riseup had made them lighter. So he gave most of the money to Riseup, hoping it could help other patients learn to move again. He also joined the volunteers on their visits, carrying tiny boards he had carved. At one bed, he placed one in the hand of a boy who could hardly lift his arm. \"This board has stories,\" Nick said with a smile. \"Soon you'll have your own.\" The boy closed his fingers around it, and for Nick, the old boards had begun a new ride.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "主角是因病瘫痪后正在康复的滑板少年 Nick；Riseup 的志愿者一直陪着他，并支持他把旧滑板做成艺术品。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第三人称、一般过去时叙述，句子以中等长度为主，多用转述交代经过，直接引语只在结尾出现一次，由志愿者说出。续写照样以叙述为主，只在关键处留一两句短的直接引语。",
+          "evidence": [
+            "“Go for it! Those boards have stories; make something out of them."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在 Nick 刚冒出把旧滑板变成艺术品的想法、志愿者答应帮忙。他还没动手，也不知道手还不灵活的他能不能做成，更不知道这件事会把他带向哪里。",
+          "evidence": [
+            "he suddenly imagined turning those worn-out boards into artwork"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Nick",
+          "role": "热爱滑板、因病瘫痪后正在康复的少年",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "不能滑板了，但仍想和滑板保持联系。",
+              "evidence": "his desire to stay connected to skateboarding still strong"
+            },
+            {
+              "label": "此刻",
+              "text": "力气和行动能力在慢慢恢复，手还不如从前灵活。",
+              "evidence": "he was slowly recovering some of his strength and mobility"
+            },
+            {
+              "label": "表现",
+              "text": "看到别人卖木雕，心里被点燃了。",
+              "evidence": "awakened something inside him"
+            }
+          ]
+        },
+        {
+          "name": "the volunteers",
+          "role": "Riseup 的志愿者，长期陪伴 Nick 康复",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "一直定期来看他，陪他做康复训练。",
+              "evidence": "Their steady presence gave him the courage to recover with determination"
+            },
+            {
+              "label": "此刻",
+              "text": "鼓励他动手做，并答应帮忙。",
+              "evidence": "And we’ll be here to help."
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "guided him through exercises to regain strength and mobility",
+          "use": "第 1 段用：志愿者原本陪他做康复训练，续写里锯木、打磨正好成了练手的方式，志愿者扶板、提醒他，帮助有了延续。"
+        },
+        {
+          "sourceQuote": "a local nonprofit organization dedicated to helping people rebuild their lives after illness",
+          "use": "第 2 段用：Riseup 本来就是帮病后的人重建生活的组织，Nick 把钱捐给它，回馈的对象顺理成章。"
+        },
+        {
+          "sourceQuote": "Those boards have stories",
+          "use": "第 2 段用：Nick 把小滑板送给病床上的男孩时，把志愿者当初鼓励他的话传下去，结尾回到旧滑板上。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "Nick 在志愿者帮助下把旧滑板做成小雕塑，手边做边恢复，作品在 Etsy 卖出；他用这笔钱回馈 Riseup，并把亲手刻的小滑板带给其他病人。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "写 Nick 动手尝试把旧滑板做成作品。第二段首句是 With the money he earned，所以第一段结束时作品必须已经卖出、挣到了钱。",
+          "draft": "Nick 开始锯、磨旧滑板，手没力气、作品开裂，差点放弃；志愿者扶板、提醒他这也是练手。手慢慢变稳，他磨出彩色木层，做成跃起的滑板小人，在 Etsy 上两天就卖出，订单接着来。",
+          "bridgeQuote": "With the money he earned",
+          "bridge": "第一段要让 Nick 的作品从试做走到卖出，钱是怎么挣来的？"
+        },
+        {
+          "paragraph": 2,
+          "must": "写 Nick 用挣来的钱回馈别人。回馈谁、怎么回馈，题面没有限定，要从原文里找最说得通的对象。",
+          "draft": "Nick 想起住院时的沉重日子和 Riseup 的陪伴，把大部分钱捐给 Riseup 帮助其他病人；又随志愿者探访病人，把小滑板放进一个抬不起手臂的男孩手里，说出志愿者当初的话。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: Nick soon started experimenting. He pulled out the old boards and began cutting and sanding them into simple shapes. At first his hands were still weak, and the saw often slipped. Some pieces cracked, and he almost gave up. But the volunteers held the boards steady, reminding him that every cut was also an exercise for his fingers. Slowly, his hands grew stronger and his shapes grew neater. One day, as he sanded deep into a board, colorful layers appeared like rings in a tree. He shaped them into a small skater in mid-jump and put a photo of it on Etsy. To his surprise, it sold in two days, and more orders followed.\n\nParagraph 2: With the money he earned, Nick chose to give back. He remembered how heavy his hospital days had felt, and how Riseup had made them lighter. So he gave most of the money to Riseup, hoping it could help other patients learn to move again. He also joined the volunteers on their visits, carrying tiny boards he had carved. At one bed, he placed one in the hand of a boy who could hardly lift his arm. \"This board has stories,\" Nick said with a smile. \"Soon you'll have your own.\" The boy closed his fingers around it, and for Nick, the old boards had begun a new ride.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "写出试做从失败到成功的过程，并让作品卖出，为第二段的“挣来的钱”铺好路",
+          "items": [
+            {
+              "quote": "At first his hands were still weak, and the saw often slipped.",
+              "explain": "原文说他连抬手都要重新学，这里让困难落在手上，失败有来由，不是凭空的挫折。"
+            },
+            {
+              "quote": "every cut was also an exercise for his fingers",
+              "explain": "把做雕塑和原文的康复训练接起来：志愿者没有替他做，而是帮他坚持，人物的作用和原文一致。"
+            },
+            {
+              "quote": "colorful layers appeared like rings in a tree",
+              "explain": "回应原文里打动他的 colorful shapes，旧滑板里藏着的彩色木层成了作品的亮点，比直接写“他做得很漂亮”具体。"
+            },
+            {
+              "quote": "To his surprise, it sold in two days, and more orders followed.",
+              "explain": "第一段在这里交代作品卖出、订单不断，第二段首句的 the money he earned 就有了着落。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "交代回馈的对象和方式，并用一件具体的小事收住全文",
+          "items": [
+            {
+              "quote": "He remembered how heavy his hospital days had felt, and how Riseup had made them lighter.",
+              "explain": "先写他为什么要回馈：自己曾被帮助过。用过去完成时回看住院时光，动机清楚，因果不跳步。"
+            },
+            {
+              "quote": "hoping it could help other patients learn to move again",
+              "explain": "捐款的用途对上原文 Riseup 帮人病后重建生活的宗旨，也对上 Nick 自己重新学走动的经历。"
+            },
+            {
+              "quote": "\"This board has stories,\" Nick said with a smile.",
+              "explain": "把志愿者当初鼓励他的话由 Nick 说出口，被帮助的人变成了帮助别人的人，全文只用两句短的直接引语，和原文的写法一致。"
+            },
+            {
+              "quote": "the old boards had begun a new ride",
+              "explain": "结尾落在旧滑板这个原文物件上，用滑板的 ride 说它们开始了新的旅程，不另贴一句大道理。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "hold the board steady",
+          "function": "写志愿者扶稳木板，帮助具体可见，又不抢 Nick 的戏。"
+        },
+        {
+          "expression": "grow stronger / grow neater",
+          "function": "用 grow + 形容词写出手和作品一点点变好的过程，交代康复和手艺同时在进步。"
+        },
+        {
+          "expression": "To his surprise, ...",
+          "function": "引出出乎意料的好结果，用在作品卖出这一转折处，比 He was surprised that ... 更紧凑。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第一段只写他怎么做雕塑，没写作品卖出、挣到钱。",
+          "why": "第二段首句直接说 With the money he earned，第一段不交代钱的来历，两段就接不上。"
+        },
+        {
+          "pitfall": "让 Nick 一下子康复，重新站上滑板飞驰，或者第一次动手就大获成功。",
+          "why": "原文说他只是在慢慢恢复，动作要重新学；跳过困难直接成功，因果站不住，也丢了志愿者帮忙的伏笔。"
+        },
+        {
+          "pitfall": "第二段写成空泛的“他帮助了很多人，懂得了感恩”。",
+          "why": "回馈要有对象和动作。原文的 Riseup 和其他病人就是现成的对象，写不出具体的事，结尾就成了口号。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: Nick soon started experimenting. He dragged the worn-out boards from their corner, traced rough shapes in pencil and began to saw. His hands, still clumsy after months of recovery, shook so badly that the blade kept wandering off the line, and more than one board split in two. Each time he felt like quitting, a volunteer would steady the board, hand him finer sandpaper and point out that every stroke was strengthening his fingers too. Little by little, his grip grew firmer and his cuts cleaner. Then, as he sanded down an old deck, layers of red, blue and yellow rose out of the wood like ripples. Nick stared at them, grinning for the first time in weeks. He shaped the layers into a skater frozen in mid-jump, a trick he used to land. A volunteer helped him photograph it and post it online. It sold within two days, and soon orders were arriving faster than he could carve.\n\nParagraph 2: With the money he earned, Nick chose to give back. He had not forgotten how heavy those hospital days had felt, or how Riseup's visits had lightened them. So he handed most of his earnings to the organization, asking that the money be spent on patients who were learning to move again. He also joined the volunteers on their rounds, a bag of tiny carved boards over his shoulder. At one bedside, where a boy could barely lift his arm, Nick pressed a little skateboard into his open palm. \"Every one of these boards has a story,\" Nick said quietly. \"Yours is just getting started.\" The boy's fingers curled around the wood, and Nick realized that the boards he had once thought were finished were still carrying people forward.",
+      "beyondStandard": [
+        {
+          "quote": "shook so badly that the blade kept wandering off the line",
+          "explain": "标准版只说锯子常打滑，这里用 so ... that 和 wander off the line 写出手抖到锯不直的样子，困难更具体，搭配也更地道。"
+        },
+        {
+          "quote": "layers of red, blue and yellow rose out of the wood like ripples",
+          "explain": "把彩色木层写成从木头里“浮上来”，动词 rose 让发现的过程有画面，接着写他多日来第一次露出笑容，情绪由事触发。"
+        },
+        {
+          "quote": "the boards he had once thought were finished were still carrying people forward",
+          "explain": "结尾仍落在旧滑板上，并把滑板“载人向前”的本义用到康复上，比标准版的收尾多一层意思，又没有喊口号。"
+        }
+      ]
+    }
+  }
+}

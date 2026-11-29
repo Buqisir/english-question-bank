@@ -1,0 +1,1117 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: Hello, Jack. I was told that Mike is going to buy a new apartment. Is that true?\nM: Mike? I doubt it. What he earns is just enough to put his body and soul together.",
+      "translationZh": "女：你好，杰克。我听说迈克要买一套新公寓，是真的吗？\n男：迈克？我看未必。他挣的钱刚够勉强糊口。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士向杰克打听迈克要买新公寓的传闻，杰克说起了迈克的收入情况。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "你好，杰克。"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "我听说迈克要买一套新公寓。"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "是真的吗？"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "迈克？"
+        },
+        {
+          "id": "listening-text-1:5",
+          "zh": "我看未必。"
+        },
+        {
+          "id": "listening-text-1:6",
+          "zh": "他挣的钱刚够勉强糊口。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "M: I've looked and looked, but I can't seem to find this book.\nW: Well, I guess someone must have already checked it out. You can put in a reserve slip.\nM: A reserve slip? What should I do?",
+      "translationZh": "男：我找了又找，可就是找不到这本书。\n女：嗯，我想肯定是已经有人把它借走了。你可以填一张预约单。\n男：预约单？我该怎么做呢？",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "社区生活"
+      },
+      "summaryZh": "男士怎么也找不到想要的一本书，女士猜测原因，并告诉他可以填一张预约单。"
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: I'd like to check my luggage. Here is my ticket.\nM: All right, are you going to have any stops?\nW: Yes, I'm going to have a temporary stop in Singapore, but I want to check my things through to Australia.",
+      "translationZh": "女：我想托运行李。这是我的机票。\n男：好的，您中途要停留吗？\n女：是的，我要在新加坡短暂停留，但我想把行李直接托运到澳大利亚。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士来到柜台找男工作人员办事，两人谈到她途中的停留地和最终目的地。"
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "W: Now let me take your temperature. Well, I'm afraid you've got a fever.\nM: Can I possibly take part in the sports meeting the day after tomorrow?\nW: I'm afraid not. You must stay home for one or two days. I'll give you some medicine for it.",
+      "translationZh": "女：现在我给你量一下体温。嗯，恐怕你发烧了。\n男：我后天还能参加运动会吗？\n女：恐怕不行。你必须在家待一两天。我给你开点药。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "健康的生活方式"
+      },
+      "summaryZh": "女士给男士量体温后，男士问能否参加后天的运动会，女士对他作了嘱咐。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "现在我给你量一下体温。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "嗯，恐怕你发烧了。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "我后天还能参加运动会吗？"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "恐怕不行。"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "你必须在家待一两天。"
+        },
+        {
+          "id": "listening-text-4:6",
+          "zh": "我给你开点药。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: You know what? You can buy your textbooks already.\nM: Really, but I haven't registered for the courses yet.\nW: Yes, but you can get the books as long as you've decided what courses you should take.",
+      "translationZh": "女：你知道吗？现在已经可以买课本了。\n男：真的吗？可我还没注册课程呢。\n女：是的，不过只要你定好了要上哪些课，就可以买书了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "女士向男士说起新学期课本的事，男士提到自己还没有注册课程。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "你知道吗？"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "现在已经可以买课本了。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "真的吗？可我还没注册课程呢。"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "是的，不过只要你定好了要上哪些课，就可以买书了。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "W: 563 2836.\nM: Hello, is that Gene?\nW: Yes, speaking.\nM: There is a really good film on at the cinema this week. It's called Sounds Forever. Would you like to come and see it with me on Wednesday evening?\nW: I'm afraid I can't. I’m going to play at a concert at London University on Wednesday.\nM: What about Friday then?\nW: Great! Yes, I’d love to. What time does it start?\nM: Seven o'clock. Would you like to go for a drink first?\nW: Yes, fine. Is six o’clock, ok? We can meet outside the cinema.\nM: Fine. See you on Friday then bye.",
+      "translationZh": "女：563 2836。\n男：你好，是吉恩吗？\n女：是的，我就是。\n男：这周电影院在放一部很好看的电影，叫《永恒之声》。周三晚上你愿意和我一起去看吗？\n女：恐怕不行。周三我要在伦敦大学的一场音乐会上演奏。\n男：那周五怎么样？\n女：太好了！好的，我很乐意。电影几点开始？\n男：七点。你想先去喝点东西吗？\n女：好的，行。六点可以吗？我们可以在电影院外面碰头。\n男：好的。那周五见，再见。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "男士打电话约吉恩一起看电影，两人商量看电影的日子、开场时间和见面安排。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "563 2836。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "你好，是吉恩吗？"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "是的，我就是。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "这周电影院在放一部很好看的电影。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "片名叫《永恒之声》。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "周三晚上你愿意和我一起去看吗？"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "恐怕不行。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "周三我要在伦敦大学的一场音乐会上演奏。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "那周五怎么样？"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "太好了！"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "好的，我很乐意。"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "电影几点开始？"
+        },
+        {
+          "id": "listening-text-6:13",
+          "zh": "七点。"
+        },
+        {
+          "id": "listening-text-6:14",
+          "zh": "你想先去喝点东西吗？"
+        },
+        {
+          "id": "listening-text-6:15",
+          "zh": "好的，行。"
+        },
+        {
+          "id": "listening-text-6:16",
+          "zh": "六点可以吗？"
+        },
+        {
+          "id": "listening-text-6:17",
+          "zh": "我们可以在电影院外面碰头。"
+        },
+        {
+          "id": "listening-text-6:18",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-6:19",
+          "zh": "那周五见，再见。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9",
+        "question:listening:10"
+      ],
+      "transcript": "M: Hey, Alan. How were your classes?\nW: They were great. My English teacher Mr. Hubbard gave me a second chance to do my homework, and my computer teacher Miss. Cross really liked the computer game I made.\nM: I wish I could say the same. My history teacher dislikes me, he says he is going to call my dad so I can't play basketball.\nW: Who is your history teacher?\nM: Mr. Cranston.\nW: Oh, he was really mean. Last year I had this same problem. I wrote an extra report, and he agreed not to call my parents.\nM: Yes, he is still really mean. He knows how much I like sport, and he is still going to call my dad. Do you think he'll do that for me?\nW: I don't know, but you should try.\nM: You're right. I'll ask him.",
+      "translationZh": "男：嘿，艾伦。今天的课怎么样？\n女：挺好的。我的英语老师哈伯德先生给了我一次重做作业的机会，我的计算机老师克罗斯小姐很喜欢我做的电脑游戏。\n男：我可没法这么说。我的历史老师不喜欢我，他说要给我爸爸打电话，这样我就不能打篮球了。\n女：你的历史老师是谁？\n男：克兰斯顿先生。\n女：噢，他真的很刻薄。去年我也遇到过同样的问题。我多写了一份报告，他就同意不给我父母打电话了。\n男：是啊，他还是那么刻薄。他知道我有多喜欢运动，却还是要给我爸爸打电话。你觉得他也会对我这么做吗？\n女：我不知道，但你应该试一试。\n男：你说得对。我去问问他。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "两人聊起当天的课，男士说历史老师要给他爸爸打电话，女士讲了自己去年的经历。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "嘿，艾伦。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "今天的课怎么样？"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "挺好的。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "我的英语老师哈伯德先生给了我一次重做作业的机会，我的计算机老师克罗斯小姐"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "很喜欢我做的电脑游戏。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "我可没法这么说。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "我的历史老师不喜欢我，他说要给我爸爸打电话，这样我就不能打篮球了。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "你的历史老师是谁？"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "克兰斯顿先生。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "噢，他真的很刻薄。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "去年我也遇到过同样的问题。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "我多写了一份报告，他就同意不给我父母打电话了。"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "是啊，他还是那么刻薄。"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "他知道我有多喜欢运动，却还是要给我爸爸打电话。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "你觉得他也会对我这么做吗？"
+        },
+        {
+          "id": "listening-text-7:16",
+          "zh": "我不知道，但你应该试一试。"
+        },
+        {
+          "id": "listening-text-7:17",
+          "zh": "你说得对。"
+        },
+        {
+          "id": "listening-text-7:18",
+          "zh": "我去问问他。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:11",
+        "question:listening:12",
+        "question:listening:13"
+      ],
+      "transcript": "M: Hi, Linda. I hear you and John got married last week.\nW: Yeah, we did. Three weeks ago.\nM: Well, congratulations!\nW: Thank you.\nM: Didn't you have a big wedding at Central Garden?\nW: No, we got married at City Hall. We are saving to buy a house.\nM: Where did you have the reception?\nW: Oh, we just invited a few friends over to our home for drinks afterwards.\nM: Did you wear a wedding gown?\nW: Just a skirt and blouse?\nM: Oh!\nW: And John wore a jacket and jeans.\nM: Where did you go for your honeymoon?\nW: We did not have a honeymoon. We went back to work the next day. Ah, here comes my bus.\nM: Listen, I'd love to help celebrate. Why don't you two come over for a drink next week?\nW: Sure, we'd love to. I'll talk to John and call you Monday.\nM: Great, See you next week.\nW: Bye.",
+      "translationZh": "男：你好，琳达。我听说你和约翰上周结婚了。\n女：是啊，我们结婚了。是三周前。\n男：哦，恭喜！\n女：谢谢。\n男：你们没在中央花园办一场盛大的婚礼吗？\n女：没有，我们是在市政厅登记结婚的。我们在攒钱买房子。\n男：婚宴在哪里办的？\n女：哦，之后我们只是请了几个朋友到家里喝了点东西。\n男：你穿婚纱了吗？\n女：就是一条裙子配一件衬衫。\n男：哦！\n女：约翰穿的是夹克和牛仔裤。\n男：你们去哪儿度的蜜月？\n女：我们没度蜜月，第二天就回去上班了。啊，我的公交车来了。\n男：听着，我很想帮你们庆祝一下。你们俩下周来我家喝一杯怎么样？\n女：当然，我们很乐意。我跟约翰说一下，周一给你打电话。\n男：太好了，下周见。\n女：再见。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "男士遇到琳达，问起她和约翰的婚礼、婚宴、礼服和蜜月等情况，并邀请两人来做客。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "你好，琳达。"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "我听说你和约翰上周结婚了。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "是啊，我们结婚了。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "是三周前。"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "哦，恭喜！"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "谢谢。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "你们没在中央花园办一场盛大的婚礼吗？"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "没有，我们是在市政厅登记结婚的。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "我们在攒钱买房子。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "婚宴在哪里办的？"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "哦，之后我们只是请了几个朋友到家里喝了点东西。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "你穿婚纱了吗？"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "就是一条裙子配一件衬衫。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "哦！"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "约翰穿的是夹克和牛仔裤。"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "你们去哪儿度的蜜月？"
+        },
+        {
+          "id": "listening-text-8:17",
+          "zh": "我们没度蜜月。"
+        },
+        {
+          "id": "listening-text-8:18",
+          "zh": "第二天就回去上班了。"
+        },
+        {
+          "id": "listening-text-8:19",
+          "zh": "啊，我的公交车来了。"
+        },
+        {
+          "id": "listening-text-8:20",
+          "zh": "听着，我很想帮你们庆祝一下。"
+        },
+        {
+          "id": "listening-text-8:21",
+          "zh": "你们俩下周来我家喝一杯怎么样？"
+        },
+        {
+          "id": "listening-text-8:22",
+          "zh": "当然，我们很乐意。"
+        },
+        {
+          "id": "listening-text-8:23",
+          "zh": "我跟约翰说一下，周一给你打电话。"
+        },
+        {
+          "id": "listening-text-8:24",
+          "zh": "太好了，下周见。"
+        },
+        {
+          "id": "listening-text-8:25",
+          "zh": "再见。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16",
+        "question:listening:17"
+      ],
+      "transcript": "M: Hey, Jenny. It's Harold, have you seen the independence job pages today? There's an advertisement for a PR coordinator at Systéme.\nW: Systéme? Wasn't that the company on the stand next to us at last month's fashion fair?\nM: Yes, that's the one.\nW: What are they asking for?\nM: A degree with two years' experience in PR, so that's okay? You're a graduate and you've been working here more than two years, haven't you?\nW: Yes, and I worked at L'Oreal before I came here.\nM: So your French is excellent, of course?\nW: Well, of course. What does the advert say about the actual job?\nM: Let's see... Coordinating product launches, contacts with editors, writing articles for the media, and planning PR strategies. Oh! And developing a website, you could do all that.\nW: Well, I don't know a thing about websites, but the rest sounds really interesting.\nM: It would be more about the ideas for the site. I'll tell you what. I'll email the page to you, and why don't you read it yourself? I would apply if I were you. You're always saying how bored you're here.\nW: Okay. I'll have a look at it, and we can talk about it at lunch time.",
+      "translationZh": "男：嘿，珍妮。我是哈罗德。你看今天报纸的招聘版了吗？Systéme 公司在招一名公关协调员。\n女：Systéme？那不就是上个月时装展上在我们隔壁展位的那家公司吗？\n男：是的，就是那家。\n女：他们有什么要求？\n男：要有学位，还要有两年公关工作经验，这你没问题吧？你是大学毕业生，在这儿也工作两年多了，对吧？\n女：对，而且来这儿之前我还在欧莱雅工作过。\n男：那你的法语当然很棒了？\n女：嗯，那当然。广告里对具体工作是怎么说的？\n男：我看看……协调新产品发布、联络编辑、为媒体撰写文章、制定公关策略。噢！还有开发网站，这些你都能做。\n女：嗯，我对网站一窍不通，不过其他的听起来真的很有意思。\n男：网站这块更多是出点子。这样吧，我把那一页用邮件发给你，你自己读一读怎么样？要是我是你，我就去申请。你总说在这儿很无聊。\n女：好吧。我看一看，我们午饭时再谈。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "个人职业倾向"
+      },
+      "summaryZh": "哈罗德告诉珍妮报上有一则公关职位的招聘广告，两人谈起招聘要求和具体工作内容。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "嘿，珍妮。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "我是哈罗德。你看今天报纸的招聘版了吗？"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "Systéme 公司在招一名公关协调员。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "Systéme？"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "那不就是上个月时装展上在我们隔壁展位的那家公司吗？"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "是的，就是那家。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "他们有什么要求？"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "要有学位，还要有两年公关工作经验，这你没问题吧？"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "你是大学毕业生，在这儿也工作两年多了，对吧？"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "对，而且来这儿之前我还在欧莱雅工作过。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "那你的法语当然很棒了？"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "嗯，那当然。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "广告里对具体工作是怎么说的？"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "我看看……"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "协调新产品发布、联络编辑、为媒体撰写文章、制定公关策略。"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "噢！"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "还有开发网站，这些你都能做。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "嗯，我对网站一窍不通，不过其他的听起来真的很有意思。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "网站这块更多是出点子。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "这样吧。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "我把那一页用邮件发给你，你自己读一读怎么样？"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "要是我是你，我就去申请。"
+        },
+        {
+          "id": "listening-text-9:23",
+          "zh": "你总说在这儿很无聊。"
+        },
+        {
+          "id": "listening-text-9:24",
+          "zh": "好吧。"
+        },
+        {
+          "id": "listening-text-9:25",
+          "zh": "我看一看，我们午饭时再谈。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "Good afternoon, everyone! Before I tell you about our new products, I want to give you some basic information about our company. We are situated in Paris, and we are making clothes under the sea cook and Mirabelle brand names. Our customers are young men and women from all walks of life. In the age range, 16 to 25 We also supply products to agents and mail order catalogs. We are among the French top three in the clothing sector. We employ almost 300 people. Last year, we achieved over 190 million euros and produced profit of 7.6 million that is to say\n4% of sales. Finally, a few words about our future plans. We are working on exciting new designs which will\nreflect a completely new concept of teenage fashion. I'm sure this will make as passable the leader of European Fashion market.",
+      "translationZh": "大家下午好！在介绍我们的新产品之前，我想先给大家介绍一下公司的基本情况。我们公司位于巴黎，以“Sea Cook”和“Mirabelle”两个品牌生产服装。我们的顾客是来自各行各业的年轻男女，年龄在 16 到 25 岁之间。我们还向代理商和邮购目录供货。我们位列法国服装行业前三名，有员工近 300 人。去年，我们的销售额超过 1.9 亿欧元，利润达 760 万欧元，也就是销售额的 4%。最后，简单谈谈我们未来的计划。我们正在打造令人兴奋的新设计，它们将体现一种全新的青少年时装理念。我相信这会让我们有望成为欧洲时装市场的领头羊。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "创新意识"
+      },
+      "summaryZh": "一家服装公司的代表在介绍新产品之前，向听众介绍公司的基本情况和未来计划。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "大家下午好！"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "在介绍我们的新产品之前，我想先给大家介绍一下公司的基本情况。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "我们公司位于巴黎，以“Sea Cook”和“Mirabelle”两个品牌生产服装。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "我们的顾客是来自各行各业的年轻男女。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "年龄在 16 到 25 岁之间。我们还向代理商和邮购目录供货。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "我们位列法国服装行业前三名。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "我们有员工近 300 人。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "去年，我们的销售额超过 1.9 亿欧元，利润达 760 万欧元，也就是"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "销售额的 4%。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "最后，简单谈谈我们未来的计划。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "我们正在打造令人兴奋的新设计，它们将"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "体现一种全新的青少年时装理念。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "我相信这会让我们有望成为欧洲时装市场的领头羊。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "关于迈克，我们能知道什么？",
+      "optionTranslationsZh": {
+        "A": "他工作努力。",
+        "B": "他买了房子。",
+        "C": "他收入低。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "What he earns is just enough to put his body and soul together."
+      },
+      "reasonZh": "“收入低”就是杰克说的迈克挣的钱只够勉强糊口（just enough to put his body and soul together），所以他不信迈克买得起新公寓，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "买新公寓只是女士听来的传言（I was told），杰克马上回答“我看未必”（I doubt it）。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "说话人可能在哪里？",
+      "optionTranslationsZh": {
+        "A": "在图书馆。",
+        "B": "在书店。",
+        "C": "在售票处。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Well, I guess someone must have already checked it out."
+      },
+      "reasonZh": "男士找不到书，女士猜书已被人借走（checked it out），又让他填预约单（a reserve slip），借书和预约借书都是图书馆里的事，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "书店里的书是卖的，女士却说书可能已被人借走（checked it out）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "录音里的书（this book）是男士要找来借的，女士说的是借走和预约，不是订票。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "女士为什么来找男士？",
+      "optionTranslationsZh": {
+        "A": "为了在新加坡停留。",
+        "B": "为了托运行李。",
+        "C": "为了换机票。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I'd like to check my luggage."
+      },
+      "reasonZh": "女士开口就说要托运行李（check my luggage），选项沿用原话，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "在新加坡短暂停留（a temporary stop in Singapore）是男士问起中途停靠时她的回答，不是她来柜台的目的。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "机票（ticket）是她递给对方办托运用的（Here is my ticket），她没有说要换票。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "根据女士的说法，男士应该做什么？",
+      "optionTranslationsZh": {
+        "A": "多做运动。",
+        "B": "住院。",
+        "C": "充分休息。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "You must stay home for one or two days."
+      },
+      "reasonZh": "男士发烧了，女士让他在家待一两天（stay home for one or two days），还不让他去运动会，“充分休息”是对这番嘱咐的概括，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "运动会（the sports meeting）是男士想去参加的，女士回答“恐怕不行”（I'm afraid not）。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "女士说的是待在家里（stay home），不是住院。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "说话人主要在谈论什么？",
+      "optionTranslationsZh": {
+        "A": "选课。",
+        "B": "课程注册。",
+        "C": "购买课本。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "You can buy your textbooks already."
+      },
+      "reasonZh": "女士先说现在就能买课本（buy your textbooks），最后又说定好课就能买书（get the books），整段对话都在谈买课本，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "定好要上的课（decided what courses）是女士说的买书条件，话题仍落在买书上。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "男士说自己还没注册课程（haven't registered for the courses），这是他担心买不了书的原因，不是谈话的主题。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士周三晚上要做什么？",
+      "optionTranslationsZh": {
+        "A": "去听音乐会。",
+        "B": "演出。",
+        "C": "参观伦敦大学。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I’m going to play at a concert at London University on Wednesday."
+      },
+      "reasonZh": "“演出”就是女士说的周三要在音乐会上演奏（play at a concert），她是登台的人，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "音乐会（concert）确实有，但女士是去演奏（play），不是去当听众。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "伦敦大学（London University）只是音乐会举办的地点，她去那里是为了演出。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "周五晚上 6:20，说话人可能在做什么？",
+      "optionTranslationsZh": {
+        "A": "喝东西。",
+        "B": "看电影。",
+        "C": "在电影院里等候。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Would you like to go for a drink first?"
+      },
+      "reasonZh": "电影七点开始（Seven o'clock），男士提议先去喝点东西（go for a drink first），女士定在六点见面，6:20 正在见面后、开场前，应在喝东西，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "女士说的是在电影院外面碰头（meet outside the cinema），六点见面后先去喝东西，6:20 不在影院里等着。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "谁喜欢女士设计的游戏？",
+      "optionTranslationsZh": {
+        "A": "克兰斯顿先生。",
+        "B": "哈伯德先生。",
+        "C": "克罗斯女士。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Cross really liked the computer game I made."
+      },
+      "reasonZh": "女士说她的计算机老师克罗斯小姐（my computer teacher Miss. Cross）很喜欢她做的电脑游戏，人名与选项一致，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "克兰斯顿先生（Mr. Cranston）是男士的历史老师，他要给男士的爸爸打电话，和游戏无关。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "哈伯德先生（Mr. Hubbard）是女士的英语老师，他给了女士重做作业的机会（a second chance to do my homework）。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士建议男士做什么？",
+      "optionTranslationsZh": {
+        "A": "少做运动。",
+        "B": "写一份额外的报告。",
+        "C": "向克兰斯顿先生道歉。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I wrote an extra report, and he agreed not to call my parents."
+      },
+      "reasonZh": "女士说去年她多写了一份报告（wrote an extra report），老师就没给家长打电话；男士问这招对他管不管用，她说“你应该试一试”（you should try），也就是建议他也写报告，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "男士说的是老师明知他多喜欢运动（how much I like sport）还要打电话，女士没劝他少运动。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "女士提到克兰斯顿先生（Mr. Cranston）时只说他很刻薄（really mean），她给的办法是写报告，不是道歉。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士可能会做什么？",
+      "optionTranslationsZh": {
+        "A": "给他爸爸打电话。",
+        "B": "设计一款游戏。",
+        "C": "和克兰斯顿先生谈谈。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I'll ask him."
+      },
+      "reasonZh": "男士最后说“我去问问他”（I'll ask him），“他”（him）指历史老师克兰斯顿先生，也就是去找他谈补写报告的事，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "给爸爸打电话（call my dad）是历史老师扬言要做的事，不是男士要做的。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "电脑游戏（the computer game I made）是女士做的，男士没说要设计游戏。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士是什么时候结婚的？",
+      "optionTranslationsZh": {
+        "A": "三周前。",
+        "B": "两周前。",
+        "C": "上周。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Three weeks ago."
+      },
+      "reasonZh": "男士以为她上周结婚，女士纠正说是三周前（Three weeks ago），选项沿用原话，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士说的是三周前（Three weeks ago），录音里没有两周这个时间。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "上周（last week）是男士听来的说法，女士随即纠正了。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "这对夫妇为什么在市政厅举行婚礼？",
+      "optionTranslationsZh": {
+        "A": "为了省钱。",
+        "B": "为了邀请朋友。",
+        "C": "为了去度蜜月。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "We are saving to buy a house."
+      },
+      "reasonZh": "男士问她们是不是在中央花园办了大婚礼，女士说没有，只在市政厅登记，因为在攒钱买房子（saving to buy a house），这就是“省钱”，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "请几个朋友（invited a few friends）到家里喝东西是婚后的庆祝安排，不是选市政厅的原因。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "女士说他们根本没度蜜月（did not have a honeymoon），第二天就上班了。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "这段对话发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在公交车站。",
+        "B": "在办公室。",
+        "C": "在咖啡馆。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Ah, here comes my bus."
+      },
+      "reasonZh": "女士说“我的公交车来了”（here comes my bus），可见两人是在车站边等车边聊，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "回去上班（went back to work）说的是婚礼第二天的事，不是两人此刻所在的地方。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "喝一杯（come over for a drink）是男士邀请他们下周到家里来，不是现在的地点。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "两位说话人最可能是什么关系？",
+      "optionTranslationsZh": {
+        "A": "夫妻。",
+        "B": "同学。",
+        "C": "同事。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "You're a graduate and you've been working here more than two years, haven't you?"
+      },
+      "reasonZh": "男士说女士在这里工作两年多了（working here more than two years），后面又说她总抱怨在这里无聊（bored you're here），两人在同一个地方上班，是同事，选 C。"
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士是怎么知道 Systéme 公司的？",
+      "optionTranslationsZh": {
+        "A": "她曾在那里工作。",
+        "B": "她在一次展会上见过它。",
+        "C": "她看到了它的广告。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Wasn't that the company on the stand next to us at last month's fashion fair?"
+      },
+      "reasonZh": "女士一听名字就想起，那是上个月时装展上在他们隔壁展位的公司（on the stand next to us at last month's fashion fair），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "女士说的是来这儿之前在欧莱雅工作过（worked at L'Oreal），不是在 Systéme。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "招聘广告（an advertisement）是男士看到后告诉她的，她听到公司名时想起的是那次展会。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士不擅长什么？",
+      "optionTranslationsZh": {
+        "A": "建网站。",
+        "B": "为媒体写稿。",
+        "C": "制定公关策略。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Well, I don't know a thing about websites, but the rest sounds really interesting."
+      },
+      "reasonZh": "“不擅长建网站”就是女士说的对网站一窍不通（don't know a thing about websites），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "为媒体写文章（writing articles for the media）是广告列出的一项职责，女士说除网站外其余工作都很有意思（the rest sounds really interesting）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "制定公关策略（planning PR strategies）也属于她觉得有意思的“其余工作”（the rest），她没说自己不会。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士建议女士做什么？",
+      "optionTranslationsZh": {
+        "A": "自己读那则广告。",
+        "B": "把那一页用邮件发给他。",
+        "C": "以后再谈这份工作。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I'll email the page to you, and why don't you read it yourself?"
+      },
+      "reasonZh": "男士说要把那一页发给她，“你自己读一读怎么样”（why don't you read it yourself），那一页就是招聘广告，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "发邮件（email the page）是男士自己要做的事，而且是发给女士，不是让女士发给他。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "午饭时再谈（talk about it at lunch time）是女士最后提出的，不是男士的建议。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "关于该公司的产品，我们能知道什么？",
+      "optionTranslationsZh": {
+        "A": "它们在全球时尚界名列前茅。",
+        "B": "它们以 Espassabi 命名。",
+        "C": "它们面向年轻人。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Our customers are young men and women from all walks of life."
+      },
+      "reasonZh": "说话人说顾客是各行各业的年轻男女（young men and women），接着说年龄在 16 到 25 岁，产品面向的就是年轻人，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "说话人说公司位列法国服装业前三（among the French top three），说的是法国，不是全球时尚界第一。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "该公司去年的利润是多少？",
+      "optionTranslationsZh": {
+        "A": "760 万欧元。",
+        "B": "1900 万欧元。",
+        "C": "3000 万欧元。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Last year, we achieved over 190 million euros and produced profit of 7.6 million that is to say"
+      },
+      "reasonZh": "说话人说去年利润是 760 万（profit of 7.6 million），紧接着说这相当于销售额的 4%（4% of sales），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "录音里的另一个钱数是销售额 1.9 亿欧元（over 190 million euros），选项的 1900 万与它差了十倍，而且销售额也不是利润。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "录音里的 300 是员工人数（almost 300 people），不是钱数，录音里没有 3000 万欧元这个数。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "什么会让该公司成为行业领先者？",
+      "optionTranslationsZh": {
+        "A": "它的市场营销。",
+        "B": "它的高额利润。",
+        "C": "它的新设计。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I'm sure this will make as passable the leader of European Fashion market."
+      },
+      "reasonZh": "说话人先说正在打造全新的设计（exciting new designs），接着说这会让公司成为欧洲时装市场的领头羊（the leader），“这”（this）指的就是新设计，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "录音里的“市场”指欧洲时装市场（European Fashion market），是公司想领先的地方，说话人没谈营销。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "利润（profit of 7.6 million）是介绍去年业绩时说的，说话人认为让公司领先的是新设计。"
+        }
+      ]
+    }
+  }
+}

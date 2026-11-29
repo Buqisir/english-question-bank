@@ -1,0 +1,947 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices": {
+      "overview": "文章指出“时间管理”的说法有误导性：时间无法管理，人能管理的只有自己。作者建议养成高效习惯，记录时间、制定日程、保护专注、避免多任务，把时间投入真正重要的事。",
+      "fullTranslationZh": "时间管理常被描述为利用时间做成更多事情、取得理想结果的方式。然而，这种说法有误导性。时间是不可能被管理的。每一天给每个人的都是同样的24小时，所以你真正能管理的是你自己。\n\n我们一天中的很大一部分，从早晨的例行事务到工作流程，都靠习惯运转。通过养成高效的习惯，你会自然而然地把注意力引向影响大的任务，确保力气不只是花在做更多的事上，而是花在把对的事做好上。因此，从仅仅是忙碌转变为真正高效，需要养成一套必不可少的习惯。\n\n你可以先花一周记录自己的时间，真实地、用数据看清你目前的习惯。有了这个认识，就通过制定日程表来安排你的一天。日程表能促使你理清优先事项，并为专注的工作分配特定的时间段。同样关键的是保护你的专注力。把要求高的任务安排在你效率最高的时段，并用视觉信号（如“请勿打扰”的牌子）守住这些时间段，尽量减少干扰。\n\n然而，一个常见的误解是多任务处理能提高效率。实际上，我们所说的多任务处理往往是在任务之间快速切换，这会分散注意力、降低专注度，最终导致结果质量下降。相反，集中精力做一件事会带来好得多的结果。重要的是要认识到，有效自我管理的主要障碍很少是缺少时间。它们通常反而源于缺乏明确的优先事项，或是从未审视过的习惯。\n\n时间和金钱很像，是宝贵而有限的资源。它需要明智地分配，投入到真正重要的事情上。掌握自我管理是提升效率、实现目标的关键。通过有效地管理自己，你能确保你的时间是被投资了，而不只是被花掉了。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1",
+          "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+          "sourceText": "By developing productive habits, you automatically direct your focus toward high-impact tasks, ensuring that efforts are not merely spent on doing more, but on doing the right things well.",
+          "displayText": "By developing productive habits, you automatically direct your focus toward high-impact tasks, ensuring that efforts are not merely spent on doing more, but on doing the right things well.",
+          "relatedQuestionIds": [
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:37"
+          ],
+          "translationZh": "通过养成高效的习惯，你会自然而然地把注意力引向影响大的任务，确保力气不只是花在做更多的事上，而是花在把对的事做好上。",
+          "analysisZh": "主干是 you automatically direct your focus toward high-impact tasks（你自然地把注意力引向影响大的任务）。句首 By developing productive habits 说明靠什么做到；逗号后的 ensuring that... 是现在分词短语，补充这样做带来的结果，that 从句作 ensuring 的宾语。从句里 efforts are spent 是被动结构，not merely on doing more, but on doing the right things well 用 not merely... but... 对比两个都接在 spent 后面的 on 短语：力气不只花在多做事上，而花在把对的事做好上。这句话把上一句“生活靠习惯运转”推进到“好习惯让人做对的事”。",
+          "underlineRanges": [
+            {
+              "start": 33,
+              "end": 93,
+              "quote": "you automatically direct your focus toward high-impact tasks"
+            },
+            {
+              "start": 95,
+              "end": 108,
+              "quote": "ensuring that"
+            },
+            {
+              "start": 121,
+              "end": 187,
+              "quote": "not merely spent on doing more, but on doing the right things well"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+          "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4",
+          "sourceText": "In reality, what we call multitasking is often rapid task-switching, which divides attention, reduces focus, and ultimately leads to lower-quality results.",
+          "displayText": "In reality, what we call multitasking is often rapid task-switching, which divides attention, reduces focus, and ultimately leads to lower-quality results.",
+          "relatedQuestionIds": [
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:39"
+          ],
+          "translationZh": "实际上，我们所说的多任务处理往往是在任务之间快速切换，这会分散注意力、降低专注度，最终导致结果质量下降。",
+          "analysisZh": "主干是 what we call multitasking is often rapid task-switching。主语是 what 引导的主语从句 what we call multitasking（我们所说的多任务处理），is 后的 rapid task-switching 是表语。逗号后的 which 引导非限制性定语从句，修饰 rapid task-switching，从句里有 divides、reduces、leads 三个并列谓语，按“分散注意力 → 降低专注 → 结果变差”层层推进。末尾的 lower-quality results 正是下一句用好得多的结果来反驳的对象。",
+          "underlineRanges": [
+            {
+              "start": 12,
+              "end": 37,
+              "quote": "what we call multitasking"
+            },
+            {
+              "start": 38,
+              "end": 67,
+              "quote": "is often rapid task-switching"
+            },
+            {
+              "start": 75,
+              "end": 154,
+              "quote": "divides attention, reduces focus, and ultimately leads to lower-quality results"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "文章先否定“管理时间”的常见说法，提出真正要管的是自己；接着说明日常靠习惯运转，要靠好习惯做对的事；然后给出记录时间、排日程、保护专注、专注单一任务等具体做法；最后用“时间像钱”的比喻收束，回到管好自己这一中心。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "paragraphIds": [
+              "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1"
+            ],
+            "summary": "提出观点：“时间管理”的说法有误导性，人能管的是自己而不是时间。"
+          },
+          {
+            "unitId": "unit-2",
+            "paragraphIds": [
+              "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2"
+            ],
+            "summary": "说明习惯是自我管理的关键，从忙碌转向高效要靠养成一套关键习惯。"
+          },
+          {
+            "unitId": "unit-3",
+            "paragraphIds": [
+              "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:3",
+              "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4"
+            ],
+            "summary": "给出具体做法：记录时间、制定日程、保护专注；并纠正多任务能提高效率的误解，指出障碍在于缺乏优先事项或习惯。"
+          },
+          {
+            "unitId": "unit-4",
+            "paragraphIds": [
+              "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:5"
+            ],
+            "summary": "用“时间像钱”作比收尾，强调管好自己，时间才是被投资而不只是被花掉。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "B": {
+          "target": 40,
+          "secondary": 36,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项复现第 40 题空前的 achieving goals，看似顺着目标往下说。但空前刚说 Mastering self-management 是关键，结尾该收在管好自己、用好时间上，选项却转去感叹实现目标不容易，口气相反。放进第 36 题也接不上：空后 It is impossible to manage time 需要先有一句转折，选项既不转折也不谈时间。",
+          "quotes": [
+            "achieving goals",
+            "Mastering self-management",
+            "It is impossible to manage time"
+          ]
+        },
+        "C": {
+          "target": 37,
+          "secondary": null,
+          "kind": "shadow",
+          "shadowOf": "F",
+          "shared": [
+            "habits"
+          ],
+          "text": "选项和第 37 题空后的 productive habits 都谈习惯，像在开启讲习惯的一段。但空后说养成好习惯后 you automatically direct your focus，是自然而然的结果，选项却说好习惯靠强迫养成；开头的 Anyway 也找不到要撇开的话题。",
+          "quotes": [
+            "productive habits",
+            "you automatically direct your focus",
+            "Anyway"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 85,
+              "quote": "时间管理常被描述为利用时间做成更多事情、取得理想结果的方式。然而，这种说法有误导性。时间是不可能被管理的。每一天给每个人的都是同样的24小时，所以你真正能管理的是你自己。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2"
+              ],
+              "start": 87,
+              "end": 209,
+              "quote": "我们一天中的很大一部分，从早晨的例行事务到工作流程，都靠习惯运转。通过养成高效的习惯，你会自然而然地把注意力引向影响大的任务，确保力气不只是花在做更多的事上，而是花在把对的事做好上。因此，从仅仅是忙碌转变为真正高效，需要养成一套必不可少的习惯。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:3"
+              ],
+              "start": 211,
+              "end": 361,
+              "quote": "你可以先花一周记录自己的时间，真实地、用数据看清你目前的习惯。有了这个认识，就通过制定日程表来安排你的一天。日程表能促使你理清优先事项，并为专注的工作分配特定的时间段。同样关键的是保护你的专注力。把要求高的任务安排在你效率最高的时段，并用视觉信号（如“请勿打扰”的牌子）守住这些时间段，尽量减少干扰。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4"
+              ],
+              "start": 363,
+              "end": 515,
+              "quote": "然而，一个常见的误解是多任务处理能提高效率。实际上，我们所说的多任务处理往往是在任务之间快速切换，这会分散注意力、降低专注度，最终导致结果质量下降。相反，集中精力做一件事会带来好得多的结果。重要的是要认识到，有效自我管理的主要障碍很少是缺少时间。它们通常反而源于缺乏明确的优先事项，或是从未审视过的习惯。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:5"
+              ],
+              "start": 517,
+              "end": 609,
+              "quote": "时间和金钱很像，是宝贵而有限的资源。它需要明智地分配，投入到真正重要的事情上。掌握自我管理是提升效率、实现目标的关键。通过有效地管理自己，你能确保你的时间是被投资了，而不只是被花掉了。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:blank:paper-mock-2026-01-shandong-jinan-gaosan-first:36",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1",
+            "text": "Time management is often described as the way you use time to get more done and achieve desired results. However, the phrase is misleading. It is impossible to manage time. Each day offers everyone the same 24 hours, so what you can truly manage is yourself."
+          },
+          {
+            "textId": "completed:blank:paper-mock-2026-01-shandong-jinan-gaosan-first:37",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+            "text": "A huge part of our day, from morning routine to work processes, runs on habits. By developing productive habits, you automatically direct your focus toward high-impact tasks, ensuring that efforts are not merely spent on doing more, but on doing the right things well. Therefore, shifting from being merely busy to being genuinely productive requires forming a set of essential habits."
+          },
+          {
+            "textId": "completed:blank:paper-mock-2026-01-shandong-jinan-gaosan-first:38",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:3",
+            "text": "You may begin by tracking your time for a week to gain an honest, data-driven picture of your current habits. With this insight, structure your day by creating a schedule. It helps force you to clarify priorities and allocate（分配） specific blocks of time for focused work. Equally critical is protecting your focus. Schedule demanding tasks for your peak productivity hours and defend these blocks using visual signals (e.g. “Do not disturb” signs) to minimize interruptions."
+          },
+          {
+            "textId": "completed:blank:paper-mock-2026-01-shandong-jinan-gaosan-first:39",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4",
+            "text": "However, a common misconception is that multitasking enhances productivity. In reality, what we call multitasking is often rapid task-switching, which divides attention, reduces focus, and ultimately leads to lower-quality results. Instead, concentrated effort on one task produces far superior outcomes. It’s important to recognize that the primary barriers to effective self-management are rarely a lack of time. Rather, they typically arise from a lack of clear priorities or unexamined habits."
+          },
+          {
+            "textId": "completed:blank:paper-mock-2026-01-shandong-jinan-gaosan-first:40",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:5",
+            "text": "Time, much like money, is a valuable and limited resource. It demands wise allocation and investment in what truly matters. Mastering self-management is key to unlocking enhanced productivity and achieving goals. By managing yourself effectively, you ensure your time is invested, not just spent."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-2026-01-shandong-jinan-gaosan-first:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1",
+                "start": 112,
+                "end": 144,
+                "quote": "It is impossible to manage time."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1",
+                "start": 42,
+                "end": 53,
+                "quote": "时间是不可能被管理的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-2026-01-shandong-jinan-gaosan-first:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+                "start": 7,
+                "end": 100,
+                "quote": "By developing productive habits, you automatically direct your focus toward high-impact tasks"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+                "start": 33,
+                "end": 62,
+                "quote": "通过养成高效的习惯，你会自然而然地把注意力引向影响大的任务"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-2026-01-shandong-jinan-gaosan-first:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:3",
+                "start": 47,
+                "end": 108,
+                "quote": "to gain an honest, data-driven picture of your current habits"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:3",
+                "start": 15,
+                "end": 30,
+                "quote": "真实地、用数据看清你目前的习惯"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-2026-01-shandong-jinan-gaosan-first:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4",
+                "start": 145,
+                "end": 230,
+                "quote": "which divides attention, reduces focus, and ultimately leads to lower-quality results"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4",
+                "start": 49,
+                "end": 73,
+                "quote": "这会分散注意力、降低专注度，最终导致结果质量下降"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-2026-01-shandong-jinan-gaosan-first:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:5",
+                "start": 59,
+                "end": 123,
+                "quote": "It demands wise allocation and investment in what truly matters."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:5",
+                "start": 18,
+                "end": 39,
+                "quote": "它需要明智地分配，投入到真正重要的事情上。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-2026-01-shandong-jinan-gaosan-first:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:36"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-2026-01-shandong-jinan-gaosan-first:36",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1",
+                "start": 105,
+                "end": 139,
+                "quote": "However, the phrase is misleading."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1",
+                "start": 30,
+                "end": 42,
+                "quote": "然而，这种说法有误导性。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-2026-01-shandong-jinan-gaosan-first:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:37"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-2026-01-shandong-jinan-gaosan-first:37",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+                "start": 0,
+                "end": 79,
+                "quote": "A huge part of our day, from morning routine to work processes, runs on habits."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+                "start": 0,
+                "end": 33,
+                "quote": "我们一天中的很大一部分，从早晨的例行事务到工作流程，都靠习惯运转。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-2026-01-shandong-jinan-gaosan-first:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:38"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-2026-01-shandong-jinan-gaosan-first:38",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:3",
+                "start": 110,
+                "end": 171,
+                "quote": "With this insight, structure your day by creating a schedule."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:3",
+                "start": 31,
+                "end": 54,
+                "quote": "有了这个认识，就通过制定日程表来安排你的一天。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-2026-01-shandong-jinan-gaosan-first:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:39"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-2026-01-shandong-jinan-gaosan-first:39",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4",
+                "start": 232,
+                "end": 304,
+                "quote": "Instead, concentrated effort on one task produces far superior outcomes."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4",
+                "start": 74,
+                "end": 95,
+                "quote": "相反，集中精力做一件事会带来好得多的结果。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-2026-01-shandong-jinan-gaosan-first:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:40"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-2026-01-shandong-jinan-gaosan-first:40",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:5",
+                "start": 213,
+                "end": 296,
+                "quote": "By managing yourself effectively, you ensure your time is invested, not just spent."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:5",
+                "start": 59,
+                "end": 92,
+                "quote": "通过有效地管理自己，你能确保你的时间是被投资了，而不只是被花掉了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:37"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+                "start": 7,
+                "end": 195,
+                "quote": "By developing productive habits, you automatically direct your focus toward high-impact tasks, ensuring that efforts are not merely spent on doing more, but on doing the right things well."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+                "start": 33,
+                "end": 91,
+                "quote": "通过养成高效的习惯，你会自然而然地把注意力引向影响大的任务，确保力气不只是花在做更多的事上，而是花在把对的事做好上。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:39"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4",
+                "start": 76,
+                "end": 231,
+                "quote": "In reality, what we call multitasking is often rapid task-switching, which divides attention, reduces focus, and ultimately leads to lower-quality results."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4",
+                "start": 22,
+                "end": 74,
+                "quote": "实际上，我们所说的多任务处理往往是在任务之间快速切换，这会分散注意力、降低专注度，最终导致结果质量下降。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:36": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "Time management",
+        "often described as",
+        "It is impossible to manage time",
+        "what you can truly manage is yourself"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:1",
+        "beforeQuote": "Time management is often described as the way you use time to get more done and achieve desired results.",
+        "afterQuote": "It is impossible to manage time."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "However",
+          "signalSide": "option",
+          "targetText": "often described as",
+          "relation": "However 把空前的常见说法转向空后的否定。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "the phrase",
+          "signalSide": "option",
+          "targetText": "Time management",
+          "relation": "the phrase 指空前 Time management 这个说法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "It is impossible to manage time",
+          "signalSide": "context-after",
+          "targetText": "misleading",
+          "relation": "空后直接否定“管理时间”，说明前面的说法确实误导人。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "often described as",
+          "signalSide": "context-before",
+          "targetText": "the phrase",
+          "relation": "often described as 引出别人的说法，后面才好评价这个说法。"
+        }
+      ],
+      "lock": [
+        "However",
+        "the phrase",
+        "impossible to manage time"
+      ],
+      "find": {
+        "text": "空后 \"It is impossible to manage time\" 推翻空前对 \"Time management\" 的定义，中间缺一句转折，只有 A 用 \"However\" 评价 \"the phrase\"。",
+        "quotes": [
+          "It is impossible to manage time",
+          "Time management",
+          "However",
+          "the phrase"
+        ]
+      },
+      "explain": "空前摆出一般人对时间管理的定义，这句先表态把它推翻，空后两句补上理由：人人每天都是24小时，真正能管的是自己。全文“管自己而不是管时间”的观点从这里立起来。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Time management is often described as",
+            "optionSide": "the phrase",
+            "relation": "选项用 the phrase 回指空前被描述的“时间管理”这个说法。"
+          },
+          {
+            "contextSide": "It is impossible to manage time",
+            "optionSide": "However ... misleading",
+            "relation": "空后否定能管理时间，正是选项说这个说法误导人的理由。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "空前摆出一般人对时间管理的定义，这句先表态把它推翻，空后两句补上理由：人人每天都是24小时，真正能管的是自己。全文“管自己而不是管时间”的观点从这里立起来。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:37": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:37",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [],
+      "topicClues": [
+        "productive habits",
+        "automatically direct your focus",
+        "high-impact tasks",
+        "essential habits"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:2",
+        "beforeQuote": "",
+        "afterQuote": "By developing productive habits, you automatically direct your focus toward high-impact tasks"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "runs on habits",
+          "signalSide": "option",
+          "targetText": "productive habits",
+          "relation": "选项先说日常靠习惯运转，空后接着讲养成高效习惯。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "productive habits",
+          "signalSide": "context-after",
+          "targetText": "habits",
+          "relation": "空后 productive habits 复现选项里的 habits。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "automatically",
+          "signalSide": "context-after",
+          "targetText": "runs on habits",
+          "relation": "automatically 说明习惯让人不用刻意就能做到，和“日常靠习惯运转”一致。"
+        }
+      ],
+      "lock": [
+        "runs on habits",
+        "productive habits",
+        "automatically"
+      ],
+      "find": {
+        "text": "空后 \"By developing productive habits\" 说好习惯让人 \"automatically\" 聚焦，空里先要说日常 \"runs on habits\"；C 说习惯靠强迫，方向相反。",
+        "quotes": [
+          "By developing productive habits",
+          "automatically",
+          "runs on habits"
+        ]
+      },
+      "explain": "上一段落在“真正能管的是自己”，这句把“自己”落到每天靠习惯运转的日常上，本段才能接着讲养成高效习惯的好处，并在段尾得出要养成一套关键习惯。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "By developing productive habits",
+            "optionSide": "runs on habits",
+            "relation": "先说生活离不开习惯，再说养成好习惯的效果。"
+          },
+          {
+            "contextSide": "automatically direct your focus",
+            "optionSide": "from morning routine to work processes",
+            "relation": "习惯覆盖日常各环节，所以能自然地引导注意力。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "上一段落在“真正能管的是自己”，这句把“自己”落到每天靠习惯运转的日常上，本段才能接着讲养成高效习惯的好处，并在段尾得出要养成一套关键习惯。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "C",
+          "reason": "选项和第 37 题空后的 productive habits 都谈习惯，像在开启讲习惯的一段。但空后说养成好习惯后 you automatically direct your focus，是自然而然的结果，选项却说好习惯靠强迫养成；开头的 Anyway 也找不到要撇开的话题。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:38": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:38",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "tracking your time for a week",
+        "data-driven picture",
+        "clarify priorities",
+        "specific blocks of time"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:3",
+        "beforeQuote": "You may begin by tracking your time for a week to gain an honest, data-driven picture of your current habits.",
+        "afterQuote": "It helps force you to clarify priorities and allocate（分配） specific blocks of time for focused work."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "this insight",
+          "signalSide": "option",
+          "targetText": "data-driven picture of your current habits",
+          "relation": "this insight 回指空前记录时间后得到的认识。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "data-driven picture",
+          "signalSide": "context-before",
+          "targetText": "this insight",
+          "relation": "空前得到的“数据画像”就是选项说的这个认识。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "It helps",
+          "signalSide": "context-after",
+          "targetText": "a schedule",
+          "relation": "空后 It 指选项里的 a schedule。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "specific blocks of time",
+          "signalSide": "context-after",
+          "targetText": "structure your day",
+          "relation": "给专注工作划出时间段，正是排日程要做的事。"
+        }
+      ],
+      "lock": [
+        "this insight",
+        "data-driven picture",
+        "It helps"
+      ],
+      "find": {
+        "text": "空前记录时间得到 \"data-driven picture\"，D 的 \"this insight\" 回指它；空后 \"It helps\" 的 It 指 D 里的日程表。",
+        "quotes": [
+          "data-driven picture",
+          "this insight",
+          "It helps"
+        ]
+      },
+      "explain": "空前是第一步：记录一周，看清现状；这句是第二步：据此排出日程；空后说日程能逼人理清主次、给专注工作划出时段，下文再转到保护专注。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "an honest, data-driven picture of your current habits",
+            "optionSide": "With this insight",
+            "relation": "先看清现状，再据此安排。"
+          },
+          {
+            "contextSide": "allocate（分配） specific blocks of time",
+            "optionSide": "creating a schedule",
+            "relation": "排日程就是给任务分配时间段。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "空前是第一步：记录一周，看清现状；这句是第二步：据此排出日程；空后说日程能逼人理清主次、给专注工作划出时段，下文再转到保护专注。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:39": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:39",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "multitasking",
+        "rapid task-switching",
+        "divides attention",
+        "reduces focus",
+        "lower-quality results"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:4",
+        "beforeQuote": "In reality, what we call multitasking is often rapid task-switching, which divides attention, reduces focus, and ultimately leads to lower-quality results.",
+        "afterQuote": "It’s important to recognize that the primary barriers to effective self-management are rarely a lack of time."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Instead",
+          "signalSide": "option",
+          "targetText": "rapid task-switching",
+          "relation": "Instead 引出与频繁切换任务相反的做法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "one task",
+          "signalSide": "option",
+          "targetText": "rapid task-switching",
+          "relation": "one task 和空前在多个任务间切换形成对照。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "far superior outcomes",
+          "signalSide": "option",
+          "targetText": "lower-quality results",
+          "relation": "好得多的结果对应空前质量更低的结果。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "lower-quality results",
+          "signalSide": "context-before",
+          "targetText": "far superior outcomes",
+          "relation": "空前说多任务结果变差，选项反过来说专注结果更好。"
+        }
+      ],
+      "lock": [
+        "Instead",
+        "lower-quality results",
+        "far superior outcomes"
+      ],
+      "find": {
+        "text": "空前说多任务只是 \"rapid task-switching\"，导致 \"lower-quality results\"；E 用 \"Instead\" 反过来说专注一件事 \"far superior outcomes\"。",
+        "quotes": [
+          "rapid task-switching",
+          "lower-quality results",
+          "Instead",
+          "far superior outcomes"
+        ]
+      },
+      "explain": "空前揭穿多任务的真相：来回切换、分散注意、结果变差；这句给出正面做法，用同一把尺子“结果好坏”衡量专注。空后话题从多任务转到自我管理的真正障碍。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "rapid task-switching",
+            "optionSide": "concentrated effort on one task",
+            "relation": "一个在多个任务间切换，一个专注一件事。"
+          },
+          {
+            "contextSide": "lower-quality results",
+            "optionSide": "far superior outcomes",
+            "relation": "结果一差一好，形成对比。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "空前揭穿多任务的真相：来回切换、分散注意、结果变差；这句给出正面做法，用同一把尺子“结果好坏”衡量专注。空后话题从多任务转到自我管理的真正障碍。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:40": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:40",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.summary",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [],
+      "topicClues": [
+        "much like money",
+        "valuable and limited resource",
+        "investment",
+        "Mastering self-management"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:5",
+        "beforeQuote": "Time, much like money, is a valuable and limited resource. It demands wise allocation and investment in what truly matters. Mastering self-management is key to unlocking enhanced productivity and achieving goals.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "investment",
+          "signalSide": "context-before",
+          "targetText": "invested",
+          "relation": "空前说时间需要投资，选项说时间被投资而不是被花掉。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "invested, not just spent",
+          "signalSide": "option",
+          "targetText": "much like money",
+          "relation": "投资和花掉都是说钱的词，接住空前把时间比作钱。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Mastering self-management",
+          "signalSide": "context-before",
+          "targetText": "managing yourself effectively",
+          "relation": "选项 managing yourself effectively 复述空前的掌握自我管理。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "managing yourself effectively",
+          "signalSide": "option",
+          "targetText": "Mastering self-management",
+          "relation": "选项用“管好自己”作条件，回应空前的自我管理。"
+        }
+      ],
+      "lock": [
+        "investment",
+        "self-management",
+        "invested, not just spent"
+      ],
+      "find": {
+        "text": "空前把时间比作钱，要求 \"investment\"，又说 \"Mastering self-management\" 是关键；G 用 \"invested, not just spent\" 把两层合起来。",
+        "quotes": [
+          "investment",
+          "Mastering self-management",
+          "invested, not just spent"
+        ]
+      },
+      "explain": "本段先用钱作比，再点出自我管理是关键；这句把两层合在一起收尾：管好自己，时间就从“花掉”变成“投资”，也回到文章开头“能管的只有自己”的观点。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "much like money / investment",
+            "optionSide": "invested, not just spent",
+            "relation": "沿用“时间像钱”的比喻收尾。"
+          },
+          {
+            "contextSide": "Mastering self-management",
+            "optionSide": "By managing yourself effectively",
+            "relation": "同一意思换个说法，点明全文中心。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "本段先用钱作比，再点出自我管理是关键；这句把两层合在一起收尾：管好自己，时间就从“花掉”变成“投资”，也回到文章开头“能管的只有自己”的观点。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "B",
+          "reason": "选项复现第 40 题空前的 achieving goals，看似顺着目标往下说。但空前刚说 Mastering self-management 是关键，结尾该收在管好自己、用好时间上，选项却转去感叹实现目标不容易，口气相反。放进第 36 题也接不上：空后 It is impossible to manage time 需要先有一句转折，选项既不转折也不谈时间。"
+        }
+      ]
+    }
+  }
+}

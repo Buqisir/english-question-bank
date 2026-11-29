@@ -1,0 +1,759 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d": {
+      "overview": "文章借“鸵鸟把头埋进沙里”引出人的信息回避行为，介绍一项儿童分糖实验：孩子越大越回避同伴信息，以保持自己显得公平；作者指出回避有长期代价，呼吁找回童年的好奇心。",
+      "fullTranslationZh": "我们都听说过，鸵鸟遇到危险时会把头埋进沙子里。虽然鸵鸟其实并不这样做，但这一说法正映照出人类的一种常见行为——“信息回避”，即主动避开那些唾手可得且与自身密切相关的信息。可是，我们为什么会从天生好奇的孩子，变成有选择地回避信息的人呢？\n2025年一项题为《变成鸵鸟》的研究探讨了这个问题。研究人员让5至10岁的儿童玩一个游戏，游戏中设计了两种分糖方案：每人平分，或者一人分得多、一人分得少。大多数孩子选择了后者，并拿走了多的那份。随后，研究人员问他们是否想知道同伴还剩多少颗糖。结果很有意思：年龄较小的孩子表现出强烈的好奇心，主动打听同伴的情况；而年龄较大的孩子却越来越多地选择回避。\n研究人员解释说，随着孩子长大，他们会更在意让自己心里踏实，即使他们的行为可能并不道德。通过回避同伴的信息，他们往往能保持一种公平感，或者至少显得公平。这种策略让他们更容易在满足个人利益的同时不感到内疚。研究人员指出，成年人在各种现实情境中也常常使用同样的办法。\n然而，回避会带来长期代价。逃避健康检查也许能暂时缓解焦虑，却可能在日后招致严重的健康问题。回避艰难的谈话也许能避免一时的冲突，却很可能让人困在不如意的关系中。研究人员警告说：“一再回避不同的观点，我们就会养成回避的习惯，久而久之，这种习惯会固化为僵化的思维模式。”\n难怪研究人员把这称为人类的一个根本矛盾：我们在人生之初是好奇的探索者，渴望尽可能吸收一切知识；然而，在成长的某个阶段，我们却学会了像鸵鸟一样把头埋进沙子里。不过，这种舒适的逃避会左右我们的选择，决定我们的人生走向。认识到这一点，是重拾我们幼年时那份勇敢好奇心的第一步。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-1",
+          "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+          "sourceText": "While untrue for the ostriches, it mirrors a common human behavior called “information avoidance” – the active choice to turn away from the freely available information highly relevant to ourselves.",
+          "displayText": "While untrue for the ostriches, it mirrors a common human behavior called “information avoidance” – the active choice to turn away from the freely available information highly relevant to ourselves.",
+          "relatedQuestionIds": [
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:32"
+          ],
+          "translationZh": "虽然鸵鸟其实并不这样做，但这一说法正映照出人类的一种常见行为——“信息回避”，即主动避开那些唾手可得且与自身密切相关的信息。",
+          "analysisZh": "While untrue for the ostriches 是省略的让步状语，补全是 While it is untrue for the ostriches（虽然对鸵鸟来说并不属实）。主干是 it mirrors a common human behavior，it 指上一句“鸵鸟遇险埋头”的说法；called “information avoidance” 是过去分词短语，修饰 behavior，给这种行为命名。破折号后的 the active choice to turn away from … 是同位语，解释信息回避是什么；highly relevant to ourselves 修饰 information。第32题问作者怎样引出信息回避，关键就是 mirrors：拿鸵鸟埋头比喻人的行为。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 30,
+              "quote": "While untrue for the ostriches"
+            },
+            {
+              "start": 32,
+              "end": 66,
+              "quote": "it mirrors a common human behavior"
+            },
+            {
+              "start": 100,
+              "end": 117,
+              "quote": "the active choice"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-2",
+          "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3",
+          "sourceText": "Researchers explained as children grow older, they become more concerned with feeling at ease – even if their actions might not be moral.",
+          "displayText": "Researchers explained as children grow older, they become more concerned with feeling at ease – even if their actions might not be moral.",
+          "relatedQuestionIds": [
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:33"
+          ],
+          "translationZh": "研究人员解释说，随着孩子长大，他们会更在意让自己心里踏实，即使他们的行为可能并不道德。",
+          "analysisZh": "主干是 Researchers explained，后面省略了宾语从句的连接词 that，宾语从句是 as children grow older, they become more concerned with feeling at ease：as 引导时间状语从句，意为“随着”，从句的主干是 they become more concerned with feeling at ease（他们更在意心里踏实）。破折号后的 even if 引出让步，说明即使行为不道德，他们也更看重自己舒坦。这句和下一句合起来，回答了第33题年长孩子为什么回避信息。",
+          "underlineRanges": [
+            {
+              "start": 22,
+              "end": 44,
+              "quote": "as children grow older"
+            },
+            {
+              "start": 46,
+              "end": 93,
+              "quote": "they become more concerned with feeling at ease"
+            },
+            {
+              "start": 96,
+              "end": 103,
+              "quote": "even if"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1"
+              ],
+              "start": 0,
+              "end": 117,
+              "quote": "我们都听说过，鸵鸟遇到危险时会把头埋进沙子里。虽然鸵鸟其实并不这样做，但这一说法正映照出人类的一种常见行为——“信息回避”，即主动避开那些唾手可得且与自身密切相关的信息。可是，我们为什么会从天生好奇的孩子，变成有选择地回避信息的人呢？"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:2"
+              ],
+              "start": 118,
+              "end": 292,
+              "quote": "2025年一项题为《变成鸵鸟》的研究探讨了这个问题。研究人员让5至10岁的儿童玩一个游戏，游戏中设计了两种分糖方案：每人平分，或者一人分得多、一人分得少。大多数孩子选择了后者，并拿走了多的那份。随后，研究人员问他们是否想知道同伴还剩多少颗糖。结果很有意思：年龄较小的孩子表现出强烈的好奇心，主动打听同伴的情况；而年龄较大的孩子却越来越多地选择回避。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3"
+              ],
+              "start": 293,
+              "end": 423,
+              "quote": "研究人员解释说，随着孩子长大，他们会更在意让自己心里踏实，即使他们的行为可能并不道德。通过回避同伴的信息，他们往往能保持一种公平感，或者至少显得公平。这种策略让他们更容易在满足个人利益的同时不感到内疚。研究人员指出，成年人在各种现实情境中也常常使用同样的办法。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4"
+              ],
+              "start": 424,
+              "end": 556,
+              "quote": "然而，回避会带来长期代价。逃避健康检查也许能暂时缓解焦虑，却可能在日后招致严重的健康问题。回避艰难的谈话也许能避免一时的冲突，却很可能让人困在不如意的关系中。研究人员警告说：“一再回避不同的观点，我们就会养成回避的习惯，久而久之，这种习惯会固化为僵化的思维模式。”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5"
+              ],
+              "start": 557,
+              "end": 691,
+              "quote": "难怪研究人员把这称为人类的一个根本矛盾：我们在人生之初是好奇的探索者，渴望尽可能吸收一切知识；然而，在成长的某个阶段，我们却学会了像鸵鸟一样把头埋进沙子里。不过，这种舒适的逃避会左右我们的选择，决定我们的人生走向。认识到这一点，是重拾我们幼年时那份勇敢好奇心的第一步。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-d-ss-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:32"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+                "start": 87,
+                "end": 285,
+                "quote": "While untrue for the ostriches, it mirrors a common human behavior called “information avoidance” – the active choice to turn away from the freely available information highly relevant to ourselves."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p1",
+                "start": 23,
+                "end": 85,
+                "quote": "虽然鸵鸟其实并不这样做，但这一说法正映照出人类的一种常见行为——“信息回避”，即主动避开那些唾手可得且与自身密切相关的信息。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-d-ss-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:33"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3",
+                "start": 0,
+                "end": 137,
+                "quote": "Researchers explained as children grow older, they become more concerned with feeling at ease – even if their actions might not be moral."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p3",
+                "start": 0,
+                "end": 43,
+                "quote": "研究人员解释说，随着孩子长大，他们会更在意让自己心里踏实，即使他们的行为可能并不道德。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-d-q32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+                "start": 0,
+                "end": 86,
+                "quote": "We’ve all heard that ostriches（鸵鸟）bury their heads in the sand when danger approaches."
+              },
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+                "start": 87,
+                "end": 153,
+                "quote": "While untrue for the ostriches, it mirrors a common human behavior"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p1",
+                "start": 0,
+                "end": 23,
+                "quote": "我们都听说过，鸵鸟遇到危险时会把头埋进沙子里。"
+              },
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p1",
+                "start": 23,
+                "end": 53,
+                "quote": "虽然鸵鸟其实并不这样做，但这一说法正映照出人类的一种常见行为"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-d-q33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3",
+                "start": 179,
+                "end": 244,
+                "quote": "they tend to keep a sense of fairness, or at least appearing fair"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p3",
+                "start": 53,
+                "end": 74,
+                "quote": "他们往往能保持一种公平感，或者至少显得公平"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-d-q34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4",
+                "start": 0,
+                "end": 34,
+                "quote": "Yet avoidance has long-term costs."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p4",
+                "start": 0,
+                "end": 13,
+                "quote": "然而，回避会带来长期代价。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-d-q35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+                "start": 0,
+                "end": 86,
+                "quote": "We’ve all heard that ostriches（鸵鸟）bury their heads in the sand when danger approaches."
+              },
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5",
+                "start": 207,
+                "end": 262,
+                "quote": "we learn to stick our heads in the sand like an ostrich"
+              },
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5",
+                "start": 361,
+                "end": 471,
+                "quote": "Recognizing this is the first step toward reclaiming the courageous curiosity that defines our earliest years."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p1",
+                "start": 0,
+                "end": 23,
+                "quote": "我们都听说过，鸵鸟遇到危险时会把头埋进沙子里。"
+              },
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p5",
+                "start": 59,
+                "end": 77,
+                "quote": "我们却学会了像鸵鸟一样把头埋进沙子里"
+              },
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d-p5",
+                "start": 107,
+                "end": 134,
+                "quote": "认识到这一点，是重拾我们幼年时那份勇敢好奇心的第一步。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先用鸵鸟埋头的说法引出“信息回避”并提出问题，再用一项儿童实验说明孩子长大后开始回避信息，接着解释其原因，然后列举回避的长期代价，最后总结这一矛盾并呼吁找回好奇心。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+            "summary": "借鸵鸟遇险埋头的说法引出人类的“信息回避”，并提出人为何从好奇的孩子变成回避信息的人。",
+            "function": "引出话题，提出问题"
+          },
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:2",
+            "summary": "2025年的研究让5至10岁儿童分糖：年幼的孩子主动打听同伴剩多少，年长的孩子越来越回避。",
+            "function": "用实验结果回应开头的问题"
+          },
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3",
+            "summary": "研究者解释：孩子长大后更在意心安，回避同伴信息能让自己保持公平感，满足私利时不感到内疚；成年人也常这样做。",
+            "function": "解释回避信息的原因"
+          },
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4",
+            "summary": "回避有长期代价：逃避体检可能拖出健康问题，回避难谈的话会困在不如意的关系里，一再回避不同观点会让思维僵化。",
+            "function": "列举回避的后果"
+          },
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5",
+            "summary": "人从好奇的探索者变成埋头的鸵鸟是根本矛盾，这种逃避会影响人生，认识到这点才能找回童年的好奇心。",
+            "function": "总结全文，提出呼吁"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:32": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "comparison"
+      },
+      "questionFocus": "判断作者在开头用什么方法引出“信息回避”这一概念。",
+      "stemTranslationZh": "第1段中作者是如何引出“信息回避”的？",
+      "locateBy": "stem",
+      "locateFindZh": "it 指什么，往前一句看",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "使用比喻。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+              "quote": "While untrue for the ostriches, it mirrors a common human behavior",
+              "anchor": "it mirrors a common human behavior"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+              "quote": "We’ve all heard that ostriches（鸵鸟）bury their heads in the sand when danger approaches.",
+              "anchor": "bury their heads in the sand"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "提供统计数据。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "By offering statistics.",
+            "explanation": "[[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1]] 里没有任何数字或调查数据；5到10岁这类数字出自 [[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:2]] 介绍的研究，那是后面的内容。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "摆出论点。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "By showing an argument.",
+            "explanation": "[[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1]] 最后提出的是一个问题（why do we change from naturally curious children into selective information avoiders?），用来引出下文的研究，作者并没有先摆出论点再去论证。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "举例子。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "While untrue for the ostriches, it mirrors a common human behavior",
+            "sourceEntity": "ostriches",
+            "optionText": "By giving an example.",
+            "optionEntity": "an example",
+            "explanation": "鸵鸟埋头不是人回避信息的一个实例，作者还特意说明这对鸵鸟并不属实（untrue for the ostriches），只是借它的形象来比喻人的行为。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+              "quote": "While untrue for the ostriches, it mirrors a common human behavior",
+              "anchor": "ostriches"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "information avoidance",
+          "sourceRole": "stem",
+          "targetText": "While untrue for the ostriches, it mirrors a common human behavior called “information avoidance” – the active choice to turn away from the freely available information highly relevant to ourselves.",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+          "relationType": "locationCue",
+          "answerText": "While untrue for the ostriches, it mirrors a common human behavior",
+          "note": "题干 information avoidance 原词出现在原文。"
+        },
+        {
+          "sourceText": "using a metaphor",
+          "sourceRole": "correctOption",
+          "targetText": "it mirrors a common human behavior",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+          "relationType": "paraphrase",
+          "note": "作者先说鸵鸟遇险把头埋进沙里，再说这个说法虽不符合鸵鸟的实际，却正像（mirrors）人类的一种行为，是用鸵鸟埋头来比喻人主动回避信息，选 A。[[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5|stick our heads in the sand like an ostrich]] 又用回了这个比喻。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:33": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出研究者对年长儿童回避同伴信息的解释。",
+      "stemTranslationZh": "年龄较大的孩子为什么回避同伴的信息？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "维护良好的自我形象。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3",
+              "quote": "they tend to keep a sense of fairness, or at least appearing fair",
+              "anchor": "keep a sense of fairness"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "保护他人的利益。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "This strategy makes it easier to act in satisfying personal interests without feeling guilty.",
+            "sourceEntity": "personal interests",
+            "optionText": "To safeguard others’ interests.",
+            "optionEntity": "others’ interests",
+            "explanation": "原文说回避信息让孩子更心安理得地满足自己的利益（satisfying personal interests），他们维护的是自己的利益，不是别人的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3",
+              "quote": "This strategy makes it easier to act in satisfying personal interests without feeling guilty.",
+              "anchor": "personal interests"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "保持他们的内疚感。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "This strategy makes it easier to act in satisfying personal interests without feeling guilty.",
+            "sourceHighlight": "without feeling guilty",
+            "optionText": "To sustain their sense of guilt.",
+            "optionHighlight": "sustain their sense of guilt",
+            "explanation": "原文说这样做是为了不感到内疚（without feeling guilty），选项说成保持内疚感，正好反了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3",
+              "quote": "This strategy makes it easier to act in satisfying personal interests without feeling guilty.",
+              "anchor": "without feeling guilty"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "遵守游戏规则。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To obey the rules of the game.",
+            "explanation": "游戏只让孩子在两种分糖方案里选一种，问他们想不想知道同伴剩几颗糖时，选择是自由的；原文没说回避是为了守规则。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "their partner’s information",
+          "sourceRole": "stem",
+          "targetText": "By avoiding their partner’s information, they tend to keep a sense of fairness, or at least appearing fair.",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3",
+          "relationType": "locationCue",
+          "answerText": "keep a sense of fairness, or at least appearing fair",
+          "note": "题干 their partner’s information 原词出现在原文。"
+        },
+        {
+          "sourceText": "maintain a nice self-image",
+          "sourceRole": "correctOption",
+          "targetText": "keep a sense of fairness, or at least appearing fair",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3",
+          "relationType": "paraphrase",
+          "note": "选项的“维护良好的自我形象”（maintain a nice self-image）概括了原文的“保持公平感，至少显得公平”（keep a sense of fairness, or at least appearing fair）：不去看同伴剩多少，自己就仍觉得是个公平的人，在别人眼里也像个公平的人，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:34": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "paragraph-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括题目指定的那一段主要讲什么。",
+      "stemTranslationZh": "第4段主要讲了什么？",
+      "locateBy": "passage",
+      "locateFindZh": "读 [[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4]] 开头的 Yet 句，再看后面几个例子都在说什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "回避行为的后果。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4",
+              "quote": "Yet avoidance has long-term costs.",
+              "anchor": "long-term costs"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "思维模式的形成方式。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "rigid thinking patterns",
+            "optionText": "thinking patterns",
+            "matchType": "exact",
+            "relationNote": "thinking patterns 只出自段末研究者的警告（harden into rigid thinking patterns），说的是回避习惯的一种后果，这段并没有讲思维模式是怎样形成的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4",
+              "quote": "“we build avoidance habits that can harden into rigid thinking patterns over time.”",
+              "anchor": "rigid thinking patterns"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "忽视不同观点的原因。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "avoiding opposing views",
+            "optionText": "opposing views",
+            "matchType": "exact",
+            "relationNote": "原文的 opposing views 出现在“一再回避不同观点会养成回避习惯”里（By repeatedly avoiding opposing views），说的是回避的后果，这段没讲人为什么忽视不同观点。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4",
+              "quote": "“By repeatedly avoiding opposing views,”",
+              "anchor": "avoiding opposing views"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "回避习惯带来的健康代价。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Skipping health screenings may ease anxiety now, but can risk serious health issues later.",
+            "sourceHighlight": "serious health issues",
+            "optionText": "The health costs of our avoidance habits.",
+            "optionHighlight": "health costs",
+            "explanation": "健康代价只是 [[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4]] 里的第一个例子（serious health issues），后面还有人际关系和思维方式上的代价，选项只说了其中一部分。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4",
+              "quote": "Skipping health screenings may ease anxiety now, but can risk serious health issues later.",
+              "anchor": "serious health issues"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "consequences of avoidance actions",
+          "sourceRole": "correctOption",
+          "targetText": "Yet avoidance has long-term costs.",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4",
+          "relationType": "paraphrase",
+          "note": "[[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4]] 开头先说回避有长期代价（long-term costs），接着三个例子分别写不做体检会拖出健康问题、躲开难谈的话会困在不如意的关系里、一再回避不同观点会让思维僵化，都是回避带来的后果；选项的“后果”（consequences）正好把这几样都包进去，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:35": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据全文的主线选出最合适的标题。",
+      "stemTranslationZh": "哪一项最适合作本文的标题？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1]] 的鸵鸟埋头说起，看 [[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5]] 怎样回到这个比喻并表明态度",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "回避能带来真正的幸福吗？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Does avoidance bring true happiness?",
+            "explanation": "原文提到回避能让人一时心安（feeling at ease），但全文讲的是回避的成因和代价，没讨论回避能不能带来真正的幸福。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "我们应该像鸵鸟一样把头埋起来吗？",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+              "quote": "We’ve all heard that ostriches（鸵鸟）bury their heads in the sand when danger approaches.",
+              "anchor": "bury their heads in the sand"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5",
+              "quote": "we learn to stick our heads in the sand like an ostrich",
+              "anchor": "like an ostrich"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5",
+              "quote": "Recognizing this is the first step toward reclaiming the courageous curiosity that defines our earliest years.",
+              "anchor": "reclaiming the courageous curiosity"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "我们能塑造童年的好奇心吗？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "can shape our choices",
+            "optionText": "shape",
+            "matchType": "exact",
+            "relationNote": "shape 出自 [[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5]]，说的是回避会左右我们的选择（can shape our choices），不是塑造童年的好奇心；文中的好奇心是要找回的东西。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5",
+              "quote": "This comfortable escape, nevertheless, can shape our choices and determine how our lives unfold.",
+              "anchor": "can shape our choices"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "回避是通向更强好奇心的路吗？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "But why do we change from naturally curious children into selective information avoiders?",
+            "sourceHighlight": "from naturally curious children into selective information avoiders",
+            "optionText": "Is avoidance a path to greater curiosity?",
+            "optionHighlight": "a path to greater curiosity",
+            "explanation": "原文说人是从好奇的孩子变成了回避信息的人（from naturally curious children into selective information avoiders），回避让好奇心减弱；选项说回避通向更强的好奇心，方向反了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+              "quote": "But why do we change from naturally curious children into selective information avoiders?",
+              "anchor": "from naturally curious children into selective information avoiders"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Should we bury heads like an ostrich?",
+          "sourceRole": "correctOption",
+          "targetText": "We’ve all heard that ostriches（鸵鸟）bury their heads in the sand when danger approaches.",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+          "relationType": "paraphrase",
+          "note": "全文都围绕“人像鸵鸟一样埋头回避信息”展开：[[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1]] 用鸵鸟埋头引出信息回避，[[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:2]] 和 [[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3]] 讲孩子长大后为什么学会回避，[[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4]] 讲回避的代价，[[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5]] 回到鸵鸟的比喻并呼吁找回好奇心。选项用这个比喻发问，既点出主题，又引人思考该不该回避，选 B。"
+        }
+      ]
+    }
+  }
+}

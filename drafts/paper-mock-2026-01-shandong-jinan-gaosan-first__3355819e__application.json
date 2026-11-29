@@ -1,0 +1,126 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Charles,\n\nI’m glad you are interested in our school’s traditional Chinese culture courses. Among them, I’d strongly recommend Chinese calligraphy.\n\nFirst, it suits you well as a learner of Chinese. When you practise writing characters stroke by stroke with a brush, you will see how each one is built, which makes them much easier to remember. Besides, calligraphy is more than writing. It teaches patience and helps you calm down after busy classes. You don’t need any experience, because the teacher starts with the basic strokes. Best of all, you can take your own works home as gifts for your family.\n\nIf you have any questions about the course, just let me know. I hope you’ll enjoy it!\n\nYours,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "回复英国交换生的书信，沿用题面给出的称呼、结束语和署名",
+        "personTense": "第一人称写给“你”，介绍课程用一般现在时，说他上课后的收获用一般将来时",
+        "readerTone": "写给同校的外国同学，语气热情、像朋友一样直接给建议",
+        "goal": "推荐一门中国传统文化校本课程，并说清这门课为什么适合他"
+      },
+      "taskRequires": [
+        "推荐一门课程",
+        "说明推荐理由"
+      ],
+      "thisEssayChooses": "推荐书法课。理由都从 Charles 的角度出发：练字帮他记汉字，书法能静心，零基础也能学，写好的作品还能带回家送家人。"
+    },
+    "standard": {
+      "essay": "Dear Charles,\n\nI’m glad you are interested in our school’s traditional Chinese culture courses. Among them, I’d strongly recommend Chinese calligraphy.\n\nFirst, it suits you well as a learner of Chinese. When you practise writing characters stroke by stroke with a brush, you will see how each one is built, which makes them much easier to remember. Besides, calligraphy is more than writing. It teaches patience and helps you calm down after busy classes. You don’t need any experience, because the teacher starts with the basic strokes. Best of all, you can take your own works home as gifts for your family.\n\nIf you have any questions about the course, just let me know. I hope you’ll enjoy it!\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "推荐一门课程",
+          "quote": "Among them, I’d strongly recommend Chinese calligraphy."
+        },
+        {
+          "point": "说明推荐理由",
+          "quote": "When you practise writing characters stroke by stroke with a brush, you will see how each one is built, which makes them much easier to remember."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "回应来信，开门见山给出推荐",
+          "items": [
+            {
+              "quote": "I’m glad you are interested in our school’s traditional Chinese culture courses.",
+              "explain": "先接住对方来信的话题，让 Charles 知道这封信是在回答他的问题，不用另起炉灶。"
+            },
+            {
+              "quote": "I’d strongly recommend Chinese calligraphy",
+              "explain": "第二句就亮出答案，读者不用读到中间才知道选哪门。strongly 表明这是真心推荐，不是随口一提。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "从对方的需要出发讲推荐理由",
+          "items": [
+            {
+              "quote": "it suits you well as a learner of Chinese",
+              "explain": "第一条理由扣住 Charles 交换生、正在学汉语的身份，说明这门课对他有用，比只说“书法很有趣”更有说服力。"
+            },
+            {
+              "quote": "which makes them much easier to remember",
+              "explain": "which 引导的从句接住前面整句，把“一笔一画地写”和“更容易记住”连成因果，理由不跳步。"
+            },
+            {
+              "quote": "You don’t need any experience, because the teacher starts with the basic strokes.",
+              "explain": "提前打消外国学生“没基础学不了”的顾虑，读者读完更敢去选。"
+            },
+            {
+              "quote": "Best of all",
+              "explain": "把最打动人的一条放在最后，并用 Best of all 标出分量，理由由用处写到乐趣。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "给出后续帮助，友好收尾",
+          "items": [
+            {
+              "quote": "If you have any questions about the course, just let me know.",
+              "explain": "结尾告诉对方下一步可以找谁，信写完了事情还能接着办，比空泛的祝福实在。"
+            },
+            {
+              "quote": "I hope you’ll enjoy it!",
+              "explain": "最后一句落回这门课本身，祝他上得开心，语气像同学之间说话，不用“期待回复”之类的公文套话。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "I’d strongly recommend ...",
+          "function": "在回信中直接、礼貌地给出建议，用于第一段点明推荐哪门课。"
+        },
+        {
+          "expression": "suit sb. well as a learner of ...",
+          "function": "把推荐理由和对方的身份挂钩，说明这门课为什么正适合他。"
+        },
+        {
+          "expression": "You don’t need any experience, because ...",
+          "function": "预先回应读者可能有的顾虑，让建议更容易被接受。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Charles,\n\nIt’s great to know you’re interested in our school’s traditional Chinese culture courses. If I could pick only one for you, it would be Chinese calligraphy.\n\nTo begin with, it fits perfectly with your Chinese study. As you copy characters stroke by stroke with a brush, you’ll see how each one is put together, so the ones you struggle with in class will gradually stick in your mind. What’s more, calligraphy is a quiet art that trains patience. After a long day of lessons, an hour of slow, careful writing can be surprisingly relaxing. Don’t worry if you have never held a brush before, since the teacher begins with the simplest strokes. Best of all, the characters you write yourself will make lovely gifts for your family back home.\n\nIf you like, I’ll show you the way to the classroom before your first lesson. Enjoy your choice!\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "推荐一门课程",
+          "quote": "If I could pick only one for you, it would be Chinese calligraphy."
+        },
+        {
+          "point": "说明推荐理由",
+          "quote": "As you copy characters stroke by stroke with a brush, you’ll see how each one is put together, so the ones you struggle with in class will gradually stick in your mind."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "If I could pick only one for you, it would be Chinese calligraphy.",
+          "explain": "用虚拟语气“如果只能挑一门”来推荐，比 I recommend 多了替朋友认真挑过的语气，同学之间说起来也更自然。"
+        },
+        {
+          "quote": "the ones you struggle with in class will gradually stick in your mind",
+          "explain": "把“容易记住”具体成“课上总记不住的字慢慢记牢了”，stick in your mind 是地道说法，理由也更贴近交换生的真实困难。"
+        },
+        {
+          "quote": "I’ll show you the way to the classroom before your first lesson",
+          "explain": "标准版只说有问题来问我，这里给出一件马上能做的小事，更像同学之间的照应，也没有替题面编造上课时间。"
+        }
+      ]
+    }
+  }
+}

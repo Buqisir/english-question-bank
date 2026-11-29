@@ -1,0 +1,1063 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill": {
+      "overview": "首届中国—巴基斯坦时装秀在八达岭长城举行，巴方新锐设计师融合卡车艺术与中国文化元素展示作品，中巴设计师同台，双方官员强调活动体现两国友好伙伴关系。",
+      "fullTranslationZh": "首届中国—巴基斯坦时装秀由巴基斯坦驻华大使馆与中国国际文化传播中心（CICCC）联合主办，在长城八达岭段举行，那里是一处联合国教科文组织世界遗产。举办地正值巴基斯坦总统首次访问长城60周年，对双方都具有特殊意义。\n这次活动以“丝路风华：两国同台”为题，弘扬跨文化艺术，力求加强两国长久以来的兄弟情谊。活动把巴基斯坦艺术摆在最突出的位置，新锐巴基斯坦设计师展示了受巴基斯坦卡车艺术启发的创新作品，同时也融入了中国文化元素。常驻中国多年的巴基斯坦设计师阿奇尔·乔杜里推出了一个精美的珠宝系列，中国设计师梁素云的作品也在T台上大放异彩。\n包括巴基斯坦驻华大使哈利勒·哈什米和中国国际文化传播中心主席龙宇翔在内的多位高级官员强调了这次活动的深远意义，指出它不仅仅是一次文化展示——它也体现了两国全天候战略合作伙伴关系。主办方希望这场时装秀能进一步加强两国的商贸联系，推动艺术和音乐领域交流的扩大。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "grammar-ls-1",
+          "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+          "sourceText": "The first China-Pakistan Fashion Show, __56__ (joint) organized by the Pakistani Embassy（巴基斯坦大使馆） in Beijing and the China International Cultural Communication Centre (CICCC), took place at the Badaling section of the Great Wall, __57__ UNESCO World Heritage site.",
+          "displayText": "The first China-Pakistan Fashion Show, jointly organized by the Pakistani Embassy（巴基斯坦大使馆） in Beijing and the China International Cultural Communication Centre (CICCC), took place at the Badaling section of the Great Wall, a UNESCO World Heritage site.",
+          "relatedQuestionIds": [
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:56",
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:57"
+          ],
+          "translationZh": "首届中国—巴基斯坦时装秀由巴基斯坦驻华大使馆与中国国际文化传播中心（CICCC）联合主办，在长城八达岭段举行，那里是一处联合国教科文组织世界遗产。",
+          "analysisZh": "先找主干：主语是（The first China-Pakistan Fashion Show），谓语是（took place），后接地点（at the Badaling section of the Great Wall）。两个逗号之间的过去分词短语（jointly organized by ...）插在主语和谓语之间，补充说明这场时装秀由哪两家机构主办，由（and）连接两家机构。句末的名词短语（a UNESCO World Heritage site）补充说明长城是一处世界遗产。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 37,
+              "quote": "The first China-Pakistan Fashion Show"
+            },
+            {
+              "start": 169,
+              "end": 179,
+              "quote": "took place"
+            },
+            {
+              "start": 223,
+              "end": 251,
+              "quote": "a UNESCO World Heritage site"
+            }
+          ]
+        },
+        {
+          "sentenceId": "grammar-ls-2",
+          "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+          "sourceText": "Senior __63__ (official), including Pakistan’s Ambassador to China Khalil Hashmi and CICCC Chairman Long Yuxiang, underlined the event’s deep significance, highlighting it __64__ more than a cultural display – it was also a reflection of the two nations’ strategic, all-weather partnership.",
+          "displayText": "Senior officials, including Pakistan’s Ambassador to China Khalil Hashmi and CICCC Chairman Long Yuxiang, underlined the event’s deep significance, highlighting it as more than a cultural display – it was also a reflection of the two nations’ strategic, all-weather partnership.",
+          "relatedQuestionIds": [
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:63",
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:64"
+          ],
+          "translationZh": "包括巴基斯坦驻华大使哈利勒·哈什米和中国国际文化传播中心主席龙宇翔在内的多位高级官员强调了这次活动的深远意义，指出它不仅仅是一次文化展示——它也体现了两国全天候战略合作伙伴关系。",
+          "analysisZh": "先找主干：主语（Senior officials）、谓语（underlined）、宾语（the event’s deep significance）。逗号间的（including ...）插入说明包括哪两位官员。现在分词短语（highlighting it as more than a cultural display）作状语，逻辑主语仍是官员，补充他们怎样强调这层意义。破折号后的分句（it was also a reflection of ...）解释“不只是文化展示”还意味着什么。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 16,
+              "quote": "Senior officials"
+            },
+            {
+              "start": 106,
+              "end": 146,
+              "quote": "underlined the event’s deep significance"
+            },
+            {
+              "start": 148,
+              "end": 195,
+              "quote": "highlighting it as more than a cultural display"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 106,
+              "quote": "首届中国—巴基斯坦时装秀由巴基斯坦驻华大使馆与中国国际文化传播中心（CICCC）联合主办，在长城八达岭段举行，那里是一处联合国教科文组织世界遗产。举办地正值巴基斯坦总统首次访问长城60周年，对双方都具有特殊意义。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2"
+              ],
+              "start": 107,
+              "end": 265,
+              "quote": "这次活动以“丝路风华：两国同台”为题，弘扬跨文化艺术，力求加强两国长久以来的兄弟情谊。活动把巴基斯坦艺术摆在最突出的位置，新锐巴基斯坦设计师展示了受巴基斯坦卡车艺术启发的创新作品，同时也融入了中国文化元素。常驻中国多年的巴基斯坦设计师阿奇尔·乔杜里推出了一个精美的珠宝系列，中国设计师梁素云的作品也在T台上大放异彩。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3"
+              ],
+              "start": 266,
+              "end": 394,
+              "quote": "包括巴基斯坦驻华大使哈利勒·哈什米和中国国际文化传播中心主席龙宇翔在内的多位高级官员强调了这次活动的深远意义，指出它不仅仅是一次文化展示——它也体现了两国全天候战略合作伙伴关系。主办方希望这场时装秀能进一步加强两国的商贸联系，推动艺术和音乐领域交流的扩大。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+            "text": "The first China-Pakistan Fashion Show, jointly organized by the Pakistani Embassy（巴基斯坦大使馆） in Beijing and the China International Cultural Communication Centre (CICCC), took place at the Badaling section of the Great Wall, a UNESCO World Heritage site. The venue, which marked the 60th anniversary of the first visit by a Pakistani president to the Great Wall, held special significance for both sides."
+          },
+          {
+            "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+            "text": "Titled “Silk Road Elegance: Two Nations, One Runway”, this event celebrated cross-cultural artistry and sought to strengthen the long-standing brotherhood between the two countries. It put Pakistani artistry front and center, with emerging Pakistani designers showcasing innovative creations inspired by Pakistani truck art while also integrating Chinese cultural elements. Aqeel Chaudhary, a Pakistani designer based in China for years, presented a wonderful jewelry（珠宝） line, while Chinese designer Liang Suyun’s works also shone on the catwalk."
+          },
+          {
+            "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+            "text": "Senior officials, including Pakistan’s Ambassador to China Khalil Hashmi and CICCC Chairman Long Yuxiang, underlined the event’s deep significance, highlighting it as more than a cultural display – it was also a reflection of the two nations’ strategic, all-weather partnership. Organizers hope the show will further strengthen commercial ties and promote expanded exchanges in art and music."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 54,
+                "end": 88,
+                "quote": "organized by the Pakistani Embassy"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 42,
+                "end": 44,
+                "quote": "主办"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:56"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:56",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 39,
+                "end": 46,
+                "quote": "jointly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 40,
+                "end": 42,
+                "quote": "联合"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 237,
+                "end": 263,
+                "quote": "UNESCO World Heritage site"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 60,
+                "end": 72,
+                "quote": "联合国教科文组织世界遗产"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:57"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:57",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 223,
+                "end": 224,
+                "quote": "a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 58,
+                "end": 60,
+                "quote": "一处"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 265,
+                "end": 274,
+                "quote": "The venue"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 283,
+                "end": 310,
+                "quote": "marked the 60th anniversary"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 73,
+                "end": 76,
+                "quote": "举办地"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 76,
+                "end": 94,
+                "quote": "正值巴基斯坦总统首次访问长城60周年"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:58"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:58",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 264,
+                "end": 269,
+                "quote": "which"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 76,
+                "end": 94,
+                "quote": "正值巴基斯坦总统首次访问长城60周年"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 104,
+                "end": 110,
+                "quote": "sought"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 27,
+                "end": 29,
+                "quote": "力求"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:59"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:59",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 111,
+                "end": 124,
+                "quote": "to strengthen"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 29,
+                "end": 31,
+                "quote": "加强"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 237,
+                "end": 265,
+                "quote": "emerging Pakistani designers"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 330,
+                "end": 340,
+                "quote": "while also"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 61,
+                "end": 70,
+                "quote": "新锐巴基斯坦设计师"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 90,
+                "end": 93,
+                "quote": "同时也"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:60"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:60",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 335,
+                "end": 346,
+                "quote": "integrating"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 93,
+                "end": 95,
+                "quote": "融入"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 404,
+                "end": 424,
+                "quote": "a Pakistani designer"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 439,
+                "end": 457,
+                "quote": "in China for years"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 63,
+                "end": 70,
+                "quote": "巴基斯坦设计师"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 105,
+                "end": 109,
+                "quote": "中国多年"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:61"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:61",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 412,
+                "end": 417,
+                "quote": "based"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 103,
+                "end": 105,
+                "quote": "常驻"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 505,
+                "end": 541,
+                "quote": "Chinese designer Liang Suyun’s works"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 459,
+                "end": 468,
+                "quote": "presented"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 137,
+                "end": 148,
+                "quote": "中国设计师梁素云的作品"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 124,
+                "end": 127,
+                "quote": "推出了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:62"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:62",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 526,
+                "end": 531,
+                "quote": "shone"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+                "start": 153,
+                "end": 157,
+                "quote": "大放异彩"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 26,
+                "end": 112,
+                "quote": "including Pakistan’s Ambassador to China Khalil Hashmi and CICCC Chairman Long Yuxiang"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 0,
+                "end": 35,
+                "quote": "包括巴基斯坦驻华大使哈利勒·哈什米和中国国际文化传播中心主席龙宇翔在内"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:63"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:63",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 7,
+                "end": 16,
+                "quote": "officials"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 40,
+                "end": 42,
+                "quote": "官员"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 156,
+                "end": 171,
+                "quote": "highlighting it"
+              },
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 179,
+                "end": 207,
+                "quote": "more than a cultural display"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 55,
+                "end": 58,
+                "quote": "指出它"
+              },
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 58,
+                "end": 68,
+                "quote": "不仅仅是一次文化展示"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:64"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:64",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 164,
+                "end": 166,
+                "quote": "as"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 55,
+                "end": 62,
+                "quote": "指出它不仅仅是"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 334,
+                "end": 360,
+                "quote": "strengthen commercial ties"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 103,
+                "end": 112,
+                "quote": "加强两国的商贸联系"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:65"
+            ],
+            "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:65",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 309,
+                "end": 316,
+                "quote": "further"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 100,
+                "end": 103,
+                "quote": "进一步"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-grammar-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:56",
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:57"
+            ],
+            "selectedSentenceId": "grammar-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 0,
+                "end": 252,
+                "quote": "The first China-Pakistan Fashion Show, jointly organized by the Pakistani Embassy（巴基斯坦大使馆） in Beijing and the China International Cultural Communication Centre (CICCC), took place at the Badaling section of the Great Wall, a UNESCO World Heritage site."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:1",
+                "start": 0,
+                "end": 73,
+                "quote": "首届中国—巴基斯坦时装秀由巴基斯坦驻华大使馆与中国国际文化传播中心（CICCC）联合主办，在长城八达岭段举行，那里是一处联合国教科文组织世界遗产。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-grammar-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:63",
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:64"
+            ],
+            "selectedSentenceId": "grammar-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 0,
+                "end": 278,
+                "quote": "Senior officials, including Pakistan’s Ambassador to China Khalil Hashmi and CICCC Chairman Long Yuxiang, underlined the event’s deep significance, highlighting it as more than a cultural display – it was also a reflection of the two nations’ strategic, all-weather partnership."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+                "paragraphId": "tr-block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:3",
+                "start": 0,
+                "end": 89,
+                "quote": "包括巴基斯坦驻华大使哈利勒·哈什米和中国国际文化传播中心主席龙宇翔在内的多位高级官员强调了这次活动的深远意义，指出它不仅仅是一次文化展示——它也体现了两国全天候战略合作伙伴关系。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:56": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "joint",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+      "answer": "jointly",
+      "role": null,
+      "similarityProfile": {
+        "route": "modify-non-finite",
+        "features": []
+      },
+      "reason": "空格修饰过去分词（organized），说明这场时装秀是怎样被主办的；修饰动词性成分要用副词，形容词（joint）加 -ly 变为（jointly），意为“联合地”。后面大使馆和中心两家（and）共同主办，正好印证“联合”。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "organized by the Pakistani Embassy",
+          "signalSide": "passage",
+          "relation": "空格修饰过去分词（organized），要用副词。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "and the China International Cultural Communication Centre",
+          "signalSide": "passage",
+          "relation": "两家机构共同主办，对应“联合地”。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:57": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:57",
+      "blankNo": 57,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "answer": "a",
+      "role": null,
+      "similarityProfile": {
+        "route": "indefinite-identity-category",
+        "features": [
+          "a-consonant-sound",
+          "spelling-sound-exception"
+        ]
+      },
+      "reason": "空格限定单数可数名词（site），这一短语补充说明长城（the Great Wall），说它是联合国教科文组织世界遗产中的一处，表示类别归属，用不定冠词。（UNESCO）虽以元音字母开头，读音却以辅音 /j/ 开头，所以用（a）。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "UNESCO World Heritage site",
+          "signalSide": "passage",
+          "relation": "单数可数名词前要有限定词，说明属于哪一类。"
+        },
+        {
+          "type": "antecedent",
+          "signalText": "the Great Wall",
+          "signalSide": "passage",
+          "relation": "短语补充说明长城是世界遗产中的一处。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:58": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:58",
+      "blankNo": 58,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "which",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-subject",
+        "features": [
+          "thing",
+          "non-restrictive"
+        ]
+      },
+      "reason": "空格引导定语从句修饰先行词（The venue），从句缺主语，谓语是（marked）；先行词是物，又用逗号隔开，不能用（that），所以填（which）。原句（held）前少了一个逗号：从句到（the Great Wall）为止，主句是（The venue … held special significance）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "The venue",
+          "signalSide": "passage",
+          "relation": "先行词是物，在从句中作主语。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "marked the 60th anniversary",
+          "signalSide": "passage",
+          "relation": "从句有谓语却缺主语，由关系代词充当。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:59": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:59",
+      "blankNo": 59,
+      "blankType": "given",
+      "hint": "strengthen",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to strengthen",
+      "role": "object",
+      "similarityProfile": {
+        "route": "object-verb-to-infinitive",
+        "features": []
+      },
+      "reason": "空格接在第二个谓语（sought）后作宾语，说明这次活动力求做什么；（seek）后接不定式表示“力求做某事”，所以填（to strengthen）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "sought",
+          "signalSide": "passage",
+          "relation": "谓语后接不定式作宾语，表示设法做某事。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "celebrated cross-cultural artistry and sought",
+          "signalSide": "passage",
+          "relation": "两个谓语由并列连词连接，空格属于第二个谓语的宾语。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:60": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "integrate",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "integrating",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-active",
+        "features": []
+      },
+      "reason": "空格在连词（while also）后作状语，省去的逻辑主语是前面的设计师（designers），说明他们展示作品的同时还在做什么；设计师主动融入中国元素，是主动关系，所以用现在分词（integrating）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "emerging Pakistani designers",
+          "signalSide": "passage",
+          "relation": "逻辑主语是设计师，与融入是主动关系。"
+        },
+        {
+          "type": "connector",
+          "signalText": "while also",
+          "signalSide": "passage",
+          "relation": "连词后省略主语，接分词作状语。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:61": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "base",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "based",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "空格修饰名词（designer），说明是怎样一位设计师，可还原为（who is based in China）；（be based in）表示常驻某地，设计师与（base）是被动关系，所以用过去分词（based）作后置定语。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "a Pakistani designer",
+          "signalSide": "passage",
+          "relation": "分词修饰设计师，说明他常驻中国。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "in China for years",
+          "signalSide": "passage",
+          "relation": "被动表示常驻某地多年。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:62": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "shine",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "shone",
+      "role": null,
+      "similarityProfile": {
+        "route": "past-narrative-chain",
+        "features": []
+      },
+      "reason": "空格是（while）后分句的谓语，主语是（Liang Suyun’s works）；整段叙述已经办完的这场时装秀，前面（celebrated）、（presented）都用一般过去时，所以用过去式。表示“大放光彩”的不及物用法，（shine）的过去式是（shone）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "Chinese designer Liang Suyun’s works",
+          "signalSide": "passage",
+          "relation": "主语是作品，空格作它的谓语。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "presented a wonderful jewelry",
+          "signalSide": "passage",
+          "relation": "并列的上一分句用一般过去时，时态一致。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:63": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:63",
+      "blankNo": 63,
+      "blankType": "given",
+      "hint": "official",
+      "facetKey": "grammar-fill.given.noun.number",
+      "answer": "officials",
+      "role": null,
+      "similarityProfile": {
+        "route": "contextual-multiple-generic",
+        "features": []
+      },
+      "reason": "空格作句子主语的中心词，后面（including）列出大使和中心主席两位官员，说明主语不止一人；前面又没有冠词限定，可数名词（official）要用复数（officials）。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "Senior",
+          "signalSide": "passage",
+          "relation": "前面只有形容词，没有冠词限定，单数可数名词不能这样用。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "including Pakistan’s Ambassador to China Khalil Hashmi and CICCC Chairman Long Yuxiang",
+          "signalSide": "passage",
+          "relation": "包括两位人物，主语是复数。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:64": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:64",
+      "blankNo": 64,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "as",
+      "role": null,
+      "similarityProfile": {
+        "route": "fixed-collocation",
+        "features": []
+      },
+      "reason": "空格要把（it）和后面的评价（more than a cultural display）连起来，说明官员把这次活动突出为怎样的事；“把某事强调为……”用介词（as），即（highlight sth as）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "highlighting it",
+          "signalSide": "passage",
+          "relation": "强调的对象是它，后面接介词说明它被看作什么。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "more than a cultural display",
+          "signalSide": "passage",
+          "relation": "介词后的内容说明这次活动的性质。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:65": {
+      "blankId": "blank:paper-mock-2026-01-shandong-jinan-gaosan-first:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "far",
+      "facetKey": "grammar-fill.given.adjective.comparison",
+      "answer": "further",
+      "role": null,
+      "similarityProfile": {
+        "route": "comparative",
+        "features": [
+          "semantic-comparison"
+        ]
+      },
+      "reason": "空格修饰谓语动词（strengthen），说明在现有基础上再加强一步；“进一步”要用（far）的比较级，表示程度时用（further），不用表距离的（farther）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "strengthen commercial ties",
+          "signalSide": "passage",
+          "relation": "空格修饰动词，说明加强的程度。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "promote expanded exchanges",
+          "signalSide": "passage",
+          "relation": "并列的推动扩大交流，同样是在现有关系上更进一步。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,743 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b": {
+      "overview": "训犬师 Jo Mcvilly 在昆士兰创办 IronBark DogPark，让残障人士和处境危险的青少年在照料狗的过程中获得职业机会；她正借网络影响力寻找合作伙伴，参与者也因此变得平静、快乐。",
+      "fullTranslationZh": "在昆士兰，一家狗狗照料机构正因其创办人——训犬师乔·麦克维利——而引起轰动。出于对宠物和同胞的爱，她创办了铁皮树狗狗乐园。这里不只是宠物玩耍的地方，还为残障人士和处境危险的青少年提供了职业平台。正因为定位独特，它如今在网上火了起来。\n铁皮树狗狗乐园的每周花名册上有63只狗，其中有工作犬、老年犬，还有被他们称作“爱玩的青少年”的狗。狗狗们得到专业的照料，而那些特殊的参与者也从中受益：结交朋友、远离电脑屏幕，并探索新的职业方向，比如做训犬员等。麦克维利努力帮助有心理健康困扰的人感到与他人联系更紧密、得到更多支持，并找到真正的人生目标。“虽然这是一项艰巨的任务，我们仍在尽全力打造一个空间，让每个人，无论能力如何，都能在动物照料领域开创未来，”麦克维利兴奋地说，并指出狗狗在这个项目中发挥着重要作用。\n借助乐园在网上的影响力，麦克维利和她的团队正努力与富有同情心的企业家和捐助者建立合作关系，以进一步推进社区目标，包括提供量身定制的心理健康和残障支持。和其他怀有改变社会使命的小企业主一样，她明白，与更多志同道合的人建立牢固的联系是最关键的一步。\n到目前为止，麦克维利已经为年轻人提供了工作机会。对因后天脑损伤而行动不便的安伯来说，和狗一起工作很有意义。“来这里让我平静下来，感到很放松，”安伯说。一些参与者甚至留下来在麦克维利的企业工作。听力不好的员工塞奇·康威-基奥正在接受培训，准备成为一名狗狗护理员。“我一直很喜欢动物，现在能每天和它们一起工作，我很开心，”她说。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-1",
+          "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:2",
+          "sourceText": "“Although it is a sticky mission, we’re trying our best to create a space where everyone, regardless of their abilities, can build a future in animal care,” Mcvilly said excitedly, pointing out that the dogs play an important role in the project.",
+          "displayText": "“Although it is a sticky mission, we’re trying our best to create a space where everyone, regardless of their abilities, can build a future in animal care,” Mcvilly said excitedly, pointing out that the dogs play an important role in the project.",
+          "relatedQuestionIds": [
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:25"
+          ],
+          "translationZh": "“虽然这是一项艰巨的任务，我们仍在尽全力打造一个空间，让每个人，无论能力如何，都能在动物照料领域开创未来，”麦克维利兴奋地说，并指出狗狗在这个项目中发挥着重要作用。",
+          "analysisZh": "先拆成两层：引号里是 Mcvilly 说的话，引号外的主干是 Mcvilly said excitedly，后面的 pointing out that … 是伴随她说话的动作。引号里 Although 引出让步，主句是 we’re trying our best to create a space（我们在尽全力打造一个空间）；where 引导定语从句修饰 space，从句主干是 everyone … can build a future，regardless of their abilities 是插入语。让步从句说任务 sticky，主句说仍在尽全力，可见 sticky 指“艰难”，这正是第25题的线索。",
+          "underlineRanges": [
+            {
+              "start": 1,
+              "end": 32,
+              "quote": "Although it is a sticky mission"
+            },
+            {
+              "start": 34,
+              "end": 55,
+              "quote": "we’re trying our best"
+            },
+            {
+              "start": 74,
+              "end": 88,
+              "quote": "where everyone"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-2",
+          "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+          "sourceText": "With the help of its online influence, Mcvilly and her team are working to build partnerships with sympathetic entrepreneurs and donors to further boost community goals, including tailored mental health and disability support.",
+          "displayText": "With the help of its online influence, Mcvilly and her team are working to build partnerships with sympathetic entrepreneurs and donors to further boost community goals, including tailored mental health and disability support.",
+          "relatedQuestionIds": [
+            "question:paper-mock-2026-01-shandong-jinan-gaosan-first:26"
+          ],
+          "translationZh": "借助乐园在网上的影响力，麦克维利和她的团队正努力与富有同情心的企业家和捐助者建立合作关系，以进一步推进社区目标，包括提供量身定制的心理健康和残障支持。",
+          "analysisZh": "主干是 Mcvilly and her team are working to build partnerships（Mcvilly 和团队正努力建立合作关系），with sympathetic entrepreneurs and donors 说明和谁合作。句首 With the help of its online influence 说明凭借什么；to further boost community goals 是目的，including … 举例说明社区目标包括哪些支持。第26题问推进项目的计划，答案就是主干里的 build partnerships。",
+          "underlineRanges": [
+            {
+              "start": 60,
+              "end": 93,
+              "quote": "are working to build partnerships"
+            },
+            {
+              "start": 94,
+              "end": 135,
+              "quote": "with sympathetic entrepreneurs and donors"
+            },
+            {
+              "start": 136,
+              "end": 168,
+              "quote": "to further boost community goals"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:1"
+              ],
+              "start": 0,
+              "end": 116,
+              "quote": "在昆士兰，一家狗狗照料机构正因其创办人——训犬师乔·麦克维利——而引起轰动。出于对宠物和同胞的爱，她创办了铁皮树狗狗乐园。这里不只是宠物玩耍的地方，还为残障人士和处境危险的青少年提供了职业平台。正因为定位独特，它如今在网上火了起来。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:2"
+              ],
+              "start": 117,
+              "end": 350,
+              "quote": "铁皮树狗狗乐园的每周花名册上有63只狗，其中有工作犬、老年犬，还有被他们称作“爱玩的青少年”的狗。狗狗们得到专业的照料，而那些特殊的参与者也从中受益：结交朋友、远离电脑屏幕，并探索新的职业方向，比如做训犬员等。麦克维利努力帮助有心理健康困扰的人感到与他人联系更紧密、得到更多支持，并找到真正的人生目标。“虽然这是一项艰巨的任务，我们仍在尽全力打造一个空间，让每个人，无论能力如何，都能在动物照料领域开创未来，”麦克维利兴奋地说，并指出狗狗在这个项目中发挥着重要作用。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3"
+              ],
+              "start": 351,
+              "end": 473,
+              "quote": "借助乐园在网上的影响力，麦克维利和她的团队正努力与富有同情心的企业家和捐助者建立合作关系，以进一步推进社区目标，包括提供量身定制的心理健康和残障支持。和其他怀有改变社会使命的小企业主一样，她明白，与更多志同道合的人建立牢固的联系是最关键的一步。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4"
+              ],
+              "start": 474,
+              "end": 636,
+              "quote": "到目前为止，麦克维利已经为年轻人提供了工作机会。对因后天脑损伤而行动不便的安伯来说，和狗一起工作很有意义。“来这里让我平静下来，感到很放松，”安伯说。一些参与者甚至留下来在麦克维利的企业工作。听力不好的员工塞奇·康威-基奥正在接受培训，准备成为一名狗狗护理员。“我一直很喜欢动物，现在能每天和它们一起工作，我很开心，”她说。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-b-ss-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:25"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:2",
+                "start": 454,
+                "end": 700,
+                "quote": "“Although it is a sticky mission, we’re trying our best to create a space where everyone, regardless of their abilities, can build a future in animal care,” Mcvilly said excitedly, pointing out that the dogs play an important role in the project."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p2",
+                "start": 151,
+                "end": 233,
+                "quote": "“虽然这是一项艰巨的任务，我们仍在尽全力打造一个空间，让每个人，无论能力如何，都能在动物照料领域开创未来，”麦克维利兴奋地说，并指出狗狗在这个项目中发挥着重要作用。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-b-ss-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:26"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+                "start": 0,
+                "end": 226,
+                "quote": "With the help of its online influence, Mcvilly and her team are working to build partnerships with sympathetic entrepreneurs and donors to further boost community goals, including tailored mental health and disability support."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p3",
+                "start": 0,
+                "end": 75,
+                "quote": "借助乐园在网上的影响力，麦克维利和她的团队正努力与富有同情心的企业家和捐助者建立合作关系，以进一步推进社区目标，包括提供量身定制的心理健康和残障支持。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-b-q24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:1",
+                "start": 226,
+                "end": 300,
+                "quote": "serves as a career platform for the disabled individuals and at-risk youth"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p1",
+                "start": 74,
+                "end": 96,
+                "quote": "还为残障人士和处境危险的青少年提供了职业平台"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-b-q25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:2",
+                "start": 455,
+                "end": 509,
+                "quote": "Although it is a sticky mission, we’re trying our best"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p2",
+                "start": 152,
+                "end": 171,
+                "quote": "虽然这是一项艰巨的任务，我们仍在尽全力"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-b-q26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+                "start": 64,
+                "end": 135,
+                "quote": "working to build partnerships with sympathetic entrepreneurs and donors"
+              },
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+                "start": 310,
+                "end": 360,
+                "quote": "building strong bonds with more like-minded people"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p3",
+                "start": 21,
+                "end": 44,
+                "quote": "正努力与富有同情心的企业家和捐助者建立合作关系"
+              },
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p3",
+                "start": 98,
+                "end": 114,
+                "quote": "与更多志同道合的人建立牢固的联系"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-b-q27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-2026-01-shandong-jinan-gaosan-first:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4",
+                "start": 165,
+                "end": 231,
+                "quote": "“Coming here calms me down and makes me feel relaxed,” Amber says."
+              },
+              {
+                "textId": "source-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4",
+                "start": 418,
+                "end": 467,
+                "quote": "now I am happy to get to work with them every day"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p4",
+                "start": 53,
+                "end": 75,
+                "quote": "“来这里让我平静下来，感到很放松，”安伯说。"
+              },
+              {
+                "textId": "translation-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
+                "paragraphId": "zh-group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b-p4",
+                "start": 140,
+                "end": 157,
+                "quote": "现在能每天和它们一起工作，我很开心"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先介绍狗狗乐园及其为特殊人群提供职业平台的独特定位，再写参与者的收获和创办人的心愿，接着写她借网络影响力拓展合作的计划，最后用两位参与者的经历说明项目的成效。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:1",
+            "summary": "Mcvilly 创办的狗狗乐园既是宠物玩耍的地方，也为残障人士和处境危险的青少年提供职业平台，因此在网上走红。",
+            "function": "引出人物和乐园，点明其独特之处"
+          },
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:2",
+            "summary": "乐园照料63只狗，参与者借此交友、远离屏幕、探索职业；Mcvilly 坦言任务艰巨，但仍尽力为不同能力的人创造未来。",
+            "function": "具体说明乐园如何运作以及创办人的初衷"
+          },
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+            "summary": "Mcvilly 团队借网络影响力与企业家和捐助者建立合作，她认为与更多志同道合的人建立联系最关键。",
+            "function": "说明推进项目的下一步计划"
+          },
+          {
+            "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4",
+            "summary": "项目已为年轻人提供工作机会：Amber 在这里感到平静放松，Sage 正在接受培训并为每天与动物共事而开心。",
+            "function": "用参与者的实例说明项目成效"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出让这家狗狗乐园与众不同的地方。",
+      "stemTranslationZh": "是什么让 IronBark DogPark 与众不同？",
+      "locateBy": "stem",
+      "locateFindZh": "看 which 后它还是什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "专业的训犬服务。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "professional attention",
+            "optionText": "Professional",
+            "matchType": "exact",
+            "relationNote": "原文的 professional 说的是狗在园里得到专业照料（professional attention），Mcvilly 本人也是训犬师（dog trainer），但乐园与众不同之处在于给特殊人群提供职业平台，不是训狗服务。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:2",
+              "quote": "Dogs receive professional attention",
+              "anchor": "professional attention"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "面向青少年的心理健康项目。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "mental health",
+            "optionText": "Mental health",
+            "matchType": "exact",
+            "relationNote": "mental health 出自 [[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3]]，那是 Mcvilly 正借合作推进的下一步目标（to further boost community goals），对象是整个社区，不只是青少年；乐园现有的特色是职业平台。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+              "quote": "including tailored mental health and disability support",
+              "anchor": "mental health"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为特殊群体提供职业支持。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:1",
+              "quote": "serves as a career platform for the disabled individuals and at-risk youth",
+              "anchor": "career platform"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "在线为狗提供免费医疗。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "online",
+            "optionText": "online",
+            "matchType": "exact",
+            "relationNote": "原文的 online 说的是乐园在网上走红（blowing up online），不是在线给狗看病；原文也没提免费医疗。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:1",
+              "quote": "it is blowing up online now",
+              "anchor": "online"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "IronBark DogPark",
+          "sourceRole": "stem",
+          "targetText": "Driven by her love for pets and fellow humans, she started IronBark DogPark, which is more than a place for pets to play and serves as a career platform for the disabled individuals and at-risk youth.",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:1",
+          "relationType": "locationCue",
+          "answerText": "serves as a career platform for the disabled individuals and at-risk youth",
+          "note": "题干 IronBark DogPark 原词出现在原文。"
+        },
+        {
+          "sourceText": "Career support for special groups",
+          "sourceRole": "correctOption",
+          "targetText": "serves as a career platform for the disabled individuals and at-risk youth",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:1",
+          "relationType": "paraphrase",
+          "note": "选项的“职业支持”（Career support）对应原文的 career platform；“特殊群体”（special groups）把残障人士和处境危险的青少年（the disabled individuals and at-risk youth）合起来说。紧接着的 [[block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:1|Because of its unique focus]] 说的正是这一点，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:25": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据让步关系推断 sticky 在句中的意思。",
+      "stemTranslationZh": "第2段中画线词 sticky 是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "Although 后看主句态度",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "崇高的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Noble.",
+            "explanation": "放进去成了“虽然这是一项崇高的任务，我们仍在尽全力”，崇高和尽全力之间没有让步可言；Although 要求前半句说的是困难。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "艰难的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:2",
+              "quote": "Although it is a sticky mission, we’re trying our best",
+              "anchor": "sticky mission"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "特别的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "special participants",
+            "optionText": "Special",
+            "matchType": "exact",
+            "relationNote": "special 出自前文的 those special participants（那些特殊的参与者），说的是人；放进去成了“虽然这是一项特别的任务，我们仍在尽全力”，特别和尽全力之间构不成让步。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:2",
+              "quote": "while those special participants also benefit from making friends",
+              "anchor": "special participants"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "有风险的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Risky.",
+            "explanation": "放进去成了“虽然这项任务有风险，我们仍在尽全力”，可前后只讲帮助不同能力的人在动物照料领域开创未来，没提任何危险或损失，让步只说明事情难办。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "sticky",
+          "sourceRole": "stem",
+          "targetText": "“Although it is a sticky mission, we’re trying our best to create a space where everyone, regardless of their abilities, can build a future in animal care,” Mcvilly said excitedly, pointing out that the dogs play an important role in the project.",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:2",
+          "relationType": "locationCue",
+          "answerText": "we’re trying our best",
+          "note": "题干 sticky 原词出现在原文。"
+        },
+        {
+          "sourceText": "Tough",
+          "sourceRole": "correctOption",
+          "targetText": "Although it is a sticky mission, we’re trying our best",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "Although 引出让步，主句说“我们仍在尽全力”（we’re trying our best），所以 sticky 必须是让人吃力、不好办的意思。放回去：虽然这是一项艰巨的任务，我们仍在尽全力为每个人打造空间，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:26": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 Mcvilly 为推进项目打算做的事。",
+      "stemTranslationZh": "Mcvilly 推进她的项目的计划是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "同句往前看靠什么推动",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "帮助更多志同道合的人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "more like-minded people",
+            "optionText": "more like-minded people",
+            "matchType": "exact",
+            "relationNote": "原文的 more like-minded people 是她要结交、建立联系的对象（building strong bonds with），不是要帮助的人；她帮助的是残障人士和处境危险的青少年。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+              "quote": "building strong bonds with more like-minded people",
+              "anchor": "more like-minded people"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "效仿其他企业的模式。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Like other small business owners",
+            "optionText": "other",
+            "matchType": "exact",
+            "relationNote": "原文的 Like other small business owners 只是说她和其他有改变社会使命的小企业主一样，明白建立联系最重要，不是说要照搬别家企业的做法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+              "quote": "Like other small business owners with a changemaking calling",
+              "anchor": "Like other small business owners"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "扩大合作关系。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+              "quote": "working to build partnerships with sympathetic entrepreneurs and donors",
+              "anchor": "build partnerships"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+              "quote": "building strong bonds with more like-minded people",
+              "anchor": "more like-minded people"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "提高公众的健康意识。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To enhance public health awareness.",
+            "explanation": "合作是为了推进社区目标，包括量身定制的心理健康和残障支持（tailored mental health and disability support），说的是为具体的人提供帮助，没提提高公众健康意识。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "advance",
+          "sourceRole": "stem",
+          "targetText": "With the help of its online influence, Mcvilly and her team are working to build partnerships with sympathetic entrepreneurs and donors to further boost community goals, including tailored mental health and disability support.",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+          "relationType": "locationCue",
+          "targetCue": "further boost",
+          "sourceZh": "推进",
+          "targetCueZh": "进一步推动",
+          "answerText": "build partnerships with sympathetic entrepreneurs and donors",
+          "note": "题干 advance（推进）对应原文 further boost（进一步推动）。"
+        },
+        {
+          "sourceText": "broaden collaborative relations",
+          "sourceRole": "correctOption",
+          "targetText": "build partnerships with sympathetic entrepreneurs and donors",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:3",
+          "relationType": "paraphrase",
+          "note": "选项的“合作关系”（collaborative relations）对应原文的 partnerships，她要和企业家、捐助者新建合作，就是“扩大”（broaden）；后一句说和更多志同道合的人建立联系（building strong bonds with more like-minded people）最关键，也指向扩大，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-2026-01-shandong-jinan-gaosan-first:27": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "从参与者自己的话里概括项目给他们带来的变化。",
+      "stemTranslationZh": "这个项目给参与者带来了什么帮助？",
+      "locateBy": "options",
+      "locateFindZh": "看参与者自己怎么说：收入、名气、技能还是感受",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "他们找到了高薪工作。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Up to now, Mcvilly has offered job opportunities to young people.",
+            "sourceHighlight": "job opportunities",
+            "optionText": "They have landed high-paying jobs.",
+            "optionHighlight": "high-paying jobs",
+            "explanation": "原文只说给年轻人提供了工作机会（job opportunities），有人留下工作，有人在接受培训，没提收入高低。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4",
+              "quote": "Up to now, Mcvilly has offered job opportunities to young people.",
+              "anchor": "job opportunities"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "他们获得了公众认可。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Because of its unique focus, it is blowing up online now.",
+            "sourceEntity": "it",
+            "optionText": "They have gained public recognition.",
+            "optionEntity": "They",
+            "explanation": "在网上走红的是乐园本身（it is blowing up online now），不是参与者个人；原文没说参与者获得了公众认可。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:1",
+              "quote": "Because of its unique focus, it is blowing up online now.",
+              "anchor": "it"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "他们学会了多种生活技能。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "Sage Conway-Keogh, a hard-of-hearing staff member, is now training to be a dog caregiver.",
+            "sourceHighlight": "training to be a dog caregiver",
+            "optionText": "They have learned diverse life skills.",
+            "optionHighlight": "diverse life skills",
+            "explanation": "原文只说 Sage 正在接受培训，准备当狗狗护理员（training to be a dog caregiver），这是一门照料狗的工作技能，不是多种生活技能。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4",
+              "quote": "Sage Conway-Keogh, a hard-of-hearing staff member, is now training to be a dog caregiver.",
+              "anchor": "training to be a dog caregiver"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "他们的身心状态变好了。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4",
+              "quote": "“Coming here calms me down and makes me feel relaxed,” Amber says.",
+              "anchor": "calms me down"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4",
+              "quote": "now I am happy to get to work with them every day",
+              "anchor": "I am happy"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "improved their wellbeing",
+          "sourceRole": "correctOption",
+          "targetText": "“Coming here calms me down and makes me feel relaxed,” Amber says.",
+          "targetParagraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "选项的“身心状态变好”（improved their wellbeing）是把两处感受合起来说：先是 Amber 说来这里让她平静、放松（calms me down … relaxed），接着 Sage 说每天和动物一起工作很开心（happy），两人的变化都落在身心感受上，选 D。"
+        }
+      ]
+    }
+  }
+}
