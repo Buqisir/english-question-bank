@@ -1,0 +1,790 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c": {
+      "overview": "本文报道中国放宽免签政策后外国游客大量回流：2024 年免签入境超过 2000 万人次，导游高俊订单爆满并开办导游培训，免签国家不断增加至 75 个，专营高端路线的旅行公司 WildChina 预订量也翻了一番。",
+      "fullTranslationZh": "中国把签证政策放宽到了异乎寻常的程度，此后外国游客正越来越多地重返中国。现在，来自 74 个国家的公民无需签证即可入境中国，停留最长 30 天，这比以往的规定大大放宽了。\n政府一直在扩大免签入境范围，以促进旅游业、拉动经济并提升国际影响力。据国家移民管理局统计，2024 年有超过 2000 万外国游客免签入境——是前一年的两倍多。“这确实方便了人们出行，因为申请签证太麻烦了，”居住在奥地利的格鲁吉亚人 Giorgi Shavadze 最近在北京天坛游览时说。\n虽然大多数旅游景点接待的本地游客仍多于外国游客，但旅行社和导游正在为暑期旅游旺季来华游客的更大幅度增长做准备。“我的团已经全部约满了，忙得快应付不过来了，”有 20 多年从业经验的英语导游高俊说。为了满足不断增长的需求，他开办了一个培训项目，面向想成为英语导游的人。“我一个人实在应付不过来这么多游客，”他说。\n2023 年 12 月，中国宣布对法国、德国、意大利、荷兰、西班牙和马来西亚公民实行免签入境。此后，几乎整个欧洲都被纳入其中。6 月，五个拉丁美洲国家和乌兹别克斯坦的旅客获得了免签资格，随后又增加了中东的四个国家。7 月 16 日，随着阿塞拜疆的加入，免签国家总数增至 75 个。\n“新的签证政策对我们百分之百有利，”WildChina 的董事总经理 Jenny Zhao 说。这家公司专门为国际游客提供高端奢华旅行路线。“与去年同期相比，今年前三个月我们网站上赴华旅行的机票、酒店等预订量翻了一番，其中 75% 的游客来自免签国家。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-1",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+          "sourceText": "While most tourist spots still attract more local visitors than foreigners, travel agencies and guides are preparing for a larger increase of tourists coming to China during the summer holiday season.",
+          "displayText": "While most tourist spots still attract more local visitors than foreigners, travel agencies and guides are preparing for a larger increase of tourists coming to China during the summer holiday season.",
+          "relatedQuestionIds": [],
+          "translationZh": "虽然大多数旅游景点接待的本地游客仍多于外国游客，但旅行社和导游正在为暑期旅游旺季来华游客的更大幅度增长做准备。",
+          "analysisZh": "主干在逗号后：travel agencies and guides are preparing for a larger increase（旅行社和导游正在为更大幅度的增长做准备），主语是 and 连起来的两个名词。While 引导让步状语从句，意为“虽然”，从句里 more local visitors than foreigners 是比较结构，说本地游客仍多于外国游客。coming to China 是现在分词短语作后置定语，修饰 tourists；during the summer holiday season 交代时间。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 38,
+              "quote": "While most tourist spots still attract"
+            },
+            {
+              "start": 76,
+              "end": 120,
+              "quote": "travel agencies and guides are preparing for"
+            },
+            {
+              "start": 151,
+              "end": 166,
+              "quote": "coming to China"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-2",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+          "sourceText": "Air, hotel and other bookings on our website for travel to China doubled in the first three months of this year compared with the same period last year, with 75% of the visitors from visa-free countries.",
+          "displayText": "Air, hotel and other bookings on our website for travel to China doubled in the first three months of this year compared with the same period last year, with 75% of the visitors from visa-free countries.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:30"
+          ],
+          "translationZh": "与去年同期相比，今年前三个月我们网站上赴华旅行的机票、酒店等预订量翻了一番，其中 75% 的游客来自免签国家。",
+          "analysisZh": "主干是 bookings doubled（预订量翻了一番）。主语 bookings 前有并列修饰语 Air, hotel and other，后面 on our website 和 for travel to China 两个介词短语分别说明在哪里预订、预订什么。in the first three months of this year 交代时间，compared with the same period last year 说明拿什么比较。句末 with 75% of the visitors from visa-free countries 是 with 复合结构，补充说明游客的来源。第 30 题 D 项正是把这里的 75% 误当成了增长幅度。",
+          "underlineRanges": [
+            {
+              "start": 21,
+              "end": 29,
+              "quote": "bookings"
+            },
+            {
+              "start": 65,
+              "end": 72,
+              "quote": "doubled"
+            },
+            {
+              "start": 153,
+              "end": 202,
+              "quote": "with 75% of the visitors from visa-free countries"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:1"
+              ],
+              "start": 0,
+              "end": 85,
+              "quote": "中国把签证政策放宽到了异乎寻常的程度，此后外国游客正越来越多地重返中国。现在，来自 74 个国家的公民无需签证即可入境中国，停留最长 30 天，这比以往的规定大大放宽了。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:2"
+              ],
+              "start": 86,
+              "end": 231,
+              "quote": "政府一直在扩大免签入境范围，以促进旅游业、拉动经济并提升国际影响力。据国家移民管理局统计，2024 年有超过 2000 万外国游客免签入境——是前一年的两倍多。“这确实方便了人们出行，因为申请签证太麻烦了，”居住在奥地利的格鲁吉亚人 Giorgi Shavadze 最近在北京天坛游览时说。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3"
+              ],
+              "start": 232,
+              "end": 387,
+              "quote": "虽然大多数旅游景点接待的本地游客仍多于外国游客，但旅行社和导游正在为暑期旅游旺季来华游客的更大幅度增长做准备。“我的团已经全部约满了，忙得快应付不过来了，”有 20 多年从业经验的英语导游高俊说。为了满足不断增长的需求，他开办了一个培训项目，面向想成为英语导游的人。“我一个人实在应付不过来这么多游客，”他说。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:4"
+              ],
+              "start": 388,
+              "end": 528,
+              "quote": "2023 年 12 月，中国宣布对法国、德国、意大利、荷兰、西班牙和马来西亚公民实行免签入境。此后，几乎整个欧洲都被纳入其中。6 月，五个拉丁美洲国家和乌兹别克斯坦的旅客获得了免签资格，随后又增加了中东的四个国家。7 月 16 日，随着阿塞拜疆的加入，免签国家总数增至 75 个。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5"
+              ],
+              "start": 529,
+              "end": 656,
+              "quote": "“新的签证政策对我们百分之百有利，”WildChina 的董事总经理 Jenny Zhao 说。这家公司专门为国际游客提供高端奢华旅行路线。“与去年同期相比，今年前三个月我们网站上赴华旅行的机票、酒店等预订量翻了一番，其中 75% 的游客来自免签国家。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-c-evidence-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+                "start": 337,
+                "end": 450,
+                "quote": "To meet growing demand, he started a training program for people who want to become English-speaking tour guides."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p3",
+                "start": 98,
+                "end": 133,
+                "quote": "为了满足不断增长的需求，他开办了一个培训项目，面向想成为英语导游的人。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-c-evidence-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:4",
+                "start": 297,
+                "end": 361,
+                "quote": "The total grew to 75 on July 16 with the addition of Azerbaijan."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p4",
+                "start": 107,
+                "end": 140,
+                "quote": "7 月 16 日，随着阿塞拜疆的加入，免签国家总数增至 75 个。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-c-evidence-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+                "start": 1,
+                "end": 48,
+                "quote": "The new visa policies are 100% beneficial to us"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+                "start": 180,
+                "end": 383,
+                "quote": "Air, hotel and other bookings on our website for travel to China doubled in the first three months of this year compared with the same period last year, with 75% of the visitors from visa-free countries."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p5",
+                "start": 1,
+                "end": 16,
+                "quote": "新的签证政策对我们百分之百有利"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p5",
+                "start": 71,
+                "end": 126,
+                "quote": "与去年同期相比，今年前三个月我们网站上赴华旅行的机票、酒店等预订量翻了一番，其中 75% 的游客来自免签国家。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-c-evidence-4",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:1",
+                "start": 0,
+                "end": 129,
+                "quote": "Foreign tourists are returning to China in growing numbers after the country loosened its visa policy to an unusually high level."
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+                "start": 76,
+                "end": 166,
+                "quote": "travel agencies and guides are preparing for a larger increase of tourists coming to China"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p1",
+                "start": 0,
+                "end": 36,
+                "quote": "中国把签证政策放宽到了异乎寻常的程度，此后外国游客正越来越多地重返中国。"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p3",
+                "start": 25,
+                "end": 54,
+                "quote": "旅行社和导游正在为暑期旅游旺季来华游客的更大幅度增长做准备"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-c-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+                "start": 0,
+                "end": 200,
+                "quote": "While most tourist spots still attract more local visitors than foreigners, travel agencies and guides are preparing for a larger increase of tourists coming to China during the summer holiday season."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p3",
+                "start": 0,
+                "end": 55,
+                "quote": "虽然大多数旅游景点接待的本地游客仍多于外国游客，但旅行社和导游正在为暑期旅游旺季来华游客的更大幅度增长做准备。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-c-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:30"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+                "start": 180,
+                "end": 383,
+                "quote": "Air, hotel and other bookings on our website for travel to China doubled in the first three months of this year compared with the same period last year, with 75% of the visitors from visa-free countries."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c-p5",
+                "start": 71,
+                "end": 126,
+                "quote": "与去年同期相比，今年前三个月我们网站上赴华旅行的机票、酒店等预订量翻了一番，其中 75% 的游客来自免签国家。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先点出放宽签证后外国游客回流这一现象，再用政府数据和游客的话说明免签带来的变化，接着写导游行业的应对，然后列出免签国家逐批增加的过程，最后用旅行公司负责人的话和预订数据收尾。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:1",
+            "summary": "中国放宽签证政策后，外国游客越来越多；74 国公民可免签入境 30 天。",
+            "function": "开篇点题，交代现象和背景。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:2",
+            "summary": "政府扩大免签以促进旅游和经济，2024 年免签入境超 2000 万人次，游客称免签方便出行。",
+            "function": "用数据和游客的话说明政策的效果。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+            "summary": "导游高俊订单爆满，为满足需求开办导游培训。",
+            "function": "从导游行业写游客增多带来的影响，第 28 题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:4",
+            "summary": "从 2023 年 12 月起免签国家一批批增加，7 月 16 日阿塞拜疆加入后增至 75 个。",
+            "function": "按时间顺序交代免签范围的扩大，第 29 题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+            "summary": "WildChina 负责人说新政策百分之百有利，赴华预订量翻了一番。",
+            "function": "用企业的数据收束全文，第 30 题出自这里。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:28": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出导游高俊为满足需求采取的做法。",
+      "stemTranslationZh": "高俊为满足需求正在做什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "培训新导游。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+              "quote": "To meet growing demand, he started a training program for people who want to become English-speaking tour guides.",
+              "anchor": "开办导游培训项目"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "雇用外国导游。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "To meet growing demand, he started a training program for people who want to become English-speaking tour guides.",
+            "sourceEntity": "English-speaking tour guides",
+            "optionText": "Hiring foreign guides.",
+            "optionEntity": "foreign guides",
+            "explanation": "原文的 English-speaking tour guides 是会说英语的导游，不是外国导游；高俊也不是雇人，而是开班培训想当导游的人。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+              "quote": "people who want to become English-speaking tour guides",
+              "anchor": "想当英语导游的人"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "限制游客数量。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "To meet growing demand, he started a training program for people who want to become English-speaking tour guides.",
+            "sourceHighlight": "To meet growing demand",
+            "optionText": "Limiting tourist numbers.",
+            "optionHighlight": "Limiting tourist numbers",
+            "explanation": "他说一个人应付不过来（can’t handle them all），想的办法是培训更多导游来满足需求（meet growing demand），不是把游客挡在外面。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+              "quote": "To meet growing demand",
+              "anchor": "满足增长的需求"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "开一家新的旅行社。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "agencies",
+            "optionText": "agency",
+            "matchType": "wordFamily",
+            "relationNote": "agency 和[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3|travel agencies and guides are preparing]]里的 agencies 是同一个词，那句说旅行社和导游都在做准备；高俊开办的是培训项目（training program），不是旅行社。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+              "quote": "travel agencies and guides are preparing for a larger increase of tourists coming to China",
+              "anchor": "旅行社在做准备"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "meet the demand",
+          "sourceRole": "stem",
+          "targetText": "To meet growing demand, he started a training program for people who want to become English-speaking tour guides.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+          "relationType": "locationCue",
+          "targetCue": "meet growing demand",
+          "sourceZh": "满足需求",
+          "targetCueZh": "满足不断增长的需求",
+          "answerText": "he started a training program for people who want to become English-speaking tour guides",
+          "note": "题干 meet the demand 对应原文 meet growing demand。"
+        },
+        {
+          "sourceText": "Training new guides.",
+          "sourceRole": "correctOption",
+          "targetText": "he started a training program for people who want to become English-speaking tour guides",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+          "relationType": "paraphrase",
+          "note": "选项的“培训新导游”（training new guides）就是原文开办培训项目、教想当导游的人（a training program … become … tour guides），选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:29": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "按时间顺序梳理免签国家的加入，找出最晚加入的一个。",
+      "stemTranslationZh": "哪个国家是最近被加入中国免签名单的？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "格鲁吉亚。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Georgian",
+            "optionText": "Georgia",
+            "matchType": "wordFamily",
+            "relationNote": "Georgia 和原文的 Georgian 同源，但 Georgian 只是介绍受访游客 Giorgi Shavadze 是格鲁吉亚人；文中列出的免签国家里没有 Georgia。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:2",
+              "quote": "Giorgi Shavadze, a Georgian living in Austria",
+              "anchor": "受访游客的国籍"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "马来西亚。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "timeOrderReversal",
+            "sourceQuote": "In December 2023, China announced visa-free entry for citizens of France, Germany, Italy, the Netherlands, Spain and Malaysia.",
+            "sourceHighlight": "In December 2023",
+            "optionText": "Malaysia.",
+            "optionHighlight": "Malaysia",
+            "explanation": "Malaysia 在 2023 年 12 月的第一批名单里（In December 2023），是文中最早的一批，不是最近的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:4",
+              "quote": "In December 2023, China announced visa-free entry for citizens of France, Germany, Italy, the Netherlands, Spain and Malaysia.",
+              "anchor": "第一批免签国家"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "乌兹别克斯坦。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "timeOrderReversal",
+            "sourceQuote": "Travelers from five Latin American countries and Uzbekistan became eligible in June, followed by four in the Middle East.",
+            "sourceHighlight": "became eligible in June, followed by four in the Middle East",
+            "optionText": "Uzbekistan.",
+            "optionHighlight": "Uzbekistan",
+            "explanation": "Uzbekistan 是 6 月加入的（in June），之后还有中东四国（followed by four in the Middle East），7 月 16 日又加了一国，它排不到最后。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:4",
+              "quote": "Travelers from five Latin American countries and Uzbekistan became eligible in June, followed by four in the Middle East.",
+              "anchor": "6 月加入"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "阿塞拜疆。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:4",
+              "quote": "The total grew to 75 on July 16 with the addition of Azerbaijan.",
+              "anchor": "7 月 16 日加入阿塞拜疆"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "most recently added",
+          "sourceRole": "stem",
+          "targetText": "The total grew to 75 on July 16 with the addition of Azerbaijan.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:4",
+          "relationType": "locationCue",
+          "targetCue": "addition",
+          "sourceZh": "最近被加入",
+          "targetCueZh": "加入",
+          "answerText": "on July 16 with the addition of Azerbaijan",
+          "note": "题干 most recently added 对应原文 addition。"
+        },
+        {
+          "sourceText": "Azerbaijan.",
+          "sourceRole": "correctOption",
+          "targetText": "The total grew to 75 on July 16 with the addition of Azerbaijan.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:4",
+          "relationType": "locationCue",
+          "note": "选项沿用原文的 Azerbaijan：名单按时间往后排，2023 年 12 月一批，6 月一批，随后中东四国，最晚的是 7 月 16 日加入的 Azerbaijan（with the addition of），选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:30": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据 Jenny Zhao 给出的预订数据，推出免签政策带来的影响。",
+      "stemTranslationZh": "Jenny Zhao 的话表明了什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后读她给出的数据",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "奢华旅行正在失去吸引力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "Air, hotel and other bookings on our website for travel to China doubled",
+            "sourceHighlight": "doubled",
+            "optionText": "Luxury travel is losing popularity.",
+            "optionHighlight": "losing popularity",
+            "explanation": "WildChina 做的正是高端奢华路线（high-end and luxury routes），它的预订量反而翻了一番（doubled），看不出奢华游在降温。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+              "quote": "Air, hotel and other bookings on our website for travel to China doubled",
+              "anchor": "预订量翻番"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "免签政策促进了旅游业。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+              "quote": "Air, hotel and other bookings on our website for travel to China doubled in the first three months of this year compared with the same period last year, with 75% of the visitors from visa-free countries.",
+              "anchor": "预订翻番，多数来自免签国家"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+              "quote": "The new visa policies are 100% beneficial to us",
+              "anchor": "新政策百分之百有利"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "WildChina 现在专注于经济型旅行。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "which specializes in high-end and luxury routes for international travelers",
+            "sourceEntity": "high-end and luxury routes",
+            "optionText": "WildChina now focuses on budget travel.",
+            "optionEntity": "budget travel",
+            "explanation": "原文说 WildChina 专做高端奢华路线（high-end and luxury routes），选项换成了经济型旅行（budget travel）；文中也没说它改了业务方向。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+              "quote": "which specializes in high-end and luxury routes for international travelers",
+              "anchor": "专做高端路线"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "她的业务今年增长了 75%。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "with 75% of the visitors from visa-free countries",
+            "sourceEntity": "75% of the visitors",
+            "optionText": "Her business has increased by 75% this year.",
+            "optionEntity": "increased by 75%",
+            "explanation": "75% 是游客里来自免签国家的比例（75% of the visitors），不是增长幅度；预订量是翻了一番（doubled），而且比的只是今年前三个月和去年同期。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+              "quote": "with 75% of the visitors from visa-free countries",
+              "anchor": "75% 指游客来源"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Jenny Zhao",
+          "sourceRole": "stem",
+          "targetText": "“The new visa policies are 100% beneficial to us,” said Jenny Zhao, a managing director of WildChina, which specializes in high-end and luxury routes for international travelers.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+          "relationType": "locationCue",
+          "answerText": "bookings on our website for travel to China doubled in the first three months of this year compared with the same period last year, with 75% of the visitors from visa-free countries",
+          "bridgeZh": "她接着用自家的预订数据说明新政策的好处",
+          "note": "题干 Jenny Zhao 在原文中原样出现。"
+        },
+        {
+          "sourceText": "Visa-free policies increase tourism.",
+          "sourceRole": "correctOption",
+          "targetText": "Air, hotel and other bookings on our website for travel to China doubled",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5",
+          "relationType": "paraphrase",
+          "note": "选项是从她的数据推出来的：赴华预订量比去年同期翻了一番（doubled），其中四分之三的游客来自免签国家（from visa-free countries）。来华的人变多，而且多数靠免签入境，可见免签政策带动了旅游，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:31": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括各段的共同内容，选出能涵盖全文的标题。",
+      "stemTranslationZh": "下列哪一项最适合作本文的标题？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:1]] 的 returning to China 读起，看后面几段各从哪方面写游客变多",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "如何轻松来华旅行",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "How to Travel to China Easily",
+            "explanation": "全文报道的是游客增多和各方的应对，没有教读者怎样办手续、怎样出行；只有[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:2|This really helps people to travel]]这位游客的话提到免签让出行方便。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "中国欢迎游客归来",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:1",
+              "quote": "Foreign tourists are returning to China in growing numbers after the country loosened its visa policy to an unusually high level.",
+              "anchor": "外国游客回流"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+              "quote": "travel agencies and guides are preparing for a larger increase of tourists coming to China",
+              "anchor": "旅行社和导游做准备"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:4",
+              "quote": "The total grew to 75 on July 16 with the addition of Azerbaijan.",
+              "anchor": "免签国家增至 75 个"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "中国的旅游业发展",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "Foreign tourists are returning to China in growing numbers after the country loosened its visa policy to an unusually high level.",
+            "sourceHighlight": "Foreign tourists are returning to China",
+            "optionText": "Tourism Development in China",
+            "optionHighlight": "Tourism Development",
+            "explanation": "全文只写放宽签证后外国游客回来了（Foreign tourists are returning），选项的“中国旅游业发展”范围大得多，景区建设、国内游等都不在文中。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:1",
+              "quote": "Foreign tourists are returning to China in growing numbers",
+              "anchor": "外国游客回流"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "在华导游面临挑战",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "I’m fully booked with tours and struggling to keep up",
+            "sourceHighlight": "struggling to keep up",
+            "optionText": "Tour Guides Face Challenges in China",
+            "optionHighlight": "Tour Guides Face Challenges",
+            "explanation": "导游忙不过来只是[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3|fully booked with tours]]里高俊一个人的情况（struggling to keep up），起因还是生意太好；全文还写了免签政策、游客人数和旅行公司，这个标题只盖住一小块。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3",
+              "quote": "I’m fully booked with tours and struggling to keep up",
+              "anchor": "导游忙不过来"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "China Welcomes Back Tourists",
+          "sourceRole": "correctOption",
+          "targetText": "Foreign tourists are returning to China in growing numbers after the country loosened its visa policy to an unusually high level.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:1",
+          "relationType": "paraphrase",
+          "note": "几段写的都是中国放开签证、迎回外国游客：[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:1]]说游客正大量回来（returning to China），[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:2]]和[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:4]]写免签范围一步步扩大，[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:3]]和[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-c:5]]写导游、旅行公司忙着接待。标题的“欢迎……回来”（Welcomes Back）把开放政策和游客回流都包进去，选 B。"
+        }
+      ]
+    }
+  }
+}

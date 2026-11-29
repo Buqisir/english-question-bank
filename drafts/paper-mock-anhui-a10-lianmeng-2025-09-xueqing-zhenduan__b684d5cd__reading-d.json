@@ -1,0 +1,750 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d": {
+      "overview": "本文报道匈牙利潘诺恩哈尔姆修道院图书馆遭遇严重虫害：被旧书胶水吸引的药材甲在例行清洁时被发现，40 万册藏书正接受充氮杀虫处理，单独存放的珍本未受影响，专家认为气候变暖助长了虫害。",
+      "fullTranslationZh": "在匈牙利，修复人员发现严重的虫害后，正在努力抢救联合国教科文组织世界遗产——潘诺恩哈尔姆本笃会修道院的历史藏书。由于整座图书馆里都发现了药材甲（又称面包甲虫），全部 40 万册藏书正在接受处理。这些昆虫通常出现在谷物、香料等干燥食品中，也会被旧书里用的胶水吸引。\n虫害最初是在一次例行清洁中被注意到的，当时工作人员看到几本书上有异常的灰尘和小孔。进一步检查发现，甲虫已经钻进了书页。“这是我们见过的最严重的虫害，”首席修复师 Zsofia Edit Hajdu 说，“由于虫害已经蔓延到图书馆的许多地方，我们必须处理每一本书。”\n处理过程首先是把书放进箱子，再把箱子密封在大塑料袋里。然后抽出空气，换成纯氮气。在无氧环境中放置六周后，所有昆虫应该都会被杀死。消毒完成后，每本书都会经过人工检查和清洁。有损坏的书会被挑出来留待日后修复。幸运的是，修道院最古老、最珍贵的藏书因为单独存放，没有受到影响。\n潘诺恩哈尔姆修道院建于 996 年，收藏着匈牙利最古老的图书和许多早期文字记录。它位于匈牙利西北部，长期以来一直是中欧重要的宗教和文化中心。图书馆馆长 Ilona Asvanyi 警告说，藏书受到任何损害都将是匈牙利文化和历史遗产的损失。专家认为，气候变化可能在这次虫害入侵中起了作用，因为气温升高有助于昆虫存活和扩散。“我们过去更担心霉菌，”一位修复人员说，“但现在由于全球变暖，虫害问题越来越常见了。”\n修道院希望修复完成后，在明年年初重新开放图书馆。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-1",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1",
+          "sourceText": "In Hungary, restorers are working to save the historic book collection of the Benedictine Abbey of Pannonhalma, a UNESCO World Heritage site, after discovering a serious insect infestation（虫害）.",
+          "displayText": "In Hungary, restorers are working to save the historic book collection of the Benedictine Abbey of Pannonhalma, a UNESCO World Heritage site, after discovering a serious insect infestation（虫害）.",
+          "relatedQuestionIds": [],
+          "translationZh": "在匈牙利，修复人员发现严重的虫害后，正在努力抢救联合国教科文组织世界遗产——潘诺恩哈尔姆本笃会修道院的历史藏书。",
+          "analysisZh": "主干是 restorers are working to save the historic book collection（修复人员正在努力抢救历史藏书），to save 是不定式作目的。of the Benedictine Abbey of Pannonhalma 说明是哪座修道院的藏书，紧跟的 a UNESCO World Heritage site 是同位语，补充说明这座修道院是世界遗产。句末 after discovering a serious insect infestation 是 after 加动名词，交代他们是在发现虫害之后开始抢救的。",
+          "underlineRanges": [
+            {
+              "start": 12,
+              "end": 41,
+              "quote": "restorers are working to save"
+            },
+            {
+              "start": 112,
+              "end": 140,
+              "quote": "a UNESCO World Heritage site"
+            },
+            {
+              "start": 142,
+              "end": 159,
+              "quote": "after discovering"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-2",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+          "sourceText": "Experts believe climate change may have played a role in the incursion, as warmer temperatures help insects survive and spread.",
+          "displayText": "Experts believe climate change may have played a role in the incursion, as warmer temperatures help insects survive and spread.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:35"
+          ],
+          "translationZh": "专家认为，气候变化可能在这次虫害入侵中起了作用，因为气温升高有助于昆虫存活和扩散。",
+          "analysisZh": "主干是 Experts believe ...，believe 后面省略了 that，climate change may have played a role in the incursion 是宾语从句。may have played 是“may + have done”，表示对过去情况的推测，“可能起了作用”；play a role in 意为“在……中起作用”。逗号后的 as 引导原因状语从句，help insects survive and spread 是 help sb do sth，survive 和 spread 是并列的两个动作。第 35 题猜 incursion 的词义，线索就在这个 as 从句里。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 15,
+              "quote": "Experts believe"
+            },
+            {
+              "start": 31,
+              "end": 56,
+              "quote": "may have played a role in"
+            },
+            {
+              "start": 72,
+              "end": 126,
+              "quote": "as warmer temperatures help insects survive and spread"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1"
+              ],
+              "start": 0,
+              "end": 131,
+              "quote": "在匈牙利，修复人员发现严重的虫害后，正在努力抢救联合国教科文组织世界遗产——潘诺恩哈尔姆本笃会修道院的历史藏书。由于整座图书馆里都发现了药材甲（又称面包甲虫），全部 40 万册藏书正在接受处理。这些昆虫通常出现在谷物、香料等干燥食品中，也会被旧书里用的胶水吸引。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:2"
+              ],
+              "start": 132,
+              "end": 264,
+              "quote": "虫害最初是在一次例行清洁中被注意到的，当时工作人员看到几本书上有异常的灰尘和小孔。进一步检查发现，甲虫已经钻进了书页。“这是我们见过的最严重的虫害，”首席修复师 Zsofia Edit Hajdu 说，“由于虫害已经蔓延到图书馆的许多地方，我们必须处理每一本书。”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:3"
+              ],
+              "start": 265,
+              "end": 399,
+              "quote": "处理过程首先是把书放进箱子，再把箱子密封在大塑料袋里。然后抽出空气，换成纯氮气。在无氧环境中放置六周后，所有昆虫应该都会被杀死。消毒完成后，每本书都会经过人工检查和清洁。有损坏的书会被挑出来留待日后修复。幸运的是，修道院最古老、最珍贵的藏书因为单独存放，没有受到影响。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4"
+              ],
+              "start": 400,
+              "end": 603,
+              "quote": "潘诺恩哈尔姆修道院建于 996 年，收藏着匈牙利最古老的图书和许多早期文字记录。它位于匈牙利西北部，长期以来一直是中欧重要的宗教和文化中心。图书馆馆长 Ilona Asvanyi 警告说，藏书受到任何损害都将是匈牙利文化和历史遗产的损失。专家认为，气候变化可能在这次虫害入侵中起了作用，因为气温升高有助于昆虫存活和扩散。“我们过去更担心霉菌，”一位修复人员说，“但现在由于全球变暖，虫害问题越来越常见了。”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:5"
+              ],
+              "start": 604,
+              "end": 628,
+              "quote": "修道院希望修复完成后，在明年年初重新开放图书馆。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-d-evidence-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1",
+                "start": 348,
+                "end": 459,
+                "quote": "These insects, usually found in dry foods like grains and spices, are also drawn to the glue used in old books."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p1",
+                "start": 97,
+                "end": 131,
+                "quote": "这些昆虫通常出现在谷物、香料等干燥食品中，也会被旧书里用的胶水吸引。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-d-evidence-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:2",
+                "start": 0,
+                "end": 122,
+                "quote": "The infestation was first noticed during a routine cleaning, when staff saw unusual dust and small holes in several books."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p2",
+                "start": 0,
+                "end": 41,
+                "quote": "虫害最初是在一次例行清洁中被注意到的，当时工作人员看到几本书上有异常的灰尘和小孔。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-d-evidence-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:3",
+                "start": 340,
+                "end": 429,
+                "quote": "Fortunately, the Abbey’s oldest and rarest volumes, stored separately, were not affected."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p3",
+                "start": 102,
+                "end": 134,
+                "quote": "幸运的是，修道院最古老、最珍贵的藏书因为单独存放，没有受到影响。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-d-evidence-4",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+                "start": 427,
+                "end": 481,
+                "quote": "as warmer temperatures help insects survive and spread"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+                "start": 539,
+                "end": 616,
+                "quote": "But now, because of global warming, insect problems are becoming more common."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p4",
+                "start": 143,
+                "end": 159,
+                "quote": "因为气温升高有助于昆虫存活和扩散"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p4",
+                "start": 181,
+                "end": 202,
+                "quote": "但现在由于全球变暖，虫害问题越来越常见了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-d-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1",
+                "start": 0,
+                "end": 193,
+                "quote": "In Hungary, restorers are working to save the historic book collection of the Benedictine Abbey of Pannonhalma, a UNESCO World Heritage site, after discovering a serious insect infestation（虫害）."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p1",
+                "start": 0,
+                "end": 56,
+                "quote": "在匈牙利，修复人员发现严重的虫害后，正在努力抢救联合国教科文组织世界遗产——潘诺恩哈尔姆本笃会修道院的历史藏书。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-d-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:35"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+                "start": 355,
+                "end": 482,
+                "quote": "Experts believe climate change may have played a role in the incursion, as warmer temperatures help insects survive and spread."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d-p4",
+                "start": 119,
+                "end": 160,
+                "quote": "专家认为，气候变化可能在这次虫害入侵中起了作用，因为气温升高有助于昆虫存活和扩散。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先交代修道院图书馆发现严重虫害、全部藏书都要处理，再写虫害是怎样被发现的，接着介绍充氮杀虫的处理流程，然后说明藏书的价值和虫害背后的气候原因，最后交代图书馆的重开计划。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1",
+            "summary": "修道院图书馆发现药材甲虫害，40 万册藏书全部接受处理；这种甲虫爱干燥食品，也会被旧书胶水吸引。",
+            "function": "开篇交代事件和虫害的成因，第 32 题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:2",
+            "summary": "虫害在例行清洁时被发现，甲虫已钻进书页，修复师说必须处理每一本书。",
+            "function": "交代发现经过和虫害的严重程度，第 33 题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:3",
+            "summary": "把书密封后充入氮气杀虫，再逐本检查清洁；单独存放的珍本未受影响。",
+            "function": "介绍处理流程，第 34 题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+            "summary": "修道院藏书历史悠久，损失将是国家遗产的损失；专家认为气候变暖助长了虫害。",
+            "function": "说明事件的意义并分析原因，第 35 题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:5",
+            "summary": "修道院希望修复后于明年初重开图书馆。",
+            "function": "交代后续安排，收束全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出文中说的会吸引甲虫的东西。",
+      "stemTranslationZh": "根据本文，什么会吸引甲虫？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "灰尘和纸张。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "dust",
+            "optionText": "Dust",
+            "matchType": "exact",
+            "relationNote": "Dust 借自[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:2|unusual dust and small holes]]：异常的灰尘和小孔是甲虫留下的痕迹，是人们发现虫害的线索，不是吸引甲虫的东西；钻进书页（bored into the pages）说的也是它们造成的破坏。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:2",
+              "quote": "staff saw unusual dust and small holes in several books",
+              "anchor": "灰尘和小孔"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "温暖的空气和光线。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "warmer",
+            "optionText": "Warm",
+            "matchType": "wordFamily",
+            "relationNote": "Warm 和[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4|warmer temperatures help insects survive]]里的 warmer 同源，但那句说的是气温升高帮助昆虫存活和扩散，不是吸引它们；光线（light）文中没提。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+              "quote": "as warmer temperatures help insects survive and spread",
+              "anchor": "气温升高"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "旧书封面上的霉菌。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "mold",
+            "optionText": "Mold",
+            "matchType": "exact",
+            "relationNote": "mold 出自修复人员的话（We used to worry more about mold），霉菌是他们过去更担心的另一种问题，和甲虫被什么吸引无关。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+              "quote": "We used to worry more about mold",
+              "anchor": "过去担心霉菌"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "书用的胶水和干燥食品。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1",
+              "quote": "These insects, usually found in dry foods like grains and spices, are also drawn to the glue used in old books.",
+              "anchor": "干燥食品和旧书胶水"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "attract",
+          "sourceRole": "stem",
+          "targetText": "These insects, usually found in dry foods like grains and spices, are also drawn to the glue used in old books.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1",
+          "relationType": "locationCue",
+          "targetCue": "drawn to",
+          "sourceZh": "吸引",
+          "targetCueZh": "被吸引到",
+          "answerText": "usually found in dry foods like grains and spices, are also drawn to the glue used in old books",
+          "note": "题干 attract 对应原文 drawn to。"
+        },
+        {
+          "sourceText": "Book glue and dry food.",
+          "sourceRole": "correctOption",
+          "targetText": "These insects, usually found in dry foods like grains and spices, are also drawn to the glue used in old books.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1",
+          "relationType": "paraphrase",
+          "note": "选项两部分各有落点：“干燥食品”沿用原文的 dry foods，指谷物、香料一类；“书用的胶水”就是旧书里用的胶水（the glue used in old books）。原文用 also 把两样连在一起，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:33": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出虫害最初被发现的场合。",
+      "stemTranslationZh": "虫害最初是怎样被发现的？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "在一次修复工作中。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "repair",
+            "optionText": "repair",
+            "matchType": "exact",
+            "relationNote": "repair 出自处理流程的最后一步（set aside for later repair），那是发现虫害、杀完虫之后才安排的修补，不是发现虫害的场合。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:3",
+              "quote": "Those with damage will be set aside for later repair.",
+              "anchor": "日后修复"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "当甲虫飞出来的时候。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "When beetles flew out.",
+            "explanation": "工作人员看到的是灰尘和小孔（unusual dust and small holes），细查后才知道甲虫钻进了书页，原文没写看见甲虫飞出来。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "在清洁时偶然发现。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:2",
+              "quote": "The infestation was first noticed during a routine cleaning, when staff saw unusual dust and small holes in several books.",
+              "anchor": "例行清洁时发现"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "在搬动旧书的时候。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "timeOrderReversal",
+            "sourceQuote": "The treatment process begins by placing books into boxes and sealing them inside large plastic bags.",
+            "sourceHighlight": "placing books into boxes",
+            "optionText": "While moving the old books.",
+            "optionHighlight": "moving the old books",
+            "explanation": "把书装进箱子（placing books into boxes）是发现虫害以后处理流程的第一步，选项把它挪到了发现之前。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:3",
+              "quote": "The treatment process begins by placing books into boxes and sealing them inside large plastic bags.",
+              "anchor": "处理时才装箱"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "first discovered",
+          "sourceRole": "stem",
+          "targetText": "The infestation was first noticed during a routine cleaning, when staff saw unusual dust and small holes in several books.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:2",
+          "relationType": "locationCue",
+          "targetCue": "first noticed",
+          "sourceZh": "最初被发现",
+          "targetCueZh": "最初被注意到",
+          "answerText": "during a routine cleaning, when staff saw unusual dust and small holes in several books",
+          "note": "题干 first discovered 对应原文 first noticed。"
+        },
+        {
+          "sourceText": "By accident during cleaning.",
+          "sourceRole": "correctOption",
+          "targetText": "The infestation was first noticed during a routine cleaning, when staff saw unusual dust and small holes in several books.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:2",
+          "relationType": "paraphrase",
+          "note": "“在清洁时”沿用原文的 cleaning；“偶然”是推出来的：那是一次例行清洁（a routine cleaning），本来不是去查虫，工作人员顺带看到异常的灰尘和小孔，才发现了虫害，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:34": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出最珍贵的藏书没有受损的原因。",
+      "stemTranslationZh": "为什么最珍贵的书没有受损？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它们太旧了，甲虫不吃。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "oldest",
+            "optionText": "old",
+            "matchType": "wordFamily",
+            "relationNote": "old 和同句的 oldest 同源，oldest 只说明这些书最古老；原文没说书太旧甲虫就不碰，反而说甲虫会被旧书的胶水吸引（the glue used in old books）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:3",
+              "quote": "the Abbey’s oldest and rarest volumes",
+              "anchor": "最古老的藏书"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它们存放在另一个房间。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:3",
+              "quote": "Fortunately, the Abbey’s oldest and rarest volumes, stored separately, were not affected.",
+              "anchor": "单独存放"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它们是用特殊纸张制成的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "They were made with special paper.",
+            "explanation": "原文没提这些书用什么纸，说到它们时只交代了单独存放（stored separately）。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它们之前已经处理过了。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "timeOrderReversal",
+            "sourceQuote": "The entire collection of 400,000 books is now being treated",
+            "sourceHighlight": "is now being treated",
+            "optionText": "They had already been treated before.",
+            "optionHighlight": "had already been treated before",
+            "explanation": "原文的处理是发现虫害后现在才进行的（is now being treated），没说珍本以前处理过。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1",
+              "quote": "The entire collection of 400,000 books is now being treated",
+              "anchor": "现在才处理"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "rarest books",
+          "sourceRole": "stem",
+          "targetText": "Fortunately, the Abbey’s oldest and rarest volumes, stored separately, were not affected.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:3",
+          "relationType": "locationCue",
+          "targetCue": "rarest volumes",
+          "sourceZh": "最珍贵的书",
+          "targetCueZh": "最珍贵的藏书",
+          "answerText": "stored separately",
+          "note": "题干 rarest books 对应原文 rarest volumes。"
+        },
+        {
+          "sourceText": "They were stored in another room.",
+          "sourceRole": "correctOption",
+          "targetText": "stored separately",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:3",
+          "relationType": "paraphrase",
+          "note": "选项的“放在另一个房间”（stored in another room）对应原文的“单独存放”（stored separately）。原文没说具体放在哪个房间，只说和其他藏书分开放；甲虫遍布全馆（throughout the library），分开放的这批书就躲过了，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:35": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据所在句的原因从句和下文，推测 incursion 的意思。",
+      "stemTranslationZh": "第 4 段中画线词“incursion”最可能是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 as 后说了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "霉菌生长。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "mold",
+            "optionText": "Mold",
+            "matchType": "exact",
+            "relationNote": "放进去就成了“气候变化可能在霉菌生长中起了作用，因为变暖帮助昆虫存活和扩散”，原因说的是昆虫，结果却成了霉菌；mold 出自修复人员说过去更担心霉菌（We used to worry more about mold）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+              "quote": "We used to worry more about mold",
+              "anchor": "过去担心霉菌"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "昆虫入侵。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+              "quote": "as warmer temperatures help insects survive and spread",
+              "anchor": "变暖帮助昆虫存活和扩散"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+              "quote": "But now, because of global warming, insect problems are becoming more common.",
+              "anchor": "虫害越来越常见"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "气温上升。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "causeEffectReversal",
+            "sourceQuote": "as warmer temperatures help insects survive and spread",
+            "sourceHighlight": "warmer temperatures",
+            "optionText": "Temperature rise.",
+            "optionHighlight": "Temperature rise",
+            "explanation": "放进去就成了“气候变化可能在气温上升中起了作用，因为气温升高帮助昆虫存活”；原文里气温升高（warmer temperatures）是原因，选项把它放到了结果的位置。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+              "quote": "as warmer temperatures help insects survive and spread",
+              "anchor": "气温升高是原因"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "科学发现。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Scientific discovery.",
+            "explanation": "放进去就成了“气候变化可能在这次科学发现中起了作用”，可上下文讲的是虫害越来越常见（insect problems are becoming more common），没提什么科学发现。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "incursion",
+          "sourceRole": "stem",
+          "targetText": "Experts believe climate change may have played a role in the incursion, as warmer temperatures help insects survive and spread.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+          "relationType": "locationCue",
+          "answerText": "as warmer temperatures help insects survive and spread",
+          "note": "题干 incursion 在原文中原样出现。"
+        },
+        {
+          "sourceText": "Insect invasion.",
+          "sourceRole": "correctOption",
+          "targetText": "as warmer temperatures help insects survive and spread",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:4",
+          "relationType": "paraphrase",
+          "note": "选项由上下文推出：as 从句说变暖帮助昆虫存活和扩散（help insects survive and spread），后面修复人员又说虫害越来越常见，所以 incursion 必须是和昆虫有关的坏事。放回去：气候变化可能在这次昆虫入侵中起了作用，因为变暖让昆虫活下来并四处扩散，选 B。"
+        }
+      ]
+    }
+  }
+}

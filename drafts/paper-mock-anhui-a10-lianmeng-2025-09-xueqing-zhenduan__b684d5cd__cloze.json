@@ -1,0 +1,1851 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze": {
+      "overview": "刚毕业的音乐教师金身兼数职，常觉得自己像个外人。一天早上她摔倒、午饭洒了一地，孤独无助；午休时却发现一位同事为她备好了午餐，她第一次感到被人在乎，也决心把这份善意传下去。",
+      "fullTranslationZh": "2009 年，金·珀拉克刚读完研究生，同时打着好几份工：在不同的大学教音乐，还为非营利组织工作。虽然她喜欢自己的工作，却常常觉得自己像个陌生人。“我总是匆匆进、匆匆出，从来没有真正认识过谁。”她回忆道。\n一天早上，她背着吉他、拎着几个包匆匆赶去上课，失去了平衡。她的午饭，一盒装在塑料容器里的自制汤，飞了出去，溅得满地都是。周围没有一个人，她试着把地上收拾干净，感到很无助。“我这是在过什么日子？”她心想，被孤独感压得喘不过气来。还有一整天的课要上，金把难过推到一边，去上班了。\n几个小时后，在短暂的午休时间里，她回到自己的小办公室，却看到了意想不到的东西。桌上放着一个午餐袋，里面有一个三明治、一些零食、一杯饮料和一杯咖啡。还有一张便条：“亲爱的珀拉克博士，今天早上我看见你了，想确保你有午饭吃。祝你今天过得愉快。”\n这份善意来自一位在学校办公室工作的女士，她从窗口看到了那场意外。这件小事改变了金的一切。“突然间，我觉得自己属于这里。有人在乎我。”\n这段经历激励她也去帮助别人。“我奶奶总说，一个三明治加一杯咖啡就能让任何一天亮堂起来。现在这位女士证明了这句话，现在我也可以为别人这样做。”",
+      "mainLine": {
+        "theme": {
+          "text": "一点小小的善意能让孤单的人感到被在乎，也会激励人把善意传下去（I can do the same for others）。",
+          "quote": "I can do the same for others"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:1",
+            "text": "金同时打几份工，来去匆匆，常觉得自己像个外人。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+            "text": "早上她摔倒、午饭洒了一地，孤独无助，只能压下难过去上班。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:3",
+            "text": "午休回到办公室，她意外发现有人给她备好了午餐和便条。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:4",
+            "text": "送餐的是目睹意外的同事，这份关心让她觉得有了归属。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:5",
+            "text": "她受到激励，也要像这样去帮助别人。"
+          }
+        ],
+        "emotion": "疏离→无助孤独→意外→温暖有归属→想传递善意"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:sentence:1",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:4",
+          "sourceText": "The kindness came from a woman who worked in the school office and had seen the __50__ from her window.",
+          "displayText": "The kindness came from a woman who worked in the school office and had seen the accident from her window.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:50"
+          ],
+          "translationZh": "这份善意来自一位在学校办公室工作的女士，她从窗口看到了那场意外。",
+          "analysisZh": "主干是 The kindness came from a woman（这份善意来自一位女士）。who 引导定语从句修饰 a woman，从句里有两个由 and 连接的并列谓语：worked in the school office 和 had seen the accident from her window。had seen 用过去完成时，表示她看到意外发生在送午餐之前。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 30,
+              "quote": "The kindness came from a woman"
+            },
+            {
+              "start": 35,
+              "end": 62,
+              "quote": "worked in the school office"
+            },
+            {
+              "start": 67,
+              "end": 88,
+              "quote": "had seen the accident"
+            }
+          ]
+        },
+        {
+          "sentenceId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:sentence:2",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+          "sourceText": "Her lunch – homemade soup in a plastic container – flew out and __44__ all over the ground.",
+          "displayText": "Her lunch – homemade soup in a plastic container – flew out and exploded all over the ground.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:44"
+          ],
+          "translationZh": "她的午饭，一盒装在塑料容器里的自制汤，飞了出去，溅得满地都是。",
+          "analysisZh": "主语是 Her lunch。两个破折号之间的 homemade soup in a plastic container 是插入的同位语，说明这顿午饭是什么。谓语是 and 连接的两个动作 flew out 和 exploded，先飞出去、再溅开，all over the ground 说明溅到了哪里。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 9,
+              "quote": "Her lunch"
+            },
+            {
+              "start": 51,
+              "end": 59,
+              "quote": "flew out"
+            },
+            {
+              "start": 64,
+              "end": 72,
+              "quote": "exploded"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:1"
+              ],
+              "start": 0,
+              "end": 101,
+              "quote": "2009 年，金·珀拉克刚读完研究生，同时打着好几份工：在不同的大学教音乐，还为非营利组织工作。虽然她喜欢自己的工作，却常常觉得自己像个陌生人。“我总是匆匆进、匆匆出，从来没有真正认识过谁。”她回忆道。"
+            },
+            {
+              "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2"
+              ],
+              "start": 102,
+              "end": 239,
+              "quote": "一天早上，她背着吉他、拎着几个包匆匆赶去上课，失去了平衡。她的午饭，一盒装在塑料容器里的自制汤，飞了出去，溅得满地都是。周围没有一个人，她试着把地上收拾干净，感到很无助。“我这是在过什么日子？”她心想，被孤独感压得喘不过气来。还有一整天的课要上，金把难过推到一边，去上班了。"
+            },
+            {
+              "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:3"
+              ],
+              "start": 240,
+              "end": 359,
+              "quote": "几个小时后，在短暂的午休时间里，她回到自己的小办公室，却看到了意想不到的东西。桌上放着一个午餐袋，里面有一个三明治、一些零食、一杯饮料和一杯咖啡。还有一张便条：“亲爱的珀拉克博士，今天早上我看见你了，想确保你有午饭吃。祝你今天过得愉快。”"
+            },
+            {
+              "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:4"
+              ],
+              "start": 360,
+              "end": 426,
+              "quote": "这份善意来自一位在学校办公室工作的女士，她从窗口看到了那场意外。这件小事改变了金的一切。“突然间，我觉得自己属于这里。有人在乎我。”"
+            },
+            {
+              "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:5"
+              ],
+              "start": 427,
+              "end": 497,
+              "quote": "这段经历激励她也去帮助别人。“我奶奶总说，一个三明治加一杯咖啡就能让任何一天亮堂起来。现在这位女士证明了这句话，现在我也可以为别人这样做。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:1",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:1",
+            "text": "In 2009, Kim Perlak had just finished graduate school and was working multiple jobs – teaching music at different colleges and working for nonprofits. Though she enjoyed her work, she often felt like a stranger. “I was always rushing in and out, never really getting to know anyone,” she recalled."
+          },
+          {
+            "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:2",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+            "text": "One morning, while hurrying to class with her guitar and bags, she lost her balance. Her lunch – homemade soup in a plastic container – flew out and exploded all over the ground. With no one around, she tried to clean it up, feeling helpless. “What am I doing with my life?” she wondered, overwhelmed by loneliness. With a full day of teaching ahead, Kim pushed aside her sadness and went to work."
+          },
+          {
+            "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:3",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:3",
+            "text": "Hours later, during her short lunch break, she returned to her small office – and saw something unexpected. A lunch bag sat on the table, with a sandwich, snacks, a drink, and coffee inside. There was also a note: “Dear Dr. Perlak, I saw you this morning and wanted to make sure you had lunch. Have a great day.”"
+          },
+          {
+            "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:4",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:4",
+            "text": "The kindness came from a woman who worked in the school office and had seen the accident from her window. That small act changed everything for Kim. “Suddenly, I felt like I belonged. Someone cared.”"
+          },
+          {
+            "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:5",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:5",
+            "text": "The experience inspired her to help others too. “My grandma always said a sandwich and coffee can brighten any day. Now this woman has proved it, and now I can do the same for others.”"
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:41:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:1",
+                "start": 224,
+                "end": 242,
+                "quote": "rushing in and out"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:1",
+                "start": 76,
+                "end": 83,
+                "quote": "匆匆进、匆匆出"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:41:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:41"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:41",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:1",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:1",
+                "start": 202,
+                "end": 210,
+                "quote": "stranger"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:1",
+                "start": 68,
+                "end": 71,
+                "quote": "陌生人"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:42:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:1",
+                "start": 224,
+                "end": 242,
+                "quote": "rushing in and out"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:1",
+                "start": 76,
+                "end": 83,
+                "quote": "匆匆进、匆匆出"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:42:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:42"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:42",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:1",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:1",
+                "start": 270,
+                "end": 274,
+                "quote": "know"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:1",
+                "start": 90,
+                "end": 92,
+                "quote": "认识"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:43:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 135,
+                "end": 143,
+                "quote": "flew out"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 48,
+                "end": 52,
+                "quote": "飞了出去"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:43:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:43"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:43",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 76,
+                "end": 83,
+                "quote": "balance"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 26,
+                "end": 28,
+                "quote": "平衡"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:44:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 155,
+                "end": 174,
+                "quote": "all over the ground"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 55,
+                "end": 59,
+                "quote": "满地都是"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:44:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:44"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:44",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 149,
+                "end": 157,
+                "quote": "exploded"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 53,
+                "end": 54,
+                "quote": "溅"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:45:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 176,
+                "end": 194,
+                "quote": "With no one around"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 60,
+                "end": 67,
+                "quote": "周围没有一个人"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:45:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:45"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:45",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 233,
+                "end": 241,
+                "quote": "helpless"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 82,
+                "end": 84,
+                "quote": "无助"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:46:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 239,
+                "end": 268,
+                "quote": "What am I doing with my life?"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 86,
+                "end": 96,
+                "quote": "我这是在过什么日子？"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:46:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:46"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:46",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 304,
+                "end": 314,
+                "quote": "loneliness"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 102,
+                "end": 104,
+                "quote": "孤独"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:47:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 369,
+                "end": 381,
+                "quote": "went to work"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 132,
+                "end": 136,
+                "quote": "去上班了"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:47:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:47"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:47",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 355,
+                "end": 367,
+                "quote": "pushed aside"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 127,
+                "end": 131,
+                "quote": "推到一边"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:48:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:3",
+                "start": 94,
+                "end": 122,
+                "quote": "A lunch bag sat on the table"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:3",
+                "start": 39,
+                "end": 48,
+                "quote": "桌上放着一个午餐袋"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:48:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:48"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:48",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:3",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:3",
+                "start": 86,
+                "end": 106,
+                "quote": "something unexpected"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:3",
+                "start": 31,
+                "end": 38,
+                "quote": "意想不到的东西"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:49:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 84,
+                "end": 93,
+                "quote": "Her lunch"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 29,
+                "end": 33,
+                "quote": "她的午饭"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:49:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:49"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:49",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:3",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:3",
+                "start": 287,
+                "end": 292,
+                "quote": "lunch"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:3",
+                "start": 105,
+                "end": 107,
+                "quote": "午饭"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:50:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:3",
+                "start": 218,
+                "end": 240,
+                "quote": "I saw you this morning"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:3",
+                "start": 90,
+                "end": 99,
+                "quote": "今天早上我看见你了"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:50:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:50"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:50",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:4",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:4",
+                "start": 80,
+                "end": 88,
+                "quote": "accident"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:4",
+                "start": 29,
+                "end": 31,
+                "quote": "意外"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:51:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:4",
+                "start": 147,
+                "end": 155,
+                "quote": "Suddenly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:4",
+                "start": 45,
+                "end": 48,
+                "quote": "突然间"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:51:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:51"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:51",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:4",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:4",
+                "start": 121,
+                "end": 128,
+                "quote": "changed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:4",
+                "start": 36,
+                "end": 38,
+                "quote": "改变"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:52:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:4",
+                "start": 179,
+                "end": 193,
+                "quote": "Someone cared."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:4",
+                "start": 59,
+                "end": 65,
+                "quote": "有人在乎我。"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:52:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:52"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:52",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:4",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:4",
+                "start": 174,
+                "end": 182,
+                "quote": "belonged"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:4",
+                "start": 54,
+                "end": 56,
+                "quote": "属于"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:53:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:5",
+                "start": 160,
+                "end": 182,
+                "quote": "do the same for others"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:5",
+                "start": 62,
+                "end": 68,
+                "quote": "为别人这样做"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:53:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:53"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:53",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:5",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:5",
+                "start": 31,
+                "end": 35,
+                "quote": "help"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:5",
+                "start": 9,
+                "end": 11,
+                "quote": "帮助"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:54:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:5",
+                "start": 74,
+                "end": 95,
+                "quote": "a sandwich and coffee"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:5",
+                "start": 21,
+                "end": 31,
+                "quote": "一个三明治加一杯咖啡"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:54:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:54"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:54",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:5",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:5",
+                "start": 98,
+                "end": 106,
+                "quote": "brighten"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:5",
+                "start": 38,
+                "end": 42,
+                "quote": "亮堂起来"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:55:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:5",
+                "start": 51,
+                "end": 73,
+                "quote": "My grandma always said"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:5",
+                "start": 15,
+                "end": 20,
+                "quote": "我奶奶总说"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:55:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:55"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:55",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:completed:5",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:5",
+                "start": 135,
+                "end": 141,
+                "quote": "proved"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:5",
+                "start": 49,
+                "end": 51,
+                "quote": "证明"
+              }
+            ]
+          },
+          {
+            "annotationId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:sentence:1:structure",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:50"
+            ],
+            "selectedSentenceId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:sentence:1",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:4",
+                "start": 0,
+                "end": 103,
+                "quote": "The kindness came from a woman who worked in the school office and had seen the __50__ from her window."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:4",
+                "start": 0,
+                "end": 32,
+                "quote": "这份善意来自一位在学校办公室工作的女士，她从窗口看到了那场意外。"
+              }
+            ]
+          },
+          {
+            "annotationId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:sentence:2:structure",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:44"
+            ],
+            "selectedSentenceId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:sentence:2",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:2",
+                "start": 84,
+                "end": 175,
+                "quote": "Her lunch – homemade soup in a plastic container – flew out and __44__ all over the ground."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:cloze:translation:2",
+                "start": 29,
+                "end": 60,
+                "quote": "她的午饭，一盒装在塑料容器里的自制汤，飞了出去，溅得满地都是。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "疏离→无助孤独→意外→温暖有归属→想传递善意"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:41": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:41",
+      "blankNo": 41,
+      "pos": "noun",
+      "role": "main",
+      "context": "她喜欢工作，却总觉得和身边的人隔着一层，要一个表示局外人的身份词。",
+      "find": {
+        "check": "echo",
+        "text": "后一句她总是匆匆进出（rushing in and out），跟谁都没熟起来，正是在解释这种外人的感觉。",
+        "quotes": [
+          "rushing in and out"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "陌生人",
+        "meaning": "和周围没有联系的外人",
+        "reason": "她喜欢工作，却总觉得和身边的人隔着一层，要一个表示局外人的身份词。名词看复现：后一句她总是匆匆进出（rushing in and out），跟谁都没熟起来，正是在解释这种外人的感觉。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "student",
+          "meaning": "学生；她刚读完研究生（had just finished graduate school），正在几所大学教课，身份已不是学生。",
+          "quote": "had just finished graduate school"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "guest",
+          "meaning": "客人；她是在多所学校上班的人（teaching music at different colleges），不是来做客的，这里要说她跟谁都不熟。",
+          "quote": "teaching music at different colleges"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "tourist",
+          "meaning": "游客；像游客只说匆匆经过，后文强调的是跟谁都没真正熟起来（never really getting to），这是陌生人的处境。",
+          "quote": "never really getting to"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "felt like a",
+          "signalSide": "context-before",
+          "targetText": "felt like a stranger",
+          "relation": "觉得自己像个什么人（felt like a），后面接她对自己处境的定位。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "rushing in and out",
+          "signalSide": "context-after",
+          "relation": "匆匆进出、跟谁都不熟，具体说明了她为什么像个陌生人。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:42": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:42",
+      "blankNo": 42,
+      "pos": "verb",
+      "role": "detail",
+      "context": "她总是来去匆匆，这里要说她从没机会和任何人真正熟悉起来。",
+      "find": {
+        "check": "collocation",
+        "text": "和前面的得以（getting to）连用，表示渐渐认识（get to know）；匆匆进出（rushing in and out）让她没机会熟悉别人。",
+        "quotes": [
+          "getting to",
+          "rushing in and out"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "认识",
+        "meaning": "熟悉（某人）",
+        "reason": "她总是来去匆匆，这里要说她从没机会和任何人真正熟悉起来。动词看搭配：和前面的得以（getting to）连用，表示渐渐认识（get to know）；匆匆进出（rushing in and out）让她没机会熟悉别人。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "meet",
+          "meaning": "遇见；她在几所学校间来回，见到的人不少，问题是匆匆进出（rushing in and out），没能和人熟起来。",
+          "quote": "rushing in and out"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "trust",
+          "meaning": "信任；她说的是总在匆匆进出（rushing in and out），问题出在没时间相处，不是不信任别人。",
+          "quote": "rushing in and out"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "teach",
+          "meaning": "教；她本来就在大学教音乐（teaching music），不会说自己从来没教过谁。",
+          "quote": "teaching music"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "getting to",
+          "signalSide": "context-before",
+          "targetText": "getting to know anyone",
+          "relation": "得以做某事（get to do）后接动词原形，连起来是渐渐认识某人（getting to know anyone）。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "rushing in and out",
+          "signalSide": "context-before",
+          "relation": "总是匆匆进出，所以没机会和人熟起来。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:43": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:43",
+      "blankNo": 43,
+      "pos": "noun",
+      "role": "main",
+      "context": "她背着吉他和包匆匆赶路时摔了一跤，这是引出后面一连串事情的意外。",
+      "find": {
+        "check": "collocation",
+        "text": "和失去（lost her）搭配成失去平衡（lose one’s balance）；紧接着午饭飞了出去（flew out），说明她摔倒了。",
+        "quotes": [
+          "lost her",
+          "flew out"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "平衡",
+        "reason": "她背着吉他和包匆匆赶路时摔了一跤，这是引出后面一连串事情的意外。名词看搭配：和失去（lost her）搭配成失去平衡（lose one’s balance）；紧接着午饭飞了出去（flew out），说明她摔倒了。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "focus",
+          "meaning": "注意力；只是走神不会让饭盒里的午饭飞出去（flew out），这里要的是身体失去平衡。",
+          "quote": "flew out"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "interest",
+          "meaning": "兴趣；她当时正赶着去上课（hurrying to class），失去兴趣接不上后面午饭飞出去这件事。",
+          "quote": "hurrying to class"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "direction",
+          "meaning": "方向；迷了路不会让午饭飞出去（flew out），她是赶路时摔倒了。",
+          "quote": "flew out"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "lost her",
+          "signalSide": "context-before",
+          "targetText": "lost her balance",
+          "relation": "失去平衡（lose one’s balance）是固定说法，指身体站不稳、摔倒。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "flew out",
+          "signalSide": "context-after",
+          "relation": "午饭从手里飞出去，说明她刚才摔倒了。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:44": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:44",
+      "blankNo": 44,
+      "pos": "verb",
+      "role": "detail",
+      "context": "装在塑料盒里的汤摔出去落了地，要一个说汤猛地溅开的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "主语是自制的汤（homemade soup），后面接溅到满地（all over the ground），只有猛地迸开才能洒得到处都是。",
+        "quotes": [
+          "homemade soup",
+          "all over the ground"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "爆炸",
+        "meaning": "猛地迸溅开来",
+        "reason": "装在塑料盒里的汤摔出去落了地，要一个说汤猛地溅开的动作。动词看搭配：主语是自制的汤（homemade soup），后面接溅到满地（all over the ground），只有猛地迸开才能洒得到处都是。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "melted",
+          "meaning": "融化；汤（homemade soup）本来就是液体，谈不上融化，这里是摔出来洒了一地。",
+          "quote": "homemade soup"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "floated",
+          "meaning": "漂浮；汤是摔在地上溅开的（all over the ground），没有浮在空中或水面上。",
+          "quote": "all over the ground"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "disappeared",
+          "meaning": "消失；汤溅得满地都是（all over the ground），她还得动手收拾，并没有不见。",
+          "quote": "all over the ground"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "all over the ground",
+          "signalSide": "context-after",
+          "targetText": "exploded all over the ground",
+          "relation": "汤溅得满地都是，说明是猛地迸开。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "homemade soup",
+          "signalSide": "context-before",
+          "relation": "主语是汤，摔落后会溅开。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:45": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:45",
+      "blankNo": 45,
+      "pos": "adjective",
+      "role": "main",
+      "context": "四下无人，她只能独自收拾，这是她情绪往下走的第一步，要一个负面的感受。",
+      "find": {
+        "check": "affect",
+        "text": "四周没有人（With no one around），她只能自己收拾（tried to clean it up），没人能帮她。",
+        "quotes": [
+          "With no one around",
+          "tried to clean it up"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "无助的",
+        "reason": "四下无人，她只能独自收拾，这是她情绪往下走的第一步，要一个负面的感受。形容词看情感：四周没有人（With no one around），她只能自己收拾（tried to clean it up），没人能帮她。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "curious",
+          "meaning": "好奇的；她接着自问在过什么日子（What am I doing with my life?），情绪是低落，不是好奇。",
+          "quote": "What am I doing with my life?"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "surprised",
+          "meaning": "惊讶的；摔倒的吃惊只在一瞬，独自收拾时四周无人（With no one around），她感到的是没人能帮。",
+          "quote": "With no one around"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "thankful",
+          "meaning": "感激的；四周没人（With no one around）帮她，谈不上感激，感激是后来看到午餐才有的。",
+          "quote": "With no one around"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "affective-cue",
+          "signalText": "With no one around",
+          "signalSide": "context-before",
+          "relation": "四周没人帮忙，她只能孤零零地收拾。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "tried to clean it up",
+          "signalSide": "context-before",
+          "targetText": "tried to clean it up, feeling helpless",
+          "relation": "一边独自收拾，一边感到（feeling）某种情绪，后面接形容词。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:46": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:46",
+      "blankNo": 46,
+      "pos": "noun",
+      "role": "main",
+      "context": "她自问生活在干什么，被一种情绪压垮，这是她情绪的低谷，要和前面像个外人一致的感受。",
+      "find": {
+        "check": "echo",
+        "text": "呼应开头常觉得自己像个外人（often felt like a）和此刻四周无人（With no one around），都是孤单。",
+        "quotes": [
+          "often felt like a",
+          "With no one around"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "孤独",
+        "reason": "她自问生活在干什么，被一种情绪压垮，这是她情绪的低谷，要和前面像个外人一致的感受。名词看复现：呼应开头常觉得自己像个外人（often felt like a）和此刻四周无人（With no one around），都是孤单。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "anger",
+          "meaning": "愤怒；她没有怪谁，只是独自收拾、自问在过什么日子（What am I doing with my life?），是低落不是生气。",
+          "quote": "What am I doing with my life?"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "confusion",
+          "meaning": "困惑；自问看似困惑，但前文四周无人（With no one around）、后文有人在乎（Someone cared）都落在孤单上。",
+          "quote": "With no one around"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "excitement",
+          "meaning": "兴奋；她刚摔倒洒了午饭，随后还要压下难过（her sadness），情绪是负面的。",
+          "quote": "her sadness"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "overwhelmed by",
+          "signalSide": "context-before",
+          "targetText": "overwhelmed by loneliness",
+          "relation": "被……压垮（overwhelmed by）后面接压倒人的情绪。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "With no one around",
+          "signalSide": "context-before",
+          "relation": "四周无人，与孤独感前后呼应。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:47": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:47",
+      "blankNo": 47,
+      "pos": "phrase",
+      "role": "main",
+      "context": "还有一整天课要上，她得先把难过放到一边，打起精神去上班。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "前有一整天的课（a full day of teaching ahead），后接去上班（went to work），所以是暂时搁下难过（her sadness）。",
+        "quotes": [
+          "a full day of teaching ahead",
+          "went to work",
+          "her sadness"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "把……推到一边",
+        "meaning": "暂时压下情绪",
+        "reason": "还有一整天课要上，她得先把难过放到一边，打起精神去上班。词组看语境义：前有一整天的课（a full day of teaching ahead），后接去上班（went to work），所以是暂时搁下难过（her sadness）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "held onto",
+          "meaning": "紧抓住不放；她紧接着就去上班了（went to work），是把难过放下，不是一直沉浸其中。",
+          "quote": "went to work"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "took up",
+          "meaning": "开始从事；宾语是难过（her sadness），情绪不是要着手去做的事，她是要放下它去上班。",
+          "quote": "her sadness"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "turned to",
+          "meaning": "转向、求助于；转向难过和紧接着去上班（went to work）方向相反。",
+          "quote": "went to work"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "her sadness",
+          "signalSide": "context-after",
+          "targetText": "pushed aside her sadness",
+          "relation": "宾语是难过，要说她怎样处理这种情绪。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "went to work",
+          "signalSide": "context-after",
+          "relation": "放下难过后才能去上班。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "aside",
+          "signalSide": "option",
+          "targetText": "pushed aside",
+          "relation": "小品词“到一边”（aside）定下方向：把难过推开。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:48": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:48",
+      "blankNo": 48,
+      "pos": "phrase",
+      "role": "main",
+      "context": "午休回到办公室，她看到了没想到的东西，这是故事由低落转向温暖的转折。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "后文桌上放着一袋午餐（A lunch bag sat on the table），还有一张便条（There was also a note），都是她没料到的。",
+        "quotes": [
+          "A lunch bag sat on the table",
+          "There was also a note"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "意想不到的事",
+        "reason": "午休回到办公室，她看到了没想到的东西，这是故事由低落转向温暖的转折。词组看语境义：后文桌上放着一袋午餐（A lunch bag sat on the table），还有一张便条（There was also a note），都是她没料到的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "someone waiting",
+          "meaning": "有人在等；办公室里只有一袋午餐放在桌上（A lunch bag sat on the table），送饭的人并不在场。",
+          "quote": "A lunch bag sat on the table"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "nothing unusual",
+          "meaning": "没什么异常；桌上多了一袋午餐（A lunch bag sat on the table）和便条，和平时不一样。",
+          "quote": "A lunch bag sat on the table"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "the same as before",
+          "meaning": "和以前一样；桌上多出了便条（There was also a note）和午餐，办公室已不同于她离开时。",
+          "quote": "There was also a note"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "A lunch bag sat on the table",
+          "signalSide": "context-after",
+          "relation": "桌上突然多了一袋午餐，正是意外出现的东西。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "unexpected",
+          "signalSide": "option",
+          "targetText": "something unexpected",
+          "relation": "没料到的（unexpected）修饰某样东西（something），说她看到的是意外之物。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:49": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:49",
+      "blankNo": 49,
+      "pos": "noun",
+      "role": "detail",
+      "context": "写便条的人看到她早上的事，想确保她中午有东西吃。",
+      "find": {
+        "check": "echo",
+        "text": "呼应早上洒掉的午饭（Her lunch）和桌上的午餐袋（A lunch bag），便条说的就是这顿午饭。",
+        "quotes": [
+          "Her lunch",
+          "A lunch bag"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "午餐",
+        "reason": "写便条的人看到她早上的事，想确保她中午有东西吃。名词看复现：呼应早上洒掉的午饭（Her lunch）和桌上的午餐袋（A lunch bag），便条说的就是这顿午饭。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "money",
+          "meaning": "钱；袋子里装的是三明治、零食和饮料（a sandwich, snacks, a drink），送的是吃的。",
+          "quote": "a sandwich, snacks, a drink"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "rest",
+          "meaning": "休息；她只有短暂的午休（short lunch break），送餐人做的是给她备饭，不是让她休息。",
+          "quote": "short lunch break"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "time",
+          "meaning": "时间；桌上留的是一袋午餐（A lunch bag），不是帮她腾出时间。",
+          "quote": "A lunch bag"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "Her lunch",
+          "signalSide": "context-before",
+          "relation": "早上她的午饭洒了，便条要确保她有午饭。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "make sure you had",
+          "signalSide": "context-before",
+          "targetText": "make sure you had lunch",
+          "relation": "确保你有（make sure you had）后面接对方需要的东西。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:50": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:50",
+      "blankNo": 50,
+      "pos": "noun",
+      "role": "main",
+      "context": "同事从窗口看到的，正是她早上摔倒、汤洒满地那件事，要一个名词概括它。",
+      "find": {
+        "check": "echo",
+        "text": "便条说早上看见了她（I saw you this morning），看见的就是她失去平衡、汤洒满地，用一个名词概括。",
+        "quotes": [
+          "I saw you this morning"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "意外事故",
+        "meaning": "摔倒洒了午饭",
+        "reason": "同事从窗口看到的，正是她早上摔倒、汤洒满地那件事，要一个名词概括它。名词看复现：便条说早上看见了她（I saw you this morning），看见的就是她失去平衡、汤洒满地，用一个名词概括。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "warning",
+          "meaning": "警告；同事看到的是她早上摔倒那一幕（I saw you this morning），并没有人发出警告。",
+          "quote": "I saw you this morning"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "signal",
+          "meaning": "信号；她是匆忙中摔倒（lost her），没有向谁发信号求助。",
+          "quote": "lost her"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "competition",
+          "meaning": "比赛；同事看到的是她早上出的状况（I saw you this morning），不是一场比赛。",
+          "quote": "I saw you this morning"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "from her window",
+          "signalSide": "context-after",
+          "targetText": "had seen the accident from her window",
+          "relation": "从窗口看到了某件事，宾语是她早上目睹的情景。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "I saw you this morning",
+          "signalSide": "context-before",
+          "relation": "便条里说早上看见了她，指的就是那场意外。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:51": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:51",
+      "blankNo": 51,
+      "pos": "verb",
+      "role": "main",
+      "context": "这件小事让她从孤独变成觉得被关心，要说它让一切都不一样了。",
+      "find": {
+        "check": "collocation",
+        "text": "主语是这件小事（That small act），宾语是一切（everything），后句突然（Suddenly）有了新感受，说明前后变了。",
+        "quotes": [
+          "That small act",
+          "Suddenly"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "改变",
+        "reason": "这件小事让她从孤独变成觉得被关心，要说它让一切都不一样了。动词看搭配：主语是这件小事（That small act），宾语是一切（everything），后句突然（Suddenly）有了新感受，说明前后变了。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "shaped",
+          "meaning": "塑造；塑造是长期慢慢形成，后句突然（Suddenly）说明这是一下子的转变。",
+          "quote": "Suddenly"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "explained",
+          "meaning": "解释；一份午餐不是在解释什么，后句有人在乎（Someone cared）讲的是她的感受变了。",
+          "quote": "Someone cared"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "created",
+          "meaning": "创造；一切（everything）本来就在，这件小事让她的感受一下子变了（Suddenly），不是从无到有。",
+          "quote": "Suddenly"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "That small act",
+          "signalSide": "context-before",
+          "targetText": "That small act changed everything",
+          "relation": "这件小事做主语，对金的一切产生影响。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "Suddenly",
+          "signalSide": "context-after",
+          "relation": "突然有了新感觉，说明变化发生了。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:52": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:52",
+      "blankNo": 52,
+      "pos": "verb",
+      "role": "main",
+      "context": "和开头像个外人正好相反，她第一次觉得自己是这里的一员。",
+      "find": {
+        "check": "echo",
+        "text": "与开头常觉得像个外人（often felt like a）相对，后句有人在乎（Someone cared）说明她被接纳了。",
+        "quotes": [
+          "often felt like a",
+          "Someone cared"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "属于",
+        "meaning": "有归属感",
+        "reason": "和开头像个外人正好相反，她第一次觉得自己是这里的一员。动词看复现：与开头常觉得像个外人（often felt like a）相对，后句有人在乎（Someone cared）说明她被接纳了。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "participated",
+          "meaning": "参加；后句有人在乎（Someone cared）说的是被接纳的感觉，不是参加了什么活动。",
+          "quote": "Someone cared"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "arrived",
+          "meaning": "到达；她早已回到办公室（returned to her small office），这时的变化在心里，不是人到了哪里。",
+          "quote": "returned to her small office"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "won",
+          "meaning": "获胜；后句有人在乎（Someone cared）讲的是被人关心的温暖，和输赢无关。",
+          "quote": "Someone cared"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "felt like I",
+          "signalSide": "context-before",
+          "targetText": "felt like I belonged",
+          "relation": "觉得自己（felt like I）后面接她此刻对自身处境的感受。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "often felt like a",
+          "signalSide": "context-before",
+          "relation": "开头觉得像外人，此处觉得有归属，前后相反。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:53": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:53",
+      "blankNo": 53,
+      "pos": "verb",
+      "role": "main",
+      "context": "这次经历鼓舞了她，她也要像同事那样去帮别人。",
+      "find": {
+        "check": "echo",
+        "text": "后文她说也要为别人做同样的事（do the same for others），同事做的正是帮她。",
+        "quotes": [
+          "do the same for others"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "帮助",
+        "reason": "这次经历鼓舞了她，她也要像同事那样去帮别人。动词看复现：后文她说也要为别人做同样的事（do the same for others），同事做的正是帮她。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "notice",
+          "meaning": "注意到；同事不只是注意到她，还送来午餐，她要为别人做同样的事（do the same for others）。",
+          "quote": "do the same for others"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "follow",
+          "meaning": "跟随；她要为别人做同样的事（do the same for others），是主动付出，不是跟随别人。",
+          "quote": "do the same for others"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "understand",
+          "meaning": "理解；她要像同事那样为别人做事（do the same for others），落在行动上，不只是理解。",
+          "quote": "do the same for others"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "inspired her to",
+          "signalSide": "context-before",
+          "targetText": "inspired her to help others",
+          "relation": "激励她去（inspired her to）后面接她受到鼓舞要做的事。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "do the same for others",
+          "signalSide": "context-after",
+          "relation": "为别人做同样的事，就是去帮助别人。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:54": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:54",
+      "blankNo": 54,
+      "pos": "verb",
+      "role": "main",
+      "context": "奶奶的话点题：简单的三明治和咖啡就能让人的一天好起来。",
+      "find": {
+        "check": "collocation",
+        "text": "主语是三明治和咖啡（a sandwich and coffee），宾语是任何一天（any day），呼应便条的祝你愉快（Have a great day）。",
+        "quotes": [
+          "a sandwich and coffee",
+          "any day",
+          "Have a great day"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "使明亮",
+        "meaning": "让一天好起来",
+        "reason": "奶奶的话点题：简单的三明治和咖啡就能让人的一天好起来。动词看搭配：主语是三明治和咖啡（a sandwich and coffee），宾语是任何一天（any day），呼应便条的祝你愉快（Have a great day）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "fill",
+          "meaning": "填满；三明治和咖啡（a sandwich and coffee）能填饱肚子，填不满一天，这里说的是让人心情变好。",
+          "quote": "a sandwich and coffee"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "achieve",
+          "meaning": "实现；任何一天（any day）不是要实现的目标，这里说的是一份吃食让人这天好过起来。",
+          "quote": "any day"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "remember",
+          "meaning": "记住；奶奶说的是任何一天（any day）都能被一份吃食变好，重点在改善心情，不是记住日子。",
+          "quote": "any day"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "any day",
+          "signalSide": "context-after",
+          "targetText": "brighten any day",
+          "relation": "让任何一天（any day）都亮堂起来，主语是简单的吃食。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "a sandwich and coffee",
+          "signalSide": "context-before",
+          "relation": "主语是简单的吃食，作用是让人心情变好。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:55": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:55",
+      "blankNo": 55,
+      "pos": "verb",
+      "role": "main",
+      "context": "同事的举动让奶奶那句话成了真，要说她证实了这句话。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语“它”（it）指奶奶说过的话（My grandma always said），同事送午餐让这话应验，就是证明了它。",
+        "quotes": [
+          "My grandma always said"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "证明",
+        "reason": "同事的举动让奶奶那句话成了真，要说她证实了这句话。动词看搭配：宾语“它”（it）指奶奶说过的话（My grandma always said），同事送午餐让这话应验，就是证明了它。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "shared",
+          "meaning": "分享；“它”指奶奶说过的话（My grandma always said），同事是用一份午餐让这话应验，不是把话转告别人。",
+          "quote": "My grandma always said"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "imagined",
+          "meaning": "想象；同事真的送来了午餐（A lunch bag sat on the table），话已成真，不是想象。",
+          "quote": "A lunch bag sat on the table"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "expected",
+          "meaning": "预料；奶奶的话早就说过（always said），同事用行动证实了它，不是预料它。",
+          "quote": "always said"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "My grandma always said",
+          "signalSide": "context-before",
+          "targetText": "has proved it",
+          "relation": "“它”（it）指奶奶的这句话，同事的举动证明它是对的。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "and now I can do the same",
+          "signalSide": "context-after",
+          "relation": "话被证实了，她才决定照着去做。"
+        }
+      ]
+    }
+  }
+}

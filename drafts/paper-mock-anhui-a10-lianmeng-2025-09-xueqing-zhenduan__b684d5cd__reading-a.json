@@ -1,0 +1,643 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a": {
+      "overview": "本文是一份儿童获奖图画书推荐，依次介绍四本书：小龙踏上旅程寻找自我的《The Bakery Dragon》、女孩在冰雕节被艺术打动的《A Little Like Magic》、男孩想摆脱家人过度保护的《Be Careful, Xiao Xin!》，以及孤儿小偷拯救魔法屋的《The House at the Edge of Magic》。",
+      "fullTranslationZh": "图画书是通往终身热爱阅读的大门，它们以引人入胜的故事情节和活泼有趣的插图打开了无限可能。下面是几本获奖的儿童图画书。\n这是一个温暖人心的冬日故事，讲述一个不情不愿的小女孩在冰雕节上发现奇妙之处。起初她犹豫不决，但很快被闪闪发光的冰雕深深吸引——尤其是其中一个神奇的惊喜。这本荣获施耐德奖的书赞美了走出舒适区、发现美，以及艺术带来的持久快乐。非常适合大声朗读！\n《小心点，小新！》\n——作者：Alice Pung\n19.99 美元\n这是一个插图精美的故事，讲述一个小男孩生活在过分谨慎的家人时时刻刻的看护之下。尽管家人出于爱意，小新仍渴望鼓起勇气，摆脱恐惧。这个故事温暖人心又发人深省，孩子和大人都能从中产生共鸣。\n《魔法边缘的房子》\n——作者：Amy Sparkes\n20.99 美元\n这本书讲述了年幼的孤儿小偷“九号”（Nine）发现一座魔法房子的故事，房子里满是古怪的角色和奇怪的诅咒。她肩负起拯救这座房子的任务，踏上一段疯狂又幽默的冒险，并在冒险中找到了勇气、友谊和真正的自我。这是一部有趣、节奏明快的奇幻作品，非常适合小读者。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-1",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+          "sourceText": "This Schneider Award-winning book celebrates pushing past your comfort zone, finding beauty, and the lasting joy of art.",
+          "displayText": "This Schneider Award-winning book celebrates pushing past your comfort zone, finding beauty, and the lasting joy of art.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:22"
+          ],
+          "translationZh": "这本荣获施耐德奖的书赞美了走出舒适区、发现美，以及艺术带来的持久快乐。",
+          "analysisZh": "主干是 This book celebrates ...，celebrates 后面跟三个并列宾语：pushing past your comfort zone（走出舒适区）、finding beauty（发现美）和 the lasting joy of art（艺术带来的持久快乐）。前两个是动名词短语，第三个是名词短语，由 and 连在最后一项前。Schneider Award-winning 是合成形容词，修饰 book，意思是“获得施耐德奖的”。第 22 题的“通过艺术发现美”就来自后两个宾语。",
+          "underlineRanges": [
+            {
+              "start": 34,
+              "end": 44,
+              "quote": "celebrates"
+            },
+            {
+              "start": 45,
+              "end": 119,
+              "quote": "pushing past your comfort zone, finding beauty, and the lasting joy of art"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-2",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11",
+          "sourceText": "Tasked with saving it, she embarks on a wild, humorous adventure that helps her uncover courage, friendship, and her true self.",
+          "displayText": "Tasked with saving it, she embarks on a wild, humorous adventure that helps her uncover courage, friendship, and her true self.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:21"
+          ],
+          "translationZh": "她肩负起拯救这座房子的任务，踏上一段疯狂又幽默的冒险，并在冒险中找到了勇气、友谊和真正的自我。",
+          "analysisZh": "主干是 she embarks on a wild, humorous adventure（她踏上一段疯狂又幽默的冒险）。句首 Tasked with saving it 是过去分词短语作状语，she 是被交付任务的一方，it 指前一句的 magical house。that 引导定语从句修饰 adventure，从句里 helps her uncover 后接三个并列宾语：courage、friendship 和 her true self。第 21 题用的就是最后一项 her true self。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 21,
+              "quote": "Tasked with saving it"
+            },
+            {
+              "start": 23,
+              "end": 37,
+              "quote": "she embarks on"
+            },
+            {
+              "start": 65,
+              "end": 87,
+              "quote": "that helps her uncover"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:1"
+              ],
+              "start": 0,
+              "end": 58,
+              "quote": "图画书是通往终身热爱阅读的大门，它们以引人入胜的故事情节和活泼有趣的插图打开了无限可能。下面是几本获奖的儿童图画书。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3"
+              ],
+              "start": 59,
+              "end": 179,
+              "quote": "这是一个温暖人心的冬日故事，讲述一个不情不愿的小女孩在冰雕节上发现奇妙之处。起初她犹豫不决，但很快被闪闪发光的冰雕深深吸引——尤其是其中一个神奇的惊喜。这本荣获施耐德奖的书赞美了走出舒适区、发现美，以及艺术带来的持久快乐。非常适合大声朗读！"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:4"
+              ],
+              "start": 180,
+              "end": 189,
+              "quote": "《小心点，小新！》"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:5"
+              ],
+              "start": 190,
+              "end": 205,
+              "quote": "——作者：Alice Pung"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:6"
+              ],
+              "start": 206,
+              "end": 214,
+              "quote": "19.99 美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:7"
+              ],
+              "start": 215,
+              "end": 306,
+              "quote": "这是一个插图精美的故事，讲述一个小男孩生活在过分谨慎的家人时时刻刻的看护之下。尽管家人出于爱意，小新仍渴望鼓起勇气，摆脱恐惧。这个故事温暖人心又发人深省，孩子和大人都能从中产生共鸣。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:8"
+              ],
+              "start": 307,
+              "end": 316,
+              "quote": "《魔法边缘的房子》"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:9"
+              ],
+              "start": 317,
+              "end": 333,
+              "quote": "——作者：Amy Sparkes"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:10"
+              ],
+              "start": 334,
+              "end": 342,
+              "quote": "20.99 美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p10",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11"
+              ],
+              "start": 343,
+              "end": 467,
+              "quote": "这本书讲述了年幼的孤儿小偷“九号”（Nine）发现一座魔法房子的故事，房子里满是古怪的角色和奇怪的诅咒。她肩负起拯救这座房子的任务，踏上一段疯狂又幽默的冒险，并在冒险中找到了勇气、友谊和真正的自我。这是一部有趣、节奏明快的奇幻作品，非常适合小读者。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-a-evidence-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11",
+                "start": 192,
+                "end": 248,
+                "quote": "helps her uncover courage, friendship, and her true self"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p10",
+                "start": 84,
+                "end": 98,
+                "quote": "找到了勇气、友谊和真正的自我"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-a-evidence-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+                "start": 129,
+                "end": 171,
+                "quote": "she is amazed by the shimmering sculptures"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+                "start": 241,
+                "end": 326,
+                "quote": "celebrates pushing past your comfort zone, finding beauty, and the lasting joy of art"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p2",
+                "start": 47,
+                "end": 61,
+                "quote": "很快被闪闪发光的冰雕深深吸引"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p2",
+                "start": 86,
+                "end": 110,
+                "quote": "赞美了走出舒适区、发现美，以及艺术带来的持久快乐"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-a-evidence-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:7",
+                "start": 57,
+                "end": 116,
+                "quote": "living under the watchful eye of his overly cautious family"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p6",
+                "start": 19,
+                "end": 38,
+                "quote": "生活在过分谨慎的家人时时刻刻的看护之下"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-a-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:22"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+                "start": 207,
+                "end": 327,
+                "quote": "This Schneider Award-winning book celebrates pushing past your comfort zone, finding beauty, and the lasting joy of art."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p2",
+                "start": 76,
+                "end": 111,
+                "quote": "这本荣获施耐德奖的书赞美了走出舒适区、发现美，以及艺术带来的持久快乐。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-a-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:21"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11",
+                "start": 122,
+                "end": 249,
+                "quote": "Tasked with saving it, she embarks on a wild, humorous adventure that helps her uncover courage, friendship, and her true self."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a-p10",
+                "start": 52,
+                "end": 99,
+                "quote": "她肩负起拯救这座房子的任务，踏上一段疯狂又幽默的冒险，并在冒险中找到了勇气、友谊和真正的自我。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先用一段引言说明图画书的价值并引出推荐书目，再逐本介绍四本获奖绘本的书名、作者、价格和内容。其中《The Bakery Dragon》一栏和《A Little Like Magic》的书名栏印在图片里。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:1",
+            "summary": "图画书能培养终身的阅读兴趣，下面推荐几本获奖绘本。",
+            "function": "引言，点出主题并引出书单。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+            "summary": "《A Little Like Magic》讲犹豫的小女孩在冰雕节被冰雕打动，赞美走出舒适区、发现美和艺术的快乐。",
+            "function": "第二本书的内容简介，是第 22 题的出处。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:7",
+            "summary": "《Be Careful, Xiao Xin!》讲小新在过分谨慎的家人看护下长大，渴望摆脱恐惧。",
+            "function": "第三本书的内容简介，是第 23 题的出处。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11",
+            "summary": "《The House at the Edge of Magic》讲孤儿小偷 Nine 拯救魔法屋，在冒险中找到勇气、友谊和自我。",
+            "function": "第四本书的内容简介，与图片中的小龙一栏共同对应第 21 题。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "比较两本书的内容简介，找出两位主人公共同的经历。",
+      "stemTranslationZh": "《The Bakery Dragon》和《The House at the Edge of Magic》有什么共同的主题？",
+      "locateBy": "options",
+      "locateFindZh": "两本书各读简介，比较主人公最后找到了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "神奇的生物。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "magical house",
+            "optionText": "Magical",
+            "matchType": "exact",
+            "relationNote": "选项借了[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11|discovers a magical house]]里的 magical（神奇的），可那本书里神奇的是一座房子，不是生物；小龙一栏写的也是他去寻找自己，不是在讲神奇生物。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11",
+              "quote": "discovers a magical house full of unusual characters and strange curses",
+              "anchor": "神奇的房子"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "克服恐惧。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Xiao Xin longs to find the courage to break free from fear",
+            "sourceEntity": "Xiao Xin",
+            "optionText": "Overcoming fears.",
+            "optionEntity": "Overcoming fears",
+            "explanation": "摆脱恐惧（break free from fear）写的是《Be Careful, Xiao Xin!》里的小新；Nine 那本只提到找到勇气，小龙一栏写的是他总被忽视，都没说他们在克服恐惧。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:7",
+              "quote": "Xiao Xin longs to find the courage to break free from fear",
+              "anchor": "小新想摆脱恐惧"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "发现自我。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11",
+              "quote": "helps her uncover courage, friendship, and her true self",
+              "anchor": "Nine 找到真正的自我"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "学会信任他人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Learning to trust others.",
+            "explanation": "两段简介都没写学着信任别人：Nine 那本只说她收获了友谊（friendship），小龙一栏写的是他踏上旅程去寻找自己。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Discovering oneself.",
+          "sourceRole": "correctOption",
+          "targetText": "helps her uncover courage, friendship, and her true self",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11",
+          "relationType": "paraphrase",
+          "note": "“发现自我”把两本书合在一起：图片里《The Bakery Dragon》一栏说小龙踏上旅程去寻找自己（a journey to find himself），[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11|uncover courage, friendship, and her true self]]说 Nine 找到了真正的自我（her true self），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:22": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "paragraph-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "读完一本书的简介，概括这本书赞美的核心内容。",
+      "stemTranslationZh": "《A Little Like Magic》的主题是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "读 [[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3]] 这本书的简介，先看女孩在冰雕节被什么打动，再看介绍说这本书赞美什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "冒险的乐趣。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "joy",
+            "optionText": "joy",
+            "matchType": "exact",
+            "relationNote": "joy 借自[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3|the lasting joy of art]]，原文说的是艺术带来的快乐；冒险（adventure）是 Nine 那本书的情节，这本书写的是女孩逛冰雕节。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+              "quote": "the lasting joy of art",
+              "anchor": "艺术带来的持久快乐"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "庆祝冬季节日。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "winter",
+            "optionText": "winter",
+            "matchType": "exact",
+            "relationNote": "winter 只交代故事发生在冬天（a heartwarming winter tale）；原文的 celebrates 是“赞美”，赞美的是走出舒适区、发现美和艺术，没写过节。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+              "quote": "It is a heartwarming winter tale about a reluctant young girl who discovers wonder at an ice festival.",
+              "anchor": "冬日故事"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "友谊的重要性。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "friendship",
+            "optionText": "friendship",
+            "matchType": "exact",
+            "relationNote": "friendship 出自 Nine 那本书的简介（courage, friendship, and her true self）；这本书的简介只写女孩在冰雕节上被冰雕打动，没提到朋友。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11",
+              "quote": "helps her uncover courage, friendship, and her true self",
+              "anchor": "另一本书里的友谊"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "通过艺术发现美。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+              "quote": "celebrates pushing past your comfort zone, finding beauty, and the lasting joy of art",
+              "anchor": "赞美发现美和艺术的快乐"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+              "quote": "she is amazed by the shimmering sculptures",
+              "anchor": "被冰雕打动"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Discovering beauty through art.",
+          "sourceRole": "correctOption",
+          "targetText": "celebrates pushing past your comfort zone, finding beauty, and the lasting joy of art",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+          "relationType": "paraphrase",
+          "note": "选项把简介的两处合起来：先是女孩被闪亮的冰雕打动（amazed by the shimmering sculptures），冰雕就是艺术；接着介绍点明这本书赞美发现美（finding beauty）和艺术的快乐（joy of art）。女孩正是在艺术里发现了美，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:23": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从故事内容推出读者为什么会在这本书里看到自己。",
+      "stemTranslationZh": "读者为什么可能对《Be Careful, Xiao Xin!》产生共鸣？",
+      "locateBy": "stem",
+      "locateFindZh": "this 指这个故事，往前看小新的处境",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它取材于真实生活。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It’s based on real life.",
+            "explanation": "简介没说故事取材于真人真事；relatable 说的是读者能在故事里看到自己的影子，不等于故事是真事。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它充满了有趣的奇幻情节。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "fantasy",
+            "optionText": "fantasy",
+            "matchType": "exact",
+            "relationNote": "fun 和 fantasy 都出自 Nine 那本书的简介（A fun, fast-paced fantasy）；小新这本写的是家人过度保护，简介说它温暖又发人深省（thought-provoking），没说它是奇幻故事。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:11",
+              "quote": "A fun, fast-paced fantasy perfect for young readers.",
+              "anchor": "另一本书是奇幻作品"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它有一个出人意料的结局。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "surprise",
+            "optionText": "surprise",
+            "matchType": "exact",
+            "relationNote": "surprise 出自《A Little Like Magic》的简介，指冰雕节上的一个神奇惊喜（one magical surprise）；小新这本的简介根本没提结局。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
+              "quote": "especially one magical surprise",
+              "anchor": "另一本书里的惊喜"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它展现了家人的过度保护。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:7",
+              "quote": "living under the watchful eye of his overly cautious family",
+              "anchor": "过分谨慎的家人"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:7",
+              "quote": "Despite their loving intentions",
+              "anchor": "出于爱意"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "relate to",
+          "sourceRole": "stem",
+          "targetText": "Heartwarming, yet thought-provoking, this can be a relatable story for kids and adults alike.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:7",
+          "relationType": "locationCue",
+          "targetCue": "relatable",
+          "sourceZh": "产生共鸣",
+          "targetCueZh": "能引起共鸣的",
+          "answerText": "living under the watchful eye of his overly cautious family",
+          "bridgeZh": "this 指小新的故事，共鸣来自他的处境",
+          "note": "题干 relate to 对应原文 relatable。"
+        },
+        {
+          "sourceText": "It shows family overprotection.",
+          "sourceRole": "correctOption",
+          "targetText": "This is a beautifully illustrated tale about a young boy living under the watchful eye of his overly cautious family.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:7",
+          "relationType": "paraphrase",
+          "note": "选项的“家人过度保护”（family overprotection）就是原文的家人过分谨慎、时时盯着他（overly cautious family）。这种出于爱意（loving intentions）的过度保护，孩子可能经历过，大人可能做过，由此推出读者会有共鸣，选 D。"
+        }
+      ]
+    }
+  }
+}

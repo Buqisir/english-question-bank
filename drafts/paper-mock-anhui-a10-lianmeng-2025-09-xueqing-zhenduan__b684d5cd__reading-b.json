@@ -1,0 +1,753 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b": {
+      "overview": "本文介绍旧金山跑者 Lenny Maughan 用 GPS 轨迹作画：他受跑步记录应用启发，先在地图上规划路线，再照着路线跑出图案。十年来他已完成五十多幅作品，最著名的是 Frida Kahlo 肖像，他借此把跑步和艺术结合起来。",
+      "fullTranslationZh": "大多数跑步者根据距离或路面来选择路线。有些人选平坦的道路以保持稳定的速度，另一些人则选择山坡来进行强度更大的锻炼。但对 Lenny Maughan 来说，跑步不只是为了健身——它也是一种创作艺术的方式。\nMaughan 自称“人形 Etch A Sketch 画板”，他在旧金山的街道上奔跑，创作 GPS 画作——也就是通过 GPS 轨迹生成的图画。他的灵感来自跑步者用来记录路线的应用程序。“小时候，我就以画人物滑稽画出名。我在这方面真的很有天赋，”他说，“后来我把这件事忘了，直到十多年前才又想起来。”\nMaughan 先在一张旧金山纸质地图上仔细规划他的图案。他常常要规划好几条不同的路线，才能找到一条可行的。他的目标是画出清晰、容易辨认的图像。路线一旦规划好，Maughan 就跑出他的“杰作”，用一款名为 Strava 的 GPS 应用记录自己的移动轨迹。然而，Strava 只有在跑步结束后才会显示完整的图像。这意味着 Maughan 必须非常仔细地沿着规划好的路线跑。拐错一个弯就可能毁掉整幅作品。“跑的时候你看不到这幅画，”Maughan 解释说，“所以当你跑完，终于看到它完整呈现出来时，那种感觉太美妙了。”\n过去十年里，这位旧金山跑者已经创作了 50 多幅图像，从简单的爱心到《星际迷航》里的“企业号”星舰都有。2025 年 2 月，为庆祝农历新年，他花了 10 个小时跑了 40 英里，画出了一条蛇。但他最著名的作品是 2019 年完成的墨西哥艺术家弗里达·卡罗（Frida Kahlo）的线条肖像。那幅图覆盖了将近 29 英里，途中还有大量爬坡。“我喜欢说，我的画布就是旧金山，”Maughan 说，“我热爱跑步，也热爱艺术。这是把两者结合起来的好办法。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-1",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:2",
+          "sourceText": "Maughan, who calls himself a “human Etch A Sketch,” creates GPS drawing – pictures made by GPS tracking – by running through the streets of San Francisco.",
+          "displayText": "Maughan, who calls himself a “human Etch A Sketch,” creates GPS drawing – pictures made by GPS tracking – by running through the streets of San Francisco.",
+          "relatedQuestionIds": [],
+          "translationZh": "Maughan 自称“人形 Etch A Sketch 画板”，他在旧金山的街道上奔跑，创作 GPS 画作——也就是通过 GPS 轨迹生成的图画。",
+          "analysisZh": "主干是 Maughan creates GPS drawing（Maughan 创作 GPS 画作）。主语后的 who calls himself a “human Etch A Sketch” 是非限制性定语从句，补充他怎样称呼自己。两个破折号之间的 pictures made by GPS tracking 是插入的同位语，解释什么是 GPS drawing，其中 made by GPS tracking 是过去分词短语修饰 pictures。句末 by running through the streets of San Francisco 用 by + 动名词说明他靠什么方式作画。",
+          "underlineRanges": [
+            {
+              "start": 9,
+              "end": 26,
+              "quote": "who calls himself"
+            },
+            {
+              "start": 52,
+              "end": 71,
+              "quote": "creates GPS drawing"
+            },
+            {
+              "start": 106,
+              "end": 136,
+              "quote": "by running through the streets"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-2",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+          "sourceText": "Once the route is planned, Maughan runs his “masterpiece,” using a GPS app called Strava to track his movement.",
+          "displayText": "Once the route is planned, Maughan runs his “masterpiece,” using a GPS app called Strava to track his movement.",
+          "relatedQuestionIds": [],
+          "translationZh": "路线一旦规划好，Maughan 就跑出他的“杰作”，用一款名为 Strava 的 GPS 应用记录自己的移动轨迹。",
+          "analysisZh": "主干是 Maughan runs his “masterpiece”（Maughan 跑出他的“杰作”），这里 run 接作品作宾语，意思是“跑出”一幅画。句首 Once the route is planned 是条件或时间状语从句，意为“路线一旦规划好”。逗号后的 using a GPS app ... 是现在分词短语作伴随状语，说明他边跑边用什么工具；called Strava 修饰 app，to track his movement 说明用这个应用的目的。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 25,
+              "quote": "Once the route is planned"
+            },
+            {
+              "start": 27,
+              "end": 58,
+              "quote": "Maughan runs his “masterpiece,”"
+            },
+            {
+              "start": 59,
+              "end": 88,
+              "quote": "using a GPS app called Strava"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:1"
+              ],
+              "start": 0,
+              "end": 101,
+              "quote": "大多数跑步者根据距离或路面来选择路线。有些人选平坦的道路以保持稳定的速度，另一些人则选择山坡来进行强度更大的锻炼。但对 Lenny Maughan 来说，跑步不只是为了健身——它也是一种创作艺术的方式。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:2"
+              ],
+              "start": 102,
+              "end": 253,
+              "quote": "Maughan 自称“人形 Etch A Sketch 画板”，他在旧金山的街道上奔跑，创作 GPS 画作——也就是通过 GPS 轨迹生成的图画。他的灵感来自跑步者用来记录路线的应用程序。“小时候，我就以画人物滑稽画出名。我在这方面真的很有天赋，”他说，“后来我把这件事忘了，直到十多年前才又想起来。”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3"
+              ],
+              "start": 254,
+              "end": 513,
+              "quote": "Maughan 先在一张旧金山纸质地图上仔细规划他的图案。他常常要规划好几条不同的路线，才能找到一条可行的。他的目标是画出清晰、容易辨认的图像。路线一旦规划好，Maughan 就跑出他的“杰作”，用一款名为 Strava 的 GPS 应用记录自己的移动轨迹。然而，Strava 只有在跑步结束后才会显示完整的图像。这意味着 Maughan 必须非常仔细地沿着规划好的路线跑。拐错一个弯就可能毁掉整幅作品。“跑的时候你看不到这幅画，”Maughan 解释说，“所以当你跑完，终于看到它完整呈现出来时，那种感觉太美妙了。”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4"
+              ],
+              "start": 514,
+              "end": 740,
+              "quote": "过去十年里，这位旧金山跑者已经创作了 50 多幅图像，从简单的爱心到《星际迷航》里的“企业号”星舰都有。2025 年 2 月，为庆祝农历新年，他花了 10 个小时跑了 40 英里，画出了一条蛇。但他最著名的作品是 2019 年完成的墨西哥艺术家弗里达·卡罗（Frida Kahlo）的线条肖像。那幅图覆盖了将近 29 英里，途中还有大量爬坡。“我喜欢说，我的画布就是旧金山，”Maughan 说，“我热爱跑步，也热爱艺术。这是把两者结合起来的好办法。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-b-evidence-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:2",
+                "start": 155,
+                "end": 221,
+                "quote": "He got the idea from apps that runners use to record their routes."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p2",
+                "start": 73,
+                "end": 94,
+                "quote": "他的灵感来自跑步者用来记录路线的应用程序。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-b-evidence-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+                "start": 162,
+                "end": 230,
+                "quote": "His goal is to create images that are clear and easily recognizable."
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+                "start": 478,
+                "end": 514,
+                "quote": "One wrong turn can ruin the artwork."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p3",
+                "start": 54,
+                "end": 72,
+                "quote": "他的目标是画出清晰、容易辨认的图像。"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p3",
+                "start": 187,
+                "end": 202,
+                "quote": "拐错一个弯就可能毁掉整幅作品。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-b-evidence-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+                "start": 235,
+                "end": 332,
+                "quote": "But his most famous creation is a line portrait of Mexican artist Frida Kahlo, completed in 2019."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p4",
+                "start": 97,
+                "end": 147,
+                "quote": "但他最著名的作品是 2019 年完成的墨西哥艺术家弗里达·卡罗（Frida Kahlo）的线条肖像。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-b-evidence-4",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:1",
+                "start": 174,
+                "end": 233,
+                "quote": "running is more than fitness – it is also a way to make art"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+                "start": 132,
+                "end": 234,
+                "quote": "In February 2025, he spent 10 hours running 40 miles to create a snake in honor of the Lunar New Year."
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+                "start": 459,
+                "end": 489,
+                "quote": "I love running and I love art."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p1",
+                "start": 77,
+                "end": 100,
+                "quote": "跑步不只是为了健身——它也是一种创作艺术的方式"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p4",
+                "start": 71,
+                "end": 96,
+                "quote": "他花了 10 个小时跑了 40 英里，画出了一条蛇"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p4",
+                "start": 199,
+                "end": 211,
+                "quote": "我热爱跑步，也热爱艺术。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-b-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:2",
+                "start": 0,
+                "end": 154,
+                "quote": "Maughan, who calls himself a “human Etch A Sketch,” creates GPS drawing – pictures made by GPS tracking – by running through the streets of San Francisco."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p2",
+                "start": 0,
+                "end": 73,
+                "quote": "Maughan 自称“人形 Etch A Sketch 画板”，他在旧金山的街道上奔跑，创作 GPS 画作——也就是通过 GPS 轨迹生成的图画。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-b-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+                "start": 231,
+                "end": 342,
+                "quote": "Once the route is planned, Maughan runs his “masterpiece,” using a GPS app called Strava to track his movement."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b-p3",
+                "start": 72,
+                "end": 129,
+                "quote": "路线一旦规划好，Maughan 就跑出他的“杰作”，用一款名为 Strava 的 GPS 应用记录自己的移动轨迹。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先拿普通跑者选路线的方式作对比，引出把跑步当作画的 Maughan；接着交代他的灵感来源，再讲他规划路线、照路线跑的作画过程，最后列举他的作品并用他自己的话收尾。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:1",
+            "summary": "多数人跑步看距离或路面，Maughan 却把跑步当成作画的方式。",
+            "function": "用对比引出人物和话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:2",
+            "summary": "Maughan 在旧金山街道上跑出 GPS 画，灵感来自跑步记录应用，他小时候就爱画画。",
+            "function": "介绍人物和他作画的缘起，第 24 题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+            "summary": "他先在地图上规划路线，再用 Strava 记录轨迹；跑完才能看到图，所以必须严格照路线跑。",
+            "function": "讲作画过程和难点，第 25 题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+            "summary": "十年来他画了五十多幅图，最著名的是 Frida Kahlo 肖像；他说这样能把跑步和艺术结合起来。",
+            "function": "列举作品并引用他的话收束全文，第 26、27 题出自这里。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 Maughan 想到用跑步作画的灵感来源。",
+      "stemTranslationZh": "是什么启发 Maughan 开始用 GPS 跑步作画？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "童年时上的一门美术课。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "When I was a kid, I was known for drawing funny pictures of people.",
+            "sourceEntity": "drawing funny pictures of people",
+            "optionText": "A childhood art class.",
+            "optionEntity": "art class",
+            "explanation": "他只说小时候以画滑稽人像出名（drawing funny pictures），没提上过美术课；那是他的绘画天赋，想到用跑步作画是受了跑步应用的启发。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:2",
+              "quote": "When I was a kid, I was known for drawing funny pictures of people.",
+              "anchor": "小时候爱画画"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一位著名艺术家的建议。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "But his most famous creation is a line portrait of Mexican artist Frida Kahlo, completed in 2019.",
+            "sourceEntity": "Mexican artist Frida Kahlo",
+            "optionText": "A famous artist’s advice.",
+            "optionEntity": "A famous artist’s advice",
+            "explanation": "文中的艺术家只有 Frida Kahlo，她是他画的肖像人物，不是给他出主意的人；全文没写谁给过他建议。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+              "quote": "a line portrait of Mexican artist Frida Kahlo",
+              "anchor": "肖像人物"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "他对旧金山的热爱。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "San Francisco",
+            "optionText": "San Francisco",
+            "matchType": "exact",
+            "relationNote": "San Francisco 在文中是他作画的地方（my canvas is San Francisco）；他说自己爱的是跑步和艺术（I love running and I love art），没说灵感来自对这座城市的爱。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+              "quote": "I like to say my canvas is San Francisco",
+              "anchor": "旧金山是画布"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "记录路线的应用程序。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:2",
+              "quote": "He got the idea from apps that runners use to record their routes.",
+              "anchor": "灵感来自记录路线的应用"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "inspired",
+          "sourceRole": "stem",
+          "targetText": "He got the idea from apps that runners use to record their routes.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:2",
+          "relationType": "locationCue",
+          "targetCue": "got the idea from",
+          "sourceZh": "启发",
+          "targetCueZh": "从中得到主意",
+          "answerText": "apps that runners use to record their routes",
+          "note": "题干 inspired 对应原文 got the idea from。"
+        },
+        {
+          "sourceText": "Path-recording applications.",
+          "sourceRole": "correctOption",
+          "targetText": "apps that runners use to record their routes",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "选项的“记录路线的应用”（path-recording applications）就是原文里跑步者用来记录路线的应用（apps … to record their routes），选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:25": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "从作画过程推出 Maughan 必须严格照路线跑的原因。",
+      "stemTranslationZh": "为什么 Maughan 必须精确地沿着路线跑？",
+      "locateBy": "stem",
+      "locateFindZh": "往后看跑错一步会怎样",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了不迷路。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "In order not to get lost.",
+            "explanation": "照路线跑很容易让人联想到防迷路，但原文担心的是拐错一个弯会毁掉画（ruin the artwork），没写他会迷路。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "因为应用程序要求这样做。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "However, Strava only shows the full image after the run is complete.",
+            "sourceEntity": "Strava",
+            "optionText": "Because the app requires it.",
+            "optionEntity": "the app",
+            "explanation": "原文说 Strava 只在跑完后才显示完整图像（only shows the full image after the run），所以他边跑边看不到画；应用本身并没有要求他照路线跑。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+              "quote": "However, Strava only shows the full image after the run is complete.",
+              "anchor": "跑完才显示图像"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了把画完成好。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+              "quote": "One wrong turn can ruin the artwork.",
+              "anchor": "跑错一个弯会毁掉作品"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+              "quote": "His goal is to create images that are clear and easily recognizable.",
+              "anchor": "目标是图像清晰易认"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了避开繁忙的交通。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To stay away from heavy traffic.",
+            "explanation": "他确实在旧金山的街道上跑（running through the streets），文中却没提车流，更没说照路线是为了躲车。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "follow his route",
+          "sourceRole": "stem",
+          "targetText": "That means Maughan has to follow his planned path very carefully.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+          "relationType": "locationCue",
+          "targetCue": "follow his planned path",
+          "sourceZh": "沿着路线跑",
+          "targetCueZh": "沿着规划好的路线跑",
+          "answerText": "One wrong turn can ruin the artwork",
+          "bridgeZh": "仔细跑是为了避免跑错带来的后果",
+          "note": "题干 follow his route 对应原文 follow his planned path。"
+        },
+        {
+          "sourceText": "To complete his drawing well.",
+          "sourceRole": "correctOption",
+          "targetText": "One wrong turn can ruin the artwork.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+          "relationType": "paraphrase",
+          "note": "选项是从原文反推出来的：先说他的目标是让图像清晰易认（clear and easily recognizable），接着说拐错一个弯就会毁掉作品（ruin the artwork）。不想毁掉作品，就得照路线跑，这样才能把画画好，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:26": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "在列举的几件作品中找出最出名的一件。",
+      "stemTranslationZh": "Maughan 最知名的 GPS 作品是哪一幅？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一个爱心图案。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "heart",
+            "optionText": "heart",
+            "matchType": "exact",
+            "relationNote": "爱心是列举里最简单的一幅（a simple heart），原文拿它和星舰一起说明作品从简单到复杂都有，没说它最出名。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+              "quote": "from a simple heart to the Star Trek Enterprise",
+              "anchor": "作品举例"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一幅蛇的画。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "snake",
+            "optionText": "snake",
+            "matchType": "exact",
+            "relationNote": "蛇是 2025 年为农历新年画的，跑了 10 小时、40 英里，看起来很有分量；可紧跟着的 But 说他最著名的是另一幅。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+              "quote": "In February 2025, he spent 10 hours running 40 miles to create a snake in honor of the Lunar New Year.",
+              "anchor": "新年画的蛇"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "Frida Kahlo 肖像。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+              "quote": "But his most famous creation is a line portrait of Mexican artist Frida Kahlo, completed in 2019.",
+              "anchor": "最著名的是 Frida Kahlo 肖像"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "《星际迷航》中的“企业号”星舰。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Star Trek Enterprise",
+            "optionText": "Star Trek Enterprise",
+            "matchType": "exact",
+            "relationNote": "星舰（Star Trek Enterprise）是列举的另一头，和爱心一起交代他画过的作品有多丰富；说到最出名的作品，原文用的是 But 后面那一幅。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+              "quote": "from a simple heart to the Star Trek Enterprise",
+              "anchor": "作品举例"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "best-known",
+          "sourceRole": "stem",
+          "targetText": "But his most famous creation is a line portrait of Mexican artist Frida Kahlo, completed in 2019.",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+          "relationType": "locationCue",
+          "targetCue": "most famous",
+          "sourceZh": "最知名的",
+          "targetCueZh": "最著名的",
+          "answerText": "a line portrait of Mexican artist Frida Kahlo",
+          "note": "题干 best-known 对应原文 most famous。"
+        },
+        {
+          "sourceText": "Frida Kahlo portrait.",
+          "sourceRole": "correctOption",
+          "targetText": "a line portrait of Mexican artist Frida Kahlo",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "选项沿用原文的 Frida Kahlo 和 portrait：他最著名的作品就是这位画家的线条肖像（a line portrait），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:27": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "character-trait",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据 Maughan 的做法和他说的话推断他的性格。",
+      "stemTranslationZh": "关于 Maughan 的性格，我们可以推断出什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:1]] 的 a way to make art 读起，再看他怎样作画、怎样说自己的爱好",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "严格且自律。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "That means Maughan has to follow his planned path very carefully.",
+            "sourceHighlight": "very carefully",
+            "optionText": "Strict and disciplined.",
+            "optionHighlight": "Strict and disciplined",
+            "explanation": "他照路线仔细跑（very carefully）是作画的需要，只说明这件事要细心；原文没写他对自己或别人要求严格，也没把这当成他的性格来写。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+              "quote": "That means Maughan has to follow his planned path very carefully.",
+              "anchor": "仔细照路线跑"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "有创造力且充满热情。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:1",
+              "quote": "running is more than fitness – it is also a way to make art",
+              "anchor": "把跑步变成作画"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+              "quote": "I love running and I love art.",
+              "anchor": "爱跑步也爱艺术"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:4",
+              "quote": "In February 2025, he spent 10 hours running 40 miles to create a snake in honor of the Lunar New Year.",
+              "anchor": "为一幅画跑 10 小时"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "好胜且有野心。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Competitive and ambitious.",
+            "explanation": "全文没提比赛、名次，也没写他想出名；[[block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:1|running is more than fitness]]说他跑步是为了作画，不是为了和人比。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "爱冒险且性格外向。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Adventurous and outgoing.",
+            "explanation": "跑近 29 英里、爬很多坡（a lot of climbing）说的是那幅画路线长、难度大；原文没写他爱冒险，更没写他爱交际。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Creative and passionate.",
+          "sourceRole": "correctOption",
+          "targetText": "running is more than fitness – it is also a way to make art",
+          "targetParagraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:1",
+          "relationType": "paraphrase",
+          "note": "两个词由几处合起来推出：“有创造力”（creative）落在他把跑步变成作画（a way to make art），十年画出五十多幅图；“有热情”（passionate）落在他肯为一幅蛇跑 10 小时、40 英里，还亲口说爱跑步也爱艺术（I love running and I love art），选 B。"
+        }
+      ]
+    }
+  }
+}

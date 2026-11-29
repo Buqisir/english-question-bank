@@ -1,0 +1,979 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices": {
+      "overview": "短文介绍彩虹背后的科学：阳光和雨水怎样形成彩虹，七种颜色为何按固定顺序排列，彩虹为什么多呈半圆，以及怎样在家用简单材料做出彩虹。",
+      "fullTranslationZh": "彩虹是自然界最美的事物之一。它们也是光和水结合起来创造出神奇景象的绝佳例子。大多数彩虹是因阳光和雨水而形成的。当阳光照射到空气中的水滴时，白光会分解成一道色谱，各种颜色以不同的角度弯折。这就形成了我们看到的绚丽彩虹。\n彩虹总是有七种颜色，而且总是按同样的顺序出现：红、橙、黄、绿、蓝、靛、紫。这个顺序是按波长排列的。每种颜色的波长都不同。红色波长最长，位于外侧；紫色波长最短，位于内侧。\n彩虹其实是一个完整的圆。然而，我们看到的大多是半圆，因为我们是从地面上看它的。由于观察者站在地面上，圆的另一半被地球表面挡住了。在高山上或飞机上可以看到完整的圆形彩虹。只要天气条件允许，飞行员就能看到圆形彩虹。\n在家里用简单的材料就能制造出彩虹。学生们可以探索制造彩虹的不同方法。例如，他们可以使用光盘、手机或手电筒。让光照过这些材料，他们就能观察到每种材料怎样产生图案各不相同的彩虹。\n彩虹是大自然最美丽的奇观之一。它们也是探究其背后科学的好途径。所以，下次你看到彩虹时，花点时间欣赏它的美，同时想一想构成它的各种颜色。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+          "sourceText": "When sunlight hits the water droplets in the air, the white light splits into a spectrum of colors that bend at different angles.",
+          "displayText": "When sunlight hits the water droplets in the air, the white light splits into a spectrum of colors that bend at different angles.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:36"
+          ],
+          "translationZh": "当阳光照射到空气中的水滴时，白光会分解成一道色谱，各种颜色以不同的角度弯折。",
+          "analysisZh": "主干是 the white light splits into a spectrum of colors（白光分解成一道色谱）。句首 When 引导时间状语从句，交代条件：阳光照到空气中的水滴。句末 that bend at different angles 是定语从句，谓语用复数 bend，说明修饰的是 colors，讲各种颜色弯折的角度不同。这句把第 36 题答案说的“阳光加雨水”展开成具体过程。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 18,
+              "quote": "When sunlight hits"
+            },
+            {
+              "start": 50,
+              "end": 77,
+              "quote": "the white light splits into"
+            },
+            {
+              "start": 99,
+              "end": 128,
+              "quote": "that bend at different angles"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+          "sourceText": "Red, with the longest wavelength, is on the outside, while violet, with the shortest, is on the inside.",
+          "displayText": "Red, with the longest wavelength, is on the outside, while violet, with the shortest, is on the inside.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:37"
+          ],
+          "translationZh": "红色波长最长，位于外侧；紫色波长最短，位于内侧。",
+          "analysisZh": "这是 while 连接的两个对比分句。前一句主干 Red is on the outside，后一句主干 violet is on the inside。两个逗号之间的 with the longest wavelength、with the shortest 是插入的介词短语，说明各自的波长；with the shortest 后面省略了 wavelength。while 在这里表对比，不表时间。这句给第 37 题答案“按波长排列”提供了具体例证。",
+          "underlineRanges": [
+            {
+              "start": 34,
+              "end": 51,
+              "quote": "is on the outside"
+            },
+            {
+              "start": 53,
+              "end": 58,
+              "quote": "while"
+            },
+            {
+              "start": 67,
+              "end": 84,
+              "quote": "with the shortest"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "总分总结构：开头说彩虹美且是光与水结合的例子，并讲成因；中间三段依次讲颜色顺序、形状和在家制造彩虹；最后一段回到彩虹之美，补上科学一面并提出建议。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "paragraphIds": [
+              "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1"
+            ],
+            "summary": "引出话题：彩虹美丽，是光和水结合的例子，并说明阳光照进水滴后白光分色的成因。"
+          },
+          {
+            "unitId": "unit-2",
+            "paragraphIds": [
+              "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2"
+            ],
+            "summary": "七种颜色按固定顺序出现，顺序由波长决定，红在外、紫在内。"
+          },
+          {
+            "unitId": "unit-3",
+            "paragraphIds": [
+              "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3"
+            ],
+            "summary": "彩虹本是整圆，地面上只见半圆，在高处才能看到整圈。"
+          },
+          {
+            "unitId": "unit-4",
+            "paragraphIds": [
+              "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4"
+            ],
+            "summary": "在家用光盘、手机、手电筒等简单材料就能做出彩虹。"
+          },
+          {
+            "unitId": "unit-5",
+            "paragraphIds": [
+              "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5"
+            ],
+            "summary": "总结：彩虹既美又能帮人探究科学，建议看彩虹时两方面都想一想。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "B": {
+          "target": 40,
+          "secondary": 37,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项的 \"pretty colors\" 呼应第 40 题空前的 \"most beautiful wonders\"，像要从美转开。但它只说彩虹不止是好看的颜色，没说还有什么；空后 So 让读者 \"at the same time\" 再想一层，前面得先给出探究科学这一面。放进第 37 题也接不上：它没交代顺序和空后 \"wavelength\" 的关系。",
+          "quotes": [
+            "pretty colors",
+            "most beautiful wonders",
+            "at the same time",
+            "wavelength"
+          ]
+        },
+        "F": {
+          "target": 36,
+          "secondary": null,
+          "kind": "shadow",
+          "shadowOf": "C",
+          "shared": [
+            "rainbows"
+          ],
+          "text": "选项复现第 36 题空后的 \"water droplets\"，也像在说彩虹怎么形成。但空前说的是 \"light and water\" 一起作用，它只谈水滴大小，没提光；空后 \"the white light splits\" 讲的是光怎样分色，全文也再没提水滴大小。",
+          "quotes": [
+            "water droplets",
+            "light and water",
+            "the white light splits"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 108,
+              "quote": "彩虹是自然界最美的事物之一。它们也是光和水结合起来创造出神奇景象的绝佳例子。大多数彩虹是因阳光和雨水而形成的。当阳光照射到空气中的水滴时，白光会分解成一道色谱，各种颜色以不同的角度弯折。这就形成了我们看到的绚丽彩虹。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2"
+              ],
+              "start": 109,
+              "end": 193,
+              "quote": "彩虹总是有七种颜色，而且总是按同样的顺序出现：红、橙、黄、绿、蓝、靛、紫。这个顺序是按波长排列的。每种颜色的波长都不同。红色波长最长，位于外侧；紫色波长最短，位于内侧。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3"
+              ],
+              "start": 194,
+              "end": 299,
+              "quote": "彩虹其实是一个完整的圆。然而，我们看到的大多是半圆，因为我们是从地面上看它的。由于观察者站在地面上，圆的另一半被地球表面挡住了。在高山上或飞机上可以看到完整的圆形彩虹。只要天气条件允许，飞行员就能看到圆形彩虹。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4"
+              ],
+              "start": 300,
+              "end": 387,
+              "quote": "在家里用简单的材料就能制造出彩虹。学生们可以探索制造彩虹的不同方法。例如，他们可以使用光盘、手机或手电筒。让光照过这些材料，他们就能观察到每种材料怎样产生图案各不相同的彩虹。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5"
+              ],
+              "start": 388,
+              "end": 455,
+              "quote": "彩虹是大自然最美丽的奇观之一。它们也是探究其背后科学的好途径。所以，下次你看到彩虹时，花点时间欣赏它的美，同时想一想构成它的各种颜色。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+            "text": "Rainbows are one of the most beautiful things in nature. They are also great examples of how light and water can combine to create something magical. Most rainbows exist because of sunlight and rain. When sunlight hits the water droplets in the air, the white light splits into a spectrum of colors that bend at different angles. This is what gives us the eye-catching rainbow."
+          },
+          {
+            "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+            "text": "There are always seven colors in a rainbow and they always show up in the same order: red, orange, yellow, green, blue, indigo and violet. It’s organized by wavelength. Each color has a different wavelength. Red, with the longest wavelength, is on the outside, while violet, with the shortest, is on the inside."
+          },
+          {
+            "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3",
+            "text": "A rainbow is actually a full circle. However, mostly we see it as a semicircle because we are looking at it from the ground. Since the observer is standing on the ground, the other half of the circle is hidden by the earth’s surface. Full-circle rainbows can be seen from a high mountain or from airplanes. Pilots can see full-circle rainbows provided that weather conditions permit."
+          },
+          {
+            "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4",
+            "text": "Rainbows can be created at home using simple materials. Students can explore different ways of producing a rainbow. For example, they can use CDs, mobile phones, or flashlights. By shining light through these materials, they can observe how each one produces a rainbow with its own unique pattern."
+          },
+          {
+            "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5",
+            "text": "Rainbows are one of nature’s most beautiful wonders. They’re also a great way to explore the science behind it. So, the next time you see a rainbow, take a moment to appreciate its beauty and at the same time think about all the different colors that make it up."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+                "start": 93,
+                "end": 108,
+                "quote": "light and water"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+                "start": 157,
+                "end": 194,
+                "quote": "When sunlight hits the water droplets"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+                "start": 38,
+                "end": 55,
+                "quote": "大多数彩虹是因阳光和雨水而形成的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+                "start": 70,
+                "end": 84,
+                "quote": "the same order"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+                "start": 163,
+                "end": 183,
+                "quote": "different wavelength"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+                "start": 37,
+                "end": 49,
+                "quote": "这个顺序是按波长排列的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3",
+                "start": 147,
+                "end": 169,
+                "quote": "standing on the ground"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3",
+                "start": 241,
+                "end": 247,
+                "quote": "Pilots"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3",
+                "start": 64,
+                "end": 84,
+                "quote": "在高山上或飞机上可以看到完整的圆形彩虹。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4",
+                "start": 63,
+                "end": 74,
+                "quote": "For example"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4",
+                "start": 76,
+                "end": 88,
+                "quote": "they can use"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4",
+                "start": 17,
+                "end": 34,
+                "quote": "学生们可以探索制造彩虹的不同方法。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5",
+                "start": 140,
+                "end": 156,
+                "quote": "at the same time"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5",
+                "start": 0,
+                "end": 8,
+                "quote": "Rainbows"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5",
+                "start": 15,
+                "end": 31,
+                "quote": "它们也是探究其背后科学的好途径。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:36"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+                "start": 150,
+                "end": 199,
+                "quote": "Most rainbows exist because of sunlight and rain."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+                "start": 38,
+                "end": 55,
+                "quote": "大多数彩虹是因阳光和雨水而形成的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:37"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+                "start": 139,
+                "end": 168,
+                "quote": "It’s organized by wavelength."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+                "start": 37,
+                "end": 49,
+                "quote": "这个顺序是按波长排列的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:38"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3",
+                "start": 234,
+                "end": 306,
+                "quote": "Full-circle rainbows can be seen from a high mountain or from airplanes."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3",
+                "start": 64,
+                "end": 84,
+                "quote": "在高山上或飞机上可以看到完整的圆形彩虹。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:39"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4",
+                "start": 56,
+                "end": 115,
+                "quote": "Students can explore different ways of producing a rainbow."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4",
+                "start": 17,
+                "end": 34,
+                "quote": "学生们可以探索制造彩虹的不同方法。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:40"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5",
+                "start": 53,
+                "end": 111,
+                "quote": "They’re also a great way to explore the science behind it."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5",
+                "start": 15,
+                "end": 31,
+                "quote": "它们也是探究其背后科学的好途径。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:36"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+                "start": 200,
+                "end": 329,
+                "quote": "When sunlight hits the water droplets in the air, the white light splits into a spectrum of colors that bend at different angles."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+                "start": 55,
+                "end": 93,
+                "quote": "当阳光照射到空气中的水滴时，白光会分解成一道色谱，各种颜色以不同的角度弯折。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:37"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+                "start": 208,
+                "end": 311,
+                "quote": "Red, with the longest wavelength, is on the outside, while violet, with the shortest, is on the inside."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+                "start": 60,
+                "end": 84,
+                "quote": "红色波长最长，位于外侧；紫色波长最短，位于内侧。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:36": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "light and water",
+        "combine",
+        "sunlight hits",
+        "water droplets in the air",
+        "the white light splits"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:1",
+        "beforeQuote": "They are also great examples of how light and water can combine to create something magical.",
+        "afterQuote": "When sunlight hits the water droplets in the air"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "light and water",
+          "signalSide": "context-before",
+          "targetText": "sunlight and rain",
+          "relation": "空前泛说光和水，选项把它落实成阳光和雨水。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "sunlight and rain",
+          "signalSide": "option",
+          "targetText": "light and water / sunlight / water droplets",
+          "relation": "sunlight and rain 上接 light and water，下启空后 sunlight 和 water droplets。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "When sunlight hits the water droplets",
+          "signalSide": "context-after",
+          "targetText": "because of sunlight and rain",
+          "relation": "空后细讲阳光照到水滴的过程，展开选项说的成因。"
+        }
+      ],
+      "lock": [
+        "light and water",
+        "sunlight and rain",
+        "When sunlight hits"
+      ],
+      "find": {
+        "text": "先看空前 \"light and water\"：空里要把光和水落到彩虹上。C 的 \"sunlight and rain\" 正好对上，空后 \"When sunlight hits\" 接着讲过程。",
+        "quotes": [
+          "light and water",
+          "sunlight and rain",
+          "When sunlight hits"
+        ]
+      },
+      "explain": "空前只说光和水能造出奇景，这句点明彩虹的成因；空后再细说阳光照进水滴、白光分成七色的过程，最后用 This 收住。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "light and water / sunlight hits the water droplets",
+            "optionSide": "sunlight and rain",
+            "relation": "选项的阳光和雨水正是空前“光和水”的具体化，也是空后过程的两个主角。"
+          }
+        ],
+        "correctOptionLabel": "C",
+        "fitSummary": "空前只说光和水能造出奇景，这句点明彩虹的成因；空后再细说阳光照进水滴、白光分成七色的过程，最后用 This 收住。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "F",
+          "reason": "选项复现第 36 题空后的 \"water droplets\"，也像在说彩虹怎么形成。但空前说的是 \"light and water\" 一起作用，它只谈水滴大小，没提光；空后 \"the white light splits\" 讲的是光怎样分色，全文也再没提水滴大小。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:37": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "seven colors",
+        "the same order",
+        "different wavelength",
+        "the longest wavelength",
+        "the shortest"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:2",
+        "beforeQuote": "There are always seven colors in a rainbow and they always show up in the same order: red, orange, yellow, green, blue, indigo and violet.",
+        "afterQuote": "Each color has a different wavelength."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "It’s",
+          "signalSide": "option",
+          "targetText": "the same order",
+          "relation": "It 指空前刚说的那个固定顺序。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "the same order",
+          "signalSide": "context-before",
+          "targetText": "It",
+          "relation": "空前的 the same order 是 It 的先行词。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "wavelength",
+          "signalSide": "option",
+          "targetText": "Each color has a different wavelength",
+          "relation": "选项先提 wavelength，空后逐色说明波长长短。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "different wavelength",
+          "signalSide": "context-after",
+          "targetText": "organized by wavelength",
+          "relation": "空后用每色波长不同解释为什么按波长排。"
+        }
+      ],
+      "lock": [
+        "the same order",
+        "wavelength"
+      ],
+      "find": {
+        "text": "先看空后 \"Each color has a different wavelength\"：空里要先提波长。A 的 \"It’s\" 指空前 \"the same order\"，说顺序按 \"wavelength\" 排。",
+        "quotes": [
+          "Each color has a different wavelength",
+          "It’s",
+          "the same order",
+          "wavelength"
+        ]
+      },
+      "explain": "空前只说七色顺序固定，这句交代顺序的依据；空后先说每色波长不同，再用红在外、紫在内把依据落实。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "the same order / different wavelength",
+            "optionSide": "It’s organized by wavelength",
+            "relation": "选项把空前的“顺序”和空后的“波长”连成因果：顺序由波长决定。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "空前只说七色顺序固定，这句交代顺序的依据；空后先说每色波长不同，再用红在外、紫在内把依据落实。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:38": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:38",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "a full circle",
+        "from the ground",
+        "standing on the ground",
+        "Pilots",
+        "full-circle rainbows"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:3",
+        "beforeQuote": "Since the observer is standing on the ground, the other half of the circle is hidden by the earth’s surface.",
+        "afterQuote": "Pilots can see full-circle rainbows provided that weather conditions permit."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "standing on the ground",
+          "signalSide": "context-before",
+          "targetText": "from a high mountain or from airplanes",
+          "relation": "空前站在地面看不全，选项换到高处，地面和高处形成对照。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Full-circle rainbows",
+          "signalSide": "option",
+          "targetText": "full-circle rainbows",
+          "relation": "选项和空后都说整圈彩虹，原词复现。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "airplanes",
+          "signalSide": "option",
+          "targetText": "Pilots",
+          "relation": "选项说在飞机上能看到，空后举开飞机的人为例。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Pilots",
+          "signalSide": "context-after",
+          "targetText": "from airplanes",
+          "relation": "Pilots 呼应选项的 airplanes。"
+        }
+      ],
+      "lock": [
+        "Full-circle rainbows",
+        "airplanes",
+        "Pilots"
+      ],
+      "find": {
+        "text": "先看空后 \"Pilots can see full-circle rainbows\"：飞行员在空中。G 复现 \"Full-circle rainbows\"，又说 \"from airplanes\"，正好被它接住。",
+        "quotes": [
+          "Pilots can see full-circle rainbows",
+          "Full-circle rainbows",
+          "from airplanes"
+        ]
+      },
+      "explain": "空前解释站在地面为什么只见半圆，这句换到高处说整圈也能看到；空后用飞行员补一个例子，并加上天气允许这个条件。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "standing on the ground / Pilots can see full-circle rainbows",
+            "optionSide": "Full-circle rainbows can be seen from a high mountain or from airplanes",
+            "relation": "选项从地面转到高处，说清在哪里能看到整圈，空后飞行员是其中一例。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "空前解释站在地面为什么只见半圆，这句换到高处说整圈也能看到；空后用飞行员补一个例子，并加上天气允许这个条件。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:39": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:39",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "created at home",
+        "simple materials",
+        "CDs, mobile phones, or flashlights",
+        "shining light through these materials",
+        "its own unique pattern"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:4",
+        "beforeQuote": "Rainbows can be created at home using simple materials.",
+        "afterQuote": "For example, they can use CDs, mobile phones, or flashlights."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "For example",
+          "signalSide": "context-after",
+          "targetText": "different ways of producing a rainbow",
+          "relation": "For example 后的三种用品，是选项所说不同方法的例子。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "different ways",
+          "signalSide": "option",
+          "targetText": "CDs, mobile phones, or flashlights",
+          "relation": "different ways 由空后的三样东西逐一举例。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "they can use",
+          "signalSide": "context-after",
+          "targetText": "Students",
+          "relation": "会用光盘、手机的 they 只能是人，指选项的 Students。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "Students",
+          "signalSide": "option",
+          "targetText": "they",
+          "relation": "Students 给空后的 they 提供先行词。"
+        }
+      ],
+      "lock": [
+        "Students",
+        "different ways",
+        "they can use"
+      ],
+      "find": {
+        "text": "先看空后 \"For example, they can use\"：用光盘的 they 得是人，空前只有 \"Rainbows\"。E 给出 \"Students\"，\"different ways\" 也正好被举例。",
+        "quotes": [
+          "For example, they can use",
+          "Rainbows",
+          "Students",
+          "different ways"
+        ]
+      },
+      "explain": "空前说在家能做出彩虹，这句把做的人定为学生，并引出“多种方法”；空后举光盘、手机、手电筒三种，再说各自图案不同。",
+      "distractors": [
+        {
+          "label": "D",
+          "text": "D 的 \"They\" 只能指空前 \"Rainbows\"，空后 \"they can use CDs\" 就成了彩虹用光盘，说不通。",
+          "quotes": [
+            "They",
+            "Rainbows",
+            "they can use CDs"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "For example, they can use CDs, mobile phones, or flashlights",
+            "optionSide": "Students can explore different ways of producing a rainbow",
+            "relation": "选项给 they 提供“学生”这个先行词，空后三样用品是“不同方法”的例子。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "空前说在家能做出彩虹，这句把做的人定为学生，并引出“多种方法”；空后举光盘、手机、手电筒三种，再说各自图案不同。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "D",
+          "reason": "D 的 \"They\" 只能指空前 \"Rainbows\"，空后 \"they can use CDs\" 就成了彩虹用光盘，说不通。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:40": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "most beautiful wonders",
+        "appreciate its beauty",
+        "at the same time",
+        "all the different colors that make it up"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:seven-choices:5",
+        "beforeQuote": "Rainbows are one of nature’s most beautiful wonders.",
+        "afterQuote": "So, the next time you see a rainbow, take a moment to appreciate its beauty and at the same time think about all the different colors that make it up."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "also",
+          "signalSide": "option",
+          "targetText": "most beautiful wonders",
+          "relation": "also 在空前“美”之外再加一层“可探究科学”。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "at the same time",
+          "signalSide": "context-after",
+          "targetText": "beauty + science",
+          "relation": "空后 So 收出两层建议：欣赏美，同时想想颜色构成，正对应前两句的两层。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "They’re",
+          "signalSide": "option",
+          "targetText": "Rainbows",
+          "relation": "They 指空前的 Rainbows。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "Rainbows",
+          "signalSide": "context-before",
+          "targetText": "They",
+          "relation": "空前复数主语 Rainbows 是 They 的先行词。"
+        }
+      ],
+      "lock": [
+        "beautiful",
+        "also",
+        "at the same time"
+      ],
+      "find": {
+        "text": "先看空后 \"appreciate its beauty and at the same time think about\"：建议有两层。空前只给了 \"beautiful\"，D 用 \"also\" 补上科学那一层。",
+        "quotes": [
+          "appreciate its beauty and at the same time think about",
+          "beautiful",
+          "also"
+        ]
+      },
+      "explain": "全文收尾处，空前重提彩虹之美，这句用 They 接住 Rainbows，再添上能探究科学这一面；So 据这两面收出建议：既欣赏美，也想想构成它的颜色。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "most beautiful wonders / appreciate its beauty and at the same time think about",
+            "optionSide": "They’re also a great way to explore the science behind it",
+            "relation": "空前讲美，选项用 also 加上科学，空后 So 把两层合成一条建议。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "全文收尾处，空前重提彩虹之美，这句用 They 接住 Rainbows，再添上能探究科学这一面；So 据这两面收出建议：既欣赏美，也想想构成它的颜色。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "B",
+          "reason": "选项的 \"pretty colors\" 呼应第 40 题空前的 \"most beautiful wonders\"，像要从美转开。但它只说彩虹不止是好看的颜色，没说还有什么；空后 So 让读者 \"at the same time\" 再想一层，前面得先给出探究科学这一面。放进第 37 题也接不上：它没交代顺序和空后 \"wavelength\" 的关系。"
+        }
+      ]
+    }
+  }
+}

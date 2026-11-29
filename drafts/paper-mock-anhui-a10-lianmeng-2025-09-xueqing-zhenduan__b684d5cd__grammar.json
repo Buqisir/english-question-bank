@@ -1,0 +1,971 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill": {
+      "overview": "短文介绍水循环：水在湖泊、河流、海洋、大气和陆地之间循环流动，依次经历蒸发、凝结和降水，落下的水汇入各个水体后又会再次蒸发，循环往复。",
+      "fullTranslationZh": "世界上的水在湖泊、河流、海洋、大气和陆地之间不断流动，形成一个持续进行的循环，叫作水循环。在这个连续不断的系统中流动时，水可以是液体（水）、气体（水蒸气）或固体（冰）。让我们来看看奇妙的水循环的各个不同阶段。\n来自太阳的能量使地球表面升温，导致河流、湖泊和海洋中的水温升高。这时，一部分水蒸发到空气中，变成一种叫作水蒸气的气体。这个过程被称为“蒸发”。水蒸气升入高空后会冷却，重新变成液体，形成云。这个过程叫作“凝结”。当凝结的水过多时，云中的水滴体积变大、重量增加，于是落回地面。这个整体过程被称为“降水”。落下的降水汇集在各个水体中。这些水体包括流过陆地的河流、通常形成于天然盆地的湖泊，以及覆盖地球表面很大一部分的广阔海洋。随着时间推移，这些水最终又会蒸发回空气中，让循环重新开始。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:sentence:1",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+          "sourceText": "These include rivers __63__ flow across the land, lakes that are often formed in natural basins, and the vast oceans that cover a __64__ (significance) part of the Earth’s surface.",
+          "displayText": "These include rivers that/which flow across the land, lakes that are often formed in natural basins, and the vast oceans that cover a significant part of the Earth’s surface.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:63",
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:64"
+          ],
+          "translationZh": "这些水体包括流过陆地的河流、通常形成于天然盆地的湖泊，以及覆盖地球表面很大一部分的广阔海洋。",
+          "analysisZh": "主干是 These include（这些水体包括），后面跟三个并列宾语 rivers、lakes 和 the vast oceans，最后一项前用 and。每个宾语后各带一个定语从句：that/which flow across the land 修饰 rivers，that are often formed in natural basins 修饰 lakes，that cover a significant part of the Earth’s surface 修饰 the vast oceans。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 20,
+              "quote": "These include rivers"
+            },
+            {
+              "start": 54,
+              "end": 59,
+              "quote": "lakes"
+            },
+            {
+              "start": 105,
+              "end": 120,
+              "quote": "the vast oceans"
+            }
+          ]
+        },
+        {
+          "sentenceId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:sentence:2",
+          "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+          "sourceText": "Energy from the sun heats up the surface of the Earth, causing the temperature of the water in our rivers, lakes and oceans __59__ (rise).",
+          "displayText": "Energy from the sun heats up the surface of the Earth, causing the temperature of the water in our rivers, lakes and oceans to rise.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:59"
+          ],
+          "translationZh": "来自太阳的能量使地球表面升温，导致河流、湖泊和海洋中的水温升高。",
+          "analysisZh": "主干是 Energy heats up the surface（能量使地表升温），from the sun 修饰 Energy，of the Earth 修饰 surface。逗号后的 causing 短语说明升温带来的结果；cause 后先接宾语 the temperature（of the water in our rivers, lakes and oceans 都在修饰它），再接宾补 to rise。",
+          "underlineRanges": [
+            {
+              "start": 20,
+              "end": 40,
+              "quote": "heats up the surface"
+            },
+            {
+              "start": 55,
+              "end": 78,
+              "quote": "causing the temperature"
+            },
+            {
+              "start": 124,
+              "end": 131,
+              "quote": "to rise"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 104,
+              "quote": "世界上的水在湖泊、河流、海洋、大气和陆地之间不断流动，形成一个持续进行的循环，叫作水循环。在这个连续不断的系统中流动时，水可以是液体（水）、气体（水蒸气）或固体（冰）。让我们来看看奇妙的水循环的各个不同阶段。"
+            },
+            {
+              "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2"
+              ],
+              "start": 105,
+              "end": 344,
+              "quote": "来自太阳的能量使地球表面升温，导致河流、湖泊和海洋中的水温升高。这时，一部分水蒸发到空气中，变成一种叫作水蒸气的气体。这个过程被称为“蒸发”。水蒸气升入高空后会冷却，重新变成液体，形成云。这个过程叫作“凝结”。当凝结的水过多时，云中的水滴体积变大、重量增加，于是落回地面。这个整体过程被称为“降水”。落下的降水汇集在各个水体中。这些水体包括流过陆地的河流、通常形成于天然盆地的湖泊，以及覆盖地球表面很大一部分的广阔海洋。随着时间推移，这些水最终又会蒸发回空气中，让循环重新开始。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:1",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:1",
+            "text": "The world’s water moves between lakes, rivers, oceans, the atmosphere and the land in an ongoing cycle called the water cycle. As it goes through this continuous system, it can be a liquid(water), a gas(vapor) or a solid(ice). Let’s take a look at the different stages of the wonderful water cycle."
+          },
+          {
+            "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:2",
+            "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+            "text": "Energy from the sun heats up the surface of the Earth, causing the temperature of the water in our rivers, lakes and oceans to rise. When this happens, some of the water evaporates into the air, turning into a gas called vapor. This process is known as “evaporation”. As water vapor rises high into the sky, it cools and turns back into a liquid, forming clouds. This process is called “condensation”. When too much water has condensed, the water droplets in the clouds grow in size and weight. As a result, they fall back to the Earth. This overall process is called “precipitation”. The fallen precipitation is collected in bodies of water. These include rivers that/which flow across the land, lakes that are often formed in natural basins, and the vast oceans that cover a significant part of the Earth’s surface. Over time, it will eventually evaporate back into the air, beginning the cycle all over again."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:56:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:1",
+                "start": 93,
+                "end": 100,
+                "quote": "ongoing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:1",
+                "start": 31,
+                "end": 36,
+                "quote": "持续进行的"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:56:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:56"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:56",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:1",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:1",
+                "start": 86,
+                "end": 88,
+                "quote": "an"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:1",
+                "start": 29,
+                "end": 31,
+                "quote": "一个"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:57:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:1",
+                "start": 184,
+                "end": 192,
+                "quote": "a liquid"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:1",
+                "start": 64,
+                "end": 66,
+                "quote": "液体"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:57:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:57"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:57",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:1",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:1",
+                "start": 210,
+                "end": 212,
+                "quote": "or"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:1",
+                "start": 77,
+                "end": 78,
+                "quote": "或"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:58:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:1",
+                "start": 256,
+                "end": 269,
+                "quote": "the different"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:1",
+                "start": 97,
+                "end": 101,
+                "quote": "各个不同"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:58:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:58"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:58",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:1",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:1",
+                "start": 262,
+                "end": 268,
+                "quote": "stages"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:1",
+                "start": 101,
+                "end": 103,
+                "quote": "阶段"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:59:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 55,
+                "end": 62,
+                "quote": "causing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 15,
+                "end": 17,
+                "quote": "导致"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:59:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:59"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:59",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 124,
+                "end": 131,
+                "quote": "to rise"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 29,
+                "end": 31,
+                "quote": "升高"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:60:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 335,
+                "end": 359,
+                "quote": "turns back into a liquid"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 83,
+                "end": 89,
+                "quote": "重新变成液体"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:60:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:60"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:60",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 311,
+                "end": 316,
+                "quote": "cools"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 80,
+                "end": 82,
+                "quote": "冷却"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:61:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 484,
+                "end": 500,
+                "quote": "grow in size and"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 119,
+                "end": 123,
+                "quote": "体积变大"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:61:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:61"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:61",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 487,
+                "end": 493,
+                "quote": "weight"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 124,
+                "end": 126,
+                "quote": "重量"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:62:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 607,
+                "end": 631,
+                "quote": "The fallen precipitation"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 150,
+                "end": 155,
+                "quote": "落下的降水"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:62:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:62"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:62",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 610,
+                "end": 622,
+                "quote": "is collected"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 155,
+                "end": 157,
+                "quote": "汇集"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:63:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 669,
+                "end": 689,
+                "quote": "These include rivers"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 170,
+                "end": 177,
+                "quote": "流过陆地的河流"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:63:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:63"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:63",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 664,
+                "end": 674,
+                "quote": "that/which"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 170,
+                "end": 175,
+                "quote": "流过陆地的"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:64:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 821,
+                "end": 848,
+                "quote": "part of the Earth’s surface"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 195,
+                "end": 204,
+                "quote": "地球表面很大一部分"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:64:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:64"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:64",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 777,
+                "end": 788,
+                "quote": "significant"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 199,
+                "end": 201,
+                "quote": "很大"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:65:evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 864,
+                "end": 907,
+                "quote": "will eventually evaporate back into the air"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 220,
+                "end": 230,
+                "quote": "最终又会蒸发回空气中"
+              }
+            ]
+          },
+          {
+            "annotationId": "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:65:insertion",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:65"
+            ],
+            "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:65",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:completed:2",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 877,
+                "end": 886,
+                "quote": "beginning"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 236,
+                "end": 238,
+                "quote": "开始"
+              }
+            ]
+          },
+          {
+            "annotationId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:sentence:1:structure",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:63",
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:64"
+            ],
+            "selectedSentenceId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:sentence:1",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 669,
+                "end": 849,
+                "quote": "These include rivers __63__ flow across the land, lakes that are often formed in natural basins, and the vast oceans that cover a __64__ (significance) part of the Earth’s surface."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 164,
+                "end": 210,
+                "quote": "这些水体包括流过陆地的河流、通常形成于天然盆地的湖泊，以及覆盖地球表面很大一部分的广阔海洋。"
+              }
+            ]
+          },
+          {
+            "annotationId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:sentence:2:structure",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:59"
+            ],
+            "selectedSentenceId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:sentence:2",
+            "sourceRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:source",
+                "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:2",
+                "start": 0,
+                "end": 138,
+                "quote": "Energy from the sun heats up the surface of the Earth, causing the temperature of the water in our rivers, lakes and oceans __59__ (rise)."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation",
+                "paragraphId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:grammar-fill:translation:2",
+                "start": 0,
+                "end": 32,
+                "quote": "来自太阳的能量使地球表面升温，导致河流、湖泊和海洋中的水温升高。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:56": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:56",
+      "blankNo": 56,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "answer": "an",
+      "role": null,
+      "similarityProfile": {
+        "route": "indefinite-first-mention",
+        "features": [
+          "an-vowel-sound"
+        ]
+      },
+      "reason": "空格限定单数可数名词「循环」（cycle），这里第一次提到这样一个持续进行的循环，要用不定冠词；紧跟的「持续的」（ongoing）以元音音素开头，所以用（an）。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "ongoing cycle",
+          "signalSide": "passage",
+          "relation": "单数可数名词「循环」（cycle）首次出现，前面要有不定冠词。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "ongoing",
+          "signalSide": "passage",
+          "relation": "「持续的」（ongoing）以元音音素开头，不定冠词用（an）。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:57": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:57",
+      "blankNo": 57,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.coordinating",
+      "answer": "or",
+      "role": null,
+      "similarityProfile": {
+        "route": "choice",
+        "features": []
+      },
+      "reason": "空格连接并列的三种状态「液体、气体、固体」（a liquid, a gas, a solid）；水在某一时刻只会是其中一种，表示选择，用（or）。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "a liquid",
+          "signalSide": "passage",
+          "relation": "「液体」（a liquid）、「气体」（a gas）与后面的「固体」（a solid）并列，最后一项前要用并列连词。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "it can be",
+          "signalSide": "passage",
+          "relation": "水在某一时刻可以是三种状态之一，表示选择。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:58": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "stage",
+      "facetKey": "grammar-fill.given.noun.number",
+      "answer": "stages",
+      "role": null,
+      "similarityProfile": {
+        "route": "quantity-determiner",
+        "features": []
+      },
+      "reason": "空格作「看一看」（take a look at）的宾语中心词，前面的「不同的」（different）说明阶段不止一个，名词用复数（stages）。下文依次讲蒸发、凝结、降水几个过程，也印证是多个阶段。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "the different",
+          "signalSide": "passage",
+          "relation": "「不同的」（different）表示不止一种，所修饰的名词用复数。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "take a look at",
+          "signalSide": "passage",
+          "relation": "空格是「看一看」（take a look at）的宾语中心词，需要名词。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:59": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:59",
+      "blankNo": 59,
+      "blankType": "given",
+      "hint": "rise",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to rise",
+      "role": "object-complement",
+      "similarityProfile": {
+        "route": "object-complement-general",
+        "features": []
+      },
+      "reason": "空格作宾语补足语，说明宾语「温度」（the temperature）发生什么变化。支配它的是前面的「导致」（causing），中间隔着很长的修饰语；「导致某物做某事」要用（cause sth to do），所以填（to rise）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "causing",
+          "signalSide": "passage",
+          "relation": "「导致」（cause）后接宾语，再接带（to）的不定式作宾补。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "the temperature",
+          "signalSide": "passage",
+          "relation": "宾语中心词是「温度」（the temperature），补足语说明它升高。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:60": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "cool",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "cools",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-stable-description",
+        "features": []
+      },
+      "reason": "空格作分句主语「它」（it，指水蒸气）的谓语，讲的是水循环里一贯发生的自然现象，用一般现在时；主语是第三人称单数，填（cools）。后面并列的「变回」（turns）也是同样的形式。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "As water vapor rises high into the sky",
+          "signalSide": "passage",
+          "relation": "后面分句的主语「它」（it）指这里的水蒸气，是第三人称单数。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "turns back into a liquid",
+          "signalSide": "passage",
+          "relation": "并列谓语「变回」（turns）用一般现在时第三人称单数，空格与它一致。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:61": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "weigh",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "answer": "weight",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格和「大小」（size）由 and 并列，一起作介词（in）的宾语，需要名词；动词「称重」（weigh）的名词形式是（weight），说水滴的体积和重量都在增加。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "in size and",
+          "signalSide": "passage",
+          "relation": "与名词「大小」（size）并列，同作介词（in）的宾语，也要用名词。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "grow in size",
+          "signalSide": "passage",
+          "relation": "「在……方面增长」（grow in）后接表示方面的名词。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:62": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "collect",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "is collected",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-stable-description",
+        "features": []
+      },
+      "reason": "空格作主语「落下的降水」（The fallen precipitation）的谓语。按答案理解为降水被汇集到各个水体中，与「汇集」（collect）是被动关系；讲的是自然规律，用一般现在时，主语为单数，填（is collected）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "The fallen precipitation",
+          "signalSide": "passage",
+          "relation": "主语是不可数的「降水」（precipitation），谓语用单数；降水是被汇集的一方。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "in bodies of water",
+          "signalSide": "passage",
+          "relation": "说明降水被汇集到的地方。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:63": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:63",
+      "blankNo": 63,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "that/which",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-subject",
+        "features": [
+          "thing",
+          "restrictive"
+        ]
+      },
+      "reason": "空格引导定语从句修饰先行词「河流」（rivers），从句（flow across the land）缺主语；先行词指物，用（that）或（which）。后面并列的两项也是 that 引导的定语从句（lakes that are…，oceans that cover…），可以印证。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "These include rivers",
+          "signalSide": "passage",
+          "relation": "先行词「河流」（rivers）指物，在从句中作主语。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "lakes that are often formed",
+          "signalSide": "passage",
+          "relation": "并列的「湖泊」（lakes）后也用（that）引导定语从句，结构相同。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:64": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "significance",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "answer": "significant",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格修饰名词「部分」（part），需要形容词；名词「重要性」（significance）的形容词形式是（significant），意思是相当大的，说海洋覆盖了地球表面的很大一部分。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "part of the Earth’s surface",
+          "signalSide": "passage",
+          "relation": "空格修饰名词「部分」（part），要用形容词。"
+        },
+        {
+          "type": "determiner",
+          "signalText": "cover a",
+          "signalSide": "passage",
+          "relation": "不定冠词（a）和名词（part）之间是形容词的位置。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:65": {
+      "blankId": "blank:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "begin",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "beginning",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-active",
+        "features": []
+      },
+      "reason": "空格作状语，表示前面「最终蒸发回空气中」带来的结果：水一蒸发，循环就重新开始。逻辑主语「它」（it，指汇集的水）与「开始」（begin）是主动关系，所以用现在分词（beginning）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "it will eventually evaporate",
+          "signalSide": "passage",
+          "relation": "逻辑主语「它」（it）主动开启新的循环。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "the cycle all over again",
+          "signalSide": "passage",
+          "relation": "分词短语的宾语是「循环」（the cycle），表示又从头开始。"
+        }
+      ]
+    }
+  }
+}

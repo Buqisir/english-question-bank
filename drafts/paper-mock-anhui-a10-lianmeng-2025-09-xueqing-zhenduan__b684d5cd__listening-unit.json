@@ -1,0 +1,1113 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "M: We don’t have any reservations. Is it still possible for us to get a table for two?\nW: You’re lucky. A party of two just called off their reservations. We can seat you in about 15 minutes.",
+      "translationZh": "男：我们没有预订。还能给我们安排一张两人桌吗？\n女：你们运气不错。刚好有一桌两位的客人取消了预订。大约 15 分钟后就能给你们安排座位。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "男士没有预订，到店询问还能否要到两人桌，女服务员作了答复。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "我们没有预订。"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "还能给我们安排一张两人桌吗？"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "你们运气不错。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "刚好有一桌两位的客人取消了预订。"
+        },
+        {
+          "id": "listening-text-1:5",
+          "zh": "大约 15 分钟后就能给你们安排座位。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "W: Do you know where Dave is? I’ve been to his new apartment several times, but he hasn’t been there.\nM: He is staying at his brother’s house. He hates the smell of fresh paint.",
+      "translationZh": "女：你知道戴夫在哪儿吗？我去了他的新公寓好几次，他都不在。\n男：他住在他哥哥家。他讨厌刚刷的油漆的气味。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "女士几次去戴夫的新公寓都没找到他，男士说明了戴夫现在的住处和原因。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "你知道戴夫在哪儿吗？"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "我去了他的新公寓好几次，他都不在。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "他住在他哥哥家。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "他讨厌刚刷的油漆的气味。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: There was a merry smile on the cute little girl’s face, and she walked lightly down the stairs like dancing.\nM: She got a beloved skirt. Which girl doesn’t like new clothes?",
+      "translationZh": "女：那个可爱的小女孩脸上挂着欢快的笑容，她轻快地走下楼梯，像在跳舞一样。\n男：她得到了一条心爱的裙子。哪个女孩不喜欢新衣服呢？",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士描述一个小女孩下楼时的样子，男士说出了其中的缘由。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "那个可爱的小女孩脸上挂着欢快的笑容，她轻快地走下楼梯，像在跳舞一样。"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "她得到了一条心爱的裙子。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "哪个女孩不喜欢新衣服呢？"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "M: Excuse me, can I buy tickets here?\nW: No, tickets are on sale over there, at the ticket office.\nM: OK, is there a discount for senior citizens?\nW: I’m not sure. For more information ask at the ticket office.",
+      "translationZh": "男：打扰一下，我可以在这儿买票吗？\n女：不行，票在那边的售票处出售。\n男：好的，老年人有优惠吗？\n女：我不太清楚。想了解更多信息，请到售票处问一下。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "社区生活"
+      },
+      "summaryZh": "男士想买票并打听老年人优惠，女士告诉他该去哪里办理和咨询。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "打扰一下，我可以在这儿买票吗？"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "不行，票在那边的售票处出售。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "好的，老年人有优惠吗？"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "我不太清楚。"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "想了解更多信息，请到售票处问一下。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: Did you see that thunderstorm yesterday afternoon? The lightning was amazing.\nM: I was walking home from football practice when the rain started!\nW: It was really heavy.\nM: Yeah. When it began I’d just left the sports center, so I was able to go back and take cover from the rain inside.",
+      "translationZh": "女：你看到昨天下午那场雷雨了吗？闪电太壮观了。\n男：雨开始下的时候，我正从足球训练场走路回家！\n女：雨下得真大。\n男：是啊。雨刚下起来时我才离开体育中心，所以我能回到里面躲雨。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "灾害防范",
+        "subtopic": "自我保护"
+      },
+      "summaryZh": "两人谈起昨天下午的雷雨，男士讲述下雨时自己刚离开体育中心后的经历。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "你看到昨天下午那场雷雨了吗？"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "闪电太壮观了。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "雨开始下的时候，我正从足球训练场走路回家！"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "雨下得真大。"
+        },
+        {
+          "id": "listening-text-5:5",
+          "zh": "是啊。"
+        },
+        {
+          "id": "listening-text-5:6",
+          "zh": "雨刚下起来时我才离开体育中心，所以我能回到里面躲雨。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "M: I’m hungry, Mom. I have been watering the flowers in the garden all the morning. Is lunch ready?\nW: Yes. Wash your hands first.\nM: What are we going to have for lunch?\nW: Beef, eggs and tomatoes. All are what you like to eat.\nM: Are there any noodles? I haven’t eaten noodles for a long time.\nW: Yes, there are. There is rice, too.",
+      "translationZh": "男：妈妈，我饿了。我一上午都在花园里给花浇水。午饭好了吗？\n女：好了。先去洗手。\n男：我们午饭吃什么？\n女：牛肉、鸡蛋和西红柿，都是你爱吃的。\n男：有面条吗？我很久没吃面条了。\n女：有。还有米饭。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "儿子在花园干了一上午活，回家喊饿，和妈妈谈午饭吃什么。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "妈妈，我饿了。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "我一上午都在花园里给花浇水。"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "午饭好了吗？"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "好了。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "先去洗手。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "我们午饭吃什么？"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "牛肉、鸡蛋和西红柿。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "都是你爱吃的。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "有面条吗？"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "我很久没吃面条了。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "有。"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "还有米饭。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9"
+      ],
+      "transcript": "W: You look sad. What’s up?\nM: I failed another French exam. I’m never going to learn this language well.\nW: Oh, come on. Don’t say that. In the past, my French was very poor. But now it’s pretty good.\nM: I wish that would happen to me. How did you do it?\nW: I took every chance to practice, such as talking to foreigners, reading French aloud in the morning and even speaking to myself, from time to time.\nM: I’ve done the same. I’ve also watched several French films. But it’s useless. My French hasn’t improved. I don’t think it ever will.\nW: You should have confidence in yourself. You can learn French well so long as you work hard.\nM: Perhaps, you’re right. Anyway, thanks a lot for the advice.",
+      "translationZh": "女：你看起来很难过。怎么了？\n男：我又一次法语考试不及格。我永远也学不好这门语言了。\n女：哎，别这样。别那么说。以前我的法语很差，但现在相当不错了。\n男：真希望我也能这样。你是怎么做到的？\n女：我抓住一切机会练习，比如和外国人交谈、早上朗读法语，甚至时不时自言自语。\n男：我也这样做过。我还看了好几部法语电影。可是没用。我的法语没有进步。我觉得永远也不会进步了。\n女：你应该对自己有信心。只要你努力，就能学好法语。\n男：也许你说得对。不管怎样，非常感谢你的建议。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "语言学习的方法"
+      },
+      "summaryZh": "男士法语考试又没及格而灰心，女士讲了自己学法语的经历并给他建议。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "你看起来很难过。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "怎么了？"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "我又一次法语考试不及格。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "我永远也学不好这门语言了。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "哎，别这样。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "别那么说。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "以前我的法语很差。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "但现在相当不错了。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "真希望我也能这样。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "你是怎么做到的？"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "我抓住一切机会练习，比如和外国人交谈、早上朗读法语，甚至时不时自言自语。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "我也这样做过。"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "我还看了好几部法语电影。"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "可是没用。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "我的法语没有进步。"
+        },
+        {
+          "id": "listening-text-7:16",
+          "zh": "我觉得永远也不会进步了。"
+        },
+        {
+          "id": "listening-text-7:17",
+          "zh": "你应该对自己有信心。"
+        },
+        {
+          "id": "listening-text-7:18",
+          "zh": "只要你努力，就能学好法语。"
+        },
+        {
+          "id": "listening-text-7:19",
+          "zh": "也许你说得对。"
+        },
+        {
+          "id": "listening-text-7:20",
+          "zh": "不管怎样，非常感谢你的建议。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:10",
+        "question:listening:11",
+        "question:listening:12"
+      ],
+      "transcript": "M: This food tastes terrible! I can’t believe this restaurant is so highly recommended on Yelp.\nW: I know. We’re going to pay an arm and a leg for this meal, too. I wish we had gone somewhere else. We should have known not to trust a website when picking out a restaurant. My best luck with places to eat has always been from talking to friends.\nM: Oh, well. Even though the food is bad, we’re here now, so we might as well enjoy ourselves. My drink is pretty good. I think I’ll order another one.\nW: We can always just leave our food and grab a piece of pizza on the way home.\nM: That’s a good idea. Let’s finish our drinks first.\nW: Okay. Hey, did Brian ever pay you back the money he owed you?\nM: Yeah, he finally did. He’s a good friend, but he’s very forgetful sometimes. We should invite him and Susan over for dinner soon. I haven’t seen them in ages.\nW: I’ll give Susan a call this week.",
+      "translationZh": "男：这饭菜太难吃了！真不敢相信这家餐馆在 Yelp 上评价那么高。\n女：可不是。这顿饭我们还得花一大笔钱。真希望我们去了别的地方。我们早该知道挑餐馆时不能相信网站。我找到好吃的地方，向来都是靠和朋友聊。\n男：唉，算了。虽然饭菜不好，但既然来了，不如就好好享受吧。我的饮料还挺不错，我想再点一杯。\n女：我们大可以把饭菜剩下，回家路上买块比萨吃。\n男：好主意。我们先把饮料喝完吧。\n女：好。哎，布赖恩把欠你的钱还给你了吗？\n男：还了，他终于还了。他是个好朋友，就是有时候很健忘。我们应该尽快请他和苏珊来家里吃饭。我好久没见他们了。\n女：我这周给苏珊打个电话。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "两人在一家餐馆吃饭，抱怨饭菜，商量饭后安排，又聊到朋友布赖恩和苏珊。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "这饭菜太难吃了！"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "真不敢相信这家餐馆在 Yelp 上评价那么高。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "可不是。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "这顿饭我们还得花一大笔钱。"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "真希望我们去了别的地方。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "我们早该知道挑餐馆时不能相信网站。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "我找到好吃的地方，向来都是靠和朋友聊。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "唉，算了。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "虽然饭菜不好，但既然来了，不如就好好享受吧。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "我的饮料还挺不错。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "我想再点一杯。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "我们大可以把饭菜剩下，回家路上买块比萨吃。"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "好主意。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "我们先把饮料喝完吧。"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "好。"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "哎，布赖恩把欠你的钱还给你了吗？"
+        },
+        {
+          "id": "listening-text-8:17",
+          "zh": "还了，他终于还了。"
+        },
+        {
+          "id": "listening-text-8:18",
+          "zh": "他是个好朋友，就是有时候很健忘。"
+        },
+        {
+          "id": "listening-text-8:19",
+          "zh": "我们应该尽快请他和苏珊来家里吃饭。"
+        },
+        {
+          "id": "listening-text-8:20",
+          "zh": "我好久没见他们了。"
+        },
+        {
+          "id": "listening-text-8:21",
+          "zh": "我这周给苏珊打个电话。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:13",
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: Nice to meet you, Jack. I’m Mrs. Spence. Please take a seat.\nM: Thank you, Mrs. Spence. Nice to meet you, too.\nW: So, you’ve applied to do a teaching course here.\nM: Yes, that’s right.\nW: I’d like you to tell me, first of all, why you want to be a teacher.\nM: OK. Well, I’ve always loved explaining things and helping people. I’m not looking for an easy job – I like a challenge! I also want to work with young people.\nW: And why have you decided to become a PE teacher?\nM: OK, playing sports is my favorite. I really believe it’s important for young people to do sports at school.\nW: Oh, mine is watching sports. Well, why is it so important, do you think?\nM: OK. Well, first of all, we all know it’s important for our health to keep physically fit. Second, physical exercise is good for our mental well-being.\nW: Hmmm…\nM: Finally, playing sports teaches young people important life lessons, like teamwork, which values most.\nW: OK. Jack. Let’s stop here. I’ll let you know the result soon.",
+      "translationZh": "女：很高兴见到你，杰克。我是斯彭斯夫人。请坐。\n男：谢谢您，斯彭斯夫人。我也很高兴见到您。\n女：那么，你申请来这里学习教师课程。\n男：是的，没错。\n女：首先，我想请你告诉我，你为什么想当老师。\n男：好的。嗯，我一直喜欢给别人讲解、帮助别人。我不是在找一份轻松的工作，我喜欢挑战！我还想和年轻人一起工作。\n女：那你为什么决定当体育老师呢？\n男：好的，运动是我最喜欢的事。我真心认为年轻人在学校参加体育运动很重要。\n女：哦，我最喜欢的是看体育比赛。那么，你认为它为什么这么重要？\n男：好的。嗯，首先，我们都知道保持身体健康对我们的健康很重要。其次，体育锻炼有益于我们的心理健康。\n女：嗯……\n男：最后，运动能教给年轻人重要的人生课，比如团队合作，这一点我最看重。\n女：好的，杰克。我们就到这里吧。我会尽快通知你结果。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "个人职业倾向"
+      },
+      "summaryZh": "斯彭斯夫人与申请教师课程的杰克面谈，问他为什么想当体育老师。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "很高兴见到你，杰克。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "我是斯彭斯夫人。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "请坐。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "谢谢您，斯彭斯夫人。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "我也很高兴见到您。"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "那么，你申请来这里学习教师课程。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "是的，没错。"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "首先，我想请你告诉我，你为什么想当老师。"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "嗯，我一直喜欢给别人讲解、帮助别人。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "我不是在找一份轻松的工作，我喜欢挑战！"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "我还想和年轻人一起工作。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "那你为什么决定当体育老师呢？"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "好的，运动是我最喜欢的事。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "我真心认为年轻人在学校参加体育运动很重要。"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "哦，我最喜欢的是看体育比赛。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "那么，你认为它为什么这么重要？"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "嗯，首先，我们都知道保持身体健康对我们的健康很重要。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "其次，体育锻炼有益于我们的心理健康。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "嗯……"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "最后，运动能教给年轻人重要的人生课，比如团队合作，这一点我最看重。"
+        },
+        {
+          "id": "listening-text-9:23",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-9:24",
+          "zh": "杰克。"
+        },
+        {
+          "id": "listening-text-9:25",
+          "zh": "我们就到这里吧。"
+        },
+        {
+          "id": "listening-text-9:26",
+          "zh": "我会尽快通知你结果。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "W: Hello, I’m Rachel Joyce. I’m so happy to be here today at the Claremont Library. I’ve traveled all the way from England, and it’s truly wonderful to visit the United States! This is the first stop on my book tour. I’m off to Australia next! Before I take any questions, let me tell you a bit about myself. My new novel, The Love Song of Miss Queenie Hennessy, was published in 2014. The book is a companion to my first novel, The Unlikely Pilgrimage of Harold Fry, which follows a man named Harold Fry as he goes in search of his old friend, Queenie Hennessy, in hopes of saying goodbye before she dies. The novel was published in 2012. It was almost chosen for the Commonwealth Book Prize and the Man Booker Prize. The Love Song of Miss Queenie Hennessy is Queenie’s side of the story as she waits for Harold. I’ve also written many radio plays for BBC Radio Four, and in 2007, I won the Tinniswood Award for my radio play To Be a Pilgrim. I have also won the UK National Book Award for New Writer of the Year. Now, I’ll take questions from the audience.",
+      "translationZh": "女：大家好，我是蕾切尔·乔伊斯。今天能来到克莱蒙特图书馆，我非常高兴。我从英国远道而来，能到美国访问真是太好了！这是我图书巡回宣传的第一站，下一站我要去澳大利亚！在回答大家的问题之前，我先简单介绍一下自己。我的新小说《奎妮·轩尼诗小姐的情歌》于 2014 年出版。这本书是我第一部小说《一个人的朝圣》的姊妹篇。《一个人的朝圣》讲的是一个叫哈罗德·弗莱的男人去寻找老朋友奎妮·轩尼诗，希望在她去世前同她道别。那部小说于 2012 年出版，曾差一点入选英联邦图书奖和布克奖。《奎妮·轩尼诗小姐的情歌》讲的是奎妮在等待哈罗德时她那一方的故事。我还为英国广播公司第四电台写了很多广播剧，2007 年我凭广播剧《成为朝圣者》获得了廷尼斯伍德奖。我还获得过英国国家图书奖年度新人作家奖。现在，我来回答听众的提问。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "小说"
+      },
+      "summaryZh": "英国作家蕾切尔·乔伊斯在图书巡回宣传中来到克莱蒙特图书馆，向听众介绍自己。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "大家好，我是蕾切尔·乔伊斯。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "今天能来到克莱蒙特图书馆，我非常高兴。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "我从英国远道而来，能到美国访问真是太好了！"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "这是我图书巡回宣传的第一站。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "下一站我要去澳大利亚！"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "在回答大家的问题之前，我先简单介绍一下自己。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "我的新小说《奎妮·轩尼诗小姐的情歌》于 2014 年出版。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "这本书是我第一部小说《一个人的朝圣》的姊妹篇，那部小说讲的是一个叫哈罗德·弗莱的男人去寻找老朋友奎妮·轩尼诗，希望在她去世前同她道别。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "那部小说于 2012 年出版。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "它曾差一点入选英联邦图书奖和布克奖。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "《奎妮·轩尼诗小姐的情歌》讲的是奎妮在等待哈罗德时她那一方的故事。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "我还为英国广播公司第四电台写了很多广播剧，2007 年我凭广播剧《成为朝圣者》获得了廷尼斯伍德奖。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "我还获得过英国国家图书奖年度新人作家奖。"
+        },
+        {
+          "id": "listening-text-10:14",
+          "zh": "现在，我来回答听众的提问。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "这段对话可能发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在餐馆。",
+        "B": "在电影院。",
+        "C": "在商店。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Is it still possible for us to get a table for two?"
+      },
+      "reasonZh": "男士没订位，想要一张两人桌（a table for two），女士又说约 15 分钟后安排座位（seat you），订位、等桌都是餐馆里的事，选 A。"
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "戴夫为什么住在他哥哥家？",
+      "optionTranslationsZh": {
+        "A": "他哥哥邀请了他。",
+        "B": "他哥哥的房子是新的。",
+        "C": "他的住处最近刚刷过漆。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "He hates the smell of fresh paint."
+      },
+      "reasonZh": "男士说戴夫讨厌刚刷的油漆味（fresh paint），女士又提到戴夫有新公寓，可见是新公寓刚刷过漆，他才去哥哥家住，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "录音只说戴夫住在哥哥家（staying at his brother’s house），没说是哥哥请他去的，原因是他受不了油漆味。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "“新”说的是戴夫自己的新公寓（his new apartment），不是哥哥的房子。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "关于这个小女孩，我们知道什么？",
+      "optionTranslationsZh": {
+        "A": "她在跳舞。",
+        "B": "她心情很好。",
+        "C": "她在买裙子。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "There was a merry smile on the cute little girl’s face, and she walked lightly down the stairs like dancing."
+      },
+      "reasonZh": "女孩脸上带着欢快的笑（a merry smile），脚步轻快（walked lightly），这些都说明她心情很好，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "“像跳舞一样”（like dancing）是比喻她下楼的脚步轻快，她其实是在走下楼梯。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士说她已经得到了一条裙子（got a beloved skirt），这是她高兴的原因，不是在买裙子。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "男士最可能做什么？",
+      "optionTranslationsZh": {
+        "A": "付票钱。",
+        "B": "去售票处。",
+        "C": "向女士要折扣。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "For more information ask at the ticket office."
+      },
+      "reasonZh": "女士先说票在那边的售票处卖（at the ticket office），又让男士去售票处问优惠的事，买票和问优惠都要去那里，男士接下来会去售票处，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "女士说这里不卖票（No），男士还得先去售票处，眼下付不了票钱。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "女士说自己不清楚有没有优惠（I’m not sure），让他去售票处问，向她要折扣问不出结果。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "下雨时男士做了什么？",
+      "optionTranslationsZh": {
+        "A": "他在看闪电。",
+        "B": "他立刻回家了。",
+        "C": "他回到了体育中心。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "When it began I’d just left the sports center, so I was able to go back and take cover from the rain inside."
+      },
+      "reasonZh": "男士说雨刚下时他才离开体育中心（just left the sports center），于是回去在里面躲雨（go back … inside），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "说闪电很壮观（The lightning was amazing）的是女士，男士没说自己在看闪电。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "男士下雨时正在走路回家（walking home），但雨一下他就折回了体育中心，并没有继续回家。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "关于男士，我们知道什么？",
+      "optionTranslationsZh": {
+        "A": "他忙了一整个上午。",
+        "B": "他在花园里种了花。",
+        "C": "他给妈妈做了面条。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I have been watering the flowers in the garden all the morning."
+      },
+      "reasonZh": "男士一上午都在花园里浇花（watering the flowers … all the morning），也就是忙了一整个上午，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "男士是给花浇水（watering），不是种花。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "面条是男士想吃、问妈妈有没有的（Are there any noodles?），午饭是妈妈准备的，不是他做的。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "男士想吃什么？",
+      "optionTranslationsZh": {
+        "A": "牛肉。",
+        "B": "西红柿。",
+        "C": "面条。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Are there any noodles?"
+      },
+      "reasonZh": "妈妈报完菜单后，男士追问有没有面条（noodles），还说很久没吃了，可见他想吃面条，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "牛肉是妈妈报的午饭菜（Beef, eggs and tomatoes），男士听完还是问有没有面条。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "西红柿同样是妈妈准备的菜，男士真正想吃的是面条。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士是怎样提高法语水平的？",
+      "optionTranslationsZh": {
+        "A": "通过听广播。",
+        "B": "通过尽可能多地说。",
+        "C": "通过看法语电影。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I took every chance to practice, such as talking to foreigners, reading French aloud in the morning and even speaking to myself, from time to time."
+      },
+      "reasonZh": "女士抓住一切机会练（took every chance to practice），和外国人聊、早上朗读、自言自语，都是开口说，概括起来就是尽可能多地说，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "看法语电影（watched several French films）是男士做过的，而且他说没用（useless），不是女士的方法。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士建议男士做什么？",
+      "optionTranslationsZh": {
+        "A": "相信自己。",
+        "B": "改变学习方法。",
+        "C": "和她一起练法语。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "You should have confidence in yourself."
+      },
+      "reasonZh": "女士让男士对自己有信心（have confidence in yourself），就是相信自己，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "女士讲的是她自己怎样练法语（talking to foreigners …），没有提出要和男士一起练。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "说话人是怎样找到这家餐馆的？",
+      "optionTranslationsZh": {
+        "A": "通过一位朋友。",
+        "B": "通过一个网站。",
+        "C": "通过报纸。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "We should have known not to trust a website when picking out a restaurant."
+      },
+      "reasonZh": "男士说这家店在 Yelp 上评价很高（highly recommended on Yelp），女士后悔挑餐馆时信了网站（trust a website），可见是从网站上找到的，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "女士说靠朋友推荐（talking to friends）向来最靠谱，这是在后悔这次没这么做，不是这次的来源。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士饭后想做什么？",
+      "optionTranslationsZh": {
+        "A": "和餐馆老板谈谈。",
+        "B": "再要一杯饮料。",
+        "C": "吃点比萨。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "We can always just leave our food and grab a piece of pizza on the way home."
+      },
+      "reasonZh": "女士提议把饭菜剩下，回家路上买块比萨（grab a piece of pizza），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "录音里的“谈”是女士说她靠和朋友聊天（talking to friends）找好餐馆，没人说要找老板谈。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "想再点一杯饮料（order another one）的是男士，不是女士。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士这周可能会做什么？",
+      "optionTranslationsZh": {
+        "A": "从布赖恩那里拿些钱。",
+        "B": "和苏珊谈话。",
+        "C": "回到那家餐馆。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I’ll give Susan a call this week."
+      },
+      "reasonZh": "女士说这周给苏珊打电话（give Susan a call），打电话就是和苏珊谈话，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "男士说布赖恩已经把钱还了（he finally did），这件事已经办完，不用这周再去拿。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "两人嫌这家饭菜难吃，还想回家路上另买比萨，没有说要再来这家餐馆。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "说话人之间最可能是什么关系？",
+      "optionTranslationsZh": {
+        "A": "老师和学生。",
+        "B": "记者和运动员。",
+        "C": "面试官和求职者。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "So, you’ve applied to do a teaching course here."
+      },
+      "reasonZh": "女士确认杰克申请了这里的课程（applied to do a teaching course），逐一问他为什么想当老师，最后说会通知结果（let you know the result），这是面试官在面谈申请人，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "“老师”（teacher）是杰克想从事的职业，眼下他是来申请的人，两人不是师生。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士认为教师工作怎么样？",
+      "optionTranslationsZh": {
+        "A": "轻松。",
+        "B": "无聊。",
+        "C": "有挑战性。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’m not looking for an easy job – I like a challenge!"
+      },
+      "reasonZh": "男士说自己喜欢挑战（I like a challenge），想当老师正是想做有挑战的工作，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "easy 前面是 not：男士说他不是在找轻松的工作（not looking for an easy job），意思正好相反。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士最喜欢做什么？",
+      "optionTranslationsZh": {
+        "A": "做运动。",
+        "B": "看体育比赛。",
+        "C": "教体育。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "OK, playing sports is my favorite."
+      },
+      "reasonZh": "男士直接说做运动是他最喜欢的（playing sports is my favorite），选项沿用，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "最喜欢看比赛（mine is watching sports）的是女士，不是男士。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "教体育是男士想从事的工作（a PE teacher），他最喜欢的事是自己做运动。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士最看重做运动的哪一点？",
+      "optionTranslationsZh": {
+        "A": "教给年轻人重要的人生课。",
+        "B": "设法保持心理健康。",
+        "C": "努力保持身体健康。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Finally, playing sports teaches young people important life lessons, like teamwork, which values most."
+      },
+      "reasonZh": "男士列了三点好处，说到最后一点，运动教给年轻人重要的人生课（important life lessons）时，说这一点最为看重（which values most），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "心理健康（mental well-being）是男士列出的第二点好处，他没说最看重这一点。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "保持身体健康（keep physically fit）是第一点好处，最看重的是最后说的人生课。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人现在在哪个国家？",
+      "optionTranslationsZh": {
+        "A": "英国。",
+        "B": "澳大利亚。",
+        "C": "美国。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’ve traveled all the way from England, and it’s truly wonderful to visit the United States!"
+      },
+      "reasonZh": "她说能来美国访问真好（visit the United States），人就在美国，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "英国是她出发的地方（from England），她已经离开了那里。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "澳大利亚是下一站（off to Australia next），她还没去。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "《一个人的朝圣》是什么时候出版的？",
+      "optionTranslationsZh": {
+        "A": "2007 年。",
+        "B": "2012 年。",
+        "C": "2014 年。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "The novel was published in 2012."
+      },
+      "reasonZh": "The novel 指前一句刚介绍的第一部小说《一个人的朝圣》，它出版于 2012 年（in 2012），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "2007 年是她凭广播剧《成为朝圣者》获奖的年份（in 2007, I won），与这部小说无关。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "2014 年是她的新小说出版的年份（My new novel … in 2014），不是第一部小说。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人获得过什么奖？",
+      "optionTranslationsZh": {
+        "A": "布克奖。",
+        "B": "廷尼斯伍德奖。",
+        "C": "英联邦图书奖。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I’ve also written many radio plays for BBC Radio Four, and in 2007, I won the Tinniswood Award for my radio play To Be a Pilgrim."
+      },
+      "reasonZh": "她直接说 2007 年获得了廷尼斯伍德奖（won the Tinniswood Award），选项沿用，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "布克奖是她的小说差一点入选的奖（almost chosen for），并没有获得。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "英联邦图书奖和布克奖一样，只是差点入选（almost chosen），她没有获得。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人接下来要做什么？",
+      "optionTranslationsZh": {
+        "A": "介绍她的作品。",
+        "B": "参观图书馆。",
+        "C": "回答问题。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Now, I’ll take questions from the audience."
+      },
+      "reasonZh": "她最后说现在开始回答听众的提问（take questions from the audience），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "介绍自己和作品是她刚刚讲完的内容，接下来是答问。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "她已经身在克莱蒙特图书馆（here today at the Claremont Library），不是接下来才去参观。"
+        }
+      ]
+    }
+  }
+}

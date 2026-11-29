@@ -1,0 +1,139 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Notice\nDear schoolmates,\n\nGood news for all English lovers! Our foreign teacher Iris has kindly agreed to join our activity this weekend, and everyone is welcome.\n\nThe activity will be held in Room 305 of the Teaching Building from 3:00 to 5:00 p.m. this Saturday. During the first hour, you can chat freely with Iris and other schoolmates about school life and hobbies. After that, we will have a topic discussion on \"Festivals at Home and Abroad\", and Iris will tell us how people celebrate festivals in her country.\n\nNo matter what your English level is, this is a great chance to practise your spoken English. Bring your questions and come along. See you there!\n\nEnglish Corner\nSeptember 26, 2025",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "通知，沿用题面给出的标题 Notice、称呼 Dear schoolmates, 和英语角署名、日期",
+        "personTense": "以英语角名义用第一人称复数 we 发布，活动安排用一般将来时",
+        "readerTone": "写给全校同学，语气热情、清楚，像社团在招呼同学来参加",
+        "goal": "告诉同学外教 Iris 本周末来英语角，交代时间地点和活动内容，让大家愿意来、知道怎么来"
+      },
+      "taskRequires": [
+        "告知外教 Iris 将参加本周末的英语角活动",
+        "活动时间和地点",
+        "活动内容（如自由交流、主题讨论等）"
+      ],
+      "thisEssayChooses": "时间定在本周六下午 3 点到 5 点，地点放在教学楼 305 教室；内容分两段：第一小时和 Iris 及同学自由聊天，第二小时围绕“国内外的节日”做主题讨论，由 Iris 讲她家乡的节日。时间、地点和话题都可以换成别的合理安排。"
+    },
+    "standard": {
+      "essay": "Notice\nDear schoolmates,\n\nGood news for all English lovers! Our foreign teacher Iris has kindly agreed to join our activity this weekend, and everyone is welcome.\n\nThe activity will be held in Room 305 of the Teaching Building from 3:00 to 5:00 p.m. this Saturday. During the first hour, you can chat freely with Iris and other schoolmates about school life and hobbies. After that, we will have a topic discussion on \"Festivals at Home and Abroad\", and Iris will tell us how people celebrate festivals in her country.\n\nNo matter what your English level is, this is a great chance to practise your spoken English. Bring your questions and come along. See you there!\n\nEnglish Corner\nSeptember 26, 2025",
+      "pointMap": [
+        {
+          "point": "告知外教 Iris 将参加本周末的英语角活动",
+          "quote": "Our foreign teacher Iris has kindly agreed to join our activity this weekend"
+        },
+        {
+          "point": "活动时间和地点",
+          "quote": "The activity will be held in Room 305 of the Teaching Building from 3:00 to 5:00 p.m. this Saturday."
+        },
+        {
+          "point": "活动内容（如自由交流、主题讨论等）",
+          "quote": "During the first hour, you can chat freely with Iris and other schoolmates about school life and hobbies."
+        },
+        {
+          "point": "活动内容（如自由交流、主题讨论等）",
+          "quote": "After that, we will have a topic discussion on \"Festivals at Home and Abroad\", and Iris will tell us how people celebrate festivals in her country."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "开头点题：一句话告诉同学这次英语角有什么特别，谁可以来。",
+          "items": [
+            {
+              "quote": "Good news for all English lovers!",
+              "explain": "通知开头先抓住读者。这句点明是好消息、对谁是好消息，同学一看就知道和自己有关。"
+            },
+            {
+              "quote": "has kindly agreed to join",
+              "explain": "题面说的是“计划邀请”外教，这里写成她已答应参加，通知才有可发布的确定内容；kindly 顺带表达对外教的感谢。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "主体：先交代时间地点，再按时间顺序讲两项活动。",
+          "items": [
+            {
+              "quote": "in Room 305 of the Teaching Building from 3:00 to 5:00 p.m. this Saturday",
+              "explain": "地点、起止时间、星期几一次说全。题面说“本周末”，落款日期是周五，所以写 this Saturday，不另编具体日期。"
+            },
+            {
+              "quote": "During the first hour",
+              "explain": "用 During the first hour 和 After that 把两小时分成两段，读者能看出活动怎么安排，也自然把自由交流和主题讨论两个内容分开。"
+            },
+            {
+              "quote": "Iris will tell us how people celebrate festivals in her country",
+              "explain": "把外教在讨论中做什么说具体，告诉同学来了能听到什么，比只写“和外教交流”更有吸引力。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "结尾：打消顾虑，告诉读者下一步怎么做。",
+          "items": [
+            {
+              "quote": "No matter what your English level is",
+              "explain": "先接住同学“我英语不好能不能去”的顾虑，再说这是练口语的好机会，理由从读者的好处出发。"
+            },
+            {
+              "quote": "Bring your questions and come along.",
+              "explain": "结尾落在具体行动上：带着问题来就行，读者知道该怎么准备。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "The activity will be held in ... from ... to ... this Saturday.",
+          "function": "通知交代时间地点的常用句，地点、起止时间、日期一句说清。"
+        },
+        {
+          "expression": "During the first hour, ... After that, ...",
+          "function": "按时间顺序介绍活动环节，让读者看清整场安排。"
+        },
+        {
+          "expression": "No matter what your English level is, this is a great chance to ...",
+          "function": "先打消顾虑再讲好处，用来鼓励各水平的同学参加。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Notice\nDear schoolmates,\n\nHere comes a special treat for English lovers! Our foreign teacher Iris has kindly accepted our invitation to join us this weekend, and all of you are warmly welcome.\n\nWe will meet in Room 305 of the Teaching Building from 3:00 to 5:00 p.m. this Saturday. The first hour is for free conversation: sit down with Iris and other students and talk about anything from school life to your favourite films. In the second hour, we will move on to a topic discussion, \"Festivals at Home and Abroad\". Iris will share how festivals are celebrated in her hometown, and you are encouraged to introduce Chinese festivals such as the Mid-Autumn Festival, which is just around the corner.\n\nDon't worry if your English is not perfect. Everyone here is ready to listen and help. Bring your questions, your curiosity and a friend. See you on Saturday!\n\nEnglish Corner\nSeptember 26, 2025",
+      "pointMap": [
+        {
+          "point": "告知外教 Iris 将参加本周末的英语角活动",
+          "quote": "Our foreign teacher Iris has kindly accepted our invitation to join us this weekend"
+        },
+        {
+          "point": "活动时间和地点",
+          "quote": "We will meet in Room 305 of the Teaching Building from 3:00 to 5:00 p.m. this Saturday."
+        },
+        {
+          "point": "活动内容（如自由交流、主题讨论等）",
+          "quote": "The first hour is for free conversation: sit down with Iris and other students and talk about anything from school life to your favourite films."
+        },
+        {
+          "point": "活动内容（如自由交流、主题讨论等）",
+          "quote": "In the second hour, we will move on to a topic discussion, \"Festivals at Home and Abroad\"."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "has kindly accepted our invitation",
+          "explain": "比 agreed to join 多点出“是我们邀请的”，和题面“邀请外教”对得更紧，也更显英语角的诚意。"
+        },
+        {
+          "quote": "talk about anything from school life to your favourite films",
+          "explain": "用 anything from ... to ... 给出聊天范围的两头，比罗列几个名词更口语，也让“自由交流”显得真的自由。"
+        },
+        {
+          "quote": "introduce Chinese festivals such as the Mid-Autumn Festival, which is just around the corner",
+          "explain": "让同学也有事可讲，讨论变成双向交流；中秋节就在通知发出后不久，just around the corner 让话题贴近当下。"
+        }
+      ]
+    }
+  }
+}

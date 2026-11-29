@@ -1,0 +1,184 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: Finally, the big day came – Ethan was graduating. Dudley sat in the crowd in a shirt that no longer felt tight. When Ethan walked across the stage, he clapped louder than anyone else. After the ceremony, families gathered on the lawn to take pictures. Out of habit, Dudley stepped back and offered to hold the camera. But Ethan grabbed his arm and pulled him to his side. “Dad, I want you in this one,” he said. Dudley’s heart was racing, yet he remembered why he had started all this. Taking a deep breath, he stood next to his son and smiled. For once, he was not hiding at the back of a picture.\n\nParagraph 2: Looking ahead, Justin has ambitious plans. He wants to keep his new habits for life, because he knows that one good month means little without the next. He plans to run a 5K race with Ethan next summer, something he could never have imagined at 343 pounds. He also hopes to share his story online, so that other parents who feel ashamed of their bodies can see that change is possible. Whenever he looks at the graduation photo on his fridge, he remembers how far he has come. That picture, once something he would have run away from, now pushes him forward.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "主角是减肥中的单亲爸爸 Justin Dudley，另一位是即将高中毕业的儿子 Ethan。续写围绕父子俩写。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第三人称叙述，过去时为主，句子短而直接，多交代事实和数字；人物的话不多，只有 Dudley 和健康专家各有一句直接引语。续写第一段沿用过去时，第二段段首句用了一般现在时 has，第二段就用现在时写他的计划；直接引语控制在一两句。",
+          "evidence": [
+            "In April 2024, Dudley decided enough was enough."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文第三段停在毕业典礼前：他瘦了一些，却仍然在意外表、躲着镜头。续写第一段要在毕业典礼上解决“躲镜头”这件事，第二段写他今后要做什么。",
+          "evidence": [
+            "He continued to avoid cameras, but he was proud to be there for Ethan."
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Justin Dudley",
+          "role": "48 岁的单亲爸爸，正在减肥",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "不想在儿子毕业时还是那个总为外表难为情的爸爸。",
+              "evidence": "he didn’t want to be remembered as the dad who was always ashamed"
+            },
+            {
+              "label": "性格",
+              "text": "下定决心后能长期自律。",
+              "evidence": "With fierce discipline, Dudley began shedding pounds"
+            },
+            {
+              "label": "此刻",
+              "text": "瘦了一些，但仍不自在，拍照总躲在后面。",
+              "evidence": "he still felt self-conscious about his appearance"
+            }
+          ]
+        },
+        {
+          "name": "Ethan",
+          "role": "Dudley 唯一的儿子，今年春天高中毕业",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "主动告诉爸爸为他的进步骄傲，是爸爸坚持下去的动力。",
+              "evidence": "His son, in turn, told him how proud he was of his father’s progress."
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "if I had to be in a group picture, I would always stand at the back",
+          "use": "第 1 段用在毕业合影上：他习惯性往后退，这一次站到儿子身边，让“躲在后面”的老习惯被打破。"
+        },
+        {
+          "sourceQuote": "drinking tea or black coffee until dinner",
+          "use": "提高版第 1 段用它让他想起减肥吃过的苦，给他站进镜头一个内在理由。"
+        },
+        {
+          "sourceQuote": "success lies in consistency",
+          "use": "第 2 段的第一个计划就是坚持：把好习惯长期保持下去，而不是只瘦几个月。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "毕业典礼上，Ethan 拉爸爸进合影，Dudley 第一次不再躲镜头；之后他把坚持、和儿子跑步、分享经历定为今后的计划，并以那张合影激励自己。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "写毕业典礼当天。原文说他到典礼前仍躲着镜头，这一段要让他在这一天有所改变，并为第二段“展望未来”留出起点。",
+          "draft": "他在台下为儿子鼓掌；合影时他照旧往后退，Ethan 把他拉到身边，他想起自己为什么开始减肥，深吸一口气站在儿子旁边笑了。",
+          "bridgeQuote": "Looking ahead, Justin has ambitious plans.",
+          "bridge": "毕业这一天的改变之后，他打算接下来做哪些事，这些计划和他的减肥经历有什么关系？"
+        },
+        {
+          "paragraph": 2,
+          "must": "用现在时写他今后的“远大计划”，计划要从原文的减肥、儿子和“永远不晚”推出来。",
+          "draft": "他要长期保持新习惯，明年夏天和 Ethan 一起跑 5 公里，还想在网上分享经历；冰箱上的毕业合影提醒他走了多远。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: Finally, the big day came – Ethan was graduating. Dudley sat in the crowd in a shirt that no longer felt tight. When Ethan walked across the stage, he clapped louder than anyone else. After the ceremony, families gathered on the lawn to take pictures. Out of habit, Dudley stepped back and offered to hold the camera. But Ethan grabbed his arm and pulled him to his side. “Dad, I want you in this one,” he said. Dudley’s heart was racing, yet he remembered why he had started all this. Taking a deep breath, he stood next to his son and smiled. For once, he was not hiding at the back of a picture.\n\nParagraph 2: Looking ahead, Justin has ambitious plans. He wants to keep his new habits for life, because he knows that one good month means little without the next. He plans to run a 5K race with Ethan next summer, something he could never have imagined at 343 pounds. He also hopes to share his story online, so that other parents who feel ashamed of their bodies can see that change is possible. Whenever he looks at the graduation photo on his fridge, he remembers how far he has come. That picture, once something he would have run away from, now pushes him forward.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "在毕业典礼上解决“躲镜头”的问题，让他第一次站进合影。",
+          "items": [
+            {
+              "quote": "in a shirt that no longer felt tight",
+              "explain": "用一件衣服写出减肥的成果，不直接报体重，也和原文 XXXXL 的衣服呼应。"
+            },
+            {
+              "quote": "Out of habit, Dudley stepped back and offered to hold the camera.",
+              "explain": "先让他照老习惯往后退，接上原文“总站在后面”“躲着镜头”，改变才有对照。"
+            },
+            {
+              "quote": "“Dad, I want you in this one,” he said.",
+              "explain": "转折由 Ethan 的一句话触发，正好接原文儿子为他骄傲、给他动力的情节；只用这一句直接引语，和原文很少引语的写法一致。"
+            },
+            {
+              "quote": "For once, he was not hiding at the back of a picture.",
+              "explain": "结尾落在拍照这个具体动作上，收住“站在后面”这条线，不贴空泛的道理。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "展开“远大计划”，每个计划都从原文的经历里长出来。",
+          "items": [
+            {
+              "quote": "He wants to keep his new habits for life",
+              "explain": "第一个计划接原文专家说的成功在于坚持，说明他明白瘦下来之后还要坚持。"
+            },
+            {
+              "quote": "something he could never have imagined at 343 pounds",
+              "explain": "用原文的最重体重作对照，读者马上明白跑 5 公里对他有多“远大”。"
+            },
+            {
+              "quote": "That picture, once something he would have run away from, now pushes him forward.",
+              "explain": "回到第一段那张合影，把两段连起来；照片从他躲避的东西变成动力，收住全文。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "Out of habit, he stepped back ...",
+          "function": "写人物下意识的旧习惯，为接下来的改变做对照。"
+        },
+        {
+          "expression": "Taking a deep breath, he ...",
+          "function": "用一个动作写出紧张后下定决心，比直接说“他很勇敢”更具体。"
+        },
+        {
+          "expression": "something he could never have imagined at ...",
+          "function": "把今后的计划和过去的处境对比，突出变化有多大。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第一段写成毕业当天已经瘦了 180 磅、彻底变了一个人",
+          "why": "原文说毕业前他只瘦了几十磅，仍然在意外表、躲镜头；180 磅是后来 “Over time” 才达到的，这一天的改变要小而真实。"
+        },
+        {
+          "pitfall": "第二段只写“他会更加努力，未来会更好”",
+          "why": "段首句要的是 ambitious plans，要写出具体做什么，而且计划要和原文的减肥、儿子、坚持有关。"
+        },
+        {
+          "pitfall": "第二段继续用过去时，或第一段就把计划写完",
+          "why": "第二段段首句用的是一般现在时 has，计划属于第二段；第一段只写毕业当天发生的事。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: Finally, the big day came – Ethan was graduating. Dudley found a seat, wearing a shirt that no longer pulled across his stomach. When Ethan’s name was called, he jumped to his feet and clapped until his hands stung. After the ceremony, families spilled onto the lawn, phones raised. Out of habit, Dudley drifted to the edge of the crowd and offered to take the pictures. Ethan saw it at once. He walked over, took the phone out of his father’s hand and passed it to a classmate. “Not today, Dad,” he said. “You’re standing with me.” Dudley’s chest tightened. Part of him still wanted to slip away, but he thought of the long evenings of home workouts and the cups of black coffee that had replaced dessert. He squared his shoulders, put an arm around his son and looked straight into the camera. When the picture came up on the screen, he did not look away.\n\nParagraph 2: Looking ahead, Justin has ambitious plans. The first is simple but hard: to keep going. Losing weight for a few months is one thing; living healthily for years is another, so he sticks to his eating hours even on holidays. Second, he has signed up for a 5K charity run with Ethan in the summer, a goal that would have sounded like a joke when he weighed 343 pounds. He has also started writing about his journey online, hoping that other parents who hide from cameras will try a small change of their own. On his fridge hangs the graduation photo, his son grinning and his own face finally in the front row. Whenever he feels like skipping a workout, he glances at it, laces up his shoes and heads out the door.",
+      "beyondStandard": [
+        {
+          "quote": "Out of habit, Dudley drifted to the edge of the crowd",
+          "explain": "drifted 写出不知不觉往外溜的样子，比 stepped back 更能看出这是多年的习惯。"
+        },
+        {
+          "quote": "he thought of the long evenings of home workouts and the cups of black coffee that had replaced dessert",
+          "explain": "借原文的居家锻炼、黑咖啡和甜点，让他站进镜头的理由来自自己吃过的苦，比标准版的 why he had started all this 更具体。"
+        },
+        {
+          "quote": "his son grinning and his own face finally in the front row",
+          "explain": "用独立主格把照片画面写出来，front row 和原文 stand at the back 相对，收尾更有画面感。"
+        }
+      ]
+    }
+  }
+}
