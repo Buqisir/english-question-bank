@@ -241,6 +241,30 @@ test('whole-turn admission binds the original turn and only changes transcript t
   assert.throws(() => applyWithInsertion('I agree.'), /overlapping listening edits/)
 })
 
+test('retained listening edits must overlap a matching reviewed occurrence within 50 ms', () => {
+  const audioSha256 = `sha256:${'a'.repeat(64)}`
+  const segmentId = 'text-1'
+  const edit = { segmentId, audioSha256, startSeconds: 14, endSeconds: 19,
+    occurrence: { startSeconds: 10, endSeconds: 30 } }
+  const review = (startSeconds, endSeconds, id = segmentId, hash = audioSha256) => ({
+    subject: { playbackAudioSha256: hash },
+    groups: [{ segmentId: id, decision: 'usable', occurrences: [{ startSeconds, endSeconds }] }],
+  })
+  const verify = (entry, current, retained = true) =>
+    verifyListeningEditOccurrences(Buffer.from(JSON.stringify({ listeningEdits: [entry] })), current, () => null, retained)
+  const recut = review(14.05, 18.95)
+  verify(edit, recut)
+  for (const [label, entry, current, retained] of [
+    ['new report', edit, recut, false],
+    ['different audio', edit, review(14.05, 18.95, segmentId, `sha256:${'b'.repeat(64)}`)],
+    ['different group', edit, review(14.05, 18.95, 'text-2')],
+    ['touching without overlap', { ...edit, endSeconds: 14.02 }, review(14.02, 14.03)],
+    ['over 50 ms outside', edit, review(14.051, 18.95)],
+  ]) {
+    assert.throws(() => verify(entry, current, retained), /match a reviewed occurrence/, label)
+  }
+})
+
 test('whole-turn edits preserve named speakers and reject ambiguous speaker prefixes', () => {
   function apply(text, before, after = 'Where are you going?') {
     const { audio, evidence } = listeningInsertionFixture(text, null)

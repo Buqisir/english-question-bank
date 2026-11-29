@@ -256,12 +256,15 @@ export function supportsListeningEdit(text, edit, heard) {
 export function verifyListeningEditOccurrences(reportBytes, current, readBaseReview = () => null, retainedReport = false) {
   const { listeningEdits } = JSON.parse(new TextDecoder().decode(reportBytes))
   if (!listeningEdits?.length) return
+  const retainedWindowToleranceSeconds = 0.05
   let base
-  for (const { segmentId, audioSha256, occurrence } of listeningEdits) {
+  for (const { segmentId, audioSha256, occurrence, startSeconds, endSeconds } of listeningEdits) {
     const matches = review => audioSha256 === review?.subject?.playbackAudioSha256
       && review.groups?.some(group => group.segmentId === segmentId && group.decision === 'usable'
         && group.occurrences?.some(item => retainedReport
-          ? item.startSeconds <= occurrence.startSeconds && item.endSeconds >= occurrence.endSeconds
+          ? Math.max(item.startSeconds, startSeconds) < Math.min(item.endSeconds, endSeconds)
+            && startSeconds >= item.startSeconds - retainedWindowToleranceSeconds
+            && endSeconds <= item.endSeconds + retainedWindowToleranceSeconds
           : item.startSeconds === occurrence.startSeconds && item.endSeconds === occurrence.endSeconds))
     if (!matches(current) && !matches(base ??= readBaseReview())) {
       fail(`listening edit must match a reviewed occurrence of ${segmentId}`)
