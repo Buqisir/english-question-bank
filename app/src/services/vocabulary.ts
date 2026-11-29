@@ -359,7 +359,7 @@ export async function setVocabularyProgressStart(
   programId: string,
   studentId: string,
   entryId: string,
-  replaceActiveRun: boolean,
+  expectedRunId: string | null,
 ): Promise<{
   progress: { cursor: number; lastTarget: number }
   startEntry: { id: string; headword: string; sourceOrder: number }
@@ -367,7 +367,7 @@ export async function setVocabularyProgressStart(
 }> {
   const body = await requestJson(`/api/vocabulary/progress/${encodeURIComponent(programId)}`, {
     method: 'PATCH',
-    body: JSON.stringify({ studentId, entryId, replaceActiveRun }),
+    body: JSON.stringify({ studentId, entryId, replaceActiveRun: Boolean(expectedRunId), expectedRunId }),
   })
   return body as {
     progress: { cursor: number; lastTarget: number }
@@ -432,8 +432,8 @@ export async function decideVocabularyReviewRun(
   return body.reviewRun as VocabularyReviewRunDto
 }
 
-export async function undoVocabularyReviewRun(runId: string): Promise<VocabularyReviewRunDto> {
-  const body = await requestJson(`/api/vocabulary/review-runs/${encodeURIComponent(runId)}/undo`, {
+export async function undoVocabularyReviewRun(runId: string, expectedEntryId: string): Promise<VocabularyReviewRunDto> {
+  const body = await requestJson(`/api/vocabulary/review-runs/${encodeURIComponent(runId)}/undo?${new URLSearchParams({ expectedEntryId })}`, {
     method: 'POST',
   })
   return body.reviewRun as VocabularyReviewRunDto

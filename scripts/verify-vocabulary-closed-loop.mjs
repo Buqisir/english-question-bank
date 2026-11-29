@@ -588,6 +588,7 @@ const rewoundProgress = setVocabularyProgressStart(dbs, 'teacher-a', {
   programId: 'wanwei-round-one-v1',
   entryId: entries[0].id,
   replaceActiveRun: true,
+  expectedRunId: migratedRun.id,
 })
 assert.equal(rewoundProgress.progress.cursor, 0)
 assert.equal(rewoundProgress.discardedRunId, migratedRun.id)
@@ -631,7 +632,10 @@ assert.equal(run.status, 'active')
 run = decideVocabularyReviewEntry(dbs, 'teacher-a', run.id, { entryId: entries[1].id, verdict: 'known' })
 assert.equal(run.cursor, 2)
 
-run = undoVocabularyReviewDecision(dbs, 'teacher-a', run.id)
+run = undoVocabularyReviewDecision(dbs, 'teacher-a', run.id, entries[1].id)
+const duplicateUndo = undoVocabularyReviewDecision(dbs, 'teacher-a', run.id, entries[1].id)
+assert.deepEqual(duplicateUndo.decisionOrder, [entries[0].id])
+assert.throws(() => undoVocabularyReviewDecision(dbs, 'teacher-a', run.id), { code: 'vocabulary_undo_expected_entry_required' })
 assert.equal(run.cursor, 1)
 assert.equal(run.decisions[entries[1].id], undefined)
 run = decideVocabularyReviewEntry(dbs, 'teacher-a', run.id, { entryId: entries[1].id, verdict: 'unfamiliar' })
@@ -772,6 +776,11 @@ const snapshotRow = userDb.prepare(`
   SELECT order_index, snapshot_json FROM vocabulary_set_entries WHERE set_id = ? ORDER BY order_index LIMIT 1
 `).get(vocabularySet.id)
 const originalSnapshot = JSON.parse(snapshotRow.snapshot_json)
+const { teachingSenses: _unavailableTeachingSenses, ...historicalSourceOnly } = originalSnapshot
+userDb.prepare('UPDATE vocabulary_set_entries SET snapshot_json = ? WHERE set_id = ? AND order_index = ?')
+  .run(JSON.stringify(historicalSourceOnly), vocabularySet.id, snapshotRow.order_index)
+assert.deepEqual(getVocabularySet(userDb, 'teacher-a', vocabularySet.id).entries[0].teachingSenses, originalSnapshot.sourceMeanings)
+assert.deepEqual(getPublicVocabularyDictationShare(userDb, share.shareId).set.entries[0].teachingSenses, originalSnapshot.sourceMeanings)
 const { sourceMeanings: _legacyMissingMeanings, ...legacySnapshot } = originalSnapshot
 userDb.prepare('UPDATE vocabulary_set_entries SET snapshot_json = ? WHERE set_id = ? AND order_index = ?')
   .run(JSON.stringify(legacySnapshot), vocabularySet.id, snapshotRow.order_index)
@@ -861,6 +870,7 @@ const relocationWithFrozenShare = setVocabularyProgressStart(dbs, 'teacher-a', {
   programId: 'wanwei-round-one-v1',
   entryId: entries[2].id,
   replaceActiveRun: true,
+  expectedRunId: relocationRunWithFrozenShare.id,
 })
 assert.equal(relocationWithFrozenShare.discardedRunId, relocationRunWithFrozenShare.id)
 assert.equal(getVocabularySet(userDb, 'teacher-a', vocabularySet.id).id, vocabularySet.id)
@@ -924,7 +934,7 @@ for (const entry of entries) {
   })
 }
 assert.equal(temporaryRun.status, 'program_exhausted')
-temporaryRun = undoVocabularyReviewDecision(dbs, 'teacher-a', temporaryRun.id)
+temporaryRun = undoVocabularyReviewDecision(dbs, 'teacher-a', temporaryRun.id, entries[2].id)
 assert.equal(temporaryRun.cursor, 2)
 assert.equal(temporaryRun.status, 'active')
 temporaryRun = decideVocabularyReviewEntry(dbs, 'teacher-a', temporaryRun.id, {
@@ -945,6 +955,17 @@ assert.throws(() => freezeVocabularySet(dbs, 'teacher-a', afterClass.id), /æœ¬è½
 decideVocabularyReviewEntry(dbs, 'teacher-a', afterClass.id, { entryId: entries[0].id, verdict: 'known' })
 decideVocabularyReviewEntry(dbs, 'teacher-a', afterClass.id, { entryId: entries[1].id, verdict: 'unfamiliar' })
 assert.throws(() => discardVocabularyReviewRun(userDb, 'teacher-a', afterClass.id), { code: 'review_run_has_collected_words' })
+for (const expectedRunId of [continuousDayRun.id, undefined]) {
+  assert.throws(() => setVocabularyProgressStart(dbs, 'teacher-a', {
+    studentId: studentB.id,
+    programId: afterClass.programId,
+    entryId: entries[0].id,
+    replaceActiveRun: true,
+    expectedRunId,
+  }), { code: 'vocabulary_progress_run_changed' })
+}
+assert.deepEqual(getCurrentVocabularyReviewRun(userDb, 'teacher-a', studentB.id, afterClass.programId).decisionOrder,
+  [entries[0].id, entries[1].id])
 const partialSet = freezeVocabularySet(dbs, 'teacher-a', afterClass.id)
 assert.deepEqual(partialSet.entries.map((entry) => entry.id), [entries[1].id])
 assert.equal(freezeVocabularySet(dbs, 'teacher-a', afterClass.id).id, partialSet.id)

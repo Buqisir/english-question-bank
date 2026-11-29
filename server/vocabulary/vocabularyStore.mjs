@@ -326,11 +326,17 @@ function projectPublicVocabularyEntry(snapshot) {
   return projectVocabularySnapshot(snapshot, invalid)
 }
 
-function projectPublicVocabularyDictationEntry(snapshot) {
-  const entry = projectPublicVocabularyEntry(snapshot)
-  const sourceMeanings = Array.isArray(snapshot.sourceMeanings)
+function projectFrozenAnswerMeanings(snapshot, entry) {
+  const source = Array.isArray(snapshot.sourceMeanings)
     ? [...new Set(snapshot.sourceMeanings.map((meaning) => String(meaning ?? '').trim()).filter(Boolean))].slice(0, 3)
     : []
+  const sourceMeanings = source.length ? source : [entry.teachingSense]
+  const hasReviewed = Array.isArray(snapshot.teachingSenses) && snapshot.teachingSenses.some((sense) => String(sense ?? '').trim())
+  return { sourceMeanings, teachingSenses: hasReviewed ? entry.teachingSenses : sourceMeanings }
+}
+
+function projectPublicVocabularyDictationEntry(snapshot) {
+  const entry = projectPublicVocabularyEntry(snapshot)
   const firstPronunciationPart = entry.pronunciationParts?.american?.[0] ?? entry.syllables[0]
   const answer = getVocabularyDictationAnswer(entry.headword, entry.pronunciationMode,
     typeof firstPronunciationPart === 'string' ? firstPronunciationPart : firstPronunciationPart?.spelling)
@@ -341,9 +347,8 @@ function projectPublicVocabularyDictationEntry(snapshot) {
     id: entry.id,
     answer,
     partOfSpeech: entry.partOfSpeech,
-    sourceMeanings: sourceMeanings.length ? sourceMeanings : [entry.teachingSense],
+    ...projectFrozenAnswerMeanings(snapshot, entry),
     teachingSense: entry.teachingSense,
-    teachingSenses: entry.teachingSenses,
     audio: entry.audio,
     ...(entry.audioVariants ? { audioVariants: entry.audioVariants } : {}),
   }
@@ -361,9 +366,6 @@ function projectFrozenVocabularyEntry(snapshot) {
     if (!normalized) invalid()
     return normalized
   }
-  const sourceMeanings = Array.isArray(snapshot.sourceMeanings)
-    ? [...new Set(snapshot.sourceMeanings.map((meaning) => String(meaning ?? '').trim()).filter(Boolean))].slice(0, 3)
-    : []
   const exampleSelection = snapshot.exampleSelection == null
     ? undefined
     : {
@@ -378,7 +380,7 @@ function projectFrozenVocabularyEntry(snapshot) {
   return {
     ...entry,
     ...(exampleTextMismatch ? { visual: { ...entry.visual, exampleTextMismatch: true } } : {}),
-    sourceMeanings: sourceMeanings.length ? sourceMeanings : [entry.teachingSense],
+    ...projectFrozenAnswerMeanings(snapshot, entry),
     example: {
       ...(exampleSelection ? { candidateId: exampleSelection.candidateId, version: exampleSelection.version } : {}),
       english,
@@ -1770,6 +1772,9 @@ export function setVocabularyProgressStart({ userDb, bankDb }, userId, input = {
         'vocabulary_progress_has_active_run',
       )
     }
+    if (input.replaceActiveRun === true && (currentRun?.id ?? null) !== (input.expectedRunId ?? null)) {
+      throw new VocabularyStoreError('当前过词轮次已变化，请重新核对起点。', 409, 'vocabulary_progress_run_changed')
+    }
     const existingProgress = userDb.prepare(`
       SELECT last_target FROM vocabulary_review_progress
       WHERE user_id = ? AND student_id = ? AND program_id = ?
@@ -1971,7 +1976,7 @@ export function decideVocabularyReviewEntry({ userDb, bankDb }, userId, runId, i
   return serializeRun(userDb, getOwnedRun(userDb, userId, runId))
 }
 
-export function undoVocabularyReviewDecision({ userDb, bankDb }, userId, runId) {
+export function undoVocabularyReviewDecision({ userDb, bankDb }, userId, runId, expectedEntryId) {
   ensureUserVocabularyShape(userDb)
   userDb.exec('BEGIN IMMEDIATE')
   try {
@@ -1981,7 +1986,8 @@ export function undoVocabularyReviewDecision({ userDb, bankDb }, userId, runId) 
       SELECT entry_id, decision_index FROM vocabulary_review_decisions
       WHERE run_id = ? ORDER BY decision_index DESC LIMIT 1
     `).get(run.id)
-    if (!latest) {
+    if (!expectedEntryId) throw new VocabularyStoreError('请刷新页面后再撤销判断。', 409, 'vocabulary_undo_expected_entry_required')
+    if (latest?.entry_id !== expectedEntryId) {
       const unchanged = serializeRun(userDb, run)
       userDb.exec('COMMIT')
       return unchanged

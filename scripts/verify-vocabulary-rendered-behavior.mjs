@@ -380,6 +380,7 @@ async function installApiFixtures(page, {
     } else if (/^\/api\/vocabulary\/review-runs\/run-continuity\/undo$/.test(pathname) && route.request().method() === 'POST' && continuityScope) {
       assert.ok(continuityRun)
       const removedEntryId = continuityRun.decisionOrder.at(-1)
+      assert.equal(url.searchParams.get('expectedEntryId'), removedEntryId)
       const nextDecisions = { ...continuityRun.decisions }
       if (removedEntryId) delete nextDecisions[removedEntryId]
       continuityRun = {
@@ -562,6 +563,7 @@ async function verifyScopePreviewAndReviewKeys(page, fixtures) {
     studentId: defaultStudent.id,
     entryId: programEntries[30].id,
     replaceActiveRun: false,
+    expectedRunId: null,
   })
   await page.getByText('当前位置：word31（第 31 词）', { exact: true }).waitFor()
   await page.waitForFunction(() => document.activeElement?.classList.contains('vocabulary-progress-current'))
@@ -1404,6 +1406,8 @@ async function verifyDictationPlayer(page) {
   await page.getByRole('button', { name: '确认查看' }).click()
   assert.equal(await page.getByText('about', { exact: true }).count(), 1)
   assert.equal(await page.getByText('上升；升起；提高；起床；变得更加成功（或重要、强大等）；升起；增加；提高', { exact: true }).count(), 1)
+
+  assert.equal(await page.getByText('教学义甲；教学义乙', { exact: true }).count(), 1)
 
   await page.getByRole('button', { name: '3遍' }).click()
   const customGapInput = page.getByLabel('自定义词间书写时间，3到15秒')

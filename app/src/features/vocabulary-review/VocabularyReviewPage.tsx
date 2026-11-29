@@ -655,7 +655,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const [progressSelectionId, setProgressSelectionId] = useState<string | null>(null)
   const [progressUpdateMessage, setProgressUpdateMessage] = useState('')
   const [progressUpdateError, setProgressUpdateError] = useState('')
-  const [progressReplaceRequired, setProgressReplaceRequired] = useState(false)
+  const [progressReload, setProgressReload] = useState(0)
   const reviewAudioRef = useRef<HTMLAudioElement | null>(null)
   const audioIcon = useAudioIconState()
   const playAudioIcon = audioIcon.play
@@ -727,7 +727,6 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const activeStudent = students.find((student) => student.id === activeStudentId) ?? null
   const mainProgressEntry = program.entries[mainProgressCursor] ?? null
   const hasUnfinishedRun = Boolean(runId && runStatus !== 'frozen')
-  const progressRequiresRunReplacement = hasUnfinishedRun || progressReplaceRequired
   const currentStage = currentEntry?.source.stage ?? 'core'
   const entryInfoOpen = Boolean(currentEntry && entryInfoFor === currentEntry.id)
   const setEntryInfoOpen = (open: boolean) => setEntryInfoFor(open && currentEntry ? currentEntry.id : null)
@@ -894,7 +893,6 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     setProgressSelectionId(null)
     setProgressUpdateMessage('')
     setProgressUpdateError('')
-    setProgressReplaceRequired(false)
 
     async function loadStudentVocabulary() {
       try {
@@ -967,7 +965,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
 
     void loadStudentVocabulary()
     return () => { cancelled = true }
-  }, [activeProgramId, activeStudentId, applyRun, props.requestedSetId, setActiveStudentId, students])
+  }, [activeProgramId, activeStudentId, applyRun, progressReload, props.requestedSetId, setActiveStudentId, students])
 
   useEffect(() => () => {
     reviewAudioRef.current?.pause()
@@ -1004,11 +1002,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     if (programLoadState !== 'ready' || runState !== 'active' || progressExplorerOpen || !runId || requestBusy || !reviewState.decisionOrder.length) return
     setRequestBusy(true)
     setRequestError('')
-    undoVocabularyReviewRun(runId)
+    undoVocabularyReviewRun(runId, reviewState.decisionOrder[reviewState.decisionOrder.length - 1])
       .then(applyRun)
       .catch((error: unknown) => reportUnsaved(error instanceof Error ? error.message : '撤销未保存，请重试。'))
       .finally(() => setRequestBusy(false))
-  }, [applyRun, reportUnsaved, programLoadState, progressExplorerOpen, requestBusy, reviewState.decisionOrder.length, runId, runState])
+  }, [applyRun, reportUnsaved, programLoadState, progressExplorerOpen, requestBusy, reviewState.decisionOrder, runId, runState])
 
   useEffect(() => {
     if (runStatus === 'frozen' || entryInfoOpen || vocabularySet) return
@@ -1109,7 +1107,6 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setProgressSelectionId(null)
       setProgressUpdateMessage('')
       setProgressUpdateError('')
-      setProgressReplaceRequired(false)
       return true
     })
   }
@@ -1120,7 +1117,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     setProgressUpdateMessage('')
     setProgressUpdateError('')
     try {
-      const result = await setVocabularyProgressStart(activeProgramId, activeStudentId, entry.id, progressRequiresRunReplacement)
+      const result = await setVocabularyProgressStart(activeProgramId, activeStudentId, entry.id, hasUnfinishedRun ? runId : null)
       const nextState = createVocabularyReviewState(result.progress.lastTarget)
       setMainProgressCursor(result.progress.cursor)
       setTargetInput(String(result.progress.lastTarget))
@@ -1130,7 +1127,6 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setRunState('setup')
       setProgressExplorerWeek(entry.source.week)
       setProgressSelectionId(null)
-      setProgressReplaceRequired(false)
       setProgressUpdateMessage(`已将下一词设为 ${result.startEntry.headword}（第 ${result.startEntry.sourceOrder} 词）。`)
       window.requestAnimationFrame(() => progressCurrentRef.current?.focus())
       window.localStorage.removeItem(runStorageKey(activeProgramId, activeStudentId))
@@ -1142,9 +1138,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setVocabularySet(null)
       setShareId(null)
     } catch (error) {
-      if (error instanceof VocabularyApiError && error.code === 'vocabulary_progress_has_active_run') {
-        setProgressReplaceRequired(true)
-        setProgressUpdateError('服务端发现另一处未结束的轮次。请确认放弃该轮后，再从这里开始。')
+      if (error instanceof VocabularyApiError && ['vocabulary_progress_has_active_run', 'vocabulary_progress_run_changed'].includes(error.code)) {
+        setRequestError('另一处已更新轮次。请核对当前进度后重新选择起点。')
+        setProgressReload((version) => version + 1)
       } else {
         setProgressUpdateError(error instanceof Error ? error.message : '主进度没有调整成功，请重试。')
       }
@@ -1782,7 +1778,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
               cursor={mainProgressCursor}
               selectedWeek={progressExplorerWeek}
               selectedEntryId={progressSelectionId}
-              hasUnfinishedRun={progressRequiresRunReplacement}
+              hasUnfinishedRun={hasUnfinishedRun}
               busy={requestBusy}
               statusMessage={progressUpdateMessage}
               errorMessage={progressUpdateError}

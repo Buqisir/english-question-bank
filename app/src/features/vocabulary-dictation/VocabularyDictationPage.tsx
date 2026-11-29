@@ -11,7 +11,7 @@ import {
   Volume,
 } from '../../icons'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { PublicVocabularyDictationSet } from '../../domain/vocabulary'
+import { formatCoreMeanings, type PublicVocabularyDictationSet } from '../../domain/vocabulary'
 import { getPublicVocabularyDictationSet, VocabularyApiError } from '../../services/vocabulary'
 import { getVocabularyAudioPath, type VocabularyAudioAccent } from '../vocabulary-listen/vocabularyAudioVariants'
 import { Skeleton } from '../../shared-ui/Skeleton.tsx'
@@ -640,7 +640,7 @@ export function VocabularyDictationPage({
                       <span>{index + 1}</span>
                       <strong>{entry.answer}</strong>
                       <i>{entry.partOfSpeech}</i>
-                      <p>{entry.sourceMeanings.join('；')}</p>
+                      <p>{formatCoreMeanings(entry)}</p>
                     </li>
                   ))}
                 </ol>

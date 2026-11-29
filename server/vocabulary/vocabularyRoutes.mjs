@@ -469,11 +469,11 @@ export function createVocabularyRoutes() {
       }
     }),
 
-    defineRoute('POST', /^\/api\/vocabulary\/review-runs\/([^/]+)\/undo$/, ({ response, match, context }) => {
+    defineRoute('POST', /^\/api\/vocabulary\/review-runs\/([^/]+)\/undo$/, ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
       try {
         const reviewRun = withVocabularyDbs(context, (dbs) =>
-          undoVocabularyReviewDecision(dbs, userId, decodePathPart(match[1])))
+          undoVocabularyReviewDecision(dbs, userId, decodePathPart(match[1]), readQuery(request).get('expectedEntryId')))
         context.sendJson(response, 200, { reviewRun })
       } catch (error) {
         sendVocabularyError(response, context, error)

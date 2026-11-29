@@ -566,6 +566,7 @@ export function VocabularyDictationWorkbench({
     studentDataVersionRef.current += 1
     activeStudentIdRef.current = studentId
     setActiveStudentId(studentId)
+    onProgramChange(programId, studentId)
     setSelectedSets([])
     setSelectedTaskIds([])
     setSelectedReviewIds([])

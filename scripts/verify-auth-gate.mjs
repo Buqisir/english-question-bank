@@ -950,7 +950,7 @@ async function main() {
     const confirmedRelocation = await req('/api/vocabulary/progress/wanwei-round-one-v1', {
       method: 'PATCH',
       cookie,
-      body: { studentId, entryId: 'auth-fixture-about', replaceActiveRun: true },
+      body: { studentId, entryId: 'auth-fixture-about', replaceActiveRun: true, expectedRunId: relocationRun.json.reviewRun.id },
     })
     const currentAfterRelocation = await req(`/api/vocabulary/review-runs/current?studentId=${encodeURIComponent(studentId)}&programId=wanwei-round-one-v1`, { cookie })
     assert(
