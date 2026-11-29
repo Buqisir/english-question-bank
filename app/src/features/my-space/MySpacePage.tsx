@@ -24,12 +24,17 @@ import { Row, RowList } from '../../shared-ui/Row.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
+import { NotebookCollection } from '../listening-notebook/NotebookCollection'
 import './MySpacePage.css'
 
 export type MySpacePageProps = {
   onBackToWorkbench: () => void
   onOpenDraft: (draftPaperId: string) => void
   shellNav: AppTopbarNav
+  notebookUser?: string
+  showNotebooks?: boolean
+  onSelectNotebooks?: (open: boolean) => void
+  onOpenNotebook?: (id: string) => void
 }
 
 type LoadState = 'loading' | 'loaded' | 'error'
@@ -156,7 +161,8 @@ function MySpaceListSkeleton(): ReactNode {
   )
 }
 
-export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav }: MySpacePageProps): ReactNode {
+export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebookUser, showNotebooks, onSelectNotebooks, onOpenNotebook }: MySpacePageProps): ReactNode {
+  const notebooksActive = !!notebookUser && showNotebooks
   const [folders, setFolders] = useState<MySpaceFolder[]>([])
   const [artifacts, setArtifacts] = useState<MySpaceArtifact[]>([])
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
@@ -303,14 +309,18 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav }: MySpac
         {/* 用 div 不用 header：它在 <main> 外面，header 会成第二个 banner（顶栏已经是 banner；Impeccable audit 2026-11-20）。 */}
         <div className="my-space-heading">
           <h1>个人空间</h1>
-          <p>已保存的 PDF</p>
+          {notebookUser ? <nav className="notebook-space-nav" aria-label="个人空间分区">
+            <Button tone="strong" aria-pressed={!notebooksActive} onClick={() => onSelectNotebooks?.(false)}>已保存的 PDF</Button>
+            <Button tone="strong" aria-pressed={!!notebooksActive} onClick={() => onSelectNotebooks?.(true)}>听力题本</Button>
+          </nav> : <p>已保存的 PDF</p>}
         </div>
 
+        {notebooksActive && onOpenNotebook && <NotebookCollection key={notebookUser} onOpen={onOpenNotebook} />}
         {/* 页面提示行换成共用 Notice（构件收尾，2026-11-15）：一行次要灰字加 16px 图标；出错读屏马上念（role=alert）。
             位置照原来（.my-space-message 的外边距）。 */}
-        {message && loadState !== 'error' && <Notice kind={message.kind} className="my-space-message">{message.text}</Notice>}
+        {!notebooksActive && message && loadState !== 'error' && <Notice kind={message.kind} className="my-space-message">{message.text}</Notice>}
 
-        <div className={`my-space-workspace${folders.length ? '' : ' my-space-workspace--no-folders'}`}>
+        <div hidden={notebooksActive} className={`my-space-workspace${folders.length ? '' : ' my-space-workspace--no-folders'}`}>
           {folders.length > 0 && (
             <aside className="my-space-rail" aria-label="文件夹导航">
               {/* Future folder-management UI belongs here once its workflows are ready. */}

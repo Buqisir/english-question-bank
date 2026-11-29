@@ -26,6 +26,7 @@ import {
 import { PaperBrowsePage, type AddGroupsOutcome } from './features/paper-browse/PaperBrowsePage'
 import { DraftPaperWorkbench } from './features/draft-paper/DraftPaperWorkbench'
 import { MySpacePage } from './features/my-space/MySpacePage'
+import { ListeningNotebookPage } from './features/listening-notebook/ListeningNotebookPage'
 import { AdminWorkbench } from './features/admin/AdminWorkbench'
 import { VocabularyReviewPage } from './features/vocabulary-review/VocabularyReviewPage'
 import { VocabularyPracticePage } from './features/vocabulary-practice/VocabularyPracticePage'
@@ -60,6 +61,8 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     groupId: params.get('groupId'),
     paperId: params.get('paperId'),
     draftPaperId: params.get('draftPaperId'),
+    notebookId: params.get('notebookId'),
+    spaceSection: params.get('spaceSection'),
     focusGroupId: params.get('focusGroupId'),
     focusParagraphId: params.get('focusParagraphId'),
     word: params.get('w'),
@@ -89,6 +92,7 @@ function draftPaperRouteParams(draftPaperId?: string | null, focusGroupId?: stri
 
 function App() {
   const currentUser = useCurrentUser()
+  const notebookUserId = currentUser?.accountKind !== 'import_agent' ? currentUser?.id : undefined
   // M0-3 (docs/cuts/m0-3-role-gate/plan.md 2b): AuthGate is the only place that
   // translates open-mode/owner/member into this boolean — consume it directly,
   // never re-derive from `currentUser`.
@@ -104,7 +108,11 @@ function App() {
     changes: Record<string, string | null> = {},
     options: { replace?: boolean; state?: object } = {},
   ) => {
-    const url = appRouteUrl(view, changes)
+    const url = appRouteUrl(view, {
+      ...(view !== 'listening-notebook' && { notebookId: null }),
+      ...(view !== 'my-space' && { spaceSection: null }),
+      ...changes,
+    })
     try {
       const method = options.replace ? 'replaceState' : 'pushState'
       window.history[method](options.state ?? window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
@@ -509,7 +517,7 @@ function App() {
   const exitBrowse = useCallback(() => navigate(null, {}, { replace: true }), [navigate])
 
   const openMySpace = useCallback(() => {
-    navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null })
+    navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: null })
   }, [navigate])
 
   const openVocabularyNotebook = useCallback((nextPaperId?: string | null) => {
@@ -692,8 +700,23 @@ function App() {
         onBackToWorkbench={mySpaceOnBackToWorkbench}
         onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
         shellNav={{ ...shellNav, onOpenMySpace: undefined, currentNav: 'my-space' }}
+        notebookUser={notebookUserId}
+        showNotebooks={route.spaceSection === 'listening-notebooks'}
+        onSelectNotebooks={open => navigate('my-space', { spaceSection: open ? 'listening-notebooks' : null }, { replace: true })}
+        onOpenNotebook={notebookId => navigate('listening-notebook', {
+          notebookId, paperId: null, reviewRevision: null, lecture: null, similar: null, focusGroupId: null,
+          focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
+        })}
       />
     )
+  }
+
+  if (route.view === 'listening-notebook') {
+    return <ListeningNotebookPage key={JSON.stringify([notebookUserId, route.notebookId])}
+      userId={notebookUserId} notebookId={route.notebookId ?? ''}
+      shellNav={{ ...shellNav, currentNav: 'my-space' }}
+      onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks' }, { replace: true })}
+      onBrowse={enterBrowse} />
   }
 
   if (route.view === 'word') {

@@ -69,7 +69,9 @@ import { PaperFontGate } from '../../shared-ui/papersurface/PaperFontGate'
 import { ensurePaperFonts, PaperFontError } from '../../shared-ui/papersurface/paperFontLoader'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
-import { useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
+import { useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
+import { AddNotebookDialog, type NotebookSelection } from '../listening-notebook/AddNotebookDialog'
+import { Toast } from '../../shared-ui/Toast'
 import { firstListeningSectionRange, wholeListeningPaperRange } from '../../../../shared/paper-canonical/listeningPlayback.mjs'
 // one-sheet-paper: 卷面字体/边距 token 只读消费——同 PaperSurface.tsx /
 // WritingPaperPage.tsx 的注入手法（CSS custom properties on a shared
@@ -884,6 +886,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
 
 function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
   const isOwnerView = useIsOwnerView()
+  const user = useCurrentUser()
   // 「检查这份卷」开放模式下不出（Owner 2026-11-16 定）：开放模式（还没有账号的新装、验证脚本的临时库）
   // 也算 isOwnerView，但服务器那头 product-review 要真的 Owner 会话，开放模式下一定 403，这块只会出错；
   // 而且开放模式部署给老师用时，老师不该看到这块。用 AuthGate 给的开放模式信号，不用「当前用户为空」——
@@ -915,6 +918,20 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
   const [unofficialEssays, setUnofficialEssays] = useState<Record<string, UnofficialReferenceEssay[]>>({})
   const [canonicalConsumption, setCanonicalConsumption] =
     useState<WholePaperConsumption | null>(null)
+  const [notebookSelection, setNotebookSelection] = useState<(NotebookSelection & { sourceKey: string }) | null>(null)
+  const [notebookReceipt, setNotebookReceipt] = useState<{ key: string; message: string } | null>(null)
+  const notebookVersion = canonicalConsumption?.sourceAssetVersion
+  const notebookDigest = canonicalConsumption?.publicationDigest
+  const notebookSource = user && user.accountKind !== 'import_agent' && !embeddedReview && !reviewRevision
+    && paperId === canonicalConsumption?.paperId && notebookVersion && notebookDigest
+    && assetBase === `/paper-assets/${paperId}/versions/v${notebookVersion}`
+    ? { paperId, sourceAssetVersion: notebookVersion, publicationDigest: notebookDigest }
+    : null
+  const notebookSourceKey = notebookSource ? JSON.stringify([user?.id, paperId, notebookVersion, notebookDigest]) : ''
+  useEffect(() => {
+    setNotebookSelection(null)
+    setNotebookReceipt(null)
+  }, [notebookSourceKey])
   // URL 的 lecture=1 在首次渲染就展开讲评，避免先闪一下挑题态。
   const [lectureOpen, setLectureOpen] = useState(() => hasExplicitLectureIntent({ focusGroupId, lecture }))
   // 新版写作讲评（应用文 V4、续写 V3）每组一个「标准版 / 提高版」，答题框和右栏共用。
@@ -3385,6 +3402,13 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     const group = asset?.content.groups[groupId]
     const entry = groupModels[groupId]
     const card = questionGroupById.get(groupId)
+    const notebookButton = notebookSource && entry?.kind === 'listening' && entry.model.surfaceData.questions.length > 0
+      ? <Button tone="strong" size="sm" className="paper-browse-add-notebook" aria-haspopup="dialog" onClick={event => {
+        setNotebookSelection({
+          ...notebookSource, sourceKey: notebookSourceKey, groupId, trigger: event.currentTarget,
+          questions: entry.model.surfaceData.questions.map(({ id, questionNo, stem }) => ({ questionId: id, questionNo, stem })),
+        })
+      }}>加入题本</Button> : null
     const selectedFamilyContractId = canonicalConsumption
       ? selectedFamilyContractIdForGroup({
           consumption: canonicalConsumption,
@@ -3463,8 +3487,10 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
             <div className="paper-browse-group-actions">
               {/* 走查第四节第 6 条：卷面旁的「剪入 / 已剪入」换成共用加入键，和首页、详情页同一个写法（加入后「已加入 · 撤回」）。 */}
               <DraftAddButton target={card} tone="strong" />
+              {notebookButton}
             </div>
           )}
+          {!card && notebookButton && <div className="paper-browse-group-actions">{notebookButton}</div>}
           {options?.showScissorLine && (
             <div className="paper-browse-scissor-line" aria-hidden="true" />
           )}
@@ -4494,6 +4520,11 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
   )
   return (
     <div className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}`}>
+      {notebookSelection?.sourceKey === notebookSourceKey
+        && <AddNotebookDialog key={notebookSourceKey} selection={notebookSelection} onClose={() => setNotebookSelection(null)}
+          onAdded={message => setNotebookReceipt({ key: notebookSourceKey, message })} />}
+      {notebookSourceKey && <Toast message={notebookReceipt?.key === notebookSourceKey ? notebookReceipt.message : null}
+        kind="success" token={notebookReceipt} duration={5000} onClose={() => setNotebookReceipt(null)} />}
       {embeddedReview && (renderEmbeddedToolbar ? renderEmbeddedToolbar(lectureToggle) : lectureToggle)}
       {!embeddedReview && <AppTopbar
         {...shellNav}

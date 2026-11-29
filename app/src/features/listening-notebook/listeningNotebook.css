@@ -1,0 +1,239 @@
+.notebook-space-nav {
+  display: flex;
+  gap: var(--eqb-space-2);
+  margin-top: var(--eqb-space-4);
+}
+
+.my-space-workspace[hidden] {
+  display: none;
+}
+
+.notebook-space-nav > [aria-pressed="true"],
+.notebook-question-list > [aria-current="true"] {
+  background: var(--eqb-color-state-selected);
+  font-weight: 600;
+}
+
+.notebook-space-nav > [aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.notebook-collection {
+  display: grid;
+  gap: var(--eqb-space-2);
+  margin-top: var(--eqb-space-5);
+}
+
+.notebook-heading,
+.notebook-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  flex-wrap: wrap;
+}
+
+.notebook-heading {
+  justify-content: space-between;
+}
+
+.notebook-page {
+  min-height: 100vh;
+  background: var(--eqb-color-bg);
+}
+
+.notebook-page > .topbar,
+.notebook-shell {
+  box-sizing: border-box;
+  margin-inline: auto;
+  max-width: 1244px;
+  padding-inline: var(--eqb-space-5);
+  width: 100%;
+}
+
+.notebook-shell {
+  display: grid;
+  gap: var(--eqb-space-4);
+  padding-block: var(--eqb-space-5);
+}
+
+.notebook-shell h1 {
+  font-size: 26px;
+  font-weight: 650;
+}
+
+.notebook-shell h2,
+.notebook-collection h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.notebook-shell :is(h1, h2, p),
+.notebook-collection h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.notebook-muted {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-control);
+}
+
+.eqb-row:is([data-notebook-id], [data-notebook-item]) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--eqb-space-2);
+}
+
+.notebook-row-title {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: var(--eqb-space-1);
+  overflow-wrap: anywhere;
+}
+
+.notebook-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--eqb-space-5);
+}
+
+.notebook-workspace nav {
+  min-width: 0;
+  display: grid;
+  gap: var(--eqb-space-2);
+}
+
+.notebook-question-list.eqb-row-list {
+  max-height: 58vh;
+  overflow-y: auto;
+}
+
+.notebook-practice {
+  --paper-ink-strong: var(--eqb-color-text);
+  --paper-ink-muted: var(--eqb-color-text-muted);
+  display: grid;
+  gap: var(--eqb-space-4);
+  min-width: 0;
+}
+
+.notebook-paper {
+  font-family: "EQB Termes", "EQB Source Han Serif", serif;
+  font-size: var(--eqb-font-size-md);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.notebook-choices {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.notebook-choices legend {
+  margin-bottom: var(--eqb-space-2);
+  padding: 0;
+  max-width: 100%;
+}
+
+.notebook-choice {
+  display: flex;
+  align-items: baseline;
+  gap: var(--eqb-space-2);
+  padding: var(--eqb-space-2);
+  border-radius: var(--eqb-radius-control);
+  cursor: pointer;
+}
+
+.notebook-choice input {
+  margin: 0;
+  accent-color: var(--eqb-color-action);
+  flex: none;
+}
+
+.notebook-choice:has(input:checked) {
+  background: var(--eqb-color-state-selected);
+}
+
+.notebook-choice:hover {
+  background: var(--eqb-color-state-hover);
+}
+
+.notebook-transcript {
+  white-space: pre-wrap;
+}
+
+.notebook-explanation {
+  display: grid;
+  gap: var(--eqb-space-2);
+}
+
+.notebook-explanation :is(blockquote, ul) {
+  margin: 0;
+}
+
+.notebook-explanation blockquote,
+.notebook-explanation ul {
+  padding-inline-start: var(--eqb-space-4);
+}
+
+.notebook-turn {
+  justify-content: space-between;
+  padding-top: var(--eqb-space-2);
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+.notebook-dialog-fields {
+  display: grid;
+  gap: var(--eqb-space-4);
+}
+
+.notebook-pick-list {
+  max-height: min(38vh, 312px);
+  overflow: auto;
+}
+
+.notebook-pick-list .notebook-choice > span:first-of-type {
+  flex: none;
+}
+
+.paper-browse-group-actions:where(:has(.paper-browse-add-notebook)) {
+  flex-wrap: wrap;
+  gap: var(--eqb-space-1);
+}
+
+.paper-browse-add-notebook {
+  white-space: nowrap;
+}
+
+@media screen and (min-width: 1058px) {
+  .paper-browse-group-actions:where(:has(.paper-browse-add-notebook)) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 700px) {
+  .notebook-page > .topbar,
+  .notebook-shell {
+    padding-inline: var(--eqb-space-4);
+  }
+
+  .notebook-shell h1 {
+    font-size: 23px;
+  }
+
+  .notebook-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--eqb-space-4);
+  }
+
+  .notebook-question-list.eqb-row-list {
+    max-height: min(36vh, 264px);
+  }
+}
