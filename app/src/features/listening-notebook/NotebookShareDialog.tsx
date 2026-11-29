@@ -7,11 +7,12 @@ import { TextField } from '../../shared-ui/Field'
 import { Notice } from '../../shared-ui/Notice'
 import { createNotebookShare, NotebookError, notebookErrorCopy, notebookShareUrl, revokeNotebookShare } from './api'
 
-export function NotebookShareDialog({ notebookId, notebookName, shareId, onShareChange }: {
+export function NotebookShareDialog({ notebookId, notebookName, shareId, onShareChange, onNotebookUnavailable }: {
   notebookId: string
   notebookName: string
   shareId: string | null
   onShareChange: (shareId: string | null) => void
+  onNotebookUnavailable: (status: 401 | 404) => void
 }) {
   const [mode, setMode] = useState<'share' | 'revoke' | null>(null)
   const [busy, setBusy] = useState(false)
@@ -66,6 +67,10 @@ export function NotebookShareDialog({ notebookId, notebookName, shareId, onShare
       }
     } catch (reason) {
       if (!alive.current) return
+      if (reason instanceof NotebookError && (reason.status === 401 || reason.status === 404)) {
+        onNotebookUnavailable(reason.status)
+        return
+      }
       setError(reason instanceof NotebookError && reason.code === 'LISTENING_NOTEBOOK_SHARE_UNAVAILABLE'
         ? '整本题本暂不可分享。' : notebookErrorCopy(reason, revoking ? '撤销分享' : '创建分享'))
     } finally {

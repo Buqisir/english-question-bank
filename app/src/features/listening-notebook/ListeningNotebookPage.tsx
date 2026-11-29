@@ -74,6 +74,18 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     setSelected(id)
   }
 
+  function handleNotebookUnavailable(status: 401 | 404) {
+    setRemoved(null)
+    if (status === 404) {
+      retryRead()
+      return
+    }
+    audio.current?.pause()
+    setData(null)
+    setProblem(null)
+    refreshSession()
+  }
+
   async function mutate(id: string, operation: Operation) {
     if (!data || !alive.current || writePending.current || problem?.blocksWrites) return
     writePending.current = true
@@ -114,19 +126,9 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
       }
     } catch (error) {
       if (!alive.current) return
-      if (error instanceof NotebookError) {
-        if (error.status === 401) {
-          audio.current?.pause()
-          setData(null)
-          setRemoved(null)
-          refreshSession()
-          return
-        }
-        if (error.status === 404) {
-          setRemoved(null)
-          retryRead()
-          return
-        }
+      if (error instanceof NotebookError && (error.status === 401 || error.status === 404)) {
+        handleNotebookUnavailable(error.status)
+        return
       }
       const action = operation === 'remove' ? '移出题目' : operation === 'restore' ? '撤销移出' : '移动题目'
       const text = notebookErrorCopy(error, action)
@@ -155,6 +157,7 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
       <div className="notebook-heading">
         <h1>{data?.notebook.name ?? '听力题本'}</h1>
         {data && <NotebookShareDialog notebookId={notebookId} notebookName={data.notebook.name}
+          onNotebookUnavailable={handleNotebookUnavailable}
           shareId={data.notebook.shareId ?? null} onShareChange={shareId => {
             if (shareId === null) audio.current?.pause()
             setData(value => value && { ...value, notebook: { ...value.notebook, shareId } })
@@ -176,6 +179,6 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
         ]} />} />}
     </main>
     <Toast message={removed ? '已移出听力题' : null} token={removed} duration={6000} onClose={() => setRemoved(null)}
-      action={removed && !problem?.blocksWrites ? { label: '撤销', busy: busy?.operation === 'restore', onClick: () => void mutate(removed, 'restore') } : undefined} />
+      action={data && removed && !problem?.blocksWrites ? { label: '撤销', busy: busy?.operation === 'restore', onClick: () => void mutate(removed, 'restore') } : undefined} />
   </div>
 }
