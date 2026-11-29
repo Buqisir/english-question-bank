@@ -167,7 +167,7 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
   const store = {
     ...createFileSystemCanonicalPublicationStore({ rootDir, db }),
   }
-  function load({ paperId, consumerId, version = null }) {
+  function load({ paperId, consumerId, version = null, listeningPlaybackMaxBytes }) {
     if (
       typeof paperId !== 'string'
       || !SAFE_PAPER_ID.test(paperId)
@@ -188,7 +188,8 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
       paperId,
       consumerId,
       ...(version ? { version } : {}),
-    }, store)
+    }, listeningPlaybackMaxBytes === undefined ? store
+      : createFileSystemCanonicalPublicationStore({ rootDir, db, listeningPlaybackMaxBytes }))
     if (result.disposition !== 'ready') throw rejected(result)
     if (row && (row.publication_digest !== result.publicationDigest
       || row.source_asset_version !== result.sourceAssetVersion)) throw publicationNotFound()

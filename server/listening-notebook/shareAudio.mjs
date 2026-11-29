@@ -1,12 +1,13 @@
 import { spawn } from 'node:child_process'
-import { closeSync, constants, fstatSync, mkdtempSync, openSync, readFileSync, readSync, realpathSync, renameSync, rmSync, statSync } from 'node:fs'
+import { mkdtempSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { readBoundPublicationPlayback } from '../paper-canonical/publication.mjs'
 import { notebookError } from './store.mjs'
 
 const playbackPath = 'listening/playback.mp3'
-const maxSourceBytes = 64 * 1024 * 1024
+export const maxSharedPlaybackBytes = 64 * 1024 * 1024
 const maxClipBytes = 4 * 1024 * 1024
 const bitrate = 96_000
 const maxClipSeconds = (maxClipBytes - 4096) * 8 / bitrate
@@ -16,7 +17,7 @@ export function sharedClip(item, descriptor) {
   if (!item.audio || descriptor?.relativePath !== playbackPath
     || !/^sha256:[a-f0-9]{64}$/.test(descriptor.sha256)
     || !Number.isSafeInteger(descriptor.byteLength) || descriptor.byteLength < 1
-    || descriptor.byteLength > maxSourceBytes) return null
+    || descriptor.byteLength > maxSharedPlaybackBytes) return null
   const { startSeconds, endSeconds } = item.audio
   if (endSeconds - startSeconds > maxClipSeconds) return null
   const { paperId } = item.source
@@ -30,34 +31,14 @@ export function sharedClip(item, descriptor) {
   return { source, sourceSha256, byteLength, startSeconds, endSeconds, clipIdentity }
 }
 
-function audioUnavailable() {
+export function audioUnavailable() {
   return notebookError(503, 'LISTENING_NOTEBOOK_AUDIO_UNAVAILABLE', '这段听力音频暂不可用，请稍后重试。')
 }
 
 function readBoundPlayback({ root, baseDir, byteLength, sourceSha256 }) {
-  const relative = path.relative(root, baseDir)
-  if (!relative || relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) {
-    throw audioUnavailable()
-  }
-  const sealedDir = path.join(realpathSync(root), relative)
-  const file = path.join(sealedDir, playbackPath)
-  if (realpathSync(file) !== file) throw audioUnavailable()
-  const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
-  try {
-    const opened = fstatSync(fd)
-    if (!opened.isFile() || opened.size !== byteLength) throw audioUnavailable()
-    const bytes = Buffer.allocUnsafe(byteLength)
-    let offset = 0
-    while (offset < byteLength) {
-      const count = readSync(fd, bytes, offset, byteLength - offset)
-      if (!count) throw audioUnavailable()
-      offset += count
-    }
-    const named = statSync(file)
-    if (realpathSync(file) !== file || named.dev !== opened.dev || named.ino !== opened.ino
-      || fstatSync(fd).size !== byteLength || sha256(bytes) !== sourceSha256) throw audioUnavailable()
-    return bytes
-  } finally { closeSync(fd) }
+  const bytes = readBoundPublicationPlayback(root, path.join(baseDir, playbackPath), byteLength, maxSharedPlaybackBytes)
+  if (!bytes || sha256(bytes) !== sourceSha256) throw audioUnavailable()
+  return bytes
 }
 
 async function encodeClip(clip, bytes, timeoutMs) {
@@ -103,18 +84,15 @@ export function createSharedClipCache({ maxEntries = 16, maxConcurrent = 2, time
     async get(clip) {
       const key = clip.clipIdentity
       const existing = cached.get(key)
-      const running = pending.get(key)
-      if (!existing && !running && pending.size >= maxConcurrent) throw audioUnavailable()
-      let bytes
-      try { bytes = readBoundPlayback(clip) }
-      catch { throw audioUnavailable() }
       if (existing) {
         cached.delete(key)
         cached.set(key, existing)
         return existing
       }
+      const running = pending.get(key)
       if (running) return running
-      const generate = encodeClip(clip, bytes, timeoutMs).then(buffer => {
+      if (pending.size >= maxConcurrent) throw audioUnavailable()
+      const generate = encodeClip(clip, readBoundPlayback(clip), timeoutMs).then(buffer => {
         cached.set(key, buffer)
         if (cached.size > maxEntries) cached.delete(cached.keys().next().value)
         return buffer

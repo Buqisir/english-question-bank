@@ -1,11 +1,12 @@
 import '../scripts/lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
-import { once } from 'node:events'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { on, once } from 'node:events'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { createInterface } from 'node:readline'
 import { DatabaseSync } from 'node:sqlite'
 import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape, setUserAccountKind } from '../server/auth/auth.mjs'
 import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
@@ -23,6 +24,7 @@ const sharingApi = '/api/public/listening-notebooks'
 const fixtureA = 'paper-notebook-alpha'
 const fixtureB = 'paper-notebook-bravo'
 const unofficialPaper = 'paper-notebook-unofficial'
+const threeToneDuration = 96
 const questionId = number => `question:listening:${number}`
 
 function put(root, relative, bytes) {
@@ -141,6 +143,44 @@ function assertClipTone(ffmpeg, mp3, duration) {
   }
 }
 
+function observePlaybackReads(fs, syncBuiltinESMExports) {
+  const { readFileSync, openSync, readSync, closeSync, writeSync } = fs
+  const handles = new Map()
+  const matches = file => typeof file === 'string' && file.includes('/versions/') && file.endsWith('/listening/playback.mp3')
+  const report = read => writeSync(3, `${JSON.stringify({ ...read, rssAfter: process.memoryUsage.rss() })}\n`)
+  let bulkRead = false
+  fs.readFileSync = function (file, ...args) {
+    if (!matches(file)) return readFileSync(file, ...args)
+    const rssBefore = process.memoryUsage.rss()
+    bulkRead = true
+    try {
+      const buffer = readFileSync(file, ...args)
+      report({ kind: 'canonical', bytes: buffer.length, rssBefore })
+      return buffer
+    } finally { bulkRead = false }
+  }
+  fs.openSync = function (file, ...args) {
+    const fd = openSync(file, ...args)
+    if (!bulkRead && matches(file)) {
+      const kind = /(?:^|\n)\s*at readBoundPlayback \(/.test(new Error().stack) ? 'encoding' : 'canonical'
+      handles.set(fd, { kind, bytes: 0, rssBefore: process.memoryUsage.rss() })
+    }
+    return fd
+  }
+  fs.readSync = function (fd, ...args) {
+    const size = readSync(fd, ...args)
+    const read = handles.get(fd)
+    if (read) read.bytes += size
+    return size
+  }
+  fs.closeSync = function (fd) {
+    closeSync(fd)
+    if (handles.has(fd)) report(handles.get(fd))
+    handles.delete(fd)
+  }
+  syncBuiltinESMExports()
+}
+
 async function verifyClipCache(root, gate, source) {
   const baseDir = path.join(root, source.paperId, 'versions', source.versionName)
   const input = readFileSync(path.join(baseDir, 'listening/playback.mp3'))
@@ -164,7 +204,7 @@ async function verifyClipCache(root, gate, source) {
     const buffer = await first
     assert.equal(await duplicate, buffer)
     assert.equal(await cache.get(clip), buffer)
-    await assert.rejects(cache.get({ ...clip, byteLength: input.length - 1 }), unavailable)
+    await assert.rejects(cache.get({ ...clip, byteLength: input.length - 1, clipIdentity: 'wrong-length' }), unavailable)
     const heldBytes = Buffer.from(buffer)
     await cache.get(other)
     assert.deepEqual(buffer, heldBytes, 'eviction keeps the already bound response bytes')
@@ -172,7 +212,8 @@ async function verifyClipCache(root, gate, source) {
     assert.notEqual(regenerated, buffer)
     assert.deepEqual(regenerated, heldBytes)
     assert.equal(gate.calls, calls + 3)
-    await assert.rejects(cache.get({ ...clip, startSeconds: 15, endSeconds: 16, clipIdentity: 'empty' }), unavailable)
+    await assert.rejects(cache.get({ ...clip, startSeconds: threeToneDuration + 1,
+      endSeconds: threeToneDuration + 2, clipIdentity: 'empty' }), unavailable)
 
     const timeout = createSharedClipCache({ maxConcurrent: 1, timeoutMs: 1500 })
     const stalled = gate.pause()
@@ -230,16 +271,16 @@ export async function verifyListeningNotebookApi() {
       playbackFile = path.join(reviewRoot, '..', 'three-tone.mp3')
       execFileSync(ffmpeg, [
         '-v', 'error',
-        ...[[330, startSeconds], [760, endSeconds - startSeconds], [1320, 12 - endSeconds]]
+        ...[[330, startSeconds], [760, endSeconds - startSeconds], [1320, threeToneDuration - endSeconds]]
           .flatMap(([frequency, duration]) => ['-f', 'lavfi', '-i', `sine=frequency=${frequency}:duration=${duration}`]),
-        '-filter_complex', '[0:a][1:a][2:a]concat=n=3:v=0:a=1', '-c:a', 'libmp3lame', playbackFile,
+        '-filter_complex', '[0:a][1:a][2:a]concat=n=3:v=0:a=1', '-c:a', 'libmp3lame', '-b:a', '320k', playbackFile,
       ])
     }
     const listeningAudioBytes = listening ? readFileSync(playbackFile) : null
     const sourceInput = threeTones ? {
       ...projection.sourceInput,
       listeningAudio: { ...projection.sourceInput.listeningAudio,
-        sha256: sha256(listeningAudioBytes), byteLength: listeningAudioBytes.length },
+        sha256: sha256(listeningAudioBytes), byteLength: listeningAudioBytes.length, durationSeconds: threeToneDuration },
     } : projection.sourceInput
     const compilation = unofficial || threeTones ? compileFixtureListening(sourceInput, unofficial) : projection.compilation
     const document = compilation.artifacts.sourceCapture.documents.find(entry => entry.inputKey === 'nck1_source_materialization')
@@ -312,13 +353,17 @@ export async function verifyListeningNotebookApi() {
       .run(fixtureB, `group:${fixtureB}:listening.long-form`, questionId(6), b1.publicationDigest)
     users.exec('DROP INDEX idx_listening_notebooks_share; ALTER TABLE listening_notebooks DROP COLUMN share_id')
     gate = await createEncodingGate(directory, ffmpeg)
-    child = spawn(process.execPath, ['server/api.mjs'], { cwd: repository, env: {
+    const probeSource = `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module'; (${observePlaybackReads})(fs, syncBuiltinESMExports)`
+    child = spawn(process.execPath, [`--import=data:text/javascript,${encodeURIComponent(probeSource)}`, 'server/api.mjs'], { cwd: repository, env: {
       ...process.env, PATH: `${gate.bin}${path.delimiter}${process.env.PATH}`,
       QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_DB: bankPath,
       USER_DATA_DB: userPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets, QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
       QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'ops.sqlite'),
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'blobs'), QUESTION_BANK_FILE_STORE: 'local',
-    }, stdio: ['ignore', 'pipe', 'inherit'] })
+    }, stdio: ['ignore', 'pipe', 'inherit', 'pipe'] })
+    const reads = []
+    const probe = createInterface({ input: child.stdio[3] })
+    probe.on('line', line => reads.push(JSON.parse(line)))
     let startup = ''
     await Promise.race([new Promise(resolve => child.stdout.on('data', chunk => {
       startup = (startup + chunk).slice(-500)
@@ -628,7 +673,67 @@ export async function verifyListeningNotebookApi() {
     writePlaybackUi()
 
     const clipUrl = publicItem.audio.url
-    const fullClipResponse = await audio(clipUrl, 200)
+    const playbackFile = path.join(b1Archive, 'listening/playback.mp3')
+    const savedPlayback = readFileSync(playbackFile)
+    const corruptReads = []
+    for (const fileMiB of [96, 32]) {
+      truncateSync(playbackFile, fileMiB * 1024 * 1024)
+      const started = performance.now()
+      const observed = once(probe, 'line', { signal: AbortSignal.timeout(5000) })
+      try {
+        await shared(practiceUrl, 404)
+        const [line] = await observed
+        const read = JSON.parse(line)
+        assert.equal(read.kind, 'canonical')
+        corruptReads.push(read.bytes)
+        console.log('Playback size probe', JSON.stringify({ fileMiB, ...read, ms: Math.round(performance.now() - started) }))
+      } finally { writeFileSync(playbackFile, savedPlayback) }
+    }
+
+    async function nextCanonicalRead(signal) {
+      for await (const [line] of on(probe, 'line', { signal })) {
+        if (JSON.parse(line).kind === 'canonical') return
+      }
+    }
+    async function playbackBurst(url, mutate = async () => {}) {
+      const requests = []
+      const readsBeforeBurst = reads.length
+      const burstStarted = performance.now()
+      const burstGate = gate.pause()
+      let admittedReads
+      try {
+        for (let index = 0; index < 12; index++) {
+          const wait = new AbortController()
+          const read = nextCanonicalRead(AbortSignal.any([wait.signal, AbortSignal.timeout(5000)]))
+          const response = fetch(origin + url, { signal: AbortSignal.timeout(20_000) })
+          requests.push(response)
+          try { await Promise.race([read, response]) }
+          finally { wait.abort() }
+          if (index === 0) await waitForEncoding(burstGate)
+        }
+        admittedReads = reads.slice(readsBeforeBurst).filter(read => read.kind === 'canonical').length
+        await mutate()
+      } finally { gate.release() }
+      const responses = await Promise.all(requests)
+      const encoderReads = reads.slice(readsBeforeBurst).filter(read => read.kind === 'encoding')
+      const statuses = responses.map(response => response.status)
+      const burst = { admittedReads, statuses, encodingReads: encoderReads.length }
+      console.log('Playback burst probe', JSON.stringify({ ...burst, inputBytes: savedPlayback.length,
+        encodingBytes: encoderReads.reduce((total, read) => total + read.bytes, 0),
+        ms: Math.round(performance.now() - burstStarted) }))
+      return { responses, burst }
+    }
+    const { responses: [fullClipResponse, ...remaining], burst } = await playbackBurst(clipUrl)
+    assert.equal(fullClipResponse.headers.get('cache-control'), 'private, no-store')
+    for (const response of remaining) {
+      assert.equal(response.headers.get('cache-control'), 'private, no-store')
+      if (response.status === 503) assert.equal((await response.json()).code, 'LISTENING_NOTEBOOK_AUDIO_UNAVAILABLE')
+      else await response.arrayBuffer()
+    }
+    const overloadedStatuses = Array(8).fill(503)
+    assert.deepEqual({ corruptReads, ...burst },
+      { corruptReads: [0, 0], admittedReads: 4, statuses: [...Array(4).fill(200), ...overloadedStatuses], encodingReads: 1 })
+    const beforeWarmRead = reads.length
     assert.equal(fullClipResponse.headers.get('content-type'), 'audio/mpeg')
     const fullClip = Buffer.from(await fullClipResponse.arrayBuffer())
     assertClipTone(ffmpeg, fullClip, 1)
@@ -642,9 +747,8 @@ export async function verifyListeningNotebookApi() {
     const badRange = await audio(clipUrl, 416, { range: 'bytes=9999999-' })
     assert.equal(badRange.headers.get('content-range'), `bytes */${fullClip.length}`)
     assert.equal(gate.calls, hotCalls)
+    assert.equal(reads.slice(beforeWarmRead).filter(read => read.kind === 'encoding').length, 0)
 
-    const playbackFile = path.join(b1Archive, 'listening/playback.mp3')
-    const savedPlayback = readFileSync(playbackFile)
     const tampered = Buffer.from(savedPlayback)
     tampered[tampered.length - 1] ^= 1
     writeFileSync(playbackFile, tampered)
@@ -710,10 +814,17 @@ export async function verifyListeningNotebookApi() {
     segment.endSeconds = 2.46
     writePlaybackUi()
     const revokedClip = await currentClip(practiceUrl)
-    await duringEncoding(revokedClip, async () => {
+    const revoked = await playbackBurst(revokedClip, async () => {
       assert.deepEqual(await revoke(owner, practicePath), { shareId: null })
       assert.equal((await open(owner, practicePath)).notebook.shareId, null)
     })
+    assert.deepEqual(revoked.burst, { admittedReads: 4, statuses: [...Array(4).fill(404), ...overloadedStatuses], encodingReads: 1 })
+    for (const response of revoked.responses) {
+      assert.equal(response.headers.get('cache-control'), 'private, no-store')
+      assert.deepEqual(await response.json(), response.status === 404 ? shareMissing : {
+        code: 'LISTENING_NOTEBOOK_AUDIO_UNAVAILABLE', error: '这段听力音频暂不可用，请稍后重试。',
+      })
+    }
     assert.deepEqual(await shared(practiceUrl, 404), shareMissing)
     await staleAudio(revokedClip)
     const callsBeforeRebuild = gate.calls

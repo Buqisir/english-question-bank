@@ -2,12 +2,13 @@ import { defineRoute } from '../router/index.mjs'
 import { boundPublicationPaths, withPublicationReader } from '../paper-canonical/visibility.mjs'
 import { sendListeningAudioFile } from '../paper-import/paperAssetStatic.mjs'
 import { createListeningNotebookProjection } from './projection.mjs'
-import { createSharedClipCache, sharedClip } from './shareAudio.mjs'
+import { audioUnavailable, createSharedClipCache, maxSharedPlaybackBytes, sharedClip } from './shareAudio.mjs'
 import { listeningNotebookStore, notebookError, readSharedNotebook, shareUnavailable } from './store.mjs'
 
 const publicPath = '/api/public/listening-notebooks'
 const detailPattern = /^\/api\/public\/listening-notebooks\/([^/]+)$/
 const audioPattern = /^\/api\/public\/listening-notebooks\/([^/]+)\/items\/([^/]+)\/audio\/([^/]+)$/
+const maxInFlightAudio = 4
 export const publicListeningNotebookRoutes = [
   { method: 'GET', pattern: detailPattern },
   { method: 'GET', pattern: audioPattern },
@@ -25,7 +26,10 @@ function readUserData(context, action) {
 }
 
 function publicProjection(context, rows, unavailable) {
-  const projection = createListeningNotebookProjection(context)
+  const projection = createListeningNotebookProjection({
+    ...context,
+    loadCanonicalConsumption: input => context.loadCanonicalConsumption({ ...input, listeningPlaybackMaxBytes: maxSharedPlaybackBytes }),
+  })
   const items = rows.map(row => projection.present(row))
   if (items.some(item => item.availability === 'unavailable')) throw unavailable()
   return { projection, items }
@@ -173,16 +177,21 @@ function publicRoute(method, pattern, action) {
 
 export function createPublicListeningNotebookRoutes() {
   const cache = createSharedClipCache()
+  let inFlightAudio = 0
   const audio = async ({ request, response, context, match: [, shareId, itemId, clipIdentity], read }) => {
-    const check = () => readAuthorizedClip(context, shareId, itemId, clipIdentity)
-    const clip = await read(check)
-    let bytes
-    let failure
-    try { bytes = await cache.get(clip) }
-    catch (error) { failure = error }
-    await read(check)
-    if (failure) throw failure
-    if (!response.destroyed) sendListeningAudioFile(request, response, null, { bytes, cacheControl: 'private, no-store' })
+    if (inFlightAudio >= maxInFlightAudio) throw audioUnavailable()
+    inFlightAudio++
+    try {
+      const check = () => readAuthorizedClip(context, shareId, itemId, clipIdentity)
+      const clip = await read(check)
+      let bytes
+      let failure
+      try { bytes = await cache.get(clip) }
+      catch (error) { failure = error }
+      await read(check)
+      if (failure) throw failure
+      if (!response.destroyed) sendListeningAudioFile(request, response, null, { bytes, cacheControl: 'private, no-store' })
+    } finally { inFlightAudio-- }
   }
   return [
     publicRoute('GET', detailPattern, async ({ response, context, match: [, shareId], read }) => {

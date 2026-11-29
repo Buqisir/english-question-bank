@@ -2,12 +2,19 @@ import { readSealedPublicationSource } from './sourceAssetRepresentation.mjs'
 import { randomUUID } from 'node:crypto'
 import { displayVariantArtifact } from '../../shared/paper-canonical/richContent.mjs'
 import {
+  closeSync,
+  constants,
   existsSync,
+  fstatSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
+  readSync,
+  realpathSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs'
 import path from 'node:path'
@@ -660,7 +667,7 @@ export function validateCanonicalPublicationBundle({ manifest, sourceAsset, read
   if (sourceCaptureIssues.length || planIssues.length || reportIssues.length || artifacts.question_groups?.schemaVersion !== 'canonical-question-groups-v1' || !Array.isArray(artifacts.question_groups?.groups)) throw publicationError('CANONICAL_PUBLICATION_ARTIFACT_SCHEMA_INVALID', 'One or more sealed artifacts violate their exact schemas')
   const listeningAudio = capturedListeningAudio(artifacts.source_capture, artifacts.question_groups.groups, closure)
   if (digestJson(listeningAudio) !== digestJson(manifest.listeningAudio || null)) throw publicationError('LISTENING_AUDIO_UNBOUND', 'Publication audio differs from the confirmed source')
-  if (listeningAudio) assertPlaybackBytes(listeningAudio, readArtifact(listeningAudio.relativePath))
+  if (listeningAudio) assertPlaybackBytes(listeningAudio, readArtifact(listeningAudio.relativePath, listeningAudio.byteLength))
   if (artifacts.normalization_report.disposition !== 'ready' || artifacts.normalization_report.captureDigest !== artifacts.source_capture.digest || artifacts.paper_plan.completeness.status !== 'complete') throw publicationError('CANONICAL_PUBLICATION_SEMANTIC_CLOSURE_INVALID', 'Publication does not contain a complete ready source closure')
   const legacyAuthority = closure.authorityRef.manifestVersion === '1'
   const sourceAssetDocument = validateSourceAssetBinding(
@@ -1578,7 +1585,34 @@ export function rollbackCanonicalPaperPublication({
   }
 }
 
-export function createFileSystemCanonicalPublicationStore({ rootDir, db }) {
+export function readBoundPublicationPlayback(rootDir, filePath, byteLength, maxBytes) {
+  if (!Number.isSafeInteger(byteLength) || byteLength < 1 || byteLength > maxBytes) return null
+  const relative = path.relative(rootDir, filePath)
+  if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return null
+  let fd
+  try {
+    const target = path.join(realpathSync(rootDir), relative)
+    if (realpathSync(target) !== target) return null
+    fd = openSync(target, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+    const opened = fstatSync(fd)
+    if (!opened.isFile() || opened.size !== byteLength) return null
+    const bytes = Buffer.allocUnsafe(byteLength)
+    let offset = 0
+    while (offset < byteLength) {
+      const count = readSync(fd, bytes, offset, byteLength - offset)
+      if (!count) return null
+      offset += count
+    }
+    const named = statSync(target)
+    if (realpathSync(target) !== target || named.dev !== opened.dev || named.ino !== opened.ino
+      || fstatSync(fd).size !== byteLength) return null
+    return bytes
+  } catch {
+    return null
+  } finally { if (fd !== undefined) closeSync(fd) }
+}
+
+export function createFileSystemCanonicalPublicationStore({ rootDir, db, listeningPlaybackMaxBytes }) {
   return {
     readPublishedRefs(paperId, versionName = null) {
       const paths = paperPaths(rootDir, paperId)
@@ -1590,10 +1624,13 @@ export function createFileSystemCanonicalPublicationStore({ rootDir, db }) {
       const latest = versionName ? current : readLatestRef(paths)
       return { current, latest }
     },
-    readVersionArtifact(ref, relativePath) {
+    readVersionArtifact(ref, relativePath, playbackByteLength) {
       const paths = paperPaths(rootDir, ref.paperId)
       if (typeof ref.versionName !== 'string' || !/^v\d+$/.test(ref.versionName) || typeof relativePath !== 'string' || relativePath.includes('..') || path.isAbsolute(relativePath)) return null
       const filePath = path.join(paths.versionsDir, ref.versionName, relativePath)
+      if (listeningPlaybackMaxBytes !== undefined && playbackByteLength !== undefined) {
+        return readBoundPublicationPlayback(rootDir, filePath, playbackByteLength, listeningPlaybackMaxBytes)
+      }
       return existsSync(filePath) ? readFileSync(filePath) : null
     },
     readSourceAsset(ref) {
@@ -1903,8 +1940,8 @@ function validateConsumptionPublication({
   const validated = validateCanonicalPublicationBundle({
     manifest,
     sourceAsset,
-    readArtifact: (relativePath) => {
-      const value = store.readVersionArtifact(ref, relativePath)
+    readArtifact: (relativePath, playbackByteLength) => {
+      const value = store.readVersionArtifact(ref, relativePath, playbackByteLength)
       if (value instanceof Promise) {
         throw publicationError(
           'CANONICAL_PUBLICATION_STORE_ASYNC',
