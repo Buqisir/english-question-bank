@@ -2098,9 +2098,19 @@ export function rollbackPaperImportPublication({
     if (checked?.publication_digest !== target.publicationDigest || checked.source_asset_version !== target.sourceAssetVersion) {
       throw Object.assign(new Error('Rollback target identity changed'), { code: 'CANONICAL_PUBLICATION_ROLLBACK_TARGET_CONFLICT' })
     }
+    const targetPackage = loadPublishedCompatibilityPackage(targetVersionDir)
+    const currentRef = getCurrentCanonicalPublication(db, paperId)
+    const currentDir = path.join(paperAssetsDir, paperId, 'versions', currentRef.versionName)
+    const currentAsset = JSON.parse(readFileSync(path.join(currentDir, 'paper-asset.json'), 'utf8'))
+    const targetIds = new Set(Object.values(targetPackage.paperAsset.content.groups).map(group => group.groupId))
+    const removed = Object.values(currentAsset.content.groups).filter(group => !targetIds.has(group.groupId))
+    if (removed.length) {
+      throw Object.assign(new Error(`目标版本缺少当前题组：${removed.map(group => group.groupId).join('、')}`),
+        { code: 'CANONICAL_PUBLICATION_ROLLBACK_GROUPS_REMOVED' })
+    }
     upsertPaperAssetToDb(
       db,
-      loadPublishedCompatibilityPackage(targetVersionDir),
+      targetPackage,
       target.sourceAssetVersion,
       { recordAssetVersion: false, answerCorrections: targetReferences?.answerCorrections
         ?? readPublishedAnswerCorrections({ db, consumption: target }) },

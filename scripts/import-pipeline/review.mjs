@@ -1975,6 +1975,9 @@ async function rollback(paperId, args, inspect) {
   const result = await api(url, inspect ? {} : { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ expectedVersion, targetVersion, confirm: true }) }, { credential: 'shipping' })
   console.log(JSON.stringify(result, null, 2))
+  if (result.reason === 'CANONICAL_PUBLICATION_ROLLBACK_GROUPS_REMOVED') {
+    console.error('目标版本缺少当前版的题组。单卷回退要求目标版本保留当前版全部题组。')
+  }
   if (!inspect && (result.status !== 'committed' || result.reservationRetained)) process.exitCode = 1
 }
 

@@ -2389,6 +2389,36 @@ export async function verifyPublicPaperTeachingAnalyses() {
   }
 }
 
+export async function verifyRollbackPreservesGroupSet() {
+  await reviewBuildIdentityProvider().ready()
+  const context = makeContext('rollback-listening-groups')
+  try {
+    assert.equal(publish(context).publish.assetVersion, 1)
+    Object.assign(context, makeReviewRoot(path.join(context.tempRoot, 'v2'), paperId, undefined, { listening: true }))
+    assert.equal(publish(context).publish.assetVersion, 2)
+    const root = path.join(context.paperAssetsDir, paperId)
+    const latest = path.join(root, 'latest/canonical-paper-publication-ref-v1.json')
+    const reference = readFileSync(latest)
+    const currentGroups = () => context.db.prepare('SELECT id FROM question_groups ORDER BY id').all()
+    const groups = currentGroups()
+    assert.equal(groups.filter(g => g.id.includes(':listening.')).length, 2)
+    const target = JSON.parse(readFileSync(path.join(root, 'versions/v1/paper-asset.json')))
+    assert.equal(Object.values(target.content.groups).filter(g => g.groupType === 'listening').length, 0)
+    const localDb = path.join(context.tempRoot, 'question-bank.sqlite')
+    const service = createPaperRollbackService({ dbPath: localDb, reviewDbPath: localDb,
+      paperAssetsDir: context.paperAssetsDir, releaseIdentity: 'test' },
+    { canStart: () => true, afterPublish: () => assert.fail('refused rollback invalidated publication') })
+    const result = service.rollback(paperId, randomUUID(), { expectedVersion: 'v2', targetVersion: 'v1', confirm: true })
+    assert.equal(result.status, 'not_committed')
+    assert.equal(result.reason, 'CANONICAL_PUBLICATION_ROLLBACK_GROUPS_REMOVED')
+    assert.equal(result.current.versionName, 'v2')
+    assert.deepEqual(currentGroups(), groups)
+    assert.deepEqual(readFileSync(latest), reference)
+    assert(!existsSync(path.join(root, '.rollback-backups')))
+    console.log('PASS rollback rejects dropping current listening groups before changing DB or latest')
+  } finally { close(context) }
+}
+
 if (process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY !== '1') {
 await reviewBuildIdentityProvider().ready()
 await verifyPublicPaperTeachingAnalyses()
@@ -3581,6 +3611,7 @@ try {
   writeFileSync(latest, exact)
 } finally { close(referenceRecovery) }
 
+await verifyRollbackPreservesGroupSet()
 const referenceRollback = makeContext('references-rollback')
 const previousLockRoot = process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT
 process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT = path.join(referenceRollback.tempRoot, 'host-locks')
