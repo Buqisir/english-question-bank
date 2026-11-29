@@ -157,13 +157,21 @@ function readAuthorizedClip(context, shareId, itemId, clipIdentity) {
   return { ...clip, root: context.paperAssetsDir, baseDir: sealed.baseDir }
 }
 
-function publicRoute(method, pattern, action) {
+function publicRoute(method, pattern, action, admit) {
   return defineRoute(method, pattern, async ({ request, response, context, match }) => {
+    if (response.destroyed || response.closed) return
     response.setHeader('cache-control', 'private, no-store')
     const read = callback => withPublicationReader(null, context.openDatabase, response, callback)
-    try { await action({ request, response, context, match, read }) }
-    catch (caught) {
-      if (response.destroyed) return
+    let settle
+    try {
+      settle = admit?.(response)
+      await action({ request, response, context, match, read })
+    } catch (caught) {
+      if (response.destroyed || response.closed) return
+      if (response.headersSent) {
+        if (!response.writableEnded) response.destroy()
+        return
+      }
       const error = caught.code === 'PUBLICATION_NOT_FOUND' ? shareNotFound() : caught
       if (!error.status) {
         if (error.errcode === 5 || error.code === 'SQLITE_BUSY') throw error
@@ -171,27 +179,44 @@ function publicRoute(method, pattern, action) {
         return
       }
       context.sendJson(response, error.status, { error: error.message, code: error.code })
-    }
+    } finally { settle?.() }
   })
 }
 
 export function createPublicListeningNotebookRoutes() {
   const cache = createSharedClipCache()
   let inFlightAudio = 0
-  const audio = async ({ request, response, context, match: [, shareId, itemId, clipIdentity], read }) => {
+  function admitAudio(response) {
     if (inFlightAudio >= maxInFlightAudio) throw audioUnavailable()
     inFlightAudio++
-    try {
-      const check = () => readAuthorizedClip(context, shareId, itemId, clipIdentity)
-      const clip = await read(check)
-      let bytes
-      let failure
-      try { bytes = await cache.get(clip) }
-      catch (error) { failure = error }
-      await read(check)
-      if (failure) throw failure
-      if (!response.destroyed) sendListeningAudioFile(request, response, null, { bytes, cacheControl: 'private, no-store' })
-    } finally { inFlightAudio-- }
+    let settled = false
+    let responseDone = false
+    const onResponseDone = () => {
+      if (responseDone) return
+      responseDone = true
+      response.off('finish', onResponseDone)
+      response.off('close', onResponseDone)
+      if (settled) inFlightAudio--
+    }
+    response.once('finish', onResponseDone)
+    response.once('close', onResponseDone)
+    return () => {
+      // Keep disconnected requests in the budget until their encoding wait and checks settle.
+      settled = true
+      if (responseDone) inFlightAudio--
+      else if (response.destroyed || response.closed || !response.headersSent) onResponseDone()
+    }
+  }
+  const audio = async ({ request, response, context, match: [, shareId, itemId, clipIdentity], read }) => {
+    const check = () => readAuthorizedClip(context, shareId, itemId, clipIdentity)
+    const clip = await read(check)
+    let bytes
+    let failure
+    try { bytes = await cache.get(clip) }
+    catch (error) { failure = error }
+    await read(check)
+    if (failure) throw failure
+    if (!response.destroyed && !response.closed) sendListeningAudioFile(request, response, null, { bytes, cacheControl: 'private, no-store' })
   }
   return [
     publicRoute('GET', detailPattern, async ({ response, context, match: [, shareId], read }) => {
@@ -201,7 +226,7 @@ export function createPublicListeningNotebookRoutes() {
       })
       context.sendJson(response, 200, result)
     }),
-    publicRoute('GET', audioPattern, audio),
-    publicRoute('HEAD', audioPattern, audio),
+    publicRoute('GET', audioPattern, audio, admitAudio),
+    publicRoute('HEAD', audioPattern, audio, admitAudio),
   ]
 }

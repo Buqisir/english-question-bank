@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { on, once } from 'node:events'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { createServer, get as httpGet } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createInterface } from 'node:readline'
@@ -181,6 +181,37 @@ function observePlaybackReads(fs, syncBuiltinESMExports) {
   syncBuiltinESMExports()
 }
 
+function holdAudioWrites(ServerResponse, createInterface, writeSync) {
+  const writes = new Map()
+  createInterface({ input: process.stdin }).on('line', id => writes.get(id)?.uncork())
+  const end = ServerResponse.prototype.end
+  ServerResponse.prototype.end = function (...args) {
+    const id = this.req.headers['x-fixture-audio-write']
+    if (!id || !this.socket) return end.apply(this, args)
+    const socket = this.socket
+    const report = (event, details) => writeSync(3, `${JSON.stringify({ kind: 'write', id, event, ...details })}\n`)
+    let finished = false
+    this.once('finish', () => {
+      finished = true
+      report('finish')
+    })
+    this.once('close', () => {
+      writes.delete(id)
+      report('close', { finished })
+    })
+    // Keep the real socket writes corked across end(), until the fixture releases them.
+    writes.set(id, socket)
+    const uncork = socket.uncork
+    socket.uncork = () => {}
+    try { return end.apply(this, args) }
+    finally {
+      socket.uncork = uncork
+      report('queued', { ended: this.writableEnded, finished: this.writableFinished, status: this.statusCode,
+        bytes: socket.writableLength, rss: process.memoryUsage.rss() })
+    }
+  }
+}
+
 async function verifyClipCache(root, gate, source) {
   const baseDir = path.join(root, source.paperId, 'versions', source.versionName)
   const input = readFileSync(path.join(baseDir, 'listening/playback.mp3'))
@@ -353,14 +384,17 @@ export async function verifyListeningNotebookApi() {
       .run(fixtureB, `group:${fixtureB}:listening.long-form`, questionId(6), b1.publicationDigest)
     users.exec('DROP INDEX idx_listening_notebooks_share; ALTER TABLE listening_notebooks DROP COLUMN share_id')
     gate = await createEncodingGate(directory, ffmpeg)
-    const probeSource = `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module'; (${observePlaybackReads})(fs, syncBuiltinESMExports)`
+    const probeSource = `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
+      import { ServerResponse } from 'node:http'; import { createInterface } from 'node:readline';
+      (${observePlaybackReads})(fs, syncBuiltinESMExports);
+      (${holdAudioWrites})(ServerResponse, createInterface, fs.writeSync)`
     child = spawn(process.execPath, [`--import=data:text/javascript,${encodeURIComponent(probeSource)}`, 'server/api.mjs'], { cwd: repository, env: {
       ...process.env, PATH: `${gate.bin}${path.delimiter}${process.env.PATH}`,
       QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_DB: bankPath,
       USER_DATA_DB: userPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets, QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
       QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'ops.sqlite'),
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'blobs'), QUESTION_BANK_FILE_STORE: 'local',
-    }, stdio: ['ignore', 'pipe', 'inherit', 'pipe'] })
+    }, stdio: ['pipe', 'pipe', 'inherit', 'pipe'] })
     const reads = []
     const probe = createInterface({ input: child.stdio[3] })
     probe.on('line', line => reads.push(JSON.parse(line)))
@@ -749,6 +783,70 @@ export async function verifyListeningNotebookApi() {
     assert.equal(gate.calls, hotCalls)
     assert.equal(reads.slice(beforeWarmRead).filter(read => read.kind === 'encoding').length, 0)
 
+    async function audioWrite(id, event) {
+      const events = on(probe, 'line', { signal: AbortSignal.timeout(5000) })
+      for await (const [line] of events) {
+        const observed = JSON.parse(line)
+        if (observed.kind === 'write' && observed.id === id && observed.event === event) return observed
+      }
+    }
+    const heldWrites = []
+    const writeStarted = performance.now()
+    async function holdWrite(url = clipUrl, status = 200) {
+      const id = String(heldWrites.length + 1)
+      const queued = audioWrite(id, 'queued')
+      const client = httpGet(origin + url, { agent: false, headers: { 'x-fixture-audio-write': id } })
+      const response = once(client, 'response')
+      void response.catch(() => {})
+      heldWrites.push(client)
+      const state = await queued
+      assert.equal(state.ended, true)
+      assert.equal(state.finished, false)
+      assert.equal(state.status, status)
+      assert.ok(state.bytes >= (status === 200 ? fullClip.length : 1))
+      return { id, client, response, state }
+    }
+    async function checkWriteCapacity(phase, writes) {
+      const from = reads.length
+      const extra = await fetch(origin + clipUrl, { signal: AbortSignal.timeout(5000) })
+      const canonicalReads = reads.slice(from).filter(read => read.kind === 'canonical').length
+      const queuedBytes = writes.reduce((total, write) => total + write.state.bytes, 0)
+      console.log('Playback write probe', JSON.stringify({ phase, held: writes.length, queuedBytes,
+        rss: writes.at(-1).state.rss, status: extra.status, canonicalReads,
+        ms: Math.round(performance.now() - writeStarted) }))
+      assert.equal(extra.headers.get('cache-control'), 'private, no-store')
+      if (extra.status === 503) assert.equal((await extra.json()).code, 'LISTENING_NOTEBOOK_AUDIO_UNAVAILABLE')
+      else await extra.arrayBuffer()
+      assert.deepEqual({ status: extra.status, canonicalReads }, { status: 503, canonicalReads: 0 })
+    }
+    try {
+      const writes = []
+      for (let i = 0; i < 4; i++) writes.push(await holdWrite())
+      await checkWriteCapacity('queued', writes)
+      const completed = writes.shift()
+      const finished = audioWrite(completed.id, 'finish')
+      const closedAfterFinish = audioWrite(completed.id, 'close')
+      child.stdin.write(`${completed.id}\n`)
+      const [received] = await completed.response
+      const chunks = []
+      for await (const chunk of received) chunks.push(chunk)
+      assert.deepEqual(Buffer.concat(chunks), fullClip)
+      await finished
+      assert.equal((await closedAfterFinish).finished, true)
+      writes.push(await holdWrite())
+      await checkWriteCapacity('finish then close', writes)
+      const cancelled = writes.shift()
+      const closedEarly = audioWrite(cancelled.id, 'close')
+      cancelled.client.socket.resetAndDestroy()
+      assert.equal((await closedEarly).finished, false)
+      writes.push(await holdWrite(`${clipUrl}0`, 404))
+      await checkWriteCapacity('close before finish', writes)
+      const closing = writes.map(write => audioWrite(write.id, 'close'))
+      writes.forEach(write => write.client.socket.resetAndDestroy())
+      await Promise.all(closing)
+      assert.equal(gate.calls, hotCalls)
+    } finally { heldWrites.forEach(client => client.destroy()) }
+
     const tampered = Buffer.from(savedPlayback)
     tampered[tampered.length - 1] ^= 1
     writeFileSync(playbackFile, tampered)
@@ -884,6 +982,7 @@ export async function verifyListeningNotebookApi() {
     assert.equal(bank.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'listening_notebooks'").get(), undefined)
     console.log('PASS listening notebook API: session and origin, ownership, batch and ordering, official and unofficial answers, segments, version changes and snapshot visibility')
   } finally {
+    child?.stdin.end()
     if (child && child.exitCode === null && child.signalCode === null) {
       const exited = once(child, 'exit')
       child.kill()
