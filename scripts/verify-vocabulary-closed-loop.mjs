@@ -748,7 +748,7 @@ assert.throws(() => createVocabularySetFromEntries(dbs, 'teacher-a', {
   studentId: studentA.id,
   programId: 'wanwei-round-one-v1',
   entryIds: [],
-}), /1–60/)
+}), /1–120/)
 assert.deepEqual(
   listVocabularySets(userDb, 'teacher-a', studentA.id, 'wanwei-round-one-v1').map((set) => set.id).sort(),
   [directSet.id, vocabularySet.id].sort(),
@@ -793,6 +793,7 @@ assert.equal(publicDictationSet.status, 'active')
 assert.equal(publicDictationSet.set.entries.length, 2)
 assert.equal(publicDictationSet.set.entries[0].answer, originalSnapshot.headword)
 assert.deepEqual(publicDictationSet.set.entries[0].sourceMeanings, originalSnapshot.sourceMeanings)
+assert.deepEqual(publicDictationSet.set.entries[0].teachingSenses, getVocabularySet(userDb, 'teacher-a', vocabularySet.id).entries[0].teachingSenses)
 assert.equal('headword' in publicDictationSet.set.entries[0], false)
 assert.equal('example' in publicDictationSet.set.entries[0], false)
 assert.equal('visual' in publicDictationSet.set.entries[0], false)
@@ -934,6 +935,20 @@ assert.equal(temporaryRun.status, 'program_exhausted')
 const exhaustedTemporarySet = freezeVocabularySet(dbs, 'teacher-a', temporaryRun.id)
 assert.deepEqual(exhaustedTemporarySet.entries.map((entry) => entry.id), [entries[2].id])
 assert.equal(getVocabularyProgress(userDb, 'teacher-a', studentA.id, 'wanwei-round-one-v1').cursor, 2)
+
+const afterClass = createVocabularyReviewRun(dbs, 'teacher-a', {
+  studentId: studentB.id,
+  programId: 'wanwei-round-one-v1',
+  targetUnfamiliarCount: 15,
+})
+assert.throws(() => freezeVocabularySet(dbs, 'teacher-a', afterClass.id), /本轮没有可生成的生词/)
+decideVocabularyReviewEntry(dbs, 'teacher-a', afterClass.id, { entryId: entries[0].id, verdict: 'known' })
+decideVocabularyReviewEntry(dbs, 'teacher-a', afterClass.id, { entryId: entries[1].id, verdict: 'unfamiliar' })
+assert.throws(() => discardVocabularyReviewRun(userDb, 'teacher-a', afterClass.id), { code: 'review_run_has_collected_words' })
+const partialSet = freezeVocabularySet(dbs, 'teacher-a', afterClass.id)
+assert.deepEqual(partialSet.entries.map((entry) => entry.id), [entries[1].id])
+assert.equal(freezeVocabularySet(dbs, 'teacher-a', afterClass.id).id, partialSet.id)
+assert.equal(getVocabularyProgress(userDb, 'teacher-a', studentB.id, afterClass.programId).cursor, 2)
 
 bankDb.close()
 userDb.close()

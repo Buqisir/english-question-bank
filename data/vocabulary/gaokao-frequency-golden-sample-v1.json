@@ -116,9 +116,10 @@
       "pageImageSha256": "7342bb552959425b8c8d3249dfe178ab0f6415875a25b3aaf696dd8204e7688d",
       "sourceText": "about/ə'baot/prep.关于adv.大约",
       "sourcePhonetic": "/ə'baot/",
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
-        "关于adv.大约"
+        "关于",
+        "大约"
       ],
       "evidence": {
         "identity": "pdf-ocr-docx-fuzzy-reviewed",
@@ -335,10 +336,11 @@
       "pageImageSha256": "9adb67e1cadabb0e2d38203ad461925e637f6b87202ec6d41a7ae3ede15e9e62",
       "sourceText": "design /di'zaɪn/v.     设计；打算n.  设计；图案",
       "sourcePhonetic": "/di'zaɪn/",
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
         "设计",
-        "打算n. 设计",
+        "打算",
+        "设计",
         "图案"
       ],
       "evidence": {

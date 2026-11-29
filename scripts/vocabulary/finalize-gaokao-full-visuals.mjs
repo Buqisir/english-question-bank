@@ -44,8 +44,12 @@ const bindings = []
 for (const selected of selection) {
   const content = learningById.get(selected.entryId)
   if (!content || content.headword !== selected.headword) throw new Error(`Visual learning identity mismatch for ${selected.entryId}`)
-  if (!selected.asset || selected.qa?.status !== 'subagent_visual_qa_pass_pending_owner' || selected.qa?.verdict !== 'pass') {
-    throw new Error(`Visual is not Subagent-approved for ${selected.entryId}`)
+  const projectOriginal = selected.asset?.version === 'eqb-original-svg-v1'
+  const ownerApprovedOriginal = projectOriginal && selected.qa?.status === 'owner_approved'
+  if (!selected.asset || selected.qa?.verdict !== 'pass' || (
+    !ownerApprovedOriginal && selected.qa.status !== 'subagent_visual_qa_pass_pending_owner'
+  )) {
+    throw new Error(`Visual approval missing for ${selected.entryId}`)
   }
   if (!['direct-sense', 'sentence-scene'].includes(selected.visualMode)) throw new Error(`Invalid visual mode for ${selected.entryId}`)
   const filePath = path.join(rootDir, 'app/public', selected.asset.path.replace(/^\//u, ''))
@@ -122,10 +126,15 @@ for (const selected of selection) {
     bindingRationale: selected.bindingRationale,
     asset: finalizedAsset,
     qa: {
-      status: 'subagent_visual_qa_pass',
+      status: ownerApprovedOriginal ? 'owner_approved' : 'subagent_visual_qa_pass',
       reviewer: selected.qa.reviewer,
       verdict: 'pass',
       reviewUnit: selected.visualMode === 'sentence-scene' ? 'image_plus_exact_sentence_plus_highlight' : 'image_plus_teaching_sense',
+      ...(ownerApprovedOriginal ? {
+        reviewedAt: selected.qa.reviewedAt,
+        formats: selected.qa.formats,
+      } : {}),
+      ...(projectOriginal ? { evidence: selected.qa.evidence } : {}),
     },
   })
 }
@@ -135,6 +144,7 @@ const summary = {
   directSense: bindings.filter((entry) => entry.visualMode === 'direct-sense').length,
   sentenceScene: bindings.filter((entry) => entry.visualMode === 'sentence-scene').length,
   composedOriginals: bindings.filter((entry) => entry.asset.version === 'koboyo-composed-originals-v1').length,
+  projectOriginals: bindings.filter((entry) => entry.asset.version === 'eqb-original-svg-v1').length,
   visualGap: 0,
 }
 writeFileSync(path.resolve(args.manifest), `${JSON.stringify({

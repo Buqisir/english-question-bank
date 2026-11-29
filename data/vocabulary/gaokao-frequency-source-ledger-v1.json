@@ -805,10 +805,11 @@
       "pageImageSha256": "7342bb552959425b8c8d3249dfe178ab0f6415875a25b3aaf696dd8204e7688d",
       "observedHeadword": "on",
       "observedPhonetic": "/pn/",
-      "observedPartOfSpeech": "prep.",
+      "observedPartOfSpeech": "prep. adv.",
       "observedSourceMeanings": [
         "在……上",
-        "关于adv .在上面",
+        "关于",
+        "在上面",
         "持续"
       ],
       "checks": {
@@ -940,9 +941,10 @@
       "pageImageSha256": "7342bb552959425b8c8d3249dfe178ab0f6415875a25b3aaf696dd8204e7688d",
       "observedHeadword": "much",
       "observedPhonetic": "/mʌ tʃ/",
-      "observedPartOfSpeech": "pron.",
+      "observedPartOfSpeech": "pron. adv.",
       "observedSourceMeanings": [
-        "许多adv .非常"
+        "许多",
+        "非常"
       ],
       "checks": {
         "identity": true,
@@ -1313,9 +1315,10 @@
       "pageImageSha256": "7342bb552959425b8c8d3249dfe178ab0f6415875a25b3aaf696dd8204e7688d",
       "observedHeadword": "about",
       "observedPhonetic": "/ə'baot/",
-      "observedPartOfSpeech": "prep.",
+      "observedPartOfSpeech": "prep. adv.",
       "observedSourceMeanings": [
-        "关于adv.大约"
+        "关于",
+        "大约"
       ],
       "checks": {
         "identity": true,
@@ -1581,9 +1584,10 @@
       "pageImageSha256": "6c529e6628a8020356490c321c0082f2eb8d6b13a6c1f29b7749560ecd3235ae",
       "observedHeadword": "when",
       "observedPhonetic": "/wen/",
-      "observedPartOfSpeech": "conj.",
+      "observedPartOfSpeech": "conj. adv.",
       "observedSourceMeanings": [
-        "当… 时adv.什么时候"
+        "当… 时",
+        "什么时候"
       ],
       "checks": {
         "identity": true,
@@ -2223,9 +2227,10 @@
       "pageImageSha256": "6c529e6628a8020356490c321c0082f2eb8d6b13a6c1f29b7749560ecd3235ae",
       "observedHeadword": "all",
       "observedPhonetic": "/ɔ:1/",
-      "observedPartOfSpeech": "pron.",
+      "observedPartOfSpeech": "pron. adv.",
       "observedSourceMeanings": [
-        "所有的adv .完全"
+        "所有的",
+        "完全"
       ],
       "checks": {
         "identity": true,
@@ -4098,10 +4103,11 @@
       "pageImageSha256": "7f1eed7281e740f22e2b780e527fda5e405e28e32fa6711a073fc8fe5ffc92e1",
       "observedHeadword": "long",
       "observedPhonetic": "/1o ŋ/",
-      "observedPartOfSpeech": "adj. v.",
+      "observedPartOfSpeech": "adj. adv. v.",
       "observedSourceMeanings": [
         "长的",
-        "长久的adv .长时间",
+        "长久的",
+        "长时间",
         "渴望"
       ],
       "checks": {
@@ -4234,10 +4240,11 @@
       "pageImageSha256": "7f1eed7281e740f22e2b780e527fda5e405e28e32fa6711a073fc8fe5ffc92e1",
       "observedHeadword": "show",
       "observedPhonetic": "/Jəu/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
         "给……看",
-        "示范n.表演"
+        "示范",
+        "表演"
       ],
       "checks": {
         "identity": true,
@@ -4371,10 +4378,11 @@
       "pageImageSha256": "7f1eed7281e740f22e2b780e527fda5e405e28e32fa6711a073fc8fe5ffc92e1",
       "observedHeadword": "over",
       "observedPhonetic": "/' suv ə/",
-      "observedPartOfSpeech": "prep.",
+      "observedPartOfSpeech": "prep. adv.",
       "observedSourceMeanings": [
         "在… 上方",
-        "越过adv. 以 上",
+        "越过",
+        "以 上",
         "结束"
       ],
       "checks": {
@@ -4775,9 +4783,10 @@
       "pageImageSha256": "7f1eed7281e740f22e2b780e527fda5e405e28e32fa6711a073fc8fe5ffc92e1",
       "observedHeadword": "before",
       "observedPhonetic": "/bi'fo:/",
-      "observedPartOfSpeech": "prep.",
+      "observedPartOfSpeech": "prep. adv.",
       "observedSourceMeanings": [
-        "在… 之前adv. 以前"
+        "在… 之前",
+        "以前"
       ],
       "checks": {
         "identity": true,
@@ -5176,9 +5185,10 @@
       "pageImageSha256": "7f1eed7281e740f22e2b780e527fda5e405e28e32fa6711a073fc8fe5ffc92e1",
       "observedHeadword": "while",
       "observedPhonetic": "/warl/",
-      "observedPartOfSpeech": "conj.",
+      "observedPartOfSpeech": "conj. n.",
       "observedSourceMeanings": [
-        "当…时n .一会儿"
+        "当…时",
+        "一会儿"
       ],
       "checks": {
         "identity": true,
@@ -5749,9 +5759,10 @@
       "pageImageSha256": "37fb47bf0b71f94ee979b7c2dd2c2cc7a9f376e7d572b71ff7f46b21450fe1cb",
       "observedHeadword": "human",
       "observedPhonetic": "/'hju:mən/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. adj.",
       "observedSourceMeanings": [
-        "人adj .人性的"
+        "人",
+        "人性的"
       ],
       "checks": {
         "identity": true,
@@ -6084,9 +6095,10 @@
       "pageImageSha256": "37fb47bf0b71f94ee979b7c2dd2c2cc7a9f376e7d572b71ff7f46b21450fe1cb",
       "observedHeadword": "around",
       "observedPhonetic": "/ə'raund/",
-      "observedPartOfSpeech": "prep.",
+      "observedPartOfSpeech": "prep. adv.",
       "observedSourceMeanings": [
-        "在… 周围adv.大约",
+        "在… 周围",
+        "大约",
         "在周围"
       ],
       "checks": {
@@ -7943,9 +7955,10 @@
       "pageImageSha256": "53c12cfa0a8b5f1b5a8bb9c5eaaeaa977d1ad49b06b4a5f71bd855fb6aa05383",
       "observedHeadword": "open",
       "observedPhonetic": "/'supə n/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. adj.",
       "observedSourceMeanings": [
-        "打开adj .开着的"
+        "打开",
+        "开着的"
       ],
       "checks": {
         "identity": true,
@@ -12001,9 +12014,10 @@
       "pageImageSha256": "9adb67e1cadabb0e2d38203ad461925e637f6b87202ec6d41a7ae3ede15e9e62",
       "observedHeadword": "living",
       "observedPhonetic": "/'lIrvIn/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "活着的n. 生计"
+        "活着的",
+        "生计"
       ],
       "checks": {
         "identity": true,
@@ -12372,10 +12386,11 @@
       "pageImageSha256": "9adb67e1cadabb0e2d38203ad461925e637f6b87202ec6d41a7ae3ede15e9e62",
       "observedHeadword": "design",
       "observedPhonetic": "/di'zaɪn/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
         "设计",
-        "打算n. 设计",
+        "打算",
+        "设计",
         "图案"
       ],
       "checks": {
@@ -12909,9 +12924,10 @@
       "pageImageSha256": "9adb67e1cadabb0e2d38203ad461925e637f6b87202ec6d41a7ae3ede15e9e62",
       "observedHeadword": "volunteer",
       "observedPhonetic": "/ivolən't1ɔ/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. v.",
       "observedSourceMeanings": [
-        "志愿者v. 自愿做"
+        "志愿者",
+        "自愿做"
       ],
       "checks": {
         "identity": true,
@@ -13346,10 +13362,11 @@
       "pageImageSha256": "9adb67e1cadabb0e2d38203ad461925e637f6b87202ec6d41a7ae3ede15e9e62",
       "observedHeadword": "view",
       "observedPhonetic": "/vju:/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. v.",
       "observedSourceMeanings": [
         "观点",
-        "看法v. 看待"
+        "看法",
+        "看待"
       ],
       "checks": {
         "identity": true,
@@ -18521,9 +18538,10 @@
       "pageImageSha256": "10ab3951c93ef56c98ef33e12af851477283d3f0903035e83e02df7b51a8e497",
       "observedHeadword": "American",
       "observedPhonetic": "/'ə merikon/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "美国(人)的n.美"
+        "美国(人)的",
+        "美"
       ],
       "checks": {
         "identity": true,
@@ -20033,9 +20051,10 @@
       "pageImageSha256": "f5ab3b13bde62825b123b6bca45211deafd04a9f82950c2a447f0c79c35713a5",
       "observedHeadword": "top",
       "observedPhonetic": "/top/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. adj.",
       "observedSourceMeanings": [
-        "顶adj .顶部的"
+        "顶",
+        "顶部的"
       ],
       "checks": {
         "identity": true,
@@ -20236,9 +20255,10 @@
       "pageImageSha256": "f5ab3b13bde62825b123b6bca45211deafd04a9f82950c2a447f0c79c35713a5",
       "observedHeadword": "clear",
       "observedPhonetic": "/klrə/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. v.",
       "observedSourceMeanings": [
-        "清楚的v .清除"
+        "清楚的",
+        "清除"
       ],
       "checks": {
         "identity": true,
@@ -21583,9 +21603,10 @@
       "pageImageSha256": "f5ab3b13bde62825b123b6bca45211deafd04a9f82950c2a447f0c79c35713a5",
       "observedHeadword": "alone",
       "observedPhonetic": "/ə'laun/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. adv.",
       "observedSourceMeanings": [
-        "独自的adv .独自",
+        "独自的",
+        "独自",
         "仅仅"
       ],
       "checks": {
@@ -23763,10 +23784,11 @@
       "pageImageSha256": "1c23128f90da0b59ffb31774d8d4deb03170041ca48fe9895d8575f8df272d09",
       "observedHeadword": "near",
       "observedPhonetic": "/n ə/",
-      "observedPartOfSpeech": "prep.",
+      "observedPartOfSpeech": "prep. adj.",
       "observedSourceMeanings": [
         "在… 附近",
-        "接近adj.接近的"
+        "接近",
+        "接近的"
       ],
       "checks": {
         "identity": true,
@@ -23932,9 +23954,10 @@
       "pageImageSha256": "1c23128f90da0b59ffb31774d8d4deb03170041ca48fe9895d8575f8df272d09",
       "observedHeadword": "creative",
       "observedPhonetic": "/kri'etiv/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "创造性的n.创意"
+        "创造性的",
+        "创意"
       ],
       "checks": {
         "identity": true,
@@ -25370,10 +25393,11 @@
       "pageImageSha256": "b14b69033ccc587ab01b7d6b8d8adab03bb35bd37445386764757ecc8d9e286d",
       "observedHeadword": "beyond",
       "observedPhonetic": "/br'jpnd/",
-      "observedPartOfSpeech": "prep.",
+      "observedPartOfSpeech": "prep. adv.",
       "observedSourceMeanings": [
         "超出",
-        "晚于adv .在另"
+        "晚于",
+        "在另"
       ],
       "checks": {
         "identity": true,
@@ -27088,9 +27112,10 @@
       "pageImageSha256": "9a1f2aa543222f38fce6a669486485fdaff307729b7953de08fdd244820f9820",
       "observedHeadword": "figure",
       "observedPhonetic": "/' figə/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. v.",
       "observedSourceMeanings": [
-        "数字v.计算",
+        "数字",
+        "计算",
         "认为"
       ],
       "checks": {
@@ -27893,9 +27918,10 @@
       "pageImageSha256": "9a1f2aa543222f38fce6a669486485fdaff307729b7953de08fdd244820f9820",
       "observedHeadword": "race",
       "observedPhonetic": "/reis/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
-        "和……比赛n.赛跑",
+        "和……比赛",
+        "赛跑",
         "人种"
       ],
       "checks": {
@@ -30533,9 +30559,10 @@
       "pageImageSha256": "c4709d70f9ddcf3632d79af9203713c87b5c6087a882bd89d5346049bef6fab7",
       "observedHeadword": "potential",
       "observedPhonetic": "/pə'tenʃ l/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "潜在的n.潜力"
+        "潜在的",
+        "潜力"
       ],
       "checks": {
         "identity": true,
@@ -31068,10 +31095,11 @@
       "pageImageSha256": "c4709d70f9ddcf3632d79af9203713c87b5c6087a882bd89d5346049bef6fab7",
       "observedHeadword": "appeal",
       "observedPhonetic": "/ə'pi:l/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
         "呼吁",
-        "有吸引力n.恳求",
+        "有吸引力",
+        "恳求",
         "吸引力"
       ],
       "checks": {
@@ -32441,9 +32469,10 @@
       "pageImageSha256": "c4709d70f9ddcf3632d79af9203713c87b5c6087a882bd89d5346049bef6fab7",
       "observedHeadword": "impact",
       "observedPhonetic": "/' mpækt/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. v.",
       "observedSourceMeanings": [
-        "影响v . (对… )产生影响"
+        "影响",
+        "(对… )产生影响"
       ],
       "checks": {
         "identity": true,
@@ -32507,9 +32536,10 @@
       "pageImageSha256": "c4709d70f9ddcf3632d79af9203713c87b5c6087a882bd89d5346049bef6fab7",
       "observedHeadword": "either",
       "observedPhonetic": "/' aroo/",
-      "observedPartOfSpeech": "pron.",
+      "observedPartOfSpeech": "pron. adv.",
       "observedSourceMeanings": [
-        "任何一个adv .也"
+        "任何一个",
+        "也"
       ],
       "checks": {
         "identity": true,
@@ -34486,10 +34516,11 @@
       "pageImageSha256": "84e7bbddb0781fc134b9c5746e5b4a03d16a9427e7c18655c6af1a056db43800",
       "observedHeadword": "cool",
       "observedPhonetic": "/ku:l/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. v.",
       "observedSourceMeanings": [
         "凉的",
-        "酷的v. 冷却"
+        "酷的",
+        "冷却"
       ],
       "checks": {
         "identity": true,
@@ -34854,10 +34885,11 @@
       "pageImageSha256": "04d1c3fd05c3554700a17364f88bac8ebee2d3c74d5f13f8a991cae62a70f949",
       "observedHeadword": "further",
       "observedPhonetic": "/'f3:0ə/",
-      "observedPartOfSpeech": "adj. adv.",
+      "observedPartOfSpeech": "adj. adv. v.",
       "observedSourceMeanings": [
         "更远",
-        "更进一步v. 增进，促"
+        "更进一步",
+        "增进，促"
       ],
       "checks": {
         "identity": true,
@@ -34989,9 +35021,10 @@
       "pageImageSha256": "04d1c3fd05c3554700a17364f88bac8ebee2d3c74d5f13f8a991cae62a70f949",
       "observedHeadword": "direct",
       "observedPhonetic": "/di' rekt/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. v.",
       "observedSourceMeanings": [
-        "直接的v .指引"
+        "直接的",
+        "指引"
       ],
       "checks": {
         "identity": true,
@@ -35692,9 +35725,10 @@
       "pageImageSha256": "04d1c3fd05c3554700a17364f88bac8ebee2d3c74d5f13f8a991cae62a70f949",
       "observedHeadword": "comfort",
       "observedPhonetic": "/'kʌ mfot/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
-        "安慰n .舒服"
+        "安慰",
+        "舒服"
       ],
       "checks": {
         "identity": true,
@@ -36194,9 +36228,10 @@
       "pageImageSha256": "04d1c3fd05c3554700a17364f88bac8ebee2d3c74d5f13f8a991cae62a70f949",
       "observedHeadword": "above",
       "observedPhonetic": "/ə' bav/",
-      "observedPartOfSpeech": "prep.",
+      "observedPartOfSpeech": "prep. adv.",
       "observedSourceMeanings": [
-        "在… 上方adv.在上"
+        "在… 上方",
+        "在上"
       ],
       "checks": {
         "identity": true,
@@ -38378,10 +38413,11 @@
       "pageImageSha256": "7839fb407edcd86e45ac6a9ea1bcb54a978498f56274ac1a86b4bcca8ac6a14c",
       "observedHeadword": "official",
       "observedPhonetic": "/ə'fiʃ1/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
         "正式的",
-        "官方的n .官员"
+        "官方的",
+        "官员"
       ],
       "checks": {
         "identity": true,
@@ -39822,10 +39858,11 @@
       "pageImageSha256": "7839fb407edcd86e45ac6a9ea1bcb54a978498f56274ac1a86b4bcca8ac6a14c",
       "observedHeadword": "review",
       "observedPhonetic": "/rI'vju:/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
         "复习",
-        "给…写评论n . 复习",
+        "给…写评论",
+        "复习",
         "评论"
       ],
       "checks": {
@@ -40891,9 +40928,10 @@
       "pageImageSha256": "806aa456cd6859a8a729e13ea0ffbc213d03cb4f3120db3b3e697223b1ef534f",
       "observedHeadword": "chemical",
       "observedPhonetic": "/' kemikl/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "化学的n .化学制品"
+        "化学的",
+        "化学制品"
       ],
       "checks": {
         "identity": true,
@@ -41056,9 +41094,10 @@
       "pageImageSha256": "806aa456cd6859a8a729e13ea0ffbc213d03cb4f3120db3b3e697223b1ef534f",
       "observedHeadword": "whenever",
       "observedPhonetic": "/wen' evə/",
-      "observedPartOfSpeech": "conj.",
+      "observedPartOfSpeech": "conj. adv.",
       "observedSourceMeanings": [
-        "每当… 时adv . 究 竟何时"
+        "每当… 时",
+        "究 竟何时"
       ],
       "checks": {
         "identity": true,
@@ -41556,10 +41595,11 @@
       "pageImageSha256": "806aa456cd6859a8a729e13ea0ffbc213d03cb4f3120db3b3e697223b1ef534f",
       "observedHeadword": "register",
       "observedPhonetic": "/' redʒisto/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
         "登记",
-        "注册n.登记"
+        "注册",
+        "登记"
       ],
       "checks": {
         "identity": true,
@@ -43265,9 +43305,10 @@
       "pageImageSha256": "4892384938427662de85ee99e52cfd8949ac4869787988023a52c42b16aff4ab",
       "observedHeadword": "uniform",
       "observedPhonetic": "/'ju:nfɔm/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. adj.",
       "observedSourceMeanings": [
-        "制服adj. 统一的"
+        "制服",
+        "统一的"
       ],
       "checks": {
         "identity": true,
@@ -44006,9 +44047,10 @@
       "pageImageSha256": "b6483f9dc92d542515692857f4b3e8d53ff069cfbca6b5fb9a87263138f75119",
       "observedHeadword": "normal",
       "observedPhonetic": "/' nɔ:ml/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "正常的n .正常"
+        "正常的",
+        "正常"
       ],
       "checks": {
         "identity": true,
@@ -45609,9 +45651,10 @@
       "pageImageSha256": "b6483f9dc92d542515692857f4b3e8d53ff069cfbca6b5fb9a87263138f75119",
       "observedHeadword": "below",
       "observedPhonetic": "/bi'lau/",
-      "observedPartOfSpeech": "prep.",
+      "observedPartOfSpeech": "prep. adv.",
       "observedSourceMeanings": [
-        "低于adv .在下面"
+        "低于",
+        "在下面"
       ],
       "checks": {
         "identity": true,
@@ -47249,10 +47292,11 @@
       "pageImageSha256": "0238bd2d066e0723cbd2e24f29cf7ce86e2e6ec6d9b2524378bddf19546f6287",
       "observedHeadword": "witness",
       "observedPhonetic": "/'witnis/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
         "目击",
-        "看到n. 目击者"
+        "看到",
+        "目击者"
       ],
       "checks": {
         "identity": true,
@@ -47649,9 +47693,10 @@
       "pageImageSha256": "0238bd2d066e0723cbd2e24f29cf7ce86e2e6ec6d9b2524378bddf19546f6287",
       "observedHeadword": "root",
       "observedPhonetic": "/rut/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. v.",
       "observedSourceMeanings": [
-        "根v. 生根"
+        "根",
+        "生根"
       ],
       "checks": {
         "identity": true,
@@ -54627,10 +54672,11 @@
       "pageImageSha256": "6155020498bd2e13ed2997e8b2aa598052bad66b59cda8e5e4e1cead957b543c",
       "observedHeadword": "tie",
       "observedPhonetic": "/taI/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
         "系",
-        "拴n. 领带"
+        "拴",
+        "领带"
       ],
       "checks": {
         "identity": true,
@@ -57170,11 +57216,10 @@
       "printedPage": 29,
       "pageImageSha256": "f118c3dc0ea434cf88cbe61b689e319e64f900c99b5b27e582acf7fc0bc1ebee",
       "observedHeadword": "gallery",
-      "observedPhonetic": "/'gæləri/ / /zu:/",
+      "observedPhonetic": "/'gæləri/",
       "observedPartOfSpeech": "n.",
       "observedSourceMeanings": [
-        "美术馆 z00",
-        "动物园"
+        "美术馆"
       ],
       "checks": {
         "identity": true,
@@ -57188,7 +57233,7 @@
       },
       "reviewer": "codex-page-image-review",
       "verdict": "approved",
-      "notes": "Confirmed against the rendered PDF row and the companion DOCX text."
+      "notes": "PDF page 30 has separate gallery and zoo row anchors. The companion DOCX merged the following z00 /zu:/ n. 动物园 into gallery. The independent zoo row at source order 1698 retains that meaning."
     },
     {
       "entryId": "gaokao-frequency-1698-zoo",
@@ -59409,9 +59454,10 @@
       "pageImageSha256": "28a5fdf70d0388b9e6930aaf15cc28515b264ce00c5f80cce9400d1722df509a",
       "observedHeadword": "neither",
       "observedPhonetic": "/' naroə/",
-      "observedPartOfSpeech": "pron.",
+      "observedPartOfSpeech": "pron. adv.",
       "observedSourceMeanings": [
-        "两者都不adv .也(不)"
+        "两者都不",
+        "也(不)"
       ],
       "checks": {
         "identity": true,
@@ -59775,9 +59821,10 @@
       "pageImageSha256": "28a5fdf70d0388b9e6930aaf15cc28515b264ce00c5f80cce9400d1722df509a",
       "observedHeadword": "bite",
       "observedPhonetic": "/bart/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
-        "咬n .咬伤"
+        "咬",
+        "咬伤"
       ],
       "checks": {
         "identity": true,
@@ -61756,9 +61803,10 @@
       "pageImageSha256": "c6aa13101e3c027b6d6ff11743b298c0123da25904e4ac562f059283cf38068c",
       "observedHeadword": "brush",
       "observedPhonetic": "/brʌʃ/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. v.",
       "observedSourceMeanings": [
-        "刷子v.刷",
+        "刷子",
+        "刷",
         "擦"
       ],
       "checks": {
@@ -62255,10 +62303,11 @@
       "pageImageSha256": "be52d0ca865de5699cc957c8c105154a2b0569076e4d106c9255831a2783a6d5",
       "observedHeadword": "orange",
       "observedPhonetic": "/'prindʒ/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. adj.",
       "observedSourceMeanings": [
         "橙子",
-        "橙色adj. 橙色的"
+        "橙色",
+        "橙色的"
       ],
       "checks": {
         "identity": true,
@@ -63861,10 +63910,11 @@
       "pageImageSha256": "be52d0ca865de5699cc957c8c105154a2b0569076e4d106c9255831a2783a6d5",
       "observedHeadword": "square",
       "observedPhonetic": "/skweə/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. adj.",
       "observedSourceMeanings": [
         "正方形",
-        "广场adj. 方形"
+        "广场",
+        "方形"
       ],
       "checks": {
         "identity": true,
@@ -65094,9 +65144,10 @@
       "pageImageSha256": "23f523a4ed560000e7dc1af7f7ce83447fb04ad12d19347b3965860ad1c87032",
       "observedHeadword": "contemporary",
       "observedPhonetic": "/kon'temprəri/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "当代的n. 同代人"
+        "当代的",
+        "同代人"
       ],
       "checks": {
         "identity": true,
@@ -65393,9 +65444,10 @@
       "pageImageSha256": "23f523a4ed560000e7dc1af7f7ce83447fb04ad12d19347b3965860ad1c87032",
       "observedHeadword": "ideal",
       "observedPhonetic": "/iai'di:al/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "理想的n. 理 想"
+        "理想的",
+        "理 想"
       ],
       "checks": {
         "identity": true,
@@ -66463,9 +66515,10 @@
       "pageImageSha256": "9e4a9ae2c5d6ce857f22e6c5ac31dddd7983aa3caa3d9bd7fc15736897a1e3a9",
       "observedHeadword": "treasure",
       "observedPhonetic": "/'treʒə/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. v.",
       "observedSourceMeanings": [
-        "珍 宝v. 珍惜"
+        "珍 宝",
+        "珍惜"
       ],
       "checks": {
         "identity": true,
@@ -69000,10 +69053,11 @@
       "pageImageSha256": "5154c0e3d7bd4aee77e403000e0c4a39ce304732dfe80af58fbd439369bdef85",
       "observedHeadword": "score",
       "observedPhonetic": "/skɔ:/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. v.",
       "observedSourceMeanings": [
         "二十",
-        "比分v .得分"
+        "比分",
+        "得分"
       ],
       "checks": {
         "identity": true,
@@ -69201,9 +69255,10 @@
       "pageImageSha256": "5154c0e3d7bd4aee77e403000e0c4a39ce304732dfe80af58fbd439369bdef85",
       "observedHeadword": "whisper",
       "observedPhonetic": "/'wispə/",
-      "observedPartOfSpeech": "v.",
+      "observedPartOfSpeech": "v. n.",
       "observedSourceMeanings": [
-        "低声说n.耳语"
+        "低声说",
+        "耳语"
       ],
       "checks": {
         "identity": true,
@@ -70805,9 +70860,10 @@
       "pageImageSha256": "86c559c848c886b9b112e459c9e872d66e236538bc0dca2764d6bedf400890a0",
       "observedHeadword": "European",
       "observedPhonetic": "/juorə'pi:on/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "欧洲(人)的n . 欧洲人"
+        "欧洲(人)的",
+        "欧洲人"
       ],
       "checks": {
         "identity": true,
@@ -72531,9 +72587,10 @@
       "pageImageSha256": "20d24f92485ff321ddd48ae65cda885ae414d043a6f9aa1981d3f2188b2d5cb6",
       "observedHeadword": "maximum",
       "observedPhonetic": "/' mæksimom/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "最大的n .最大值"
+        "最大的",
+        "最大值"
       ],
       "checks": {
         "identity": true,
@@ -73372,9 +73429,10 @@
       "pageImageSha256": "20d24f92485ff321ddd48ae65cda885ae414d043a6f9aa1981d3f2188b2d5cb6",
       "observedHeadword": "abstract",
       "observedPhonetic": "/'æ bstrækt/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "抽象的n .概要"
+        "抽象的",
+        "概要"
       ],
       "checks": {
         "identity": true,
@@ -74175,9 +74233,10 @@
       "pageImageSha256": "b1b30cc2799ffa4b95b72566f33a617ff4a0e67ba4a240c61cd690084e35c478",
       "observedHeadword": "flat",
       "observedPhonetic": "/fl æet/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. adj.",
       "observedSourceMeanings": [
-        "公寓adj .扁平的"
+        "公寓",
+        "扁平的"
       ],
       "checks": {
         "identity": true,
@@ -74440,9 +74499,9 @@
       "pageImageSha256": "b1b30cc2799ffa4b95b72566f33a617ff4a0e67ba4a240c61cd690084e35c478",
       "observedHeadword": "alongside",
       "observedPhonetic": "/alo ŋ'sard/",
-      "observedPartOfSpeech": "prep.",
+      "observedPartOfSpeech": "prep. adv.",
       "observedSourceMeanings": [
-        "在……旁边adv ."
+        "在……旁边"
       ],
       "checks": {
         "identity": true,
@@ -76070,9 +76129,10 @@
       "pageImageSha256": "f5f942e569e8f58d0f71516406c5a657803304dd53d781329c2790c3b197fbe2",
       "observedHeadword": "toast",
       "observedPhonetic": "/təust/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. v.",
       "observedSourceMeanings": [
-        "烤面包v.烤",
+        "烤面包",
+        "烤",
         "向… 敬酒"
       ],
       "checks": {
@@ -77504,9 +77564,10 @@
       "pageImageSha256": "9be2d2666bee9eb850d73f4555b0b25c3e04beb430d40ff15df549a98804d92b",
       "observedHeadword": "Canadian",
       "observedPhonetic": "/kə'nerdion/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "加拿大(人)的n. 加拿大人"
+        "加拿大(人)的",
+        "加拿大人"
       ],
       "checks": {
         "identity": true,
@@ -80670,7 +80731,7 @@
       "observedPhonetic": "/' aiskri:m/",
       "observedPartOfSpeech": "n.",
       "observedSourceMeanings": [
-        "雪"
+        "雪糕"
       ],
       "checks": {
         "identity": true,
@@ -80684,7 +80745,7 @@
       },
       "reviewer": "codex-page-image-review",
       "verdict": "approved",
-      "notes": "PDF row OCR and companion DOCX agree after punctuation normalisation."
+      "notes": "The companion DOCX truncates the meaning to 雪. The stored Tesseract reading of the same row on PDF page 43 retains 雪糕, consistent with the headword ice cream."
     },
     {
       "entryId": "gaokao-frequency-2402-ski",
@@ -81867,9 +81928,10 @@
       "pageImageSha256": "c90438fc6274f778f37366ae6926413d385da25b123da44cf3c4cd23f813d143",
       "observedHeadword": "junior",
       "observedPhonetic": "/'dʒu:niə/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "初级的n. 低职位者"
+        "初级的",
+        "低职位者"
       ],
       "checks": {
         "identity": true,
@@ -83970,9 +84032,10 @@
       "pageImageSha256": "893f35a029e154e0117d971854ddfd1d6e3ba3eaef4768dc4ecd3b7bf0d8b335",
       "observedHeadword": "memorial",
       "observedPhonetic": "/mə'mɔ:riol/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "纪念的n. 纪念碑"
+        "纪念的",
+        "纪念碑"
       ],
       "checks": {
         "identity": true,
@@ -91127,9 +91190,10 @@
       "pageImageSha256": "d6181390b869fd5fa4c9eabda87a38ca14f08fca45a0df7db00c393bd0e7653b",
       "observedHeadword": "amateur",
       "observedPhonetic": "/'æeməto/",
-      "observedPartOfSpeech": "adj.",
+      "observedPartOfSpeech": "adj. n.",
       "observedSourceMeanings": [
-        "业余的n. 业余爱好者"
+        "业余的",
+        "业余爱好者"
       ],
       "checks": {
         "identity": true,
@@ -98266,9 +98330,10 @@
       "pageImageSha256": "30bed8372dfa51ce685cb3e15c48ed460b497cf14058225d288bf9aa46a45d46",
       "observedHeadword": "acid",
       "observedPhonetic": "/'æ sid/",
-      "observedPartOfSpeech": "n.",
+      "observedPartOfSpeech": "n. adj.",
       "observedSourceMeanings": [
-        "酸adj .酸的"
+        "酸",
+        "酸的"
       ],
       "checks": {
         "identity": true,

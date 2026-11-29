@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 984" width="1024" height="984" style="width: 223px; height: 200px; object-fit: contain; flex-shrink: 0">
+  <g id="_IAU-0__jef2tz0">
+    <rect x="39" y="39.5" width="946" height="899" fill="none" stroke="#080908" stroke-width="7.5" stroke-linejoin="round" />
+  </g>
+  <g id="_IAU-0__jef2tz1">
+    <g id="_IAU-0__jef2tz2">
+      <path d="M415 55H608M415 71H608M415 87H608M415 102H608" fill="none" stroke="#080908" stroke-width="4.5" stroke-linejoin="round" />
+    </g>
+    <g id="_IAU-0__jef2tz3">
+      <path d="M400 40H415.5V107.5H400Z" fill="#FFFFFF" stroke="#080908" stroke-width="6" stroke-linejoin="round" />
+      <path d="M608.5 40H624V107.5H608.5Z" fill="#FFFFFF" stroke="#080908" stroke-width="6" stroke-linejoin="round" />
+    </g>
+  </g>
+  <g id="_IAU-0__jef2tz4">
+    <g id="_IAU-0__jef2tz5">
+      <path d="M53 402V582M67.5 402V582M82 402V582M96.5 402V582" fill="none" stroke="#080908" stroke-width="4.5" stroke-linejoin="round" />
+    </g>
+    <g id="_IAU-0__jef2tz6">
+      <path d="M40 386.5H101.5V402.5H40Z" fill="#FFFFFF" stroke="#080908" stroke-width="6" stroke-linejoin="round" />
+      <path d="M40 582H101.5V598H40Z" fill="#FFFFFF" stroke="#080908" stroke-width="6" stroke-linejoin="round" />
+    </g>
+  </g>
+  <g id="_IAU-0__jef2tz7">
+    <g id="_IAU-0__jef2tz8">
+      <path d="M927.5 402V582M942 402V582M956.5 402V582M971 402V582" fill="none" stroke="#080908" stroke-width="4.5" stroke-linejoin="round" />
+    </g>
+    <g id="_IAU-0__jef2tz9">
+      <path d="M923 386.5H984V402.5H923Z" fill="#FFFFFF" stroke="#080908" stroke-width="6" stroke-linejoin="round" />
+      <path d="M923 582H984V598H923Z" fill="#FFFFFF" stroke="#080908" stroke-width="6" stroke-linejoin="round" />
+    </g>
+  </g>
+  <g id="_IAU-0__jef2tz10">
+    <g id="_IAU-0__jef2tz11">
+      <path d="M415 874H608M415 888.5H608M415 904H608M415 919.5H608" fill="none" stroke="#080908" stroke-width="4.5" stroke-linejoin="round" />
+    </g>
+    <g id="_IAU-0__jef2tz12">
+      <path d="M400 867.5H415.5V938H400Z" fill="#FFFFFF" stroke="#080908" stroke-width="6" stroke-linejoin="round" />
+      <path d="M608.5 867.5H624V938H608.5Z" fill="#FFFFFF" stroke="#080908" stroke-width="6" stroke-linejoin="round" />
+    </g>
+  </g>
+  <g id="_IAU-0__jef2tz13">
+    <ellipse id="_IAU-0__jef2tz14" cx="512" cy="480" rx="146" ry="149" fill="none" stroke="#080908" stroke-width="6.7" />
+    <ellipse id="_IAU-0__jef2tz15" cx="512" cy="480" rx="127" ry="129" fill="none" stroke="#080908" stroke-width="4.5" />
+    <g id="_IAU-0__jef2tz16">
+      <path id="_IAU-0__jef2tz17" d="M490 454.5C480 460 486 466.5 497 467C507 467.5 512 461 504.5 457C509 461.5 504 464.5 497 464.5C489.5 464.5 486 461 490 454.5Z" fill="#080908" />
+      <path id="_IAU-0__jef2tz18" d="M482 451.5C473 459 479 470.5 492 473C506 476 518 469 516 460.5C515.5 456 512 453.5 508 452C514 456 516 461 512 465.5C507 472 494 474 485.5 469C478 464.5 477 458.5 482 451.5Z" fill="#080908" />
+      <path id="_IAU-0__jef2tz19" d="M415.5 502C407 506 410 513 419 515C430 518 438 513 434 507C435 512 427.5 514.5 421 512.5C414 512 411.5 507 415.5 502Z" fill="#080908" />
+      <path id="_IAU-0__jef2tz20" d="M411 500C403 501.5 398 508 401.5 513.5C400.5 508.5 404.5 503.5 411 500ZM438.5 501C449 507 448 514 440.5 518C445 512.5 443.5 506.5 438.5 501ZM407 518C414 526.5 435 528 442 516.5C432.5 524.5 415.5 524.5 407 518Z" fill="#080908" />
+      <path id="_IAU-0__jef2tz21" d="M474 511C466 516 474 522 484 522.5C494 522.5 500 516 492 511.5C496 516 490.5 520 484 520C477 520 471 516.5 474 511Z" fill="#080908" />
+      <path id="_IAU-0__jef2tz22" d="M468 507C464 509 461.5 513 462.5 517.5C462.5 513.5 465.5 510 468 507ZM497.5 506.5C510 512.5 506.5 522.5 496 527C484.5 533 467.5 529 464 521C471 528.5 487 529 496.5 524C505 519.5 506 513 497.5 506.5Z" fill="#080908" />
+      <path id="_IAU-0__jef2tz23" d="M531.5 510C523 514.5 530 521.5 540 522C549.5 522.5 558 516 551 511C555 516 547.5 519.5 541 519.5C534 519.5 527.5 515.5 531.5 510Z" fill="#080908" />
+      <path id="_IAU-0__jef2tz24" d="M527 505.5C520 507.5 516 512.5 520 519C518.5 512.5 522 509 527 505.5ZM557 506.5C562 509.5 565 514 562 518C563 513.5 560 510.5 557 506.5ZM522.5 521C530 530.5 550.5 534.5 560.5 520.5C550 529.5 532 528.5 522.5 521Z" fill="#080908" />
+      <path id="_IAU-0__jef2tz25" d="M590.5 503C582 508 590 515 600 515.5C610 516 618.5 510 611 504.5C614 509.5 608 513 601 513C594 513 587 508.5 590.5 503Z" fill="#080908" />
+      <path id="_IAU-0__jef2tz26" d="M586 501.5C580 504 578.5 508 581 512.5C580 508 582 504.5 586 501.5ZM615.5 500C624 504 626 509.5 622 514C623 508.5 620 504.5 615.5 500ZM581 516C588.5 527.5 611 528 621 516.5C610 523.5 591.5 525 581 516Z" fill="#080908" />
+    </g>
+    <g id="_IAU-0__jef2tz27">
+      <path id="_IAU-0__jef2tz28" d="M496.5 460C498 435 503.5 398 514 396.5C522.5 394.5 528.5 421 531 440.5" fill="none" stroke="#080908" stroke-width="5.7" stroke-linecap="round" stroke-linejoin="round" />
+      <path id="_IAU-0__jef2tz29" d="M423 507C426 481 436.5 444.5 452.5 445C470 445 480.5 484 484 514.5" fill="none" stroke="#080908" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+      <path id="_IAU-0__jef2tz30" d="M541 514.5C544 485 554.5 445 572 445C589 445 598 482 601 507" fill="none" stroke="#080908" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+</svg>

@@ -33,6 +33,7 @@ import { SegmentedField, type ChoiceOption } from '../../shared-ui/OptionField.t
 import type { VocabularySetEntry } from '../../domain/vocabulary'
 import {
   createVocabularyDictationTask,
+  DEFAULT_VOCABULARY_PROGRAM_ID,
   downloadCombinedVocabularyMaterialsZip,
   downloadCombinedVocabularyPdf,
   downloadVocabularyDictationTaskMaterialsZip,
@@ -51,6 +52,7 @@ import {
   shareVocabularyDictationTask,
   updateStudentVocabularyWordFlag,
   vocabularyMeaningRecallRecordMaterialFileName,
+  vocabularyReviewStudentStorageKey,
   voidVocabularyMeaningRecallRecord,
   type StudentVocabularyMeaningStateDto,
   type VocabularyDictationRecordDto,
@@ -72,7 +74,6 @@ import {
 import '../vocabulary-practice/vocabularyHandwriting.css'
 import './vocabularyDictationWorkbench.css'
 
-const ACTIVE_STUDENT_STORAGE_KEY = 'eqb-vocabulary-active-student-wanwei-round-one-v1'
 const SUGGESTION_TARGET_STORAGE_KEY = 'eqb-vocabulary-review-suggestion-target-v1'
 type WorkspaceTab = 'sets' | 'meaning' | 'tasks' | 'review' | 'history'
 type Accent = 'american' | 'british'
@@ -309,16 +310,24 @@ function countMeaningRecordResults(record: VocabularyMeaningRecallRecordDto) {
 }
 
 export function VocabularyDictationWorkbench({
+  programId = DEFAULT_VOCABULARY_PROGRAM_ID,
+  requestedStudentId,
+  onProgramChange,
   onBackToVocabulary,
   requestedSetId,
   onRequestedSetOpened,
   shellNav,
 }: {
-  onBackToVocabulary: () => void
+  programId?: string
+  requestedStudentId?: string | null
+  onProgramChange: (programId: string, studentId: string, requestedSetId?: string) => void
+  onBackToVocabulary: (programId: string, studentId: string) => void
   requestedSetId?: string | null
-  onRequestedSetOpened: () => void
+  onRequestedSetOpened: (programId: string, studentId: string, setId: string) => void
   shellNav: AppTopbarNav
 }) {
+  const studentStorageKey = vocabularyReviewStudentStorageKey(programId)
+  const [entryContext] = useState({ studentId: requestedStudentId, setId: requestedSetId })
   const [students, setStudents] = useState<VocabularyStudentDto[]>([])
   const [activeStudentId, setActiveStudentId] = useState('')
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -448,13 +457,14 @@ export function VocabularyDictationWorkbench({
   }, [createdTasks.length])
 
   const refreshStudentData = useCallback(async (studentId: string) => {
+    if (studentId !== activeStudentIdRef.current) return
     const requestedVersion = studentDataVersionRef.current + 1
     studentDataVersionRef.current = requestedVersion
     const [nextTasks, nextRecords, nextMeaningRecords, nextMeaningStates] = await Promise.all([
-      listVocabularyDictationTasks(studentId),
-      listVocabularyDictationRecords(studentId),
-      listVocabularyMeaningRecallRecords(studentId),
-      getStudentVocabularyMeaningStates(studentId),
+      listVocabularyDictationTasks(studentId, programId),
+      listVocabularyDictationRecords(studentId, programId),
+      listVocabularyMeaningRecallRecords(studentId, programId),
+      getStudentVocabularyMeaningStates(studentId, programId),
     ])
     if (requestedVersion !== studentDataVersionRef.current || studentId !== activeStudentIdRef.current) return
     setTasks(nextTasks)
@@ -463,40 +473,64 @@ export function VocabularyDictationWorkbench({
     setMeaningRecords(nextMeaningRecords)
     setMeaningStates(nextMeaningStates)
     setLibraryRefreshVersion((current) => current + 1)
-  }, [])
+  }, [programId])
 
   useEffect(() => {
     let cancelled = false
-    listVocabularyStudents()
-      .then((nextStudents) => {
+    const loadSet = entryContext.setId ? getVocabularySet(entryContext.setId) : Promise.resolve(null)
+    Promise.all([listVocabularyStudents(), loadSet])
+      .then(([nextStudents, requestedSet]) => {
         if (cancelled) return
+        if (requestedSet && requestedSet.programId !== programId) {
+          onProgramChange(requestedSet.programId, requestedSet.studentId, requestedSet.id)
+          return
+        }
         setStudents(nextStudents)
-        const saved = window.localStorage.getItem(ACTIVE_STUDENT_STORAGE_KEY)
+        const saved = requestedSet?.studentId ?? entryContext.studentId ?? window.localStorage.getItem(studentStorageKey)
         const nextId = nextStudents.some((student) => student.id === saved) ? saved! : nextStudents[0]?.id ?? ''
         activeStudentIdRef.current = nextId
         setActiveStudentId(nextId)
         setCollectionTitle(defaultCollectionTitle(nextStudents.find((student) => student.id === nextId)?.displayName ?? '学生'))
+        if (requestedSet) {
+          if (requestedSet.studentId === nextId) {
+            setSelectedSets([{
+              ...requestedSet,
+              dictationSummary: {
+                recordCount: 0,
+                latestWrongCount: 0,
+                latestDate: null,
+                pendingCount: 0,
+                meaningRecall: { latestDate: null, pendingCount: 0, repeatedCount: 0 },
+              },
+            }])
+            setTab('meaning')
+            onRequestedSetOpened(programId, nextId, requestedSet.id)
+          } else {
+            setError('这组词的课程或学生档案当前不可用。')
+          }
+        }
         setLoadState('ready')
       })
       .catch(() => { if (!cancelled) setLoadState('error') })
     return () => { cancelled = true }
-  }, [])
+  }, [entryContext, onProgramChange, onRequestedSetOpened, programId, studentStorageKey])
 
   useEffect(() => {
     if (!activeStudentId) return
-    window.localStorage.setItem(ACTIVE_STUDENT_STORAGE_KEY, activeStudentId)
+    window.localStorage.setItem(studentStorageKey, activeStudentId)
     const timer = window.setTimeout(() => {
       void refreshStudentData(activeStudentId).catch((nextError: unknown) => {
         setError(nextError instanceof Error ? nextError.message : '听写数据加载失败。')
       })
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [activeStudentId, refreshStudentData])
+  }, [activeStudentId, refreshStudentData, studentStorageKey])
 
   useEffect(() => {
     if (!activeStudentId) return
     let cancelled = false
     getVocabularySetLibrary({
+      programId,
       studentId: activeStudentId,
       page: library.page,
       pageSize: library.pageSize,
@@ -511,36 +545,7 @@ export function VocabularyDictationWorkbench({
       if (!cancelled) setError(nextError instanceof Error ? nextError.message : '词组加载失败。')
     })
     return () => { cancelled = true }
-  }, [activeStudentId, fromDate, library.page, library.pageSize, libraryRefreshVersion, query, toDate])
-
-  useEffect(() => {
-    if (!requestedSetId || !activeStudentId) return
-    let cancelled = false
-    getVocabularySet(requestedSetId).then(async (set) => {
-      if (cancelled) return
-      if (set.studentId !== activeStudentId) {
-        await changeStudent(set.studentId)
-        return
-      }
-      if (cancelled) return
-      const libraryItem: VocabularySetLibraryItemDto = {
-        ...set,
-        dictationSummary: {
-          recordCount: 0,
-          latestWrongCount: 0,
-          latestDate: null,
-          pendingCount: 0,
-          meaningRecall: { latestDate: null, pendingCount: 0, repeatedCount: 0 },
-        },
-      }
-      setSelectedSets([libraryItem])
-      setTab('meaning')
-      onRequestedSetOpened()
-    }).catch((nextError: unknown) => {
-      if (!cancelled) setError(nextError instanceof Error ? nextError.message : '词组加载失败。')
-    })
-    return () => { cancelled = true }
-  }, [activeStudentId, onRequestedSetOpened, requestedSetId])
+  }, [activeStudentId, fromDate, library.page, library.pageSize, libraryRefreshVersion, programId, query, toDate])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -570,6 +575,7 @@ export function VocabularyDictationWorkbench({
     setMeaningRecords([])
     setMeaningStates([])
     setRequestedMeaningRecordId(null)
+    setRequestedMeaningReview(null)
     setSuggestion([])
     setShowPausedReview(false)
     setLibrary((current) => ({ ...current, items: [], page: 1, total: 0, hasMore: false }))
@@ -603,6 +609,7 @@ export function VocabularyDictationWorkbench({
           .filter((set) => set.entries.some((entry) => chunkEntryIds.has(entry.id)))
           .map((set) => set.id)
         const task = await createVocabularyDictationTask({
+          programId,
           studentId: activeStudent.id,
           sourceSetIds: chunkSourceSetIds,
           entryIds: chunk.map((entry) => entry.id),
@@ -670,6 +677,7 @@ export function VocabularyDictationWorkbench({
         for (const [index, chunk] of chunks.entries()) {
           const baseTitle = `${group.dateKey} 合并听写`
           const task = await createVocabularyDictationTask({
+            programId,
             studentId: activeStudentId,
             sourceTaskIds: group.tasks.map((sourceTask) => sourceTask.id),
             entryIds: chunk.map((entry) => entry.id),
@@ -775,7 +783,7 @@ export function VocabularyDictationWorkbench({
       await updateStudentVocabularyWordFlag(activeStudentId, state.id, {
         pinned: kind === 'pinned' ? !state.pinned : state.pinned,
         paused: kind === 'paused' ? !state.paused : state.paused,
-      })
+      }, programId)
       if (kind === 'paused' && !state.paused) {
         setSelectedReviewIds((current) => current.filter((id) => id !== state.id))
       }
@@ -793,7 +801,7 @@ export function VocabularyDictationWorkbench({
     const studentId = activeStudentId
     setBusy(true)
     try {
-      const entries = await getSuggestedVocabularyMeaningRecall(studentId, suggestionTarget)
+      const entries = await getSuggestedVocabularyMeaningRecall(studentId, suggestionTarget, programId)
       if (studentId === activeStudentIdRef.current) setSuggestion(entries)
     } catch (nextError) {
       setError(nextError instanceof Error ? nextError.message : '复习建议加载失败。')
@@ -820,6 +828,7 @@ export function VocabularyDictationWorkbench({
       const nextTasks: VocabularyDictationTaskDto[] = []
       for (const [index, chunk] of chunks.entries()) {
         const task = await createVocabularyDictationTask({
+          programId,
           studentId: activeStudent.id,
           sourceSetIds: [...new Set(chunk.flatMap((entry) => entry.sourceSetIds))],
           entryIds: chunk.map((entry) => entry.id),
@@ -867,6 +876,7 @@ export function VocabularyDictationWorkbench({
       setBusy(true)
       if (request.source.kind === 'sets') {
         await downloadCombinedVocabularyPdf({
+          programId,
           studentId: activeStudent.id,
           title: request.title,
           sourceSetIds: request.source.sourceSetIds,
@@ -930,6 +940,7 @@ export function VocabularyDictationWorkbench({
       if (!target) return
       setBusy(true)
       await downloadCombinedVocabularyPdf({
+        programId,
         studentId: activeStudent.id,
         title: collectionTitle,
         sourceSetIds: selectedSets.map((set) => set.id),
@@ -958,6 +969,7 @@ export function VocabularyDictationWorkbench({
       if (!target) return
       setBusy(true)
       await downloadCombinedVocabularyMaterialsZip({
+        programId,
         studentId: activeStudent.id,
         title,
         sourceSetIds: selectedSets.map((set) => set.id),
@@ -1060,10 +1072,10 @@ export function VocabularyDictationWorkbench({
       variant="sub"
       pageTitle="单词复习"
       {...shellNav}
-      onBack={() => { void leaveWorkbench(onBackToVocabulary) }}
+      onBack={() => { void leaveWorkbench(() => onBackToVocabulary(programId, activeStudentId)) }}
       onLogout={() => { void leaveWorkbench(shellNav.onLogout) }}
       onOpenVocabularyReview={shellNav.onOpenVocabularyReview
-        ? () => { void leaveWorkbench(shellNav.onOpenVocabularyReview!) }
+        ? () => { void leaveWorkbench(() => onBackToVocabulary(programId, activeStudentId)) }
         : undefined}
       onOpenMySpace={shellNav.onOpenMySpace
         ? () => { void leaveWorkbench(shellNav.onOpenMySpace!) }
@@ -1265,6 +1277,8 @@ export function VocabularyDictationWorkbench({
 
         {tab === 'meaning' && activeStudentId && (
           <VocabularyMeaningRecallPanel
+            key={`${programId}:${activeStudentId}`}
+            programId={programId}
             studentId={activeStudentId}
             selectedSets={selectedSets}
             records={meaningRecords}

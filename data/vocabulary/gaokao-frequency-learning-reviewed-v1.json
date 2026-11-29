@@ -1055,10 +1055,11 @@
         "american": "/ɑːn/",
         "british": "/ɒn/"
       },
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
         "在……上",
-        "关于adv .在上面",
+        "关于",
+        "在上面",
         "持续"
       ],
       "teachingSenses": [
@@ -1301,9 +1302,10 @@
         "american": "/mʌtʃ/",
         "british": "/mʌtʃ/"
       },
-      "partOfSpeech": "pron.",
+      "partOfSpeech": "pron. adv.",
       "sourceMeanings": [
-        "许多adv .非常"
+        "许多",
+        "非常"
       ],
       "teachingSenses": [
         "许多",
@@ -1978,9 +1980,10 @@
         "american": "/əˈbaʊt/",
         "british": "/əˈbaʊt/"
       },
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
-        "关于adv.大约"
+        "关于",
+        "大约"
       ],
       "teachingSenses": [
         "关于",
@@ -2449,9 +2452,10 @@
     {
       "entryId": "gaokao-frequency-0039-when",
       "headword": "when",
-      "partOfSpeech": "conj.",
+      "partOfSpeech": "conj. adv.",
       "sourceMeanings": [
-        "当… 时adv.什么时候"
+        "当… 时",
+        "什么时候"
       ],
       "teachingSenses": [
         "当… 时",
@@ -2925,8 +2929,8 @@
         {
           "candidateId": "c",
           "teachingSense": "或者",
-          "english": "Finish your homework now or you will be late.",
-          "chinese": "现在完成作业，否则你会迟到。",
+          "english": "You can take the bus or walk to school.",
+          "chinese": "你可以坐公交车或走路去学校。",
           "highlight": "or"
         }
       ],
@@ -2934,7 +2938,8 @@
         "reviewer": "deepseek-reasoner",
         "status": "approved",
         "notes": [
-          "英式音标改为 /ɔː/，避免标注在英式中通常不读出的 r 音。"
+          "英式音标改为 /ɔː/，避免标注在英式中通常不读出的 r 音。",
+          "候选 C 改为选择义，英文、译文和高亮已由 claude-haiku-4-5-20251001 独立复核。"
         ]
       }
     },
@@ -3619,9 +3624,10 @@
         "american": "/ɔːl/",
         "british": "/ɔːl/"
       },
-      "partOfSpeech": "pron.",
+      "partOfSpeech": "pron. adv.",
       "sourceMeanings": [
-        "所有的adv .完全"
+        "所有的",
+        "完全"
       ],
       "teachingSenses": [
         "所有的",
@@ -7072,10 +7078,11 @@
         "american": "/lɔːŋ/",
         "british": "/lɒŋ/"
       },
-      "partOfSpeech": "adj. v.",
+      "partOfSpeech": "adj. adv. v.",
       "sourceMeanings": [
         "长的",
-        "长久的adv .长时间",
+        "长久的",
+        "长时间",
         "渴望"
       ],
       "teachingSenses": [
@@ -7320,10 +7327,11 @@
         "american": "/ʃoʊ/",
         "british": "/ʃəʊ/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
         "给……看",
-        "示范n.表演"
+        "示范",
+        "表演"
       ],
       "teachingSenses": [
         "给……看",
@@ -7569,10 +7577,11 @@
         "american": "/ˈoʊvər/",
         "british": "/ˈəʊvə/"
       },
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
         "在… 上方",
-        "越过adv. 以 上",
+        "越过",
+        "以 上",
         "结束"
       ],
       "teachingSenses": [
@@ -7630,8 +7639,8 @@
       "entryId": "gaokao-frequency-0123-live",
       "headword": "live",
       "phonetics": {
-        "american": "/lɪv/",
-        "british": "/lɪv/"
+        "american": "/laɪv/",
+        "british": "/laɪv/"
       },
       "partOfSpeech": "v. adj.",
       "sourceMeanings": [
@@ -7641,13 +7650,17 @@
         "现场 直播的"
       ],
       "teachingSenses": [
+        "现场直播的",
         "住",
-        "生活",
-        "活的；现场直播的"
+        "生活"
       ],
       "pronunciationMode": "forms",
       "pronunciationParts": {
         "american": [
+          {
+            "spelling": "live",
+            "phonetic": "/laɪv/"
+          },
           {
             "spelling": "live",
             "phonetic": "/lɪv/"
@@ -7666,6 +7679,10 @@
           }
         ],
         "british": [
+          {
+            "spelling": "live",
+            "phonetic": "/laɪv/"
+          },
           {
             "spelling": "live",
             "phonetic": "/lɪv/"
@@ -7687,9 +7704,9 @@
       "examples": [
         {
           "candidateId": "a",
-          "teachingSense": "住",
-          "english": "They live in a small town near the coast.",
-          "chinese": "他们住在海边的一个小镇上。",
+          "teachingSense": "现场直播的",
+          "english": "We watched a live concert on TV.",
+          "chinese": "我们在电视上看了一场音乐会的现场直播。",
           "highlight": "live"
         },
         {
@@ -7701,16 +7718,18 @@
         },
         {
           "candidateId": "c",
-          "teachingSense": "活的；现场直播的",
-          "english": "The live broadcast showed a live animal.",
-          "chinese": "现场直播节目展示了一只活的动物。",
+          "teachingSense": "住",
+          "english": "They live in a small town near the coast.",
+          "chinese": "他们住在海边的一个小镇上。",
           "highlight": "live"
         }
       ],
       "independentReview": {
         "reviewer": "deepseek-reasoner",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "A 对应词头音频的 /laɪv/，义为现场直播的。B、C 为动词 /lɪv/，表示生活和居住。例句、译文与读法已由 claude-haiku-4-5-20251001 独立复核。"
+        ]
       }
     },
     {
@@ -8345,9 +8364,10 @@
         "american": "/bɪˈfɔːr/",
         "british": "/bɪˈfɔː/"
       },
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
-        "在… 之前adv. 以前"
+        "在… 之前",
+        "以前"
       ],
       "teachingSenses": [
         "在… 之前",
@@ -9073,9 +9093,10 @@
     {
       "entryId": "gaokao-frequency-0146-while",
       "headword": "while",
-      "partOfSpeech": "conj.",
+      "partOfSpeech": "conj. n.",
       "sourceMeanings": [
-        "当…时n .一会儿"
+        "当…时",
+        "一会儿"
       ],
       "teachingSenses": [
         "当…时",
@@ -10105,9 +10126,10 @@
         "american": "/ˈhjuːmən/",
         "british": "/ˈhjuːmən/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. adj.",
       "sourceMeanings": [
-        "人adj .人性的"
+        "人",
+        "人性的"
       ],
       "teachingSenses": [
         "人",
@@ -10706,9 +10728,10 @@
         "american": "/əˈraʊnd/",
         "british": "/əˈraʊnd/"
       },
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
-        "在… 周围adv.大约",
+        "在… 周围",
+        "大约",
         "在周围"
       ],
       "teachingSenses": [
@@ -14037,9 +14060,10 @@
         "american": "/ˈoʊpən/",
         "british": "/ˈəʊpən/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. adj.",
       "sourceMeanings": [
-        "打开adj .开着的"
+        "打开",
+        "开着的"
       ],
       "teachingSenses": [
         "打开",
@@ -21438,9 +21462,10 @@
         "american": "/ˈlɪvɪŋ/",
         "british": "/ˈlɪvɪŋ/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "活着的n. 生计"
+        "活着的",
+        "生计"
       ],
       "teachingSenses": [
         "活着的",
@@ -22092,10 +22117,11 @@
         "american": "/dɪˈzaɪn/",
         "british": "/dɪˈzaɪn/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
         "设计",
-        "打算n. 设计",
+        "打算",
+        "设计",
         "图案"
       ],
       "teachingSenses": [
@@ -23051,9 +23077,10 @@
         "american": "/ˌvɑːlənˈtɪr/",
         "british": "/ˌvɒlənˈtɪə/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. v.",
       "sourceMeanings": [
-        "志愿者v. 自愿做"
+        "志愿者",
+        "自愿做"
       ],
       "teachingSenses": [
         "志愿者",
@@ -23822,10 +23849,11 @@
         "american": "/vjuː/",
         "british": "/vjuː/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. v.",
       "sourceMeanings": [
         "观点",
-        "看法v. 看待"
+        "看法",
+        "看待"
       ],
       "teachingSenses": [
         "观点",
@@ -25590,6 +25618,10 @@
           {
             "spelling": "closed",
             "phonetic": "/kloʊzd/"
+          },
+          {
+            "spelling": "close",
+            "phonetic": "/kloʊs/"
           }
         ],
         "british": [
@@ -25604,6 +25636,10 @@
           {
             "spelling": "closed",
             "phonetic": "/kləʊzd/"
+          },
+          {
+            "spelling": "close",
+            "phonetic": "/kləʊs/"
           }
         ]
       },
@@ -25633,7 +25669,9 @@
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "A、C 为关闭的动词读法，B 为靠近的形容词读法。两种读法已由 claude-haiku-4-5-20251001 独立复核。"
+        ]
       }
     },
     {
@@ -27045,7 +27083,7 @@
           "teachingSense": "躲开",
           "english": "He avoided the puddle by walking around it.",
           "chinese": "他绕开水坑走，躲开了它。",
-          "highlight": "avoid"
+          "highlight": "avoided"
         },
         {
           "candidateId": "c",
@@ -27801,18 +27839,34 @@
         "记录",
         "录制"
       ],
-      "pronunciationMode": "syllables",
+      "pronunciationMode": "forms",
       "pronunciationParts": {
         "american": [
           {
-            "spelling": "rec·ord",
+            "spelling": "record",
             "phonetic": "/ˈrekərd/"
+          },
+          {
+            "spelling": "record",
+            "phonetic": "/rɪˈkɔːrd/"
+          },
+          {
+            "spelling": "recorded",
+            "phonetic": "/rɪˈkɔːrdɪd/"
           }
         ],
         "british": [
           {
-            "spelling": "rec·ord",
+            "spelling": "record",
             "phonetic": "/ˈrekɔːd/"
+          },
+          {
+            "spelling": "record",
+            "phonetic": "/rɪˈkɔːd/"
+          },
+          {
+            "spelling": "recorded",
+            "phonetic": "/rɪˈkɔːdɪd/"
           }
         ]
       },
@@ -27820,8 +27874,8 @@
         {
           "candidateId": "a",
           "teachingSense": "记录",
-          "english": "Please record the meeting minutes.",
-          "chinese": "请记录会议纪要。",
+          "english": "The school keeps a record of each student's attendance.",
+          "chinese": "学校保存每名学生的出勤记录。",
           "highlight": "record"
         },
         {
@@ -27836,13 +27890,15 @@
           "teachingSense": "记录",
           "english": "The scientist recorded the data carefully.",
           "chinese": "科学家仔细记录了数据。",
-          "highlight": "record"
+          "highlight": "recorded"
         }
       ],
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "A 为词头音频对应的名词“记录”，B、C 为动词，C 高亮 recorded。例句、译文与读法已由 claude-haiku-4-5-20251001 独立复核。"
+        ]
       }
     },
     {
@@ -33040,9 +33096,10 @@
         "american": "/əˈmɛrɪkən/",
         "british": "/əˈmɛrɪkən/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "美国(人)的n.美"
+        "美国(人)的",
+        "美"
       ],
       "teachingSenses": [
         "美国(人)的",
@@ -35719,9 +35776,10 @@
         "american": "/tɑːp/",
         "british": "/tɒp/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. adj.",
       "sourceMeanings": [
-        "顶adj .顶部的"
+        "顶",
+        "顶部的"
       ],
       "teachingSenses": [
         "顶",
@@ -36079,9 +36137,10 @@
         "american": "/klɪr/",
         "british": "/klɪə(r)/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. v.",
       "sourceMeanings": [
-        "清楚的v .清除"
+        "清楚的",
+        "清除"
       ],
       "teachingSenses": [
         "清楚的",
@@ -38453,9 +38512,10 @@
         "american": "/əˈloʊn/",
         "british": "/əˈləʊn/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. adv.",
       "sourceMeanings": [
-        "独自的adv .独自",
+        "独自的",
+        "独自",
         "仅仅"
       ],
       "teachingSenses": [
@@ -42327,10 +42387,11 @@
         "american": "/nɪr/",
         "british": "/nɪə/"
       },
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adj.",
       "sourceMeanings": [
         "在… 附近",
-        "接近adj.接近的"
+        "接近",
+        "接近的"
       ],
       "teachingSenses": [
         "在…附近",
@@ -42621,9 +42682,10 @@
     {
       "entryId": "gaokao-frequency-0704-creative",
       "headword": "creative",
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "创造性的n.创意"
+        "创造性的",
+        "创意"
       ],
       "teachingSenses": [
         "创造性的"
@@ -45165,10 +45227,11 @@
         "american": "/bɪˈjɑːnd/",
         "british": "/bɪˈjɒnd/"
       },
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
         "超出",
-        "晚于adv .在另"
+        "晚于",
+        "在另"
       ],
       "teachingSenses": [
         "超出",
@@ -48180,9 +48243,10 @@
     {
       "entryId": "gaokao-frequency-0798-figure",
       "headword": "figure",
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. v.",
       "sourceMeanings": [
-        "数字v.计算",
+        "数字",
+        "计算",
         "认为"
       ],
       "teachingSenses": [
@@ -49607,9 +49671,10 @@
         "american": "/reɪs/",
         "british": "/reɪs/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
-        "和……比赛n.赛跑",
+        "和……比赛",
+        "赛跑",
         "人种"
       ],
       "teachingSenses": [
@@ -54386,9 +54451,10 @@
         "american": "/pəˈtenʃl/",
         "british": "/pəˈtenʃl/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "潜在的n.潜力"
+        "潜在的",
+        "潜力"
       ],
       "teachingSenses": [
         "潜在的",
@@ -55008,8 +55074,8 @@
         {
           "candidateId": "a",
           "teachingSense": "冰",
-          "english": "The ice on the lake is thick enough to walk on.",
-          "chinese": "湖上的冰厚得足以在上面行走。",
+          "english": "There is ice on the lake, so we stay on the shore.",
+          "chinese": "湖面结了冰，所以我们留在岸边。",
           "highlight": "ice"
         },
         {
@@ -55030,7 +55096,9 @@
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "候选 A 按 Owner 批准的新句更新。原独立审查记录对应修订前的例句。"
+        ]
       }
     },
     {
@@ -55332,10 +55400,11 @@
         "american": "/əˈpiːl/",
         "british": "/əˈpiːl/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
         "呼吁",
-        "有吸引力n.恳求",
+        "有吸引力",
+        "恳求",
         "吸引力"
       ],
       "teachingSenses": [
@@ -56560,7 +56629,7 @@
           "teachingSense": "兄弟",
           "english": "The two brothers run a small business together.",
           "chinese": "这两兄弟一起经营一家小生意。",
-          "highlight": "brother"
+          "highlight": "brothers"
         }
       ],
       "independentReview": {
@@ -57749,9 +57818,10 @@
         "american": "/ˈɪmpækt/",
         "british": "/ˈɪmpækt/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. v.",
       "sourceMeanings": [
-        "影响v . (对… )产生影响"
+        "影响",
+        "(对… )产生影响"
       ],
       "teachingSenses": [
         "影响"
@@ -57865,9 +57935,10 @@
         "american": "/ˈiːðər/",
         "british": "/ˈaɪðə(r)/"
       },
-      "partOfSpeech": "pron.",
+      "partOfSpeech": "pron. adv.",
       "sourceMeanings": [
-        "任何一个adv .也"
+        "任何一个",
+        "也"
       ],
       "teachingSenses": [
         "任何一个",
@@ -59586,18 +59657,26 @@
         "内容",
         "满足的"
       ],
-      "pronunciationMode": "syllables",
+      "pronunciationMode": "forms",
       "pronunciationParts": {
         "american": [
           {
-            "spelling": "con·tent",
+            "spelling": "content",
             "phonetic": "/ˈkɑːntent/"
+          },
+          {
+            "spelling": "content",
+            "phonetic": "/kənˈtent/"
           }
         ],
         "british": [
           {
-            "spelling": "con·tent",
+            "spelling": "content",
             "phonetic": "/ˈkɒntent/"
+          },
+          {
+            "spelling": "content",
+            "phonetic": "/kənˈtent/"
           }
         ]
       },
@@ -59627,7 +59706,9 @@
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "A、C 为内容的名词读法，B 为满足的形容词读法。两种读法已由 claude-haiku-4-5-20251001 独立复核。"
+        ]
       }
     },
     {
@@ -61359,10 +61440,11 @@
     {
       "entryId": "gaokao-frequency-1019-cool",
       "headword": "cool",
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. v.",
       "sourceMeanings": [
         "凉的",
-        "酷的v. 冷却"
+        "酷的",
+        "冷却"
       ],
       "teachingSenses": [
         "凉的",
@@ -62011,10 +62093,11 @@
         "american": "/ˈfɜːrðər/",
         "british": "/ˈfɜːðə/"
       },
-      "partOfSpeech": "adj. adv.",
+      "partOfSpeech": "adj. adv. v.",
       "sourceMeanings": [
         "更远",
-        "更进一步v. 增进，促"
+        "更进一步",
+        "增进，促"
       ],
       "teachingSenses": [
         "更远",
@@ -62245,9 +62328,10 @@
     {
       "entryId": "gaokao-frequency-1034-direct",
       "headword": "direct",
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. v.",
       "sourceMeanings": [
-        "直接的v .指引"
+        "直接的",
+        "指引"
       ],
       "teachingSenses": [
         "直接的",
@@ -63495,9 +63579,10 @@
         "american": "/ˈkʌmfərt/",
         "british": "/ˈkʌmfət/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
-        "安慰n .舒服"
+        "安慰",
+        "舒服"
       ],
       "teachingSenses": [
         "安慰",
@@ -64379,9 +64464,10 @@
         "american": "/əˈbʌv/",
         "british": "/əˈbʌv/"
       },
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
-        "在… 上方adv.在上"
+        "在… 上方",
+        "在上"
       ],
       "teachingSenses": [
         "在…上方",
@@ -68245,10 +68331,11 @@
         "american": "/əˈfɪʃəl/",
         "british": "/əˈfɪʃəl/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
         "正式的",
-        "官方的n .官员"
+        "官方的",
+        "官员"
       ],
       "teachingSenses": [
         "正式的",
@@ -68801,9 +68888,9 @@
         {
           "candidateId": "a",
           "teachingSense": "打猎",
-          "english": "In the past, people hunted animals for food and clothing.",
-          "chinese": "过去，人们猎杀动物以获取食物和衣物。",
-          "highlight": "hunted"
+          "english": "Owls hunt mice at night.",
+          "chinese": "猫头鹰夜间捕猎老鼠。",
+          "highlight": "hunt"
         },
         {
           "candidateId": "b",
@@ -68823,7 +68910,9 @@
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "候选 A 按 Owner 批准的新句更新。原独立审查记录对应修订前的例句。"
+        ]
       }
     },
     {
@@ -70788,10 +70877,11 @@
         "american": "/rɪˈvjuː/",
         "british": "/rɪˈvjuː/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
         "复习",
-        "给…写评论n . 复习",
+        "给…写评论",
+        "复习",
         "评论"
       ],
       "teachingSenses": [
@@ -72724,9 +72814,10 @@
         "american": "/ˈkɛmɪkəl/",
         "british": "/ˈkɛmɪkəl/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "化学的n .化学制品"
+        "化学的",
+        "化学制品"
       ],
       "teachingSenses": [
         "化学的",
@@ -73015,9 +73106,10 @@
         "american": "/wenˈevər/",
         "british": "/wenˈevə(r)/"
       },
-      "partOfSpeech": "conj.",
+      "partOfSpeech": "conj. adv.",
       "sourceMeanings": [
-        "每当… 时adv . 究 竟何时"
+        "每当… 时",
+        "究 竟何时"
       ],
       "teachingSenses": [
         "每当…时",
@@ -73896,10 +73988,11 @@
         "american": "/ˈredʒɪstər/",
         "british": "/ˈredʒɪstə/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
         "登记",
-        "注册n.登记"
+        "注册",
+        "登记"
       ],
       "teachingSenses": [
         "登记",
@@ -76995,9 +77088,10 @@
         "american": "/ˈjuːnɪfɔːrm/",
         "british": "/ˈjuːnɪfɔːm/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. adj.",
       "sourceMeanings": [
-        "制服adj. 统一的"
+        "制服",
+        "统一的"
       ],
       "teachingSenses": [
         "制服",
@@ -78203,8 +78297,16 @@
             "phonetic": "/wɪnd/"
           },
           {
+            "spelling": "wind",
+            "phonetic": "/waɪnd/"
+          },
+          {
             "spelling": "wound",
             "phonetic": "/waʊnd/"
+          },
+          {
+            "spelling": "winds",
+            "phonetic": "/waɪndz/"
           }
         ],
         "british": [
@@ -78213,8 +78315,16 @@
             "phonetic": "/wɪnd/"
           },
           {
+            "spelling": "wind",
+            "phonetic": "/waɪnd/"
+          },
+          {
             "spelling": "wound",
             "phonetic": "/waʊnd/"
+          },
+          {
+            "spelling": "winds",
+            "phonetic": "/waɪndz/"
           }
         ]
       },
@@ -78244,7 +78354,9 @@
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "A 为名词“风”，B 是动词过去式 wound，C 是动词第三人称单数 winds。读法已由 claude-haiku-4-5-20251001 独立复核。"
+        ]
       }
     },
     {
@@ -78336,9 +78448,10 @@
         "american": "/ˈnɔːrml/",
         "british": "/ˈnɔːml/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "正常的n .正常"
+        "正常的",
+        "正常"
       ],
       "teachingSenses": [
         "正常的"
@@ -81228,9 +81341,10 @@
     {
       "entryId": "gaokao-frequency-1351-below",
       "headword": "below",
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
-        "低于adv .在下面"
+        "低于",
+        "在下面"
       ],
       "teachingSenses": [
         "低于",
@@ -84243,10 +84357,11 @@
         "american": "/ˈwɪtnəs/",
         "british": "/ˈwɪtnəs/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
         "目击",
-        "看到n. 目击者"
+        "看到",
+        "目击者"
       ],
       "teachingSenses": [
         "目击",
@@ -84952,9 +85067,10 @@
         "american": "/ruːt/",
         "british": "/ruːt/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. v.",
       "sourceMeanings": [
-        "根v. 生根"
+        "根",
+        "生根"
       ],
       "teachingSenses": [
         "根",
@@ -95487,16 +95603,20 @@
         "许可证"
       ],
       "teachingSenses": [
-        "允许",
-        "许可证"
+        "许可证",
+        "允许"
       ],
       "phonetics": {
-        "american": "/pərˈmɪt/",
-        "british": "/pəˈmɪt/"
+        "american": "/ˈpɜːrmɪt/",
+        "british": "/ˈpɜːmɪt/"
       },
       "pronunciationMode": "forms",
       "pronunciationParts": {
         "american": [
+          {
+            "spelling": "permit",
+            "phonetic": "/ˈpɜːrmɪt/"
+          },
           {
             "spelling": "permit",
             "phonetic": "/pərˈmɪt/"
@@ -95515,6 +95635,10 @@
           }
         ],
         "british": [
+          {
+            "spelling": "permit",
+            "phonetic": "/ˈpɜːmɪt/"
+          },
           {
             "spelling": "permit",
             "phonetic": "/pəˈmɪt/"
@@ -95536,16 +95660,16 @@
       "examples": [
         {
           "candidateId": "a",
-          "teachingSense": "允许",
-          "english": "My parents won't permit me to stay out late.",
-          "chinese": "我父母不允许我在外面待到很晚。",
+          "teachingSense": "许可证",
+          "english": "You need a permit to park here.",
+          "chinese": "你需要许可证才能在这里停车。",
           "highlight": "permit"
         },
         {
           "candidateId": "b",
-          "teachingSense": "许可证",
-          "english": "You need a permit to park here.",
-          "chinese": "你需要许可证才能在这里停车。",
+          "teachingSense": "允许",
+          "english": "My parents won't permit me to stay out late.",
+          "chinese": "我父母不允许我在外面待到很晚。",
           "highlight": "permit"
         },
         {
@@ -95559,7 +95683,9 @@
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "A 为词头音频对应的名词“许可证”，B、C 为“允许”的动词读法。例句、译文与读法已由 claude-haiku-4-5-20251001 独立复核。"
+        ]
       }
     },
     {
@@ -97350,10 +97476,11 @@
     {
       "entryId": "gaokao-frequency-1621-tie",
       "headword": "tie",
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
         "系",
-        "拴n. 领带"
+        "拴",
+        "领带"
       ],
       "teachingSenses": [
         "系，拴",
@@ -101928,12 +102055,10 @@
       },
       "partOfSpeech": "n.",
       "sourceMeanings": [
-        "美术馆 z00",
-        "动物园"
+        "美术馆"
       ],
       "teachingSenses": [
-        "美术馆",
-        "动物园"
+        "美术馆"
       ],
       "pronunciationMode": "syllables",
       "pronunciationParts": {
@@ -101954,29 +102079,31 @@
         {
           "candidateId": "a",
           "teachingSense": "美术馆",
-          "english": "We visited the art gallery to see the new exhibition.",
-          "chinese": "我们参观了美术馆去看新展览。",
+          "english": "We spent an hour looking at paintings in the gallery.",
+          "chinese": "我们在美术馆里看了一个小时的画。",
           "highlight": "gallery"
         },
         {
           "candidateId": "b",
-          "teachingSense": "动物园",
-          "english": "The zoo has a gallery where you can view the animals.",
-          "chinese": "动物园有一个可以观看动物的场馆。",
+          "teachingSense": "美术馆",
+          "english": "A local artist is showing her work at the gallery this week.",
+          "chinese": "这周有一位本地艺术家在美术馆展出她的作品。",
           "highlight": "gallery"
         },
         {
           "candidateId": "c",
           "teachingSense": "美术馆",
-          "english": "The gallery is open to the public every day except Monday.",
-          "chinese": "美术馆除周一外每天对公众开放。",
+          "english": "The gallery is closed on Mondays.",
+          "chinese": "这家美术馆每周一闭馆。",
           "highlight": "gallery"
         }
       ],
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "按两条独立的来源行剔除 zoo 串行。三条例句与译文已由 claude-haiku-4-5-20251001 独立复核。"
+        ]
       }
     },
     {
@@ -105860,9 +105987,10 @@
     {
       "entryId": "gaokao-frequency-1764-neither",
       "headword": "neither",
-      "partOfSpeech": "pron.",
+      "partOfSpeech": "pron. adv.",
       "sourceMeanings": [
-        "两者都不adv .也(不)"
+        "两者都不",
+        "也(不)"
       ],
       "teachingSenses": [
         "两者都不",
@@ -106509,9 +106637,10 @@
         "american": "/baɪt/",
         "british": "/baɪt/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
-        "咬n .咬伤"
+        "咬",
+        "咬伤"
       ],
       "teachingSenses": [
         "咬",
@@ -109378,8 +109507,8 @@
         {
           "candidateId": "a",
           "teachingSense": "不管",
-          "english": "Regardless of the weather, we will go hiking.",
-          "chinese": "不管天气如何，我们都要去远足。",
+          "english": "Regardless of the weather, we will hold the meeting indoors.",
+          "chinese": "不管天气如何，我们都会在室内开会。",
           "highlight": "Regardless"
         },
         {
@@ -109400,7 +109529,9 @@
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "候选 A 按 Owner 批准的新句更新。原独立审查记录对应修订前的例句。"
+        ]
       }
     },
     {
@@ -109997,9 +110128,10 @@
         "american": "/brʌʃ/",
         "british": "/brʌʃ/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. v.",
       "sourceMeanings": [
-        "刷子v.刷",
+        "刷子",
+        "刷",
         "擦"
       ],
       "teachingSenses": [
@@ -110876,10 +111008,11 @@
         "american": "/ˈɔːrɪndʒ/",
         "british": "/ˈɒrɪndʒ/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. adj.",
       "sourceMeanings": [
         "橙子",
-        "橙色adj. 橙色的"
+        "橙色",
+        "橙色的"
       ],
       "teachingSenses": [
         "橙子",
@@ -113701,10 +113834,11 @@
         "american": "/skwer/",
         "british": "/skweə/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. adj.",
       "sourceMeanings": [
         "正方形",
-        "广场adj. 方形"
+        "广场",
+        "方形"
       ],
       "teachingSenses": [
         "正方形",
@@ -115920,9 +116054,10 @@
         "american": "/kənˈtempəreri/",
         "british": "/kənˈtempərəri/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "当代的n. 同代人"
+        "当代的",
+        "同代人"
       ],
       "teachingSenses": [
         "当代的",
@@ -116447,9 +116582,10 @@
         "american": "/aɪˈdiːəl/",
         "british": "/aɪˈdɪəl/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "理想的n. 理 想"
+        "理想的",
+        "理 想"
       ],
       "teachingSenses": [
         "理想的",
@@ -118332,9 +118468,10 @@
         "american": "/ˈtreʒər/",
         "british": "/ˈtreʒə/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. v.",
       "sourceMeanings": [
-        "珍 宝v. 珍惜"
+        "珍 宝",
+        "珍惜"
       ],
       "teachingSenses": [
         "珍宝",
@@ -122934,10 +123071,11 @@
         "american": "/skɔːr/",
         "british": "/skɔː/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. v.",
       "sourceMeanings": [
         "二十",
-        "比分v .得分"
+        "比分",
+        "得分"
       ],
       "teachingSenses": [
         "比分",
@@ -123290,9 +123428,10 @@
         "american": "/ˈwɪspər/",
         "british": "/ˈwɪspə/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
-        "低声说n.耳语"
+        "低声说",
+        "耳语"
       ],
       "teachingSenses": [
         "低声说",
@@ -126199,9 +126338,10 @@
     {
       "entryId": "gaokao-frequency-2105-european",
       "headword": "European",
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "欧洲(人)的n . 欧洲人"
+        "欧洲(人)的",
+        "欧洲人"
       ],
       "teachingSenses": [
         "欧洲的",
@@ -129272,9 +129412,10 @@
         "american": "/ˈmæksɪməm/",
         "british": "/ˈmæksɪməm/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "最大的n .最大值"
+        "最大的",
+        "最大值"
       ],
       "teachingSenses": [
         "最大的",
@@ -130763,9 +130904,10 @@
         "american": "/ˈæbstrækt/",
         "british": "/ˈæbstrækt/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "抽象的n .概要"
+        "抽象的",
+        "概要"
       ],
       "teachingSenses": [
         "抽象的",
@@ -132175,9 +132317,10 @@
         "american": "/flæt/",
         "british": "/flæt/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. adj.",
       "sourceMeanings": [
-        "公寓adj .扁平的"
+        "公寓",
+        "扁平的"
       ],
       "teachingSenses": [
         "公寓",
@@ -132642,9 +132785,9 @@
         "american": "/əˌlɔːŋˈsaɪd/",
         "british": "/əˌlɒŋˈsaɪd/"
       },
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
-        "在……旁边adv ."
+        "在……旁边"
       ],
       "teachingSenses": [
         "在……旁边"
@@ -135508,9 +135651,10 @@
         "american": "/toʊst/",
         "british": "/təʊst/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. v.",
       "sourceMeanings": [
-        "烤面包v.烤",
+        "烤面包",
+        "烤",
         "向… 敬酒"
       ],
       "teachingSenses": [
@@ -138028,9 +138172,10 @@
         "american": "/kəˈneɪdiən/",
         "british": "/kəˈneɪdiən/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "加拿大(人)的n. 加拿大人"
+        "加拿大(人)的",
+        "加拿大人"
       ],
       "teachingSenses": [
         "加拿大的",
@@ -143597,10 +143742,10 @@
       },
       "partOfSpeech": "n.",
       "sourceMeanings": [
-        "雪"
+        "雪糕"
       ],
       "teachingSenses": [
-        "雪"
+        "冰淇淋"
       ],
       "pronunciationMode": "forms",
       "pronunciationParts": {
@@ -143628,30 +143773,32 @@
       "examples": [
         {
           "candidateId": "a",
-          "teachingSense": "雪",
-          "english": "The children played in the ice cream snow all afternoon.",
-          "chinese": "孩子们整个下午都在冰淇淋雪里玩耍。",
+          "teachingSense": "冰淇淋",
+          "english": "We bought ice cream after school.",
+          "chinese": "我们放学后买了冰淇淋。",
           "highlight": "ice cream"
         },
         {
           "candidateId": "b",
-          "teachingSense": "雪",
-          "english": "We made a small snowman out of the ice cream snow.",
-          "chinese": "我们用冰淇淋雪堆了一个小雪人。",
+          "teachingSense": "冰淇淋",
+          "english": "The ice cream melted before I could finish it.",
+          "chinese": "我还没吃完，冰淇淋就化了。",
           "highlight": "ice cream"
         },
         {
           "candidateId": "c",
-          "teachingSense": "雪",
-          "english": "The ice cream snow covered the ground like a soft blanket.",
-          "chinese": "冰淇淋雪像柔软的毯子一样覆盖着地面。",
+          "teachingSense": "冰淇淋",
+          "english": "My brother likes chocolate ice cream.",
+          "chinese": "我弟弟喜欢巧克力冰淇淋。",
           "highlight": "ice cream"
         }
       ],
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "来源义为雪糕，教学义为冰淇淋。三条例句与译文已由 claude-haiku-4-5-20251001 独立复核。"
+        ]
       }
     },
     {
@@ -145794,9 +145941,10 @@
         "american": "/ˈdʒuːniər/",
         "british": "/ˈdʒuːniə/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "初级的n. 低职位者"
+        "初级的",
+        "低职位者"
       ],
       "teachingSenses": [
         "初级的",
@@ -149555,9 +149703,10 @@
         "american": "/məˈmɔːriəl/",
         "british": "/məˈmɔːriəl/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "纪念的n. 纪念碑"
+        "纪念的",
+        "纪念碑"
       ],
       "teachingSenses": [
         "纪念的",
@@ -150995,8 +151144,8 @@
         {
           "candidateId": "a",
           "teachingSense": "相反的",
-          "english": "Contrary to popular belief, the earth is not flat.",
-          "chinese": "与普遍看法相反，地球不是平的。",
+          "english": "Contrary to the forecast of rain, the sky stayed clear all day.",
+          "chinese": "天气预报说会下雨，实际一整天都是晴天。",
           "highlight": "Contrary"
         },
         {
@@ -151017,7 +151166,9 @@
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "候选 A 按 Owner 批准的新句更新。原独立审查记录对应修订前的例句。"
+        ]
       }
     },
     {
@@ -162207,9 +162358,10 @@
         "american": "/ˈæmətʃər/",
         "british": "/ˈæmətə/"
       },
-      "partOfSpeech": "adj.",
+      "partOfSpeech": "adj. n.",
       "sourceMeanings": [
-        "业余的n. 业余爱好者"
+        "业余的",
+        "业余爱好者"
       ],
       "teachingSenses": [
         "业余的",
@@ -163645,8 +163797,8 @@
         {
           "candidateId": "a",
           "teachingSense": "公元",
-          "english": "The Roman Empire fell in 476 AD.",
-          "chinese": "罗马帝国于公元476年灭亡。",
+          "english": "The Western Roman Empire fell in 476 AD.",
+          "chinese": "西罗马帝国于公元 476 年灭亡。",
           "highlight": "AD"
         },
         {
@@ -163668,7 +163820,8 @@
         "reviewer": "deepseek-reasoner",
         "status": "approved",
         "notes": [
-          "音标、词形、释义与例句均准确，无需修订。"
+          "音标、词形、释义与例句均准确，无需修订。",
+          "候选 A 按 Owner 批准的新句更新。原独立审查记录对应修订前的例句。"
         ]
       }
     },
@@ -164700,8 +164853,8 @@
         {
           "candidateId": "a",
           "teachingSense": "九十",
-          "english": "The temperature reached ninety degrees in the summer.",
-          "chinese": "夏天温度达到了九十度。",
+          "english": "The temperature reached ninety degrees Fahrenheit in the summer.",
+          "chinese": "夏天气温达到了华氏 90 度。",
           "highlight": "ninety"
         },
         {
@@ -164722,7 +164875,9 @@
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "候选 A 按 Owner 批准的新句更新。原独立审查记录对应修订前的例句。"
+        ]
       }
     },
     {
@@ -174907,9 +175062,10 @@
         "american": "/ˈæsɪd/",
         "british": "/ˈæsɪd/"
       },
-      "partOfSpeech": "n.",
+      "partOfSpeech": "n. adj.",
       "sourceMeanings": [
-        "酸adj .酸的"
+        "酸",
+        "酸的"
       ],
       "teachingSenses": [
         "酸",
@@ -175397,18 +175553,34 @@
         "鞠躬",
         "弓"
       ],
-      "pronunciationMode": "syllables",
+      "pronunciationMode": "forms",
       "pronunciationParts": {
         "american": [
           {
             "spelling": "bow",
             "phonetic": "/baʊ/"
+          },
+          {
+            "spelling": "bowed",
+            "phonetic": "/baʊd/"
+          },
+          {
+            "spelling": "bow",
+            "phonetic": "/boʊ/"
           }
         ],
         "british": [
           {
             "spelling": "bow",
             "phonetic": "/baʊ/"
+          },
+          {
+            "spelling": "bowed",
+            "phonetic": "/baʊd/"
+          },
+          {
+            "spelling": "bow",
+            "phonetic": "/bəʊ/"
           }
         ]
       },
@@ -175438,7 +175610,9 @@
       "independentReview": {
         "reviewer": "deepseek-chat",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "A、C 对应鞠躬 /baʊ/，B 对应弓。读法已由 claude-haiku-4-5-20251001 独立复核。"
+        ]
       }
     },
     {

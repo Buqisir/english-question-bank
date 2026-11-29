@@ -229,9 +229,10 @@
         "american": "/əˈbaʊt/",
         "british": "/əˈbaʊt/"
       },
-      "partOfSpeech": "prep.",
+      "partOfSpeech": "prep. adv.",
       "sourceMeanings": [
-        "关于adv.大约"
+        "关于",
+        "大约"
       ],
       "teachingSenses": [
         "关于",
@@ -407,8 +408,8 @@
       "entryId": "gaokao-frequency-0123-live",
       "headword": "live",
       "phonetics": {
-        "american": "/lɪv/, /laɪv/",
-        "british": "/lɪv/, /laɪv/"
+        "american": "/laɪv/",
+        "british": "/laɪv/"
       },
       "partOfSpeech": "v. adj.",
       "sourceMeanings": [
@@ -418,13 +419,17 @@
         "现场 直播的"
       ],
       "teachingSenses": [
+        "现场直播的",
         "住",
-        "生活",
-        "活的；现场直播的"
+        "生活"
       ],
       "pronunciationMode": "forms",
       "pronunciationParts": {
         "american": [
+          {
+            "spelling": "live",
+            "phonetic": "/laɪv/"
+          },
           {
             "spelling": "live",
             "phonetic": "/lɪv/"
@@ -443,6 +448,10 @@
           }
         ],
         "british": [
+          {
+            "spelling": "live",
+            "phonetic": "/laɪv/"
+          },
           {
             "spelling": "live",
             "phonetic": "/lɪv/"
@@ -464,9 +473,9 @@
       "examples": [
         {
           "candidateId": "a",
-          "teachingSense": "住",
-          "english": "They live in a small town near the coast.",
-          "chinese": "他们住在海边的一个小镇上。",
+          "teachingSense": "现场直播的",
+          "english": "We watched a live concert on TV.",
+          "chinese": "我们在电视上看了一场音乐会的现场直播。",
           "highlight": "live"
         },
         {
@@ -478,16 +487,18 @@
         },
         {
           "candidateId": "c",
-          "teachingSense": "活的；现场直播的",
-          "english": "The live broadcast showed a live animal.",
-          "chinese": "现场直播节目展示了一只活的动物。",
+          "teachingSense": "住",
+          "english": "They live in a small town near the coast.",
+          "chinese": "他们住在海边的一个小镇上。",
           "highlight": "live"
         }
       ],
       "independentReview": {
         "reviewer": "deepseek-reasoner",
         "status": "approved",
-        "notes": []
+        "notes": [
+          "A 对应词头音频的 /laɪv/，义为现场直播的。B、C 为动词 /lɪv/，表示生活和居住。例句、译文与读法已由 claude-haiku-4-5-20251001 独立复核。"
+        ]
       }
     },
     {
@@ -695,10 +706,11 @@
         "american": "/dɪˈzaɪn/",
         "british": "/dɪˈzaɪn/"
       },
-      "partOfSpeech": "v.",
+      "partOfSpeech": "v. n.",
       "sourceMeanings": [
         "设计",
-        "打算n. 设计",
+        "打算",
+        "设计",
         "图案"
       ],
       "teachingSenses": [
@@ -5765,8 +5777,8 @@
         {
           "candidateId": "a",
           "teachingSense": "公元",
-          "english": "The Roman Empire fell in 476 AD.",
-          "chinese": "罗马帝国于公元476年灭亡。",
+          "english": "The Western Roman Empire fell in 476 AD.",
+          "chinese": "西罗马帝国于公元 476 年灭亡。",
           "highlight": "AD"
         },
         {
@@ -5788,7 +5800,8 @@
         "reviewer": "deepseek-reasoner",
         "status": "approved",
         "notes": [
-          "音标、词形、释义与例句均准确，无需修订。"
+          "音标、词形、释义与例句均准确，无需修订。",
+          "候选 A 按 Owner 批准的新句更新。原独立审查记录对应修订前的例句。"
         ]
       }
     },

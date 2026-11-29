@@ -181,7 +181,7 @@ const entries = selectedSources.map((source) => {
     exampleCandidates: candidates,
     visual: {
       key: visualEntry.visualKey,
-      version: visual.version,
+      version: visualEntry.version === 'eqb-original-svg-v1' ? visualEntry.version : visual.version,
       path: visualPath,
       alt: visualEntry.alt,
       ...(visualEntry.binding ? { binding: visualEntry.binding } : {}),

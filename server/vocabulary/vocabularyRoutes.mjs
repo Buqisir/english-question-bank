@@ -136,6 +136,10 @@ function isVocabularyMaterialKind(kind) {
   return VOCABULARY_MATERIAL_KINDS.includes(kind)
 }
 
+function isVocabularyPictureKind(kind) {
+  return kind === 'picture-practice' || kind === 'picture-answer'
+}
+
 function readVocabularyMaterialKinds(input) {
   const kinds = Array.isArray(input.kinds)
     ? [...new Set(input.kinds.map((value) => String(value ?? '').trim()).filter(Boolean))]
@@ -230,6 +234,8 @@ function vocabularyPdfFileName(title, entryCount, accent, kind = 'cards', handwr
   const exportTitle = safeTitle
     .replace(new RegExp(`[·\\s-]*${entryCount}\\s*词$`, 'u'), '')
     .trim() || '生词组'
+  if (kind === 'picture-practice') return '看图说义练习纸.pdf'
+  if (kind === 'picture-answer') return `${exportTitle}-看图说义教师答案.pdf`
   if (kind === 'answer') return `${exportTitle}-教师答案-${entryCount}词.pdf`
   if (kind === 'dictation') {
     return `${exportTitle}-听写纸-${entryCount}词-${accent === 'american' ? '美式' : '英式'}.pdf`
@@ -241,6 +247,7 @@ function vocabularyPdfFileName(title, entryCount, accent, kind = 'cards', handwr
 }
 
 function expectedVocabularyPrintPages(entryCount, kind, handwritingMode = 'standard') {
+  if (kind === 'picture-practice') return undefined // Student sheets paginate after checking the actual images.
   if (kind === 'cards') return Math.ceil(entryCount / 6)
   if (kind === 'handwriting') return Math.ceil(entryCount / (handwritingMode === 'single' ? 10 : 7))
   return Math.ceil(entryCount / 15)
@@ -605,7 +612,7 @@ export function createVocabularyRoutes() {
           db,
           userId,
           readQueryPart(request, 'studentId'),
-          { limit: query.get('limit') },
+          { programId: query.get('programId'), limit: query.get('limit') },
         ))
         context.sendJson(response, 200, { tasks })
       } catch (error) {
@@ -632,7 +639,7 @@ export function createVocabularyRoutes() {
           db,
           userId,
           readQueryPart(request, 'studentId'),
-          { limit: query.get('limit') },
+          { programId: query.get('programId'), limit: query.get('limit') },
         ))
         context.sendJson(response, 200, { records })
       } catch (error) {
@@ -961,7 +968,7 @@ export function createVocabularyRoutes() {
           db,
           userId,
           readQueryPart(request, 'studentId'),
-          { limit: query.get('limit') },
+          { programId: query.get('programId'), limit: query.get('limit') },
         ))
         context.sendJson(response, 200, { records })
       } catch (error) {
@@ -1080,7 +1087,7 @@ export function createVocabularyRoutes() {
         context.sendJson(response, 410, { error: 'vocabulary_word_search_retired', message: '圈词与拼写已停用。' })
         return
       }
-      if (!isVocabularyMaterialKind(kind)) {
+      if (!isVocabularyMaterialKind(kind) && !isVocabularyPictureKind(kind)) {
         context.sendJson(response, 400, { error: 'invalid_vocabulary_pdf_kind', message: '下载类型无效。' })
         return
       }
@@ -1097,7 +1104,7 @@ export function createVocabularyRoutes() {
         }
         const { selectedEntryIds, handwritingMode } = await readOptionalVocabularyPrintOptions(request, context)
         const payload = selectVocabularyPrintEntries(buildVocabularySetPrintPayload(vocabularySet, accent), selectedEntryIds)
-        if (selectedEntryIds || handwritingMode !== 'standard') {
+        if (selectedEntryIds || handwritingMode !== 'standard' || isVocabularyPictureKind(kind)) {
           printJobId = createVocabularyPrintJob(userId, {
             ...payload,
             kind,

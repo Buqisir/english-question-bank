@@ -355,3 +355,42 @@ assert.ok(duplicateRunsUser.prepare("SELECT 1 FROM sqlite_master WHERE type = 'i
 assert.deepEqual(duplicateRunsUser.prepare('PRAGMA foreign_key_check').all(), [])
 duplicateRunsUser.close()
 console.log('PASS duplicate unfinished Runs reconcile to the newest Run without fabricating a frozen Set')
+
+const cappedUser = new DatabaseSync(':memory:')
+ensureUserVocabularyShape(cappedUser)
+cappedUser.exec(`
+  DROP TABLE vocabulary_review_progress;
+  DROP TABLE vocabulary_review_runs;
+  CREATE TABLE vocabulary_review_progress (
+    user_id TEXT NOT NULL, student_id TEXT NOT NULL, program_id TEXT NOT NULL,
+    cursor INTEGER NOT NULL DEFAULT 0, last_target INTEGER NOT NULL DEFAULT 15 CHECK (last_target BETWEEN 1 AND 60),
+    updated_at TEXT NOT NULL, PRIMARY KEY(user_id, student_id, program_id),
+    FOREIGN KEY(user_id, student_id) REFERENCES vocabulary_students(user_id, id) ON DELETE CASCADE
+  );
+  CREATE TABLE vocabulary_review_runs (
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL, student_id TEXT NOT NULL, program_id TEXT NOT NULL,
+    mode TEXT NOT NULL CHECK (mode IN ('main', 'temporary')),
+    target_unfamiliar_count INTEGER NOT NULL CHECK (target_unfamiliar_count BETWEEN 1 AND 60),
+    cursor INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL CHECK (status IN ('active', 'target_reached', 'program_exhausted', 'frozen')),
+    temporary_stage TEXT, temporary_day INTEGER, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    FOREIGN KEY(user_id, student_id) REFERENCES vocabulary_students(user_id, id) ON DELETE CASCADE
+  );
+  INSERT INTO vocabulary_students VALUES ('s', 'u', '学生', '学生', 'today', 'today');
+  INSERT INTO vocabulary_review_progress VALUES ('u', 's', 'p', 42, 60, 'today');
+  INSERT INTO vocabulary_review_runs VALUES ('r', 'u', 's', 'p', 'main', 60, 42, 'active', NULL, NULL, 'today', 'today');
+  INSERT INTO vocabulary_review_decisions VALUES ('r', 'word', 'known', 0, 'today');
+`)
+for (let attempt = 0; attempt < 2; attempt++) ensureUserVocabularyShape(cappedUser)
+for (const [table, column] of [
+  ['vocabulary_review_progress', 'last_target'],
+  ['vocabulary_review_runs', 'target_unfamiliar_count'],
+]) {
+  assert.equal(cappedUser.prepare(`SELECT ${column} AS target FROM ${table} WHERE cursor = 42`).get().target, 60)
+  cappedUser.exec(`UPDATE ${table} SET ${column} = 120`)
+  assert.throws(() => cappedUser.exec(`UPDATE ${table} SET ${column} = 121`), /CHECK constraint failed/u)
+}
+assert.equal(cappedUser.prepare('SELECT verdict FROM vocabulary_review_decisions WHERE run_id = ?').get('r').verdict, 'known')
+assert.deepEqual(cappedUser.prepare('PRAGMA foreign_key_check').all(), [])
+cappedUser.close()
+console.log('PASS existing student-scoped progress and active runs retain decisions and support targets up to 120')

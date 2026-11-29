@@ -1,6 +1,8 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { getVocabularyDictationAnswer } from '../../shared/vocabulary/wordForms.mjs'
 import { applyAmericanVocabularyPhonetics } from './americanPhonetics.mjs'
 
+const REVIEW_WORD_LIMIT = 120
 const ACTIVE_RUN_STATUSES = new Set(['active', 'target_reached', 'program_exhausted'])
 const FORMAL_AUDIO_VOICE = 'eqb-british-teacher-v1'
 const DEFAULT_STUDENT_ID_PREFIX = 'vocabulary-student-default:'
@@ -330,9 +332,8 @@ function projectPublicVocabularyDictationEntry(snapshot) {
     ? [...new Set(snapshot.sourceMeanings.map((meaning) => String(meaning ?? '').trim()).filter(Boolean))].slice(0, 3)
     : []
   const firstPronunciationPart = entry.pronunciationParts?.american?.[0] ?? entry.syllables[0]
-  const answer = entry.pronunciationMode === 'forms'
-    ? String(typeof firstPronunciationPart === 'string' ? firstPronunciationPart : firstPronunciationPart?.spelling ?? '').trim()
-    : entry.headword
+  const answer = getVocabularyDictationAnswer(entry.headword, entry.pronunciationMode,
+    typeof firstPronunciationPart === 'string' ? firstPronunciationPart : firstPronunciationPart?.spelling)
   if (!answer) {
     throw new VocabularyStoreError('这份听写单的冻结快照已损坏。', 500, 'vocabulary_share_snapshot_invalid')
   }
@@ -342,6 +343,7 @@ function projectPublicVocabularyDictationEntry(snapshot) {
     partOfSpeech: entry.partOfSpeech,
     sourceMeanings: sourceMeanings.length ? sourceMeanings : [entry.teachingSense],
     teachingSense: entry.teachingSense,
+    teachingSenses: entry.teachingSenses,
     audio: entry.audio,
     ...(entry.audioVariants ? { audioVariants: entry.audioVariants } : {}),
   }
@@ -368,12 +370,18 @@ function projectFrozenVocabularyEntry(snapshot) {
         candidateId: text(snapshot.exampleSelection?.candidateId),
         version: text(snapshot.exampleSelection?.version),
       }
+  const english = text(example.english)
+  const binding = entry.visual.binding
+  const exampleTextMismatch = binding?.mode === 'sentence-scene'
+    && binding.sentenceId === `candidate-${exampleSelection?.candidateId}`
+    && createHash('sha256').update(english).digest('hex') !== binding.sentenceTextSha256
   return {
     ...entry,
+    ...(exampleTextMismatch ? { visual: { ...entry.visual, exampleTextMismatch: true } } : {}),
     sourceMeanings: sourceMeanings.length ? sourceMeanings : [entry.teachingSense],
     example: {
       ...(exampleSelection ? { candidateId: exampleSelection.candidateId, version: exampleSelection.version } : {}),
-      english: text(example.english),
+      english,
       chinese: text(example.chinese),
       highlight: text(example.highlight),
       reviewStatus: 'approved',
@@ -382,10 +390,10 @@ function projectFrozenVocabularyEntry(snapshot) {
   }
 }
 
-function normalizeTarget(value, fallback = 15) {
+function normalizeTarget(value, fallback = 15, maximum = REVIEW_WORD_LIMIT) {
   const target = value == null ? fallback : Number(value)
-  if (!Number.isInteger(target) || target < 1 || target > 60) {
-    throw new VocabularyStoreError('目标生词数必须是 1–60 的整数。')
+  if (!Number.isInteger(target) || target < 1 || target > maximum) {
+    throw new VocabularyStoreError(`目标生词数必须是 1–${maximum} 的整数。`)
   }
   return target
 }
@@ -849,6 +857,31 @@ function ensureVocabularyShareHistoryShape(db) {
   }
 }
 
+function upgradeVocabularyCountLimits(db, targets, limit) {
+  const schema = db.prepare("SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = ?")
+  const hasOldLimit = ([table, column]) =>
+    new RegExp(`\\b${column}\\s+BETWEEN\\s+1\\s+AND\\s+60\\b`, 'i').test(schema.get(table)?.sql ?? '')
+  if (!targets.some(hasOldLimit)) return
+
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    for (const [table, column, defaultValue] of targets.filter(hasOldLimit)) {
+      // Preserve row IDs and foreign keys while widening the column's check.
+      db.exec(`
+        ALTER TABLE ${table} ADD COLUMN new_count INTEGER NOT NULL DEFAULT ${defaultValue}
+          CHECK (new_count BETWEEN 1 AND ${limit});
+        UPDATE ${table} SET new_count = ${column};
+        ALTER TABLE ${table} DROP COLUMN ${column};
+        ALTER TABLE ${table} RENAME COLUMN new_count TO ${column};
+      `)
+    }
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
+}
+
 export function ensureUserVocabularyShape(db) {
   const currentShapeSql = `
     CREATE TABLE IF NOT EXISTS vocabulary_students (
@@ -868,7 +901,7 @@ export function ensureUserVocabularyShape(db) {
       student_id TEXT NOT NULL,
       program_id TEXT NOT NULL,
       cursor INTEGER NOT NULL DEFAULT 0,
-      last_target INTEGER NOT NULL DEFAULT 15 CHECK (last_target BETWEEN 1 AND 60),
+      last_target INTEGER NOT NULL DEFAULT 15 CHECK (last_target BETWEEN 1 AND ${REVIEW_WORD_LIMIT}),
       updated_at TEXT NOT NULL,
       PRIMARY KEY(user_id, student_id, program_id),
       FOREIGN KEY(user_id, student_id) REFERENCES vocabulary_students(user_id, id) ON DELETE CASCADE
@@ -879,7 +912,7 @@ export function ensureUserVocabularyShape(db) {
       student_id TEXT NOT NULL,
       program_id TEXT NOT NULL,
       mode TEXT NOT NULL CHECK (mode IN ('main', 'temporary')),
-      target_unfamiliar_count INTEGER NOT NULL CHECK (target_unfamiliar_count BETWEEN 1 AND 60),
+      target_unfamiliar_count INTEGER NOT NULL CHECK (target_unfamiliar_count BETWEEN 1 AND ${REVIEW_WORD_LIMIT}),
       cursor INTEGER NOT NULL DEFAULT 0,
       status TEXT NOT NULL CHECK (status IN ('active', 'target_reached', 'program_exhausted', 'frozen')),
       temporary_stage TEXT,
@@ -956,7 +989,7 @@ export function ensureUserVocabularyShape(db) {
       user_id TEXT NOT NULL,
       program_id TEXT NOT NULL,
       cursor INTEGER NOT NULL DEFAULT 0,
-      last_target INTEGER NOT NULL DEFAULT 15 CHECK (last_target BETWEEN 1 AND 60),
+      last_target INTEGER NOT NULL DEFAULT 15 CHECK (last_target BETWEEN 1 AND ${REVIEW_WORD_LIMIT}),
       updated_at TEXT NOT NULL,
       PRIMARY KEY(user_id, program_id)
     );
@@ -1005,7 +1038,7 @@ export function ensureUserVocabularyShape(db) {
           student_id TEXT NOT NULL,
           program_id TEXT NOT NULL,
           cursor INTEGER NOT NULL DEFAULT 0,
-          last_target INTEGER NOT NULL DEFAULT 15 CHECK (last_target BETWEEN 1 AND 60),
+          last_target INTEGER NOT NULL DEFAULT 15 CHECK (last_target BETWEEN 1 AND ${REVIEW_WORD_LIMIT}),
           updated_at TEXT NOT NULL,
           PRIMARY KEY(user_id, student_id, program_id),
           FOREIGN KEY(user_id, student_id) REFERENCES vocabulary_students(user_id, id) ON DELETE CASCADE
@@ -1016,7 +1049,7 @@ export function ensureUserVocabularyShape(db) {
           student_id TEXT NOT NULL,
           program_id TEXT NOT NULL,
           mode TEXT NOT NULL CHECK (mode IN ('main', 'temporary')),
-          target_unfamiliar_count INTEGER NOT NULL CHECK (target_unfamiliar_count BETWEEN 1 AND 60),
+          target_unfamiliar_count INTEGER NOT NULL CHECK (target_unfamiliar_count BETWEEN 1 AND ${REVIEW_WORD_LIMIT}),
           cursor INTEGER NOT NULL DEFAULT 0,
           status TEXT NOT NULL CHECK (status IN ('active', 'target_reached', 'program_exhausted', 'frozen')),
           temporary_stage TEXT,
@@ -1154,6 +1187,10 @@ export function ensureUserVocabularyShape(db) {
     return
   }
 
+  upgradeVocabularyCountLimits(db, [
+    ['vocabulary_review_progress', 'last_target', 15],
+    ['vocabulary_review_runs', 'target_unfamiliar_count', 15],
+  ], REVIEW_WORD_LIMIT)
   db.exec(currentShapeSql)
   const hasOpenRunIndex = db.prepare(`
     SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'idx_vocabulary_review_runs_open'
@@ -1464,6 +1501,10 @@ function rowToEntry(row, sourceTitle, sourceEdition, includeExampleCandidates = 
     storedTeachingSenses,
   )
   const storedVisualBinding = normalizeVocabularyVisualBinding(parseJson(row.visual_binding_json, {}), storedExampleCandidates)
+  const primaryExample = storedExampleCandidates[0]
+  const boundExample = storedVisualBinding?.mode === 'sentence-scene'
+    ? storedExampleCandidates.find((candidate) => `candidate-${candidate.candidateId}` === storedVisualBinding.sentenceId)
+    : null
   const hasStoredPronunciationParts = Array.isArray(storedPronunciationParts?.american)
     && storedPronunciationParts.american.length
     && Array.isArray(storedPronunciationParts?.british)
@@ -1481,17 +1522,30 @@ function rowToEntry(row, sourceTitle, sourceEdition, includeExampleCandidates = 
     syllables: parseJson(row.syllables_json, []),
     ...(hasStoredPronunciationParts ? { pronunciationParts: storedPronunciationParts } : {}),
     example: {
+      candidateId: primaryExample.candidateId,
+      version: primaryExample.version,
       english: row.example_english,
       chinese: row.example_chinese,
       highlight: row.example_highlight,
       reviewStatus: row.example_review_status,
     },
+    ...(boundExample && boundExample !== primaryExample ? {
+      visualExample: {
+        candidateId: boundExample.candidateId,
+        version: boundExample.version,
+        english: boundExample.english,
+        chinese: boundExample.chinese,
+        highlight: boundExample.highlight,
+        reviewStatus: boundExample.reviewStatus,
+      },
+    } : {}),
     visual: {
       key: row.visual_key,
       version: row.visual_version,
       path: row.visual_path,
       alt: row.visual_alt,
       ...(storedVisualBinding ? { binding: storedVisualBinding } : {}),
+      ...(boundExample === primaryExample && row.example_english !== boundExample.english ? { exampleTextMismatch: true } : {}),
     },
     audio: {
       key: row.audio_key,
@@ -1513,11 +1567,6 @@ function rowToEntry(row, sourceTitle, sourceEdition, includeExampleCandidates = 
   })
   const entry = {
     ...projected,
-    example: {
-      ...projected.example,
-      candidateId: storedExampleCandidates[0].candidateId,
-      version: storedExampleCandidates[0].version,
-    },
     phonetics: storedPhonetics?.american && storedPhonetics?.british
       ? storedPhonetics
       : { american: projected.phonetic, british: row.phonetic },
@@ -1826,12 +1875,19 @@ export function getVocabularyReviewRun(userDb, userId, runId) {
 
 export function discardVocabularyReviewRun(userDb, userId, runId) {
   ensureUserVocabularyShape(userDb)
+  const removed = userDb.prepare(`
+    DELETE FROM vocabulary_review_runs
+    WHERE id = ? AND user_id = ? AND status <> 'frozen'
+      AND NOT EXISTS (
+        SELECT 1 FROM vocabulary_review_decisions WHERE run_id = ? AND verdict = 'unfamiliar'
+      )
+  `).run(runId, userId, runId)
+  if (removed.changes) return { ok: true }
   const run = getOwnedRun(userDb, userId, runId)
   if (run.status === 'frozen') {
     throw new VocabularyStoreError('已生成词表的轮次不能丢弃。', 409, 'review_run_frozen')
   }
-  userDb.prepare('DELETE FROM vocabulary_review_runs WHERE id = ? AND user_id = ?').run(run.id, userId)
-  return { ok: true }
+  throw new VocabularyStoreError('本轮已有生词，请先保存生词组。', 409, 'review_run_has_collected_words')
 }
 
 export function getCurrentVocabularyReviewRun(userDb, userId, studentId, programId) {
@@ -1863,31 +1919,31 @@ function computeRunStatus(userDb, bankDb, run, nextCursor) {
 
 export function decideVocabularyReviewEntry({ userDb, bankDb }, userId, runId, input) {
   ensureUserVocabularyShape(userDb)
-  const run = getOwnedRun(userDb, userId, runId)
-  if (!ACTIVE_RUN_STATUSES.has(run.status) || run.status !== 'active') {
-    throw new VocabularyStoreError('这次过词已经结束。', 409, 'review_run_complete')
-  }
-  const entryId = requireNonEmpty(input?.entryId, 'entryId')
-  const verdict = input?.verdict
-  if (verdict !== 'known' && verdict !== 'unfamiliar') {
-    throw new VocabularyStoreError('过词判断必须是 known 或 unfamiliar。')
-  }
-  const scopeConditions = ['program_id = ?', 'source_order > ?']
-  const scopeValues = [run.program_id, run.cursor]
-  const entry = bankDb.prepare(`
-    SELECT id, source_order FROM vocabulary_entries
-    WHERE ${scopeConditions.join(' AND ')} ORDER BY source_order LIMIT 1
-  `).get(...scopeValues)
-  if (!entry) throw new VocabularyStoreError('词条不属于当前词汇课程。', 404, 'entry_not_found')
-  if (entry.id !== entryId) {
-    throw new VocabularyStoreError('只能判断当前词条。', 409, 'review_cursor_mismatch')
-  }
-  const nextDecisionIndex = Number(userDb.prepare(`
-    SELECT COALESCE(MAX(decision_index), -1) + 1 AS value FROM vocabulary_review_decisions WHERE run_id = ?
-  `).get(run.id).value)
-  const timestamp = nowIso()
-  userDb.exec('BEGIN')
+  userDb.exec('BEGIN IMMEDIATE')
   try {
+    const run = getOwnedRun(userDb, userId, runId)
+    if (run.status !== 'active') {
+      throw new VocabularyStoreError('这次过词已经结束。', 409, 'review_run_complete')
+    }
+    const entryId = requireNonEmpty(input?.entryId, 'entryId')
+    const verdict = input?.verdict
+    if (verdict !== 'known' && verdict !== 'unfamiliar') {
+      throw new VocabularyStoreError('过词判断必须是 known 或 unfamiliar。')
+    }
+    const scopeConditions = ['program_id = ?', 'source_order > ?']
+    const scopeValues = [run.program_id, run.cursor]
+    const entry = bankDb.prepare(`
+      SELECT id, source_order FROM vocabulary_entries
+      WHERE ${scopeConditions.join(' AND ')} ORDER BY source_order LIMIT 1
+    `).get(...scopeValues)
+    if (!entry) throw new VocabularyStoreError('词条不属于当前词汇课程。', 404, 'entry_not_found')
+    if (entry.id !== entryId) {
+      throw new VocabularyStoreError('只能判断当前词条。', 409, 'review_cursor_mismatch')
+    }
+    const nextDecisionIndex = Number(userDb.prepare(`
+      SELECT COALESCE(MAX(decision_index), -1) + 1 AS value FROM vocabulary_review_decisions WHERE run_id = ?
+    `).get(run.id).value)
+    const timestamp = nowIso()
     userDb.prepare(`
       INSERT INTO vocabulary_review_decisions (run_id, entry_id, verdict, decision_index, decided_at)
       VALUES (?, ?, ?, ?, ?)
@@ -1912,21 +1968,25 @@ export function decideVocabularyReviewEntry({ userDb, bankDb }, userId, runId, i
     userDb.exec('ROLLBACK')
     throw error
   }
-  return serializeRun(userDb, getOwnedRun(userDb, userId, run.id))
+  return serializeRun(userDb, getOwnedRun(userDb, userId, runId))
 }
 
 export function undoVocabularyReviewDecision({ userDb, bankDb }, userId, runId) {
   ensureUserVocabularyShape(userDb)
-  const run = getOwnedRun(userDb, userId, runId)
-  if (run.status === 'frozen') throw new VocabularyStoreError('已生成生词集，不能撤销。', 409, 'review_run_frozen')
-  const latest = userDb.prepare(`
-    SELECT entry_id, decision_index FROM vocabulary_review_decisions
-    WHERE run_id = ? ORDER BY decision_index DESC LIMIT 1
-  `).get(run.id)
-  if (!latest) return serializeRun(userDb, run)
-  const timestamp = nowIso()
-  userDb.exec('BEGIN')
+  userDb.exec('BEGIN IMMEDIATE')
   try {
+    const run = getOwnedRun(userDb, userId, runId)
+    if (run.status === 'frozen') throw new VocabularyStoreError('已生成生词集，不能撤销。', 409, 'review_run_frozen')
+    const latest = userDb.prepare(`
+      SELECT entry_id, decision_index FROM vocabulary_review_decisions
+      WHERE run_id = ? ORDER BY decision_index DESC LIMIT 1
+    `).get(run.id)
+    if (!latest) {
+      const unchanged = serializeRun(userDb, run)
+      userDb.exec('COMMIT')
+      return unchanged
+    }
+    const timestamp = nowIso()
     userDb.prepare('DELETE FROM vocabulary_review_decisions WHERE run_id = ? AND entry_id = ?').run(run.id, latest.entry_id)
     const latestEntry = bankDb.prepare('SELECT source_order FROM vocabulary_entries WHERE id = ? AND program_id = ?')
       .get(latest.entry_id, run.program_id)
@@ -1945,7 +2005,7 @@ export function undoVocabularyReviewDecision({ userDb, bankDb }, userId, runId) 
     userDb.exec('ROLLBACK')
     throw error
   }
-  return serializeRun(userDb, getOwnedRun(userDb, userId, run.id))
+  return serializeRun(userDb, getOwnedRun(userDb, userId, runId))
 }
 
 export function selectVocabularyExampleCandidate(entry, setId) {
@@ -2023,32 +2083,36 @@ function readVocabularySetRows(userDb, userId, setId) {
 
 export function freezeVocabularySet({ userDb, bankDb }, userId, runId, input = {}) {
   ensureUserVocabularyShape(userDb)
-  const run = getOwnedRun(userDb, userId, runId)
-  const existing = userDb.prepare('SELECT id FROM vocabulary_sets WHERE review_run_id = ? AND user_id = ?').get(run.id, userId)
-  if (existing) return readVocabularySetRows(userDb, userId, existing.id)
-  if (run.status !== 'target_reached' && run.status !== 'program_exhausted') {
-    throw new VocabularyStoreError('达到收词目标或过完整个课程后才能生成生词集。', 409, 'review_run_not_ready')
-  }
-  const decisions = userDb.prepare(`
-    SELECT entry_id FROM vocabulary_review_decisions
-    WHERE run_id = ? AND verdict = 'unfamiliar' ORDER BY decision_index
-  `).all(run.id)
-  if (!decisions.length) throw new VocabularyStoreError('本轮没有可生成的生词。', 409, 'empty_vocabulary_set')
-  const program = getVocabularyProgram(bankDb, run.program_id, { includeExampleCandidates: true })
-  if (!program) throw new VocabularyStoreError('词汇课程不存在。', 404, 'program_not_found')
-  const entriesById = new Map(program.entries.map((entry) => [entry.id, entry]))
-  const id = `vocabulary-set-${randomUUID()}`
-  const snapshots = decisions.map(({ entry_id: entryId }) => {
-    const entry = entriesById.get(entryId)
-    if (!entry) throw new VocabularyStoreError('生词集引用了不存在的词条。', 409, 'vocabulary_entry_drift')
-    return snapshotEntry(entry, id)
-  })
-  const timestamp = nowIso()
-  const title = input?.title == null || String(input.title).trim() === ''
-    ? `${program.title} · ${snapshots.length}词`
-    : normalizeVocabularySetTitle(input.title)
-  userDb.exec('BEGIN')
+  userDb.exec('BEGIN IMMEDIATE')
   try {
+    const run = getOwnedRun(userDb, userId, runId)
+    const existing = userDb.prepare('SELECT id FROM vocabulary_sets WHERE review_run_id = ? AND user_id = ?').get(run.id, userId)
+    if (existing) {
+      const set = readVocabularySetRows(userDb, userId, existing.id)
+      userDb.exec('COMMIT')
+      return set
+    }
+    if (!ACTIVE_RUN_STATUSES.has(run.status)) {
+      throw new VocabularyStoreError('本轮已结束，无法再生成生词组。', 409, 'review_run_not_ready')
+    }
+    const decisions = userDb.prepare(`
+      SELECT entry_id FROM vocabulary_review_decisions
+      WHERE run_id = ? AND verdict = 'unfamiliar' ORDER BY decision_index
+    `).all(run.id)
+    if (!decisions.length) throw new VocabularyStoreError('本轮没有可生成的生词。', 409, 'empty_vocabulary_set')
+    const program = getVocabularyProgram(bankDb, run.program_id, { includeExampleCandidates: true })
+    if (!program) throw new VocabularyStoreError('词汇课程不存在。', 404, 'program_not_found')
+    const entriesById = new Map(program.entries.map((entry) => [entry.id, entry]))
+    const id = `vocabulary-set-${randomUUID()}`
+    const snapshots = decisions.map(({ entry_id: entryId }) => {
+      const entry = entriesById.get(entryId)
+      if (!entry) throw new VocabularyStoreError('生词集引用了不存在的词条。', 409, 'vocabulary_entry_drift')
+      return snapshotEntry(entry, id)
+    })
+    const timestamp = nowIso()
+    const title = input?.title == null || String(input.title).trim() === ''
+      ? `${program.title} · ${snapshots.length}词`
+      : normalizeVocabularySetTitle(input.title)
     userDb.prepare(`
       INSERT INTO vocabulary_sets (id, user_id, student_id, program_id, review_run_id, title, entry_count, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -2059,12 +2123,13 @@ export function freezeVocabularySet({ userDb, bankDb }, userId, runId, input = {
     `)
     snapshots.forEach((snapshot, index) => insertSnapshot.run(id, snapshot.id, index, JSON.stringify(snapshot)))
     userDb.prepare("UPDATE vocabulary_review_runs SET status = 'frozen', updated_at = ? WHERE id = ?").run(timestamp, run.id)
+    const set = readVocabularySetRows(userDb, userId, id)
     userDb.exec('COMMIT')
+    return set
   } catch (error) {
     userDb.exec('ROLLBACK')
     throw error
   }
-  return readVocabularySetRows(userDb, userId, id)
 }
 
 export function createVocabularySetFromEntries({ userDb, bankDb }, userId, input = {}) {
@@ -2614,9 +2679,6 @@ export function createVocabularyMeaningRecallRecord({ userDb }, userId, input = 
   const studentId = requireNonEmpty(input.studentId, '学生档案')
   requireOwnedVocabularyStudent(userDb, userId, studentId)
   const programId = requireNonEmpty(input.programId, '词汇课程')
-  if (programId !== DICTATION_REVIEW_PROGRAM_ID) {
-    throw new VocabularyStoreError('单词复习首版只支持万唯1600词。', 409, 'vocabulary_meaning_recall_program_not_supported')
-  }
   const sourceSetIds = uniqueNonEmptyIds(input.sourceSetIds, '生词组 ID')
   if (!sourceSetIds.length) throw new VocabularyStoreError('词义抽查至少需要一个生词组。')
   const snapshotsByEntry = new Map()
@@ -2788,17 +2850,17 @@ export function getVocabularyMeaningRecallRecord(userDb, userId, recordId) {
   return publicRecord
 }
 
-export function listVocabularyMeaningRecallRecords(userDb, userId, studentId, { limit = null } = {}) {
+export function listVocabularyMeaningRecallRecords(userDb, userId, studentId, { programId = null, limit = null } = {}) {
   ensureUserVocabularyShape(userDb)
   requireOwnedVocabularyStudent(userDb, userId, studentId)
-  const safeLimit = limit == null ? null : Math.max(1, Math.min(5_000, Number(limit) || 100))
-  const rows = safeLimit == null ? userDb.prepare(`
+  const params = [userId, studentId]
+  if (programId != null) params.push(programId)
+  if (limit != null) params.push(Math.max(1, Math.min(5_000, Number(limit) || 100)))
+  const rows = userDb.prepare(`
     SELECT id FROM vocabulary_meaning_recall_records
-    WHERE user_id = ? AND student_id = ? ORDER BY recall_date DESC, updated_at DESC, id DESC
-  `).all(userId, studentId) : userDb.prepare(`
-    SELECT id FROM vocabulary_meaning_recall_records
-    WHERE user_id = ? AND student_id = ? ORDER BY recall_date DESC, updated_at DESC, id DESC LIMIT ?
-  `).all(userId, studentId, safeLimit)
+    WHERE user_id = ? AND student_id = ? ${programId == null ? '' : 'AND program_id = ?'}
+    ORDER BY recall_date DESC, updated_at DESC, id DESC ${limit == null ? '' : 'LIMIT ?'}
+  `).all(...params)
   return rows.map((row) => getVocabularyMeaningRecallRecord(userDb, userId, row.id))
 }
 
@@ -2807,9 +2869,6 @@ export function createVocabularyDictationTask({ userDb, bankDb }, userId, input 
   const studentId = requireNonEmpty(input.studentId, '学生档案')
   requireOwnedVocabularyStudent(userDb, userId, studentId)
   const programId = requireNonEmpty(input.programId, '词汇课程')
-  if (programId !== DICTATION_REVIEW_PROGRAM_ID) {
-    throw new VocabularyStoreError('听写与复习首版只支持万唯1600词。', 409, 'vocabulary_dictation_program_not_supported')
-  }
   const accent = input.accent === 'british' ? 'british' : input.accent === 'american' ? 'american' : null
   if (!accent) throw new VocabularyStoreError('听写任务必须选择美音或英音。')
   const materialLayout = normalizeDictationMaterialLayout(input.materialLayout)
@@ -3014,9 +3073,6 @@ export function createVocabularySetErrorTasks({ userDb, bankDb }, userId, input 
   const studentId = requireNonEmpty(input.studentId, '学生档案')
   requireOwnedVocabularyStudent(userDb, userId, studentId)
   const programId = requireNonEmpty(input.programId ?? DICTATION_REVIEW_PROGRAM_ID, '词汇课程')
-  if (programId !== DICTATION_REVIEW_PROGRAM_ID) {
-    throw new VocabularyStoreError('错词资料首版只支持万唯1600词。', 409, 'vocabulary_set_errors_program_not_supported')
-  }
   const sourceSetIds = uniqueNonEmptyIds(input.sourceSetIds, '生词组 ID')
   if (!sourceSetIds.length) throw new VocabularyStoreError('至少选择一个生词组。')
   const accent = input.accent === 'british' ? 'british' : input.accent === 'american' ? 'american' : null
@@ -3105,19 +3161,17 @@ export function createVocabularySetErrorTasks({ userDb, bankDb }, userId, input 
   return tasks
 }
 
-export function listVocabularyDictationTasks(userDb, userId, studentId, { limit = null } = {}) {
+export function listVocabularyDictationTasks(userDb, userId, studentId, { programId = null, limit = null } = {}) {
   ensureUserVocabularyShape(userDb)
   requireOwnedVocabularyStudent(userDb, userId, studentId)
-  const safeLimit = limit == null ? null : Math.max(1, Math.min(5_000, Number(limit) || 50))
-  const rows = safeLimit == null ? userDb.prepare(`
+  const params = [userId, studentId]
+  if (programId != null) params.push(programId)
+  if (limit != null) params.push(Math.max(1, Math.min(5_000, Number(limit) || 50)))
+  const rows = userDb.prepare(`
     SELECT id FROM vocabulary_dictation_tasks
-    WHERE user_id = ? AND student_id = ?
-    ORDER BY created_at DESC, id DESC
-  `).all(userId, studentId) : userDb.prepare(`
-    SELECT id FROM vocabulary_dictation_tasks
-    WHERE user_id = ? AND student_id = ?
-    ORDER BY created_at DESC, id DESC LIMIT ?
-  `).all(userId, studentId, safeLimit)
+    WHERE user_id = ? AND student_id = ? ${programId == null ? '' : 'AND program_id = ?'}
+    ORDER BY created_at DESC, id DESC ${limit == null ? '' : 'LIMIT ?'}
+  `).all(...params)
   return rows.map((row) => readDictationTaskRows(userDb, userId, row.id))
 }
 
@@ -3463,19 +3517,18 @@ export function restoreVocabularyDictationRecord(userDb, userId, recordId) {
   return serializeDictationRecord(userDb, userId, recordId)
 }
 
-export function listVocabularyDictationRecords(userDb, userId, studentId, { limit = null } = {}) {
+export function listVocabularyDictationRecords(userDb, userId, studentId, { programId = null, limit = null } = {}) {
   ensureUserVocabularyShape(userDb)
   requireOwnedVocabularyStudent(userDb, userId, studentId)
-  const safeLimit = limit == null ? null : Math.max(1, Math.min(5_000, Number(limit) || 100))
-  const rows = safeLimit == null ? userDb.prepare(`
-    SELECT id FROM vocabulary_dictation_records
-    WHERE user_id = ? AND student_id = ?
-    ORDER BY dictation_date DESC, updated_at DESC, id DESC
-  `).all(userId, studentId) : userDb.prepare(`
-    SELECT id FROM vocabulary_dictation_records
-    WHERE user_id = ? AND student_id = ?
-    ORDER BY dictation_date DESC, updated_at DESC, id DESC LIMIT ?
-  `).all(userId, studentId, safeLimit)
+  const params = [userId, studentId]
+  if (programId != null) params.push(programId)
+  if (limit != null) params.push(Math.max(1, Math.min(5_000, Number(limit) || 100)))
+  const rows = userDb.prepare(`
+    SELECT records.id FROM vocabulary_dictation_records AS records
+    JOIN vocabulary_dictation_tasks AS tasks ON tasks.id = records.task_id
+    WHERE records.user_id = ? AND records.student_id = ? ${programId == null ? '' : 'AND tasks.program_id = ?'}
+    ORDER BY records.dictation_date DESC, records.updated_at DESC, records.id DESC ${limit == null ? '' : 'LIMIT ?'}
+  `).all(...params)
   return rows.map((row) => serializeDictationRecord(userDb, userId, row.id))
 }
 
@@ -3596,7 +3649,7 @@ export function updateStudentVocabularyWordFlag(userDb, userId, studentId, progr
 }
 
 export function getSuggestedVocabularyReview(userDb, userId, studentId, programId, target = 20) {
-  const safeTarget = normalizeTarget(target, 20)
+  const safeTarget = normalizeTarget(target, 20, 60)
   const states = getStudentVocabularyReviewStates(userDb, userId, studentId, programId)
   const activePending = states.filter((state) => state.status !== 'improved' && !state.paused)
   const pinned = activePending.filter((state) => state.pinned)
@@ -3724,7 +3777,7 @@ export function getStudentVocabularyMeaningStates(userDb, userId, studentId, pro
 export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, programId, target = 20) {
   ensureUserVocabularyShape(userDb)
   requireOwnedVocabularyStudent(userDb, userId, studentId)
-  const safeTarget = normalizeTarget(target, 20)
+  const safeTarget = normalizeTarget(target, 20, 60)
   const states = getStudentVocabularyMeaningStates(userDb, userId, studentId, programId)
   const statesByEntry = new Map(states.map((state) => [state.id, state]))
   const flags = new Map(userDb.prepare(`

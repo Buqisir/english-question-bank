@@ -17,6 +17,12 @@
       "reviewNote": "The companion DOCX truncates the final character; the complete row was transcribed from PDF page 20."
     },
     {
+      "sourceOrder": 1697,
+      "sourceText": "gallery /'gæləri/ n. 美术馆",
+      "contentTranscription": "source-evidence-correction",
+      "reviewNote": "PDF page 30 has separate gallery and zoo row anchors. The companion DOCX merged the following z00 /zu:/ n. 动物园 into gallery. The independent zoo row at source order 1698 retains that meaning."
+    },
+    {
       "sourceOrder": 1698,
       "sourceText": "zoo /zuː/ n. 动物园",
       "reviewNote": "The companion DOCX spells the headword with zeroes; the complete row was transcribed from PDF page 31."
@@ -30,6 +36,12 @@
       "sourceOrder": 2363,
       "sourceText": "civilization, civilisation /ˌsɪvəlaɪˈzeɪʃn/ n. 文明",
       "reviewNote": "The companion DOCX places the meaning in a following text box; the complete row was transcribed from PDF page 43."
+    },
+    {
+      "sourceOrder": 2401,
+      "sourceText": "ice cream /' aiskri:m/ n. 雪糕",
+      "contentTranscription": "source-evidence-correction",
+      "reviewNote": "The companion DOCX truncates the meaning to 雪. The stored Tesseract reading of the same row on PDF page 43 retains 雪糕, consistent with the headword ice cream."
     }
   ]
 }

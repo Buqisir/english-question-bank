@@ -1,538 +1,301 @@
-/* 过生词跟整站同一张奶绿书桌。墨绿只做顶栏身份，动作用墨。
-   词头 / 音节 / 例句走内容字号，不受工具四级字号改写。打印纸面不改。 */
+/* 过生词的屏幕布局。交互控件、列表与纸面使用 shared-ui 的构件。 */
+@media screen {
+  html:has(.vocabulary-review-page) {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+  }
+}
 
 .vocabulary-review-page {
-  --vocabulary-headword-size: clamp(48px, 6vw, 76px);
+  --vocabulary-headword-size: clamp(44px, 6vw, 68px);
   min-height: 100vh;
   background: var(--eqb-color-bg);
   color: var(--eqb-color-text);
 }
 
-.vocabulary-review-shell {
-  width: min(1440px, 100%);
-  margin: 0 auto;
-  padding: 20px 24px 32px;
+.vocabulary-review-shell,
+.vocabulary-review-page > .topbar {
+  width: min(808px, 100%);
+  margin-inline: auto;
 }
 
-/* 过生词改版第一步（Owner 2026-11-17 定「一屏只突出词卡」）：页头压成一行——左边课程名，右边单词复习、课程、学生、进度横排。
- * 原来右边是 320 宽的竖栏，把内容推到 250px 以下。 */
-.vocabulary-review-heading {
+.vocabulary-review-shell {
+  padding: var(--eqb-space-5);
+}
+
+.vocabulary-review-heading,
+.vocabulary-heading-actions,
+.vocabulary-student-switcher,
+.vocabulary-run-position,
+.vocabulary-run-start-row,
+.vocabulary-progress-fields,
+.vocabulary-progress-explorer-heading,
+.vocabulary-inline-actions,
+.vocabulary-set-head,
+.vocabulary-set-meta,
+.vocabulary-set-actions,
+.vocabulary-set-list-heading,
+.vocabulary-collected-heading,
+.vocabulary-round-actions,
+.vocabulary-stage-meta,
+.vocabulary-stage-meta p {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  gap: var(--eqb-space-2);
 }
 
-.vocabulary-review-heading h1 {
+.vocabulary-review-heading,
+.vocabulary-progress-explorer-heading,
+.vocabulary-set-head,
+.vocabulary-set-list-heading,
+.vocabulary-collected-heading,
+.vocabulary-stage-meta {
+  justify-content: space-between;
+}
+
+.vocabulary-review-heading {
+  margin-bottom: var(--eqb-space-5);
+}
+
+.vocabulary-review-heading:has(> .visually-hidden:only-child) {
   margin: 0;
-  color: var(--eqb-color-text);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-}
-
-.vocabulary-review-heading-note {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.vocabulary-overall-progress {
-  display: grid;
-  grid-template-columns: auto 96px auto;
-  align-items: center;
-  gap: 4px 10px;
 }
 
 .vocabulary-heading-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  min-width: 0;
 }
 
-.vocabulary-student-switcher {
-  display: flex;
-  align-items: end;
-  gap: 8px;
+.vocabulary-heading-actions:has(.vocabulary-program-switcher) {
+  flex: 1;
 }
 
-/* 课程、学生两个下拉和「学生姓名」换成 shared-ui/Field（字段构件第二轮 2026-11-15）：标签、框、焦点归 field.css，
- * 原来这里的 label / select / input 几条（38 高、14 字、深一档的边）删了。这里只留学生下拉在一行里占多宽。 */
-.vocabulary-student-switcher > .vocabulary-student-picker {
-  flex: 1 1 auto;
+.vocabulary-program-switcher {
+  margin-right: auto;
 }
 
-/* 新建学生的表单在一行页头下面另起一行，靠右，不再把标题往下顶。 */
 .vocabulary-student-create {
+  order: 1;
   flex: 1 0 100%;
-  display: flex;
-  justify-content: flex-end;
 }
 
 .vocabulary-student-create > .eqb-field {
-  width: min(360px, 100%);
+  max-width: 360px;
+  margin-left: auto;
 }
 
-/* 「学生姓名」和「保存」一行：框和键都是 36 高，归 TextField 的 trailing。出错那一行归 field.css（字不上红，红只在框边上），
- * 原来这里红字的 p 那条删了。 */
-
-/* 「.vocabulary-overall-progress > span」只管进度那行字。原来写成后代 span，会连「查看 / 调整进度」键（Owner 2026-11-14 决定 #1
- * 换成 Button 以后）里的 .eqb-button-label 也染成淡色 12px/600，盖过 button.css 的淡墨小号；改成只管直接子元素。
- * 特指度不变，仍是 (0,1,1)。 */
-.vocabulary-overall-progress > span {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.vocabulary-review-page progress {
-  width: 100%;
-  height: 6px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 999px;
-  background: var(--surface-strong);
-  color: var(--ink);
-}
-
-.vocabulary-review-page progress::-webkit-progress-bar {
-  border-radius: 999px;
-  background: var(--surface-strong);
-}
-
-.vocabulary-review-page progress::-webkit-progress-value {
-  border-radius: 999px;
-  background: var(--action);
-}
-
-.vocabulary-review-page progress::-moz-progress-bar {
-  border-radius: 999px;
-  background: var(--action);
-}
-
-/* 「查看 / 调整进度」：Owner 2026-11-14 决定 #1 换成 Button 淡墨小号（quiet sm），原来手写的 12px/600 墨色和焦点框删了，
- * 改由 button.css 管。宽屏靠右：右边用负边距抵掉 sm 的右内边距，字的右边还贴齐进度条的右边；
- * 上下各收 --eqb-space-1，抵掉一部分按钮（28）比原来（约 21）高出来的部分。 */
-/* 「查看 / 调整进度」：Button 淡墨小号；一行页头里跟在进度条右边，左右负边距抵掉 sm 的内边距。 */
-.vocabulary-progress-toggle {
-  margin-block: calc(-1 * var(--eqb-space-1));
-  margin-inline: calc(-1 * var(--eqb-space-2));
-}
-
-.vocabulary-progress-explorer button:focus-visible {
-  outline: 2px solid var(--eqb-color-action);
-  outline-offset: 2px;
-}
-
-/* 2026-11-17 过生词改版③（提案 · 单一来源）：选起点面板和开始卡、生词组卡同一套纸面——
- * 白纸、--elev-2、卡片圆角、无描边；词格去掉描边和圆圈，改成底色块；确认条吸在面板底部。 */
-.vocabulary-progress-explorer {
-  position: relative;
-  padding: 28px 32px 0;
-  border-radius: var(--eqb-radius-card);
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-2);
-}
-
-.vocabulary-progress-explorer-heading,
-.vocabulary-progress-current,
-.vocabulary-progress-day-heading,
-.vocabulary-progress-selection {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.vocabulary-progress-explorer-heading {
-  align-items: flex-start;
-}
-
-.vocabulary-progress-explorer-heading h2 {
+.vocabulary-review-heading h1,
+.vocabulary-collected h2,
+.vocabulary-recent-sets h3 {
   margin: 0;
-  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 500;
+}
+
+.vocabulary-run-setup h2,
+.vocabulary-completion-state h2,
+.vocabulary-progress-explorer h2 {
+  margin: 0;
   font-size: 20px;
   font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.vocabulary-progress-explorer-heading p {
-  margin: 6px 0 0;
-  color: var(--eqb-color-text-muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.vocabulary-progress-current {
-  justify-content: flex-start;
-  gap: 10px;
-  margin-top: 20px;
-  color: var(--eqb-color-text-secondary);
-  font-size: 14px;
-}
-
-.vocabulary-progress-current > span {
-  padding: 2px 8px;
-  border-radius: var(--eqb-radius-badge);
-  background: var(--eqb-color-bg);
-  color: var(--eqb-color-text-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.vocabulary-progress-current strong {
-  color: var(--eqb-color-text);
-  font-weight: 600;
-}
-
-.vocabulary-progress-weeks {
-  display: flex;
-  gap: 6px;
-  margin: 20px -2px 0;
-  padding: 2px 2px 6px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-
-.vocabulary-progress-weeks button {
-  flex: 0 0 auto;
-  min-height: 32px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--eqb-radius-pill);
-  background: var(--eqb-color-bg);
-  color: var(--eqb-color-text-secondary);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.vocabulary-progress-weeks button:hover {
-  background: var(--eqb-color-state-hover);
-}
-
-.vocabulary-progress-weeks button.is-selected {
-  background: var(--eqb-color-action);
-  color: var(--eqb-color-paper);
-}
-
-.vocabulary-progress-days {
-  display: grid;
-  gap: 4px;
-  margin-top: 8px;
-  padding-bottom: 28px;
-}
-
-.vocabulary-progress-day {
-  min-width: 0;
-  padding-top: 16px;
-}
-
-.vocabulary-progress-day-heading {
-  justify-content: flex-start;
-  gap: 8px;
-}
-
-.vocabulary-progress-day-heading > div {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.vocabulary-progress-day-heading h3 {
-  margin: 0;
-  color: var(--eqb-color-text);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.vocabulary-progress-day-heading span,
-.vocabulary-progress-day-heading small {
-  color: var(--eqb-color-text-muted);
-  font-size: 12px;
-}
-
-.vocabulary-progress-day-heading small {
-  color: var(--eqb-color-text-faint);
-}
-
-.vocabulary-progress-words {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.vocabulary-progress-word {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 6px 10px 6px 8px;
-  border: 0;
-  border-radius: var(--eqb-radius-control);
-  background: var(--eqb-color-bg);
-  color: var(--eqb-color-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--motion-state), box-shadow var(--motion-state);
-}
-
-.vocabulary-progress-word:hover {
-  background: var(--eqb-color-state-hover);
-}
-
-.vocabulary-progress-word strong {
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.vocabulary-progress-word-order {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--eqb-color-text-faint);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.vocabulary-progress-word-state {
+.vocabulary-context-student,
+.vocabulary-stage-meta p,
+.vocabulary-run-position p,
+.vocabulary-completion-state > p,
+.vocabulary-round-actions > span,
+.vocabulary-progress-current,
+.vocabulary-set-meta,
+.vocabulary-set-list-heading,
+.vocabulary-collected h2,
+.vocabulary-direct-set p,
+.vocabulary-recent-sets h3 {
+  margin: 0;
   color: var(--eqb-color-text-muted);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--eqb-font-size-control);
 }
 
-.vocabulary-progress-word.is-processed {
-  background: transparent;
-  color: var(--eqb-color-text-faint);
-}
-
-.vocabulary-progress-word.is-processed:hover {
-  background: var(--eqb-color-state-hover);
-}
-
-.vocabulary-progress-word.is-processed .vocabulary-progress-word-order {
-  color: var(--eqb-color-text-muted);
-}
-
-.vocabulary-progress-word.is-current .vocabulary-progress-word-order {
-  color: var(--eqb-color-text);
-  font-weight: 600;
-}
-
-.vocabulary-progress-word.is-current {
-  box-shadow: inset 0 0 0 1px var(--eqb-color-border-strong);
-}
-
-.vocabulary-progress-word.is-selected,
-.vocabulary-progress-word.is-selected:hover {
-  background: var(--eqb-color-paper);
-  box-shadow: inset 0 0 0 2px var(--eqb-color-action);
-}
-
-.vocabulary-progress-word.is-selected .vocabulary-progress-word-order,
-.vocabulary-progress-word.is-selected .vocabulary-progress-word-state {
-  color: var(--eqb-color-text);
-}
-
-/* 确认条：吸在面板底部（滚动时一直在视口里），上沿一条发丝和面板分开。 */
-.vocabulary-progress-selection {
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
-  margin: 0 -32px;
-  padding: 14px 32px;
-  border-top: 1px solid var(--eqb-color-border);
-  border-radius: 0 0 var(--eqb-radius-card) var(--eqb-radius-card);
-  background: var(--eqb-color-paper);
-}
-
-.vocabulary-progress-selection > div {
+.vocabulary-run-setup,
+.vocabulary-completion-state,
+.vocabulary-review-stage,
+.vocabulary-set-panel {
   display: grid;
-  gap: 2px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--eqb-space-4);
   min-width: 0;
 }
 
-.vocabulary-progress-selection strong {
-  color: var(--eqb-color-text);
-  font-size: 15px;
-  font-weight: 600;
+.vocabulary-run-setup {
+  justify-items: start;
 }
 
-/* 只管左边说明文字里的 span，不碰按钮里的 .eqb-button-label。 */
-.vocabulary-progress-selection > div span,
-.vocabulary-progress-selection small {
+.vocabulary-run-position {
+  margin-top: calc(-1 * var(--eqb-space-3));
+}
+
+.vocabulary-run-start-row {
+  align-items: end;
+  column-gap: var(--eqb-space-5);
+}
+
+.vocabulary-run-target {
+  width: 96px;
+}
+
+.vocabulary-run-start-row .vocabulary-review-accent-control .eqb-field-body {
+  min-height: 36px;
+  align-items: center;
+}
+
+.vocabulary-direct-set,
+.vocabulary-recent-sets {
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--eqb-space-4);
+}
+
+.vocabulary-direct-set {
+  border-top: 1px solid var(--eqb-color-border);
+  padding-top: var(--eqb-space-3);
+}
+
+.vocabulary-direct-set > .eqb-button {
+  margin-left: calc(-1 * var(--eqb-space-3));
+}
+
+.vocabulary-direct-set > [aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+#vocabulary-direct-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--eqb-space-3);
+  margin-top: var(--eqb-space-2);
+}
+
+.vocabulary-direct-set-input {
+  width: 100%;
+}
+
+.vocabulary-direct-set-feedback p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-3);
+}
+
+.vocabulary-direct-set-feedback small {
   color: var(--eqb-color-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.vocabulary-progress-selection small {
-  color: var(--eqb-color-danger-text);
+.vocabulary-recent-sets h3 {
+  margin-bottom: var(--eqb-space-2);
 }
 
-/* 进度改好以后的那一行：样子归 shared-ui/Notice（2026-11-15，原来是墨色 600 字）。这里只留上面隔 12（原来 14，取最近的间距档）。
- * 覆盖：本条 (0,2,0) 盖过 .eqb-notice (0,1,0) 的 margin: 0。 */
-.eqb-notice.vocabulary-progress-status {
-  margin-top: var(--eqb-space-3);
+.vocabulary-recent-set-list .eqb-row {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-3);
+}
+
+.vocabulary-recent-set-list .eqb-row > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.vocabulary-recent-set-list strong,
+.vocabulary-recent-set-list small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.vocabulary-recent-set-list strong {
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 500;
+}
+
+.vocabulary-recent-set-list :is(small, .eqb-row > span, svg) {
+  color: var(--eqb-color-text-muted);
 }
 
 .vocabulary-review-layout {
   display: grid;
-  gap: 20px;
-  width: min(760px, 100%);
-  margin: 0 auto;
+  gap: var(--eqb-space-5);
 }
 
-/* ---------- 过词屏（过生词改版第一步，Owner 2026-11-17）：一列居中，词卡是主角 ---------- */
-.vocabulary-review-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.vocabulary-stage-meta p {
+  gap: var(--eqb-space-3);
 }
 
-.vocabulary-stage-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.vocabulary-run-crumb {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin: 0;
-}
-
-.vocabulary-run-crumb > svg {
-  color: var(--eqb-color-text-faint);
-}
-
-.vocabulary-run-crumb > span + span:not(:first-of-type)::before {
-  content: "·";
-  margin-right: 8px;
-  color: var(--eqb-color-text-faint);
-}
-
-.vocabulary-run-crumb > svg + span::before {
-  content: none !important;
-}
-
-.vocabulary-stage-pause {
-  margin-right: calc(-1 * var(--eqb-space-2));
-}
-
-/* 收下进度：一条细条，左边「收下 n / 目标」。 */
-.vocabulary-run-collect {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.vocabulary-run-collect > span {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.vocabulary-run-collect strong {
-  color: var(--eqb-color-text);
-  font-weight: 600;
-}
-
-.vocabulary-run-collect > progress {
-  flex: 1 1 auto;
-  height: 4px;
-}
-
-/* 词卡：白纸、e2 影子、12px 圆角（同站上的卡片）。ⓘ 挂在右上角。 */
 .vocabulary-word-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 36px 40px 32px;
-  border-radius: var(--eqb-radius-card);
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-2);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  min-height: clamp(220px, 34vh, 320px);
+  gap: var(--eqb-space-5);
 }
 
 .vocabulary-word-block {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px 14px;
-  margin: 0 0 24px;
+  gap: var(--eqb-space-1);
+  width: calc(100% - 64px);
   text-align: center;
 }
 
 .vocabulary-word-block h2 {
-  flex: 1 0 100%;
-  margin: 0;
-  color: var(--ink-strong);
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0 0 var(--eqb-space-2);
+  color: var(--eqb-color-text);
   font-size: var(--vocabulary-headword-size);
-  font-weight: 650;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .vocabulary-word-block > span {
-  color: var(--muted);
-  font-size: 14px;
-  font-style: italic;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-control);
 }
 
-/* 「重播」：Button 次要灰中号。键帽在 Button 的字标签里：标签为了省略号是 overflow: hidden，键帽是行内框时上下边会被裁掉，
- * 所以排成 inline-block 撑开行高。 */
-.vocabulary-word-replay kbd {
-  display: inline-block;
-  margin-left: calc(var(--eqb-space-1) * 1.5);
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--eqb-color-desk);
-  color: var(--muted);
-  font: inherit;
-  font-size: 12px;
+.vocabulary-word-card > .vocabulary-entry-info-toggle {
+  position: absolute;
+  top: var(--eqb-space-2);
+  right: var(--eqb-space-2);
 }
 
-/* 没看提示：虚线框，提醒先让孩子自己认。点它等于「看提示」。 */
-.vocabulary-reveal-prompt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 8px;
-  width: min(520px, 100%);
-  min-height: 200px;
-  margin: 0 auto;
-  border: 1.5px dashed var(--eqb-color-border-strong);
-  border-radius: var(--eqb-radius-card);
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
+.vocabulary-decision-main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--eqb-space-3);
+  width: min(360px, calc(100% - var(--eqb-space-5) * 2));
 }
 
-.vocabulary-reveal-prompt:hover {
-  border-color: var(--eqb-color-text-faint);
-  color: var(--eqb-color-text);
+.vocabulary-decision-main kbd {
+  margin-left: var(--eqb-space-2);
+  font-family: inherit;
+  font-weight: 400;
+  font-size: var(--eqb-font-size-xs);
+}
+
+.vocabulary-round-actions > :first-child {
+  margin-right: auto;
+}
+
+.vocabulary-round-actions > .eqb-button:first-child {
+  margin-left: calc(-1 * var(--eqb-space-2));
 }
 
 /* 看了提示：左图右字，不再是一整块灰底。 */
@@ -546,6 +309,17 @@
 
 .vocabulary-revealed-card:not(:has(.vocabulary-visual)) {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.vocabulary-hint-scene {
+  min-width: 0;
+  order: -1;
+}
+
+.vocabulary-hint-scene .vocabulary-example {
+  margin-top: var(--eqb-space-3);
+  padding-top: 0;
+  border-top: 0;
 }
 
 .vocabulary-review-stage .vocabulary-visual {
@@ -707,30 +481,6 @@
   font-size: 13px;
 }
 
-/* ⓘ 老师信息：右上角一个淡墨小键，点开一块浮层（e3 影子），点外面或 Esc 关。 */
-.vocabulary-entry-info {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-}
-
-.vocabulary-entry-info-toggle {
-  color: var(--eqb-color-text-faint);
-}
-
-.vocabulary-entry-info-panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 5;
-  width: max-content;
-  max-width: 280px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-3);
-}
-
 .vocabulary-entry-info-panel dl {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -754,430 +504,75 @@
   font-weight: 600;
 }
 
-/* 判断键：两大（认识 / 不认识收下）两小（上一个 / 看提示）。快捷键帽照旧。 */
-.vocabulary-decision-controls {
+
+.vocabulary-progress-current {
+  margin-block: var(--eqb-space-2) var(--eqb-space-5);
+}
+
+.vocabulary-progress-fields {
+  gap: var(--eqb-space-4);
+}
+
+.vocabulary-progress-words {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: var(--eqb-space-1);
+  margin-block: var(--eqb-space-4);
 }
 
-.vocabulary-decision-main {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.vocabulary-decision-minor {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 4px;
-}
-
-.vocabulary-control {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-}
-
-.vocabulary-control-known,
-.vocabulary-control-unfamiliar {
-  min-height: 56px;
-  padding: 0 16px;
-  border-radius: var(--eqb-radius-control);
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.vocabulary-control-known {
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-1);
-  color: var(--eqb-color-text);
-}
-
-.vocabulary-control-known:hover:not(:disabled) {
-  /* 白底键：白底留着，上面叠一层灰态底。 */
-  background-image: linear-gradient(var(--eqb-color-state-hover), var(--eqb-color-state-hover));
-}
-
-.vocabulary-control-unfamiliar {
-  background: var(--eqb-color-action);
-  color: var(--eqb-color-paper);
-}
-
-.vocabulary-control-unfamiliar:hover:not(:disabled) {
-  background: var(--eqb-color-action-hover);
-}
-
-.vocabulary-control-back,
-.vocabulary-control-reveal {
-  min-height: 32px;
-  padding: 0 8px;
-  border-radius: var(--eqb-radius-control);
-  background: transparent;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.vocabulary-control-back:hover:not(:disabled),
-.vocabulary-control-reveal:hover:not(:disabled) {
-  background: var(--eqb-color-state-hover);
-  color: var(--eqb-color-text);
-}
-
-/* 第一个词「上一个」按不了：只留位置，不显示。 */
-.vocabulary-control-back:disabled {
-  visibility: hidden;
-}
-
-.vocabulary-control kbd {
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: var(--eqb-color-desk);
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 11px;
-  line-height: 1;
-}
-
-.vocabulary-control-unfamiliar kbd {
-  background: rgb(255 255 255 / 0.14);
-  color: rgb(255 255 255 / 0.8);
-}
-
-/* 本轮生词：词卡下面一排小标签（原来是右栏一整列）。 */
-.vocabulary-collected-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.vocabulary-collected-copy {
-  margin-right: calc(-1 * var(--eqb-space-2));
-}
-
-.vocabulary-collected-heading {
-  min-height: 32px;
-}
-
-.vocabulary-collected-heading h2 {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.vocabulary-collected-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.vocabulary-collected-list li {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  min-height: 28px;
-  padding: 4px 10px;
-  border-radius: var(--eqb-radius-pill);
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-1);
-}
-
-.vocabulary-collected-list strong {
-  color: var(--ink-strong);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.vocabulary-collected-list small {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* ---------- 开始页、收满、生词组（过生词改版第二步，Owner 2026-11-17）：都是居中的白卡，和过词屏的词卡同一套 ---------- */
-.vocabulary-run-setup,
-.vocabulary-completion-state,
-.vocabulary-set-panel {
-  width: min(560px, 100%);
-  margin: 8px auto 0;
-  padding: 32px;
-  border-radius: var(--eqb-radius-card);
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-2);
-}
-
-.vocabulary-run-setup,
-.vocabulary-completion-state {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  text-align: center;
-}
-
-.vocabulary-set-panel {
-  width: min(720px, 100%);
-  padding: 28px 32px;
-}
-
-.vocabulary-run-setup > svg,
-.vocabulary-completion-state > svg {
-  color: var(--ink);
-}
-
-.vocabulary-run-setup h2,
-.vocabulary-completion-state h2 {
-  margin: 14px 0 6px;
-  color: var(--eqb-color-text);
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.vocabulary-run-setup p,
-.vocabulary-completion-state > p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-/* 过词开始页的灰块（等待第五轮 2026-11-15，RunSetupSkeleton）：容器和各段用开始页同一套 class，这里只管灰块怎么坐进去。
- * 覆盖：放在字的位置（h2、h3、p、span）的灰块，(0,2,1) 盖过 waiting.css .eqb-skeleton (0,1,0) 的 display: block——
- * 改成行内块，那一行的高度仍由真规则的字号、行高给，和有字时一样高。 */
-.vocabulary-run-skeleton :is(h2, h3, p, span) > .eqb-skeleton {
-  display: inline-block;
-  vertical-align: middle;
-}
-
-/* 右上那一栏的灰块（等待第六轮 2026-11-15，HeadingActionsSkeleton）：容器和各段用真栏同一套 class，这里只管灰块怎么坐进去。
- * 门槛内（还不到 300ms）这一栏照样占着位置、只是看不见，下面开始页那块不会在 300ms 时被推下去。 */
-.vocabulary-heading-skeleton:not([data-shown]) {
-  visibility: hidden;
-}
-
-/* 大号淡底键（「单词复习」「新建学生」）的位置：和大号键一样高（36，button.css .eqb-button[data-size='lg']）、一样的左右内衬，
- * 灰块放在键上字的位置、居中（「单词复习」在栏里撑满一行，字居中，和真键一样）。 */
-.vocabulary-heading-skeleton-key {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 var(--eqb-space-3);
-}
-
-/* 「查看 / 调整进度」（小号淡墨键，28 高、左右内衬 8，button.css .eqb-button[data-size='sm']）的位置；靠右、上下收边由真键那条
- * .vocabulary-progress-toggle 给（同一个 class）。 */
-.vocabulary-heading-skeleton-toggle {
-  display: flex;
-  align-items: center;
-  height: 28px;
-  padding: 0 var(--eqb-space-2);
-}
-
-/* 开始页里的字段整块居中排字，标签和说明要靠左：本条 (0,2,0) 覆盖外层 text-align: center（继承来的）。 */
-.vocabulary-run-setup .eqb-field {
+.vocabulary-progress-words > .eqb-button {
+  justify-content: flex-start;
   text-align: left;
 }
 
-/* 目标生词数和读音一排，底对齐。 */
-.vocabulary-run-start-row {
-  display: flex;
-  align-items: end;
-  justify-content: center;
-  gap: 16px;
-  width: 100%;
-  margin-top: 24px;
+@media (pointer: coarse) {
+  .vocabulary-progress-words {
+    gap: var(--eqb-space-2);
+  }
 }
 
-.vocabulary-run-target {
-  width: 120px;
+.vocabulary-progress-word small {
+  font-size: var(--eqb-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  margin-right: var(--eqb-space-2);
 }
 
-/* 分段键 32 高、输入框 36 高：分段那一格撑到 36、竖着居中，两个标签就在同一条线上。 */
-.vocabulary-run-start-row .vocabulary-review-accent-control .eqb-field-body {
-  min-height: 36px;
-  align-items: center;
-}
-
-.vocabulary-run-skeleton .vocabulary-run-start-row > .eqb-field:not(.vocabulary-run-target) {
-  flex: 0 0 auto;
-}
-
-.vocabulary-run-start {
-  width: 100%;
-  margin-top: 20px;
-}
-
-/* 从哪个词开始：一行淡字，「换一个」打开选起点。 */
-.vocabulary-run-setup .vocabulary-run-from {
+.vocabulary-progress-selection {
+  position: sticky;
+  bottom: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 2px 4px;
-  min-height: 28px;
-  margin-top: 10px;
-  font-size: 13px;
-}
-
-.vocabulary-run-from strong {
-  color: var(--eqb-color-text);
-  font-weight: 600;
-}
-
-/* 已有单词直接生成：分隔线下面一段，字小一号，不和上面的主线抢。 */
-.vocabulary-direct-set {
-  width: 100%;
-  margin-top: 28px;
-  padding-top: 24px;
+  justify-content: space-between;
+  gap: var(--eqb-space-4);
+  padding-block: var(--eqb-space-4);
+  background: var(--eqb-color-bg);
   border-top: 1px solid var(--eqb-color-border);
-  text-align: left;
 }
 
-.vocabulary-direct-set-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.vocabulary-direct-set-heading h3 {
-  margin: 0;
-  color: var(--eqb-color-text);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.vocabulary-direct-set-heading span {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.vocabulary-run-setup .vocabulary-direct-set-input {
-  width: 100%;
-  margin: 12px 0;
-}
-
-.vocabulary-direct-set-feedback {
+.vocabulary-progress-selection > div {
   display: grid;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.vocabulary-direct-set-feedback p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.vocabulary-direct-set-feedback strong {
-  color: var(--ink-strong);
-  font-weight: 600;
-}
-
-.vocabulary-direct-set-feedback small {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-/* 最近生词组：一行一张小纸（e1 影子），不再是描边框。 */
-.vocabulary-recent-sets {
-  width: 100%;
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid var(--eqb-color-border);
-  text-align: left;
+.vocabulary-progress-selection span,
+.vocabulary-progress-selection small {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
 }
 
-.vocabulary-recent-sets > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+.vocabulary-progress-selection small {
+  color: var(--eqb-color-danger-text);
 }
 
-.vocabulary-recent-sets h3 {
-  margin: 0;
+.vocabulary-collected-list {
+  padding-left: var(--eqb-space-5);
+  color: var(--eqb-color-text-muted);
+}
+
+.vocabulary-collected-list li strong {
+  margin-right: var(--eqb-space-2);
   color: var(--eqb-color-text);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.vocabulary-recent-sets > div > span {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.vocabulary-recent-set-list {
-  --fh-radius: 8px;
-  display: grid;
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.vocabulary-recent-sets button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: var(--eqb-radius-control);
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-1);
-  color: var(--muted);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.vocabulary-recent-sets button:hover {
-  box-shadow: var(--elev-2);
-}
-
-.vocabulary-recent-sets button > span:first-child {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-
-.vocabulary-recent-sets button > span:last-child {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.vocabulary-recent-sets strong {
-  color: var(--ink-strong);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.vocabulary-recent-sets small,
-.vocabulary-recent-sets button > span:last-child {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.vocabulary-recent-sets small {
-  display: -webkit-box;
-  overflow: hidden;
-  line-height: 1.45;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 /* 词表（收满和生词组共用）：一行一个词，左词右义，编号淡字。 */
@@ -1203,11 +598,12 @@
 
 .vocabulary-set-list li::before {
   content: counter(vocabulary-set);
-  color: var(--eqb-color-text-faint);
+  color: var(--eqb-color-text-muted);
   font-size: 12px;
 }
 
 .vocabulary-set-list strong {
+  overflow-wrap: anywhere;
   color: var(--ink-strong);
   font-weight: 600;
 }
@@ -1217,448 +613,96 @@
   font-size: 14px;
 }
 
-.vocabulary-completion-state .vocabulary-set-list {
-  margin-top: 24px;
-}
-
-.vocabulary-completion-primary {
-  min-width: 220px;
-  margin-top: 24px;
-}
-
-.vocabulary-completion-minor {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-top: 8px;
-}
-
-/* 生词组卡：书签图标 + 能改名的大字标题。名字框平时不画框，指上去垫一层底，点进去才有焦点圈。 */
 .vocabulary-set-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink);
+  justify-content: flex-start;
 }
 
-.vocabulary-set-head > svg {
-  flex: 0 0 auto;
-}
-
-.vocabulary-set-title-control {
-  flex: 1 1 auto;
+.vocabulary-set-head h2 {
   min-width: 0;
-}
-
-/* 覆盖：(0,3,0) 盖过 field.css 大号 .eqb-field-control[data-size='lg'] 和窄屏那条 (0,2,0) 的字号、高、边。 */
-.vocabulary-set-title-control .eqb-field-control[data-size] {
-  height: 40px;
-  padding: 0 6px;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  color: var(--ink-strong);
-  font-size: 20px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--eqb-font-size-lg);
   font-weight: 600;
 }
 
-.vocabulary-set-title-control .eqb-field-control[data-size]:hover:not(:focus-visible) {
-  background: var(--eqb-color-state-hover);
+.vocabulary-set-head > :last-child {
+  margin-left: auto;
 }
 
 .vocabulary-set-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-  min-height: 28px;
-  margin: 0 0 20px 38px;
-  color: var(--muted);
-  font-size: 13px;
+  margin-top: calc(-1 * var(--eqb-space-3));
 }
 
 .vocabulary-set-share-on {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  color: var(--eqb-color-accent);
+  gap: var(--eqb-space-1);
+}
+
+.vocabulary-download-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--eqb-space-4);
+}
+
+.vocabulary-download-options > .vocabulary-inline-actions {
+  grid-column: 1 / -1;
 }
 
 .vocabulary-set-list-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 32px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* 一排动作：读音、下载（主键）、两种练习；最右边是「返回」或「接着过下一轮」。 */
-.vocabulary-set-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.vocabulary-set-actions-spacer {
-  flex: 1 1 0;
-}
-
-.vocabulary-set-actions .vocabulary-print-accent-control {
-  width: auto;
-  margin: 0;
-}
-
-/* 下载菜单：往下开、左边对齐，一项一行，右边「另存为…」。 */
-.vocabulary-download-menu {
-  position: relative;
-}
-
-.vocabulary-download-menu > #vocabulary-download-options {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 30;
-  display: grid;
-  width: 360px;
-  padding: 6px;
-  border-radius: var(--eqb-radius-control);
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-3);
-}
-
-.vocabulary-download-option {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 2px;
-}
-
-#vocabulary-download-options.fluid-hover-list {
-  --fh-radius: var(--eqb-radius-control);
-}
-
-.vocabulary-download-option.is-bundle {
-  margin-top: 4px;
-  padding-top: 4px;
-  border-top: 1px solid var(--eqb-color-border);
-}
-
-.vocabulary-download-menu > #vocabulary-download-options button {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--ink-strong);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
-}
-
-/* 覆盖：(1,2,1) 盖过上一条 #… button (1,1,1) 的 inline-flex，名字和说明上下两行。 */
-#vocabulary-download-options .vocabulary-download-option > button:first-child {
-  display: grid;
-  align-content: center;
-  justify-items: start;
-}
-
-.vocabulary-download-option > button:first-child strong {
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.vocabulary-download-option > button:first-child span {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.vocabulary-download-menu > #vocabulary-download-options .vocabulary-download-save-as {
-  justify-content: center;
-  width: auto;
-  min-width: 88px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.vocabulary-set-actions {
-  position: relative;
-}
-
-@media (max-width: 520px) {
-  /* 窄屏下载菜单按整排动作的宽度展开（挂在 .vocabulary-set-actions 上），不从「下载」键往右伸出屏幕。 */
-  .vocabulary-set-actions .vocabulary-download-menu {
-    position: static;
-  }
-
-  .vocabulary-download-menu > #vocabulary-download-options {
-    right: 0;
-    width: auto;
-    margin-top: 4px;
-    top: auto;
-  }
-
-  .vocabulary-download-option {
-    grid-template-columns: minmax(0, 1fr) 88px;
-  }
-
-  .vocabulary-download-menu > #vocabulary-download-options .vocabulary-download-save-as {
-    min-width: 0;
-  }
-}
-
-.vocabulary-share-download-confirmation {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px;
-  width: min(680px, 100%);
-  margin: 16px auto 0;
-  padding: 14px 16px;
-  border-radius: var(--eqb-radius-control);
-  background: var(--eqb-color-bg);
-  text-align: left;
-}
-
-.vocabulary-share-download-confirmation > div:first-child {
-  display: grid;
-  gap: 4px;
-}
-
-.vocabulary-share-download-confirmation strong {
-  color: var(--ink-strong);
-  font-size: 14px;
-}
-
-/* 只管说明文字。原来写成 .vocabulary-share-download-confirmation span（0,1,1），会压过 .eqb-button-label（0,1,0），
- * 把右边两个键的字改成 12px 次要灰；构件厂第 4 步第十页收窄到左边那块。 */
-.vocabulary-share-download-confirmation > div:first-child span {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.vocabulary-share-download-confirmation > div:last-child {
-  display: flex;
-  gap: 8px;
-}
-
-/* 过生词各处的出错行：样子归 shared-ui/Notice（2026-11-15，原来是危险色 14 号字，带三个 !important 压过 .vocabulary-run-setup p）。
- * 换成 Notice 以后不是 <p> 了，不再被那条压，!important 一起去掉；这里只留上面隔 12。
- * 类名留着：服务器出单词纸 PDF 时按它读出错的字（server/vocabulary/vocabularyPdfRenderer.mjs）。
- * 覆盖：本条 (0,2,0) 盖过 .eqb-notice (0,1,0) 的 margin: 0。 */
-/* 等待第五轮（2026-11-15）：下载等过 10 秒的那一行和出错行用同一个位置（两者不同时出），所以并在一条里。 */
-.eqb-notice.vocabulary-request-error,
-.eqb-notice.vocabulary-download-wait {
-  margin-top: var(--eqb-space-3);
+  margin-bottom: calc(-1 * var(--eqb-space-3));
 }
 
 .vocabulary-print-sheet {
   display: none;
 }
 
-@media (max-width: 760px) {
-  .vocabulary-review-page {
-    --vocabulary-headword-size: clamp(44px, 16vw, 64px);
-  }
-
+@media (max-width: 640px) {
   .vocabulary-review-shell {
-    padding: 20px 14px 28px;
+    padding: var(--eqb-space-4);
   }
 
   .vocabulary-review-heading {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .vocabulary-overall-progress {
-    width: 100%;
-  }
-
-  .vocabulary-heading-actions {
-    width: 100%;
-  }
-
-  .vocabulary-overall-progress > span {
-    text-align: left;
-  }
-
-  /* 窄屏靠左：负边距换到左边，字的左边贴齐进度那行字的左边。 */
-  .vocabulary-progress-toggle {
-    justify-self: start;
-    margin-right: 0;
-    margin-left: calc(-1 * var(--eqb-space-2));
-  }
-
-  .vocabulary-progress-explorer {
-    padding: 22px 18px 0;
-  }
-
-  .vocabulary-progress-selection {
-    margin: 0 -18px;
-    padding: 12px 18px;
-  }
-
-  .vocabulary-progress-explorer-heading,
-  .vocabulary-progress-selection {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  /* 两个键是共用按钮（.eqb-button）；button.css 不给有字的按钮定宽，这里撑满不和它抢。 */
-  .vocabulary-progress-explorer-heading .eqb-button {
-    align-self: flex-start;
-    margin-left: calc(-1 * var(--eqb-space-3));
-  }
-
-  .vocabulary-progress-selection .eqb-button {
-    width: 100%;
-  }
-
-  .vocabulary-progress-current {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .vocabulary-word-card {
-    padding: 28px 20px 24px;
+    margin-bottom: var(--eqb-space-5);
   }
 
   .vocabulary-word-block {
-    margin-bottom: 18px;
+    width: calc(100% - 32px);
   }
 
-  .vocabulary-reveal-prompt,
-  .vocabulary-revealed-card {
-    min-height: 220px;
+  .vocabulary-decision-main kbd {
+    display: none;
   }
 
-  /* 窄屏图在上、字在下；图缩小，不占半屏。 */
   .vocabulary-revealed-card {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--eqb-space-4);
   }
 
   .vocabulary-review-stage .vocabulary-visual {
     width: 132px;
-    margin: 0 auto;
-    padding: 16px;
+    margin-inline: auto;
+    padding: var(--eqb-space-4);
   }
 
   .vocabulary-core-meanings p {
     font-size: 20px;
   }
 
-  /* 窄屏面包屑只留 Day、阶段、词序，和「暂停并返回」排一行；周数在页头进度里有。 */
-  .vocabulary-run-crumb > span:first-child,
-  .vocabulary-run-crumb > svg {
-    display: none;
+  .vocabulary-progress-selection,
+  .vocabulary-download-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .vocabulary-run-crumb > span:nth-of-type(2)::before {
-    content: none;
-  }
-
-  .vocabulary-stage-meta {
-    gap: 8px;
-  }
-
-  .vocabulary-stage-meta > .eqb-button {
-    flex: 0 0 auto;
-  }
-
-  /* 两个大键贴在屏幕底边，拇指够得着，词卡往上滚也不丢。 */
-  .vocabulary-decision-controls {
-    position: sticky;
-    bottom: 0;
-    z-index: 4;
-    margin: 0 -14px;
-    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-    background: var(--eqb-color-bg);
-    box-shadow: 0 -1px 0 var(--eqb-color-border);
-  }
-
-  .vocabulary-control kbd {
-    display: none;
-  }
-
-  .vocabulary-direct-set-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  /* 窄屏卡片内衬收小；目标数和读音仍排一行（390 宽放得下）。 */
-  .vocabulary-run-setup,
-  .vocabulary-completion-state,
-  .vocabulary-set-panel {
-    padding: 24px 18px;
-  }
-
-  .vocabulary-run-start-row {
-    gap: 12px;
-  }
-
-  /* 词表窄屏：编号一格，词和意思上下两行。 */
   .vocabulary-set-list li {
-    grid-template-columns: 22px minmax(0, 1fr);
+    grid-template-columns: 24px minmax(0, 1fr);
     row-gap: 0;
   }
 
   .vocabulary-set-list span {
     grid-column: 2;
-  }
-
-  .vocabulary-set-meta {
-    margin-left: 0;
-  }
-
-  .vocabulary-completion-primary {
-    width: 100%;
-    min-width: 0;
-  }
-
-  /* 动作一排折行时，「返回 / 接着过下一轮」自己占一行靠右。 */
-  .vocabulary-set-actions-spacer {
-    flex-basis: 100%;
-    height: 0;
-  }
-
-  .vocabulary-share-download-confirmation {
-    grid-template-columns: 1fr;
-  }
-
-  .vocabulary-share-download-confirmation > div:last-child button {
-    flex: 1;
-  }
-}
-
-@media (max-width: 420px) {
-  .vocabulary-progress-words {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vocabulary-review-page *,
-  .vocabulary-review-page *::before,
-  .vocabulary-review-page *::after {
-    scroll-behavior: auto !important;
-    animation: none !important;
-    transition: none !important;
   }
 }
 
@@ -1762,6 +806,44 @@
     padding-top: 3mm;
   }
 
+  .vocabulary-picture-question {
+    display: grid;
+    grid-template-columns: 9mm 1fr;
+    align-items: start;
+    min-height: 0;
+    padding: 4mm 0;
+    border-bottom: 1px solid #e8e8e4;
+    font-size: 12pt;
+    font-weight: 650;
+  }
+
+  .vocabulary-picture-question img {
+    justify-self: center;
+    align-self: center;
+    width: min(100%, 58mm);
+    height: 56mm;
+    object-fit: contain;
+  }
+
+  .vocabulary-picture-answer-list {
+    padding-top: 3mm;
+    font-size: 11pt;
+  }
+
+  .vocabulary-picture-answer-list > div {
+    display: grid;
+    grid-template-columns: 8mm 38mm minmax(0, 1fr) 48mm;
+    align-items: baseline;
+    gap: 3mm;
+    padding: 2.5mm 0;
+    border-bottom: 1px solid #e8e8e4;
+    overflow-wrap: anywhere;
+  }
+
+  .vocabulary-picture-answer-list small {
+    color: #565650;
+  }
+
   .vocabulary-print-entry {
     display: grid;
     grid-template-columns: 42mm minmax(0, 1fr);
@@ -1811,6 +893,10 @@
   .vocabulary-print-word {
     min-width: 0;
     padding-top: 0.3mm;
+  }
+
+  .vocabulary-print-entry > [data-vocabulary-print-image-omitted] + .vocabulary-print-word {
+    grid-column: 1 / -1;
   }
 
   .vocabulary-print-word-heading {

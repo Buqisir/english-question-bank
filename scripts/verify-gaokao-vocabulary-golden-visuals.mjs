@@ -49,14 +49,16 @@ for (const entry of goldenManifest.entries) {
 
 const directSense = goldenBindings.entries.filter((entry) => entry.visualMode === 'direct-sense').length
 const sentenceScene = goldenBindings.entries.filter((entry) => entry.visualMode === 'sentence-scene').length
-const composedOriginals = goldenBindings.entries.filter((entry) => entry.asset.provenanceType === 'koboyo-composed-originals').length
+const composedOriginals = goldenBindings.entries.filter((entry) => entry.asset.version === 'koboyo-composed-originals-v1').length
+const projectOriginals = goldenBindings.entries.filter((entry) => entry.asset.version === 'eqb-original-svg-v1').length
 assert.deepEqual(goldenManifest.summary, {
   entries: 90,
   directSense,
   sentenceScene,
   composedOriginals,
+  projectOriginals,
   visualGap: 0,
 }, 'golden manifest summary drifted')
 assert.deepEqual(goldenBindings.summary, goldenManifest.summary, 'golden binding summary drifted')
 
-console.log(`PASS gaokao golden visuals: 90 entries exactly match the Subagent-approved full manifest (${directSense} direct, ${sentenceScene} sentence-scene, ${composedOriginals} composed)`)
+console.log(`PASS gaokao golden visuals: 90 entries match the approved full manifest (${directSense} direct, ${sentenceScene} sentence-scene, ${composedOriginals} composed, ${projectOriginals} project originals)`)

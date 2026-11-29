@@ -51,6 +51,7 @@ const ACCENT_OPTIONS: ChoiceOption<'american' | 'british'>[] = [
 ]
 
 type MeaningRecallPanelProps = {
+  programId: string
   studentId: string
   selectedSets: VocabularySetLibraryItemDto[]
   records: VocabularyMeaningRecallRecordDto[]
@@ -99,6 +100,7 @@ function today() {
 }
 
 export function VocabularyMeaningRecallPanel({
+  programId,
   studentId,
   selectedSets,
   records,
@@ -203,7 +205,7 @@ export function VocabularyMeaningRecallPanel({
     setActiveRecord(null)
     setSuggestion([])
     setError('')
-  }, [studentId])
+  }, [programId, studentId])
 
   const queueSave = useCallback((record: VocabularyMeaningRecallRecordDto, status: 'draft' | 'completed' = 'draft') => {
     const revision = saveRevisionRef.current + 1
@@ -336,6 +338,7 @@ export function VocabularyMeaningRecallPanel({
     setError('')
     try {
       const record = await createVocabularyMeaningRecallRecord({
+        programId,
         studentId,
         sourceSetIds,
         entryIds: entries.slice(0, 60).map((entry) => entry.id),
@@ -368,7 +371,7 @@ export function VocabularyMeaningRecallPanel({
     setError('')
     try {
       window.localStorage.setItem(MEANING_SUGGESTION_TARGET_STORAGE_KEY, String(suggestionTarget))
-      setSuggestion(await getSuggestedVocabularyMeaningRecall(studentId, suggestionTarget))
+      setSuggestion(await getSuggestedVocabularyMeaningRecall(studentId, suggestionTarget, programId))
     } catch (nextError) {
       setError(nextError instanceof Error ? nextError.message : '复习建议生成失败。')
     } finally {
@@ -393,6 +396,7 @@ export function VocabularyMeaningRecallPanel({
     setError('')
     try {
       const task = await createVocabularyDictationTask({
+        programId,
         studentId,
         sourceSetIds,
         entryIds: limitedEntries.map((entry) => entry.id),

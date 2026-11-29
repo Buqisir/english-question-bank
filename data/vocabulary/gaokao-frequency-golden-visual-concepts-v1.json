@@ -47,9 +47,9 @@
     {
       "entryId": "gaokao-frequency-0123-live",
       "headword": "live",
-      "concept": "house with heart",
-      "searchQuery": "house heart",
-      "alt": "一栋房子上有一颗心，表示居住和生活"
+      "concept": "People watching a live concert on TV",
+      "searchQuery": "live concert on TV",
+      "alt": "两位观众坐在电视前，屏幕里有歌手、吉他手和 LIVE 直播标记。"
     },
     {
       "entryId": "gaokao-frequency-0133-paragraph",
@@ -621,9 +621,9 @@
     {
       "entryId": "gaokao-frequency-2739-ad-a-d",
       "headword": "AD,A.D.",
-      "concept": "a modern city skyline with a calendar showing AD",
-      "searchQuery": "city skyline",
-      "alt": "画面中有一座现代城市的天际线，旁边有一本日历，日历上标注着“AD”字样，表示公元后的时间。"
+      "concept": "A historical timeline marks the fall of the Western Roman Empire at 476 AD.",
+      "searchQuery": "Western Roman Empire fall 476 timeline",
+      "alt": "时间轴在公元 476 年标出西罗马帝国终结，旁边画有空王座和王冠。"
     },
     {
       "entryId": "gaokao-frequency-2916-china",

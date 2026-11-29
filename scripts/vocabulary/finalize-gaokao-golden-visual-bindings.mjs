@@ -54,7 +54,8 @@ const summary = {
   entries: bindingEntries.length,
   directSense: bindingEntries.filter((entry) => entry.visualMode === 'direct-sense').length,
   sentenceScene: bindingEntries.filter((entry) => entry.visualMode === 'sentence-scene').length,
-  composedOriginals: bindingEntries.filter((entry) => entry.asset.provenanceType === 'koboyo-composed-originals').length,
+  composedOriginals: bindingEntries.filter((entry) => entry.asset.version === 'koboyo-composed-originals-v1').length,
+  projectOriginals: bindingEntries.filter((entry) => entry.asset.version === 'eqb-original-svg-v1').length,
   visualGap: 0,
 }
 

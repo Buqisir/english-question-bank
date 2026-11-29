@@ -1,7 +1,8 @@
-import { Check, ChevronUp } from '../../icons'
+import { ArrowLeft } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
-import type { RefObject } from 'react'
+import { SelectField } from '../../shared-ui/Field'
+import { useState, type RefObject } from 'react'
 import type { VocabularyEntry, VocabularyProgram, VocabularyStage } from '../../domain/vocabulary'
 
 type VocabularyProgressExplorerProps = {
@@ -16,7 +17,7 @@ type VocabularyProgressExplorerProps = {
   closeLabel: string
   currentPositionRef: RefObject<HTMLDivElement | null>
   onWeekChange: (week: number) => void
-  onEntrySelect: (entryId: string) => void
+  onEntrySelect: (entryId: string | null) => void
   onConfirm: (entry: VocabularyEntry) => void
   onClose: () => void
 }
@@ -58,94 +59,50 @@ export function VocabularyProgressExplorer({
   const groups = program.groups
     .filter((group) => group.week === selectedWeek)
     .sort((left, right) => left.startOrder - right.startOrder)
+  const [dayId, setDayId] = useState<string | null>(null)
+  const group = groups.find((item) => item.id === dayId)
+    ?? groups.find((item) => currentEntry && item.startOrder <= currentEntry.source.globalOrder && currentEntry.source.globalOrder <= item.endOrder)
+    ?? groups[0]
+  const entries = group ? program.entries.filter((entry) =>
+    entry.source.week === group.week && entry.source.group === group.group && (!group.stage || entry.source.stage === group.stage)) : []
   const selectedCursor = selectedEntry ? selectedEntry.source.globalOrder - 1 : null
   const selectionIsCurrent = selectedCursor === cursor
 
   return (
     <section className="vocabulary-progress-explorer" aria-labelledby="vocabulary-progress-explorer-title">
       <div className="vocabulary-progress-explorer-heading">
-        <div>
-          <h2 id="vocabulary-progress-explorer-title">选择下一词</h2>
-          <p>按 Week 和 Day 找到实体书上的位置。确认后，下一轮从所选单词开始。</p>
-        </div>
-        {/* 2026-11-17 过生词改版③：收起键降成淡墨（quiet），整张卡只留底部确认条一个实心键。 */}
-        <Button tone="quiet" icon={<ChevronUp size={16} aria-hidden="true" />} onClick={onClose}>
-          {closeLabel}
-        </Button>
+        <h2 id="vocabulary-progress-explorer-title">选择下一词</h2>
+        <Button tone="quiet" size="sm" disabled={busy} icon={<ArrowLeft size={14} />} onClick={onClose}>{closeLabel}</Button>
       </div>
-
       <div className="vocabulary-progress-current" ref={currentPositionRef} tabIndex={-1} aria-live="polite">
-        <span>主进度</span>
-        {currentEntry
-          ? <strong>当前位置：{currentEntry.headword}（第 {currentEntry.source.globalOrder} 词）</strong>
-          : <strong>已到词库末尾（{program.entries.length} / {program.entries.length}）</strong>}
+        {currentEntry ? `当前位置：${currentEntry.headword}（第 ${currentEntry.source.globalOrder} 词）` : `已到词库末尾（${program.entries.length} 词）`}
       </div>
-
-      <nav className="vocabulary-progress-weeks" aria-label="选择周次">
-        {weeks.map((week) => (
-          <button
-            type="button"
-            key={week}
-            className={week === selectedWeek ? 'is-selected' : undefined}
-            aria-pressed={week === selectedWeek}
-            onClick={() => onWeekChange(week)}
-          >
-            第 {week} 周
-          </button>
-        ))}
-      </nav>
-
-      <div className="vocabulary-progress-days">
-        {groups.map((group) => {
-          const entries = program.entries.filter((entry) =>
-            entry.source.week === group.week
-            && entry.source.group === group.group
-            && (!group.stage || entry.source.stage === group.stage))
+      {statusMessage && <Notice kind="success" className="vocabulary-progress-status">{statusMessage}</Notice>}
+      <div className="vocabulary-progress-fields">
+        <SelectField disabled={busy} label="周次" value={String(selectedWeek)} layout="inline"
+          options={weeks.map((week) => ({ value: String(week), label: `第 ${week} 周` }))}
+          onChange={(event) => {
+            setDayId(null)
+            onWeekChange(Number(event.target.value))
+          }} />
+        {group && <SelectField disabled={busy} label="天次" value={group.id} layout="inline"
+          options={groups.map((item) => ({ value: item.id, label: `Day ${item.group} · ${stageLabel(program, item.stage)}` }))}
+          onChange={(event) => {
+            setDayId(event.target.value)
+            onEntrySelect(null)
+          }} />}
+      </div>
+      <div className="vocabulary-progress-words" role="group" aria-label="选择单词">
+        {entries.map((entry) => {
+          const order = entry.source.globalOrder
+          const current = order === cursor + 1
+          const selected = entry.id === selectedEntryId
           return (
-            <section className="vocabulary-progress-day" key={group.id} aria-labelledby={`vocabulary-progress-day-${group.id}`}>
-              <div className="vocabulary-progress-day-heading">
-                <div>
-                  <h3 id={`vocabulary-progress-day-${group.id}`}>Day {group.group}</h3>
-                  <span>{stageLabel(program, group.stage)}</span>
-                </div>
-                <small>{entries.length} 词</small>
-              </div>
-              <div className="vocabulary-progress-words">
-                {entries.map((entry) => {
-                  const order = entry.source.globalOrder
-                  const isProcessed = order <= cursor
-                  const isCurrent = order === cursor + 1
-                  const isSelected = entry.id === selectedEntryId
-                  const classNames = [
-                    'vocabulary-progress-word',
-                    isProcessed ? 'is-processed' : '',
-                    isCurrent ? 'is-current' : '',
-                    isSelected ? 'is-selected' : '',
-                  ].filter(Boolean).join(' ')
-                  return (
-                    <button
-                      type="button"
-                      className={classNames}
-                      key={entry.id}
-                      aria-label={`第 ${order} 词 ${entry.headword}`}
-                      aria-current={isCurrent ? 'step' : undefined}
-                      aria-pressed={isSelected}
-                      onClick={() => onEntrySelect(entry.id)}
-                    >
-                      <span className="vocabulary-progress-word-order">
-                        {isProcessed ? <Check size={12} aria-hidden="true" /> : order}
-                      </span>
-                      <strong>{entry.headword}</strong>
-                      {(isSelected || isCurrent) && (
-                        <span className="vocabulary-progress-word-state">
-                          {isSelected ? '已选' : '当前'}
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            </section>
+            <Button key={entry.id} tone={selected || current ? 'strong' : 'subtle'} disabled={busy} size="lg" className="vocabulary-progress-word"
+              aria-current={current ? 'step' : undefined} aria-pressed={selected} title={entry.headword} onClick={() => onEntrySelect(entry.id)}>
+              <span className="visually-hidden">第 {order} 词 {entry.headword}</span>
+              <span aria-hidden="true"><small>{order}</small> {entry.headword}{selected ? ' · 已选' : current ? ' · 当前' : ''}</span>
+            </Button>
           )
         })}
       </div>
@@ -171,7 +128,7 @@ export function VocabularyProgressExplorer({
             )}
           </div>
           <Button
-            tone="solid"
+            tone="primary"
             size="lg"
             disabled={busy || selectionIsCurrent}
             onClick={() => onConfirm(selectedEntry)}
@@ -185,7 +142,6 @@ export function VocabularyProgressExplorer({
         </div>
       )}
 
-      {statusMessage && <Notice kind="success" className="vocabulary-progress-status">{statusMessage}</Notice>}
       {errorMessage && <Notice kind="error" className="vocabulary-request-error">{errorMessage}</Notice>}
     </section>
   )

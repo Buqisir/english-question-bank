@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 POS_PATTERN = re.compile(
-    r"\b(abbr|adj|adv|art|conj|int|n|num|prep|pron|v)\s*(?:\.|(?=\s*[\u4e00-\u9fff(…]))\s*",
+    r"(?<![a-z])(abbr|adj|adv|art|conj|int|n|num|prep|pron|v)\s*(?:\.|(?=\s*[\u4e00-\u9fff(…]))\s*",
     re.IGNORECASE,
 )
 
@@ -92,7 +92,7 @@ def main() -> None:
                 "headwordChecked": True,
                 "frequencyChecked": True,
                 "curriculumTagChecked": True,
-                "contentTranscription": "pdf-reviewed-override" if override else "docx-companion-reading",
+                "contentTranscription": override.get("contentTranscription", "pdf-reviewed-override") if override else "docx-companion-reading",
                 "reviewNote": override["reviewNote"] if override else source["reviewNote"],
             },
         })

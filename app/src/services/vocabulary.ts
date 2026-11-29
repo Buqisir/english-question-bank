@@ -2,6 +2,7 @@ import type {
   PublicVocabularyDictationSet,
   PublicVocabularySet,
   VocabularyAudioAsset,
+  VocabularyExampleContent,
   VocabularyPhonetics,
   VocabularyPronunciationPart,
   VocabularyPronunciationParts,
@@ -10,6 +11,14 @@ import type {
   VocabularyVisualAsset,
 } from '../domain/vocabulary'
 import { directDownloadTarget, saveBlobToTarget, type FileSaveTarget } from './fileDownload.ts'
+
+export const DEFAULT_VOCABULARY_PROGRAM_ID = 'wanwei-round-one-v1'
+
+export function vocabularyReviewStudentStorageKey(programId: string) {
+  return programId === DEFAULT_VOCABULARY_PROGRAM_ID
+    ? `eqb-vocabulary-active-student-${programId}`
+    : `eqb-vocabulary-review-student:${programId}`
+}
 
 export type VocabularyProgramDto = {
   id: string
@@ -43,14 +52,8 @@ export type VocabularyProgramDto = {
     pronunciationMode: 'syllables' | 'forms'
     syllables: Array<string | VocabularyPronunciationPart>
     pronunciationParts?: VocabularyPronunciationParts
-    example: {
-      candidateId?: 'a' | 'b' | 'c'
-      version?: string
-      english: string
-      chinese: string
-      highlight: string
-      reviewStatus: 'approved'
-    }
+    example: VocabularyExampleContent & { reviewStatus: 'approved' }
+    visualExample?: VocabularyExampleContent & { reviewStatus: 'approved' }
     visual: VocabularyVisualAsset
     audio: VocabularyAudioAsset
     audioVariants?: {
@@ -258,7 +261,14 @@ export type VocabularyMeaningSuggestionDto = VocabularySetEntry & {
 }
 
 export type VocabularyMaterialKind = 'cards' | 'dictation' | 'answer' | 'handwriting'
+export type VocabularyPictureMaterialKind = 'picture-practice' | 'picture-answer'
+export type VocabularyPdfKind = VocabularyMaterialKind | VocabularyPictureMaterialKind
 export type VocabularyHandwritingMode = 'standard' | 'single'
+
+export const VOCABULARY_PICTURE_MATERIALS = [
+  { kind: 'picture-practice', label: '看图说义练习纸' },
+  { kind: 'picture-answer', label: '看图说义教师答案' },
+] as const
 
 export const VOCABULARY_MATERIAL_KINDS: VocabularyMaterialKind[] = [
   'cards',
@@ -272,7 +282,7 @@ export type VocabularyPrintJobDto = {
   sections: Array<{ startIndex: number; title: string }>
   shareKind: 'listen' | 'dictation' | null
   accent: 'american' | 'british'
-  kind: VocabularyMaterialKind
+  kind: VocabularyPdfKind
   handwritingMode?: VocabularyHandwritingMode
 }
 
@@ -452,6 +462,7 @@ export async function listVocabularySets(programId: string, studentId: string): 
 
 export async function getVocabularySetLibrary(input: {
   studentId: string
+  programId?: string
   page?: number
   pageSize?: number
   query?: string
@@ -460,7 +471,7 @@ export async function getVocabularySetLibrary(input: {
 }): Promise<VocabularySetLibraryDto> {
   const query = new URLSearchParams({
     studentId: input.studentId,
-    programId: 'wanwei-round-one-v1',
+    programId: input.programId ?? DEFAULT_VOCABULARY_PROGRAM_ID,
     page: String(input.page ?? 1),
     pageSize: String(input.pageSize ?? 20),
   })
@@ -473,6 +484,7 @@ export async function getVocabularySetLibrary(input: {
 
 export async function createVocabularyDictationTask(input: {
   studentId: string
+  programId?: string
   sourceSetIds?: string[]
   sourceTaskIds?: string[]
   entryIds?: string[]
@@ -485,13 +497,14 @@ export async function createVocabularyDictationTask(input: {
 }): Promise<VocabularyDictationTaskDto> {
   const body = await requestJson('/api/vocabulary/dictation-tasks', {
     method: 'POST',
-    body: JSON.stringify({ ...input, programId: 'wanwei-round-one-v1' }),
+    body: JSON.stringify({ ...input, programId: input.programId ?? DEFAULT_VOCABULARY_PROGRAM_ID }),
   })
   return body.task as VocabularyDictationTaskDto
 }
 
 export async function createVocabularyMeaningRecallRecord(input: {
   studentId: string
+  programId?: string
   sourceSetIds: string[]
   entryIds?: string[]
   title?: string
@@ -502,13 +515,16 @@ export async function createVocabularyMeaningRecallRecord(input: {
 }): Promise<VocabularyMeaningRecallRecordDto> {
   const body = await requestJson('/api/vocabulary/meaning-recall-records', {
     method: 'POST',
-    body: JSON.stringify({ ...input, programId: 'wanwei-round-one-v1' }),
+    body: JSON.stringify({ ...input, programId: input.programId ?? DEFAULT_VOCABULARY_PROGRAM_ID }),
   })
   return body.record as VocabularyMeaningRecallRecordDto
 }
 
-export async function listVocabularyMeaningRecallRecords(studentId: string): Promise<VocabularyMeaningRecallRecordDto[]> {
-  const query = new URLSearchParams({ studentId })
+export async function listVocabularyMeaningRecallRecords(
+  studentId: string,
+  programId = DEFAULT_VOCABULARY_PROGRAM_ID,
+): Promise<VocabularyMeaningRecallRecordDto[]> {
+  const query = new URLSearchParams({ studentId, programId })
   const body = await requestJson(`/api/vocabulary/meaning-recall-records?${query.toString()}`)
   return body.records as VocabularyMeaningRecallRecordDto[]
 }
@@ -548,8 +564,11 @@ export async function restoreVocabularyMeaningRecallRecord(recordId: string): Pr
   return body.record as VocabularyMeaningRecallRecordDto
 }
 
-export async function getStudentVocabularyMeaningStates(studentId: string): Promise<StudentVocabularyMeaningStateDto[]> {
-  const query = new URLSearchParams({ studentId, programId: 'wanwei-round-one-v1' })
+export async function getStudentVocabularyMeaningStates(
+  studentId: string,
+  programId = DEFAULT_VOCABULARY_PROGRAM_ID,
+): Promise<StudentVocabularyMeaningStateDto[]> {
+  const query = new URLSearchParams({ studentId, programId })
   const body = await requestJson(`/api/vocabulary/meaning-review-states?${query.toString()}`)
   return body.states as StudentVocabularyMeaningStateDto[]
 }
@@ -557,18 +576,22 @@ export async function getStudentVocabularyMeaningStates(studentId: string): Prom
 export async function getSuggestedVocabularyMeaningRecall(
   studentId: string,
   target: number,
+  programId = DEFAULT_VOCABULARY_PROGRAM_ID,
 ): Promise<VocabularyMeaningSuggestionDto[]> {
   const query = new URLSearchParams({
     studentId,
-    programId: 'wanwei-round-one-v1',
+    programId,
     target: String(target),
   })
   const body = await requestJson(`/api/vocabulary/meaning-review-suggestion?${query.toString()}`)
   return body.entries as VocabularyMeaningSuggestionDto[]
 }
 
-export async function listVocabularyDictationTasks(studentId: string): Promise<VocabularyDictationTaskDto[]> {
-  const query = new URLSearchParams({ studentId })
+export async function listVocabularyDictationTasks(
+  studentId: string,
+  programId = DEFAULT_VOCABULARY_PROGRAM_ID,
+): Promise<VocabularyDictationTaskDto[]> {
+  const query = new URLSearchParams({ studentId, programId })
   const body = await requestJson(`/api/vocabulary/dictation-tasks?${query.toString()}`)
   return body.tasks as VocabularyDictationTaskDto[]
 }
@@ -588,8 +611,12 @@ export async function revokeVocabularyDictationTaskShare(taskId: string): Promis
   return body.share as { status: 'revoked' }
 }
 
-export async function listVocabularyDictationRecords(studentId: string): Promise<VocabularyDictationRecordDto[]> {
-  const body = await requestJson(`/api/vocabulary/dictation-records?studentId=${encodeURIComponent(studentId)}`)
+export async function listVocabularyDictationRecords(
+  studentId: string,
+  programId = DEFAULT_VOCABULARY_PROGRAM_ID,
+): Promise<VocabularyDictationRecordDto[]> {
+  const query = new URLSearchParams({ studentId, programId })
+  const body = await requestJson(`/api/vocabulary/dictation-records?${query.toString()}`)
   return body.records as VocabularyDictationRecordDto[]
 }
 
@@ -597,12 +624,13 @@ export async function updateStudentVocabularyWordFlag(
   studentId: string,
   entryId: string,
   input: { pinned: boolean; paused: boolean },
+  programId = DEFAULT_VOCABULARY_PROGRAM_ID,
 ): Promise<void> {
   await requestJson(`/api/vocabulary/review-states/${encodeURIComponent(entryId)}/flag`, {
     method: 'PATCH',
     body: JSON.stringify({
       studentId,
-      programId: 'wanwei-round-one-v1',
+      programId,
       ...input,
     }),
   })
@@ -663,7 +691,7 @@ function decodeHeaderValue(value: string | null): string {
 export async function downloadVocabularySetPdf(
   setId: string,
   accent: 'american' | 'british',
-  kind: VocabularyMaterialKind = 'cards',
+  kind: VocabularyPdfKind = 'cards',
   target: FileSaveTarget = directDownloadTarget(),
   entryIds?: string[],
   handwritingMode?: VocabularyHandwritingMode,
@@ -692,6 +720,7 @@ export async function downloadVocabularySetPdf(
 
 export async function downloadCombinedVocabularyPdf(input: {
   studentId: string
+  programId?: string
   title: string
   sourceSetIds?: string[]
   entryIds?: string[]
@@ -704,7 +733,7 @@ export async function downloadCombinedVocabularyPdf(input: {
   const response = await fetch('/api/vocabulary/combined-pdf', {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...input, programId: 'wanwei-round-one-v1' }),
+    body: JSON.stringify({ ...input, programId: input.programId ?? DEFAULT_VOCABULARY_PROGRAM_ID }),
   })
   if (!response.ok) {
     const body = await readJson(response)
@@ -873,6 +902,7 @@ export async function downloadVocabularySetMaterialsZip(
 
 export async function downloadCombinedVocabularyMaterialsZip(input: {
   studentId: string
+  programId?: string
   title: string
   sourceSetIds?: string[]
   entryIds?: string[]
@@ -882,7 +912,7 @@ export async function downloadCombinedVocabularyMaterialsZip(input: {
 }, target: FileSaveTarget = directDownloadTarget()) {
   await downloadVocabularyMaterialsZip(
     '/api/vocabulary/combined-materials.zip',
-    { ...input, programId: 'wanwei-round-one-v1', kinds: input.kinds ?? VOCABULARY_MATERIAL_KINDS },
+    { ...input, programId: input.programId ?? DEFAULT_VOCABULARY_PROGRAM_ID, kinds: input.kinds ?? VOCABULARY_MATERIAL_KINDS },
     '生词合集-全套资料.zip',
     target,
   )

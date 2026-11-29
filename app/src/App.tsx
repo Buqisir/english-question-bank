@@ -30,6 +30,7 @@ import { AdminWorkbench } from './features/admin/AdminWorkbench'
 import { VocabularyReviewPage } from './features/vocabulary-review/VocabularyReviewPage'
 import { VocabularyPracticePage } from './features/vocabulary-practice/VocabularyPracticePage'
 import { VocabularyDictationWorkbench } from './features/vocabulary-dictation-workbench/VocabularyDictationWorkbench'
+import { DEFAULT_VOCABULARY_PROGRAM_ID, vocabularyReviewStudentStorageKey } from './services/vocabulary'
 import { VocabularyNotebookPage } from './features/vocabulary-notebook/VocabularyNotebookPage.tsx'
 import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
@@ -69,6 +70,7 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     similar: params.get('similar') === '1',
     setId: params.get('setId'),
     meaningRecallSetId: params.get('meaningRecallSetId'),
+    programId: params.get('programId'),
   }
 }
 
@@ -521,26 +523,52 @@ function App() {
     navigate('vocabulary-review', {
       paperId: null, draftPaperId: null, focusGroupId: null, groupId: null,
       questionId: null, lecture: null, similar: null, setId: null, mode: null,
+      meaningRecallSetId: null,
     })
   }, [navigate])
 
-  const openVocabularyDictationWorkbench = useCallback((meaningRecallSetId?: string) => {
+  const openVocabularyDictationWorkbench = useCallback((programId: string, studentId: string, setId?: string) => {
+    const originSetId = setId ?? new URLSearchParams(window.location.search).get('setId')
     navigate('vocabulary-dictation-workbench', {
       paperId: null, draftPaperId: null, focusGroupId: null, groupId: null,
       questionId: null, lecture: null, similar: null, setId: null, mode: null,
-      meaningRecallSetId: meaningRecallSetId || null,
+      programId,
+      meaningRecallSetId: setId ?? null,
     }, {
-      state: { ...window.history.state, vocabularyDictationReturnSetId: route.setId },
+      state: {
+        ...window.history.state,
+        vocabularyDictationStudent: { programId, studentId },
+        vocabularyDictationOrigin: { programId, studentId, setId: originSetId },
+      },
     })
-  }, [navigate, route.setId])
-
-  const vocabularyDictationOnBackToReview = useCallback(() => {
-    const setId = window.history.state?.vocabularyDictationReturnSetId
-    navigate('vocabulary-review', { setId: typeof setId === 'string' ? setId : null }, { replace: true })
   }, [navigate])
 
-  const clearMeaningRecallSet = useCallback(() => {
-    navigate('vocabulary-dictation-workbench', { meaningRecallSetId: null }, { replace: true })
+  const changeVocabularyDictationProgram = useCallback((programId: string, studentId: string, requestedSetId?: string) => {
+    navigate('vocabulary-dictation-workbench', { programId, meaningRecallSetId: requestedSetId ?? null }, {
+      replace: true,
+      state: { ...window.history.state, vocabularyDictationStudent: { programId, studentId } },
+    })
+  }, [navigate])
+
+  const vocabularyDictationOnBackToReview = useCallback((programId: string, studentId: string) => {
+    const origin = window.history.state?.vocabularyDictationOrigin
+    const legacySetId = window.history.state?.vocabularyDictationReturnSetId
+    const setId = origin
+      ? origin.programId === programId && origin.studentId === studentId ? origin.setId : null
+      : programId === DEFAULT_VOCABULARY_PROGRAM_ID && typeof legacySetId === 'string' ? legacySetId : null
+    if (studentId) window.localStorage.setItem(vocabularyReviewStudentStorageKey(programId), studentId)
+    navigate('vocabulary-review', { programId, setId: setId ?? null, meaningRecallSetId: null }, { replace: true })
+  }, [navigate])
+
+  const clearMeaningRecallSet = useCallback((programId: string, studentId: string, setId: string) => {
+    navigate('vocabulary-dictation-workbench', { programId, meaningRecallSetId: null }, {
+      replace: true,
+      state: {
+        ...window.history.state,
+        vocabularyDictationStudent: { programId, studentId },
+        vocabularyDictationOrigin: { programId, studentId, setId },
+      },
+    })
   }, [navigate])
 
   const openVocabularyPractice = useCallback((setId: string) => {
@@ -631,12 +659,18 @@ function App() {
   }
 
   if (route.view === 'vocabulary-dictation-workbench') {
+    const programId = route.programId || DEFAULT_VOCABULARY_PROGRAM_ID
+    const student = window.history.state?.vocabularyDictationStudent
     return (
       <VocabularyDictationWorkbench
+        key={programId}
+        programId={programId}
+        requestedStudentId={student?.programId === programId ? student.studentId : null}
+        onProgramChange={changeVocabularyDictationProgram}
         onBackToVocabulary={vocabularyDictationOnBackToReview}
         requestedSetId={route.meaningRecallSetId}
         onRequestedSetOpened={clearMeaningRecallSet}
-        shellNav={{ ...shellNav, onOpenVocabularyReview: vocabularyDictationOnBackToReview, currentNav: 'vocabulary-review' }}
+        shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }}
       />
     )
   }

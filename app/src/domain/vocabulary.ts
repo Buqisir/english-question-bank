@@ -1,3 +1,5 @@
+import { getOptionalVocabularySpellings, getVocabularyHeadwordForms } from '../../../shared/vocabulary/wordForms.mjs'
+
 export type VocabularyStage = string
 
 export type VocabularyReviewVerdict = 'known' | 'unfamiliar'
@@ -25,6 +27,7 @@ export type VocabularyVisualBinding =
 export type VocabularyVisualAsset = VocabularyAsset & {
   alt: string
   binding?: VocabularyVisualBinding
+  exampleTextMismatch?: true
 }
 
 export type VocabularyAudioAsset = VocabularyAsset & {
@@ -80,7 +83,7 @@ export type PublicVocabularySet = {
 
 export type PublicVocabularyDictationEntry = Pick<
   VocabularySetEntry,
-  'id' | 'partOfSpeech' | 'sourceMeanings' | 'teachingSense' | 'audio'
+  'id' | 'partOfSpeech' | 'sourceMeanings' | 'teachingSense' | 'teachingSenses' | 'audio'
 > & {
   answer: string
   audioVariants?: VocabularySetEntry['audioVariants']
@@ -116,18 +119,21 @@ export type VocabularyPronunciationParts = {
   british: VocabularyPronunciationPart[]
 }
 
+export type VocabularyExampleContent = {
+  candidateId?: 'a' | 'b' | 'c'
+  version?: string
+  english: string
+  chinese: string
+  highlight: string
+}
+
 export type VocabularyLearningContent = {
   pronunciationGuide: {
     mode: 'syllables' | 'forms'
     parts: VocabularyPronunciationPart[]
   }
-  example: {
-    candidateId?: 'a' | 'b' | 'c'
-    version?: string
-    english: string
-    chinese: string
-    highlight: string
-  }
+  example: VocabularyExampleContent
+  visualExample?: VocabularyExampleContent
 }
 
 export type VocabularyEntry = {
@@ -200,6 +206,22 @@ export type VocabularyInputFilterResult = {
   rejectedTerms: string[]
 }
 
+type VocabularyMeanings = Partial<Pick<VocabularySetEntry, 'teachingSenses' | 'sourceMeanings' | 'teachingSense'>>
+
+export function getCoreMeanings(entry: VocabularyMeanings): string[] {
+  const preferred = entry.teachingSenses?.length ? entry.teachingSenses : entry.sourceMeanings ?? []
+  const meanings = [...new Set(preferred.map((meaning) => meaning.trim()).filter(Boolean))].slice(0, 3)
+  return meanings.length ? meanings : entry.teachingSense ? [entry.teachingSense] : []
+}
+
+export function formatCoreMeanings(entry: VocabularyMeanings): string {
+  return getCoreMeanings(entry).join('；')
+}
+
+export function formatVocabularyListEntry(entry: VocabularyEntry): string {
+  return `${entry.headword} ${entry.phonetic} ${formatCoreMeanings(entry)}`
+}
+
 function normalizeVocabularyInputTerm(value: string): string {
   return value
     .trim()
@@ -217,14 +239,16 @@ function vocabularyHeadwordAliases(headword: string): string[] {
   }
 
   add(headword)
+  const optional = getOptionalVocabularySpellings(headword)
+  if (optional) {
+    optional.forEach(add)
+    return [...aliases]
+  }
+  getVocabularyHeadwordForms(headword).forEach(add)
   const base = headword.replace(/\s*\([^)]*\)\s*/gu, ' ').replace(/\s+/gu, ' ').trim()
   add(base)
   base.split(/\s*\/\s*/u).forEach(add)
   headword.split(/\s*[,;，；]\s*/u).forEach(add)
-  if (/\p{L}\([A-Za-z]+\)\p{L}/u.test(headword)) {
-    add(headword.replace(/\(([A-Za-z]+)\)/gu, '$1'))
-  }
-
   for (const match of headword.matchAll(/\(([^)]*)\)/gu)) {
     const rawInner = match[1].trim()
     if (!rawInner) continue
@@ -255,7 +279,9 @@ export function filterVocabularyInput(
     map.set(alias, candidates)
   }
 
+  const hasCopiedRows = /^\s*\d+\.\s/mu.test(raw)
   for (const entry of entries) {
+    if (hasCopiedRows) addAlias(exactAliases, normalizeVocabularyInputTerm(formatVocabularyListEntry(entry)), entry)
     for (const alias of vocabularyHeadwordAliases(entry.headword)) {
       addAlias(exactAliases, alias, entry)
       addAlias(foldedAliases, alias.toLocaleLowerCase('en-US'), entry)

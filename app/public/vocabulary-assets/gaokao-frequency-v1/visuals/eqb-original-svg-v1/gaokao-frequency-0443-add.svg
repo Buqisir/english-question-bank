@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 986" width="1024" height="986" style="width: 223px; height: 200px; object-fit: contain; flex-shrink: 0">
+  <rect id="_FOX-0__lekfwp0" width="1024" height="986" fill="#FFFFFF" />
+  <g id="_FOX-0__lekfwp1">
+    <path id="_FOX-0__lekfwp2" d="M943 288C967 281 986 275 999 294C1016 317 1022 397 1023 441C1024 475 1009 498 977 503L967 477C985 470 991 459 991 440C990 404 981 336 975 324C970 316 958 320 947 325Z" fill="#020202" />
+    <path id="_FOX-0__lekfwp3" d="M745 354L735 308L694 265C742 254 779 245 818 245L878 246C922 245 960 252 955 271L932 355C949 404 968 481 981 550C989 581 974 598 944 605C902 617 834 621 776 612L699 522Z" fill="#FFFFFF" stroke="#020202" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp4" d="M696 266L747 280" fill="none" stroke="#020202" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp5" d="M745 354C778 371 895 370 932 355" fill="none" stroke="#020202" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp6" d="M740 437C782 449 891 451 938 437L968 557C973 562 973 568 968 574C934 601 824 603 776 587L716 528Z" fill="#020202" />
+    <path id="_FOX-0__lekfwp7" d="M777 424C816 420 897 419 929 429C934 431 936 433 929 434C884 443 816 440 776 435Z" fill="#020202" />
+    <path id="_FOX-0__lekfwp8" d="M745 433L757 430C761 410 769 389 773 383C775 380 779 380 778 385L767 442Z" fill="#020202" />
+    <ellipse id="_FOX-0__lekfwp9" cx="849" cy="269" rx="105" ry="25" fill="#FFFFFF" stroke="#020202" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp10" d="M830 245C821 241 814 233 814 225C814 207 832 195 857 196C880 196 898 207 900 222C902 231 895 240 884 246L880 252L880 258C880 269 832 270 832 258L832 248Z" fill="#020202" />
+  </g>
+  <g id="_FOX-0__lekfwp11">
+    <path id="_FOX-0__lekfwp12" d="M101 498C76 531 74 576 82 631C88 683 112 725 143 747C183 776 276 776 325 757C339 753 350 745 357 738L418 550C414 527 407 505 395 493Z" fill="#FFFFFF" stroke="#020202" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse id="_FOX-0__lekfwp13" cx="248" cy="499" rx="149" ry="48" fill="#FFFFFF" stroke="#020202" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp14" d="M130 520C139 512 152 510 170 503C175 495 182 500 191 496C201 486 210 491 217 486C228 478 235 485 243 480C253 476 260 477 266 483C280 478 282 482 290 487C301 484 305 492 313 490C325 501 329 496 336 502L354 504L369 515" fill="#FFFFFF" stroke="#020202" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp15" d="M143 487C133 490 123 498 123 505C122 514 125 523 133 527L143 514L137 507C133 501 149 482 143 487Z" fill="#020202" />
+    <path id="_FOX-0__lekfwp16" d="M355 481C371 485 380 496 376 506L369 515L356 506C368 498 355 488 355 481Z" fill="#020202" />
+    <g id="_FOX-0__lekfwp17">
+      <ellipse cx="169" cy="523" rx="4" ry="3" fill="#020202" />
+      <ellipse cx="187" cy="514" rx="3.5" ry="3" transform="rotate(-25 187 514)" fill="#020202" />
+      <ellipse cx="200" cy="507" rx="3.5" ry="2.5" fill="#020202" />
+      <ellipse cx="198" cy="528" rx="4.5" ry="3" fill="#020202" />
+      <ellipse cx="218" cy="514" rx="4" ry="3" transform="rotate(-30 218 514)" fill="#020202" />
+      <ellipse cx="228" cy="504" rx="3" ry="2.5" fill="#020202" />
+      <ellipse cx="242" cy="497" rx="3.5" ry="2.5" fill="#020202" />
+      <ellipse cx="229" cy="529" rx="4" ry="3" fill="#020202" />
+      <ellipse cx="248" cy="523" rx="4" ry="3" fill="#020202" />
+      <ellipse cx="263" cy="508" rx="4" ry="3" fill="#020202" />
+      <ellipse cx="265" cy="530" rx="3.5" ry="2.5" fill="#020202" />
+      <ellipse cx="280" cy="525" rx="4.5" ry="3" transform="rotate(20 280 525)" fill="#020202" />
+      <ellipse cx="290" cy="505" rx="4" ry="3" transform="rotate(25 290 505)" fill="#020202" />
+      <ellipse cx="303" cy="525" rx="4.5" ry="3" fill="#020202" />
+      <ellipse cx="313" cy="511" rx="4" ry="3" fill="#020202" />
+      <ellipse cx="330" cy="519" rx="4.5" ry="3" fill="#020202" />
+    </g>
+    <path id="_FOX-0__lekfwp18" d="M87 553C127 559 156 586 154 629C153 691 117 765 77 790C50 808 18 800 0 788L0 751Z" fill="#FFFFFF" stroke="#020202" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp19" d="M0 605C27 570 61 545 86 552C122 561 136 596 126 648C114 709 82 760 47 780C27 790 11 791 0 783" fill="#FFFFFF" stroke="#020202" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse id="_FOX-0__lekfwp20" cx="28" cy="637" rx="20" ry="40" transform="rotate(27 28 637)" fill="#FFFFFF" stroke="#020202" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="_FOX-0__lekfwp21">
+    <path id="_FOX-0__lekfwp22" d="M636 183C639 181 641 182 638 188C616 235 627 265 645 293C669 329 686 352 676 389C671 413 653 434 644 458C642 464 640 475 638 467C636 446 650 423 658 401C671 368 659 342 639 313C617 283 605 256 615 221C619 207 629 189 636 183Z" fill="#020202" />
+    <path id="_FOX-0__lekfwp23" d="M613 333C624 346 633 362 631 383C630 402 622 418 614 438C601 466 601 482 610 501C614 508 610 505 607 501C590 481 590 459 598 438C605 418 616 400 619 380C622 362 615 343 612 336C611 333 612 331 613 333Z" fill="#020202" />
+  </g>
+  <g id="_FOX-0__lekfwp24">
+    <path id="_FOX-0__lekfwp25" d="M765 622C806 603 843 612 867 640C893 669 896 705 880 743C859 799 810 824 752 851C737 859 723 864 710 863L728 805C755 804 778 796 803 775C829 752 850 723 850 698C850 672 835 655 813 655C797 655 785 667 777 677L762 682Z" fill="#FFFFFF" stroke="#020202" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp26" d="M512 529C456 536 401 549 376 576C365 587 360 600 361 616C362 730 389 852 457 910C497 946 610 948 665 915C735 869 769 731 775 619C781 578 752 556 713 542C675 528 618 523 570 524" fill="#FFFFFF" stroke="#020202" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp27" d="M534 575C478 574 430 584 404 601C395 606 390 613 390 621C417 650 495 661 563 661C641 663 720 645 743 622C747 607 722 593 695 586C657 575 607 570 566 572C556 572 557 586 548 586C539 587 540 575 534 575Z" fill="#020202" stroke="#020202" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp28" d="M390 624C382 618 379 610 380 605C381 600 383 606 386 612L397 621Z" fill="#020202" />
+    <path id="_FOX-0__lekfwp29" d="M737 623C745 615 749 608 750 601C751 595 754 596 754 603C755 614 749 625 737 630Z" fill="#020202" />
+    <path id="_FOX-0__lekfwp30" d="M412 625C411 616 426 603 461 594C438 607 421 610 412 625Z" fill="#FFFFFF" />
+    <path id="_FOX-0__lekfwp31" d="M605 584C640 581 686 592 708 604C721 611 725 617 722 623C709 607 668 594 605 584Z" fill="#FFFFFF" />
+  </g>
+  <g id="_FOX-0__lekfwp32">
+    <path id="_FOX-0__lekfwp33" d="M141 -3C161 12 205 30 230 47C239 64 247 81 265 104C281 120 301 133 302 147C305 161 290 169 277 171L249 196L212 222C232 223 232 230 220 241C208 251 186 258 173 266C160 274 149 265 143 258C131 281 118 296 100 292C91 291 86 286 83 278C72 294 56 289 44 284C25 277 10 268 -3 260" fill="#FFFFFF" stroke="#020202" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp34" d="M265 167C280 167 290 178 305 190C332 211 368 244 394 270C406 282 417 286 433 284C467 280 497 292 521 310C550 331 572 361 565 387C563 394 559 400 555 402L501 411C472 408 435 392 411 368C391 349 397 323 386 300C375 278 305 221 267 195Z" fill="#FFFFFF" stroke="#020202" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp35" d="M420 289C440 281 465 289 484 298C521 313 550 338 559 365C563 375 563 384 559 393L550 399C558 389 552 384 548 379C552 366 542 365 540 357C539 349 533 353 529 342C525 337 519 344 516 335C513 328 506 332 502 324C499 316 493 321 488 312C484 307 480 312 475 304C468 296 460 301 457 305C448 298 443 308 437 308C434 315 426 311 422 318C411 318 418 333 411 340C399 327 405 296 420 289Z" fill="#020202" />
+    <path id="_FOX-0__lekfwp36" d="M33 52C66 75 94 88 124 99C145 107 164 109 183 117C210 128 245 135 261 155C271 167 271 183 266 197C261 215 250 219 236 217C198 212 155 201 118 190L50 172L18 177" fill="#FFFFFF" stroke="#020202" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp37" d="M36 53C52 62 64 69 77 72C71 63 66 55 64 46C62 41 68 44 73 49C80 55 85 64 89 73C111 85 134 94 154 94C150 84 147 77 148 72C150 65 157 75 160 82C170 101 181 112 193 113L200 110C203 109 205 118 207 123L194 124C160 110 144 107 124 100C84 85 60 75 36 57Z" fill="#020202" stroke="#020202" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp38" d="M151 130C153 132 148 144 144 158C141 169 141 178 137 178C132 174 136 156 139 147C143 136 148 127 151 130Z" fill="#020202" />
+    <path id="_FOX-0__lekfwp39" d="M217 154C208 157 204 177 203 186C202 196 211 201 221 204C234 208 244 212 251 204C256 198 261 177 258 169C252 159 232 157 217 154Z" fill="#FFFFFF" stroke="#020202" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp40" d="M91 187C72 189 61 201 62 217C65 234 73 240 88 241L137 246C142 239 141 233 146 225L155 213C154 205 146 199 135 195" fill="none" stroke="#020202" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp41" d="M24 224C38 224 50 221 61 217M83 244C80 253 80 266 82 277M140 249L143 258M157 214L166 208" fill="none" stroke="#020202" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="_FOX-0__lekfwp42" d="M239 64L262 106" fill="none" stroke="#020202" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="_FOX-0__lekfwp43">
+    <ellipse cx="431" cy="325" rx="3.7" ry="3" transform="rotate(-15 431 325)" fill="#020202" />
+    <ellipse cx="457" cy="312" rx="3.4" ry="2.6" transform="rotate(-20 457 312)" fill="#020202" />
+    <ellipse cx="427" cy="344" rx="4.2" ry="3.3" transform="rotate(25 427 344)" fill="#020202" />
+    <ellipse cx="454" cy="345" rx="4" ry="3.5" fill="#020202" />
+    <ellipse cx="481" cy="334" rx="4.2" ry="3.2" transform="rotate(25 481 334)" fill="#020202" />
+    <ellipse cx="507" cy="334" rx="3.5" ry="3" transform="rotate(30 507 334)" fill="#020202" />
+    <ellipse cx="527" cy="355" rx="3.7" ry="3" transform="rotate(40 527 355)" fill="#020202" />
+    <ellipse cx="506" cy="362" rx="4" ry="3" transform="rotate(35 506 362)" fill="#020202" />
+    <ellipse cx="482" cy="368" rx="4.2" ry="3.3" transform="rotate(15 482 368)" fill="#020202" />
+    <ellipse cx="432" cy="361" rx="4.5" ry="3" transform="rotate(48 432 361)" fill="#020202" />
+    <ellipse cx="452" cy="368" rx="3.2" ry="2.4" fill="#020202" />
+    <ellipse cx="459" cy="378" rx="4.5" ry="3.1" transform="rotate(15 459 378)" fill="#020202" />
+    <ellipse cx="483" cy="390" rx="4.3" ry="3" transform="rotate(20 483 390)" fill="#020202" />
+    <ellipse cx="518" cy="391" rx="4.2" ry="3.6" fill="#020202" />
+    <ellipse cx="509" cy="397" rx="3.3" ry="2.6" transform="rotate(38 509 397)" fill="#020202" />
+    <ellipse cx="544" cy="386" rx="3.7" ry="3.2" fill="#020202" />
+    <ellipse cx="532" cy="410" rx="3.8" ry="5.2" transform="rotate(-12 532 410)" fill="#020202" />
+    <ellipse cx="518" cy="415" rx="4.3" ry="6.7" transform="rotate(-13 518 415)" fill="#020202" />
+    <ellipse cx="543" cy="417" rx="4" ry="6" fill="#020202" />
+    <ellipse cx="509" cy="437" rx="4.1" ry="7.1" transform="rotate(-5 509 437)" fill="#020202" />
+    <ellipse cx="534" cy="436" rx="4.1" ry="7.2" transform="rotate(-12 534 436)" fill="#020202" />
+    <ellipse cx="557" cy="437" rx="3.9" ry="6.5" transform="rotate(-10 557 437)" fill="#020202" />
+    <ellipse cx="524" cy="458" rx="4" ry="7" transform="rotate(-9 524 458)" fill="#020202" />
+    <ellipse cx="548" cy="460" rx="3.7" ry="6.3" transform="rotate(-8 548 460)" fill="#020202" />
+    <ellipse cx="513" cy="480" rx="3.8" ry="6.7" fill="#020202" />
+    <ellipse cx="537" cy="480" rx="4.1" ry="7.5" transform="rotate(-7 537 480)" fill="#020202" />
+    <ellipse cx="559" cy="486" rx="3.6" ry="6.2" fill="#020202" />
+    <ellipse cx="528" cy="504" rx="3.8" ry="6.8" fill="#020202" />
+    <ellipse cx="551" cy="509" rx="3.9" ry="7.3" transform="rotate(-9 551 509)" fill="#020202" />
+    <ellipse cx="542" cy="529" rx="3.9" ry="7.1" transform="rotate(-6 542 529)" fill="#020202" />
+    <ellipse cx="529" cy="546" rx="3.7" ry="6.7" fill="#020202" />
+    <ellipse cx="558" cy="552" rx="3.7" ry="6.8" transform="rotate(-7 558 552)" fill="#020202" />
+    <ellipse cx="541" cy="563" rx="3.5" ry="6.5" fill="#020202" />
+    <ellipse cx="547" cy="578" rx="3.6" ry="5.1" fill="#020202" />
+  </g>
+  <g id="_FOX-0__lekfwp44">
+    <ellipse cx="533" cy="585" rx="3.4" ry="5.6" transform="rotate(-8 533 585)" fill="#FFFFFF" />
+    <ellipse cx="562" cy="593" rx="3.4" ry="5.3" transform="rotate(-8 562 593)" fill="#FFFFFF" />
+    <ellipse cx="519" cy="606" rx="3.3" ry="4.3" fill="#FFFFFF" />
+    <ellipse cx="546" cy="608" rx="4.4" ry="5.8" fill="#FFFFFF" />
+    <ellipse cx="573" cy="618" rx="3.5" ry="3.7" fill="#FFFFFF" />
+    <ellipse cx="535" cy="624" rx="3.5" ry="2.6" fill="#FFFFFF" />
+    <ellipse cx="553" cy="629" rx="3.4" ry="2.5" fill="#FFFFFF" />
+  </g>
+</svg>

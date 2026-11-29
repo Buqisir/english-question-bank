@@ -33,7 +33,8 @@ const vitePort = await freePort()
 const origin = `http://127.0.0.1:${vitePort}`
 const vite = await createViteServer({
   root: path.join(rootDir, 'app'),
-  server: { host: '127.0.0.1', port: vitePort, strictPort: true },
+  cacheDir: path.join(tempRoot, 'vite-cache'),
+  server: { host: '127.0.0.1', port: vitePort, strictPort: true, hmr: false, watch: null },
 })
 const fixtureVisualPath = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/wanwei-visual-manifest-v1.json'), 'utf8')).entries[0].path
 const clippedVisualFixtures = [
@@ -69,17 +70,30 @@ function entry(index) {
   const number = index + 1
   const isLongestFixture = number === 8 || number === 60
   const fixtureHeadword = ['about', 'advice', 'accept'][index] ?? `word${number}`
-  const americanParts = isLongestFixture
+  const americanParts = number === 8
     ? [
+        { spelling: 'according to', phonetic: '/əˈkɔːrdɪŋ tuː/' },
+        { spelling: 'in front of', phonetic: '/ɪn frʌnt əv/' },
+        { spelling: 'as soon as possible', phonetic: '/əz suːn əz ˈpɑːsəbəl/' },
+      ]
+    : isLongestFixture ? [
         { spelling: 'policeman', phonetic: '/pəˈliːsmən/' },
         { spelling: 'policewoman', phonetic: '/pəˈliːswʊmən/' },
         { spelling: 'policemen', phonetic: '/pəˈliːsmən/' },
         { spelling: 'policewomen', phonetic: '/pəˈliːswɪmɪn/' },
       ]
     : [{ spelling: 'word', phonetic: '/wɜːrd/' }, { spelling: String(number), phonetic: `/${number}/` }]
-  const britishParts = isLongestFixture
-    ? americanParts.map((part) => ({ ...part, phonetic: part.phonetic.replaceAll('r', '') }))
+  const britishParts = number === 8
+    ? [
+        { ...americanParts[0], phonetic: '/əˈkɔːdɪŋ tuː/' },
+        americanParts[1],
+        { ...americanParts[2], phonetic: '/əz suːn əz ˈpɒsəbəl/' },
+      ]
+    : isLongestFixture ? americanParts
     : [{ spelling: 'word', phonetic: '/wɜːd/' }, { spelling: String(number), phonetic: `/${number}/` }]
+  const phonetics = number === 8
+    ? { american: americanParts[0].phonetic, british: britishParts[0].phonetic }
+    : { american: `/wɜːd ${number}/`, british: `/wɜːd brɪtɪʃ ${number}/` }
   return {
     id: `fixture-${String(number).padStart(4, '0')}`,
     headword: number === 8
@@ -87,16 +101,14 @@ function entry(index) {
       : isLongestFixture
         ? 'policeman / policewoman (pl. policemen / policewomen)'
         : fixtureHeadword,
-    phonetic: `/wɜːd ${number}/`,
-    phonetics: {
-      american: `/wɜːd ${number}/`,
-      british: `/wɜːd brɪtɪʃ ${number}/`,
-    },
+    phonetic: phonetics.american,
+    phonetics,
     partOfSpeech: 'n.',
     sourceMeanings: number === 1
       ? ['上升；升起；提高；起床', '变得更加成功（或重要、强大等）', '升起；增加；提高']
       : [`含义 ${number}`],
     teachingSense: isLongestFixture ? '姑母、姨母等女性长辈' : `第 ${number} 个教学义`,
+    ...(number === 2 ? { teachingSenses: ['教学义甲', '教学义乙'] } : {}),
     examFrequency: 1,
     pronunciationMode: isLongestFixture ? 'forms' : 'syllables',
     syllables: americanParts,
@@ -147,6 +159,7 @@ const publicDictationEntries = programEntries.map((item) => ({
     : item.headword,
   partOfSpeech: item.partOfSpeech,
   sourceMeanings: item.sourceMeanings,
+  teachingSenses: item.teachingSenses,
   teachingSense: item.teachingSense,
   audio: item.audio,
 }))
@@ -540,7 +553,8 @@ async function verifyScopePreviewAndReviewKeys(page, fixtures) {
   await page.getByRole('button', { name: '查看 / 调整进度' }).click()
   await page.getByRole('heading', { name: '选择下一词' }).waitFor()
   assert.equal(await page.getByText('当前位置：word13（第 13 词）', { exact: true }).count(), 1)
-  await page.getByRole('button', { name: '第 2 周' }).click()
+  await page.getByLabel('周次').selectOption('2')
+  await page.getByLabel('天次').selectOption('day-4')
   await page.getByRole('button', { name: '第 31 词 word31' }).click()
   assert.equal(await page.getByText('下一次将从 word31（第 31 词）开始', { exact: true }).count(), 1)
   await page.getByRole('button', { name: '确认从这里开始' }).click()
@@ -554,7 +568,7 @@ async function verifyScopePreviewAndReviewKeys(page, fixtures) {
   await page.screenshot({ path: path.join(evidenceRoot, 'review-unified-progress-desktop.png'), fullPage: true })
   pass('开始页可按 Week / Day 查看主进度，并二次确认从指定单词开始')
 
-  await page.getByRole('button', { name: '收起进度' }).click()
+  await page.getByRole('button', { name: '返回开始设置' }).click()
 
   // 切换组那一轮（2026-11-15）：「过词读音」换成 SegmentedField，读屏角色是 radio、选中状态是 aria-checked。
   assert.equal(await page.getByRole('radio', { name: '美音' }).getAttribute('aria-checked'), 'true')
@@ -580,7 +594,7 @@ async function verifyScopePreviewAndReviewKeys(page, fixtures) {
   await page.getByRole('button', { name: '确认从这里开始' }).waitFor({ state: 'visible' })
   await page.screenshot({ path: path.join(evidenceRoot, 'review-unified-progress-mobile-390x844.png'), fullPage: true })
   pass('390px 下 Week / Day 单词进度浏览自然换行，选词后确认操作立即可见')
-  await page.getByRole('button', { name: '收起进度' }).click()
+  await page.getByRole('button', { name: '返回开始设置' }).click()
   await page.setViewportSize({ width: 1440, height: 1000 })
 
   await page.evaluate(() => { window.__reviewAudioLog.length = 0 })
@@ -594,7 +608,12 @@ async function verifyScopePreviewAndReviewKeys(page, fixtures) {
   await page.getByRole('button', { name: '返回过词' }).click()
   await page.getByRole('heading', { name: 'about', exact: true }).waitFor()
   assert.equal(await page.getByText('Day 1', { exact: true }).count(), 1)
-  await page.getByRole('button', { name: /^看提示/ }).click()
+  await page.setViewportSize({ width: 888, height: 640 })
+  const mark = page.getByRole('button', { name: '不认识，收下', exact: true })
+  const beforeHint = await mark.boundingBox()
+  assert.ok(beforeHint && beforeHint.y + beforeHint.height <= 640)
+  await page.getByRole('button', { name: '看提示', exact: true }).click()
+  assert.deepEqual(await mark.boundingBox(), beforeHint)
   assert.equal(await page.getByText('上升；升起；提高；起床；变得更加成功（或重要、强大等）；升起；增加；提高', { exact: true }).count(), 1)
   await page.screenshot({ path: path.join(evidenceRoot, 'review-core-meanings-desktop.png'), fullPage: true })
   await page.getByRole('button', { name: '暂停并返回' }).click()
@@ -602,14 +621,15 @@ async function verifyScopePreviewAndReviewKeys(page, fixtures) {
   assert.equal(await page.getByLabel('目标生词数').isDisabled(), true)
   assert.equal(await page.evaluate(() => window.localStorage.getItem('eqb-vocabulary-review-paused-wanwei-round-one-v1:student-default')), 'run-continuity')
   await page.getByRole('button', { name: '查看 / 调整进度' }).click()
-  await page.getByRole('button', { name: '第 2 周' }).click()
+  await page.getByLabel('周次').selectOption('2')
+  await page.getByLabel('天次').selectOption('day-4')
   await page.getByRole('button', { name: '第 31 词 word31' }).click()
   assert.equal(await page.getByRole('button', { name: '放弃当前轮并从这里开始' }).count(), 1)
   assert.match(await page.locator('.vocabulary-progress-selection').innerText(), /已生成的生词组不受影响/)
   await page.keyboard.press('Enter')
   await page.keyboard.press('Shift')
   await page.keyboard.press('Delete')
-  await page.getByRole('button', { name: '收起进度' }).click()
+  await page.getByRole('button', { name: '返回开始设置' }).click()
   await page.reload({ waitUntil: 'networkidle' })
   await page.getByRole('button', { name: '继续过词' }).waitFor()
   await page.getByRole('button', { name: '继续过词' }).click()
@@ -648,6 +668,8 @@ async function verifyScopePreviewAndReviewKeys(page, fixtures) {
 async function verifyDirectSetCreation(page) {
   await page.goto(`${origin}/?view=vocabulary-review`, { waitUntil: 'networkidle' })
   const input = page.getByLabel('用中文逗号隔开')
+  assert.equal(await input.isVisible(), false)
+  await page.getByRole('button', { name: '直接生成词表' }).click()
   await input.fill('about，advice，about，advicee')
   await page.getByText('可生成 2 词', { exact: true }).waitFor()
   assert.equal(await page.getByText('已去重 1', { exact: true }).count(), 1)
@@ -663,12 +685,13 @@ async function verifyDirectSetCreation(page) {
   await page.getByRole('button', { name: '生成固定词组' }).click()
   await page.getByRole('heading', { name: '输入词表 · 2词' }).waitFor()
   assert.equal(await page.getByRole('button', { name: '生成公开二维码' }).count(), 1)
-  assert.equal(await page.getByRole('button', { name: '下载', exact: true }).isEnabled(), true)
-  await page.getByRole('button', { name: '下载', exact: true }).click()
-  assert.equal(await page.getByRole('button', { name: /^听写纸\s/u }).count(), 1)
-  assert.equal(await page.getByRole('button', { name: /^教师答案\s/u }).count(), 1)
+  assert.equal(await page.getByRole('button', { name: '下载资料', exact: true }).isEnabled(), true)
+  await page.getByRole('button', { name: '下载资料', exact: true }).click()
+  assert.equal(await page.getByLabel('下载内容').getByRole('option', { name: '听写纸', exact: true }).count(), 1)
+  assert.equal(await page.getByLabel('下载内容').getByRole('option', { name: '教师答案', exact: true }).count(), 1)
   await page.screenshot({ path: path.join(evidenceRoot, 'download-menu-desktop.png'), fullPage: true })
-  await page.getByRole('button', { name: /^听写纸\s/u }).click()
+  await page.getByLabel('下载内容').selectOption('dictation')
+  await page.getByRole('button', { name: '下载', exact: true }).click()
   await page.getByText('这份文件需要公开二维码', { exact: true }).waitFor()
   assert.match(await page.locator('.vocabulary-share-download-confirmation').innerText(), /单词卡扫码听音频.*听写纸扫码自动听写.*随时撤销/s)
   await page.getByRole('button', { name: '取消', exact: true }).click()
@@ -682,6 +705,7 @@ async function verifyDirectSetCreation(page) {
 
 async function verifyDirectSetMobileLayout(page) {
   await page.goto(`${origin}/?view=vocabulary-review`, { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: '直接生成词表' }).click()
   await page.getByLabel('用中文逗号隔开').fill('about，advice，advicee')
   const layout = await page.locator('.vocabulary-direct-set').evaluate((node) => ({
     viewportWidth: window.innerWidth,
@@ -698,10 +722,13 @@ async function verifyDirectSetMobileLayout(page) {
 
 async function verifyProgramSpecificCourseCopy(page) {
   await page.goto(`${origin}/?view=vocabulary-review`, { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: '直接生成词表' }).click()
   await page.getByText('只匹配当前课程已入库的 60 词', { exact: true }).waitFor()
   await page.getByRole('button', { name: '开始过词' }).click()
   await page.getByRole('heading', { name: 'about', exact: true }).waitFor()
-  assert.equal(await page.getByText('高频词汇', { exact: true }).count(), 1)
+  await page.getByRole('button', { name: '词条信息（给老师看）' }).click()
+  await page.getByRole('dialog').getByText(/课程位置/u).waitFor()
+  await page.getByRole('dialog').getByText(/Day 1 · 高频词汇/u).waitFor()
   pass('多课程开始页显示实际入库词数，过词栏使用课程定义的阶段名称')
 }
 
@@ -710,21 +737,22 @@ async function verifyStudentProfiles(page) {
   const switcher = page.getByLabel('切换当前学生')
   await switcher.waitFor()
   assert.equal(await switcher.inputValue(), defaultStudent.id)
-  await page.getByText('默认学生 · 下一词 13 / 60', { exact: true }).waitFor()
+  await page.getByText('第 1 周 · Day 2 · 第 13 / 60 词', { exact: true }).waitFor()
+  assert.equal(await switcher.locator('option:checked').innerText(), '默认学生')
   assert.equal(await page.locator('.vocabulary-recent-sets li').count(), 3)
 
   await switcher.selectOption(alternateStudent.id)
-  await page.getByText('小林 · 下一词 1 / 60', { exact: true }).waitFor()
+  await page.getByText('第 1 周 · Day 1 · 第 1 / 60 词', { exact: true }).waitFor()
+  assert.equal(await switcher.locator('option:checked').innerText(), '小林')
   assert.equal(await page.getByLabel('目标生词数').inputValue(), '20')
   assert.equal(await page.locator('.vocabulary-recent-sets li').count(), 0)
 
   await page.getByRole('button', { name: '新建学生' }).click()
   await page.getByLabel('学生姓名').fill('小周')
   await page.getByRole('button', { name: '保存' }).click()
-  await page.getByText('小周 · 下一词 1 / 60', { exact: true }).waitFor()
-  // 下拉的选项和页头那行字不是同一次渲染出来的：先等「小周」这一项挂上，再断言它在（2026-11-17 去抖，强度不变）。
-  await switcher.locator('option', { hasText: '小周' }).waitFor({ state: 'attached' })
-  assert.equal(await switcher.locator('option').allTextContents().then((items) => items.includes('小周')), true)
+  // 两个学生都从第 1 词开始。等新档案成为当前学生，再核对属于他的进度。
+  await switcher.locator('option:checked', { hasText: /^小周$/u }).waitFor({ state: 'attached' })
+  await page.getByText('第 1 周 · Day 1 · 第 1 / 60 词', { exact: true }).waitFor()
   assert.equal(await page.locator('.vocabulary-recent-sets li').count(), 0)
   await page.screenshot({ path: path.join(evidenceRoot, 'student-profiles-desktop.png'), fullPage: true })
 
@@ -756,7 +784,7 @@ async function verifyMatchingGame(page) {
     HTMLMediaElement.prototype.load = function load() {}
   })
   await page.goto(`${origin}/?view=vocabulary-review`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: /固定生词组 15 词/ }).click()
+  await page.getByRole('link', { name: /固定生词组 15 词/ }).click()
   await page.getByRole('heading', { name: '固定生词组 15 词' }).waitFor()
   await page.getByRole('button', { name: '趣味练习' }).click()
   await page.getByRole('heading', { name: '翻牌消消乐' }).waitFor()
@@ -866,22 +894,26 @@ async function verifyMatchingGame(page) {
   await page.getByRole('button', { name: '返回', exact: true }).click()
   assert.doesNotMatch(page.url(), /setId=/)
   await page.reload({ waitUntil: 'networkidle' })
-  await page.getByRole('heading', { name: '这轮准备收多少个生词？' }).waitFor()
+  await page.getByRole('heading', { name: '从 word13 继续' }).waitFor()
   pass('390px 使用三列自然滚动、键盘可翻牌，返回按钮准确回到原生词组')
 }
 
 async function verifyPrint(page, count, expectedPages, expectedLastPageCount, accent = 'american') {
   await page.emulateMedia({ media: 'screen' })
-  await page.goto(`${origin}/?view=vocabulary-review`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: new RegExp(`固定生词组 ${count} 词`) }).click()
+  await page.goto(`${origin}/?view=vocabulary-review`, { waitUntil: 'commit' })
+  await page.getByRole('link', { name: new RegExp(`固定生词组 ${count} 词`) }).click({ timeout: 90_000 })
   await page.getByRole('heading', { name: `固定生词组 ${count} 词` }).waitFor()
   const expectedTitle = count === 1 ? '会林第1周生词' : `固定生词组 ${count} 词`
-  if (count === 1) await page.getByLabel('单词纸名称').fill(expectedTitle)
-  await page.getByLabel('下载读音').selectOption(accent)
-  assert.equal(await page.getByRole('button', { name: '下载', exact: true }).isEnabled(), true)
+  if (count === 1) {
+    await page.getByRole('button', { name: '修改生词组名称' }).click()
+    await page.getByLabel('单词纸名称').fill(expectedTitle)
+  }
+  assert.equal(await page.getByRole('button', { name: '下载资料', exact: true }).isEnabled(), true)
   const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载资料', exact: true }).click()
+  await page.getByLabel('下载读音').selectOption(accent)
+  await page.getByLabel('下载内容').selectOption('cards')
   await page.getByRole('button', { name: '下载', exact: true }).click()
-  await page.getByRole('button', { name: /^单词纸\s/u }).click()
   const download = await downloadPromise
   assert.equal(download.suggestedFilename(), `${expectedTitle}${count === 1 ? `-${count}词` : ''}-${accent === 'american' ? '美式' : '英式'}.pdf`)
   const downloadedPath = path.join(tempRoot, `downloaded-vocabulary-${count}.pdf`)
@@ -963,6 +995,7 @@ async function verifyPrint(page, count, expectedPages, expectedLastPageCount, ac
   assert.equal(await page.getByText(`${accent === 'american' ? '美式' : '英式'}整词与分节一致`, { exact: false }).count(), expectedPages)
   assert.equal(await page.locator('.vocabulary-print-page').first().locator('h1').textContent(), expectedTitle)
   if (count >= 1) assert.match(await page.locator('.vocabulary-print-meaning strong').first().innerText(), /上升；升起；提高；起床；变得更加成功/)
+  if (count >= 2) assert.equal(await page.locator('.vocabulary-print-meaning strong').nth(1).innerText(), '教学义甲；教学义乙')
   for (const pageLayout of layout) {
     assert.equal(pageLayout.columns, 2)
     assert.equal(pageLayout.rows, 3)
@@ -1039,37 +1072,78 @@ async function verifyPrint(page, count, expectedPages, expectedLastPageCount, ac
   pass(`${count} 词${accent === 'american' ? '美式' : '英式'}可直接下载 PDF，且为 ${expectedPages} 页 A4，2×3、单词→音标→意思→拆分、极端长内容、图片与首页二维码正确`)
 }
 
-async function verifyEmbeddedPrintMode(page) {
-  await page.goto(`${origin}/?view=vocabulary-review&vocabularyPrintSetId=set-15&printAccent=british`, { waitUntil: 'networkidle' })
-  await page.locator('[data-vocabulary-print-state="ready"]').waitFor()
+async function openEmbeddedPrint(page, query) {
+  await page.emulateMedia({ media: 'screen' })
+  await page.goto(`${origin}/?view=vocabulary-review&${query}`, { waitUntil: 'domcontentloaded' })
+  const printRoot = page.locator('[data-vocabulary-print-state="ready"], [data-vocabulary-print-state="error"]')
+  await printRoot.waitFor({ state: 'attached', timeout: 45_000 })
+  const state = await printRoot.getAttribute('data-vocabulary-print-state')
+  assert.equal(state, 'ready', `打印页面加载失败 (${query})：${(await page.locator('.vocabulary-request-error').allTextContents()).join('；')}`)
   await page.emulateMedia({ media: 'print' })
+}
+
+async function verifyEmbeddedPrintMode(page) {
+  await openEmbeddedPrint(page, 'vocabularyPrintSetId=set-15&printAccent=british')
   assert.equal(await page.locator('.vocabulary-print-page').count(), 3)
   assert.equal(await page.locator('.vocabulary-print-entry').count(), 15)
   assert.equal(await page.locator('.vocabulary-print-qr').count(), 1)
   assert.equal(await page.getByText('英式整词与分节一致', { exact: false }).count(), 3)
+  const phraseCard = page.locator('.vocabulary-print-entry').nth(7)
+  assert.equal(await phraseCard.locator('h2').textContent(), 'according to / in front of / as soon as possible')
+  assert.equal(await phraseCard.locator('.vocabulary-print-phonetic').textContent(), '/əˈkɔːdɪŋ tuː/')
+  assert.deepEqual(await phraseCard.locator('.vocabulary-breakdown-part small').allTextContents(), [
+    '/əˈkɔːdɪŋ tuː/', '/ɪn frʌnt əv/', '/əz suːn əz ˈpɒsəbəl/',
+  ])
   pass('服务端导出模式按固定 Set 与英美音标参数加载同一份 2×3 单词纸 DOM')
+}
+
+async function verifyRedrawnPicturePractice(page) {
+  const manifest = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-visual-manifest-v1.json'), 'utf8'))
+  const words = ['east', 'cat', 'dollar', 'of', 'western']
+  const entries = words.map((word, index) => {
+    const visual = manifest.entries.find((item) => item.headword === word)
+    assert.ok(visual, `missing course illustration for ${word}`)
+    return { ...programEntries[index], id: visual.entryId, headword: word, visual: { ...visual, key: visual.visualKey } }
+  })
+  const set = { ...fixtureSets[0], id: 'set-redraw-check', entryCount: entries.length, entries }
+  await page.route('**/api/vocabulary/sets/set-redraw-check', (route) => route.fulfill({ json: { vocabularySet: set } }))
+  await openEmbeddedPrint(page, 'vocabularyPrintSetId=set-redraw-check&vocabularyPrintMode=picture-practice')
+  const questions = page.locator('.vocabulary-picture-question')
+  assert.deepEqual(await questions.locator('span').allTextContents(), ['2'])
+  assert.equal(await questions.locator('img').getAttribute('src'), entries[1].visual.path)
+
+  await openEmbeddedPrint(page, 'vocabularyPrintSetId=set-redraw-check&vocabularyPrintMode=picture-answer')
+  const rows = page.locator('.vocabulary-picture-answer-list > div')
+  assert.deepEqual(await rows.locator('strong').allTextContents(), words)
+  assert.deepEqual(await rows.locator('small').allTextContents(), [
+    '未出题 · 图片印有答案提示', '未出题 · 图片印有答案提示',
+    '未出题 · 配图需要搭配原例句', '未出题 · 图片印有答案提示',
+  ])
+  pass('换图后 east、western、dollar 和句景图只在教师清单注明，学生纸保留可出题图片的原题号')
 }
 
 async function verifyDictationDownloads(page) {
   await page.goto(`${origin}/?view=vocabulary-review`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: /固定生词组 15 词/ }).click()
+  await page.getByRole('link', { name: /固定生词组 15 词/ }).click()
   await page.getByRole('heading', { name: '固定生词组 15 词' }).waitFor()
-  await page.getByLabel('下载读音').selectOption('british')
-
   let downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载资料', exact: true }).click()
+  await page.getByLabel('下载读音').selectOption('british')
+  await page.getByLabel('下载内容').selectOption('dictation')
   await page.getByRole('button', { name: '下载', exact: true }).click()
-  await page.getByRole('button', { name: /^听写纸\s/u }).click()
   let download = await downloadPromise
   assert.equal(download.suggestedFilename(), '固定生词组-听写纸-15词-英式.pdf')
 
   downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载资料', exact: true }).click()
+  await page.getByLabel('下载内容').selectOption('answer')
   await page.getByRole('button', { name: '下载', exact: true }).click()
-  await page.getByRole('button', { name: /^教师答案\s/u }).click()
   download = await downloadPromise
   assert.equal(download.suggestedFilename(), '固定生词组-教师答案-15词.pdf')
 
+  await page.getByRole('button', { name: '下载资料', exact: true }).click()
+  await page.getByLabel('下载内容').selectOption('handwriting')
   await page.getByRole('button', { name: '下载', exact: true }).click()
-  await page.getByRole('button', { name: /^衡水体练字纸\s/u }).click()
   await page.getByRole('dialog', { name: '选择练字单词' }).waitFor()
   assert.equal(await page.getByText('已选 10 / 15 词', { exact: true }).count(), 1)
   assert.equal(await page.getByRole('checkbox').count(), 15)
@@ -1079,8 +1153,9 @@ async function verifyDictationDownloads(page) {
   download = await downloadPromise
   assert.equal(download.suggestedFilename(), '固定生词组-衡水体练字纸-10词.pdf')
 
+  await page.getByRole('button', { name: '下载资料', exact: true }).click()
+  await page.getByLabel('下载内容').selectOption('handwriting')
   await page.getByRole('button', { name: '下载', exact: true }).click()
-  await page.getByRole('button', { name: /^衡水体练字纸\s/u }).click()
   await page.getByText('每词写 1 遍', { exact: true }).click()
   assert.equal(await page.getByRole('radio', { name: /每词写 1 遍/u }).isChecked(), true)
   assert.equal(await page.getByText('每词保留 1 个书写位，每页约 10 词。', { exact: true }).count(), 1)
@@ -1090,21 +1165,19 @@ async function verifyDictationDownloads(page) {
   assert.equal(download.suggestedFilename(), '固定生词组-衡水体练字纸-每词1遍-10词.pdf')
 
   downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载资料', exact: true }).click()
+  await page.getByLabel('下载内容').selectOption('bundle')
   await page.getByRole('button', { name: '下载', exact: true }).click()
-  await page.getByRole('button', { name: /^下载全套\s/u }).click()
   download = await downloadPromise
   assert.equal(download.suggestedFilename(), '固定生词组 15 词-全套资料.zip')
   pass('下载菜单可导出四类单份资料与完整 ZIP；练字纸默认按原序选前10词并以实际题数命名')
 }
 
 async function verifyHandwritingPrint(page, count, expectedPages, mode = 'standard') {
-  await page.emulateMedia({ media: 'screen' })
   const requestQuery = mode === 'single'
     ? `vocabularyPrintJobId=handwriting-single-${count}`
     : `vocabularyPrintSetId=set-${count}`
-  await page.goto(`${origin}/?view=vocabulary-review&${requestQuery}&printAccent=american&vocabularyPrintMode=handwriting`, { waitUntil: 'networkidle' })
-  await page.locator('[data-vocabulary-print-state="ready"]').waitFor()
-  await page.emulateMedia({ media: 'print' })
+  await openEmbeddedPrint(page, `${requestQuery}&printAccent=american&vocabularyPrintMode=handwriting`)
   await page.evaluate(() => document.fonts.ready)
 
   const pages = page.locator('.vocabulary-handwriting-print-page')
@@ -1197,10 +1270,7 @@ async function verifyHandwritingPrint(page, count, expectedPages, mode = 'standa
 
 async function verifyDictationPrint(page, count, expectedPages, accent = 'american') {
   for (const kind of ['dictation', 'answer']) {
-    await page.emulateMedia({ media: 'screen' })
-    await page.goto(`${origin}/?view=vocabulary-review&vocabularyPrintSetId=set-${count}&printAccent=${accent}&vocabularyPrintMode=${kind}`, { waitUntil: 'networkidle' })
-    await page.locator('[data-vocabulary-print-state="ready"]').waitFor()
-    await page.emulateMedia({ media: 'print' })
+    await openEmbeddedPrint(page, `vocabularyPrintSetId=set-${count}&printAccent=${accent}&vocabularyPrintMode=${kind}`)
 
     const pages = page.locator('.vocabulary-print-page')
     const rows = page.locator('.vocabulary-dictation-print-row')
@@ -1268,7 +1338,9 @@ async function verifyDictationPrint(page, count, expectedPages, accent = 'americ
       assert.equal(await page.locator('.vocabulary-print-qr').count(), 0)
       assert.deepEqual(await rows.locator('.vocabulary-dictation-word-cell strong').allTextContents(), publicDictationEntries.slice(0, count).map((entry) => entry.answer))
       assert.deepEqual(await rows.locator('.vocabulary-dictation-part-of-speech').allTextContents(), publicDictationEntries.slice(0, count).map((entry) => entry.partOfSpeech))
-      assert.deepEqual(await rows.locator('p').allTextContents(), publicDictationEntries.slice(0, count).map((entry) => entry.sourceMeanings.join('；')))
+      const expectedMeanings = publicDictationEntries.slice(0, count).map((entry) =>
+        (entry.teachingSenses ?? entry.sourceMeanings).join('；'))
+      assert.deepEqual(await rows.locator('p').allTextContents(), expectedMeanings)
     }
 
     const pdfPath = path.join(tempRoot, `${kind}-${count}-${accent}.pdf`)
@@ -1281,7 +1353,7 @@ async function verifyDictationPrint(page, count, expectedPages, accent = 'americ
       copyFileSync(pdfPath, path.join(evidenceRoot, `${kind}-paper-current-${count}-${accent}.pdf`))
     }
   }
-  pass(`${count} 词听写纸与教师答案均为 A4 双栏、每页最多 15 题；学生四线三格为固定毫米尺寸、教师全义、二维码仅在听写纸首页`)
+  pass(`${count} 词听写纸与教师答案均为 A4 双栏、每页最多 15 题，保留固定尺寸四线三格、教师教学义与历史释义、单个首页听写二维码`)
 }
 
 async function verifyDictationPlayer(page) {
@@ -1538,6 +1610,7 @@ async function main() {
     const embeddedPrintPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
     await installApiFixtures(embeddedPrintPage)
     await verifyEmbeddedPrintMode(embeddedPrintPage)
+    await verifyRedrawnPicturePractice(embeddedPrintPage)
     await embeddedPrintPage.close()
 
     const dictationDownloadPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
@@ -1634,7 +1707,7 @@ async function main() {
     await programFailurePage.goto(`${origin}/?view=vocabulary-review`, { waitUntil: 'networkidle' })
     await programFailurePage.getByRole('heading', { name: '词库没有加载出来' }).waitFor()
     const failureHeading = await programFailurePage.locator('.vocabulary-review-heading').textContent()
-    assert.match(failureHeading, /完整1600词/)
+    assert.equal(await programFailurePage.locator('.vocabulary-review-heading h1').textContent(), program.title)
     assert.doesNotMatch(failureHeading, /30词校准样本|已过\s*0\s*\/\s*30/)
     assert.equal(await programFailurePage.locator('.vocabulary-overall-progress').count(), 0)
     assert.equal(await programFailurePage.getByRole('button', { name: '开始过词' }).count(), 0)
@@ -1649,9 +1722,9 @@ async function main() {
     await installApiFixtures(frozenResumePage, { resumeFrozen: true })
     await frozenResumePage.goto(`${origin}/?view=vocabulary-review`, { waitUntil: 'networkidle' })
     await frozenResumePage.getByRole('heading', { name: '固定生词组 15 词' }).waitFor()
-    assert.equal(await frozenResumePage.getByRole('button', { name: '下载', exact: true }).isEnabled(), true)
+    assert.equal(await frozenResumePage.getByRole('button', { name: '下载资料', exact: true }).isEnabled(), true)
     assert.equal(await frozenResumePage.getByRole('button', { name: '复制公开链接' }).count(), 1)
-    assert.equal(await frozenResumePage.getByRole('button', { name: '生成固定生词组' }).count(), 0)
+    assert.equal(await frozenResumePage.getByRole('button', { name: '保存生词组' }).count(), 0)
     assert.equal(await frozenResumePage.evaluate(() => window.localStorage.getItem('eqb-vocabulary-review-run-wanwei-round-one-v1')), null)
     assert.equal(await frozenResumePage.evaluate(() => window.localStorage.getItem('eqb-vocabulary-review-run-wanwei-round-one-v1:student-default')), 'run-15')
     await frozenResumePage.getByRole('button', { name: '返回', exact: true }).click()

@@ -238,7 +238,7 @@ assert.throws(() => createVocabularyDictationTask(dbs, 'teacher-a', {
   entryIds: [entries[0].id],
   title: '越界课程',
   accent: 'american',
-}), /首版只支持万唯1600词/)
+}), { code: 'program_not_found', status: 404 })
 
 const mergedOrder = [...entries.slice(0, 40), ...entries.slice(40, 60)].map((entry) => entry.id)
 const firstTask = createVocabularyDictationTask(dbs, 'teacher-a', {

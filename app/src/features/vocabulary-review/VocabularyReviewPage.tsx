@@ -1,3 +1,4 @@
+import { picturePracticeAnswerPaths } from './picturePracticeAnswerPaths'
 import { CopyFeedbackIcon, DownloadFeedbackIcon, VolumeFeedbackIcon } from '../../icons/MotionIcons'
 import { useAudioIconState } from '../../hooks/useAudioIconState'
 import { iconMotionInput } from '../../icons/motionInput'
@@ -7,9 +8,12 @@ import {
   BookMarked,
   Check,
   BoardCheck,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Eye,
   InfoCircle,
+  Pencil,
   QrCode,
   Grid2X2,
   RotateCcw,
@@ -19,8 +23,11 @@ import {
 } from '../../icons'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
+import { getVocabularyDictationAnswer } from '../../../../shared/vocabulary/wordForms.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
-import { FluidHoverList } from '../../components/FluidHoverList'
+import { Row, RowList } from '../../shared-ui/Row'
+import { Surface } from '../../shared-ui/Surface'
+import { Dialog } from '../../shared-ui/Dialog'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton } from '../../shared-ui/Skeleton.tsx'
@@ -31,10 +38,14 @@ import {
   countVocabularyDecisions,
   createVocabularyReviewState,
   filterVocabularyInput,
+  formatCoreMeanings,
+  formatVocabularyListEntry,
+  getCoreMeanings,
   getUnfamiliarVocabularyEntries,
   getVocabularyReviewCompletion,
   revealVocabularyEntry,
   type VocabularyEntry,
+  type VocabularyExampleContent,
   type VocabularyProgram,
   type VocabularyReviewVerdict,
   type VocabularySetEntry,
@@ -62,9 +73,12 @@ import {
   setVocabularyProgressStart,
   shareVocabularySet,
   undoVocabularyReviewRun,
+  vocabularyReviewStudentStorageKey,
   VocabularyApiError,
   VOCABULARY_MATERIAL_KINDS,
+  VOCABULARY_PICTURE_MATERIALS,
   type VocabularyHandwritingMode,
+  type VocabularyPdfKind,
   type VocabularyReviewRunDto,
   type VocabularyProgramSummaryDto,
   type VocabularySetDto,
@@ -92,8 +106,8 @@ import './vocabularyReviewPage.css'
 const DEFAULT_PROGRAM_ID = 'wanwei-round-one-v1'
 const LAST_PROGRAM_STORAGE_KEY = 'eqb-vocabulary-review-last-program'
 const LEGACY_RUN_STORAGE_KEY = 'eqb-vocabulary-review-run-wanwei-round-one-v1'
-const LEGACY_ACTIVE_STUDENT_STORAGE_KEY = 'eqb-vocabulary-active-student-wanwei-round-one-v1'
 const LEGACY_PAUSED_RUN_STORAGE_KEY = 'eqb-vocabulary-review-paused-wanwei-round-one-v1'
+const REVIEW_WORD_LIMIT = 120
 const TARGET_UNFAMILIAR_COUNT = 15
 const CARD_PRINT_ENTRIES_PER_PAGE = 6
 const DICTATION_PRINT_ENTRIES_PER_PAGE = 15
@@ -102,7 +116,7 @@ const PUBLIC_LISTEN_ORIGIN = 'https://eqbank.cc'
 type VocabularyReviewPageProps = {
   onBackToWorkbench: () => void
   onOpenVocabularyPractice: (setId: string) => void
-  onOpenVocabularyDictationWorkbench: (meaningRecallSetId?: string) => void
+  onOpenVocabularyDictationWorkbench: (programId: string, studentId: string, meaningRecallSetId?: string) => void
   onVocabularySetRouteChange: (setId: string | null) => void
   requestedSetId?: string | null
   shellNav: AppTopbarNav
@@ -114,7 +128,7 @@ const REVIEW_ACCENT_OPTIONS: ChoiceOption<VocabularyAccent>[] = [
   { value: 'american', label: '美音' },
   { value: 'british', label: '英音' },
 ]
-type VocabularyPrintKind = 'cards' | 'dictation' | 'answer' | 'handwriting'
+type VocabularyPrintKind = VocabularyPdfKind
 type VocabularySetPrintKind = VocabularyPrintKind
 
 const VOCABULARY_DOWNLOAD_OPTIONS: Array<{
@@ -122,7 +136,9 @@ const VOCABULARY_DOWNLOAD_OPTIONS: Array<{
   label: string
   description: string
 }> = [
-  { kind: 'cards', label: '单词纸', description: '带图片、音节和例句' },
+  { kind: 'cards', label: '单词纸', description: '背词卡，印有词义、音节和例句' },
+  { ...VOCABULARY_PICTURE_MATERIALS[0], description: '学生用，只印题号和图片' },
+  { ...VOCABULARY_PICTURE_MATERIALS[1], description: '按题号核对，列出未出题的词' },
   { kind: 'dictation', label: '听写纸', description: '15题一页，扫码自动听写' },
   { kind: 'answer', label: '教师答案', description: '与听写纸逐题对应' },
   { kind: 'handwriting', label: '衡水体练字纸', description: '自选单词，描红后独立书写' },
@@ -140,17 +156,13 @@ function readVocabularyPrintRequest(): VocabularyPrintRequest | null {
   const setId = params.get('vocabularyPrintSetId')?.trim()
   const printJobId = params.get('vocabularyPrintJobId')?.trim()
   if (!setId && !printJobId) return null
+  const mode = params.get('vocabularyPrintMode')
   return {
     setId: setId || null,
     printJobId: printJobId || null,
     accent: params.get('printAccent') === 'british' ? 'british' : 'american',
-    kind: params.get('vocabularyPrintMode') === 'dictation'
-      ? 'dictation'
-      : params.get('vocabularyPrintMode') === 'answer'
-        ? 'answer'
-        : params.get('vocabularyPrintMode') === 'handwriting'
-            ? 'handwriting'
-            : 'cards',
+    kind: mode === 'dictation' || mode === 'answer' || mode === 'handwriting'
+      || mode === 'picture-practice' || mode === 'picture-answer' ? mode : 'cards',
   }
 }
 
@@ -168,10 +180,9 @@ function replaceVocabularySetUrl(setId: string | null) {
   window.history.replaceState(window.history.state, '', `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash || ''}`)
 }
 
-function programStorageKey(kind: 'run' | 'student' | 'paused', programId: string) {
+function programStorageKey(kind: 'run' | 'paused', programId: string) {
   if (programId === DEFAULT_PROGRAM_ID) {
     if (kind === 'run') return LEGACY_RUN_STORAGE_KEY
-    if (kind === 'student') return LEGACY_ACTIVE_STUDENT_STORAGE_KEY
     return LEGACY_PAUSED_RUN_STORAGE_KEY
   }
   return `eqb-vocabulary-review-${kind}:${programId}`
@@ -183,10 +194,6 @@ function runStorageKey(programId: string, studentId: string) {
 
 function pausedRunStorageKey(programId: string, studentId: string) {
   return `${programStorageKey('paused', programId)}:${studentId}`
-}
-
-function activeStudentStorageKey(programId: string) {
-  return programStorageKey('student', programId)
 }
 
 function readRequestedProgramId() {
@@ -205,91 +212,137 @@ function replaceVocabularyProgramUrl(programId: string) {
   window.history.replaceState(window.history.state, '', `${url.pathname}?${nextSearch}${url.hash || ''}`)
 }
 
-/**
- * 过词开始页的灰块（等待第五轮，2026-11-15；原来是这块白板正中一行「正在读取过词进度」）。
- * 读完以后多半落在开始页（「这轮准备收多少个生词？」），所以照开始页排：图标、标题、说明一行、目标生词数和读音一排、
- * 撑满的「开始过词」、从哪个词开始一行、下面「直接生成词表」一段（过生词改版② 2026-11-17 跟着改）。容器和各段用开始页同一套 class，白板整块居中，高度对上了才不跳。
- * 最近生词组那一段要看数据，不画。读完落在过词中（有没过完的一轮）时整页换成过词的样子，那一下会变（见 README）。
- */
 function RunSetupSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
   return (
-    <section className="vocabulary-run-setup vocabulary-run-skeleton" role="status" aria-busy="true">
+    <section className="vocabulary-run-setup" role="status" aria-busy="true">
       <span className="visually-hidden">正在读取过词进度</span>
       {showSkeleton && <>
-        <Skeleton width={32} height={32} />
-        <h2><Skeleton width={220} height={16} /></h2>
-        <p><Skeleton width={300} height={12} /></p>
+        <Skeleton width={180} height={24} />
+        <Skeleton width={220} height={14} />
         <div className="vocabulary-run-start-row">
-          <div className="eqb-field vocabulary-run-target">
-            <span className="eqb-field-label"><Skeleton width={64} height={10} /></span>
-            <Skeleton height={36} />
-          </div>
-          <div className="eqb-field">
-            <span className="eqb-field-label"><Skeleton width={48} height={10} /></span>
-            <Skeleton width={120} height={36} />
-          </div>
+          <Skeleton width={96} height={36} /><Skeleton width={112} height={32} />
         </div>
-        <Skeleton className="vocabulary-run-start" height={36} />
-        <p className="vocabulary-run-from"><Skeleton width={220} height={12} /></p>
-        <div className="vocabulary-direct-set">
-          <div className="vocabulary-direct-set-heading">
-            <h3><Skeleton width={168} height={12} /></h3>
-            <span><Skeleton width={150} height={10} /></span>
-          </div>
-          <div className="eqb-field vocabulary-direct-set-input">
-            <span className="eqb-field-label"><Skeleton width={88} height={10} /></span>
-            {/* 多行框 4 行：14px × 1.5 × 4 + 上下内边距 8 × 2 + 边 1 × 2 = 102（field.css 大号多行）。 */}
-            <Skeleton height={102} />
-          </div>
-          <Skeleton width={104} height={36} />
-        </div>
+        <Skeleton width={100} height={36} />
       </>}
     </section>
   )
 }
 
-/**
- * 过词页右上那一栏（单词复习、课程 / 学生、总进度）的灰块（等待第六轮，2026-11-15）。
- * 第五轮只画了下面开始页那一块，这一栏读完才出，数据一到下面整块往下挪约 119px。现在这一栏也照真栏画，和下面那块共用一个等待阶段
- * （progressOpeningPhase）：门槛内这一栏照样占着位置、只是看不见（visibility，不是不画），300ms 时和下面一起出，读完换成真栏，高度不变。
- * 容器、各段用真栏同一套 class（.vocabulary-heading-actions、.vocabulary-student-switcher、.eqb-field、.vocabulary-overall-progress），
- * 灰块放在字的位置；「单词复习」「新建学生」「查看 / 调整进度」都是淡底键（只看得见字），灰块放在键上字的位置。
- * 课程下拉只有一门以上课程才有（programs 这时可能已经读到了，照它画）；打印页没有「单词复习」和「查看 / 调整进度」。
- */
-function HeadingActionsSkeleton({ showSkeleton, withProgramSwitcher, printMode }: { showSkeleton: boolean; withProgramSwitcher: boolean; printMode: boolean }) {
-  return (
-    <div className="vocabulary-heading-actions vocabulary-heading-skeleton" data-shown={showSkeleton ? '' : undefined} aria-hidden="true">
-      {!printMode && <span className="vocabulary-heading-skeleton-key"><Skeleton inline width={72} height={12} /></span>}
-      {withProgramSwitcher && (
-        <div className="eqb-field vocabulary-program-switcher">
-          <span className="eqb-field-label"><Skeleton inline width={48} height={10} /></span>
-          <Skeleton height={36} />
-        </div>
-      )}
-      <div className="vocabulary-student-switcher">
-        <div className="eqb-field vocabulary-student-picker">
-          <span className="eqb-field-label"><Skeleton inline width={48} height={10} /></span>
-          <Skeleton height={36} />
-        </div>
-        <span className="vocabulary-heading-skeleton-key"><Skeleton inline width={52} height={12} /></span>
-      </div>
-      <div className="vocabulary-overall-progress">
-        <span><Skeleton inline width={128} height={10} /></span>
-        <Skeleton height={6} shape="pill" />
-        {!printMode && <span className="vocabulary-progress-toggle vocabulary-heading-skeleton-toggle"><Skeleton inline width={84} height={10} /></span>}
-      </div>
-    </div>
-  )
+function vocabularyExampleHighlightStart({ english, highlight }: VocabularyExampleContent): number {
+  if (!highlight) return -1
+  const escaped = highlight.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+  return english.search(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`, 'u'))
 }
 
-function VocabularyVisual({ entry, compact = false }: { entry: VocabularyEntry; compact?: boolean }) {
+function canShowVocabularyVisual(entry: VocabularyEntry, example: VocabularyExampleContent): boolean {
+  const binding = entry.visual?.binding
+  return binding?.mode !== 'sentence-scene'
+    || (binding.sentenceId === `candidate-${example.candidateId}` && !entry.visual?.exampleTextMismatch
+      && vocabularyExampleHighlightStart(example) >= 0)
+}
+
+type PicturePracticeRow = { entry: VocabularySetEntry; number: number } & (
+  { image: string; reason?: never } | { image?: never; reason: string }
+)
+
+function isTextFreeVocabularySvg(source: string): boolean {
+  const svg = new DOMParser().parseFromString(source, 'image/svg+xml')
+  if (svg.documentElement.localName !== 'svg' || svg.querySelector('parsererror, text, foreignObject')) return false
+  // Composite vocabulary illustrations embed the source artwork as SVG data.
+  return Array.from(svg.querySelectorAll('image')).every((image) => {
+    const href = image.getAttribute('href') ?? image.getAttributeNS('http://www.w3.org/1999/xlink', 'href')
+    const prefix = 'data:image/svg+xml;base64,'
+    return Boolean(href?.startsWith(prefix) && isTextFreeVocabularySvg(atob(href.slice(prefix.length))))
+  })
+}
+
+async function readPicturePracticeRows(entries: VocabularySetEntry[], signal: AbortSignal): Promise<PicturePracticeRow[]> {
+  return Promise.all(entries.map(async (entry, index) => {
+    const row = { entry, number: index + 1 }
+    const path = entry.visual?.path || vocabularyVisualManifest[entry.visual?.key]?.src
+    if (!path) return { ...row, reason: '没有配图' }
+    if (picturePracticeAnswerPaths.has(path)) return { ...row, reason: '图片印有答案提示' }
+    if (/(?:\/gaokao-frequency-0123-live(?:--[^/]+)?|--(?:cartoon-last-will|cartoon-word-beside-book))\.svg$/u.test(path)) {
+      return { ...row, reason: '图片印有目标词' }
+    }
+    if (entry.visual?.binding?.mode === 'sentence-scene') return { ...row, reason: '配图需要搭配原例句' }
+    try {
+      const response = await fetch(path, { signal })
+      if (response.ok) {
+        return isTextFreeVocabularySvg(await response.text())
+          ? { ...row, image: path }
+          : { ...row, reason: '图片有文字或无法确认无字' }
+      }
+    } catch {
+      // A missing or unreadable illustration has no student question.
+    }
+    return { ...row, reason: '图片无法读取' }
+  }))
+}
+
+function VocabularyPicturePrint({ rows, teacher, title }: {
+  rows: PicturePracticeRow[]
+  teacher: boolean
+  title: string
+}) {
+  const usable = rows.filter((row) => row.image)
+  const items = teacher ? rows : usable
+  const perPage = teacher ? 15 : CARD_PRINT_ENTRIES_PER_PAGE
+  const pageCount = Math.ceil(items.length / perPage)
+  const omitted = rows.length - usable.length
+  return Array.from({ length: pageCount }, (_, pageIndex) => (
+    <div className="vocabulary-print-page" key={pageIndex}>
+      <header className="vocabulary-print-header">
+        <div>
+          <h1>{teacher ? '看图说义教师答案' : '看图说义练习纸'}</h1>
+          <p>{teacher ? `${title} · 出题 ${usable.length} 词 · 未出题 ${omitted} 词` : '看图，用中文说出对应的词义。'}</p>
+        </div>
+      </header>
+      {teacher ? (
+        <div className="vocabulary-picture-answer-list">
+          {items.slice(pageIndex * perPage, (pageIndex + 1) * perPage).map(({ entry, number, reason }) => (
+            <div key={number}>
+              <span>{number}</span>
+              <strong>{entry.headword}</strong>
+              <span>{entry.teachingSense}</span>
+              {reason && <small>未出题 · {reason}</small>}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="vocabulary-print-grid">
+          {items.slice(pageIndex * perPage, (pageIndex + 1) * perPage).map(({ number, image }) => (
+            <div className="vocabulary-picture-question" key={number}>
+              <span>{number}</span>
+              <img src={image} alt="" />
+            </div>
+          ))}
+        </div>
+      )}
+      <footer className="vocabulary-dictation-print-footer">
+        <span>{teacher ? '教师留存' : `共 ${usable.length} 题${omitted ? ' · 部分题号跳过' : ''}`}</span>
+        <span>第 {pageIndex + 1} / {pageCount} 页</span>
+      </footer>
+    </div>
+  ))
+}
+
+function VocabularyVisual({
+  entry,
+  example = entry.learning.example,
+  compact = false,
+}: {
+  entry: VocabularyEntry
+  example?: VocabularyExampleContent
+  compact?: boolean
+}) {
   const manifestVisual = vocabularyVisualManifest[entry.visualKey]
   const visual = entry.visual
     ? { src: entry.visual.path, alt: entry.visual.alt, caption: entry.teachingSense, width: undefined, height: undefined }
     : manifestVisual
-  const binding = entry.visual?.binding
-  const sentenceId = entry.learning.example.candidateId ? `candidate-${entry.learning.example.candidateId}` : null
-  if (binding?.mode === 'sentence-scene' && binding.sentenceId !== sentenceId) return null
+  if (!canShowVocabularyVisual(entry, example)) {
+    return compact ? <span data-vocabulary-print-image-omitted hidden /> : null
+  }
   return (
     <figure className={compact ? 'vocabulary-visual vocabulary-visual-compact' : 'vocabulary-visual'}>
       <img
@@ -350,6 +403,7 @@ function adaptVocabularyProgram(program: Awaited<ReturnType<typeof fetchVocabula
               : syllable),
           },
           example: entry.example,
+          visualExample: entry.visualExample,
         },
         pronunciationParts: entry.pronunciationParts,
         source: {
@@ -417,14 +471,14 @@ function VocabularyPronunciationGuide({
 }
 
 function VocabularyExample({
-  entry,
+  example,
   compact = false,
 }: {
-  entry: VocabularyEntry
+  example: VocabularyExampleContent
   compact?: boolean
 }) {
-  const { english, chinese, highlight } = entry.learning.example
-  const highlightStart = english.indexOf(highlight)
+  const { english, chinese, highlight } = example
+  const highlightStart = vocabularyExampleHighlightStart(example)
   const before = highlightStart >= 0 ? english.slice(0, highlightStart) : english
   const after = highlightStart >= 0 ? english.slice(highlightStart + highlight.length) : ''
 
@@ -466,26 +520,10 @@ function splitVocabularyDictationColumns(entries: VocabularyEntry[]): [Vocabular
   return [entries.slice(0, leftColumnCount), entries.slice(leftColumnCount)]
 }
 
-function getVocabularyDictationAnswer(entry: VocabularyEntry): string {
-  if (entry.learning.pronunciationGuide.mode !== 'forms') return entry.headword
-  const firstPart = entry.pronunciationParts?.american?.[0] ?? entry.learning.pronunciationGuide.parts[0]
-  return firstPart?.spelling?.trim() || entry.headword
-}
-
 function formatVocabularyList(entries: VocabularyEntry[]): string {
   return entries
-    .map((entry, index) => `${index + 1}. ${entry.headword} ${entry.phonetic} ${formatCoreMeanings(entry)}`)
+    .map((entry, index) => `${index + 1}. ${formatVocabularyListEntry(entry)}`)
     .join('\n')
-}
-
-function getCoreMeanings(entry: VocabularyEntry): string[] {
-  const preferred = entry.teachingSenses?.length ? entry.teachingSenses : entry.sourceMeanings
-  const meanings = [...new Set(preferred.map((meaning) => meaning.trim()).filter(Boolean))].slice(0, 3)
-  return meanings.length ? meanings : [entry.teachingSense]
-}
-
-function formatCoreMeanings(entry: VocabularyEntry): string {
-  return getCoreMeanings(entry).join('；')
 }
 
 function frequencyStageLabel(stage: string | undefined): string {
@@ -543,6 +581,7 @@ function adaptVocabularySetEntry(entry: VocabularySetEntry): VocabularyEntry {
 
 export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const [printRequest] = useState<VocabularyPrintRequest | null>(readVocabularyPrintRequest)
+  const picturePrint = printRequest?.kind === 'picture-practice' || printRequest?.kind === 'picture-answer'
   const [program, setProgram] = useState<VocabularyProgram>(calibrationVocabularyProgram)
   const [programs, setPrograms] = useState<VocabularyProgramSummaryDto[]>([])
   const [activeProgramId, setActiveProgramId] = useState(readRequestedProgramId)
@@ -551,16 +590,20 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const [runId, setRunId] = useState<string | null>(null)
   const [runStatus, setRunStatus] = useState<VocabularyReviewRunDto['status']>('active')
   const [mainProgressCursor, setMainProgressCursor] = useState(0)
-  const [targetInput, setTargetInput] = useState(TARGET_UNFAMILIAR_COUNT)
+  const [targetInput, setTargetInput] = useState(String(TARGET_UNFAMILIAR_COUNT))
+  const targetCount = Math.max(1, Math.min(REVIEW_WORD_LIMIT, Math.trunc(Number(targetInput)) || 1))
   const [reviewAccent, setReviewAccent] = useState<VocabularyAccent>(() => readVocabularyAudioAccent(activeProgramId))
   const [runState, setRunState] = useState<'loading' | 'setup' | 'active' | 'error'>('loading')
   const [students, setStudents] = useState<VocabularyStudentDto[]>([])
-  const [activeStudentId, setActiveStudentId] = useState<string | null>(null)
+  const [studentSelection, setStudentSelection] = useState<{ programId: string; studentId: string | null } | null>(null)
+  const activeStudentId = studentSelection?.programId === activeProgramId ? studentSelection.studentId : null
+  const setActiveStudentId = useCallback((studentId: string | null) => {
+    setStudentSelection({ programId: activeProgramId, studentId })
+  }, [activeProgramId])
   const [studentsState, setStudentsState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [studentCreateOpen, setStudentCreateOpen] = useState(false)
   // ⓘ 开着的是哪一个词：换词时自然关上，不用另写 effect 去关。
   const [entryInfoFor, setEntryInfoFor] = useState<string | null>(null)
-  const entryInfoRef = useRef<HTMLDivElement>(null)
   const [studentNameInput, setStudentNameInput] = useState('')
   const [studentFormError, setStudentFormError] = useState('')
   const [requestBusy, setRequestBusy] = useState(false)
@@ -581,6 +624,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const shareCopyStatus = shareClipboard.copied ? 'copied' : shareClipboard.error ? 'error' : 'idle'
   const [printAccent, setPrintAccent] = useState<VocabularyAccent>(printRequest?.accent ?? 'american')
   const [printLoadState, setPrintLoadState] = useState<'idle' | 'loading' | 'ready' | 'error'>(printRequest ? 'loading' : 'idle')
+  const [pictureRows, setPictureRows] = useState<PicturePracticeRow[] | null>(null)
   const [printSections, setPrintSections] = useState<Array<{ startIndex: number; title: string }>>([])
   const [printShareKind, setPrintShareKind] = useState<'listen' | 'dictation' | null>(null)
   const [printHandwritingMode, setPrintHandwritingMode] = useState<VocabularyHandwritingMode>('standard')
@@ -593,7 +637,10 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   // 等待第六轮（2026-11-15）：右上那一栏也画灰块，和下面开始页那块同一个阶段（读完、留够 500ms 一起换成真的）。读出错时不画。
   const headingSkeletonPending = (progressLoading || progressOpeningPhase === 'waiting')
     && programLoadState !== 'error' && studentsState !== 'error'
-  const [downloadMenuOpen, setDownloadMenuOpen] = useState(false)
+  const [downloadOptionsOpen, setDownloadOptionsOpen] = useState(false)
+  const [downloadKind, setDownloadKind] = useState<VocabularySetPrintKind | 'bundle'>('cards')
+  const [directInputOpen, setDirectInputOpen] = useState(false)
+  const [collectedRunOpen, setCollectedRunOpen] = useState<string | null>(null)
   const [pendingShareDownload, setPendingShareDownload] = useState<{
     kind: 'cards' | 'dictation' | 'bundle'
     mode: FileSaveMode
@@ -601,6 +648,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const [handwritingSelectionMode, setHandwritingSelectionMode] = useState<FileSaveMode | null>(null)
   const [directVocabularyInput, setDirectVocabularyInput] = useState('')
   const [setTitleInput, setSetTitleInput] = useState('')
+  const [editingSetTitle, setEditingSetTitle] = useState(false)
+  const renameTriggerRef = useRef<HTMLButtonElement>(null)
   const [progressExplorerOpen, setProgressExplorerOpen] = useState(false)
   const [progressExplorerWeek, setProgressExplorerWeek] = useState(1)
   const [progressSelectionId, setProgressSelectionId] = useState<string | null>(null)
@@ -610,7 +659,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const reviewAudioRef = useRef<HTMLAudioElement | null>(null)
   const audioIcon = useAudioIconState()
   const playAudioIcon = audioIcon.play
-  const downloadMenuRef = useRef<HTMLDivElement | null>(null)
+  const downloadTriggerRef = useRef<HTMLButtonElement>(null)
+  const progressToggleRef = useRef<HTMLButtonElement>(null)
   const progressCurrentRef = useRef<HTMLDivElement | null>(null)
   const shiftKeyCandidateRef = useRef(false)
 
@@ -619,12 +669,20 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     if (setId === null) props.onVocabularySetRouteChange(null)
   }
 
-  const completion = runStatus === 'target_reached'
+  const completion = runStatus === 'frozen' ? 'frozen' : runStatus === 'target_reached'
     ? 'target-reached'
     : runStatus === 'program_exhausted'
       ? 'program-exhausted'
       : getVocabularyReviewCompletion(program, reviewState)
   const currentEntry = program.entries[reviewState.cursor] ?? null
+  const boundHintExample = currentEntry?.learning.visualExample
+  const hintScene = reviewState.revealed && currentEntry && boundHintExample
+    && currentEntry.visual?.binding?.mode === 'sentence-scene'
+    && boundHintExample.version === currentEntry.learning.example.version
+    && canShowVocabularyVisual(currentEntry, boundHintExample)
+    ? boundHintExample
+    : undefined
+  const separateHintScene = hintScene && hintScene.english !== currentEntry?.learning.example.english
   const knownCount = countVocabularyDecisions(reviewState, 'known')
   const unfamiliarEntries = useMemo(
     () => getUnfamiliarVocabularyEntries(program, reviewState),
@@ -634,6 +692,19 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     () => vocabularySet ? vocabularySet.entries.map(adaptVocabularySetEntry) : unfamiliarEntries,
     [unfamiliarEntries, vocabularySet],
   )
+  const picturePrintEmpty = printRequest?.kind === 'picture-practice' && pictureRows !== null
+    && !pictureRows.some((row) => row.image)
+  const picturePrintError = picturePrintEmpty
+    ? '所选单词没有适合单独出题的图片。下载「看图说义教师答案」可查看原因。'
+    : ''
+  useEffect(() => {
+    if (!picturePrint || !vocabularySet) return
+    const controller = new AbortController()
+    void readPicturePracticeRows(vocabularySet.entries, controller.signal).then((rows) => {
+      if (!controller.signal.aborted) setPictureRows(rows)
+    })
+    return () => controller.abort()
+  }, [picturePrint, vocabularySet])
   const printPages = useMemo(
     () => paginateVocabularyEntries(
       printEntries,
@@ -652,9 +723,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     () => filterVocabularyInput(directVocabularyInput, program.entries),
     [directVocabularyInput, program.entries],
   )
-  const directInputOverLimit = directInputResult.matchedEntries.length > 60
+  const directInputOverLimit = directInputResult.matchedEntries.length > REVIEW_WORD_LIMIT
   const activeStudent = students.find((student) => student.id === activeStudentId) ?? null
-  const processedCount = mainProgressCursor
   const mainProgressEntry = program.entries[mainProgressCursor] ?? null
   const hasUnfinishedRun = Boolean(runId && runStatus !== 'frozen')
   const progressRequiresRunReplacement = hasUnfinishedRun || progressReplaceRequired
@@ -662,39 +732,22 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const entryInfoOpen = Boolean(currentEntry && entryInfoFor === currentEntry.id)
   const setEntryInfoOpen = (open: boolean) => setEntryInfoFor(open && currentEntry ? currentEntry.id : null)
   const currentStageLabel = vocabularyStageLabel(program, currentStage)
-  const currentWeek = currentEntry?.source.week ?? 1
+  const showSetupTools = !progressExplorerOpen && !vocabularySet && runState !== 'active'
+  const showingWord = runState === 'active' && completion === 'active' && !vocabularySet && !progressExplorerOpen
+  const courseFinished = !mainProgressEntry
+  const nextEntry = hasUnfinishedRun ? currentEntry : mainProgressEntry
+  const collectedOpen = Boolean(runId && collectedRunOpen === runId)
 
   useEffect(() => {
-    if (!entryInfoOpen) return
-    const closeOnPointerDown = (event: PointerEvent) => {
-      if (!entryInfoRef.current?.contains(event.target as Node)) setEntryInfoFor(null)
-    }
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setEntryInfoFor(null)
-    }
-    document.addEventListener('pointerdown', closeOnPointerDown)
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('pointerdown', closeOnPointerDown)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [entryInfoOpen])
+    if (progressExplorerOpen) progressCurrentRef.current?.focus()
+  }, [progressExplorerOpen])
 
   useEffect(() => {
-    if (!downloadMenuOpen) return
-    const closeOnPointerDown = (event: PointerEvent) => {
-      if (!downloadMenuRef.current?.contains(event.target as Node)) setDownloadMenuOpen(false)
-    }
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setDownloadMenuOpen(false)
-    }
-    document.addEventListener('pointerdown', closeOnPointerDown)
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('pointerdown', closeOnPointerDown)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [downloadMenuOpen])
+    setDownloadOptionsOpen(false)
+    setPendingShareDownload(null)
+    setDownloadKind('cards')
+    setHandwritingSelectionMode(null)
+  }, [vocabularySet?.id])
 
   const playEntry = useCallback((entry: VocabularyEntry, reportError: boolean) => {
     reviewAudioRef.current?.pause()
@@ -710,7 +763,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     if (!activeStudentId || run.studentId !== activeStudentId) return
     setRunId(run.id)
     setRunStatus(run.status)
-    setTargetInput(run.targetUnfamiliarCount)
+    setTargetInput(String(run.targetUnfamiliarCount))
     setReviewState({
       cursor: run.cursor,
       targetUnfamiliarCount: run.targetUnfamiliarCount,
@@ -747,7 +800,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   }, [printRequest])
 
   useEffect(() => {
+    if (picturePrint) return
     if (!printRequest && !programs.some((item) => item.id === activeProgramId)) return
+    let cancelled = false
     setProgramLoadState('loading')
     if (!printRequest) {
       const savedAccent = readVocabularyAudioAccent(activeProgramId)
@@ -756,14 +811,17 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     }
     fetchVocabularyProgram(activeProgramId)
       .then((nextProgram) => {
+        if (cancelled) return
         setProgram(adaptVocabularyProgram(nextProgram))
         setProgramLoadState('ready')
       })
       .catch((error: unknown) => {
+        if (cancelled) return
         setProgramLoadState('error')
         setRequestError(error instanceof Error ? error.message : '完整词库加载失败。')
       })
-  }, [activeProgramId, printRequest, programs])
+    return () => { cancelled = true }
+  }, [activeProgramId, picturePrint, printRequest, programs])
 
   useEffect(() => {
     if (printRequest) {
@@ -799,27 +857,31 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         })
       return
     }
+    let cancelled = false
     listVocabularyStudents()
       .then((nextStudents) => {
-        const preferredId = window.localStorage.getItem(activeStudentStorageKey(activeProgramId))
+        if (cancelled) return
+        const preferredId = window.localStorage.getItem(vocabularyReviewStudentStorageKey(activeProgramId))
         const nextActive = nextStudents.find((student) => student.id === preferredId) ?? nextStudents[0]
         setStudents(nextStudents)
         setActiveStudentId(nextActive?.id ?? null)
         setStudentsState('ready')
       })
       .catch((error: unknown) => {
+        if (cancelled) return
         setStudentsState('error')
         setRunState('error')
         setRequestError(error instanceof Error ? error.message : '学生档案加载失败。')
       })
-  }, [activeProgramId, printRequest])
+    return () => { cancelled = true }
+  }, [activeProgramId, printRequest, setActiveStudentId])
 
   useEffect(() => {
     if (!activeStudentId) return
     const studentId = activeStudentId
     const isDefaultStudent = students.find((student) => student.id === studentId)?.isDefault === true
     let cancelled = false
-    window.localStorage.setItem(activeStudentStorageKey(activeProgramId), studentId)
+    window.localStorage.setItem(vocabularyReviewStudentStorageKey(activeProgramId), studentId)
     setRunState('loading')
     setRunId(null)
     setRunStatus('active')
@@ -828,7 +890,6 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     setRecentSets([])
     setMainProgressCursor(0)
     setReviewState(createVocabularyReviewState(TARGET_UNFAMILIAR_COUNT))
-    setRequestError('')
     setProgressExplorerOpen(false)
     setProgressSelectionId(null)
     setProgressUpdateMessage('')
@@ -843,20 +904,20 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         ])
         if (cancelled) return
         setRecentSets(nextSets)
-        setTargetInput(progress.lastTarget)
+        setTargetInput(String(progress.lastTarget))
         setMainProgressCursor(progress.cursor)
         if (props.requestedSetId) {
           const requestedSet = nextSets.find((set) => set.id === props.requestedSetId)
             ?? await getVocabularySet(props.requestedSetId)
           if (cancelled) return
+          if (requestedSet.programId !== activeProgramId) {
+            setActiveProgramId(requestedSet.programId)
+            return
+          }
           if (requestedSet.studentId !== studentId) {
             const requestedStudent = students.find((student) => student.id === requestedSet.studentId)
             if (!requestedStudent) throw new Error('这个生词组不属于当前教师的学生档案。')
             setActiveStudentId(requestedStudent.id)
-            return
-          }
-          if (requestedSet.programId !== activeProgramId) {
-            setActiveProgramId(requestedSet.programId)
             return
           }
           setVocabularySet(requestedSet)
@@ -906,7 +967,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
 
     void loadStudentVocabulary()
     return () => { cancelled = true }
-  }, [activeProgramId, activeStudentId, applyRun, props.requestedSetId, students])
+  }, [activeProgramId, activeStudentId, applyRun, props.requestedSetId, setActiveStudentId, students])
 
   useEffect(() => () => {
     reviewAudioRef.current?.pause()
@@ -915,7 +976,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
 
   useEffect(() => {
     if (vocabularySet) setSetTitleInput(vocabularySet.title)
-  }, [vocabularySet?.id])
+    setEditingSetTitle(false)
+  }, [vocabularySet?.id, vocabularySet?.title])
 
   useEffect(() => {
     if (runState !== 'active' || progressExplorerOpen || completion !== 'active' || !currentEntry) return
@@ -949,9 +1011,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   }, [applyRun, reportUnsaved, programLoadState, progressExplorerOpen, requestBusy, reviewState.decisionOrder.length, runId, runState])
 
   useEffect(() => {
+    if (runStatus === 'frozen' || entryInfoOpen || vocabularySet) return
     const isTypingTarget = (target: EventTarget | null) => {
       const element = target instanceof HTMLElement ? target : null
-      return Boolean(element?.closest('input, textarea, select, button, [contenteditable="true"]'))
+      return Boolean(element?.closest('input, textarea, select, [contenteditable="true"], [role="menu"], dialog')
+        || (element?.closest('a, button') && !element.closest('.vocabulary-review-stage')))
     }
 
     function onKeyDown(event: KeyboardEvent) {
@@ -974,6 +1038,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       }
       if (event.repeat) return
 
+      // Tab 到按钮后，回车和空格由按钮自己处理。单按 Shift 等课堂快捷键仍可用。
+      if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof Element && event.target.closest('button, a[href]')) return
       if (event.key === 'Enter') {
         event.preventDefault()
         decide('known')
@@ -1014,7 +1080,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('blur', onWindowBlur)
     }
-  }, [currentEntry, decide, playEntry, progressExplorerOpen, reveal, runState, undo])
+  }, [currentEntry, decide, entryInfoOpen, playEntry, progressExplorerOpen, reveal, runState, runStatus, undo, vocabularySet])
 
   async function startReview() {
     if (programLoadState !== 'ready' || !activeStudentId) return
@@ -1024,7 +1090,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setVocabularySet(null)
       setShareId(null)
       window.localStorage.removeItem(pausedRunStorageKey(activeProgramId, activeStudentId))
-      applyRun(await createVocabularyReviewRun(activeProgramId, activeStudentId, targetInput, { mode: 'main' }))
+      applyRun(await createVocabularyReviewRun(activeProgramId, activeStudentId, targetCount, { mode: 'main' }))
     } catch (error) {
       setRequestError(error instanceof Error ? error.message : '无法开始过词，请重试。')
       setRunState('error')
@@ -1057,7 +1123,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       const result = await setVocabularyProgressStart(activeProgramId, activeStudentId, entry.id, progressRequiresRunReplacement)
       const nextState = createVocabularyReviewState(result.progress.lastTarget)
       setMainProgressCursor(result.progress.cursor)
-      setTargetInput(result.progress.lastTarget)
+      setTargetInput(String(result.progress.lastTarget))
       setReviewState({ ...nextState, cursor: result.progress.cursor })
       setRunId(null)
       setRunStatus('active')
@@ -1098,10 +1164,15 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   }
 
   async function startAnotherReview() {
+    if (requestBusy) return
     setRequestBusy(true)
     setRequestError('')
     try {
-      if (runId && !vocabularySet) await discardVocabularyReviewRun(runId)
+      if (runId && !vocabularySet) {
+        if (unfamiliarEntries.length) await saveRunVocabularySet(runId)
+        else await discardVocabularyReviewRun(runId)
+      }
+      if (vocabularySet) syncVocabularySetRoute(null)
       if (activeStudentId) window.localStorage.removeItem(runStorageKey(activeProgramId, activeStudentId))
       if (activeStudentId) window.localStorage.removeItem(pausedRunStorageKey(activeProgramId, activeStudentId))
       if (activeProgramId === DEFAULT_PROGRAM_ID && activeStudent?.isDefault) {
@@ -1111,7 +1182,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setRunStatus('active')
       setVocabularySet(null)
       setShareId(null)
-      setReviewState(createVocabularyReviewState(targetInput))
+      setReviewState(createVocabularyReviewState(targetCount))
       setRunState('setup')
       listClipboard.reset()
       shareClipboard.reset()
@@ -1138,7 +1209,13 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     }
     setRunId(null)
     setRunStatus('active')
-    setReviewState(createVocabularyReviewState(targetInput))
+    setReviewState(createVocabularyReviewState(targetCount))
+  }
+
+  async function saveRunVocabularySet(id: string) {
+    const nextSet = await freezeVocabularyReviewRun(id)
+    setRecentSets((current) => [nextSet, ...current.filter((item) => item.id !== nextSet.id)])
+    return nextSet
   }
 
   async function generateVocabularySet() {
@@ -1146,10 +1223,12 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     setRequestBusy(true)
     setRequestError('')
     try {
-      const nextSet = await freezeVocabularyReviewRun(runId)
+      const nextSet = await saveRunVocabularySet(runId)
       syncVocabularySetRoute(nextSet.id)
       setVocabularySet(nextSet)
-      setRecentSets((current) => [nextSet, ...current.filter((item) => item.id !== nextSet.id)])
+      setRunStatus('frozen')
+      setRunState('active')
+      reviewAudioRef.current?.pause()
       setShareId(nextSet.share?.status === 'active' ? nextSet.share.shareId : null)
       setSetTitleInput(nextSet.title)
     } catch (error) {
@@ -1198,7 +1277,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setStudents((current) => [...current, student])
       setStudentNameInput('')
       setStudentCreateOpen(false)
-      setActiveStudentId(student.id)
+      chooseVocabularyStudent(student.id)
     } catch (error) {
       setStudentFormError(error instanceof Error ? error.message : '学生档案创建失败，请重试。')
     } finally {
@@ -1276,16 +1355,16 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   ) {
     if (!vocabularySet || pdfDownloadBusy) return
     if (kind === 'handwriting' && !options.selectedEntryIds) {
-      setDownloadMenuOpen(false)
+      setDownloadOptionsOpen(false)
       setHandwritingSelectionMode(mode)
       return
     }
     if (vocabularyPrintRequiresShare(kind) && !shareId && !options.shareConfirmed) {
-      setDownloadMenuOpen(false)
+      setDownloadOptionsOpen(false)
       setPendingShareDownload({ kind, mode })
       return
     }
-    setDownloadMenuOpen(false)
+    setDownloadOptionsOpen(false)
     setPendingShareDownload(null)
     setRequestError('')
     try {
@@ -1294,7 +1373,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       const option = VOCABULARY_DOWNLOAD_OPTIONS.find((item) => item.kind === kind)
       const target = await prepareFileSaveTarget({
         mode,
-        suggestedName: kind === 'handwriting'
+        suggestedName: kind === 'picture-practice'
+          ? '看图说义练习纸.pdf'
+          : kind === 'picture-answer'
+          ? `${title}-看图说义教师答案.pdf`
+          : kind === 'handwriting'
           ? `${title}-衡水体练字纸${options.handwritingMode === 'single' ? '-每词1遍' : ''}-${options.selectedEntryIds?.length ?? printEntries.length}词.pdf`
           : `${title}-${option?.label || '生词资料'}-${printAccent === 'american' ? '美音' : '英音'}.pdf`,
         mimeType: 'application/pdf',
@@ -1329,11 +1412,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   ) {
     if (!vocabularySet || pdfDownloadBusy) return
     if (!shareId && !options.shareConfirmed) {
-      setDownloadMenuOpen(false)
+      setDownloadOptionsOpen(false)
       setPendingShareDownload({ kind: 'bundle', mode })
       return
     }
-    setDownloadMenuOpen(false)
+    setDownloadOptionsOpen(false)
     setPendingShareDownload(null)
     setRequestError('')
     try {
@@ -1373,6 +1456,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     setRequestError('')
     try {
       const nextSet = await renameVocabularySet(vocabularySet.id, title)
+      renameTriggerRef.current?.focus()
       setVocabularySet(nextSet)
       setSetTitleInput(nextSet.title)
       setRecentSets((current) => current.map((item) => item.id === nextSet.id ? nextSet : item))
@@ -1393,8 +1477,16 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     saveVocabularyAudioAccent(accent, activeProgramId)
   }
 
+  function chooseVocabularyStudent(studentId: string) {
+    setStudentCreateOpen(false)
+    syncVocabularySetRoute(null)
+    setRequestError('')
+    setActiveStudentId(studentId)
+  }
+
   function chooseVocabularyProgram(programId: string) {
     if (programId === activeProgramId || runState === 'active') return
+    setStudentCreateOpen(false)
     reviewAudioRef.current?.pause()
     reviewAudioRef.current = null
     syncVocabularySetRoute(null)
@@ -1408,26 +1500,6 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   }
 
   const currentGlobalOrder = currentEntry?.source.globalOrder ?? program.entries.length
-  const vocabularySetTitleControl = vocabularySet ? (
-    // 字段构件第二轮（2026-11-15）：换成 shared-ui/TextField（大号 36），「保存名称」跟在框后面（trailing），字没改。
-    // 构件厂第 4 步第十页没换这个键：原来它被旁边高 38 的输入框拉成 38；输入框换成 36 以后它跟着是 36（全站 .ghost-button 的高），键本身没动。
-    <TextField
-      className="vocabulary-set-title-control"
-      id="vocabulary-set-title"
-      label="单词纸名称"
-      // 过生词改版②（2026-11-17）：名字框就是生词组的标题，标签只给读屏；「保存名称」改了名才出现。
-      hideLabel
-      size="lg"
-      value={setTitleInput}
-      maxLength={30}
-      onChange={(event) => setSetTitleInput(event.target.value)}
-      trailing={setTitleInput.trim() && setTitleInput.trim() !== vocabularySet.title ? (
-        <Button tone="quiet" size="sm" onClick={() => void saveVocabularySetTitle()} disabled={requestBusy}>
-          保存名称
-        </Button>
-      ) : undefined}
-    />
-  ) : null
   const printAccentControl = vocabularySet ? (
     <SelectField
       className="vocabulary-print-accent-control"
@@ -1443,90 +1515,89 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       options={[{ value: 'american', label: '美式' }, { value: 'british', label: '英式' }]}
     />
   ) : null
-  const downloadControl = vocabularySet ? (
-    <div className="vocabulary-download-menu" ref={downloadMenuRef}>
-      {/* 构件厂第 4 步第十页：原 .primary-button（石板墨填充、高 32）= solid md。
-          等待第四轮（2026-11-15）：生成中原来换字「正在生成…」+ 整键禁用，改成 busy——字不换、宽度不变；
-          下载图标自己会演（DownloadFeedbackIcon working），所以 iconShowsBusy，键上不另出所以点。 */}
-      <Button
-        tone="solid"
-        size="md"
-        aria-expanded={downloadMenuOpen}
-        // 弹出类（第 18 条）：solid 本来不归「打开着垫底」管，挂上只是标明类别，样子不变。
-        data-opens-popup=""
-        aria-controls="vocabulary-download-options"
-        onClick={() => setDownloadMenuOpen((open) => !open)}
-        busy={pdfDownloadBusy}
-        iconShowsBusy
-        icon={<DownloadFeedbackIcon size={16} working={pdfDownloadBusy} />}
-      >
-        下载
-      </Button>
-      {downloadMenuOpen && (
-        <FluidHoverList as="div" id="vocabulary-download-options" role="group" aria-label="选择下载内容" axis="y" itemSelector=".vocabulary-download-option">
-          {VOCABULARY_DOWNLOAD_OPTIONS.map((option) => (
-            <div className="vocabulary-download-option" key={option.kind}>
-              <button type="button" onClick={() => void downloadVocabularySheet(option.kind)}>
-                <strong>{option.label}</strong><span>{option.description}</span>
-              </button>
-              <button
-                type="button"
-                className="vocabulary-download-save-as"
-                aria-label={`${option.label}另存为`}
-                onClick={() => void downloadVocabularySheet(option.kind, 'save-as')}
-              >
-                <Save size={14} aria-hidden="true" />另存为…
-              </button>
-            </div>
-          ))}
-          <div className="vocabulary-download-option is-bundle">
-            <button type="button" onClick={() => void downloadVocabularyBundle()}>
-              <strong>下载全套</strong><span>四份 PDF 打包为一个 ZIP</span>
-            </button>
-            <button
-              type="button"
-              className="vocabulary-download-save-as"
-              aria-label="全套资料另存为"
-              onClick={() => void downloadVocabularyBundle('save-as')}
-            >
-              <Save size={14} aria-hidden="true" />另存为…
-            </button>
-          </div>
-        </FluidHoverList>
-      )}
-    </div>
-  ) : null
-  const shareDownloadConfirmation = pendingShareDownload ? (
-    <div className="vocabulary-share-download-confirmation" aria-live="polite">
-      <div>
-        <strong>这份文件需要公开二维码</strong>
-        <span>继续后会生成同一个匿名分享：单词卡扫码听音频，听写纸扫码自动听写；只有拿到二维码的人可以打开，你也可以随时撤销。</span>
+  function downloadSelection(mode: FileSaveMode) {
+    downloadTriggerRef.current?.focus({ preventScroll: true })
+    if (downloadKind === 'bundle') void downloadVocabularyBundle(mode)
+    else void downloadVocabularySheet(downloadKind, mode)
+  }
+
+  const downloadControl = (
+    <Button
+      ref={downloadTriggerRef}
+      tone="primary"
+      size="lg"
+      aria-expanded={downloadOptionsOpen}
+      aria-controls="vocabulary-download-options"
+      onClick={() => setDownloadOptionsOpen(!downloadOptionsOpen)}
+      busy={pdfDownloadBusy}
+      iconShowsBusy
+      icon={<DownloadFeedbackIcon size={16} working={pdfDownloadBusy} />}
+    >
+      下载资料
+    </Button>
+  )
+  const downloadOptions = downloadOptionsOpen && (
+    <Surface as="section" variant="board" padding="md" id="vocabulary-download-options" aria-label="下载资料"
+      className="vocabulary-download-options" onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          setDownloadOptionsOpen(false)
+          downloadTriggerRef.current?.focus()
+        }
+      }}>
+      <SelectField
+        label="下载内容"
+        value={downloadKind}
+        onChange={(event) => setDownloadKind(event.target.value as typeof downloadKind)}
+        options={[...VOCABULARY_DOWNLOAD_OPTIONS.map(({ kind, label }) => ({ value: kind, label })), { value: 'bundle', label: '下载全套' }]}
+        hint={VOCABULARY_DOWNLOAD_OPTIONS.find(({ kind }) => kind === downloadKind)?.description ?? '四份 PDF 打包为一个 ZIP'}
+      />
+      {printAccentControl}
+      <div className="vocabulary-inline-actions">
+        <Button tone="solid" onClick={() => downloadSelection('download')}>下载</Button>
+        <Button tone="quiet" icon={<Save size={16} />} onClick={() => downloadSelection('save-as')}>另存为…</Button>
       </div>
-      <div>
-        {/* 构件厂第 4 步第十页：两个键原来都被这一排拉成高 36，所以石板墨那个也用 lg。 */}
-        <Button tone="strong" size="lg" onClick={() => setPendingShareDownload(null)}>取消</Button>
-        <Button
-          tone="solid"
-          size="lg"
-          onClick={() => void (pendingShareDownload.kind === 'bundle'
-            ? downloadVocabularyBundle(pendingShareDownload.mode, { shareConfirmed: true })
-            : downloadVocabularySheet(pendingShareDownload.kind, pendingShareDownload.mode, { shareConfirmed: true }))}
-        >
-          {pendingShareDownload.mode === 'save-as' ? '生成链接并另存为…' : '生成链接并下载'}
-        </Button>
-      </div>
-    </div>
-  ) : null
+    </Surface>
+  )
+  const shareDownloadConfirmation = (
+    <Dialog
+      open={Boolean(pendingShareDownload)}
+      title="这份文件需要公开二维码"
+      description="单词卡扫码听音频，听写纸扫码自动听写。拿到二维码的人可以打开，你可以随时撤销。"
+      className="vocabulary-share-download-confirmation"
+      onClose={() => setPendingShareDownload(null)}
+      returnFocus={() => downloadTriggerRef.current}
+      cancel={{ label: '取消' }}
+      confirm={{
+        label: pendingShareDownload?.mode === 'save-as' ? '生成链接并另存为…' : '生成链接并下载',
+        onClick: () => {
+          if (!pendingShareDownload) return
+          const { kind, mode } = pendingShareDownload
+          if (kind === 'bundle') void downloadVocabularyBundle(mode, { shareConfirmed: true })
+          else void downloadVocabularySheet(kind, mode, { shareConfirmed: true })
+        },
+      }}
+    />
+  )
   // 过生词改版②（Owner 2026-11-17 定方向）：生词组一张卡——名字（可改）、一行状态、词表、一排动作。
-  // 收满后生成的和从「最近生词组」重新打开的是同一张，只有最右边那个键不同（接着过下一轮 / 返回）。
   const renderVocabularySetPanel = (set: VocabularySetDto, closing: React.ReactNode) => (
     <section className="vocabulary-set-panel" aria-labelledby="vocabulary-set-reopen-title">
-      {/* 标题给读屏和页内跳转用；眼睛看到的标题就是下面能改名的框。 */}
-      <h2 id="vocabulary-set-reopen-title" className="visually-hidden">{set.title}</h2>
       <div className="vocabulary-set-head">
-        <BookMarked size={24} aria-hidden="true" />
-        {vocabularySetTitleControl}
+        <h2 id="vocabulary-set-reopen-title">{set.title}</h2>
+        <Button ref={renameTriggerRef} tone="quiet" size="sm" icon={<Pencil size={14} />}
+          label={editingSetTitle ? '取消改名' : '修改生词组名称'} aria-expanded={editingSetTitle}
+          onClick={() => {
+            setSetTitleInput(set.title)
+            setEditingSetTitle(!editingSetTitle)
+          }} />
+        {closing}
       </div>
+      {editingSetTitle && (
+        <form onSubmit={(event) => { event.preventDefault(); void saveVocabularySetTitle() }}>
+          <TextField label="单词纸名称" autoFocus maxLength={30} value={setTitleInput}
+            onChange={(event) => setSetTitleInput(event.target.value)}
+            trailing={<Button tone="strong" type="submit" disabled={requestBusy || !setTitleInput.trim() || setTitleInput.trim() === set.title}>保存名称</Button>} />
+        </form>
+      )}
       <div className="vocabulary-set-meta">
         <span>{set.entryCount} 个词</span>
         {shareId ? (
@@ -1538,12 +1609,15 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
             <Button tone="quiet" size="sm" onClick={() => void revokeShare()} disabled={requestBusy}>撤销二维码</Button>
           </>
         ) : (
-          <>
-            <span>二维码未公开</span>
-            <Button tone="quiet" size="sm" icon={<QrCode size={14} />} onClick={() => void createShare()} disabled={requestBusy}>生成公开二维码</Button>
-          </>
+          <Button tone="quiet" size="sm" icon={<QrCode size={14} />} onClick={() => void createShare()} disabled={requestBusy}>生成公开二维码</Button>
         )}
       </div>
+      <div className="vocabulary-set-actions">
+        {downloadControl}
+        <Button tone="quiet" icon={<Grid2X2 size={16} />} onClick={() => props.onOpenVocabularyPractice(set.id)}>趣味练习</Button>
+        <Button tone="quiet" icon={<WordBubble size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(set.programId, set.studentId, set.id)}>看词说义</Button>
+      </div>
+      {downloadOptions}
       <div className="vocabulary-set-list-heading">
         <span>词表</span>
         <Button tone="quiet" size="sm" className="vocabulary-collected-copy" onClick={() => void copyVocabularySet()} disabled={listClipboard.state === 'pending'} aria-busy={listClipboard.state === 'pending'} icon={<CopyFeedbackIcon size={14} state={listClipboard.state} />}>
@@ -1555,14 +1629,6 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
           <li key={entry.id}><strong>{entry.headword}</strong><span>{getCoreMeanings(entry)[0] ?? ''}</span></li>
         ))}
       </ol>
-      <div className="vocabulary-set-actions">
-        {printAccentControl}
-        {downloadControl}
-        <Button tone="quiet" icon={<Grid2X2 size={16} />} onClick={() => props.onOpenVocabularyPractice(set.id)}>趣味练习</Button>
-        <Button tone="quiet" icon={<WordBubble size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(set.id)}>看词说义</Button>
-        <span className="vocabulary-set-actions-spacer" aria-hidden="true" />
-        {closing}
-      </div>
       {shareDownloadConfirmation}
       {requestError ? <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError}>{requestError}</Notice>
         : pdfDownloadSlow ? <Notice kind="waiting" className="vocabulary-download-wait">正在生成，比平时慢，可以先去做别的</Notice> : null}
@@ -1573,8 +1639,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       title={setTitleInput.trim() || vocabularySet.title}
       entries={printEntries}
       busy={pdfDownloadBusy}
-      // 打开它的是下载菜单里的项，菜单这时已收起；关上后焦点回到「下载」键。
-      returnFocus={() => downloadMenuRef.current?.querySelector<HTMLElement>('button')}
+      // 打开它的是下载资料里的练字纸选项，关上后焦点回到「下载资料」。
+      returnFocus={() => downloadTriggerRef.current}
       onCancel={() => setHandwritingSelectionMode(null)}
       onConfirm={(selectedEntryIds, practiceMode) => {
         const saveMode = handwritingSelectionMode
@@ -1587,17 +1653,16 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     />
   ) : null
   const embeddedPrintState = printRequest
-    ? printLoadState === 'error' || programLoadState === 'error'
+    ? printLoadState === 'error' || (!picturePrint && programLoadState === 'error') || picturePrintEmpty
       ? 'error'
       : printLoadState === 'ready'
-        && programLoadState === 'ready'
-        && printPages.length > 0
+        && (picturePrint ? Boolean(pictureRows?.length) : programLoadState === 'ready' && printPages.length > 0)
         ? 'ready'
         : 'loading'
     : undefined
 
   return (
-    <div className="vocabulary-review-page" data-vocabulary-print-state={embeddedPrintState} {...iconMotionInput}>
+    <div className="vocabulary-review-page" data-vocabulary-print-state={embeddedPrintState} data-vocabulary-print-error={picturePrintError || undefined} {...iconMotionInput}>
       <AppTopbar
         variant="sub"
         pageTitle="过生词"
@@ -1607,24 +1672,16 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
 
       <main className="vocabulary-review-shell" aria-label="过生词">
         <header className="vocabulary-review-heading">
-          {/* 过生词改版第一步（Owner 2026-11-17 看过可点样张后定「一屏只突出词卡」）：页头压成一行。
-              原来标题下那句「· 按原书顺序逐词判断…」是开发口吻，删掉；课程名留作标题。 */}
-          <h1>{programLoadState === 'ready' ? program.title : '中考词汇一轮'}</h1>
-          {/* 词库还没读到（或读不出）时标题是写死的，跟一行小字说明是哪套词库，免得老师以为退回了 30 词样本。 */}
-          {programLoadState !== 'ready' && <p className="vocabulary-review-heading-note">万唯一轮完整1600词 · 读完词库后显示进度</p>}
+          <h1 className={showingWord || (showSetupTools && programs.length > 1 && !headingSkeletonPending) ? 'visually-hidden' : undefined}>
+            {programLoadState === 'ready' && program.id === activeProgramId
+              ? program.title : programs.find((item) => item.id === activeProgramId)?.title ?? '过生词'}
+          </h1>
           {headingSkeletonPending ? (
-            <HeadingActionsSkeleton
-              showSkeleton={progressOpeningPhase === 'waiting'}
-              withProgramSwitcher={programs.length > 1}
-              printMode={Boolean(printRequest)}
-            />
-          ) : programLoadState === 'ready' && studentsState === 'ready' && activeStudent && (
+            <div className="vocabulary-heading-actions" aria-hidden="true">
+              {progressOpeningPhase === 'waiting' && <Skeleton width={184} height={32} />}
+            </div>
+          ) : programLoadState === 'ready' && studentsState === 'ready' && activeStudent && showSetupTools ? (
             <div className="vocabulary-heading-actions">
-              {!printRequest && (
-                <Button tone="quiet" size="md" className="vocabulary-heading-review-link" icon={<BoardCheck size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench()}>
-                  单词复习
-                </Button>
-              )}
               {programs.length > 1 && (
                 // 字段构件第二轮（2026-11-15）：课程、学生两个下拉和「学生姓名」换成 shared-ui/Field（大号 36），字没改；
                 // 读屏名字照旧是 aria-label（「切换词汇课程」「切换当前学生」，看得见的标签在名字里）。
@@ -1635,7 +1692,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   size="md"
                   aria-label="切换词汇课程"
                   value={activeProgramId}
-                  disabled={requestBusy || runState === 'active'}
+                  disabled={requestBusy}
                   onChange={(event) => chooseVocabularyProgram(event.target.value)}
                   options={programs.map((item) => ({ value: item.id, label: item.title }))}
                 />
@@ -1649,7 +1706,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   aria-label="切换当前学生"
                   value={activeStudentId ?? ''}
                   disabled={requestBusy}
-                  onChange={(event) => setActiveStudentId(event.target.value)}
+                  onChange={(event) => chooseVocabularyStudent(event.target.value)}
                   options={students.map((student) => ({ value: student.id, label: student.displayName }))}
                 />
                 {/* 描边键不再单做一种（Owner 2026-11-14 决定 #2）：墨字大号，类名留着当挂钩。 */}
@@ -1689,32 +1746,15 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   />
                 </form>
               )}
-              <div className="vocabulary-overall-progress">
-                <span id="vocabulary-overall-progress-label">
-                  {mainProgressEntry
-                    ? `${activeStudent.displayName} · 下一词 ${mainProgressCursor + 1} / ${program.entries.length}`
-                    : `${activeStudent.displayName} · 已到末尾 ${program.entries.length} / ${program.entries.length}`}
-                </span>
-                <progress
-                  aria-labelledby="vocabulary-overall-progress-label"
-                  max={program.entries.length}
-                  value={processedCount}
-                />
-                {!printRequest && (
-                  <Button
-                    tone="quiet"
-                    size="sm"
-                    className="vocabulary-progress-toggle"
-                    aria-expanded={progressExplorerOpen}
-                    aria-controls="vocabulary-progress-explorer"
-                    onClick={toggleProgressExplorer}
-                  >
-                    {progressExplorerOpen ? '收起进度' : '查看 / 调整进度'}
-                  </Button>
-                )}
-              </div>
+              {!printRequest && nextEntry && (
+                <Button tone="quiet" size="md" className="vocabulary-heading-review-link" icon={<BoardCheck size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudent.id)}>
+                  单词复习
+                </Button>
+              )}
             </div>
-          )}
+          ) : activeStudent && (progressExplorerOpen || vocabularySet || completion !== 'active') ? (
+            <span className="vocabulary-context-student">{activeStudent.displayName}</span>
+          ) : null}
         </header>
 
         {programLoadState === 'error' ? (
@@ -1760,155 +1800,179 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                 setProgressUpdateError('')
               }}
               onConfirm={(entry) => void confirmProgressStart(entry)}
-              onClose={() => setProgressExplorerOpen(false)}
+              onClose={() => {
+                setProgressExplorerOpen(false)
+                requestAnimationFrame(() => progressToggleRef.current?.focus())
+              }}
             />
           </div>
         ) : runState === 'setup' && vocabularySet ? (
           renderVocabularySetPanel(vocabularySet, <Button tone="quiet" onClick={closeVocabularySet}>返回</Button>)
         ) : runState === 'setup' || runState === 'error' ? (
           <section className="vocabulary-run-setup" aria-labelledby="vocabulary-run-title">
-            <VocabularyReview size={32} aria-hidden="true" />
-            <h2 id="vocabulary-run-title">这轮准备收多少个生词？</h2>
-            <p>
-              {runId
-                ? `进度已保存，将从第 ${reviewState.cursor + 1} 词继续，直到收满本轮目标。`
-                : '可选 1–60 个。第一次默认 15，以后会记住上次目标。'}
-            </p>
-            {/* 过生词改版②（2026-11-17）：目标数和读音并成一排，下面一个撑满的「开始过词」，再下面一行写从哪个词开始。 */}
-            <div className="vocabulary-run-start-row">
-              <TextField
-                className="vocabulary-run-target"
-                label="目标生词数"
-                size="lg"
-                type="number"
-                min="1"
-                max="60"
-                step="1"
-                value={targetInput}
-                disabled={Boolean(runId)}
-                onChange={(event) => setTargetInput(Math.max(1, Math.min(60, Number(event.target.value) || 1)))}
-              />
-              {/* 切换组那一轮（2026-11-15）：SegmentedField（单选组，一个 Tab 位，方向键切换）。 */}
-              <SegmentedField
-                className="vocabulary-review-accent-control"
-                label="过词读音"
-                value={reviewAccent}
-                options={REVIEW_ACCENT_OPTIONS}
-                onChange={chooseReviewAccent}
-              />
+            <h2 id="vocabulary-run-title">{nextEntry
+              ? <>从 <span lang="en">{nextEntry.headword}</span> {mainProgressCursor || runId ? '继续' : '开始'}</>
+              : '这门课已过完'}</h2>
+            <div className="vocabulary-run-position">
+              <p>{nextEntry ? `第 ${nextEntry.source.week} 周 · Day ${nextEntry.source.group} · 第 ${nextEntry.source.globalOrder} / ${program.entries.length} 词` : `已过完 ${program.entries.length} 词`}</p>
+              <Button tone="quiet" size="sm" ref={progressToggleRef} onClick={toggleProgressExplorer}>查看 / 调整进度</Button>
             </div>
-            <Button tone="solid" size="lg" className="vocabulary-run-start" onClick={() => void startReview()} disabled={requestBusy || (!runId && mainProgressCursor >= program.entries.length)}>
-              {runId ? '继续过词' : '开始过词'}
-            </Button>
-            {!runId && mainProgressEntry && (
-              <p className="vocabulary-run-from">
-                <span>从 <strong>{mainProgressEntry.headword}</strong>（Day {mainProgressEntry.source.group} · 第 {mainProgressCursor + 1} 词）开始</span>
-                <Button tone="quiet" size="sm" onClick={toggleProgressExplorer}>换一个</Button>
-              </p>
-            )}
-            <div className="vocabulary-direct-set">
-              <div className="vocabulary-direct-set-heading">
-                <h3>已有单词？直接生成词表</h3>
-                <span>只匹配当前课程已入库的 {program.entries.length} 词</span>
+            {nextEntry ? <>
+              <div className="vocabulary-run-start-row">
+                <TextField
+                  className="vocabulary-run-target"
+                  label="目标生词数"
+                  size="lg"
+                  type="number"
+                  min="1"
+                  max={REVIEW_WORD_LIMIT}
+                  step="1"
+                  value={targetInput}
+                  disabled={Boolean(runId)}
+                  onChange={(event) => setTargetInput(event.target.value)}
+                  onBlur={() => setTargetInput(String(targetCount))}
+                />
+                {/* 切换组那一轮（2026-11-15）：SegmentedField（单选组，一个 Tab 位，方向键切换）。 */}
+                <SegmentedField
+                  className="vocabulary-review-accent-control"
+                  label="过词读音"
+                  value={reviewAccent}
+                  options={REVIEW_ACCENT_OPTIONS}
+                  onChange={chooseReviewAccent}
+                />
               </div>
-              <TextAreaField
-                className="vocabulary-direct-set-input"
-                id="vocabulary-direct-set-input"
-                label="用中文逗号隔开"
-                size="lg"
-                rows={4}
-                value={directVocabularyInput}
-                placeholder="about，advice，accept"
-                onChange={(event) => setDirectVocabularyInput(event.target.value)}
-              />
-              {directVocabularyInput.trim() && (
-                <div className="vocabulary-direct-set-feedback" aria-live="polite">
-                  <p>
-                    <strong>可生成 {directInputResult.matchedEntries.length} 词</strong>
-                    <span>已去重 {directInputResult.duplicateTerms.length}</span>
-                    <span>未收录 {directInputResult.rejectedTerms.length}</span>
-                  </p>
-                  {directInputResult.rejectedTerms.length > 0 && (
-                    <small>
-                      未收录：{directInputResult.rejectedTerms.join('，')}
-                    </small>
-                  )}
-                  {directInputOverLimit && <small role="alert">一次最多生成 60 词，分成两次即可。</small>}
-                </div>
-              )}
-              <Button
-                tone="strong"
-                size="lg"
-                onClick={() => void generateVocabularySetFromInput()}
-                disabled={requestBusy || !directInputResult.matchedEntries.length || directInputOverLimit}
-              >
-                生成固定词组
+              <Button tone="primary" size="lg" className="vocabulary-run-start" onClick={() => void startReview()} disabled={requestBusy || (!runId && mainProgressCursor >= program.entries.length)}>
+                {runId ? '继续过词' : '开始过词'}
               </Button>
-            </div>
+              {runId && unfamiliarEntries.length > 0 && (
+                <Button tone="quiet" onClick={() => void generateVocabularySet()} disabled={requestBusy}>
+                  结束本轮，生成 {unfamiliarEntries.length} 词生词组
+                </Button>
+              )}
+            </> : activeStudent && (
+              <Button tone="primary" size="lg" onClick={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudent.id)}>去单词复习</Button>
+            )}
+            <section className="vocabulary-direct-set" aria-label="直接生成词表">
+              <Button tone="strong" aria-expanded={directInputOpen} aria-controls="vocabulary-direct-fields"
+                icon={<ChevronRight size={16} />} onClick={() => setDirectInputOpen(!directInputOpen)}>直接生成词表</Button>
+              {directInputOpen && <div id="vocabulary-direct-fields">
+                <p>只匹配当前课程已入库的 {program.entries.length} 词</p>
+                <TextAreaField
+                  className="vocabulary-direct-set-input"
+                  id="vocabulary-direct-set-input"
+                  label="用中文逗号隔开"
+                  size="lg"
+                  rows={4}
+                  value={directVocabularyInput}
+                  placeholder="about，advice，accept"
+                  onChange={(event) => setDirectVocabularyInput(event.target.value)}
+                />
+                {directVocabularyInput.trim() && (
+                  <div className="vocabulary-direct-set-feedback" aria-live="polite">
+                    <p>
+                      <strong>可生成 {directInputResult.matchedEntries.length} 词</strong>
+                      <span>已去重 {directInputResult.duplicateTerms.length}</span>
+                      <span>未收录 {directInputResult.rejectedTerms.length}</span>
+                    </p>
+                    {directInputResult.rejectedTerms.length > 0 && (
+                      <small>
+                        未收录：{directInputResult.rejectedTerms.join('，')}
+                      </small>
+                    )}
+                    {directInputOverLimit && <small role="alert">每组最多 {REVIEW_WORD_LIMIT} 词，请分组生成。</small>}
+                  </div>
+                )}
+                <Button
+                  tone="strong"
+                  size="lg"
+                  onClick={() => void generateVocabularySetFromInput()}
+                  disabled={requestBusy || !directInputResult.matchedEntries.length || directInputOverLimit}
+                >
+                  生成固定词组
+                </Button>
+              </div>}
+            </section>
             {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError}>{requestError}</Notice>}
             {recentSets.length > 0 && (
               <div className="vocabulary-recent-sets">
-                <div><h3>最近生词组</h3><span>内容固定，可随时下载</span></div>
-                <FluidHoverList as="ul" className="vocabulary-recent-set-list" axis="y" itemSelector="button">
-                  {recentSets.slice(0, 6).map((set) => (
-                    <li key={set.id}>
-                      <button type="button" onClick={() => openVocabularySet(set)}>
-                        <span>
-                          <strong>{set.title}</strong>
-                          <small>{set.entryCount} 词 · {set.entries.map((entry) => entry.headword).join('、')}</small>
-                        </span>
-                        <span>{set.share?.status === 'active' ? '听写已分享' : '未公开'}</span>
-                      </button>
-                    </li>
-                  ))}
-                </FluidHoverList>
+                <h3>最近生词组</h3>
+                <RowList className="vocabulary-recent-set-list">
+                  {recentSets.slice(0, 6).map((set) => {
+                    const words = set.entries.slice(0, 4).map((entry) => entry.headword).join('、')
+                    const preview = set.entryCount > 4 ? `${words}…` : words
+                    const named = set.title !== `${program.title} · ${set.entryCount}词`
+                    const title = named || !preview ? set.title : preview
+                    return (
+                      <Row key={set.id} padding="home" action={{
+                        kind: 'link',
+                        label: `${title}，${set.entryCount} 词`,
+                        href: `?view=vocabulary-review&programId=${encodeURIComponent(set.programId)}&setId=${encodeURIComponent(set.id)}`,
+                        onNavigate: () => openVocabularySet(set),
+                      }}>
+                        <div><strong>{title}</strong>{named && <small>{preview}</small>}</div>
+                        <small>{set.entryCount} 词{set.share?.status === 'active' ? ' · 已分享' : ''}</small>
+                        <ChevronRight size={16} aria-hidden="true" />
+                      </Row>
+                    )
+                  })}
+                </RowList>
               </div>
             )}
           </section>
         ) : <div className="vocabulary-review-layout">
           <section className="vocabulary-review-stage" aria-live="polite">
-            {completion === 'active' && currentEntry ? (
+            {completion === 'active' && currentEntry && !vocabularySet ? (
               <>
-                {/* 过生词改版第一步：左栏 Day 列表收成面包屑（第几周 › Day › 阶段 · 词序），右栏「本轮生词」收成词卡上方一条进度
-                    和词卡下方一排小标签。原来左栏底下「来源索引、页码与标题证据已复核」是开发口吻，删掉。 */}
                 <div className="vocabulary-stage-meta">
-                  <p className="vocabulary-run-crumb">
-                    <span>第{currentWeek}周</span>
-                    <ChevronRight size={12} aria-hidden="true" />
+                  <p>
+                    <span>{activeStudent?.displayName}</span>
                     <span>Day {currentEntry.source.group}</span>
-                    <span className="vocabulary-run-crumb-stage">{currentStageLabel}</span>
-                    <span>词序 {currentGlobalOrder} / {program.entries.length}</span>
+                    <span>第 {currentGlobalOrder} 词</span>
                   </p>
-                  <Button tone="quiet" size="sm" className="vocabulary-stage-pause" icon={<ArrowLeft size={14} aria-hidden="true" />} onClick={pauseReview} disabled={requestBusy}>
-                    暂停并返回
-                  </Button>
+                  <Button tone="quiet" size="sm" icon={<ArrowLeft size={14} />} onClick={pauseReview} disabled={requestBusy}>暂停并返回</Button>
                 </div>
-                <div className="vocabulary-run-collect">
-                  <span id="vocabulary-run-collect-label">收下 <strong>{unfamiliarEntries.length}</strong> / {reviewState.targetUnfamiliarCount}</span>
-                  <progress aria-labelledby="vocabulary-run-collect-label" max={reviewState.targetUnfamiliarCount} value={unfamiliarEntries.length} />
+                <Surface as="article" variant="sheet" className="vocabulary-word-card" aria-labelledby="vocabulary-current-word">
+                  <div className="vocabulary-word-block">
+                    <h2 lang="en" id="vocabulary-current-word">{currentEntry.headword}</h2>
+                    <span>{currentEntry.partOfSpeech}</span>
+                    <Button tone="subtle" size="md" className="vocabulary-word-replay" aria-keyshortcuts="Space"
+                      title="重播（空格）" icon={<VolumeFeedbackIcon size={16} state={audioIcon.stateFor(currentEntry.id)} />} onClick={playCurrentEntry}>
+                      重播<span className="visually-hidden"> {currentEntry.headword} 的{reviewAccent === 'american' ? '美音' : '英音'}</span>
+                    </Button>
+                    <Button tone="quiet" size="md" className="vocabulary-control-reveal" icon={<Eye size={16} />}
+                      aria-expanded={reviewState.revealed} aria-controls="vocabulary-word-hint" aria-keyshortcuts="ArrowRight" title="看提示（→）"
+                      onClick={() => reviewState.revealed ? setReviewState((current) => ({ ...current, revealed: false })) : reveal()}>
+                      {reviewState.revealed ? '收起提示' : '看提示'}
+                    </Button>
+                  </div>
+                  <Button className="vocabulary-entry-info-toggle" tone="quiet" size="sm" icon={<InfoCircle size={16} />}
+                    label="词条信息（给老师看）" aria-haspopup="dialog" onClick={() => setEntryInfoOpen(true)} />
+                  <div className="vocabulary-decision-main" role="group" aria-label="过词判断">
+                    <Button tone="strong" size="lg" className="vocabulary-control-known" icon={<Check size={16} />}
+                      aria-keyshortcuts="Enter" onClick={() => decide('known')} disabled={requestBusy}>
+                      认识<kbd aria-hidden="true">Enter</kbd>
+                    </Button>
+                    <Button tone="primary" size="lg" className="vocabulary-control-unfamiliar" icon={<BookMarked size={16} />}
+                      aria-keyshortcuts="Shift" onClick={() => decide('unfamiliar')} disabled={requestBusy}>
+                      不认识，收下<kbd aria-hidden="true">Shift</kbd>
+                    </Button>
+                  </div>
+                </Surface>
+                <div className="vocabulary-round-actions">
+                  {unfamiliarEntries.length ? (
+                    <Button tone="quiet" size="sm" aria-expanded={collectedOpen} aria-controls="vocabulary-collected-words"
+                      icon={collectedOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                      onClick={() => setCollectedRunOpen(collectedOpen ? null : runId)}>
+                      已收 {unfamiliarEntries.length} / {reviewState.targetUnfamiliarCount}
+                    </Button>
+                  ) : <span>已收 0 / {reviewState.targetUnfamiliarCount}</span>}
+                  <Button tone="quiet" size="sm" className="vocabulary-control-back" icon={<RotateCcw size={14} />}
+                    aria-keyshortcuts="Delete Backspace" title="上一个（Delete）" onClick={undo} disabled={!reviewState.decisionOrder.length}>上一个</Button>
+                  <Button tone="quiet" size="sm" ref={progressToggleRef} onClick={toggleProgressExplorer}>查看 / 调整进度</Button>
                 </div>
-                <article className="vocabulary-word-card">
-                <div className="vocabulary-word-block">
-                  <h2>{currentEntry.headword}</h2>
-                  <span>{currentEntry.partOfSpeech}</span>
-                  {/* Owner 2026-11-14 第 21 条：换成 Button 次要灰中号（subtle md），去掉描边。Button 的文字键不收 aria-label，
-                      原来 aria-label 给的读屏名字「重播 X 的美音 / 英音」改由只给读屏看的字拼出来（同 A2 批外链键的办法）；
-                      「空格」键帽只给眼睛看（aria-hidden），不进名字，和原来 aria-label 盖掉它时一样。 */}
-                  <Button
-                    tone="subtle"
-                    size="md"
-                    className="vocabulary-word-replay"
-                    icon={<VolumeFeedbackIcon size={16} state={audioIcon.stateFor(currentEntry.id)} />}
-                    onClick={playCurrentEntry}
-                  >
-                    重播<span className="visually-hidden"> {currentEntry.headword} 的{reviewAccent === 'american' ? '美音' : '英音'}</span>
-                    <kbd aria-hidden="true">空格</kbd>
-                  </Button>
-                </div>
-
-                {reviewState.revealed ? (
-                  <div className="vocabulary-revealed-card">
-                    <VocabularyVisual entry={currentEntry} />
+                {reviewState.revealed && (
+                  <div className="vocabulary-revealed-card" id="vocabulary-word-hint">
+                    {!separateHintScene && <VocabularyVisual entry={currentEntry} example={hintScene} />}
                     <div className="vocabulary-sense-block">
                       <Button
                         tone="subtle"
@@ -1925,112 +1989,91 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                         <p>{formatCoreMeanings(currentEntry)}</p>
                       </div>
                       <VocabularyPronunciationGuide entry={currentEntry} accent={reviewAccent} />
-                      <VocabularyExample entry={currentEntry} />
+                      <VocabularyExample example={hintScene?.english === currentEntry.learning.example.english
+                        ? { ...currentEntry.learning.example, highlight: hintScene.highlight }
+                        : currentEntry.learning.example} />
                     </div>
-                  </div>
-                ) : (
-                  <button className="vocabulary-reveal-prompt" type="button" onClick={reveal}>
-                    <Eye size={20} />
-                    <span>先让孩子自己认，认不出再看提示</span>
-                  </button>
-                )}
-                  {/* 老师才看的词条信息（频序、考频、释义状态…）不再印在孩子的卡上，收进右上角 ⓘ（Owner 2026-11-17 定）。 */}
-                  <div className="vocabulary-entry-info" ref={entryInfoRef}>
-                    <Button
-                      tone="quiet"
-                      size="sm"
-                      className="vocabulary-entry-info-toggle"
-                      icon={<InfoCircle size={16} aria-hidden="true" />}
-                      label="词条信息（给老师看）"
-                      aria-expanded={entryInfoOpen}
-                      aria-controls="vocabulary-entry-info-panel"
-                      onClick={() => setEntryInfoOpen(!entryInfoOpen)}
-                    />
-                    {entryInfoOpen && (
-                      <div className="vocabulary-entry-info-panel" id="vocabulary-entry-info-panel">
-                        <dl>
-                          {currentEntry.source.metadata?.frequencyRank && (
-                            <div>
-                              <dt>频序</dt>
-                              <dd>第 {currentEntry.source.metadata.frequencyRank} 词</dd>
-                            </div>
-                          )}
-                          {currentEntry.source.metadata?.frequencyStage && (
-                            <div>
-                              <dt>频率</dt>
-                              <dd>{frequencyStageLabel(currentEntry.source.metadata.frequencyStage)}</dd>
-                            </div>
-                          )}
-                          {currentEntry.source.metadata?.curriculumTag && (
-                            <div>
-                              <dt>课标</dt>
-                              <dd>{curriculumTagLabel(currentEntry.source.metadata.curriculumTag)}</dd>
-                            </div>
-                          )}
-                          {currentEntry.source.metadata?.sourceGroup && (
-                            <div>
-                              <dt>源书组</dt>
-                              <dd>No. {currentEntry.source.metadata.sourceGroup}</dd>
-                            </div>
-                          )}
-                          {currentEntry.examFrequency != null && currentEntry.examFrequency > 0 && (
-                            <div>
-                              <dt>来源考频</dt>
-                              <dd>{currentEntry.examFrequency}考</dd>
-                            </div>
-                          )}
-                          <div>
-                            <dt>释义状态</dt>
-                            <dd>独立复核通过</dd>
-                          </div>
-                        </dl>
+                    {separateHintScene && (
+                      <div className="vocabulary-hint-scene">
+                        <VocabularyVisual entry={currentEntry} example={hintScene} />
+                        <VocabularyExample example={hintScene} />
                       </div>
                     )}
                   </div>
-                </article>
-
-                {/* 四个一样大的键改成两大两小：认识 / 不认识收下 是孩子每个词都要按的，放大；
-                    「上一个」「看提示」降成小字键。快捷键不变。第一个词「上一个」按不了时只留位置不显示。 */}
-                <div className="vocabulary-decision-controls" aria-label="过词判断">
-                  <div className="vocabulary-decision-main">
-                    <button className="vocabulary-control vocabulary-control-known" type="button" onClick={() => decide('known')} disabled={requestBusy}>
-                      <Check size={20} />
-                      <span>认识</span>
-                      <kbd>Enter</kbd>
-                    </button>
-                    <button className="vocabulary-control vocabulary-control-unfamiliar" type="button" onClick={() => decide('unfamiliar')} disabled={requestBusy}>
-                      <BookMarked size={20} />
-                      <span>不认识，收下</span>
-                      <kbd>Shift</kbd>
-                    </button>
-                  </div>
-                  <div className="vocabulary-decision-minor">
-                    <button className="vocabulary-control vocabulary-control-back" type="button" onClick={undo} disabled={!reviewState.decisionOrder.length}>
-                      <RotateCcw size={14} />
-                      <span>上一个</span>
-                      <kbd>Delete</kbd>
-                    </button>
-                    {!reviewState.revealed && (
-                      <button className="vocabulary-control vocabulary-control-reveal" type="button" onClick={reveal}>
-                        <Eye size={14} />
-                        <span>看提示</span>
-                        <kbd>→</kbd>
-                      </button>
+                )}
+                <Dialog open={entryInfoOpen} size="sm" title={`${currentEntry.headword} · 词条信息`}
+                  closeLabel="关闭词条信息" onClose={() => setEntryInfoOpen(false)} bodyClassName="vocabulary-entry-info-panel">
+                  <dl>
+                    {currentEntry.source.metadata?.frequencyRank && (
+                      <div>
+                        <dt>频序</dt>
+                        <dd>第 {currentEntry.source.metadata.frequencyRank} 词</dd>
+                      </div>
                     )}
-                  </div>
-                </div>
+                    {currentEntry.source.metadata?.frequencyStage && (
+                      <div>
+                        <dt>频率</dt>
+                        <dd>{frequencyStageLabel(currentEntry.source.metadata.frequencyStage)}</dd>
+                      </div>
+                    )}
+                    {currentEntry.source.metadata?.curriculumTag && (
+                      <div>
+                        <dt>课标</dt>
+                        <dd>{curriculumTagLabel(currentEntry.source.metadata.curriculumTag)}</dd>
+                      </div>
+                    )}
+                    {currentEntry.source.metadata?.sourceGroup && (
+                      <div>
+                        <dt>源书组</dt>
+                        <dd>No. {currentEntry.source.metadata.sourceGroup}</dd>
+                      </div>
+                    )}
+                    {currentEntry.examFrequency != null && currentEntry.examFrequency > 0 && (
+                      <div>
+                        <dt>来源考频</dt>
+                        <dd>{currentEntry.examFrequency}考</dd>
+                      </div>
+                    )}
+                    <div><dt>课程位置</dt><dd>第 {currentEntry.source.week} 周 · Day {currentEntry.source.group} · {currentStageLabel}</dd></div>
+                    <div>
+                      <dt>释义状态</dt>
+                      <dd>独立复核通过</dd>
+                    </div>
+                  </dl>
+                </Dialog>
                 {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError}>{requestError}</Notice>}
               </>
             ) : (
               vocabularySet ? renderVocabularySetPanel(vocabularySet, (
-                <Button tone="quiet" icon={<RotateCcw size={16} />} onClick={() => void startAnotherReview()} disabled={requestBusy}>接着过下一轮</Button>
+                <Button tone="quiet" icon={<RotateCcw size={16} />} onClick={() => void startAnotherReview()} disabled={requestBusy}>{courseFinished ? '返回过生词' : '接着过下一轮'}</Button>
               )) : (
               <div className="vocabulary-completion-state">
-                <BookMarked size={32} aria-hidden="true" />
-                <h2>{completion === 'target-reached' ? `已收满 ${reviewState.targetUnfamiliarCount} 个生词` : '当前词汇已过完'}</h2>
+                <h2>{completion === 'target-reached' ? `已收满 ${reviewState.targetUnfamiliarCount} 个生词` : '这门课已过完'}</h2>
                 <p>
                   本轮共判断 {reviewState.decisionOrder.length} 词：认识 {knownCount} 词，收下 {unfamiliarEntries.length} 词。
                 </p>
+                <div className="vocabulary-inline-actions">
+                  {unfamiliarEntries.length > 0 ? (
+                    <Button tone="primary" size="lg" icon={<BookMarked size={16} />} onClick={() => void generateVocabularySet()} disabled={requestBusy}>保存生词组</Button>
+                  ) : activeStudent && (
+                    <Button tone="primary" size="lg" onClick={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudent.id)}>去单词复习</Button>
+                  )}
+                  {courseFinished ? (
+                    <Button tone="quiet" ref={progressToggleRef} onClick={toggleProgressExplorer} disabled={requestBusy}>调整起点</Button>
+                  ) : (
+                    <Button tone="quiet" onClick={() => void startAnotherReview()} disabled={requestBusy}>
+                      {unfamiliarEntries.length ? '保存并准备下一轮' : '接着过下一轮'}
+                    </Button>
+                  )}
+                  {reviewState.decisionOrder.length > 0 && (
+                    <Button tone="quiet" size="sm" icon={<RotateCcw size={14} />} onClick={undo} disabled={requestBusy}>撤销上一个判断</Button>
+                  )}
+                  {unfamiliarEntries.length > 0 && (
+                    <Button tone="quiet" size="sm" onClick={() => void copyVocabularySet()} disabled={listClipboard.state === 'pending'} icon={<CopyFeedbackIcon size={14} state={listClipboard.state} />}>
+                      {copyStatus === 'copied' ? '已复制' : copyStatus === 'error' ? '复制失败' : '复制清单'}
+                    </Button>
+                  )}
+                </div>
                 {unfamiliarEntries.length > 0 && (
                   <ol className="vocabulary-set-list">
                     {unfamiliarEntries.map((entry) => (
@@ -2038,26 +2081,14 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                     ))}
                   </ol>
                 )}
-                {/* 过生词改版②：收满只有一个主键；复制、下一轮退成字键。 */}
-                <Button tone="solid" size="lg" className="vocabulary-completion-primary" icon={<BookMarked size={16} />} onClick={() => void generateVocabularySet()} disabled={!unfamiliarEntries.length || requestBusy}>
-                  生成固定生词组
-                </Button>
-                <div className="vocabulary-completion-minor">
-                  <Button tone="quiet" onClick={() => void copyVocabularySet()} disabled={!unfamiliarEntries.length || listClipboard.state === 'pending'} aria-busy={listClipboard.state === 'pending'} icon={<CopyFeedbackIcon size={16} state={listClipboard.state} />}>
-                    {copyStatus === 'copied' ? '已复制' : copyStatus === 'error' ? '复制失败' : '复制清单'}
-                  </Button>
-                  <Button tone="quiet" icon={<RotateCcw size={16} />} onClick={() => void startAnotherReview()} disabled={requestBusy}>
-                    接着过下一轮
-                  </Button>
-                </div>
                 {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError}>{requestError}</Notice>}
               </div>
               )
             )}
           </section>
 
-          {completion === 'active' && unfamiliarEntries.length > 0 && (
-            <section className="vocabulary-collected" aria-labelledby="vocabulary-collected-title">
+          {completion === 'active' && !vocabularySet && unfamiliarEntries.length > 0 && collectedOpen && (
+            <section id="vocabulary-collected-words" className="vocabulary-collected" aria-labelledby="vocabulary-collected-title">
               <div className="vocabulary-collected-heading">
                 <h2 id="vocabulary-collected-title">本轮生词 {unfamiliarEntries.length} / {reviewState.targetUnfamiliarCount}</h2>
                 <Button tone="quiet" size="sm" className="vocabulary-collected-copy" onClick={() => void copyVocabularySet()} disabled={listClipboard.state === 'pending'} aria-busy={listClipboard.state === 'pending'} icon={<CopyFeedbackIcon size={14} state={listClipboard.state} />}>
@@ -2072,6 +2103,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   </li>
                 ))}
               </ol>
+              <Button tone="quiet" onClick={() => void generateVocabularySet()} disabled={requestBusy}>
+                结束本轮，生成 {unfamiliarEntries.length} 词生词组
+              </Button>
             </section>
           )}
         </div>}
@@ -2080,7 +2114,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       {handwritingSelector}
 
       <section className={`vocabulary-print-sheet is-${printRequest?.kind ?? 'cards'}`} aria-hidden="true">
-        {printRequest?.kind === 'handwriting' ? (
+        {picturePrint ? (
+          <VocabularyPicturePrint rows={pictureRows ?? []} teacher={printRequest.kind === 'picture-answer'} title={vocabularySet?.title ?? ''} />
+        ) : printRequest?.kind === 'handwriting' ? (
           <VocabularyHandwritingPrint
             title={vocabularySet?.title ?? '生词衡水体练字纸'}
             entryCount={printEntries.length}
@@ -2128,7 +2164,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                           <span className="vocabulary-dictation-number" role="cell">{number}</span>
                           <div className="vocabulary-dictation-word-cell" role="cell">
                             {printRequest.kind === 'answer' ? (
-                              <strong>{getVocabularyDictationAnswer(entry)}</strong>
+                              <strong>{getVocabularyDictationAnswer(
+                                entry.headword,
+                                entry.learning.pronunciationGuide.mode,
+                                (entry.pronunciationParts?.american?.[0] ?? entry.learning.pronunciationGuide.parts[0])?.spelling,
+                              )}</strong>
                             ) : (
                               <span className="vocabulary-dictation-writing-guide" aria-hidden="true">
                                 <i /><i /><i /><i />
@@ -2172,7 +2212,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                       <div className="vocabulary-print-meaning"><span>{entry.partOfSpeech}</span><strong>{formatCoreMeanings(entry)}</strong></div>
                       <VocabularyPronunciationGuide entry={entry} compact accent={printAccent} />
                     </div>
-                    <VocabularyExample entry={entry} compact />
+                    <VocabularyExample example={entry.learning.example} compact />
                   </article>
                 ))}
               </div>

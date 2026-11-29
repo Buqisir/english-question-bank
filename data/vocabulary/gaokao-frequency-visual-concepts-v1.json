@@ -2689,15 +2689,26 @@
     {
       "entryId": "gaokao-frequency-0123-live",
       "headword": "live",
-      "preferredMode": "direct-sense",
-      "teachingSense": "住",
-      "visualSentenceId": null,
-      "sentence": null,
-      "concept": "house with heart",
-      "searchQuery": "house heart",
-      "sceneQuery": null,
-      "proposedAlt": "房子形状的心，表示居住或生活。",
-      "rationale": "原图直接呈现教学义“住”或其稳定常见视觉符号。",
+      "preferredMode": "sentence-scene",
+      "teachingSense": "现场直播的",
+      "visualSentenceId": "candidate-a",
+      "sentence": {
+        "candidateId": "a",
+        "teachingSense": "现场直播的",
+        "english": "We watched a live concert on TV.",
+        "chinese": "我们在电视上看了一场音乐会的现场直播。",
+        "highlight": "live"
+      },
+      "concept": "People watching a live concert on TV",
+      "searchQuery": "live concert on TV",
+      "sceneQuery": {
+        "subject": "viewers",
+        "action": "watching",
+        "object": "a concert on TV",
+        "condition": "a live broadcast"
+      },
+      "proposedAlt": "两位观众坐在电视前，屏幕里有歌手、吉他手和 LIVE 直播标记。",
+      "rationale": "放大图中两名观众在电视外，歌手和吉他手在屏内，右上角有 LIVE 直播标记。30 毫米和 27 毫米下均能分清观众、电视和播出现场。主会话三档通过；2026-11-28 Owner 看过本批校样后明确选择“两张均批准”，同意正式绑定各自 A 句。",
       "goldenSeed": true
     },
     {
@@ -9367,20 +9378,20 @@
       "sentence": {
         "candidateId": "a",
         "teachingSense": "记录",
-        "english": "Please record the meeting minutes.",
-        "chinese": "请记录会议纪要。",
+        "english": "The school keeps a record of each student's attendance.",
+        "chinese": "学校保存每名学生的出勤记录。",
         "highlight": "record"
       },
-      "concept": "A person writing notes during a meeting",
-      "searchQuery": "person writing notes meeting",
+      "concept": "Individual student attendance recorded by the school",
+      "searchQuery": "school attendance record",
       "sceneQuery": {
-        "subject": "a person",
-        "action": "writing",
-        "object": "notes",
-        "condition": "during a meeting"
+        "subject": "school staff",
+        "action": "keeping an attendance record",
+        "object": "a log with separate student rows",
+        "condition": "school"
       },
-      "proposedAlt": "一个人在会议中做笔记",
-      "rationale": "通过会议记录的场景，展示'记录'作为动词的实际应用，帮助学生理解其含义。"
+      "proposedAlt": "活页出勤册按学生分行、按日期分列，格内有出勤勾和缺席叉号。",
+      "rationale": "放大图中 ATTENDANCE 活页册以三名学生头像分行，MON、TUE、WED 分列，第二人星期二缺席。30 毫米和 27 毫米下仍能将叉号定位到正确的学生和日期。主会话三档通过；2026-11-28 Owner 看过本批校样后明确选择“两张均批准”，同意正式绑定各自 A 句。"
     },
     {
       "entryId": "gaokao-frequency-0456-state",
@@ -18527,15 +18538,26 @@
     {
       "entryId": "gaokao-frequency-0911-ice",
       "headword": "ice",
-      "preferredMode": "direct-sense",
+      "preferredMode": "sentence-scene",
       "teachingSense": "冰",
-      "visualSentenceId": null,
-      "sentence": null,
-      "concept": "A block of ice or ice cubes",
-      "searchQuery": "ice cubes",
-      "sceneQuery": null,
-      "proposedAlt": "冰块或冰块的图像",
-      "rationale": "冰是具体名词，可直接视觉化，冰块图像能清晰传达冰的概念。"
+      "visualSentenceId": "candidate-a",
+      "sentence": {
+        "candidateId": "a",
+        "teachingSense": "冰",
+        "english": "There is ice on the lake, so we stay on the shore.",
+        "chinese": "湖面结了冰，所以我们留在岸边。",
+        "highlight": "ice"
+      },
+      "concept": "People staying on the shore beside an icy lake.",
+      "searchQuery": "frozen lake shore",
+      "sceneQuery": {
+        "subject": "people",
+        "action": "staying",
+        "object": "shore",
+        "condition": "ice on the lake"
+      },
+      "proposedAlt": "两个学生站在有碎石和草丛的湖岸上，面向结冰的湖面。",
+      "rationale": "同时看见湖面结冰和人们留在岸边，画出两个事实之间的关系。"
     },
     {
       "entryId": "gaokao-frequency-0912-competition",
@@ -23002,15 +23024,26 @@
     {
       "entryId": "gaokao-frequency-1144-hunt",
       "headword": "hunt",
-      "preferredMode": "direct-sense",
+      "preferredMode": "sentence-scene",
       "teachingSense": "打猎",
-      "visualSentenceId": null,
-      "sentence": null,
-      "concept": "A person with a bow and arrow aiming at a deer in a forest",
-      "searchQuery": "hunt bow arrow deer",
-      "sceneQuery": null,
-      "proposedAlt": "一个人在森林里用弓箭瞄准鹿",
-      "rationale": "直接展示打猎的动作和场景，帮助学生理解hunt作为动词的含义。"
+      "visualSentenceId": "candidate-a",
+      "sentence": {
+        "candidateId": "a",
+        "teachingSense": "打猎",
+        "english": "Owls hunt mice at night.",
+        "chinese": "猫头鹰夜间捕猎老鼠。",
+        "highlight": "hunt"
+      },
+      "concept": "An owl swooping toward a mouse at night.",
+      "searchQuery": "owl hunting mouse night",
+      "sceneQuery": {
+        "subject": "owls",
+        "action": "hunting",
+        "object": "mice",
+        "condition": "night"
+      },
+      "proposedAlt": "弯月下，一只猫头鹰朝地上奔跑的老鼠俯冲。",
+      "rationale": "同框表现猫头鹰、老鼠和夜色，用俯冲动作表达捕猎。"
     },
     {
       "entryId": "gaokao-frequency-1145-airport",
@@ -31853,9 +31886,9 @@
       "headword": "permit",
       "preferredMode": "sentence-scene",
       "teachingSense": "允许",
-      "visualSentenceId": "candidate-a",
+      "visualSentenceId": "candidate-b",
       "sentence": {
-        "candidateId": "a",
+        "candidateId": "b",
         "teachingSense": "允许",
         "english": "My parents won't permit me to stay out late.",
         "chinese": "我父母不允许我在外面待到很晚。",
@@ -33928,8 +33961,8 @@
       "sentence": {
         "candidateId": "a",
         "teachingSense": "美术馆",
-        "english": "We visited the art gallery to see the new exhibition.",
-        "chinese": "我们参观了美术馆去看新展览。",
+        "english": "We spent an hour looking at paintings in the gallery.",
+        "chinese": "我们在美术馆里看了一个小时的画。",
         "highlight": "gallery"
       },
       "concept": "People viewing paintings on walls in a bright room",
@@ -33941,7 +33974,7 @@
         "condition": "in a bright room"
       },
       "proposedAlt": "人们在美术馆里欣赏画作",
-      "rationale": "通过人们欣赏画作的场景，明确“美术馆”的含义，区别于“动物园”的义项。"
+      "rationale": "通过人们在展馆里欣赏画作的场景，呈现“美术馆”的含义。"
     },
     {
       "entryId": "gaokao-frequency-1698-zoo",
@@ -36380,20 +36413,20 @@
       "sentence": {
         "candidateId": "a",
         "teachingSense": "不管",
-        "english": "Regardless of the weather, we will go hiking.",
-        "chinese": "不管天气如何，我们都要去远足。",
+        "english": "Regardless of the weather, we will hold the meeting indoors.",
+        "chinese": "不管天气如何，我们都会在室内开会。",
         "highlight": "Regardless"
       },
-      "concept": "People hiking in rain despite bad weather",
-      "searchQuery": "hiking rain",
+      "concept": "The same indoor meeting takes place with sunshine or rain visible outside.",
+      "searchQuery": "indoor meeting window sun rain",
       "sceneQuery": {
         "subject": "people",
-        "action": "hiking",
-        "object": "mountain trail",
-        "condition": "raining"
+        "action": "holding an indoor meeting",
+        "object": "meeting table",
+        "condition": "in sunshine or rain"
       },
-      "proposedAlt": "人们在雨中坚持远足",
-      "rationale": "通过具体场景体现‘不管’的让步含义"
+      "proposedAlt": "晴天和雨天的符号指向同一间会议室，三人围桌开会。",
+      "rationale": "用两种天气下同样的室内会议表现“不管天气如何”。"
     },
     {
       "entryId": "gaokao-frequency-1824-november",
@@ -47317,21 +47350,15 @@
     {
       "entryId": "gaokao-frequency-2401-ice-cream",
       "headword": "ice cream",
-      "preferredMode": "sentence-scene",
-      "teachingSense": "雪",
-      "visualSentenceId": "candidate-a",
-      "sentence": {
-        "candidateId": "a",
-        "teachingSense": "雪",
-        "english": "The children played in the ice cream snow all afternoon.",
-        "chinese": "孩子们整个下午都在冰淇淋雪里玩耍。",
-        "highlight": "ice cream"
-      },
-      "concept": "The children played in the ice cream snow all afternoon.",
-      "searchQuery": "ice cream",
+      "preferredMode": "direct-sense",
+      "teachingSense": "冰淇淋",
+      "visualSentenceId": null,
+      "sentence": null,
+      "concept": "scoop of ice cream in a cone",
+      "searchQuery": "ice-cream-cone",
       "sceneQuery": null,
-      "proposedAlt": "准确呈现例句“孩子们整个下午都在冰淇淋雪里玩耍。”的完整可见场景",
-      "rationale": "自动概念连续未通过结构校验，安全退回候选 A 的完整句景；最终图片仍须由 Subagent 实际看图确认。"
+      "proposedAlt": "一个冰淇淋甜筒",
+      "rationale": "一个冰淇淋球放在甜筒上，直接呈现“冰淇淋”。"
     },
     {
       "entryId": "gaokao-frequency-2402-ski",
@@ -49650,15 +49677,20 @@
       "sentence": {
         "candidateId": "a",
         "teachingSense": "相反的",
-        "english": "Contrary to popular belief, the earth is not flat.",
-        "chinese": "与普遍看法相反，地球不是平的。",
+        "english": "Contrary to the forecast of rain, the sky stayed clear all day.",
+        "chinese": "天气预报说会下雨，实际一整天都是晴天。",
         "highlight": "Contrary"
       },
-      "concept": "Contrary to popular belief, the earth is not flat.",
-      "searchQuery": "contrary",
-      "sceneQuery": null,
-      "proposedAlt": "准确呈现例句“与普遍看法相反，地球不是平的。”的完整可见场景",
-      "rationale": "自动概念连续未通过结构校验，安全退回候选 A 的完整句景；最终图片仍须由 Subagent 实际看图确认。"
+      "concept": "A forecast shows rain, but the actual sky stays clear from morning to evening.",
+      "searchQuery": "rain forecast clear sky all day",
+      "sceneQuery": {
+        "subject": "sky",
+        "action": "staying clear",
+        "object": null,
+        "condition": "all day despite a forecast of rain"
+      },
+      "proposedAlt": "天气预报栏画着雨云和雨滴，实况栏标出太阳从早到晚的位置。",
+      "rationale": "区分预报和实景，用雨天预报与一直晴朗的天空表达相反。"
     },
     {
       "entryId": "gaokao-frequency-2525-emperor",
@@ -53735,21 +53767,20 @@
       "sentence": {
         "candidateId": "a",
         "teachingSense": "公元",
-        "english": "The Roman Empire fell in 476 AD.",
-        "chinese": "罗马帝国于公元476年灭亡。",
+        "english": "The Western Roman Empire fell in 476 AD.",
+        "chinese": "西罗马帝国于公元 476 年灭亡。",
         "highlight": "AD"
       },
-      "concept": "a modern city skyline with a calendar showing AD",
-      "searchQuery": "city skyline",
+      "concept": "A historical timeline marks the fall of the Western Roman Empire at 476 AD.",
+      "searchQuery": "Western Roman Empire fall 476 timeline",
       "sceneQuery": {
-        "subject": "Roman arena",
-        "action": "standing",
+        "subject": "Western Roman Empire",
+        "action": "falling",
         "object": null,
-        "condition": "Roman Empire period in the common era"
+        "condition": "476 AD"
       },
-      "proposedAlt": "一座罗马斗兽场风格的古代建筑",
-      "rationale": "罗马建筑为候选 A 的罗马帝国年代提供可见历史场景，AD 标出公元纪年。",
-      "goldenSeed": true
+      "proposedAlt": "时间轴在公元 476 年标出西罗马帝国终结，旁边画有空王座和王冠。",
+      "rationale": "让西罗马帝国的灭亡事件与公元 476 年的时间点相连。"
     },
     {
       "entryId": "gaokao-frequency-2740-ambulance",
@@ -54083,15 +54114,20 @@
       "sentence": {
         "candidateId": "a",
         "teachingSense": "九十",
-        "english": "The temperature reached ninety degrees in the summer.",
-        "chinese": "夏天温度达到了九十度。",
+        "english": "The temperature reached ninety degrees Fahrenheit in the summer.",
+        "chinese": "夏天气温达到了华氏 90 度。",
         "highlight": "ninety"
       },
-      "concept": "The temperature reached ninety degrees in the summer.",
-      "searchQuery": "ninety",
-      "sceneQuery": null,
-      "proposedAlt": "准确呈现例句“夏天温度达到了九十度。”的完整可见场景",
-      "rationale": "自动概念连续未通过结构校验，安全退回候选 A 的完整句景；最终图片仍须由 Subagent 实际看图确认。"
+      "concept": "An outdoor thermometer reaches 90°F on a hot summer day.",
+      "searchQuery": "summer thermometer 90 Fahrenheit",
+      "sceneQuery": {
+        "subject": "outdoor thermometer",
+        "action": "reaching 90°F",
+        "object": null,
+        "condition": "summer"
+      },
+      "proposedAlt": "烈日下一名女孩抬手遮阳，户外温度牌显示 90°F。",
+      "rationale": "让夏日环境、数值和华氏刻度同时可见。"
     },
     {
       "entryId": "gaokao-frequency-2758-pe-p-e",
