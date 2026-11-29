@@ -1,15 +1,19 @@
-import { deepStrictEqual, equal, rejects, throws } from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { deepStrictEqual, equal, match, rejects, throws } from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { buildNck1AnalysisGroup, buildNck1AnalysisProjection, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
-import { buildNck1CompatibilityPaperAsset } from '../../server/import-review/revisionProjection.mjs'
+import { buildNck1CompatibilityPaperAsset, reviewBundleFilePathsForProjection } from '../../server/import-review/revisionProjection.mjs'
 import { analyzeReadingImportCandidate } from '../../server/paper-import-ai/analyzeReading.mjs'
+import { PRODUCT_MANIFEST, productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pdfProductSet.mjs'
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
+import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
 import { assertLectureAnalysisPdf, draftsForMerge } from './lecture-redo.mjs'
+import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
 const requests = [
@@ -18,7 +22,7 @@ const requests = [
 ]
 
 function fixture(t) {
-  const work = mkdtempSync(path.join(tmpdir(), 'lecture-redo-'))
+  const work = mkdtempSync(path.join(realpathSync(tmpdir()), 'lecture-redo-'))
   t.after(() => rmSync(work, { recursive: true, force: true }))
   mkdirSync(path.join(work, 'drafts'))
   mkdirSync(path.join(work, 'requests'))
@@ -78,6 +82,68 @@ test('lecture merge accepts four PDFs for listening-only analysis and requires f
   assertLectureAnalysisPdf(withCompanion, full)
 })
 
+async function universalFixtures() {
+  const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
+  process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
+  try {
+    return await import('../verify-universal-nck1-publish.mjs')
+  } finally {
+    if (previous === undefined) delete process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
+    else process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = previous
+  }
+}
+
+test('lecture merge refreshes only byte-identical sealed historical source references', async t => {
+  const { work, boundPath } = fixture(t)
+  const { makeReviewRoot } = await universalFixtures()
+  const { reviewRoot } = makeReviewRoot(work, base.paperId)
+  const projection = freezeReviewFixture(reviewRoot)
+  const read = file => JSON.parse(readFileSync(path.join(reviewRoot, file)))
+  const write = (file, data) => writeFileSync(file, JSON.stringify(data))
+  const referenceFile = 'source-references-v1.json'
+  const references = read(referenceFile)
+  delete references.producerVersion
+  write(path.join(reviewRoot, referenceFile), references)
+  write(path.join(reviewRoot, PRODUCT_MANIFEST), { ...read(PRODUCT_MANIFEST),
+    inputDigest: productInputDigest(reviewRoot, reviewBundleFilePathsForProjection(reviewRoot, projection)) })
+  const manifest = reviewManifest(reviewRoot, projection, [], 'lecture-redo-fixture')
+  const origin = 'http://127.0.0.1:18890'
+  mkdirSync(path.join(reviewRoot, 'signals'), { recursive: true })
+  write(path.join(reviewRoot, 'signals/review-restore.json'), {
+    schemaVersion: 'review-restore-v1', origin, paperId: base.paperId, revisionId: base.id, bundleDigest: manifest.bundleDigest,
+    sealedRevision: { ...manifest, ...base, manifest, state: 'ready', reviewKind: 'candidate', finalizedAt: '2026-10-01T00:00:00Z' },
+  })
+  cpSync(reviewRoot, path.join(work, 'sealed'), { recursive: true })
+  const bundle = path.join(work, 'bundle')
+  cpSync(reviewRoot, bundle, { recursive: true })
+  writeFileSync(path.join(work, 'requests/INDEX.md'), '')
+  const key = 'reading-a'
+  const source = projection.materialization.groups.find(({ slotId }) => slotId === 'reading.a')
+  const group = buildNck1AnalysisGroup(projection.paperAsset, source, 1)
+  const paper = { paperId: base.paperId, sourceAssetVersion: 1 }
+  write(path.join(work, 'requests/reading-a.request.json'), {
+    group: key, baseRevisionId: base.id, draftPath: boundPath(key),
+    sourceGroup: { groupKey: key, material: { paper, group } },
+    authoritativeAnswers: Object.fromEntries(group.questions.map(({ id, answerKey }) => [id, { questionId: id, answer: answerKey }])),
+  })
+  const draft = read('analysis-reading-a.json')
+  draft.groups[group.groupId].overview += ' 更新讲评。'
+  write(boundPath(key), draft)
+  const merge = () => spawnSync(process.execPath, [path.join(import.meta.dirname, 'lecture-redo.mjs'),
+    'merge', '--work', work, '--only', key], {
+    encoding: 'utf8', timeout: 60_000, env: { ...process.env, QUESTION_BANK_IMPORT_OPS_ORIGIN: origin },
+  })
+  const bundleReferences = path.join(bundle, referenceFile)
+  appendFileSync(bundleReferences, ' ')
+  const changed = merge()
+  equal(changed.status, 1, changed.stderr || String(changed.error))
+  match(changed.stderr, /Unsupported source-reference producer semantics/u)
+  cpSync(path.join(reviewRoot, referenceFile), bundleReferences)
+  const unchanged = merge()
+  equal(unchanged.status, 0, unchanged.stderr || String(unchanged.error))
+  match(unchanged.stdout, /"status": "local_finalized"/u)
+})
+
 test('picture options close against the authoritative answer and are rejected by the text analyzer', async (t) => {
   const materialization = makeFixture()
   const source = materialization.groups.find(({ slotId }) => slotId === 'reading.a')
@@ -109,15 +175,7 @@ test('picture options close against the authoritative answer and are rejected by
 
   const root = mkdtempSync(path.join(tmpdir(), 'picture-option-analysis-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
-  process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
-  let writeStagedAnalyses
-  try {
-    ({ writeStagedAnalyses } = await import('../verify-universal-nck1-publish.mjs'))
-  } finally {
-    if (previous === undefined) delete process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
-    else process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = previous
-  }
+  const { writeStagedAnalyses } = await universalFixtures()
   writeStagedAnalyses(root, materialization)
   const file = path.join(root, 'analysis-reading-a.json')
   const analysis = JSON.parse(readFileSync(file, 'utf8'))

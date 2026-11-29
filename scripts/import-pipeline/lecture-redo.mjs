@@ -223,7 +223,7 @@ function merge(work, only) {
       run('validate-analysis.mjs', requestPath, target)
     }
     const merged = drafts.map(({ output }) => output)
-    run('freeze-products.mjs', '--paper-dir', bundle)
+    run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
     const mutable = new Set([...merged, PRODUCT_MANIFEST, analysisPdf])
     const unchanged = files => files.filter(file => !mutable.has(file.path)).sort((a, b) => a.path.localeCompare(b.path))
