@@ -38,7 +38,9 @@ assert('availability module owns invalidate method', /function invalidate\(\)[\s
 assert('availability module builds paper-asset PaperSurface href', availabilitySource.includes("source: 'paper-asset'") && availabilitySource.includes("params.set('view', 'paper-intelligence')"))
 assert('availability module checks reviewed analysis completeness', availabilitySource.includes('hasReviewedAnalysisForEveryQuestion') && (availabilitySource.includes('analysis?.questions?.[questionId]') || availabilitySource.includes('analysis?.[entryMapKey]?.[questionId]')))
 assert('availability module keeps targetGroups guard', availabilitySource.includes('analysis.targetGroups.includes(groupId)'))
-assert('availability module imports paper import read-path resolver', availabilitySource.includes("from '../paper-import/storage.mjs'"))
+assert('availability module imports and uses the published asset path resolver',
+  availabilitySource.includes("import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'")
+    && availabilitySource.includes('publishedAssetPaths(paperAssetsDir, entry.name)'))
 
 assert('api imports availability owner module', api.includes("from './search/paperSurfaceAvailability.mjs'"))
 assert('api instantiates one availability owner', api.includes('const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })'))

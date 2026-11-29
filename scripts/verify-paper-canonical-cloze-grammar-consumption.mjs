@@ -634,7 +634,7 @@ function seedDraftRows(userDbPath, groupIds = items.map((item) => item.detail.id
   return { userId, draftPaperId }
 }
 
-function setCanonicalReference(bankDbPath, reference) {
+function setCanonicalReference(bankDbPath, reference, { bindSeededSource = false } = {}) {
   const bankDb = new DatabaseSync(bankDbPath)
   bankDb.exec(`
     CREATE TABLE IF NOT EXISTS canonical_paper_publications (
@@ -660,6 +660,12 @@ function setCanonicalReference(bankDbPath, reference) {
       reference.sourceAssetVersion,
       reference.publicationDigest,
     )
+    if (bindSeededSource) {
+      bankDb.prepare('UPDATE sources SET file_ref = ? WHERE id = ?').run(
+        `paper-assets/${reference.paperId}/versions/${reference.versionName}/paper-asset.json`,
+        `source-e2e-${reference.paperId}`,
+      )
+    }
   }
   bankDb.close()
 }
@@ -679,6 +685,7 @@ async function withActualDraftApi({
     bankDbPath,
     copyPaperAssets: false,
   })
+  if (!prepareBank) setCanonicalReference(bankDbPath, canonicalReference, { bindSeededSource: true })
   const port = await availablePort()
   const baseUrl = `http://127.0.0.1:${port}`
   const child = spawn('node', ['server/api.mjs'], {
@@ -698,7 +705,6 @@ async function withActualDraftApi({
   child.stderr.on('data', (chunk) => { child.output += chunk.toString() })
   try {
     await waitForHttp(`${baseUrl}/api/health`, child)
-    if (!prepareBank) setCanonicalReference(bankDbPath, canonicalReference)
     prepareBank?.(bankDbPath)
     const draft = seedDraftRows(userDbPath, groupIds)
     await callback({ baseUrl, bankDbPath, userDbPath, ...draft })
@@ -1373,6 +1379,8 @@ async function assertTicket35BatchAssetIdentity({
   const assetPath = path.join(
     mismatchedAssetsRoot,
     directoryPaperId,
+    'versions',
+    canonicalReference.versionName,
     'paper-asset.json',
   )
   mkdirSync(path.dirname(assetPath), { recursive: true })
