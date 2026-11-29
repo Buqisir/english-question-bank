@@ -139,6 +139,11 @@ const { loadGroupAnalysisTexts, loadGroupOfficialModelAnswers } = await import(
 )
 
 const paperAssetsDir = path.join(rootDir, 'test-fixtures', 'retired-paper-assets')
+const legacyRows = new Map(['paper-zj-2026-jan', 'paper-2024-jia'].map(id => {
+  const { sourceFileSha256 } = readJson(`test-fixtures/retired-paper-assets/${id}/latest/import-meta.json`)
+  return [id, { legacy: true, visibility: 'public', version_name: 'v1', sourceHash: sourceFileSha256 }]
+}))
+const legacyDeps = { paperAssetsDir, reader: { assetPublication: id => legacyRows.get(id) } }
 const zjPaperId = 'paper-zj-2026-jan'
 const zjAssetPath = path.join(paperAssetsDir, zjPaperId, 'latest', 'paper-asset.json')
 assert('paper-zj-2026-jan fixture asset exists', existsSync(zjAssetPath))
@@ -163,7 +168,7 @@ if (existsSync(zjAssetPath)) {
   const writingGroupId = 'group-zj-2026-jan-writing-application'
   items.push({ detail: detailForGroup(writingGroupId, 'writing') })
 
-  const result = loadGroupAnalysisTexts(items, { paperAssetsDir })
+  const result = loadGroupAnalysisTexts(items, legacyDeps)
 
   for (const [groupId, groupType] of familyGroups) {
     const group = zjAsset.content.groups[groupId]
@@ -216,7 +221,7 @@ if (existsSync(jiaAssetPath)) {
   let jiaResult = null
   let jiaThrew = false
   try {
-    jiaResult = loadGroupAnalysisTexts(jiaItems, { paperAssetsDir })
+    jiaResult = loadGroupAnalysisTexts(jiaItems, legacyDeps)
   } catch {
     jiaThrew = true
   }
@@ -280,6 +285,34 @@ try {
     assert(`v${version} analysis uses matching file`, loadGroupAnalysisTexts(items, deps).get('q-1') === `${analysis} analysis`)
     assert(`v${version} model answer uses matching file`, loadGroupOfficialModelAnswers(items, deps).get('group-writing') === `${sample} sample`)
   }
+  for (const visibility of ['staff', 'withdrawn']) {
+    bank.prepare('UPDATE canonical_paper_publications SET visibility = ? WHERE is_current = 1').run(visibility)
+    const deps = { paperAssetsDir: versionedAssets, reader: createPublicationReader(bank) }
+    assert(`unbound ${visibility} analyses and samples are hidden`,
+      !loadGroupAnalysisTexts(items, deps).size && !loadGroupOfficialModelAnswers(items, deps).size)
+  }
+  bank.exec("UPDATE canonical_paper_publications SET visibility = 'public'")
+  const restricted = { paperAssetsDir: versionedAssets }
+  assert('unbound reads require a reader', !loadGroupOfficialModelAnswers(items, restricted).size)
+  const fs = (await import('node:fs')).default
+  const { syncBuiltinESMExports } = await import('node:module')
+  const open = fs.openSync
+  const latest = path.join(versionedAssets, paperId, 'latest')
+  let swapped = false
+  try {
+    fs.openSync = function(file, ...args) {
+      if (!swapped && file === path.join(latest, 'analyses/writing-analysis-v1.json')) {
+        swapped = true
+        fs.renameSync(latest, latest + '-old')
+        fs.renameSync(path.join(versionedAssets, paperId, 'versions/v1'), latest)
+      }
+      return open(file, ...args)
+    }
+    syncBuiltinESMExports()
+    const value = loadGroupOfficialModelAnswers(items, { paperAssetsDir: versionedAssets, reader: createPublicationReader(bank),
+      canonicalConsumption: { paperId, sourceAssetVersion: 2, publicationDigest: 'digest2' } })
+    assert('swap between identity check and open falls back to the bound sample', swapped && value.get('group-writing') === 'Bound sample')
+  } finally { fs.openSync = open; syncBuiltinESMExports() }
   bank.close()
 } finally {
   rmSync(versionedAssets, { recursive: true, force: true })
@@ -323,6 +356,12 @@ try {
     const store = createDraftPaperStore({ getQuestionGroupDetail, openDatabase: () => new DatabaseSync(env.QUESTION_BANK_DB), groupTypeLabels: { reading: '阅读理解' }, paperAssetsDir: root })
     const draft = { title: 'Teacher version test', items: [{ groupId, questionGroup: { groupType: 'reading' } }] }
     const options = { versionType: 'teacher', canonicalConsumption }
+    for (const key of ['sourceAssetVersion', 'paperId', 'publicationDigest']) {
+      let failure
+      try { store.buildDraftPrintHtml(draft, { ...options, canonicalConsumption: { ...canonicalConsumption, [key]: undefined } }) }
+      catch (error) { failure = error }
+      assert(`selected group with missing ${key} rejects export`, failure?.code === 'PUBLICATION_NOT_FOUND')
+    }
     publish(1, 'C')
     cpSync(path.join(archive, paperId, 'versions/v1'), path.join(root, paperId, 'versions/v1'), { recursive: true })
     const html = store.buildDraftPrintHtml(draft, options)

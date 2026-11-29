@@ -848,10 +848,10 @@ export function createDraftPaperStore({
   // into a throwaway array internally — harmless, they never read it.
   function resolveBoundTeacherDetail(groupId, canonicalConsumption, sourcePaperId) {
     const source = canonicalSourceConsumptionForGroup(canonicalConsumption, groupId)
-    if (source?.sourceAssetVersion == null || !source.selections?.some(selection => selection.groupIds?.includes(groupId))) {
+    if (!source?.selections?.some(selection => selection.groupIds?.includes(groupId))) {
       return null
     }
-    if (sourcePaperId && source.paperId !== sourcePaperId) throw publicationNotFound()
+    if (!source.paperId || !Number.isInteger(source.sourceAssetVersion) || !source.publicationDigest || (sourcePaperId && source.paperId !== sourcePaperId)) throw publicationNotFound()
     const detail = getQuestionGroupDetail(groupId, source)
     if (!detail) throw new Error('无法读取已绑定的试卷版本，请重试导出')
     return detail
@@ -936,7 +936,7 @@ export function createDraftPaperStore({
       // Restart cut ③ — join teacher-version explanations from paper-assets
       // analysis files. Display-layer only: never writes questions.explanation.
       const requestReader = requestPublicationReader()
-      const db = canonicalConsumption && !requestReader && openDatabase ? openDatabase() : null
+      const db = !requestReader && openDatabase ? openDatabase() : null
       const analysisSources = { paperAssetsDir, canonicalConsumption,
         reader: requestReader || (db && createPublicationReader(db)) }
       let analysisTextByQuestionId, officialModelAnswerByGroupId

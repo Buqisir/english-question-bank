@@ -1936,6 +1936,10 @@ function validateConsumptionPublication({
       sourceAssetVersion: ref.sourceAssetVersion,
       publicationDigest: manifest.publicationDigest,
       authorityRef: Object.freeze(structuredClone(manifest.authority)),
+      // The compiler rejects conflicting official assertions. A listening-only
+      // unofficial answer can survive compilation when its provenance is proven.
+      answers: Object.freeze(Object.fromEntries(['unofficial', 'official'].flatMap(authority =>
+        validated.sourceCapture.assertions.filter(a => a.authority === authority).map(a => [a.questionId, a.answer])))),
       documentId: validated.sourceAssetDocument.documentId,
       mediaType: validated.sourceAssetDocument.mediaType,
       sha256: validated.sourceAssetDocument.sha256,

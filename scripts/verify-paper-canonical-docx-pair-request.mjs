@@ -369,6 +369,10 @@ try {
     'DOCX pair admission must reject an answers-docx source override',
   )
 
+  const { verifyBoundTeacherAnswers } = await import('./lib/verifyBoundTeacherAnswers.mjs')
+  await verifyBoundTeacherAnswers({ root: publicationRoot, dbPath: path.join(tempRoot, 'publication.sqlite'),
+    paperId: admitted.sealed.manifest.paperId, family: 'reading',
+    expected: new Map(derived.assertions.filter(a => a.authority === 'official').map(a => [a.questionId, a.answer])) })
   publicationDb.close()
   console.log(JSON.stringify({
     status: 'PASS',

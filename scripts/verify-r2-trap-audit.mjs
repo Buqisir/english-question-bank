@@ -451,7 +451,7 @@ function buildFixtureAnalysis(groupId, questionId) {
   try {
     const groupId = 'group-fixture-reading-a'
     const questionId = 'q-fixture-021'
-    const paperDir = path.join(tempRoot, 'paper-fixture-r2', 'latest')
+    const paperDir = path.join(tempRoot, 'paper-fixture-r2', 'versions/v1')
     mkdirSync(path.join(paperDir, 'analyses'), { recursive: true })
     writeFileSync(
       path.join(paperDir, 'paper-asset.json'),
@@ -465,7 +465,7 @@ function buildFixtureAnalysis(groupId, questionId) {
     const { loadGroupAnalysisTexts } = await import('../server/draft-paper/analysisText.mjs')
     const texts = loadGroupAnalysisTexts(
       [{ detail: { id: groupId, groupType: 'reading', questions: [{ id: questionId }] } }],
-      { paperAssetsDir: tempRoot },
+      { paperAssetsDir: tempRoot, reader: { assetPublication: () => ({ version_name: 'v1', visibility: 'public' }) } },
     )
     const text = texts.get(questionId) || ''
     assert('analysisText: badge-suspended option B explanation IS included ("干扰项：" line)', text.includes('BADGE_EXPLANATION_MARKER'))

@@ -3,6 +3,7 @@ import { verifyDrawingAreaContract } from './verify-application-drawing-area.mjs
 verifyDrawingAreaContract()
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -35,7 +36,7 @@ import manifestV46 from '../standards/paper-canonical/manifest-v46.json' with { 
 import oldScreenContract from '../standards/paper-canonical/consumers/screen-v45.json' with { type: 'json' }
 import oldPrintContract from '../standards/paper-canonical/consumers/print-pdf-v46.json' with { type: 'json' }
 import { loadCanonicalImportRequest } from '../server/paper-canonical/importRequest.mjs'
-import { admitCanonicalPaperImport, loadPaperForConsumptionSync, publicationFileName } from '../server/paper-canonical/publication.mjs'
+import { admitCanonicalPaperImport, loadPaperForConsumptionSync, publishCanonicalPaperPublication, publicationFileName } from '../server/paper-canonical/publication.mjs'
 import {
   NCK1_MATERIALIZATION_REQUEST_FILE_NAME,
   materializeNck1CanonicalRequest,
@@ -1047,6 +1048,33 @@ assert(JSON.stringify(spellingRequest.canonicalPaper).includes('Their family bus
 assert(spellingRequest.request.evidence.documents.some(document => document.inputKey === 'spelling_review'))
 const spellingAdmission = admitCanonicalPaperImport({ request: spellingRequest.request, sourceAssetVersion: 1 })
 assert.equal(spellingAdmission.ok, true, `spelling evidence must survive publication admission: ${JSON.stringify(spellingAdmission.diagnostics)}`)
+{
+  const source = structuredClone(spellingInput)
+  const materialization = structuredClone(spellingOriginal)
+  const grammar = materialization.groups.find(g => g.family === 'grammar-fill')
+  const index = materialization.answers.findIndex(a => a.questionId === grammar.questions[0].questionId)
+  materialization.answers[index].value = 'famliy'
+  source.materializationBytes = textEncoder.encode(JSON.stringify(materialization))
+  const review = prepareSpellingReview(source.materializationBytes)
+  Object.assign(review, { reviewedBy: report.reviewedBy, reviewedAt: report.reviewedAt })
+  for (const target of review.targets) target.decision = 'unchanged'
+  const target = review.targets.find(t => t.jsonPointer === `/answers/${index}/value`)
+  Object.assign(target, { decision: 'correct', corrections: [{ start: 0, before: 'famliy', after: 'family',
+    certainty: 'unambiguous', category: 'spelling', reason: 'Correct the transposed letters in family.' }] })
+  source.spellingReviewBytes = textEncoder.encode(JSON.stringify(review))
+  const official = deriveNck1MaterializationBundle(source).materialization
+  assert.equal(official.answers[index].value, 'family')
+  const request = materializeNck1CanonicalRequest(source, confirmation(importCanonicalCandidate(source).candidate)).request
+  const root = mkdtempSync(path.join(tmpdir(), 'teacher-spelling-'))
+  const dbPath = path.join(root, 'publication.sqlite')
+  const db = new DatabaseSync(dbPath)
+  try {
+    assert.equal(publishCanonicalPaperPublication({ rootDir: root, db, request, sourceAssetVersion: 1 }).status, 'published')
+    const { verifyBoundTeacherAnswers } = await import('./lib/verifyBoundTeacherAnswers.mjs')
+    await verifyBoundTeacherAnswers({ root, dbPath, paperId: materialization.paperId, family: 'grammar-fill',
+      expected: new Map(official.answers.map(a => [a.questionId, a.value])) })
+  } finally { db.close(); rmSync(root, { recursive: true, force: true }) }
+}
 const noOverlay = structuredClone(spellingInput)
 delete noOverlay.spellingReviewBytes
 assert.notEqual(importCanonicalCandidate(noOverlay).candidate.candidateDigest, spellingCandidate.candidate.candidateDigest)

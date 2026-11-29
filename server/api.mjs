@@ -21,7 +21,6 @@ import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntim
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
 import { answerCorrectionsByQuestion, effectiveAnswer } from './paper-import/answerCorrections.mjs'
 import { canonicalConsumptionPrintPayload } from '../scripts/import-pipeline/canonical-consumption-print-payload.mjs'
-import { deriveDocxCanonicalSource } from './paper-canonical/docxSourceAdapter.mjs'
 import { immutablePublicationSourceForConsumption } from './paper-canonical/publication.mjs'
 import { loadPublicationBoundSourceAssetRepresentation, loadCanonicalSourceAssetRepresentation } from './paper-canonical/sourceAssetRepresentation.mjs'
 import { createPaperCanonicalConsumerRoutes } from './paper-canonical/consumerRoutes.mjs'
@@ -1753,19 +1752,16 @@ export function getQuestionGroupDetail(id, boundSource = null) {
     try {
       const { paperId } = boundSource
       const { sealed } = boundPublicationPaths(paperAssetsDir, boundSource, requestPublicationReader() || createPublicationReader(db))
+      const publicationSource = immutablePublicationSourceForConsumption(boundSource)
+      if (!publicationSource) throw publicationNotFound()
       const representation = loadPublicationBoundSourceAssetRepresentation({
-        versionDir: sealed.baseDir, publicationSource: immutablePublicationSourceForConsumption(boundSource),
+        versionDir: sealed.baseDir, publicationSource,
         allowMaterialization: true, sealedDocxOnly: true,
         label: 'Canonical teacher group source', reject(message) { throw new Error(message) },
       })
       let detail
       if (representation.kind === 'docx_source' || representation.kind === 'source_materialization') {
-        const source = representation.asset
-        const answers = representation.kind === 'docx_source'
-          ? deriveDocxCanonicalSource(source).assertions.map(q => [q.questionId, q.answer])
-          : [...source.answers.map(q => [q.questionId, q.value]),
-              ...(source.listening?.answers || []).map(q => [`question:listening:${q.canonicalNumber}`, q.value])]
-        detail = canonicalConsumptionPrintPayload(boundSource, paperId, new Map(answers)).details.get(id)
+        detail = canonicalConsumptionPrintPayload(boundSource, paperId, new Map(Object.entries(publicationSource.answers))).details.get(id)
       } else {
         const asset = representation.asset
         const group = asset?.content?.groups?.[id]
@@ -1775,7 +1771,7 @@ export function getQuestionGroupDetail(id, boundSource = null) {
       if (!detail) throw publicationNotFound()
       const corrections = answerCorrectionsByQuestion(readPublishedAnswerCorrections({ db, consumption: boundSource }))
       for (const question of detail.questions) {
-        question.answer = effectiveAnswer(corrections, question.id, question.answer)
+        question.answer = effectiveAnswer(corrections, question.id, Object.hasOwn(publicationSource.answers, question.id) ? publicationSource.answers[question.id] : '')
         if (OBJECTIVE_PRINT_GROUP_TYPES.has(detail.groupType) && !question.answer?.trim()) {
           throw new Error(`绑定版本缺少题目答案：${question.id}`)
         }

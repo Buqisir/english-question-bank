@@ -11,10 +11,10 @@
  * per-question objective analysis file in this shape and are skipped.
  */
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerRuntime.mjs'
-import { boundPublicationPaths, publishedAssetPaths, paperHidden } from '../paper-canonical/visibility.mjs'
+import { boundPublicationPaths, readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 
 const MAX_ANALYSIS_TEXT_LENGTH = 600
 
@@ -36,53 +36,27 @@ function truncateAnalysisText(text) {
   return `${chars.slice(0, MAX_ANALYSIS_TEXT_LENGTH).join('')}……`
 }
 
-function readJsonSafe(filePath) {
-  if (!filePath || !existsSync(filePath)) return null
-  try {
-    return JSON.parse(readFileSync(filePath, 'utf8'))
-  } catch {
-    return null
-  }
-}
-
-/**
- * For a group without a source binding, find its asset directory by scanning
- * paper-asset.json files. Manually authored groups can have no asset.
- */
-function findOwningPaperAssetDir(paperAssetsDir, groupId) {
-  if (!existsSync(paperAssetsDir)) return null
-  let entries
-  try {
-    entries = readdirSync(paperAssetsDir, { withFileTypes: true })
-  } catch {
-    return null
-  }
-  for (const entry of entries) {
+function findOwningPublication(root, groupId, reader) {
+  if (!reader || !existsSync(root)) return null
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    if (paperHidden(entry.name)) continue
-    const paths = publishedAssetPaths(paperAssetsDir, entry.name)
-    if (!paths) continue
-    const { assetPath, baseDir } = paths
-    if (!existsSync(assetPath)) continue
-    const asset = readJsonSafe(assetPath)
-    if (asset?.content?.groups?.[groupId]) return baseDir
+    const row = reader.assetPublication(entry.name)
+    if (!row) continue
+    const asset = readCommittedAssetJson(root, entry.name, row, 'paper-asset.json')
+    if (asset?.content?.groups?.[groupId]) return { paperId: entry.name, row }
   }
   return null
 }
 
-function readGroupAnalysis({ paperAssetsDir, canonicalConsumption, reader }, groupId, fileName, cache) {
+function readGroupAnalysis({ paperAssetsDir, canonicalConsumption, reader = requestPublicationReader() }, groupId, fileName, cache) {
   const source = canonicalSourceConsumptionForGroup(canonicalConsumption, groupId)
-  let dir
-  if (source?.sourceAssetVersion != null) {
-    const { sealed, analysis } = boundPublicationPaths(paperAssetsDir, source, reader)
-    dir = existsSync(path.join(analysis.baseDir, 'analyses', fileName)) ? analysis.baseDir : sealed.baseDir
-  } else {
-    dir = findOwningPaperAssetDir(paperAssetsDir, groupId)
-  }
-  if (!dir) return null
-  const file = path.join(dir, 'analyses', fileName)
-  if (!cache.has(file)) cache.set(file, readJsonSafe(file))
-  return cache.get(file)
+  const bound = source?.sourceAssetVersion != null || source?.selections?.some(selection => selection.groupIds?.includes(groupId))
+  const owner = bound ? { paperId: source.paperId, row: boundPublicationPaths(paperAssetsDir, source, reader).row }
+    : findOwningPublication(paperAssetsDir, groupId, reader)
+  if (!owner) return null
+  const key = JSON.stringify([owner.paperId, owner.row.version_name, fileName])
+  if (!cache.has(key)) cache.set(key, readCommittedAssetJson(paperAssetsDir, owner.paperId, owner.row, path.join('analyses', fileName)))
+  return cache.get(key)
 }
 
 function formatReadingText(entry) {

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
@@ -141,6 +141,7 @@ export function committedAssetPaths(root, paperId, row, currentRequest) {
 
 export function boundPublicationPaths(root, source, reader = requestPublicationReader()) {
   const { paperId, sourceAssetVersion, publicationDigest } = source
+  if (!paperId || !Number.isInteger(sourceAssetVersion) || !publicationDigest) throw publicationNotFound()
   const version = `v${sourceAssetVersion}`
   const row = reader?.resolveReadablePublication(paperId, version)
   if (!row || row.source_asset_version !== sourceAssetVersion || row.publication_digest !== publicationDigest) {
@@ -148,8 +149,36 @@ export function boundPublicationPaths(root, source, reader = requestPublicationR
   }
   const sealed = committedAssetPaths(root, paperId, row, false)
   if (!sealed) throw publicationNotFound()
-  const analysis = committedAssetPaths(root, paperId, row, row.is_current === 1)
-  return { sealed, analysis }
+  return { sealed, row }
+}
+
+// latest is replaced by rename. Check the opened file and the directory on both
+// sides of the read, including the case where the original directory comes back.
+export function readCommittedAssetJson(root, paperId, row, relative) {
+  const current = row.legacy || row.is_current === 1
+  const paths = committedAssetPaths(root, paperId, row, current)
+  if (!paths) return null
+  const file = path.join(paths.baseDir, relative)
+  if (paths.baseDir === path.join(root, paperId, 'latest')) {
+    let fd
+    try {
+      const before = statSync(paths.baseDir, { bigint: true })
+      if (matchesLatestPublication(paths, paperId, row)) {
+        fd = openSync(file, 'r')
+        const bytes = readFileSync(fd)
+        const opened = fstatSync(fd, { bigint: true })
+        const named = statSync(file, { bigint: true })
+        const after = statSync(paths.baseDir, { bigint: true })
+        if (before.dev === after.dev && before.ino === after.ino && before.ctimeNs === after.ctimeNs && opened.dev === named.dev && opened.ino === named.ino
+          && matchesLatestPublication(paths, paperId, row)) return JSON.parse(bytes)
+      }
+    } catch (error) {
+      if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error
+    } finally { if (fd !== undefined) closeSync(fd) }
+  }
+  const archive = resolvePaperAssetReadPaths(root, paperId, row.version_name)
+  try { return JSON.parse(readFileSync(path.join(archive.baseDir, relative))) }
+  catch (error) { if (error.code === 'ENOENT' || error instanceof SyntaxError) return null; throw error }
 }
 
 export function publishedAssetPaths(root, paperId) {
