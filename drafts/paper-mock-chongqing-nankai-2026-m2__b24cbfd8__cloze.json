@@ -1,0 +1,1841 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-nankai-2026-m2",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-nankai-2026-m2:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-nankai-2026-m2:cloze": {
+      "overview": "七岁的鲁比读完《夏洛的网》后，想让每个孩子都有书读。她用存钱罐办起“图书银行”，得到邻居和图书管理员资助，买书后在校门口免费赠送，经报纸报道后，这份善意传遍了小镇。",
+      "fullTranslationZh": "去年，来自曼彻斯特的七岁女孩鲁比·斯托里注意到，老师那辆装二手书的推车看上去冷冷清清。鲁比刚读完《夏洛的网》，很喜欢书里蜘蛛救小猪的故事。她问妈妈：“我们能不能送每个孩子一本书，让他们也能这么快乐呢？”妈妈笑着说：“用谁的钱呢？”\n鲁比打开她那只粉色陶瓷小猪存钱罐：里面有7.20英镑的硬币。她在罐子外面用胶带贴了一张纸条，上面写着“图书银行——请喂我”，然后把它摆在厨房的窗台上。\n消息传开了。邻居们往里投零钱；当地的图书管理员捐了5英镑和一摞下架的小说。四周后，小猪存钱罐里叮当作响，攒到了112英镑。鲁比和妈妈去了一家折扣仓库，用两个行李箱装满了340本九成新的书。鲁比坚持在每本书的封面内侧写上一句寄语：“冒险正在等你——翻开这一页吧！”\n接下来的那个星期六，鲁比在学校门口摆起了一个“免费图书摊”。孩子们拿硬币来换故事书，鲁比却摇摇头：“今天的书是免费的！”不到一个小时，每本书都有了新主人。一个男孩像捧着宝贝一样紧紧抱着《咕噜牛》，说：“我以前从来没有过属于自己的书。”鲁比笑得合不拢嘴，脸颊都笑疼了。\n当地报纸听说了这件事，给鲁比起了个绰号叫“图书仙子”。捐赠源源不断地涌来，校长还在图书馆里设立了一个永久的“鲁比阅读角”。鲁比原本只想分享一个好故事，最终却激起了一圈涟漪，这圈涟漪至今仍在把书和笑容送到她所在小镇的各个角落。",
+      "mainLine": {
+        "theme": {
+          "text": "一个孩子想分享好故事的小心愿，也能激起把书和笑容带给全镇的涟漪（still carrying books and smiles）。",
+          "quote": "still carrying books and smiles"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:1",
+            "text": "鲁比读完好书很快乐，想送每个孩子一本书，妈妈问钱从哪来。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:2",
+            "text": "鲁比拿出存钱罐，贴上纸条，办起图书银行募捐。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:3",
+            "text": "消息传开，邻居和图书管理员捐助，她买回几百本书并写寄语。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+            "text": "她在校门口免费送书，孩子们如获至宝，鲁比开心极了。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:5",
+            "text": "报纸报道后捐赠涌来，学校设阅读角，善意在全镇传开。"
+          }
+        ],
+        "emotion": "喜爱→期盼→坚持→喜悦→欣慰"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "ls-cloze-1",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:1",
+          "sourceText": "She asked her mum, “Could we give every kid a book so they can feel that __42__ too?”",
+          "displayText": "She asked her mum, “Could we give every kid a book so they can feel that happy too?”",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:42"
+          ],
+          "translationZh": "她问妈妈：“我们能不能送每个孩子一本书，让他们也能这么快乐呢？”",
+          "analysisZh": "主干是她问妈妈（She asked her mum），后面引号里是她问的原话。原话本身是一个疑问句：主干 Could we give every kid a book，give 后接两个宾语，先说给谁（every kid），再说给什么（a book）。so 引导目的状语从句，相当于 so that，说明送书是为了让孩子们怎样。从句里 feel 是系动词，后接形容词 happy 说感受；happy 前的 that 是副词，意思是“那么”，指像鲁比读完书时那样快乐；句末 too 表示“也”。",
+          "underlineRanges": [
+            {
+              "start": 29,
+              "end": 50,
+              "quote": "give every kid a book"
+            },
+            {
+              "start": 51,
+              "end": 82,
+              "quote": "so they can feel that happy too"
+            }
+          ]
+        },
+        {
+          "sentenceId": "ls-cloze-2",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:5",
+          "sourceText": "Ruby’s goal had been to share one good story; she ended up __55__ a ripple that is still carrying books and smiles across her town.",
+          "displayText": "Ruby’s goal had been to share one good story; she ended up starting a ripple that is still carrying books and smiles across her town.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:55"
+          ],
+          "translationZh": "鲁比原本只想分享一个好故事，最终却激起了一圈涟漪，这圈涟漪至今仍在把书和笑容送到她所在小镇的各个角落。",
+          "analysisZh": "分号连接两个分句。前一分句主干是 Ruby’s goal had been to share one good story，不定式 to share 作表语，说明目标的内容；过去完成时 had been 表示这是她起初的打算。后一分句主干是 she ended up starting a ripple，ended up 后接动名词，表示“最后却做成了”；that 引导定语从句修饰 a ripple，说明这圈涟漪至今仍在把书和笑容带遍小镇。前后对照：本想只分享一个故事，结果影响了全镇。",
+          "underlineRanges": [
+            {
+              "start": 12,
+              "end": 44,
+              "quote": "had been to share one good story"
+            },
+            {
+              "start": 50,
+              "end": 76,
+              "quote": "ended up starting a ripple"
+            },
+            {
+              "start": 77,
+              "end": 132,
+              "quote": "that is still carrying books and smiles across her town"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:cloze:1"
+              ],
+              "start": 0,
+              "end": 115,
+              "quote": "去年，来自曼彻斯特的七岁女孩鲁比·斯托里注意到，老师那辆装二手书的推车看上去冷冷清清。鲁比刚读完《夏洛的网》，很喜欢书里蜘蛛救小猪的故事。她问妈妈：“我们能不能送每个孩子一本书，让他们也能这么快乐呢？”妈妈笑着说：“用谁的钱呢？”"
+            },
+            {
+              "paragraphId": "tr-2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:cloze:2"
+              ],
+              "start": 116,
+              "end": 191,
+              "quote": "鲁比打开她那只粉色陶瓷小猪存钱罐：里面有7.20英镑的硬币。她在罐子外面用胶带贴了一张纸条，上面写着“图书银行——请喂我”，然后把它摆在厨房的窗台上。"
+            },
+            {
+              "paragraphId": "tr-3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:cloze:3"
+              ],
+              "start": 192,
+              "end": 323,
+              "quote": "消息传开了。邻居们往里投零钱；当地的图书管理员捐了5英镑和一摞下架的小说。四周后，小猪存钱罐里叮当作响，攒到了112英镑。鲁比和妈妈去了一家折扣仓库，用两个行李箱装满了340本九成新的书。鲁比坚持在每本书的封面内侧写上一句寄语：“冒险正在等你——翻开这一页吧！”"
+            },
+            {
+              "paragraphId": "tr-4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:cloze:4"
+              ],
+              "start": 324,
+              "end": 457,
+              "quote": "接下来的那个星期六，鲁比在学校门口摆起了一个“免费图书摊”。孩子们拿硬币来换故事书，鲁比却摇摇头：“今天的书是免费的！”不到一个小时，每本书都有了新主人。一个男孩像捧着宝贝一样紧紧抱着《咕噜牛》，说：“我以前从来没有过属于自己的书。”鲁比笑得合不拢嘴，脸颊都笑疼了。"
+            },
+            {
+              "paragraphId": "tr-5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:cloze:5"
+              ],
+              "start": 458,
+              "end": 570,
+              "quote": "当地报纸听说了这件事，给鲁比起了个绰号叫“图书仙子”。捐赠源源不断地涌来，校长还在图书馆里设立了一个永久的“鲁比阅读角”。鲁比原本只想分享一个好故事，最终却激起了一圈涟漪，这圈涟漪至今仍在把书和笑容送到她所在小镇的各个角落。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-1",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:1",
+            "text": "Last year, seven-year-old Ruby Storey from Manchester noticed her teacher’s cart of second-hand books looked lonely. Ruby had just finished reading Charlotte’s Web and loved how a spider saved a pig. She asked her mum, “Could we give every kid a book so they can feel that happy too?” Mum laughed, “With whose money?”"
+          },
+          {
+            "textId": "done-2",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:2",
+            "text": "Ruby opened her pink ceramic piggy bank: £7.20 in coins. She taped a note to the outside that read “Book Bank – Please Feed Me” and set it on the kitchen window."
+          },
+          {
+            "textId": "done-3",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:3",
+            "text": "Word spread. Neighbors dropped in spare change; the local librarian gave £5 and a stack of withdrawn (下架的) novels. After four weeks the piggy rattled with £112. Ruby and her mum visited a discount warehouse and filled two suitcases with 340 gently-used books. Ruby insisted on writing a personal message inside each cover: “Adventure is waiting – turn the page!”"
+          },
+          {
+            "textId": "done-4",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+            "text": "The next Saturday, Ruby set up a “Free Book Stall” outside her school gate. Children swapped coins for stories, but Ruby shook her head. “Today books are free!” Within an hour every book had a new owner. One boy held The Gruffalo tightly like treasure and said, “I’ve never owned a book before.” Ruby smiled so wide that her cheeks hurt."
+          },
+          {
+            "textId": "done-5",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:5",
+            "text": "The local newspaper caught wind of the tale and nicknamed Ruby “The Book Fairy.” Donations poured in, and the head teacher created a permanent “Ruby’s Reading Corner” in the library. Ruby’s goal had been to share one good story; she ended up starting a ripple that is still carrying books and smiles across her town."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:1",
+                "start": 147,
+                "end": 162,
+                "quote": "Charlotte’s Web"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 48,
+                "end": 54,
+                "quote": "《夏洛的网》"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:1",
+                "start": 167,
+                "end": 197,
+                "quote": "loved how a spider saved a pig"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 55,
+                "end": 68,
+                "quote": "很喜欢书里蜘蛛救小猪的故事"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:2",
+                "start": 91,
+                "end": 100,
+                "quote": "that read"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 46,
+                "end": 50,
+                "quote": "上面写着"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:2",
+                "start": 29,
+                "end": 39,
+                "quote": "piggy bank"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 11,
+                "end": 16,
+                "quote": "小猪存钱罐"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:3",
+                "start": 15,
+                "end": 48,
+                "quote": "Neighbors dropped in spare change"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 6,
+                "end": 14,
+                "quote": "邻居们往里投零钱"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:3",
+                "start": 90,
+                "end": 112,
+                "quote": "withdrawn (下架的) novels"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 31,
+                "end": 36,
+                "quote": "下架的小说"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:1",
+                "start": 228,
+                "end": 249,
+                "quote": "give every kid a book"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 80,
+                "end": 88,
+                "quote": "送每个孩子一本书"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:3",
+                "start": 348,
+                "end": 361,
+                "quote": "turn the page"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 123,
+                "end": 129,
+                "quote": "翻开这一页吧"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+                "start": 51,
+                "end": 74,
+                "quote": "outside her school gate"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 12,
+                "end": 17,
+                "quote": "在学校门口"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+                "start": 85,
+                "end": 110,
+                "quote": "swapped coins for stories"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+                "start": 116,
+                "end": 135,
+                "quote": "Ruby shook her head"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 30,
+                "end": 41,
+                "quote": "孩子们拿硬币来换故事书"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 42,
+                "end": 48,
+                "quote": "鲁比却摇摇头"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+                "start": 239,
+                "end": 252,
+                "quote": "like treasure"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 81,
+                "end": 88,
+                "quote": "像捧着宝贝一样"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+                "start": 309,
+                "end": 337,
+                "quote": "so wide that her cheeks hurt"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 126,
+                "end": 132,
+                "quote": "脸颊都笑疼了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:5",
+                "start": 40,
+                "end": 54,
+                "quote": "nicknamed Ruby"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-5",
+                "start": 11,
+                "end": 19,
+                "quote": "给鲁比起了个绰号"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:3",
+                "start": 15,
+                "end": 48,
+                "quote": "Neighbors dropped in spare change"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:5",
+                "start": 80,
+                "end": 89,
+                "quote": "poured in"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 6,
+                "end": 14,
+                "quote": "邻居们往里投零钱"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-5",
+                "start": 29,
+                "end": 36,
+                "quote": "源源不断地涌来"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:5",
+                "start": 255,
+                "end": 286,
+                "quote": "still carrying books and smiles"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-5",
+                "start": 90,
+                "end": 101,
+                "quote": "至今仍在把书和笑容送到"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:41",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:1",
+                "start": 140,
+                "end": 147,
+                "quote": "reading"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 46,
+                "end": 48,
+                "quote": "读完"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:42",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:1",
+                "start": 273,
+                "end": 278,
+                "quote": "happy"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 96,
+                "end": 98,
+                "quote": "快乐"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:43",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:2",
+                "start": 69,
+                "end": 73,
+                "quote": "note"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 43,
+                "end": 45,
+                "quote": "纸条"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:44",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:2",
+                "start": 119,
+                "end": 123,
+                "quote": "Feed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 58,
+                "end": 59,
+                "quote": "喂"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:45",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:3",
+                "start": 0,
+                "end": 4,
+                "quote": "Word"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 0,
+                "end": 2,
+                "quote": "消息"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:46",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:3",
+                "start": 58,
+                "end": 67,
+                "quote": "librarian"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 18,
+                "end": 23,
+                "quote": "图书管理员"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:47",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:3",
+                "start": 253,
+                "end": 258,
+                "quote": "books"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 92,
+                "end": 93,
+                "quote": "书"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:48",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:3",
+                "start": 316,
+                "end": 321,
+                "quote": "cover"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 103,
+                "end": 105,
+                "quote": "封面"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:49",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+                "start": 24,
+                "end": 30,
+                "quote": "set up"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 17,
+                "end": 20,
+                "quote": "摆起了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:50",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+                "start": 154,
+                "end": 158,
+                "quote": "free"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 55,
+                "end": 58,
+                "quote": "免费的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:51",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+                "start": 230,
+                "end": 237,
+                "quote": "tightly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 88,
+                "end": 90,
+                "quote": "紧紧"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:52",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:4",
+                "start": 301,
+                "end": 307,
+                "quote": "smiled"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 119,
+                "end": 121,
+                "quote": "笑得"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:53",
+            "sourceRanges": [
+              {
+                "textId": "done-5",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:5",
+                "start": 20,
+                "end": 34,
+                "quote": "caught wind of"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-5",
+                "start": 4,
+                "end": 7,
+                "quote": "听说了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:54",
+            "sourceRanges": [
+              {
+                "textId": "done-5",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:5",
+                "start": 81,
+                "end": 90,
+                "quote": "Donations"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-5",
+                "start": 27,
+                "end": 29,
+                "quote": "捐赠"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:55",
+            "sourceRanges": [
+              {
+                "textId": "done-5",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:5",
+                "start": 242,
+                "end": 250,
+                "quote": "starting"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-5",
+                "start": 78,
+                "end": 81,
+                "quote": "激起了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:42"
+            ],
+            "selectedSentenceId": "ls-cloze-1",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:1",
+                "start": 200,
+                "end": 284,
+                "quote": "She asked her mum, “Could we give every kid a book so they can feel that happy too?”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 69,
+                "end": 101,
+                "quote": "她问妈妈：“我们能不能送每个孩子一本书，让他们也能这么快乐呢？”"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:55"
+            ],
+            "selectedSentenceId": "ls-cloze-2",
+            "sourceRanges": [
+              {
+                "textId": "done-5",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:cloze:5",
+                "start": 183,
+                "end": 316,
+                "quote": "Ruby’s goal had been to share one good story; she ended up starting a ripple that is still carrying books and smiles across her town."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-5",
+                "start": 61,
+                "end": 112,
+                "quote": "鲁比原本只想分享一个好故事，最终却激起了一圈涟漪，这圈涟漪至今仍在把书和笑容送到她所在小镇的各个角落。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "喜爱→期盼→坚持→喜悦→欣慰"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-nankai-2026-m2:41": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "detail",
+      "context": "她刚做完一件与这本书有关的事，还喜欢上了书中蜘蛛救小猪的情节，要表示读书。",
+      "find": {
+        "check": "collocation",
+        "text": "空后的宾语是书名（Charlotte’s Web），接着说她喜爱书里的情节（loved how a spider saved a pig），只能是读完。",
+        "quotes": [
+          "Charlotte’s Web",
+          "loved how a spider saved a pig"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "阅读",
+        "reason": "她刚做完一件与这本书有关的事，还喜欢上了书中蜘蛛救小猪的情节，要表示读书。动词看搭配：空后的宾语是书名（Charlotte’s Web），接着说她喜爱书里的情节（loved how a spider saved a pig），只能是读完。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "writing",
+          "meaning": "写作；《夏洛的网》（Charlotte’s Web）是现成的书，七岁的鲁比是它的读者，不是作者。",
+          "quote": "Charlotte’s Web"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "discussing",
+          "meaning": "讨论；空后只写她自己喜爱书中情节（loved how a spider saved a pig），是读后的感受，没有讨论的对象。",
+          "quote": "loved how a spider saved a pig"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "selling",
+          "meaning": "出售；她正喜爱这本书（loved how a spider saved a pig），后文才想办法筹钱买书，此时谈不上卖书。",
+          "quote": "loved how a spider saved a pig"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "finished",
+          "signalSide": "context-before",
+          "targetText": "finished reading Charlotte’s Web",
+          "relation": "完成（finished）后接动名词，做完的是读这本书。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:42": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:42",
+      "blankNo": 42,
+      "pos": "adjective",
+      "role": "main",
+      "context": "鲁比想让别的孩子也有她读完这本书时的感受，这是送书念头的起点，要一个正面情绪。",
+      "find": {
+        "check": "affect",
+        "text": "前一句她喜爱书中情节（loved how a spider saved a pig），空后的也（too）要别的孩子有同样的感受，即快乐。",
+        "quotes": [
+          "loved how a spider saved a pig",
+          "too"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "快乐的",
+        "reason": "鲁比想让别的孩子也有她读完这本书时的感受，这是送书念头的起点，要一个正面情绪。形容词看情感：前一句她喜爱书中情节（loved how a spider saved a pig），空后的也（too）要别的孩子有同样的感受，即快乐。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "calm",
+          "meaning": "平静的；鲁比是喜爱（loved）这个故事、急着想分享，不是心情平静。",
+          "quote": "loved"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "puzzled",
+          "meaning": "困惑的；她读完后喜爱书中情节（loved how a spider saved a pig），没有被书弄糊涂，更不会想让别人困惑。",
+          "quote": "loved how a spider saved a pig"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "funny",
+          "meaning": "滑稽可笑的；放进这里成了感觉怪怪的，与她喜爱（loved）这个故事的心情不合。",
+          "quote": "loved"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "affective-cue",
+          "signalText": "loved",
+          "signalSide": "context-before",
+          "relation": "鲁比喜爱这个故事，想让别人也同样快乐。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "feel that",
+          "signalSide": "context-before",
+          "relation": "感到（feel）后接形容词，说孩子们会有什么感受。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:43": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:43",
+      "blankNo": 43,
+      "pos": "noun",
+      "role": "detail",
+      "context": "贴在存钱罐外面、上面写着标语的东西。",
+      "find": {
+        "check": "collocation",
+        "text": "它是用胶带贴（taped）在罐子外面的，空后又说上面写着（that read）标语，只能是纸条。",
+        "quotes": [
+          "taped",
+          "that read"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "便条",
+        "meaning": "写着标语的纸条",
+        "reason": "贴在存钱罐外面、上面写着标语的东西。名词看搭配：它是用胶带贴（taped）在罐子外面的，空后又说上面写着（that read）标语，只能是纸条。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "box",
+          "meaning": "盒子；鲁比已有存钱罐装钱，往罐子外面用胶带贴（taped）的应是薄薄的、能写字的东西。",
+          "quote": "taped"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "rope",
+          "meaning": "绳子；空后说它上面写着（that read）“图书银行”的标语，绳子上写不了这样一行字。",
+          "quote": "that read"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "feather",
+          "meaning": "羽毛；空后说它上面写着（that read）标语，羽毛不能用来写字告诉别人这是图书银行。",
+          "quote": "that read"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "that read",
+          "signalSide": "context-after",
+          "relation": "定语从句说明这张纸条上写着什么。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "taped",
+          "signalSide": "context-before",
+          "relation": "用胶带贴上去的是一张纸条。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:44": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:44",
+      "blankNo": 44,
+      "pos": "verb",
+      "role": "detail",
+      "context": "标语以小猪的口吻请人往罐里投钱，要一个对小猪做的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "说话的是小猪存钱罐（piggy bank），罐子叫图书银行（Book Bank），请人往小猪里投硬币就是喂它。",
+        "quotes": [
+          "piggy bank",
+          "Book Bank"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "喂",
+        "meaning": "往罐里投钱",
+        "reason": "标语以小猪的口吻请人往罐里投钱，要一个对小猪做的动作。动词看搭配：说话的是小猪存钱罐（piggy bank），罐子叫图书银行（Book Bank），请人往小猪里投硬币就是喂它。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "Taste",
+          "meaning": "品尝；请人尝一尝存钱罐说不通，图书银行（Book Bank）要的是大家往里投钱。",
+          "quote": "Book Bank"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "Open",
+          "meaning": "打开；打开罐子是把钱取出来，与图书银行（Book Bank）要攒钱买书正相反。",
+          "quote": "Book Bank"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "Break",
+          "meaning": "打破；打碎小猪存钱罐（piggy bank）就毁了攒钱的罐子，标语是请人往里投钱。",
+          "quote": "piggy bank"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "piggy bank",
+          "signalSide": "context-before",
+          "relation": "小猪存钱罐靠“吃”硬币攒钱，请人喂它就是投钱。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:45": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:45",
+      "blankNo": 45,
+      "pos": "noun",
+      "role": "main",
+      "context": "鲁比办图书银行的事传开，后面才有邻居们捐钱，要表示消息。",
+      "find": {
+        "check": "collocation",
+        "text": "空后说传开了（spread），紧接着邻居们来投零钱（Neighbors dropped in spare change），传开的是消息。",
+        "quotes": [
+          "spread",
+          "Neighbors dropped in spare change"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "消息",
+        "reason": "鲁比办图书银行的事传开，后面才有邻居们捐钱，要表示消息。名词看搭配：空后说传开了（spread），紧接着邻居们来投零钱（Neighbors dropped in spare change），传开的是消息。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "Confidence",
+          "meaning": "信心；传开（spread）以后邻居来投零钱，说明是大家听说了这件事，不是信心在扩散。",
+          "quote": "spread"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "Wealth",
+          "meaning": "财富；此时罐里只有7.20英镑硬币（£7.20 in coins），谈不上财富传开。",
+          "quote": "£7.20 in coins"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "Ambition",
+          "meaning": "抱负；邻居们是听说后来投零钱（Neighbors dropped in spare change），传开的是消息，不是鲁比的抱负本身。",
+          "quote": "Neighbors dropped in spare change"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "spread",
+          "signalSide": "context-after",
+          "relation": "消息传开（spread），邻居们才知道图书银行。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "Neighbors dropped in spare change",
+          "signalSide": "context-after",
+          "relation": "邻居投钱说明他们已经听说了这件事。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:46": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:46",
+      "blankNo": 46,
+      "pos": "noun",
+      "role": "detail",
+      "context": "当地某人捐了钱和一摞下架小说，这个人要与藏书有关。",
+      "find": {
+        "check": "topic",
+        "text": "这人捐出的是下架的小说（withdrawn (下架的) novels），手里有下架藏书的是图书管理员。",
+        "quotes": [
+          "withdrawn (下架的) novels"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "图书管理员",
+        "reason": "当地某人捐了钱和一摞下架小说，这个人要与藏书有关。名词看话题：这人捐出的是下架的小说（withdrawn (下架的) novels），手里有下架藏书的是图书管理员。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "official",
+          "meaning": "官员；捐出下架（withdrawn）小说的应是管藏书的人，官员手里没有要下架的书。",
+          "quote": "withdrawn"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "postman",
+          "meaning": "邮递员；邮递员负责送信，不管理藏书，拿不出一摞下架（withdrawn）小说。",
+          "quote": "withdrawn"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "farmer",
+          "meaning": "农民；农民的工作与藏书无关，捐出下架（withdrawn）小说的应是管书的人。",
+          "quote": "withdrawn"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "semantic-field",
+          "signalText": "withdrawn (下架的) novels",
+          "signalSide": "context-after",
+          "relation": "下架的小说来自图书馆，捐书的是图书管理员。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "gave £5",
+          "signalSide": "context-after",
+          "relation": "这位人士捐了钱，也捐了书。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:47": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:47",
+      "blankNo": 47,
+      "pos": "noun",
+      "role": "main",
+      "context": "母女俩用攒下的钱去仓库买回装满两箱的东西，正是要送给孩子的书。",
+      "find": {
+        "check": "echo",
+        "text": "空前有九成新的（gently-used）修饰，呼应开头想送每个孩子一本书（give every kid a book），买回的就是书。",
+        "quotes": [
+          "gently-used",
+          "give every kid a book"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "书",
+        "reason": "母女俩用攒下的钱去仓库买回装满两箱的东西，正是要送给孩子的书。名词看复现：空前有九成新的（gently-used）修饰，呼应开头想送每个孩子一本书（give every kid a book），买回的就是书。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "pigs",
+          "meaning": "猪；前文的小猪（piggy）只是存钱罐，行李箱里装的是要送孩子的东西。",
+          "quote": "piggy"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "shelves",
+          "meaning": "书架；两个行李箱（two suitcases）装不下几百个书架，下文鲁比还在每一本里写寄语。",
+          "quote": "two suitcases"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "coins",
+          "meaning": "硬币；硬币是攒下的钱（£112），她们是拿钱去仓库买东西，不是再装一箱硬币回来。",
+          "quote": "£112"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "give every kid a book",
+          "signalSide": "context-before",
+          "relation": "开头想送每个孩子一本书，这里买回的正是书。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "gently-used",
+          "signalSide": "context-before",
+          "relation": "九成新的（gently-used）修饰用过的物品，这里是二手书。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:48": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:48",
+      "blankNo": 48,
+      "pos": "noun",
+      "role": "detail",
+      "context": "鲁比在每本书里固定写寄语的地方，是打开书最先看到的位置。",
+      "find": {
+        "check": "collocation",
+        "text": "寄语写在每本书的里面（inside each），又劝读者翻开这一页（turn the page），写在封面内侧最合适。",
+        "quotes": [
+          "inside each",
+          "turn the page"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "封面",
+        "reason": "鲁比在每本书里固定写寄语的地方，是打开书最先看到的位置。名词看搭配：寄语写在每本书的里面（inside each），又劝读者翻开这一页（turn the page），写在封面内侧最合适。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "page",
+          "meaning": "书页；书页很多，寄语劝人翻开这一页（turn the page），应写在翻书之前看到的封面内侧。",
+          "quote": "turn the page"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "line",
+          "meaning": "一行字；把寄语写在每一行字的里面（inside each）说不通，它本身就是写进书里的一句话。",
+          "quote": "inside each"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "chapter",
+          "meaning": "章节；每章里都写一遍不合常理，寄语劝人翻开这一页（turn the page），是打开书时看到的第一句。",
+          "quote": "turn the page"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "inside each",
+          "signalSide": "context-before",
+          "relation": "在每本书封面的内侧写寄语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:49": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:49",
+      "blankNo": 49,
+      "pos": "phrase",
+      "role": "main",
+      "context": "鲁比在校门口摆出免费书摊，开始把书送给孩子，是她送书的关键一步。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "书摊是那个星期六（The next Saturday）才摆到校门口（outside her school gate）的，孩子们随后来换书，要表示搭起。",
+        "quotes": [
+          "The next Saturday",
+          "outside her school gate"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "搭建",
+        "meaning": "摆出书摊",
+        "reason": "鲁比在校门口摆出免费书摊，开始把书送给孩子，是她送书的关键一步。词组看语境义：书摊是那个星期六（The next Saturday）才摆到校门口（outside her school gate）的，孩子们随后来换书，要表示搭起。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "ran",
+          "meaning": "经营；经营指长期打理，这里写的是那个星期六（The next Saturday）当天书摊开张的一步。",
+          "quote": "The next Saturday"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "left",
+          "meaning": "留下；把书摊留在校门口自己走开，与后文她当场摇头（Ruby shook her head）回应孩子们矛盾。",
+          "quote": "Ruby shook her head"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "took down",
+          "meaning": "拆除；后文一小时内书才被领完（Within an hour every book had a new owner），书摊此时不会先拆掉。",
+          "quote": "Within an hour every book had a new owner"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "outside her school gate",
+          "signalSide": "context-after",
+          "relation": "在校门口摆出书摊。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "set",
+          "signalSide": "option",
+          "targetText": "set up",
+          "relation": "摆放（set）加向上（up），合起来表示搭起、摆出。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:50": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:50",
+      "blankNo": 50,
+      "pos": "adjective",
+      "role": "main",
+      "context": "鲁比拒收孩子们的硬币，说明这天的书不要钱，正是免费送书的心愿。",
+      "find": {
+        "check": "echo",
+        "text": "孩子们拿硬币换书（swapped coins for stories），鲁比却摇头（Ruby shook her head），与书摊名里的免费（Free Book Stall）呼应。",
+        "quotes": [
+          "swapped coins for stories",
+          "Ruby shook her head",
+          "Free Book Stall"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "免费的",
+        "reason": "鲁比拒收孩子们的硬币，说明这天的书不要钱，正是免费送书的心愿。形容词看复现：孩子们拿硬币换书（swapped coins for stories），鲁比却摇头（Ruby shook her head），与书摊名里的免费（Free Book Stall）呼应。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "cheap",
+          "meaning": "便宜的；便宜仍要收钱，而鲁比对孩子们递来的硬币摇头拒收（Ruby shook her head）。",
+          "quote": "Ruby shook her head"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "available",
+          "meaning": "可获得的；只说有书可拿，解释不了她为什么对拿硬币换书（swapped coins for stories）摇头。",
+          "quote": "swapped coins for stories"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "interesting",
+          "meaning": "有趣的；鲁比摇头（Ruby shook her head）是在回应孩子们付钱，要说的是价钱，不是书好不好看。",
+          "quote": "Ruby shook her head"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "Free Book Stall",
+          "signalSide": "context-before",
+          "relation": "书摊名就叫免费图书摊，这里重申书是免费的。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "swapped coins for stories",
+          "signalSide": "context-before",
+          "relation": "孩子们要付硬币，鲁比的回答针对的是付钱这件事。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:51": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:51",
+      "blankNo": 51,
+      "pos": "adverb",
+      "role": "detail",
+      "context": "男孩像捧着宝贝一样拿着书，要表示他珍惜地抓着。",
+      "find": {
+        "check": "affect",
+        "text": "空后说像宝贝一样（like treasure），他又说从没有过自己的书（I’ve never owned a book before），可见是紧紧抱着。",
+        "quotes": [
+          "like treasure",
+          "I’ve never owned a book before"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "紧紧地",
+        "reason": "男孩像捧着宝贝一样拿着书，要表示他珍惜地抓着。副词看情感：空后说像宝贝一样（like treasure），他又说从没有过自己的书（I’ve never owned a book before），可见是紧紧抱着。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "effortlessly",
+          "meaning": "毫不费力地；拿一本书本来就不费力，这里要写的是他像对待宝贝（like treasure）一样珍惜。",
+          "quote": "like treasure"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "casually",
+          "meaning": "随意地；随手拿着与像宝贝一样（like treasure）珍惜的样子正相反。",
+          "quote": "like treasure"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "painfully",
+          "meaning": "痛苦地；男孩说从没有过自己的书（I’ve never owned a book before），是惊喜珍惜，不是痛苦。",
+          "quote": "I’ve never owned a book before"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "affective-cue",
+          "signalText": "like treasure",
+          "signalSide": "context-after",
+          "relation": "像对待宝贝一样，说明他抓得很紧。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "held The Gruffalo",
+          "signalSide": "context-before",
+          "relation": "副词说明他拿着（held）这本书的样子。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adverb.affective-consistency"
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:52": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:52",
+      "blankNo": 52,
+      "pos": "verb",
+      "role": "main",
+      "context": "看到男孩珍爱新书，鲁比开心到了极点，这是送书带来的喜悦。",
+      "find": {
+        "check": "collocation",
+        "text": "空后说张得那么开（so wide），以至于脸颊都疼了（her cheeks hurt），只有咧嘴笑才会笑到脸疼。",
+        "quotes": [
+          "so wide",
+          "her cheeks hurt"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "微笑",
+        "meaning": "咧嘴笑",
+        "reason": "看到男孩珍爱新书，鲁比开心到了极点，这是送书带来的喜悦。动词看搭配：空后说张得那么开（so wide），以至于脸颊都疼了（her cheeks hurt），只有咧嘴笑才会笑到脸疼。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "cried",
+          "meaning": "哭；男孩珍爱新书让鲁比欣喜，哭不会用张得多开（so wide）来形容。",
+          "quote": "so wide"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "shouted",
+          "meaning": "喊叫；喊叫说的是声音大小，不会让脸颊发疼（her cheeks hurt），也接不上开心的场面。",
+          "quote": "her cheeks hurt"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "stretched",
+          "meaning": "伸展；伸展身体不会让脸颊发疼（her cheeks hurt），这里写的是她看到男孩高兴后的表情。",
+          "quote": "her cheeks hurt"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "so wide",
+          "signalSide": "context-after",
+          "relation": "笑得嘴咧得很开（so wide）。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "her cheeks hurt",
+          "signalSide": "context-after",
+          "relation": "笑到脸颊都疼，说明她非常开心。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:53": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:53",
+      "blankNo": 53,
+      "pos": "phrase",
+      "role": "main",
+      "context": "报纸先要得知鲁比的事，才会报道并给她起绰号，这是善举扩散的开始。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "宾语是这个故事（the tale），报纸随后给她起了绰号（nicknamed Ruby），说明报纸得知了这件事。",
+        "quotes": [
+          "the tale",
+          "nicknamed Ruby"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "听到风声",
+        "meaning": "得知这件事",
+        "reason": "报纸先要得知鲁比的事，才会报道并给她起绰号，这是善举扩散的开始。词组看语境义：宾语是这个故事（the tale），报纸随后给她起了绰号（nicknamed Ruby），说明报纸得知了这件事。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "lost sight of",
+          "meaning": "忽视；报纸若忽视这件事，就不会接着给鲁比起绰号（nicknamed Ruby）。",
+          "quote": "nicknamed Ruby"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "analyzed",
+          "meaning": "分析；报纸给鲁比起绰号（nicknamed Ruby）是在报道一件趣事，不是分析研究这个故事。",
+          "quote": "nicknamed Ruby"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "created",
+          "meaning": "创造；这件事是鲁比自己做出来的（the tale），报纸只是报道，不是编出这个故事。",
+          "quote": "the tale"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the tale",
+          "signalSide": "context-after",
+          "relation": "得知的对象是鲁比的故事。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "caught",
+          "signalSide": "option",
+          "targetText": "caught wind of",
+          "relation": "捕捉到（caught）风（wind），比喻听到风声、得知。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:54": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:54",
+      "blankNo": 54,
+      "pos": "noun",
+      "role": "main",
+      "context": "报道之后大量涌来、让学校能建阅读角的东西，是更多的捐助。",
+      "find": {
+        "check": "echo",
+        "text": "前文图书管理员捐了钱（gave £5），报道后涌来（poured in）的同样是捐赠，学校才能建永久阅读角。",
+        "quotes": [
+          "gave £5",
+          "poured in"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "捐赠物",
+        "reason": "报道之后大量涌来、让学校能建阅读角的东西，是更多的捐助。名词看复现：前文图书管理员捐了钱（gave £5），报道后涌来（poured in）的同样是捐赠，学校才能建永久阅读角。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "Letters",
+          "meaning": "信件；后文校长随即建起永久（permanent）阅读角，这需要书和钱，光有来信办不成。",
+          "quote": "permanent"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "Tourists",
+          "meaning": "游客；报道的是小镇送书的事，后文学校建阅读角（Reading Corner），涌来游客与此接不上。",
+          "quote": "Reading Corner"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "Orders",
+          "meaning": "订单；鲁比办的是免费图书摊（Free Book Stall），不卖书，谈不上订单涌来。",
+          "quote": "Free Book Stall"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "Neighbors dropped in spare change",
+          "signalSide": "context-before",
+          "relation": "前文邻居已在捐零钱，报道后捐赠更多。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "poured in",
+          "signalSide": "context-after",
+          "relation": "大量涌来（poured in），说的是捐赠源源不断。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:55": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:55",
+      "blankNo": 55,
+      "pos": "verb",
+      "role": "main",
+      "context": "鲁比本想分享一个故事，最后却引出一连串影响，这是全文的落点。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是涟漪（a ripple），后面说它至今还在传送书和笑容（still carrying books and smiles），是鲁比引发的。",
+        "quotes": [
+          "a ripple",
+          "still carrying books and smiles"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "发起",
+        "meaning": "激起涟漪",
+        "reason": "鲁比本想分享一个故事，最后却引出一连串影响，这是全文的落点。动词看搭配：宾语是涟漪（a ripple），后面说它至今还在传送书和笑容（still carrying books and smiles），是鲁比引发的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "watching",
+          "meaning": "观看；涟漪（a ripple）是鲁比的送书行动带出来的，她是发起的人，不是旁观者。",
+          "quote": "a ripple"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "smoothing",
+          "meaning": "抚平；抚平涟漪就让波动消失，而原文说它仍在传送书和笑容（still carrying books and smiles）。",
+          "quote": "still carrying books and smiles"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "feeling",
+          "meaning": "感受；后文说涟漪仍在把书和笑容送遍全镇（still carrying books and smiles），强调的是她带来的影响。",
+          "quote": "still carrying books and smiles"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "a ripple",
+          "signalSide": "context-after",
+          "relation": "激起涟漪，比喻引发一连串影响。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "ended up",
+          "signalSide": "context-before",
+          "targetText": "ended up starting",
+          "relation": "最终却（ended up）后接动名词，说她最后做成了什么。"
+        }
+      ]
+    }
+  }
+}

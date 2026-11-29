@@ -1,0 +1,843 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-nankai-2026-m2",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-nankai-2026-m2:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-nankai-2026-m2:reading-d": {
+      "overview": "文章介绍一种让退役燃煤电厂重获新生的办法：用廉价电力加热土堆储存热能，用电高峰时再取热发电。它成本低、能弥补风能和太阳能的不足，但管道和电气成本是难题；美国退役电厂多，改造还能给当地带来就业和税收。",
+      "fullTranslationZh": "几十座已退役的燃煤电厂可能重获新生，为电网提供备用或应急电力——只是这一次不再需要化石燃料。它们可以转而依靠储存在泥土中的热能。\n这一设想是在燃煤电厂附近堆起一座巨大的土堆，并在里面放置工业加热器。在电网用电低谷期，这些机器会把廉价的电能转化为热能，热量会以约600°C的温度储存在土堆中。在用电高峰期，热量可以通过装有被加热液体的管道从土中导出。随后，燃煤电厂的涡轮叶片和与之相连的发电机就能把这些热量转化为备用电力。\n像这样的储能对于补充风能、太阳能等无法持续供能的可再生能源是必要的。而且，与锂电池或氢燃料等其他长时储能方式相比，泥土更便宜、更丰富，也更容易获得。真正令人兴奋的是它极低的储能容量成本，因为它比其他能源技术便宜得多。\n然而，这种方法可能会带来其他成本。“在这类系统中，降低管道和电气成本至关重要，而这可能是一项挑战，”总部位于加利福尼亚州的非营利研究机构美国电力研究院的安德鲁·马克森说。\n俄克拉何马州标准热能公司的奥斯汀·弗农说，大多数泥土含有天然耐热的物质，如二氧化硅和氧化铝。他的初创公司正寻求把这种“热电池”技术商业化，用于让退役燃煤电厂重新发电，尤其是附近有太阳能或风能电源的厂址。\n在美国，这类退役燃煤设施数量众多——仅2010年至2019年间就有近300座燃煤电厂退役，预计到2030年，还将有50吉瓦的燃煤电厂装机容量达到50年的通常退役年限。\n总部位于科罗拉多州的研究机构落基山研究所的克里斯蒂安·方对让退役燃煤电厂发挥新用途的设想持乐观态度。“这为当地社区参与清洁能源转型提供了一条途径：提供就业岗位和额外税收，帮助弥补燃煤电厂退役带来的损失，”他说。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-d-1",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:3",
+          "sourceText": "Energy storage like this is necessary to supplement renewable power sources, such as wind and solar, which cannot provide energy continuously.",
+          "displayText": "Energy storage like this is necessary to supplement renewable power sources, such as wind and solar, which cannot provide energy continuously.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:35",
+            "question:paper-mock-chongqing-nankai-2026-m2:34"
+          ],
+          "translationZh": "像这样的储能对于补充风能、太阳能等无法持续供能的可再生能源是必要的。",
+          "analysisZh": "主干是 Energy storage is necessary（储能是必要的），like this 是后置定语，指前文说的土堆储热；to supplement renewable power sources 是不定式，说明为什么必要：为了补充可再生能源。such as wind and solar 举例；which cannot provide energy continuously 是非限制性定语从句，修饰的是 renewable power sources（风能、太阳能），说它们不能持续供能，不是说储热系统。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 37,
+              "quote": "Energy storage like this is necessary"
+            },
+            {
+              "start": 38,
+              "end": 75,
+              "quote": "to supplement renewable power sources"
+            },
+            {
+              "start": 101,
+              "end": 141,
+              "quote": "which cannot provide energy continuously"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-d-2",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+          "sourceText": "During the grid’s low-demand periods, these machines would change cheap electricity into heat, which would remain stored within the dirt at a temperature of about 600°C.",
+          "displayText": "During the grid’s low-demand periods, these machines would change cheap electricity into heat, which would remain stored within the dirt at a temperature of about 600°C.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:32"
+          ],
+          "translationZh": "在电网用电低谷期，这些机器会把廉价的电能转化为热能，这些热量会以约600°C的温度储存在土堆中。",
+          "analysisZh": "主干是 these machines would change cheap electricity into heat（这些机器把廉价电能变成热能），change A into B 意为“把 A 变成 B”，these machines 指前一句的工业加热器。During the grid’s low-demand periods 是时间状语，点出存热的时机。which 引导非限制性定语从句，修饰 heat，说明热量以约 600°C 的温度留存在土里。这是存热的一步，和后一句高峰时用管道取热正好前后相接。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 36,
+              "quote": "During the grid’s low-demand periods"
+            },
+            {
+              "start": 38,
+              "end": 93,
+              "quote": "these machines would change cheap electricity into heat"
+            },
+            {
+              "start": 95,
+              "end": 136,
+              "quote": "which would remain stored within the dirt"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-d:1"
+              ],
+              "start": 0,
+              "end": 64,
+              "quote": "几十座已退役的燃煤电厂可能重获新生，为电网提供备用或应急电力——只是这一次不再需要化石燃料。它们可以转而依靠储存在泥土中的热能。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2"
+              ],
+              "start": 65,
+              "end": 210,
+              "quote": "这一设想是在燃煤电厂附近堆起一座巨大的土堆，并在里面放置工业加热器。在电网用电低谷期，这些机器会把廉价的电能转化为热能，热量会以约600°C的温度储存在土堆中。在用电高峰期，热量可以通过装有被加热液体的管道从土中导出。随后，燃煤电厂的涡轮叶片和与之相连的发电机就能把这些热量转化为备用电力。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-d:3"
+              ],
+              "start": 211,
+              "end": 319,
+              "quote": "像这样的储能对于补充风能、太阳能等无法持续供能的可再生能源是必要的。而且，与锂电池或氢燃料等其他长时储能方式相比，泥土更便宜、更丰富，也更容易获得。真正令人兴奋的是它极低的储能容量成本，因为它比其他能源技术便宜得多。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-d:4"
+              ],
+              "start": 320,
+              "end": 405,
+              "quote": "然而，这种方法可能会带来其他成本。“在这类系统中，降低管道和电气成本至关重要，而这可能是一项挑战，”总部位于加利福尼亚州的非营利研究机构美国电力研究院的安德鲁·马克森说。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-d:5"
+              ],
+              "start": 406,
+              "end": 507,
+              "quote": "俄克拉何马州标准热能公司的奥斯汀·弗农说，大多数泥土含有天然耐热的物质，如二氧化硅和氧化铝。他的初创公司正寻求把这种“热电池”技术商业化，用于让退役燃煤电厂重新发电，尤其是附近有太阳能或风能电源的厂址。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-d:6"
+              ],
+              "start": 508,
+              "end": 591,
+              "quote": "在美国，这类退役燃煤设施数量众多——仅2010年至2019年间就有近300座燃煤电厂退役，预计到2030年，还将有50吉瓦的燃煤电厂装机容量达到50年的通常退役年限。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-d:7"
+              ],
+              "start": 592,
+              "end": 697,
+              "quote": "总部位于科罗拉多州的研究机构落基山研究所的克里斯蒂安·方对让退役燃煤电厂发挥新用途的设想持乐观态度。“这为当地社区参与清洁能源转型提供了一条途径：提供就业岗位和额外税收，帮助弥补燃煤电厂退役带来的损失，”他说。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-d-q32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+                "start": 274,
+                "end": 382,
+                "quote": "During times of high power demand, the heat could be transferred out of the dirt via pipes of heated liquid."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+                "start": 446,
+                "end": 490,
+                "quote": "could then turn that heat into backup energy"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p2",
+                "start": 80,
+                "end": 109,
+                "quote": "在用电高峰期，热量可以通过装有被加热液体的管道从土中导出。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p2",
+                "start": 130,
+                "end": 144,
+                "quote": "就能把这些热量转化为备用电力"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-d-q33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:4",
+                "start": 48,
+                "end": 137,
+                "quote": "Reducing piping and electrical costs are essential in such systems and may be a challenge"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:4",
+                "start": 0,
+                "end": 46,
+                "quote": "However, this approach could have other costs."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p4",
+                "start": 18,
+                "end": 48,
+                "quote": "在这类系统中，降低管道和电气成本至关重要，而这可能是一项挑战"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p4",
+                "start": 0,
+                "end": 17,
+                "quote": "然而，这种方法可能会带来其他成本。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-d-q34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:1",
+                "start": 182,
+                "end": 236,
+                "quote": "They could instead rely on heat energy stored in dirt."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+                "start": 0,
+                "end": 103,
+                "quote": "The concept involves creating a huge dirt pile near a coal plant and placing industrial heaters inside."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:3",
+                "start": 0,
+                "end": 142,
+                "quote": "Energy storage like this is necessary to supplement renewable power sources, such as wind and solar, which cannot provide energy continuously."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p1",
+                "start": 46,
+                "end": 64,
+                "quote": "它们可以转而依靠储存在泥土中的热能。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p2",
+                "start": 0,
+                "end": 34,
+                "quote": "这一设想是在燃煤电厂附近堆起一座巨大的土堆，并在里面放置工业加热器。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p3",
+                "start": 0,
+                "end": 34,
+                "quote": "像这样的储能对于补充风能、太阳能等无法持续供能的可再生能源是必要的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-d-q35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:7",
+                "start": 254,
+                "end": 298,
+                "quote": "by providing jobs and additional tax revenue"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:7",
+                "start": 91,
+                "end": 163,
+                "quote": "is optimistic about the idea of giving retired coal plants a new purpose"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p7",
+                "start": 73,
+                "end": 84,
+                "quote": "提供就业岗位和额外税收"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p7",
+                "start": 28,
+                "end": 49,
+                "quote": "对让退役燃煤电厂发挥新用途的设想持乐观态度"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-d-s1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:35",
+              "question:paper-mock-chongqing-nankai-2026-m2:34"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:3",
+                "start": 0,
+                "end": 142,
+                "quote": "Energy storage like this is necessary to supplement renewable power sources, such as wind and solar, which cannot provide energy continuously."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p3",
+                "start": 0,
+                "end": 34,
+                "quote": "像这样的储能对于补充风能、太阳能等无法持续供能的可再生能源是必要的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-d-s2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:32"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+                "start": 104,
+                "end": 273,
+                "quote": "During the grid’s low-demand periods, these machines would change cheap electricity into heat, which would remain stored within the dirt at a temperature of about 600°C."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-d-p2",
+                "start": 34,
+                "end": 80,
+                "quote": "在电网用电低谷期，这些机器会把廉价的电能转化为热能，热量会以约600°C的温度储存在土堆中。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先提出让退役燃煤电厂靠土里储存的热能重获新生；再讲存热、取热、发电的原理；接着说明它的必要性和低成本优势，随后用专家的话指出成本难题；最后介绍商业化的努力、美国退役电厂之多，并以专家对其经济与社会价值的乐观看法收尾。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:1",
+            "summary": "退役燃煤电厂可以不用化石燃料，转而依靠土里储存的热能，为电网提供备用电力。",
+            "function": "引出话题，提出这个设想。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+            "summary": "在电厂旁建土堆放加热器，低谷时把电变成热存起来，高峰时用管道取热，再由涡轮和发电机发电。",
+            "function": "解释这个办法的工作原理。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:3",
+            "summary": "这种储能能补充风能、太阳能的不足，而且泥土便宜易得，储能容量成本低。",
+            "function": "说明必要性和优势。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:4",
+            "summary": "Andrew Maxson 指出降低管道和电气成本至关重要，可能是个难题。",
+            "function": "转折，指出不足和挑战。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:5",
+            "summary": "泥土含有天然耐热的物质；Austin Vernon 的初创公司正推动这项技术商业化。",
+            "function": "补充可行性依据和实际进展。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:6",
+            "summary": "美国退役燃煤电厂很多，未来还会有更多电厂到退役年龄。",
+            "function": "用数据说明应用前景广阔。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:7",
+            "summary": "Christian Fong 看好这个设想，认为它能给当地带来就业和税收。",
+            "function": "以专家的乐观评价收尾，点出社会经济价值。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-nankai-2026-m2:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "读懂土堆储热发电的流程，说出“装有被加热液体的管道”起什么作用。",
+      "stemTranslationZh": "“装有被加热液体的管道”有什么作用？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "把煤气输送到涡轮机。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "turbine",
+            "optionText": "turbine",
+            "matchType": "exact",
+            "relationNote": "turbine 出自原文的涡轮叶片（turbine blades），但管道里流的是被加热的液体，带出的是土里的热；这套系统恰恰不再需要化石燃料（without the need for fossil fuels），没有煤气可送。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+              "quote": "The coal plant’s turbine blades (涡轮叶片) and connected generator could then turn that heat into backup energy.",
+              "anchor": "涡轮叶片把热变成电"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "给土堆降温以免过热。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To cool the dirt to avoid overheating.",
+            "explanation": "原文说管道把热从土里取出来，是要拿去发电，热是要用的能量；没说土堆会过热，也没说取热是为了给它降温。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "把水泵入土中以产生蒸汽。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "During times of high power demand, the heat could be transferred out of the dirt via pipes of heated liquid.",
+            "sourceHighlight": "transferred out of the dirt",
+            "optionText": "To pump water into the soil to produce steam.",
+            "optionHighlight": "pump water into the soil",
+            "explanation": "原文是热量顺着管道从土里导出来（out of the dirt），选项说成往土里灌水（into the soil），方向反了；原文也没提产生蒸汽。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+              "quote": "the heat could be transferred out of the dirt via pipes of heated liquid",
+              "anchor": "热从土中导出"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "把储存的热量从土中导出用来发电。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+              "quote": "During times of high power demand, the heat could be transferred out of the dirt via pipes of heated liquid.",
+              "anchor": "管道把热导出"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+              "quote": "could then turn that heat into backup energy",
+              "anchor": "热变成备用电力"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "pipes of heated liquid",
+          "sourceRole": "stem",
+          "targetText": "During times of high power demand, the heat could be transferred out of the dirt via pipes of heated liquid.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+          "relationType": "locationCue",
+          "answerText": "the heat could be transferred out of the dirt",
+          "note": "题干 pipes of heated liquid 原词出现在原文。"
+        },
+        {
+          "sourceText": "To transfer the stored heat from dirt to make electricity",
+          "sourceRole": "correctOption",
+          "targetText": "the heat could be transferred out of the dirt",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+          "relationType": "paraphrase",
+          "note": "“把储存的热从土中导出”就是原文的“热量从土里导出”（the heat could be transferred out of the dirt）；“发电”落在 [[block:paper-mock-chongqing-nankai-2026-m2:reading-d:2|turn that heat into backup energy]]（turn that heat into backup energy），导出的热再由涡轮叶片和发电机变成备用电力，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:33": {
+      "skill": {
+        "primary": "attitude"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据 Andrew Maxson 的原话判断他对“热电池”系统的态度。",
+      "stemTranslationZh": "安德鲁·马克森对“热电池”系统持什么态度？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "谨慎的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:4",
+              "quote": "Reducing piping and electrical costs are essential in such systems and may be a challenge",
+              "anchor": "降成本关键而且难"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:4",
+              "quote": "However, this approach could have other costs.",
+              "anchor": "另有成本"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "支持的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Christian Fong at the Rocky Mountain Institute, a research organization based in Colorado, is optimistic about the idea of giving retired coal plants a new purpose.",
+            "sourceEntity": "Christian Fong",
+            "optionText": "Supportive.",
+            "optionEntity": "Supportive",
+            "explanation": "表示乐观、看好的是 [[block:paper-mock-chongqing-nankai-2026-m2:reading-d:7]] 的 Christian Fong（optimistic）；Maxson 的话落在降成本可能是个难题（may be a challenge），没有表态支持。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:7",
+              "quote": "is optimistic about the idea of giving retired coal plants a new purpose",
+              "anchor": "Fong 持乐观态度"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "反对的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "“Reducing piping and electrical costs are essential in such systems and may be a challenge,” says Andrew Maxson at the Electric Power Research Institute, a non-profit research organization headquartered in California.",
+            "sourceHighlight": "may be a challenge",
+            "optionText": "Opposed.",
+            "optionHighlight": "Opposed",
+            "explanation": "Maxson 只说降低成本可能是个难题（may be a challenge），用的是 may，是提醒风险；原文没有他反对这项技术、主张别做的话。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:4",
+              "quote": "may be a challenge",
+              "anchor": "可能是个难题"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "不屑一顾的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "“Reducing piping and electrical costs are essential in such systems and may be a challenge,” says Andrew Maxson at the Electric Power Research Institute, a non-profit research organization headquartered in California.",
+            "sourceHighlight": "are essential in such systems",
+            "optionText": "Dismissive.",
+            "optionHighlight": "Dismissive",
+            "explanation": "不屑一顾是根本不当回事，可 Maxson 认真指出了这类系统里降低成本至关重要（essential），是在具体讨论怎样让它可行，并没有把这项技术看轻。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:4",
+              "quote": "Reducing piping and electrical costs are essential in such systems",
+              "anchor": "降成本至关重要"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Andrew Maxson",
+          "sourceRole": "stem",
+          "targetText": "“Reducing piping and electrical costs are essential in such systems and may be a challenge,” says Andrew Maxson at the Electric Power Research Institute, a non-profit research organization headquartered in California.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:4",
+          "relationType": "locationCue",
+          "answerText": "Reducing piping and electrical costs are essential in such systems and may be a challenge",
+          "note": "题干 Andrew Maxson 原词出现在原文。"
+        },
+        {
+          "sourceText": "Cautious",
+          "sourceRole": "correctOption",
+          "targetText": "Reducing piping and electrical costs are essential in such systems and may be a challenge",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:4",
+          "relationType": "paraphrase",
+          "note": "Maxson 没有否定这个办法，而是提醒降低管道和电气成本很关键（essential），而且可能是个难题（may be a challenge）；不唱反调、也不急着叫好，只指出要过的关，可见态度是谨慎，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:34": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "passage-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "抓住全文反复讲的那个办法，概括文章主要内容。",
+      "stemTranslationZh": "本文主要讲了什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-nankai-2026-m2:reading-d:1]] 的 heat energy stored in dirt 出发，看后面各段讲这个办法的原理、好处和难处",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "美国燃煤电厂的衰落。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "In the US, such retired coal facilities are abundant – nearly 300 coal-fired plants retired between 2010 and 2019 alone, and an additional 50 gigawatts of coal plant capacity is expected to reach the typical retirement age of 50 years by 2030.",
+            "sourceHighlight": "nearly 300 coal-fired plants retired",
+            "optionText": "The decline of US coal-fired power plants.",
+            "optionHighlight": "The decline",
+            "explanation": "太窄：煤电厂大批退役只在 [[block:paper-mock-chongqing-nankai-2026-m2:reading-d:6]] 作为背景出现（nearly 300 coal-fired plants retired），用来说明可改造的旧厂很多；全文讲的是怎样用土储热让这些旧厂重新供电。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:6",
+              "quote": "nearly 300 coal-fired plants retired between 2010 and 2019 alone",
+              "anchor": "退役电厂数量"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "退役燃煤电厂对环境的影响。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Environmental impact of retired coal plants.",
+            "explanation": "原文没讲退役燃煤电厂对环境有什么影响，讲的是在旧厂旁堆土储热、让它们重新发电，以及这个办法的成本和前景。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一种用泥土储存可再生能源的方法。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:1",
+              "quote": "They could instead rely on heat energy stored in dirt.",
+              "anchor": "靠土里储存的热"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+              "quote": "The concept involves creating a huge dirt pile near a coal plant and placing industrial heaters inside.",
+              "anchor": "具体做法"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:3",
+              "quote": "Energy storage like this is necessary to supplement renewable power sources, such as wind and solar, which cannot provide energy continuously.",
+              "anchor": "为可再生能源补位"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "可再生能源储存的经济效益。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "The really exciting part is specifically the low energy capacity cost, because it’s so much cheaper than other energy technologies.",
+            "sourceHighlight": "the low energy capacity cost",
+            "optionText": "Economic benefits of renewable energy storage.",
+            "optionHighlight": "Economic benefits",
+            "explanation": "太窄：成本低（low energy capacity cost）和给当地带来就业、税收只是这个办法的部分好处；全文还讲了它怎样存热、取热、发电，以及成本难题，主角是用土储热这个具体办法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:3",
+              "quote": "The really exciting part is specifically the low energy capacity cost",
+              "anchor": "成本低"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "A method to store renewable energy using dirt",
+          "sourceRole": "correctOption",
+          "targetText": "They could instead rely on heat energy stored in dirt.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:1",
+          "relationType": "paraphrase",
+          "note": "全文围着“把热能存进土里”这一个办法写：[[block:paper-mock-chongqing-nankai-2026-m2:reading-d:1]] 提出旧电厂可以靠土里储存的热供电，[[block:paper-mock-chongqing-nankai-2026-m2:reading-d:2]] 讲怎样存热、取热、发电，[[block:paper-mock-chongqing-nankai-2026-m2:reading-d:3]] 说它能给风能、太阳能补位（supplement renewable power sources），后几段谈成本难题和前景；选项的“用土储存可再生能源的方法”正好概括这条主线，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:35": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把四个选项分别拿回原文核对，找出与原文相符的一项。",
+      "stemTranslationZh": "从文中我们可以知道什么？",
+      "locateBy": "options",
+      "locateFindZh": "按选项关键词回原文：金属、不停运转、2030、经济收益",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "泥土比金属更能储热。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Dirt stores heat better than metals.",
+            "explanation": "[[block:paper-mock-chongqing-nankai-2026-m2:reading-d:3]] 拿泥土比的是锂电池、氢燃料这类储能方式，说它更便宜、更多、更容易获得（cheaper, more abundant），比的是成本和来源，没拿它和金属比储热本领。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "这套储热系统像燃煤一样不停运转。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Dozens of retired coal-fired power plants could find new life providing backup or emergency power for the electricity grid (电网) — except this time without the need for fossil fuels.",
+            "sourceHighlight": "backup or emergency power",
+            "optionText": "The heat system works non-stop like coal.",
+            "optionHighlight": "works non-stop",
+            "explanation": "这套系统提供的是备用或应急电力（backup or emergency power）：低谷时存热，高峰时才取热发电，不是一直运转；原文说不能持续供能（cannot provide energy continuously）的是风能和太阳能。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:1",
+              "quote": "providing backup or emergency power for the electricity grid",
+              "anchor": "备用或应急电力"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "退役燃煤电厂到2030年将变成热电池。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "2030",
+            "optionText": "2030",
+            "matchType": "exact",
+            "relationNote": "2030 出自 [[block:paper-mock-chongqing-nankai-2026-m2:reading-d:6]]：到那时还会有 50 吉瓦的煤电装机达到退役年龄，说的是可改造的旧厂会更多；原文没说那时它们都会改成热电池（heat battery）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:6",
+              "quote": "an additional 50 gigawatts of coal plant capacity is expected to reach the typical retirement age of 50 years by 2030",
+              "anchor": "2030 年将到退役年龄"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "改作他用的燃煤电厂能带来经济效益。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:7",
+              "quote": "by providing jobs and additional tax revenue",
+              "anchor": "提供就业和税收"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:7",
+              "quote": "is optimistic about the idea of giving retired coal plants a new purpose",
+              "anchor": "让旧电厂换新用途"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Repurposed coal plants can bring in economic benefits",
+          "sourceRole": "correctOption",
+          "targetText": "by providing jobs and additional tax revenue",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:7",
+          "relationType": "paraphrase",
+          "note": "“改作他用的燃煤电厂”就是 [[block:paper-mock-chongqing-nankai-2026-m2:reading-d:7]] 说的让退役电厂换个用途（giving retired coal plants a new purpose）；“经济效益”就是 Fong 说的给当地带来工作岗位和额外税收（jobs and additional tax revenue），选 D。"
+        }
+      ]
+    }
+  }
+}

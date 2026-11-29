@@ -1,0 +1,184 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: Mrs. Rossi sighed and looked sad, her gaze drifting to the paper like she was seeing the past. “Your grandfather passed away when you were very little,” she said softly. She told Eliot that after that, every note of the song made Granny think of him, so she closed the piano and never played it again. But she never forgot the tune. Years later, when her hands began to shake, she wrote the notes down and hid the paper in the bench. “She hoped you would find it one day,” Mrs. Rossi said, “and play it for both of them.”\n\nParagraph 2: Eliot’s fingers brushed the worn paper as if touching his grandmother’s hand. Now he understood why the sunroom had been so quiet for so long. He put the paper on the music stand, sat down and began to play. This time he did not stop after a few notes. The soft tune filled the room, slowly at first and then more and more surely. Mrs. Rossi closed her eyes and hummed along. When the last note faded, Eliot looked at the wobbly words at the top again. “I’ll play it at my concert,” he said. “It will be my first song.” Then he folded the paper carefully and put it in his music folder, right on top.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写要动笔的是回来开独奏会的 Eliot 和知道往事的奶奶的朋友 Mrs. Rossi；已经去世的奶奶只出现在回忆和她留下的曲谱里。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第三人称、一般过去时，跟着 Eliot 的所见所感走。句子短，动作写得多；前两段几乎没有对话，最后一段 Mrs. Rossi 和 Eliot 一来一回说了好几句短话。续写也用短句叙述，在关键处让人物说一两句短的直接引语。",
+          "evidence": [
+            "He found more than dust.",
+            "He tried again."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在 Eliot 的追问上：奶奶以前常弹琴，为什么后来不弹了？续写要先回答这个问题，再写 Eliot 知道真相后怎样对待这首写给他的曲子。",
+          "evidence": [
+            "Your grandma used to play all the time."
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Eliot",
+          "role": "奶奶的孙子，这次回来是为了开独奏会",
+          "lines": [
+            {
+              "label": "此刻",
+              "text": "刚弹出曲谱上的一小段，被 Mrs. Rossi 的话勾起疑问，想弄清奶奶为什么不再弹琴。",
+              "evidence": "Eliot frowned. “Why did she stop?”"
+            },
+            {
+              "label": "表现",
+              "text": "第一次弹这段曲子就觉得熟悉、温暖，说明他和这首歌、和奶奶之间有很深的联系。",
+              "evidence": "It made him feel warm, like a hug."
+            }
+          ]
+        },
+        {
+          "name": "Mrs. Rossi",
+          "role": "奶奶的朋友，知道这首曲子的来历",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "一看到曲谱就认了出来，很激动，是能讲出往事的人。",
+              "evidence": "Her eyes got big when she saw the paper."
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "They played it together every night when you slept.",
+          "use": "第 1 段用它解释奶奶为什么停下：这首歌是两个人一起弹的，爷爷不在了，她一个人弹不下去。"
+        },
+        {
+          "sourceQuote": "in wobbly writing, it said “For my Eliot”",
+          "use": "第 1 段用“字迹发抖”说明曲谱是奶奶晚年手抖时特意写给 Eliot 的；第 2 段 Eliot 再看这几个字，引出他的决定。"
+        },
+        {
+          "sourceQuote": "“Mrs. Rossi! Yeh! For my solo concert!”",
+          "use": "第 2 段用回独奏会：Eliot 决定在音乐会上弹这首歌，让原文的伏笔有了落点。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "Mrs. Rossi 讲出奶奶因爷爷去世而不再弹琴、晚年把曲子写下来留给 Eliot 的往事；Eliot 明白后把整首曲子弹完，并决定在独奏会上演奏它。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "段首句写 Mrs. Rossi 叹气、看着曲谱像在回想过去，所以这一段要由她讲出往事，回答 Eliot 的 “Why did she stop?”。第二段首句写 Eliot 抚摸旧曲谱像触摸奶奶的手，所以第一段结束时，他要已经知道这张曲谱是奶奶特意留给他的。",
+          "draft": "Mrs. Rossi 说爷爷在 Eliot 很小时去世，这首歌让奶奶想起他，她就合上琴不再弹；后来她手开始发抖时把曲子写下来藏进琴凳，希望 Eliot 有一天找到并替两位老人弹。",
+          "bridgeQuote": "her gaze drifting to the paper like she was seeing the past",
+          "bridge": "她看到的“过去”是什么？它怎样解释奶奶不再弹琴，又怎样把这张曲谱交到 Eliot 手里？"
+        },
+        {
+          "paragraph": 2,
+          "must": "以 Eliot 抚摸曲谱开头，写他明白奶奶的心意后怎样回应，并让这首歌有一个落点，收住原文的问题。",
+          "draft": "Eliot 明白了琴房为什么安静了这么多年，把曲谱放上谱架，从头到尾弹完整首曲子，Mrs. Rossi 闭眼跟着哼；他决定把它作为音乐会的第一首，把曲谱叠好放进乐谱夹最上面。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: Mrs. Rossi sighed and looked sad, her gaze drifting to the paper like she was seeing the past. “Your grandfather passed away when you were very little,” she said softly. She told Eliot that after that, every note of the song made Granny think of him, so she closed the piano and never played it again. But she never forgot the tune. Years later, when her hands began to shake, she wrote the notes down and hid the paper in the bench. “She hoped you would find it one day,” Mrs. Rossi said, “and play it for both of them.”\n\nParagraph 2: Eliot’s fingers brushed the worn paper as if touching his grandmother’s hand. Now he understood why the sunroom had been so quiet for so long. He put the paper on the music stand, sat down and began to play. This time he did not stop after a few notes. The soft tune filled the room, slowly at first and then more and more surely. Mrs. Rossi closed her eyes and hummed along. When the last note faded, Eliot looked at the wobbly words at the top again. “I’ll play it at my concert,” he said. “It will be my first song.” Then he folded the paper carefully and put it in his music folder, right on top.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "让 Mrs. Rossi 讲出往事，回答“奶奶为什么不弹了”，并交代曲谱的来历，为第二段 Eliot 抚摸曲谱做好准备。",
+          "items": [
+            {
+              "quote": "“Your grandfather passed away when you were very little,” she said softly.",
+              "explain": "第一句话就给出原因，直接回应原文最后的追问；passed away 比 died 委婉，符合她叹气、伤感的样子。爷爷去世是本文的选择，原文只说两人曾一起弹，没说为什么停。"
+            },
+            {
+              "quote": "every note of the song made Granny think of him, so she closed the piano and never played it again",
+              "explain": "把“停下”写成有原因的动作：歌让她想起爷爷，所以合上琴。这样也解释了原文开头为什么 Eliot 从没见过奶奶弹琴。"
+            },
+            {
+              "quote": "when her hands began to shake, she wrote the notes down and hid the paper in the bench",
+              "explain": "用回原文的 wobbly writing 和 piano bench：字迹发抖是因为她手抖，曲谱藏在琴凳里是她特意留的。原文的伏笔在这里都有了解释。"
+            },
+            {
+              "quote": "“She hoped you would find it one day,” Mrs. Rossi said, “and play it for both of them.”",
+              "explain": "最后一句交代奶奶的心愿，Eliot 由此知道曲谱是留给他的，第二段他抚摸曲谱“像触摸奶奶的手”就接得上。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "写 Eliot 明白后的回应：把整首曲子弹完，并决定在独奏会上演奏，收住故事。",
+          "items": [
+            {
+              "quote": "Now he understood why the sunroom had been so quiet for so long.",
+              "explain": "先写他心里想通了，呼应原文开头琴房里的钢琴多年没响过，再转入行动。"
+            },
+            {
+              "quote": "This time he did not stop after a few notes.",
+              "explain": "原文他只弹出 a short, soft tune，这里写他一直弹下去，用一个对比说明他接住了奶奶的心愿。"
+            },
+            {
+              "quote": "“I’ll play it at my concert,” he said. “It will be my first song.”",
+              "explain": "用回原文他回来开独奏会这一伏笔，让决定落在一件具体的事上，不用空喊“我会永远记住奶奶”。"
+            },
+            {
+              "quote": "he folded the paper carefully and put it in his music folder, right on top",
+              "explain": "结尾停在一个动作上：carefully 和 right on top 写出他多珍惜这张曲谱，比直接说他很感动更有分量。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "make sb. think of ...",
+          "function": "说明某样东西勾起回忆。这里用来写这首歌让奶奶想起爷爷，交代她停下来的原因。"
+        },
+        {
+          "expression": "hum along",
+          "function": "写旁人跟着曲子轻声哼唱。这里用它写 Mrs. Rossi 的反应，不用多写她的眼泪，就能看出她也想起了往事。"
+        },
+        {
+          "expression": "the last note faded",
+          "function": "写一首曲子结束时最后的余音，常用在音乐场景里，引出曲子弹完后的决定。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第一段让 Eliot 自己去翻日记、找照片来弄清原因",
+          "why": "第一段首句已经写 Mrs. Rossi 叹气、看着曲谱回想过去，答案应当由她说出来；让 Eliot 去别处找，就丢开了这个段首句。"
+        },
+        {
+          "pitfall": "第一段就写 Eliot 把整首曲子弹完",
+          "why": "第二段首句才写他抚摸曲谱，弹琴这一回应应当放在第二段；第一段提前写掉，第二段就只剩重复。"
+        },
+        {
+          "pitfall": "结尾写成“音乐能连接过去和未来，爱永远不会消失”这类口号",
+          "why": "原文给了具体的落点：他回来是为了开独奏会。结尾落在他决定弹这首歌、收好曲谱这类动作上，比空泛的道理更像这个故事的结局。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: Mrs. Rossi sighed and looked sad, her gaze drifting to the paper like she was seeing the past. “Because of your grandfather,” she said at last. She explained that the two of them used to sit side by side on that bench every evening, his hands on the low keys and hers on the high ones, playing the song while baby Eliot slept. After he passed away, Granny tried to play it alone just once. Halfway through, she stopped, closed the lid and never opened it again. “That song needed two people,” Mrs. Rossi said quietly. “Without him, it always sounded half finished to her.” Still, Granny never let the tune go. When her hands grew weak, she copied the notes onto that paper, slowly, line by line, and tucked it into the bench, hoping her grandson would be the one to find it.\n\nParagraph 2: Eliot’s fingers brushed the worn paper as if touching his grandmother’s hand. So that was why the piano had stayed silent all those years. He smoothed out the paper, set it on the stand and took a deep breath. Then he began to play, carefully at first, following every wobbly note, until the tune came out whole. It drifted through the sunroom, soft and warm like a hug. Mrs. Rossi stood in the doorway with one hand over her heart, humming along under her breath. When the last note faded, neither of them spoke for a while. Finally Eliot turned to her and smiled. “Will you come to my concert?” he asked. “I want to open it with this song.” Mrs. Rossi nodded, her eyes shining. Before leaving, Eliot slipped the paper into his music folder, in front of all his other pieces.",
+      "beyondStandard": [
+        {
+          "quote": "his hands on the low keys and hers on the high ones",
+          "explain": "把原文 They played it together 写成看得见的画面：一人弹低音、一人弹高音，为后面“这首歌需要两个人”埋好理由。"
+        },
+        {
+          "quote": "“That song needed two people,” Mrs. Rossi said quietly. “Without him, it always sounded half finished to her.”",
+          "explain": "标准版只说歌让她想起爷爷，这里让 Mrs. Rossi 用很平常的话说出奶奶的真实感受，原因更具体，也更像真人说话。"
+        },
+        {
+          "quote": "It drifted through the sunroom, soft and warm like a hug.",
+          "explain": "drift 写出琴声慢慢飘满屋子，warm like a hug 回扣原文 It made him feel warm, like a hug，前后呼应，比标准版的 filled the room 更贴原文口吻。"
+        }
+      ]
+    }
+  }
+}

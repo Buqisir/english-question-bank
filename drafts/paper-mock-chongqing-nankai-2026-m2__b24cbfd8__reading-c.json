@@ -1,0 +1,859 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-nankai-2026-m2",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-nankai-2026-m2:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-nankai-2026-m2:reading-c": {
+      "overview": "文章探讨为什么同样的路程回家时感觉更漫长：专家用去程的期待、假期后的低落情绪来解释，又指出首次去陌生地方时去程反而显得更长，最后给出让回程更好过的建议。",
+      "fullTranslationZh": "在去度假的路上，你既兴奋又心不在焉：“我带够衣服了吗？”“我们关暖气了吗？”出发这一天匆匆而过。回家则是另一回事。同样三小时的路程，夹在中途停留、堵车和服务区的饭菜之间，似乎没完没了。为什么同一条路，一去一回的感觉竟如此不同？\n作家、伦理学家约纳森·戈德森解释说，当我们前往一个新地方时，往往心态更积极。“人们期待着有更刺激、更有趣、更新鲜、更好玩的事在等着我们，”他说，“这让路途本身也成了体验的一部分。相比之下，回家的路就显得令人扫兴。”\n另一种解释是假期结束后即将压来的低落情绪。俗话说：“快乐的时光总是过得飞快。”也许人在情绪低落时，时间就过得特别慢。\n然而，回程并不总是感觉更长。事实上，有些人觉得去目的地的路反而更累。精神病学家加里·斯莫尔把这与“回程效应”联系起来：这种效应认为，旅程的第一段（去程）会让人觉得更长，因为我们往往低估路上要花的时间。我们可能以为去的路会比实际更快走完，于是出现了“预期落空”。到了回程，因为已经熟悉了路线，就觉得没那么费劲了。不过，这种效应通常发生在我们第一次去某个地方时。如果走的是熟悉的路线，回程反而可能显得更长。\n斯莫尔建议在回家路上加入一些新鲜元素来打发时间。这可以包括玩益智游戏、和人聊天，或者换条路线来挑战一下大脑。此外，你还可以彻底改变旅行的方式。一家旅行社的创始人苏珊·谢伦鼓励客户按“钟形曲线”来规划行程：先慢慢进入度假状态，再逐步进入刺激、满档的日子，然后在假期结束前放慢节奏。这样一来，你就不会感到筋疲力尽。你还可以安排一些回家后值得期待的愉快活动，让自己重回日常生活时不至于“硬着陆”。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-c-1",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+          "sourceText": "Psychiatrist Gary Small relates it to the “return trip effect,” which argues that the first leg of a trip (outward journey) can feel longer because we tend to underestimate how long it will take.",
+          "displayText": "Psychiatrist Gary Small relates it to the “return trip effect,” which argues that the first leg of a trip (outward journey) can feel longer because we tend to underestimate how long it will take.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:29"
+          ],
+          "translationZh": "精神病学家加里·斯莫尔把这与“回程效应”联系起来：这种效应认为，旅程的第一段（去程）会让人觉得更长，因为我们往往低估路上要花的时间。",
+          "analysisZh": "主干是 Gary Small relates it to the “return trip effect”，relate A to B 是“把 A 和 B 联系起来”，it 指前一句“有些人觉得去程更累”这一现象。which 引导非限制性定语从句，修饰 the “return trip effect”；从句里 argues 带 that 宾语从句，主干是 the first leg of a trip can feel longer（去程会显得更长）。because 从句说明原因：我们往往低估（underestimate）路上要花多久，how long it will take 是 underestimate 的宾语。",
+          "underlineRanges": [
+            {
+              "start": 24,
+              "end": 63,
+              "quote": "relates it to the “return trip effect,”"
+            },
+            {
+              "start": 64,
+              "end": 81,
+              "quote": "which argues that"
+            },
+            {
+              "start": 140,
+              "end": 172,
+              "quote": "because we tend to underestimate"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-c-2",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+          "sourceText": "Susan Sherren, founder of a travel agency, encourages clients to plan trips with a “bell curve” itinerary (行程): easing into the vacation, building up to the exciting, action-packed days, then slowing down before it’s over.",
+          "displayText": "Susan Sherren, founder of a travel agency, encourages clients to plan trips with a “bell curve” itinerary (行程): easing into the vacation, building up to the exciting, action-packed days, then slowing down before it’s over.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:30"
+          ],
+          "translationZh": "一家旅行社的创始人苏珊·谢伦鼓励客户按“钟形曲线”来规划行程：先慢慢进入度假状态，再逐步进入刺激、满档的日子，然后在假期结束前放慢节奏。",
+          "analysisZh": "主干是 Susan Sherren encourages clients to plan trips（鼓励客户规划行程），encourage sb to do 结构；founder of a travel agency 是插在主谓之间的同位语，交代她的身份；with a “bell curve” itinerary 说明按什么方式规划。冒号后是三个并列的现在分词短语 easing into …、building up to …、then slowing down …，依次解释“钟形曲线”的三段：慢慢开始、升到高峰、结束前回落，正好是钟形的样子。",
+          "underlineRanges": [
+            {
+              "start": 43,
+              "end": 75,
+              "quote": "encourages clients to plan trips"
+            },
+            {
+              "start": 112,
+              "end": 136,
+              "quote": "easing into the vacation"
+            },
+            {
+              "start": 138,
+              "end": 152,
+              "quote": "building up to"
+            },
+            {
+              "start": 187,
+              "end": 221,
+              "quote": "then slowing down before it’s over"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-c:1"
+              ],
+              "start": 0,
+              "end": 113,
+              "quote": "在去度假的路上，你既兴奋又心不在焉：“我带够衣服了吗？”“我们关暖气了吗？”出发这一天匆匆而过。回家则是另一回事。同样三小时的路程，夹在中途停留、堵车和服务区的饭菜之间，似乎没完没了。为什么同一条路，一去一回的感觉竟如此不同？"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2"
+              ],
+              "start": 114,
+              "end": 221,
+              "quote": "作家、伦理学家约纳森·戈德森解释说，当我们前往一个新地方时，往往心态更积极。“人们期待着有更刺激、更有趣、更新鲜、更好玩的事在等着我们，”他说，“这让路途本身也成了体验的一部分。相比之下，回家的路就显得令人扫兴。”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-c:3"
+              ],
+              "start": 222,
+              "end": 280,
+              "quote": "另一种解释是假期结束后即将压来的低落情绪。俗话说：“快乐的时光总是过得飞快。”也许人在情绪低落时，时间就过得特别慢。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4"
+              ],
+              "start": 281,
+              "end": 482,
+              "quote": "然而，回程并不总是感觉更长。事实上，有些人觉得去目的地的路反而更累。精神病学家加里·斯莫尔把这与“回程效应”联系起来：这种效应认为，旅程的第一段（去程）会让人觉得更长，因为我们往往低估路上要花的时间。我们可能以为去的路会比实际更快走完，于是出现了“预期落空”。到了回程，因为已经熟悉了路线，就觉得没那么费劲了。不过，这种效应通常发生在我们第一次去某个地方时。如果走的是熟悉的路线，回程反而可能显得更长。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5"
+              ],
+              "start": 483,
+              "end": 678,
+              "quote": "斯莫尔建议在回家路上加入一些新鲜元素来打发时间。这可以包括玩益智游戏、和人聊天，或者换条路线来挑战一下大脑。此外，你还可以彻底改变旅行的方式。一家旅行社的创始人苏珊·谢伦鼓励客户按“钟形曲线”来规划行程：先慢慢进入度假状态，再逐步进入刺激、满档的日子，然后在假期结束前放慢节奏。这样一来，你就不会感到筋疲力尽。你还可以安排一些回家后值得期待的愉快活动，让自己重回日常生活时不至于“硬着陆”。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-c-q28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2",
+                "start": 129,
+                "end": 225,
+                "quote": "There’s the expectation that something more exciting, interesting, new and fun is waiting for us"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2",
+                "start": 282,
+                "end": 329,
+                "quote": "By contrast, the trip home feels anticlimactic."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p2",
+                "start": 39,
+                "end": 67,
+                "quote": "人们期待着有更刺激、更有趣、更新鲜、更好玩的事在等着我们"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p2",
+                "start": 89,
+                "end": 106,
+                "quote": "相比之下，回家的路就显得令人扫兴。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-c-q29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+                "start": 210,
+                "end": 322,
+                "quote": "the first leg of a trip (outward journey) can feel longer because we tend to underestimate how long it will take"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+                "start": 425,
+                "end": 506,
+                "quote": "By the return trip, as we’ve gotten to know the route, it feels less challenging."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+                "start": 507,
+                "end": 593,
+                "quote": "However, this effect usually occurs when we’re traveling somewhere for the first time."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p4",
+                "start": 66,
+                "end": 99,
+                "quote": "旅程的第一段（去程）会让人觉得更长，因为我们往往低估路上要花的时间"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p4",
+                "start": 130,
+                "end": 155,
+                "quote": "到了回程，因为已经熟悉了路线，就觉得没那么费劲了。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p4",
+                "start": 155,
+                "end": 179,
+                "quote": "不过，这种效应通常发生在我们第一次去某个地方时。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-c-q30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+                "start": 360,
+                "end": 469,
+                "quote": "easing into the vacation, building up to the exciting, action-packed days, then slowing down before it’s over"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+                "start": 471,
+                "end": 518,
+                "quote": "In this way, you’re not left feeling exhausted."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+                "start": 598,
+                "end": 650,
+                "quote": "soften a crash landing back into your normal routine"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p5",
+                "start": 102,
+                "end": 138,
+                "quote": "先慢慢进入度假状态，再逐步进入刺激、满档的日子，然后在假期结束前放慢节奏"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p5",
+                "start": 139,
+                "end": 155,
+                "quote": "这样一来，你就不会感到筋疲力尽。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p5",
+                "start": 176,
+                "end": 194,
+                "quote": "让自己重回日常生活时不至于“硬着陆”"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-c-q31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:1",
+                "start": 274,
+                "end": 323,
+                "quote": "How can one way feel so different from the other?"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2",
+                "start": 282,
+                "end": 329,
+                "quote": "By contrast, the trip home feels anticlimactic."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+                "start": 0,
+                "end": 52,
+                "quote": "However, the return trip doesn’t always feel longer."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p1",
+                "start": 92,
+                "end": 113,
+                "quote": "为什么同一条路，一去一回的感觉竟如此不同？"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p2",
+                "start": 89,
+                "end": 106,
+                "quote": "相比之下，回家的路就显得令人扫兴。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p4",
+                "start": 0,
+                "end": 14,
+                "quote": "然而，回程并不总是感觉更长。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-c-s1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:29"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+                "start": 128,
+                "end": 323,
+                "quote": "Psychiatrist Gary Small relates it to the “return trip effect,” which argues that the first leg of a trip (outward journey) can feel longer because we tend to underestimate how long it will take."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p4",
+                "start": 34,
+                "end": 100,
+                "quote": "精神病学家加里·斯莫尔把这与“回程效应”联系起来：这种效应认为，旅程的第一段（去程）会让人觉得更长，因为我们往往低估路上要花的时间。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-c-s2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:30"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+                "start": 248,
+                "end": 470,
+                "quote": "Susan Sherren, founder of a travel agency, encourages clients to plan trips with a “bell curve” itinerary (行程): easing into the vacation, building up to the exciting, action-packed days, then slowing down before it’s over."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-c-p5",
+                "start": 71,
+                "end": 139,
+                "quote": "一家旅行社的创始人苏珊·谢伦鼓励客户按“钟形曲线”来规划行程：先慢慢进入度假状态，再逐步进入刺激、满档的日子，然后在假期结束前放慢节奏。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先用去程匆匆、回程漫长的生活体验提出问题；接着引两种解释：去程有期待、回程扫兴，以及假期后低落让时间变慢；再用“回程效应”说明首次去某地时去程反而显得更长，熟悉路线时才是回程更长；最后给出让回程更好过的建议。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:1",
+            "summary": "去度假时一路匆匆，回家的同样路程却显得漫长，作者由此提出问题。",
+            "function": "用常见体验引出话题，提出全文要回答的问题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2",
+            "summary": "Yonason Goldson 认为去程满怀期待，回程相比之下令人扫兴。",
+            "function": "给出第一种解释。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:3",
+            "summary": "另一种解释是假期后的低落情绪让时间显得更慢。",
+            "function": "给出第二种解释。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+            "summary": "回程并不总是更长：Gary Small 用“回程效应”说明首次去某地时去程更显长，走熟路时回程才更显长。",
+            "function": "转折，补充例外及其条件。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+            "summary": "Small 建议给回程加点新鲜事，Susan Sherren 建议按“钟形曲线”安排行程，还可安排回家后期待的活动。",
+            "function": "给出应对建议，收束全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-nankai-2026-m2:28": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据 By contrast 前后的对比，推测 anticlimactic 在文中的意思。",
+      "stemTranslationZh": "第2段画线词 “anticlimactic” 最可能是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "By contrast 往前看去程是什么心情",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "令人兴奋且有收获的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "exciting",
+            "optionText": "Exciting",
+            "matchType": "exact",
+            "relationNote": "选项借了 [[block:paper-mock-chongqing-nankai-2026-m2:reading-c:2|There’s the expectation]] 的 exciting，可那是去程时期待的东西；放进去就成了“相比之下，回家的路又刺激又有收获”，和 By contrast 要求的“与去程相反”对不上。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2",
+              "quote": "There’s the expectation that something more exciting, interesting, new and fun is waiting for us",
+              "anchor": "去程的期待"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "令人失望、不那么激动人心的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2",
+              "quote": "There’s the expectation that something more exciting, interesting, new and fun is waiting for us",
+              "anchor": "去程满怀期待"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2",
+              "quote": "By contrast, the trip home feels anticlimactic.",
+              "anchor": "回程与之相反"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "快速而愉快的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "The same three-hour journey seems to drag on between layovers (中途停留), traffic and rest-stop food.",
+            "sourceHighlight": "drag on",
+            "optionText": "Fast and enjoyable.",
+            "optionHighlight": "Fast",
+            "explanation": "放进去就成了“回家的路又快又愉快”，可 [[block:paper-mock-chongqing-nankai-2026-m2:reading-c:1]] 说同样三小时的回程显得没完没了（drag on），过得飞快的是去程。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:1",
+              "quote": "The same three-hour journey seems to drag on between layovers (中途停留), traffic and rest-stop food.",
+              "anchor": "回程显得没完没了"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "危险且有挑战性的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Dangerous and challenging.",
+            "explanation": "放进去就成了“回家的路又危险又艰难”；这里比的是去程有期待、回程没期待，原文没说回程有什么危险。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "anticlimactic",
+          "sourceRole": "stem",
+          "targetText": "“That makes the trip part of the experience. By contrast, the trip home feels anticlimactic.”",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2",
+          "relationType": "locationCue",
+          "answerText": "something more exciting, interesting, new and fun is waiting for us",
+          "bridgeZh": "By contrast 表明回程正好和去程满怀的期待相反",
+          "note": "题干 anticlimactic 原词出现在原文。"
+        },
+        {
+          "sourceText": "Disappointing and less dramatic",
+          "sourceRole": "correctOption",
+          "targetText": "By contrast, the trip home feels anticlimactic.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "去程时人们期待有更刺激、更好玩的事在等着（something more exciting … waiting for us），回程和它相反，所以 anticlimactic 必须是“期待落空、没那么精彩”。放回去：相比之下，回家的路让人扫兴、平淡，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:29": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "读懂 Gary Small 提到的“回程效应”及其适用条件，判断哪项说法与这一段相符。",
+      "stemTranslationZh": "从第4段可以了解到什么？",
+      "locateBy": "passage",
+      "locateFindZh": "先读 [[block:paper-mock-chongqing-nankai-2026-m2:reading-c:4]] 的 return trip effect 讲去程回程哪个显长，再看后面 However 补的条件",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "对路线的熟悉让去程显得更短。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "By the return trip, as we’ve gotten to know the route, it feels less challenging.",
+            "sourceEntity": "the return trip",
+            "optionText": "Route familiarity makes the outward journey seemingly shorter.",
+            "optionEntity": "the outward journey",
+            "explanation": "熟悉了路线（gotten to know the route）之后觉得轻松的是回程，选项把它安到了去程上；原文说去程反倒因为低估用时而显得更长。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+              "quote": "By the return trip, as we’ve gotten to know the route, it feels less challenging.",
+              "anchor": "回程熟路"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "从第一次去的目的地返回时，回程感觉更短。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+              "quote": "the first leg of a trip (outward journey) can feel longer because we tend to underestimate how long it will take",
+              "anchor": "去程显得更长"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+              "quote": "By the return trip, as we’ve gotten to know the route, it feels less challenging.",
+              "anchor": "回程没那么费劲"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+              "quote": "However, this effect usually occurs when we’re traveling somewhere for the first time.",
+              "anchor": "第一次去时才有"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "由于用时可以预料，去程显得更短。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "Psychiatrist Gary Small relates it to the “return trip effect,” which argues that the first leg of a trip (outward journey) can feel longer because we tend to underestimate how long it will take.",
+            "sourceHighlight": "can feel longer because we tend to underestimate how long it will take",
+            "optionText": "The outward journey appears shorter due to predictable time.",
+            "optionHighlight": "appears shorter due to predictable time",
+            "explanation": "原文说去程因为人们低估了用时（underestimate how long it will take）反而显得更长；选项说成用时可以预料、去程显得更短，长短和原因都反了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+              "quote": "the first leg of a trip (outward journey) can feel longer because we tend to underestimate how long it will take",
+              "anchor": "去程显得更长"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "预期落空会导致回程显得更长。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "We may guess the way there will go by quicker than it does, leading to a “violation of expectation.”",
+            "sourceEntity": "the way there",
+            "optionText": "Violation of expectation results in a longer return journey.",
+            "optionEntity": "return journey",
+            "explanation": "预期落空（violation of expectation）说的是去程：以为去的路会很快走完，结果没那么快；选项把它安到了回程上。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+              "quote": "We may guess the way there will go by quicker than it does, leading to a “violation of expectation.”",
+              "anchor": "去程预期落空"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "The return journey from a first-time destination feels shorter",
+          "sourceRole": "correctOption",
+          "targetText": "However, this effect usually occurs when we’re traveling somewhere for the first time.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "选项两半各有落点：“回程显得更短”是回程效应的意思，去程因低估用时显得更长（can feel longer），回程熟了路就不那么费劲（less challenging）；“第一次去的目的地”落在 [[block:paper-mock-chongqing-nankai-2026-m2:reading-c:4|for the first time]]（for the first time），这种效应通常出现在第一次去某地时，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:30": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "读懂 Susan Sherren 的“钟形曲线”行程分哪几步，判断它能帮客户做到什么。",
+      "stemTranslationZh": "苏珊·谢伦的“钟形曲线”行程能帮助客户________。",
+      "locateBy": "stem",
+      "locateFindZh": "看冒号后三步里的最后一步",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "在不增加花费的情况下延长假期",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "extend the vacation without extra costs",
+            "explanation": "钟形曲线行程只是调整假期里的节奏：先慢慢进入，再到满档的日子，结束前放慢；原文没说延长假期，也没提花费。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "有机会获得刺激的体验",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Susan Sherren, founder of a travel agency, encourages clients to plan trips with a “bell curve” itinerary (行程): easing into the vacation, building up to the exciting, action-packed days, then slowing down before it’s over.",
+            "sourceHighlight": "building up to the exciting, action-packed days",
+            "optionText": "have chances for thrilling experiences",
+            "optionHighlight": "thrilling experiences",
+            "explanation": "太窄：刺激、满档的日子（exciting, action-packed days）只是钟形曲线中间的高峰；这样安排的用意在两头放缓，尤其是结束前慢下来，让人不至于累垮（not left feeling exhausted）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+              "quote": "building up to the exciting, action-packed days",
+              "anchor": "中间的高峰"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "重新适应日常生活的节奏",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+              "quote": "easing into the vacation, building up to the exciting, action-packed days, then slowing down before it’s over",
+              "anchor": "结束前放慢节奏"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+              "quote": "In this way, you’re not left feeling exhausted.",
+              "anchor": "不会筋疲力尽"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+              "quote": "soften a crash landing back into your normal routine",
+              "anchor": "平稳回到日常"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "按计划准时回家",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "return home on schedule",
+            "explanation": "原文说结束前放慢节奏、回家后安排些值得期待的活动，讲的是回家前后人的状态怎样平稳过渡，没提能不能按时回家。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Susan Sherren",
+          "sourceRole": "stem",
+          "targetText": "Susan Sherren, founder of a travel agency, encourages clients to plan trips with a “bell curve” itinerary (行程): easing into the vacation, building up to the exciting, action-packed days, then slowing down before it’s over.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+          "relationType": "locationCue",
+          "answerText": "then slowing down before it’s over",
+          "note": "题干 Susan Sherren 原词出现在原文。"
+        },
+        {
+          "sourceText": "readjust to the rhythms of daily life",
+          "sourceRole": "correctOption",
+          "targetText": "then slowing down before it’s over",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+          "relationType": "paraphrase",
+          "note": "钟形曲线最后一步是假期结束前先放慢（slowing down before it’s over），让节奏从高峰慢慢落回平常，人就不会累垮（not left feeling exhausted）；由此推出它帮人重新适应日常节奏。紧接着的 also 一句是另一个办法，目的同样是平稳回到日常（normal routine），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:31": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "抓住全文围绕的问题和各段的回答，选出能盖住全文的标题。",
+      "stemTranslationZh": "哪一项是本文的最佳标题？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-nankai-2026-m2:reading-c:1]] 结尾的提问出发，再看后面几段分别给出什么解释和例外",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "回家的路是否感觉更长？",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:1",
+              "quote": "How can one way feel so different from the other?",
+              "anchor": "全文的问题"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:2",
+              "quote": "By contrast, the trip home feels anticlimactic.",
+              "anchor": "第一种解释"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+              "quote": "However, the return trip doesn’t always feel longer.",
+              "anchor": "例外"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "我们怎样改善旅行体验？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "Small recommends introducing some novelty into the trip home to help pass the time.",
+            "sourceHighlight": "introducing some novelty into the trip home",
+            "optionText": "How Can We Improve Travel Experience?",
+            "optionHighlight": "Improve Travel Experience",
+            "explanation": "太宽：“改善旅行体验”能拿去给任何讲旅行的文章当标题；本文讲的是同样的路为什么回程显得更长，只有 [[block:paper-mock-chongqing-nankai-2026-m2:reading-c:5]] 给了些打发回程时间的办法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+              "quote": "Small recommends introducing some novelty into the trip home to help pass the time.",
+              "anchor": "末尾的建议"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "是什么导致回程中的疲惫？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "exhausting",
+            "optionText": "Exhaustion",
+            "matchType": "wordFamily",
+            "relationNote": "Exhaustion 和 [[block:paper-mock-chongqing-nankai-2026-m2:reading-c:4]] 的 exhausting 同词族，可那句说的是有人觉得去目的地的路更累；全文追问的是回程为什么显得更长，选项把话题换成了回程累的原因。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
+              "quote": "In fact, some people find the way to the destination even more exhausting.",
+              "anchor": "去程更累"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "回程缺乏新鲜感吗？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Small recommends introducing some novelty into the trip home to help pass the time.",
+            "sourceHighlight": "novelty",
+            "optionText": "Does the Return Trip Lack Novelty?",
+            "optionHighlight": "Lack Novelty",
+            "explanation": "太窄：新鲜感（novelty）只出现在 [[block:paper-mock-chongqing-nankai-2026-m2:reading-c:5]] 的建议里，往回程加点新鲜事来打发时间；拿它作标题，丢了前面几段对去程、回程哪个显得更长的解释。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:5",
+              "quote": "Small recommends introducing some novelty into the trip home to help pass the time.",
+              "anchor": "新鲜感只在建议里"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Does Travel Feel Longer on the Way Home?",
+          "sourceRole": "correctOption",
+          "targetText": "How can one way feel so different from the other?",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:1",
+          "relationType": "paraphrase",
+          "note": "全文围着一个问题转：[[block:paper-mock-chongqing-nankai-2026-m2:reading-c:1]] 问同一条路为什么一去一回感觉不同，[[block:paper-mock-chongqing-nankai-2026-m2:reading-c:2]] 和 [[block:paper-mock-chongqing-nankai-2026-m2:reading-c:3]] 给出回程显得更长的两种解释，[[block:paper-mock-chongqing-nankai-2026-m2:reading-c:4]] 说回程并不总是更长，[[block:paper-mock-chongqing-nankai-2026-m2:reading-c:5]] 教人让回程好过些；选项“回家的路是否感觉更长”正好盖住这条主线，选 A。"
+        }
+      ]
+    }
+  }
+}

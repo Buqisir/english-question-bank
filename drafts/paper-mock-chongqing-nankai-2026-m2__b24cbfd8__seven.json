@@ -1,0 +1,1024 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-nankai-2026-m2",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-nankai-2026-m2:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-nankai-2026-m2:seven-choices": {
+      "overview": "文章给大学新生提出几条成功建议：注意饮食、锻炼和睡眠，利用学校的健康中心和安全部门，并寻找勤工俭学机会，在学习之余获得收入和经验。",
+      "fullTranslationZh": "如何在大学取得成功\n大学是你人生中与众不同的一段时光。你获得了独立，来到了一个新的地方，成年生活也正一步步来到你面前。\n健康饮食，坚持锻炼，保证充足的休息。\n如果你想在大学里取得成功，学会在学习工作、娱乐以及介于两者之间的千百件事情之间求得平衡，你就需要开始认真对待自己的健康。\n均衡饮食，例如吃瘦肉或其他蛋白质、水果蔬菜和全谷物，并远离汽水、糖果、简单碳水化合物和饱和脂肪，能防止“新生胖十五磅”，增进身心健康。锻炼——参加体育运动、游泳、走楼梯，争取每次步行30分钟——有助于燃烧脂肪、缓解压力、改善睡眠。优质睡眠至关重要。规律的休息能提高考试表现，而通宵和熬夜则会损害学业成绩。优先养成这些习惯，才能有效地平衡大学生活。\n去学校的健康中心看看。\n学校健康中心除了有全校最好的医生，还会提供各种关于在校园里保持健康的信息。充分利用健康中心提供的免费服务：免费接种疫苗和心理咨询是其中最常见的。\n如果你的学校设有安全部门，就好好利用它。\n许多高校都设有公共安全部门，负责全校人员的安全。公共安全人员通常会：\n在你感到不安全时护送你回家或回宿舍。\n为你提供有关在本地生活的实用安全建议（在城市环境中尤其适用）。\n调查校园里发生的犯罪案件。如果你成了犯罪的受害者，请通知校园保安和/或当地警方。\n寻找勤工俭学的机会。\n大学提供勤工俭学的岗位，通常是在图书馆值班这样的简单工作，让你边学习边挣钱。有些岗位是和教师一起做有报酬的研究——这类岗位竞争激烈，要求学业成绩优秀，还要有导师写的推荐信。这些机会让你在获得收入的同时积累经验，不过研究岗位需要付出很大的努力。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:seven-choices:4",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:4",
+          "sourceText": "If you want to succeed in college and learn how to balance work, play, and a thousand different things in between, you’ll need to start getting serious about your health.",
+          "displayText": "If you want to succeed in college and learn how to balance work, play, and a thousand different things in between, you’ll need to start getting serious about your health.",
+          "relatedQuestionIds": [],
+          "translationZh": "如果你想在大学里取得成功，学会在学习工作、娱乐以及介于两者之间的千百件事情之间求得平衡，你就需要开始认真对待自己的健康。",
+          "analysisZh": "主干在逗号后：you’ll need to start getting serious about your health，need to 后接 start doing，意思是“得开始认真对待健康”。前面是 If 引导的条件状语从句，从句里 want to 带两个并列的不定式 succeed in college 和 learn how to balance ...，第二个用 and 连接、省去了 to。balance 后又有三个并列宾语：work、play 和 a thousand different things in between。",
+          "underlineRanges": [
+            {
+              "start": 115,
+              "end": 169,
+              "quote": "you’ll need to start getting serious about your health"
+            },
+            {
+              "start": 0,
+              "end": 58,
+              "quote": "If you want to succeed in college and learn how to balance"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:seven-choices:14",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:14",
+          "sourceText": "__40__ — competitive roles requiring strong academics and mentor-backed reference letters.",
+          "displayText": "Some positions involve paid research with faculty — competitive roles requiring strong academics and mentor-backed reference letters.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:40"
+          ],
+          "translationZh": "有些岗位是和教师一起做有报酬的研究——这类岗位竞争激烈，要求学业成绩优秀，还要有导师写的推荐信。",
+          "analysisZh": "主干是破折号前的 Some positions involve paid research with faculty，主语 Some positions，谓语 involve，宾语 paid research，with faculty 说明和谁一起做。破折号后的 competitive roles 是名词短语，补充说明这些岗位是什么样的；requiring ... 是现在分词短语，修饰 roles，requiring 带两个并列宾语：strong academics 和 mentor-backed reference letters。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 36,
+              "quote": "Some positions involve paid research"
+            },
+            {
+              "start": 52,
+              "end": 79,
+              "quote": "competitive roles requiring"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "标题之后，开头一段点出大学生活的新变化；正文用四个小标题分别给出建议：照顾好身体、去健康中心、利用安全部门、寻找勤工俭学机会。",
+        "units": [
+          {
+            "unitId": "unit-intro",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:1",
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:2"
+            ],
+            "summary": "标题点明话题，开头一段说大学时光与众不同：独立、新环境和即将到来的成年生活。"
+          },
+          {
+            "unitId": "unit-health",
+            "heading": "Eat healthy, exercise, and get enough rest.",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:3",
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:4",
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:5"
+            ],
+            "summary": "要想在大学成功先要重视健康，依次讲饮食、锻炼和睡眠三方面的习惯。"
+          },
+          {
+            "unitId": "unit-health-center",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:6",
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:7"
+            ],
+            "summary": "建议去学校健康中心，那里有健康信息、好医生和免费疫苗、心理咨询等服务。"
+          },
+          {
+            "unitId": "unit-safety",
+            "heading": "Use the safety department, if your college has one.",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:8",
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:9",
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:10",
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:11",
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:12"
+            ],
+            "summary": "介绍校园公共安全部门，逐条列出护送、提供安全建议和调查犯罪三项职责。"
+          },
+          {
+            "unitId": "unit-work-study",
+            "heading": "Look for work-study opportunities.",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:13",
+              "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:14"
+            ],
+            "summary": "勤工俭学多是简单工作，也有和教师做研究的高要求岗位，能兼顾收入和经验。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "A": {
+          "target": 38,
+          "secondary": null,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项和第 38 题下段开头的 \"the university’s best doctors\" 都提到医生，又以动词开头，像个小标题。但下段开头的主语是 \"The university health center\"，讲的是健康中心能提供的各种信息，医生只是附带一句，A 概括不了这一段。",
+          "quotes": [
+            "the university’s best doctors",
+            "The university health center"
+          ]
+        },
+        "F": {
+          "target": 36,
+          "secondary": null,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项借第 36 题空前的 \"College\"，像是接着谈大学生。但空后 \"you are in a new place\" 和 \"your adult life\" 都以“你”为主语列举变化，F 说的是 \"Most students\" 的共同特点，主语换了，也没说出大学时光新在哪里。",
+          "quotes": [
+            "College",
+            "you are in a new place",
+            "your adult life",
+            "Most students"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 9,
+              "quote": "如何在大学取得成功"
+            },
+            {
+              "paragraphId": "translation:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:2"
+              ],
+              "start": 10,
+              "end": 59,
+              "quote": "大学是你人生中与众不同的一段时光。你获得了独立，来到了一个新的地方，成年生活也正一步步来到你面前。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:3"
+              ],
+              "start": 60,
+              "end": 78,
+              "quote": "健康饮食，坚持锻炼，保证充足的休息。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:4"
+              ],
+              "start": 79,
+              "end": 139,
+              "quote": "如果你想在大学里取得成功，学会在学习工作、娱乐以及介于两者之间的千百件事情之间求得平衡，你就需要开始认真对待自己的健康。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:5"
+              ],
+              "start": 140,
+              "end": 313,
+              "quote": "均衡饮食，例如吃瘦肉或其他蛋白质、水果蔬菜和全谷物，并远离汽水、糖果、简单碳水化合物和饱和脂肪，能防止“新生胖十五磅”，增进身心健康。锻炼——参加体育运动、游泳、走楼梯，争取每次步行30分钟——有助于燃烧脂肪、缓解压力、改善睡眠。优质睡眠至关重要。规律的休息能提高考试表现，而通宵和熬夜则会损害学业成绩。优先养成这些习惯，才能有效地平衡大学生活。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:6"
+              ],
+              "start": 314,
+              "end": 325,
+              "quote": "去学校的健康中心看看。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:7"
+              ],
+              "start": 326,
+              "end": 398,
+              "quote": "学校健康中心除了有全校最好的医生，还会提供各种关于在校园里保持健康的信息。充分利用健康中心提供的免费服务：免费接种疫苗和心理咨询是其中最常见的。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:8"
+              ],
+              "start": 399,
+              "end": 419,
+              "quote": "如果你的学校设有安全部门，就好好利用它。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:9"
+              ],
+              "start": 420,
+              "end": 454,
+              "quote": "许多高校都设有公共安全部门，负责全校人员的安全。公共安全人员通常会："
+            },
+            {
+              "paragraphId": "translation:seven-choices:10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:10"
+              ],
+              "start": 455,
+              "end": 473,
+              "quote": "在你感到不安全时护送你回家或回宿舍。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:11",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:11"
+              ],
+              "start": 474,
+              "end": 505,
+              "quote": "为你提供有关在本地生活的实用安全建议（在城市环境中尤其适用）。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:12",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:12"
+              ],
+              "start": 506,
+              "end": 546,
+              "quote": "调查校园里发生的犯罪案件。如果你成了犯罪的受害者，请通知校园保安和/或当地警方。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:13",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:13"
+              ],
+              "start": 547,
+              "end": 557,
+              "quote": "寻找勤工俭学的机会。"
+            },
+            {
+              "paragraphId": "translation:seven-choices:14",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:14"
+              ],
+              "start": 558,
+              "end": 679,
+              "quote": "大学提供勤工俭学的岗位，通常是在图书馆值班这样的简单工作，让你边学习边挣钱。有些岗位是和教师一起做有报酬的研究——这类岗位竞争激烈，要求学业成绩优秀，还要有导师写的推荐信。这些机会让你在获得收入的同时积累经验，不过研究岗位需要付出很大的努力。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:seven-choices:2",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:2",
+            "text": "College is a time unlike any other in your life. You have gained independence, you are in a new place, and your adult life is gradually staring you in the face."
+          },
+          {
+            "textId": "completed:seven-choices:5",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:5",
+            "text": "A balanced diet, such as lean meat or protein, fruits and vegetables, whole grains, and staying away from sodas, candy, simple carbohydrates, and saturated fats prevent the “freshman 15” and boost well-being. Exercise – join sports, swim, take stairs; aim for 30-minute walks – aids fat-burning, stress relief, and sleep. Quality sleep is vital. Regular rest enhances test performance, while all-nighters and late nights hurt academic results. Prioritize these habits to balance college life effectively."
+          },
+          {
+            "textId": "completed:seven-choices:6",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:6",
+            "text": "Visit the university health center."
+          },
+          {
+            "textId": "completed:seven-choices:11",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:11",
+            "text": "Give you valuable safety tips about living in your area (especially applicable in an urban setting)."
+          },
+          {
+            "textId": "completed:seven-choices:14",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:14",
+            "text": "Colleges offer work-study jobs, often simple tasks like library duty, letting you earn while studying. Some positions involve paid research with faculty — competitive roles requiring strong academics and mentor-backed reference letters. These opportunities balance income with experience, though research posts demand significant effort."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:2",
+                "start": 57,
+                "end": 79,
+                "quote": "you are in a new place"
+              },
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:2",
+                "start": 85,
+                "end": 100,
+                "quote": "your adult life"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:2",
+                "start": 24,
+                "end": 33,
+                "quote": "来到了一个新的地方"
+              },
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:2",
+                "start": 34,
+                "end": 38,
+                "quote": "成年生活"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:5",
+                "start": 354,
+                "end": 410,
+                "quote": "while all-nighters and late nights hurt academic results"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:5",
+                "start": 137,
+                "end": 151,
+                "quote": "而通宵和熬夜则会损害学业成绩"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:7",
+                "start": 0,
+                "end": 95,
+                "quote": "The university health center will have all sorts of information about staying healthy on campus"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:7",
+                "start": 17,
+                "end": 36,
+                "quote": "还会提供各种关于在校园里保持健康的信息"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:10",
+                "start": 0,
+                "end": 51,
+                "quote": "Escort you to your home or dorm if you feel unsafe."
+              },
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:11",
+                "start": 8,
+                "end": 49,
+                "quote": "especially applicable in an urban setting"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:10",
+                "start": 0,
+                "end": 18,
+                "quote": "在你感到不安全时护送你回家或回宿舍。"
+              },
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:11",
+                "start": 19,
+                "end": 29,
+                "quote": "在城市环境中尤其适用"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:14",
+                "start": 112,
+                "end": 192,
+                "quote": "competitive roles requiring strong academics and mentor-backed reference letters"
+              },
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:14",
+                "start": 253,
+                "end": 293,
+                "quote": "research posts demand significant effort"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:14",
+                "start": 57,
+                "end": 65,
+                "quote": "这类岗位竞争激烈"
+              },
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:14",
+                "start": 107,
+                "end": 120,
+                "quote": "研究岗位需要付出很大的努力"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:2",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:2",
+                "start": 49,
+                "end": 77,
+                "quote": "You have gained independence"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:2",
+                "start": 17,
+                "end": 23,
+                "quote": "你获得了独立"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:5",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:5",
+                "start": 346,
+                "end": 384,
+                "quote": "Regular rest enhances test performance"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:5",
+                "start": 124,
+                "end": 136,
+                "quote": "规律的休息能提高考试表现"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:6",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:6",
+                "start": 0,
+                "end": 34,
+                "quote": "Visit the university health center"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:6",
+                "start": 0,
+                "end": 10,
+                "quote": "去学校的健康中心看看"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:11",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:11",
+                "start": 0,
+                "end": 55,
+                "quote": "Give you valuable safety tips about living in your area"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:11",
+                "start": 0,
+                "end": 18,
+                "quote": "为你提供有关在本地生活的实用安全建议"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:14",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:14",
+                "start": 103,
+                "end": 152,
+                "quote": "Some positions involve paid research with faculty"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:14",
+                "start": 38,
+                "end": 55,
+                "quote": "有些岗位是和教师一起做有报酬的研究"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:seven-choices:4",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence:seven-choices:4",
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:4",
+                "start": 0,
+                "end": 170,
+                "quote": "If you want to succeed in college and learn how to balance work, play, and a thousand different things in between, you’ll need to start getting serious about your health."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:4",
+                "start": 0,
+                "end": 60,
+                "quote": "如果你想在大学里取得成功，学会在学习工作、娱乐以及介于两者之间的千百件事情之间求得平衡，你就需要开始认真对待自己的健康。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:seven-choices:14",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:40"
+            ],
+            "selectedSentenceId": "sentence:seven-choices:14",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:14",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:14",
+                "start": 103,
+                "end": 236,
+                "quote": "Some positions involve paid research with faculty — competitive roles requiring strong academics and mentor-backed reference letters."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation:seven-choices:14",
+                "start": 38,
+                "end": 86,
+                "quote": "有些岗位是和教师一起做有报酬的研究——这类岗位竞争激烈，要求学业成绩优秀，还要有导师写的推荐信。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-nankai-2026-m2:36": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [],
+      "topicClues": [
+        "unlike any other in your life",
+        "you are in a new place",
+        "your adult life",
+        "staring you in the face"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:2",
+        "beforeQuote": "College is a time unlike any other in your life.",
+        "afterQuote": "you are in a new place, and your adult life is gradually staring you in the face."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "You have gained independence",
+          "signalSide": "option",
+          "targetText": "you are in a new place / your adult life",
+          "relation": "选项和空后两个分句都以“你”开头，各说一项进入大学后的新变化，三项排成一串。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "you are in a new place",
+          "signalSide": "context-after",
+          "targetText": "You have gained independence",
+          "relation": "逗号后的分句是列举里的第二项，要求空里先有一项同类的变化。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "unlike any other",
+          "signalSide": "context-before",
+          "targetText": "You have gained independence",
+          "relation": "空前说大学时光与众不同，后面三项具体说明不同在哪里。"
+        }
+      ],
+      "lock": [
+        "you are in a new place",
+        "your adult life"
+      ],
+      "find": {
+        "text": "先看空后：逗号接着 \"you are in a new place\" 和 \"your adult life\"，都在说“你”的新处境，只有 B 也以 You 开头说一项变化，三项并列。",
+        "quotes": [
+          "you are in a new place",
+          "your adult life"
+        ]
+      },
+      "explain": "空前先说大学时光 \"unlike any other\"，这句开了个头，和空后两个分句排成三项，具体说出这段时光新在哪里，也为下文讲怎样过好大学生活铺好背景。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "you are in a new place / your adult life",
+            "optionSide": "You have gained independence",
+            "relation": "三个分句都以“你”作主语，并列列出进入大学后的变化。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "空前先说大学时光 \"unlike any other\"，这句开了个头，和空后两个分句排成三项，具体说出这段时光新在哪里，也为下文讲怎样过好大学生活铺好背景。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "F",
+          "reason": "选项借第 36 题空前的 \"College\"，像是接着谈大学生。但空后 \"you are in a new place\" 和 \"your adult life\" 都以“你”为主语列举变化，F 说的是 \"Most students\" 的共同特点，主语换了，也没说出大学时光新在哪里。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:37": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "Quality sleep is vital",
+        "all-nighters",
+        "late nights",
+        "hurt academic results"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:5",
+        "beforeQuote": "Quality sleep is vital.",
+        "afterQuote": "while all-nighters and late nights hurt academic results."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "while",
+          "signalSide": "context-after",
+          "targetText": "Regular rest enhances test performance / hurt academic results",
+          "relation": "while 在这里表示对比，前半句说好好休息的好处，后半句说熬夜的坏处。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "enhances test performance",
+          "signalSide": "option",
+          "targetText": "hurt academic results",
+          "relation": "提高考试表现和损害学业成绩方向相反，都落在学习成绩上，正好构成对比的两边。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Regular rest",
+          "signalSide": "option",
+          "targetText": "Quality sleep / all-nighters and late nights",
+          "relation": "规律休息承接空前的优质睡眠，又和空后的通宵、熬夜相对。"
+        }
+      ],
+      "lock": [
+        "while",
+        "hurt academic results"
+      ],
+      "find": {
+        "text": "先看空后：\"while\" 引出对比，熬夜 \"hurt academic results\"，空里要说休息对成绩的好处，D 的 \"enhances test performance\" 正好和它相对。",
+        "quotes": [
+          "while",
+          "hurt academic results",
+          "enhances test performance"
+        ]
+      },
+      "explain": "空前只说 \"Quality sleep is vital\"，这句接着说明睡眠为什么重要：它直接影响考试；空后再用熬夜伤成绩从反面印证，一正一反把睡眠这一项讲完。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "all-nighters and late nights hurt academic results",
+            "optionSide": "Regular rest enhances test performance",
+            "relation": "规律休息对熬夜，提高考试表现对损害学业成绩，构成 while 前后的对比。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "空前只说 \"Quality sleep is vital\"，这句接着说明睡眠为什么重要：它直接影响考试；空后再用熬夜伤成绩从反面印证，一正一反把睡眠这一项讲完。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:38": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:38",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [],
+      "topicClues": [
+        "The university health center",
+        "staying healthy on campus",
+        "best doctors",
+        "free vaccines and counseling"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:6",
+        "beforeQuote": "",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "university health center",
+          "signalSide": "option",
+          "targetText": "The university health center",
+          "relation": "小标题里的健康中心就是下一段的主语，原词复现。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "The university health center",
+          "signalSide": "context-after",
+          "targetText": "Visit the university health center",
+          "relation": "下一段从头到尾都在介绍健康中心能提供什么，小标题要点出这个地方。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "staying healthy on campus",
+          "signalSide": "context-after",
+          "targetText": "Visit the university health center",
+          "relation": "在校园里保持健康的信息就是去健康中心能得到的东西。"
+        }
+      ],
+      "lock": [
+        "university health center"
+      ],
+      "find": {
+        "text": "这是小标题，看它下面一段讲什么：下段开头的主语就是 \"The university health center\"，C 原样复现，而且像其他小标题一样以动词开头。",
+        "quotes": [
+          "The university health center"
+        ]
+      },
+      "explain": "上一部分讲吃、动、睡这些要靠自己养成的习惯，这一部分转向学校能给的帮助。小标题先让学生去健康中心，下面再介绍那里的信息、医生和免费疫苗、心理咨询。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "The university health center will have all sorts of information about staying healthy on campus",
+            "optionSide": "Visit the university health center",
+            "relation": "下一段整段介绍健康中心，小标题用同一个名词点题。"
+          }
+        ],
+        "correctOptionLabel": "C",
+        "fitSummary": "上一部分讲吃、动、睡这些要靠自己养成的习惯，这一部分转向学校能给的帮助。小标题先让学生去健康中心，下面再介绍那里的信息、医生和免费疫苗、心理咨询。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "A",
+          "reason": "选项和第 38 题下段开头的 \"the university’s best doctors\" 都提到医生，又以动词开头，像个小标题。但下段开头的主语是 \"The university health center\"，讲的是健康中心能提供的各种信息，医生只是附带一句，A 概括不了这一段。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:39": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:39",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [],
+      "topicClues": [
+        "Escort you to your home or dorm",
+        "if you feel unsafe",
+        "urban setting"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:11",
+        "beforeQuote": "",
+        "afterQuote": "especially applicable in an urban setting"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Give you",
+          "signalSide": "option",
+          "targetText": "Escort you",
+          "relation": "列举的每一条都是安全人员替你做的事，都用动词加 you 开头。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Escort you",
+          "signalSide": "context-before",
+          "targetText": "Give you valuable safety tips",
+          "relation": "上一条是护送，这一条要同样是安全人员的一项职责。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "urban setting",
+          "signalSide": "context-after",
+          "targetText": "living in your area",
+          "relation": "括号说在城市环境中尤其适用，对应选项里在你所在地区生活的安全建议。"
+        }
+      ],
+      "lock": [
+        "Escort you",
+        "urban setting"
+      ],
+      "find": {
+        "text": "上一条 \"Escort you\" 是安全人员要做的事，这一条同样用动词加 you 开头；括号里的 \"urban setting\" 对上 G 的 \"living in your area\"。",
+        "quotes": [
+          "Escort you",
+          "urban setting",
+          "living in your area"
+        ]
+      },
+      "explain": "安全人员的日常职责按条列出：护送、提醒、调查。这一条夹在护送和调查之间，讲平时的防范提醒，括号再补一句：住在城市里的学生尤其用得上。",
+      "distractors": [
+        {
+          "label": "C",
+          "text": "C 也以动词开头，像一条列举，但这里列的是安全人员替你做的事，C 是让你自己去健康中心，也和 \"urban setting\" 无关。",
+          "quotes": [
+            "urban setting"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Escort you ... / urban setting",
+            "optionSide": "Give you valuable safety tips about living in your area",
+            "relation": "和上一条同为安全人员替你做的事，内容又和括号里的城市环境对上。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "安全人员的日常职责按条列出：护送、提醒、调查。这一条夹在护送和调查之间，讲平时的防范提醒，括号再补一句：住在城市里的学生尤其用得上。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "C",
+          "reason": "C 也以动词开头，像一条列举，但这里列的是安全人员替你做的事，C 是让你自己去健康中心，也和 \"urban setting\" 无关。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:40": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "often simple tasks like library duty",
+        "competitive roles",
+        "strong academics",
+        "research posts"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:14",
+        "beforeQuote": "Colleges offer work-study jobs, often simple tasks like library duty, letting you earn while studying.",
+        "afterQuote": "competitive roles requiring strong academics and mentor-backed reference letters. These opportunities balance income with experience, though research posts demand significant effort."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "paid research",
+          "signalSide": "option",
+          "targetText": "research posts",
+          "relation": "选项提到有报酬的研究，空后 research posts 说的就是这类岗位。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "research posts",
+          "signalSide": "context-after",
+          "targetText": "Some positions involve paid research",
+          "relation": "空后说研究岗位很费力，前文必须先出现过研究类岗位。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "competitive roles",
+          "signalSide": "context-after",
+          "targetText": "Some positions",
+          "relation": "破折号后的 competitive roles 解释前面的 Some positions，说明这些岗位竞争激烈。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "often simple tasks",
+          "signalSide": "context-before",
+          "targetText": "Some positions",
+          "relation": "空前说通常是简单工作，Some positions 转到另一类要求更高的岗位。"
+        }
+      ],
+      "lock": [
+        "competitive roles",
+        "research posts"
+      ],
+      "find": {
+        "text": "先看空后：破折号后 \"competitive roles\" 在解释某类岗位，后面又说 \"research posts\"，空里要先出现研究岗位，只有 E 的 \"paid research\" 接得上。",
+        "quotes": [
+          "competitive roles",
+          "research posts",
+          "paid research"
+        ]
+      },
+      "explain": "空前说勤工俭学 \"often simple tasks\"，这句转到另一类要求高的岗位；破折号后说明它们难进，最后用 \"These opportunities\" 把收入、经验和研究的辛苦合起来收住这一段。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "competitive roles / research posts",
+            "optionSide": "Some positions involve paid research with faculty",
+            "relation": "破折号后的岗位说明和末句的研究岗位都要靠这句先引出。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "空前说勤工俭学 \"often simple tasks\"，这句转到另一类要求高的岗位；破折号后说明它们难进，最后用 \"These opportunities\" 把收入、经验和研究的辛苦合起来收住这一段。"
+      },
+      "keyDistractors": []
+    }
+  }
+}

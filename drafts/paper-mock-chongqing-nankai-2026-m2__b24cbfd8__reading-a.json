@@ -1,0 +1,853 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-nankai-2026-m2",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-nankai-2026-m2:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-nankai-2026-m2:reading-a": {
+      "overview": "一组新书推介，介绍四本书：从被遗弃到事业有成的回忆录、揭开海滨小镇黑暗秘密的悬疑小说、记录一位女性帮助边缘女性的回忆录，以及一部奇幻小说，并列出各书的版本、价格和购买渠道。",
+      "fullTranslationZh": "《告别旅馆》\n作者：斯蒂芬·乔恩·汤普森\n九岁时被丢在里诺的一家汽车旅馆里，斯蒂芬·乔恩·汤普森在这部鼓舞人心、充满救赎意味的回忆录中，讲述了自己从寄养家庭一路走到科技行业成功的历程。\n精装本，29.99美元 · 256页 · 回忆录\n可在亚马逊购买。\n作者网站：www.StephenJonThompson.com\n《孤独旅程的终点》\n作者：杰夫·卡宾\n一场反移民运动闹出了人命，律师内德·约翰斯顿必须直面海洋公园镇阳光外表背后的黑暗秘密。\n平装本，13.99美元 · 246页 · 悬疑\n可在亚马逊、巴诺书店、Bookshop.org 和 Books A Million 购买。\n作者网站：www.geoffcabin.com\n《不让一个女人掉队》\n作者：凯特·格兰特\n一本引导人过上有意义生活的励志指南，记录了一位女性帮助边缘女性重获人生机会的历程。书中附有著名印度裔美国医生、作家兼教授亚伯拉罕·韦尔盖塞所作的精彩序言。\n精装本，24.99美元 · 256页 · 回忆录\n可在亚马逊、巴诺书店、Bookshop 和塔吉特购买。\n《巫师与恶魔》\n作者：斯蒂芬·鲍尔\n欢迎来到马丁·莱特索德和凯莱布·赫尔本特的世界。一个带来欢笑，一个带来惊悚，但两者都绝对称得上一个词：奇妙！\nKindle 电子版，1.39美元；平装本，8.99美元；精装本，17.00美元 · 366页 · 奇幻 可在亚马逊购买。\n作者网站：www.stephenballauthor.com",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-a-1",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:10",
+          "sourceText": "When an anti-immigrant campaign turns deadly, attorney Ned Johnston must confront the dark secrets behind the town Oceanic Park’s sunny mask.",
+          "displayText": "When an anti-immigrant campaign turns deadly, attorney Ned Johnston must confront the dark secrets behind the town Oceanic Park’s sunny mask.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:21"
+          ],
+          "translationZh": "当一场反移民运动闹出人命时，律师内德·约翰斯顿必须直面海洋公园镇阳光外表背后的黑暗秘密。",
+          "analysisZh": "主干是 attorney Ned Johnston must confront the dark secrets（律师必须直面黑暗秘密），attorney 是 Ned Johnston 的身份。句首 When 引导时间状语从句，turns deadly 里 turn 是系动词，意为“变得致命”，交代故事的起因。behind the town Oceanic Park’s sunny mask 是介词短语，修饰 secrets；the town 和 Oceanic Park 是同位关系，sunny mask 把小镇光鲜的外表比作一张面具，秘密就藏在面具后面。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 4,
+              "quote": "When"
+            },
+            {
+              "start": 46,
+              "end": 98,
+              "quote": "attorney Ned Johnston must confront the dark secrets"
+            },
+            {
+              "start": 99,
+              "end": 140,
+              "quote": "behind the town Oceanic Park’s sunny mask"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-a-2",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:3",
+          "sourceText": "Left in a Reno motel at age nine, Stephen Jon Thompson recounts his journey from foster care to tech success in this inspiring, redemptive (救赎的) memoir.",
+          "displayText": "Left in a Reno motel at age nine, Stephen Jon Thompson recounts his journey from foster care to tech success in this inspiring, redemptive (救赎的) memoir.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:22"
+          ],
+          "translationZh": "九岁时被丢在里诺的一家汽车旅馆里，斯蒂芬·乔恩·汤普森在这部鼓舞人心、充满救赎意味的回忆录中，讲述了自己从寄养家庭一路走到科技行业成功的历程。",
+          "analysisZh": "主干是 Stephen Jon Thompson recounts his journey（他讲述自己的历程）。句首 Left in a Reno motel at age nine 是过去分词短语作状语，逻辑主语就是 Stephen，表示他“被留下”，交代经历的起点。from foster care to tech success 修饰 journey，用 from … to … 说明历程从哪里走到哪里；in this inspiring, redemptive memoir 说明是在这本回忆录里讲述的。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 32,
+              "quote": "Left in a Reno motel at age nine"
+            },
+            {
+              "start": 34,
+              "end": 75,
+              "quote": "Stephen Jon Thompson recounts his journey"
+            },
+            {
+              "start": 76,
+              "end": 108,
+              "quote": "from foster care to tech success"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:1"
+              ],
+              "start": 0,
+              "end": 6,
+              "quote": "《告别旅馆》"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:2"
+              ],
+              "start": 7,
+              "end": 20,
+              "quote": "作者：斯蒂芬·乔恩·汤普森"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:3"
+              ],
+              "start": 21,
+              "end": 92,
+              "quote": "九岁时被丢在里诺的一家汽车旅馆里，斯蒂芬·乔恩·汤普森在这部鼓舞人心、充满救赎意味的回忆录中，讲述了自己从寄养家庭一路走到科技行业成功的历程。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:4"
+              ],
+              "start": 93,
+              "end": 117,
+              "quote": "精装本，29.99美元 · 256页 · 回忆录"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:5"
+              ],
+              "start": 118,
+              "end": 126,
+              "quote": "可在亚马逊购买。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:6"
+              ],
+              "start": 127,
+              "end": 158,
+              "quote": "作者网站：www.StephenJonThompson.com"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:8"
+              ],
+              "start": 159,
+              "end": 168,
+              "quote": "《孤独旅程的终点》"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:9"
+              ],
+              "start": 169,
+              "end": 177,
+              "quote": "作者：杰夫·卡宾"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:10"
+              ],
+              "start": 178,
+              "end": 221,
+              "quote": "一场反移民运动闹出了人命，律师内德·约翰斯顿必须直面海洋公园镇阳光外表背后的黑暗秘密。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:11"
+              ],
+              "start": 222,
+              "end": 245,
+              "quote": "平装本，13.99美元 · 246页 · 悬疑"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p11",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:12"
+              ],
+              "start": 246,
+              "end": 291,
+              "quote": "可在亚马逊、巴诺书店、Bookshop.org 和 Books A Million 购买。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p12",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:13"
+              ],
+              "start": 292,
+              "end": 315,
+              "quote": "作者网站：www.geoffcabin.com"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p13",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:15"
+              ],
+              "start": 316,
+              "end": 326,
+              "quote": "《不让一个女人掉队》"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p14",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:16"
+              ],
+              "start": 327,
+              "end": 336,
+              "quote": "作者：凯特·格兰特"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p15",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:18"
+              ],
+              "start": 337,
+              "end": 414,
+              "quote": "一本引导人过上有意义生活的励志指南，记录了一位女性帮助边缘女性重获人生机会的历程。书中附有著名印度裔美国医生、作家兼教授亚伯拉罕·韦尔盖塞所作的精彩序言。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p16",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:19"
+              ],
+              "start": 415,
+              "end": 439,
+              "quote": "精装本，24.99美元 · 256页 · 回忆录"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p17",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:20"
+              ],
+              "start": 440,
+              "end": 467,
+              "quote": "可在亚马逊、巴诺书店、Bookshop 和塔吉特购买。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p18",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:21"
+              ],
+              "start": 468,
+              "end": 475,
+              "quote": "《巫师与恶魔》"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p19",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:22"
+              ],
+              "start": 476,
+              "end": 485,
+              "quote": "作者：斯蒂芬·鲍尔"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p20",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:24"
+              ],
+              "start": 486,
+              "end": 540,
+              "quote": "欢迎来到马丁·莱特索德和凯莱布·赫尔本特的世界。一个带来欢笑，一个带来惊悚，但两者都绝对称得上一个词：奇妙！"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p21",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:25"
+              ],
+              "start": 541,
+              "end": 602,
+              "quote": "Kindle 电子版，1.39美元；平装本，8.99美元；精装本，17.00美元 · 366页 · 奇幻 可在亚马逊购买。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p22",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-a:26"
+              ],
+              "start": 603,
+              "end": 633,
+              "quote": "作者网站：www.stephenballauthor.com"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-a-q21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:10",
+                "start": 46,
+                "end": 140,
+                "quote": "attorney Ned Johnston must confront the dark secrets behind the town Oceanic Park’s sunny mask"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p9",
+                "start": 13,
+                "end": 42,
+                "quote": "律师内德·约翰斯顿必须直面海洋公园镇阳光外表背后的黑暗秘密"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-a-q22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:3",
+                "start": 34,
+                "end": 108,
+                "quote": "Stephen Jon Thompson recounts his journey from foster care to tech success"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:18",
+                "start": 42,
+                "end": 121,
+                "quote": "recording one woman’s journey to help marginalized women get a new shot at life"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p3",
+                "start": 17,
+                "end": 70,
+                "quote": "斯蒂芬·乔恩·汤普森在这部鼓舞人心、充满救赎意味的回忆录中，讲述了自己从寄养家庭一路走到科技行业成功的历程"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p15",
+                "start": 18,
+                "end": 40,
+                "quote": "记录了一位女性帮助边缘女性重获人生机会的历程"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-a-q23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:25",
+                "start": 0,
+                "end": 46,
+                "quote": "Kindle, $1.39; Paper, $8.99; Hardcover, $17.00"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p21",
+                "start": 0,
+                "end": 40,
+                "quote": "Kindle 电子版，1.39美元；平装本，8.99美元；精装本，17.00美元"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-a-s1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:21"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:10",
+                "start": 0,
+                "end": 141,
+                "quote": "When an anti-immigrant campaign turns deadly, attorney Ned Johnston must confront the dark secrets behind the town Oceanic Park’s sunny mask."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p9",
+                "start": 0,
+                "end": 43,
+                "quote": "一场反移民运动闹出了人命，律师内德·约翰斯顿必须直面海洋公园镇阳光外表背后的黑暗秘密。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-a-s2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:22"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:3",
+                "start": 0,
+                "end": 152,
+                "quote": "Left in a Reno motel at age nine, Stephen Jon Thompson recounts his journey from foster care to tech success in this inspiring, redemptive (救赎的) memoir."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-a-p3",
+                "start": 0,
+                "end": 71,
+                "quote": "九岁时被丢在里诺的一家汽车旅馆里，斯蒂芬·乔恩·汤普森在这部鼓舞人心、充满救赎意味的回忆录中，讲述了自己从寄养家庭一路走到科技行业成功的历程。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "全文是四则并列的新书推介，每则依次给出书名、作者、一两句内容简介，再列出版本与价格、购买渠道，部分附作者网站。四则之间没有先后推进，读者按需比较内容和价格。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:1",
+            "summary": "第一本书的书名 Hotel Goodbyes。",
+            "function": "标出第一则推介的对象。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:2",
+            "summary": "作者 Stephen Jon Thompson。",
+            "function": "交代作者。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:3",
+            "summary": "作者九岁被遗弃，讲述从寄养家庭到科技行业成功的回忆录。",
+            "function": "介绍书的内容与性质。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:4",
+            "summary": "精装本 29.99 美元，256 页，回忆录。",
+            "function": "给出版本、价格和类别。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:5",
+            "summary": "在亚马逊有售。",
+            "function": "说明购买渠道。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:6",
+            "summary": "作者网站地址。",
+            "function": "补充作者信息。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:8",
+            "summary": "第二本书的书名 A Lonely Journey’s End。",
+            "function": "开启第二则推介。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:9",
+            "summary": "作者 Geoff Cabin。",
+            "function": "交代作者。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:10",
+            "summary": "律师 Ned Johnston 在反移民运动闹出人命后追查小镇的黑暗秘密。",
+            "function": "介绍悬疑小说的情节。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:11",
+            "summary": "平装本 13.99 美元，246 页，悬疑。",
+            "function": "给出版本、价格和类别。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:12",
+            "summary": "在四家书店和网站有售。",
+            "function": "说明购买渠道。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:13",
+            "summary": "作者网站地址。",
+            "function": "补充作者信息。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:15",
+            "summary": "第三本书的书名 No Woman Left Behind。",
+            "function": "开启第三则推介。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:16",
+            "summary": "作者 Kate Grant。",
+            "function": "交代作者。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:18",
+            "summary": "记录一位女性帮助边缘女性的励志回忆录，附名医 Abraham Verghese 的序言。",
+            "function": "介绍书的内容和推荐者。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:19",
+            "summary": "精装本 24.99 美元，256 页，回忆录。",
+            "function": "给出版本、价格和类别。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:20",
+            "summary": "在四家书店有售。",
+            "function": "说明购买渠道。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:21",
+            "summary": "第四本书的书名 Wizards & Demons。",
+            "function": "开启第四则推介。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:22",
+            "summary": "作者 Stephen Ball。",
+            "function": "交代作者。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:24",
+            "summary": "两位主人公的世界，一个逗趣，一个惊悚。",
+            "function": "介绍奇幻小说的看点。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:25",
+            "summary": "电子版 1.39 美元、平装 8.99 美元、精装 17.00 美元，366 页，奇幻，亚马逊有售。",
+            "function": "给出多种版本的价格和购买渠道。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:26",
+            "summary": "作者网站地址。",
+            "function": "补充作者信息。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-nankai-2026-m2:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据 A Lonely Journey’s End 的简介，判断书中主人公要做的事。",
+      "stemTranslationZh": "《孤独旅程的终点》中的主人公将会做什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "反对移民。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "anti-immigrant",
+            "optionText": "Fight against immigration",
+            "matchType": "wordFamily",
+            "relationNote": "选项借了简介里的“反移民的”（anti-immigrant），可那是镇上一场闹出人命的运动，是案子的起因；律师要追查的是小镇背后的秘密，选项却说他本人反对移民。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:10",
+              "quote": "When an anti-immigrant campaign turns deadly",
+              "anchor": "反移民运动闹出人命"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "推广海洋公园镇的旅游业。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Oceanic Park",
+            "optionText": "Oceanic Park",
+            "matchType": "exact",
+            "relationNote": "选项照搬地名 Oceanic Park，再借“阳光的外表”（sunny mask）让人想到海滨旅游；简介说的是这层光鲜外表下藏着黑暗秘密，律师要直面它们，没提推广旅游。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:10",
+              "quote": "the dark secrets behind the town Oceanic Park’s sunny mask",
+              "anchor": "小镇阳光外表下的秘密"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "保护小镇的风景。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Protect the landscape of the town.",
+            "explanation": "简介里的“阳光的外表”（sunny mask）是比喻小镇光鲜的表面，不是在说风景；律师要做的是直面小镇的黑暗秘密，没提保护景观。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "揭开小镇背后的真相。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:10",
+              "quote": "attorney Ned Johnston must confront the dark secrets behind the town Oceanic Park’s sunny mask",
+              "anchor": "律师直面小镇背后的秘密"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "main character",
+          "sourceRole": "stem",
+          "targetText": "When an anti-immigrant campaign turns deadly, attorney Ned Johnston must confront the dark secrets behind the town Oceanic Park’s sunny mask.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:10",
+          "relationType": "locationCue",
+          "targetCue": "attorney Ned Johnston",
+          "sourceZh": "主人公",
+          "targetCueZh": "律师内德·约翰斯顿",
+          "answerText": "must confront the dark secrets behind the town Oceanic Park’s sunny mask",
+          "note": "题干的主人公就是简介里的律师 Ned Johnston。"
+        },
+        {
+          "sourceText": "Uncover the truth behind the town",
+          "sourceRole": "correctOption",
+          "targetText": "confront the dark secrets behind the town Oceanic Park’s sunny mask",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:10",
+          "relationType": "paraphrase",
+          "note": "选项的“小镇背后的真相”就是原文“阳光外表背后的黑暗秘密”（the dark secrets behind … sunny mask）；律师要直面（confront）这些秘密，也就是把真相揭出来，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "对照 Hotel Goodbyes 和 No Woman Left Behind 两本书的介绍，找出两本都具备的特点。",
+      "stemTranslationZh": "《告别旅馆》和《不让一个女人掉队》有什么共同之处？",
+      "locateBy": "options",
+      "locateFindZh": "每项都拿去两本简介里各对一次，两本都成立才算",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它们都有名人推荐。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "With a compelling foreword (序言) by Abraham Verghese, a renowned Indian-American physician, writer and professor.",
+            "sourceHighlight": "a renowned Indian-American physician",
+            "optionText": "They are recommended by a celebrity.",
+            "optionHighlight": "They",
+            "explanation": "名人作序只有 No Woman Left Behind 一本：著名医生 Abraham Verghese 为它写了序言（foreword）；Hotel Goodbyes 的介绍没提有谁推荐，算不上两本共有。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:18",
+              "quote": "With a compelling foreword (序言) by Abraham Verghese, a renowned Indian-American physician, writer and professor.",
+              "anchor": "名人作序"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它们的作者共用同一个网站。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "website",
+            "optionText": "website",
+            "matchType": "exact",
+            "relationNote": "选项借了介绍里的“作者网站”（Author’s website）一行；可这两本里只有 Hotel Goodbyes 有这一行，列的是作者本人的网址；No Woman Left Behind 没列任何网站，更谈不上同一个。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:6",
+              "quote": "Author’s website: www.StephenJonThompson.com",
+              "anchor": "Hotel Goodbyes 的作者网站"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它们的主人公都在年幼时被遗弃。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Left in a Reno motel at age nine, Stephen Jon Thompson recounts his journey from foster care to tech success in this inspiring, redemptive (救赎的) memoir.",
+            "sourceEntity": "Stephen Jon Thompson",
+            "optionText": "Their heroes were abandoned young.",
+            "optionEntity": "Their heroes",
+            "explanation": "九岁被丢在汽车旅馆（Left in a Reno motel at age nine）只是 Hotel Goodbyes 作者本人的遭遇；No Woman Left Behind 写一位女性去帮助别的女性，没说她小时候被遗弃。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:3",
+              "quote": "Left in a Reno motel at age nine",
+              "anchor": "九岁被留在汽车旅馆"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它们都聚焦于个人的人生历程。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:3",
+              "quote": "Stephen Jon Thompson recounts his journey from foster care to tech success",
+              "anchor": "作者讲述自己的历程"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:18",
+              "quote": "recording one woman’s journey to help marginalized women get a new shot at life",
+              "anchor": "记录一位女性的历程"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "They focus on personal journeys",
+          "sourceRole": "correctOption",
+          "targetText": "recounts his journey from foster care to tech success",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:3",
+          "relationType": "paraphrase",
+          "note": "两本各落一处：Hotel Goodbyes 讲作者本人从寄养家庭到科技行业成功的经历（his journey），No Woman Left Behind 记录一位女性帮助边缘女性的历程（one woman’s journey）；两本写的都是一个人的人生历程，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "比较四本书各版本的标价，找出最便宜的阅读选择。",
+      "stemTranslationZh": "哪本书提供了最便宜的阅读选择？",
+      "locateBy": "options",
+      "locateFindZh": "每本书取它最便宜的版本，四个价钱比大小",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "《告别旅馆》",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Hardcover, $29.99 * 256 Pages * Memoir",
+            "sourceEntity": "$29.99",
+            "optionText": "Hotel Goodbyes",
+            "optionEntity": "Hotel Goodbyes",
+            "explanation": "Hotel Goodbyes 只有精装本，标价 29.99 美元，是四本里最贵的，比 Wizards & Demons 电子版的 1.39 美元高出许多。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:4",
+              "quote": "Hardcover, $29.99 * 256 Pages * Memoir",
+              "anchor": "精装 29.99 美元"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "《孤独旅程的终点》",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Paper, $13.99 * 246 Pages * Mystery",
+            "sourceEntity": "$13.99",
+            "optionText": "A Lonely Journey’s End",
+            "optionEntity": "A Lonely Journey’s End",
+            "explanation": "A Lonely Journey’s End 只有平装本，13.99 美元；Wizards & Demons 光平装本就只要 8.99 美元，电子版更只要 1.39 美元。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:11",
+              "quote": "Paper, $13.99 * 246 Pages * Mystery",
+              "anchor": "平装 13.99 美元"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "《巫师与恶魔》",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:25",
+              "quote": "Kindle, $1.39; Paper, $8.99; Hardcover, $17.00",
+              "anchor": "Kindle 电子版 1.39 美元"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "《不让一个女人掉队》",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Hardcover, $24.99 * 256 Pages * Memoir",
+            "sourceEntity": "$24.99",
+            "optionText": "No Woman Left Behind",
+            "optionEntity": "No Woman Left Behind",
+            "explanation": "No Woman Left Behind 只有精装本，标价 24.99 美元，远高于 Wizards & Demons 电子版的 1.39 美元。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:19",
+              "quote": "Hardcover, $24.99 * 256 Pages * Memoir",
+              "anchor": "精装 24.99 美元"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Wizards & Demons",
+          "sourceRole": "correctOption",
+          "targetText": "Kindle, $1.39; Paper, $8.99; Hardcover, $17.00",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:25",
+          "relationType": "calculation",
+          "note": "选项是书名，要把四本书各自最便宜的版本比一比：Hotel Goodbyes 29.99 美元，A Lonely Journey’s End 13.99 美元，No Woman Left Behind 24.99 美元，Wizards & Demons 的电子版（Kindle）只要 1.39 美元，最便宜，选 C。"
+        }
+      ]
+    }
+  }
+}

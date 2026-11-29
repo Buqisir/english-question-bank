@@ -1,0 +1,126 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Lisa,\nI’m thrilled to hear that you’ve received interview opportunities from two prestigious universities. Congratulations! I can totally understand why you feel torn. You have worked hard for both schools, so giving up either one must feel like a real loss.\n\nMy advice is to choose the one that fits your future better. First, compare what each university offers in the major you love, such as its teachers and chances to do research. Then imagine studying there for four years and ask yourself which campus excites you more. Talking it over with your parents and teachers will also help, as they know you well.\n\nOnce you decide, don’t look back. Put all your energy into preparing for that interview. I’m sure you’ll shine! Let me know your choice.\n\nBest wishes,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "给好友的建议信，沿用题面给出的称呼、首句和落款",
+        "personTense": "第一人称，以一般现在时为主，提建议时用祈使句和将来时",
+        "readerTone": "写给正在纠结的好朋友，语气亲切、体贴，建议说得直接",
+        "goal": "先让 Lisa 感到被理解，再给她一个可以照着做的选择办法"
+      },
+      "taskRequires": [
+        "对 Lisa 的纠结表示理解",
+        "给出如何在两所大学中做选择的建议"
+      ],
+      "thisEssayChooses": "先祝贺并说出她纠结的原因（两所都是她努力争取来的）；建议以哪所更适合自己的未来为标准，具体做法是比较专业的师资和研究机会、设想四年的大学生活、和父母老师商量；结尾劝她选定后专心准备面试。"
+    },
+    "standard": {
+      "essay": "Dear Lisa,\nI’m thrilled to hear that you’ve received interview opportunities from two prestigious universities. Congratulations! I can totally understand why you feel torn. You have worked hard for both schools, so giving up either one must feel like a real loss.\n\nMy advice is to choose the one that fits your future better. First, compare what each university offers in the major you love, such as its teachers and chances to do research. Then imagine studying there for four years and ask yourself which campus excites you more. Talking it over with your parents and teachers will also help, as they know you well.\n\nOnce you decide, don’t look back. Put all your energy into preparing for that interview. I’m sure you’ll shine! Let me know your choice.\n\nBest wishes,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "对她表示理解",
+          "quote": "I can totally understand why you feel torn."
+        },
+        {
+          "point": "给出选择建议",
+          "quote": "My advice is to choose the one that fits your future better."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "接在给定首句后面，先祝贺，再表示理解，完成第一个要点。",
+          "items": [
+            {
+              "quote": "I can totally understand why you feel torn.",
+              "explain": "feel torn 是“左右为难、心里被撕成两半”，正好说出 Lisa 的状态；用 understand why 表明我懂的是她为什么纠结，而不是泛泛地说 I understand you。"
+            },
+            {
+              "quote": "You have worked hard for both schools, so giving up either one must feel like a real loss.",
+              "explain": "把理解落到具体原因上：两所都是她努力得来的，放弃哪一所都可惜。must feel like 是推测她的感受，语气体贴而不武断。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "主体段，先给出选择标准，再分步骤说怎么做，完成第二个要点。",
+          "items": [
+            {
+              "quote": "My advice is to choose the one that fits your future better.",
+              "explain": "段首一句先亮出核心建议：看哪所更适合自己的未来。读者一读就知道这段要说什么，后面的步骤都围绕它展开。"
+            },
+            {
+              "quote": "First, compare what each university offers in the major you love, such as its teachers and chances to do research.",
+              "explain": "把“比较一下”说成能动手做的事：比专业里的老师和研究机会。such as 举出具体比较项，比只说 think carefully 有用得多。"
+            },
+            {
+              "quote": "Then imagine studying there for four years and ask yourself which campus excites you more.",
+              "explain": "First 和 Then 排出先后顺序；第二步从理性比较转到自己的感受，让建议更完整，也更像朋友会说的话。"
+            },
+            {
+              "quote": "Talking it over with your parents and teachers will also help, as they know you well.",
+              "explain": "再补一个办法，并用 as 引出理由：父母老师了解她。talk it over 是“商量一下”的地道说法。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "收尾，劝她做完决定就专心准备，并表达信心。",
+          "items": [
+            {
+              "quote": "Once you decide, don’t look back.",
+              "explain": "从“怎么选”推进到“选完怎么办”，帮她放下另一所学校的遗憾；don’t look back 短而有力。"
+            },
+            {
+              "quote": "Let me know your choice.",
+              "explain": "结尾请她告诉我结果，信件有来有回，也显出朋友间的关心。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "feel torn",
+          "function": "形容在两个选项之间左右为难，用来表示理解对方的纠结，比 feel confused 更准确。"
+        },
+        {
+          "expression": "fit your future better",
+          "function": "给出选择标准，把建议从“哪所更有名”转到“哪所更适合你”。"
+        },
+        {
+          "expression": "talk it over with sb.",
+          "function": "建议她和身边的人商量，口语化，适合朋友之间的书信。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Lisa,\nI’m thrilled to hear that you’ve received interview opportunities from two prestigious universities. What a big achievement! I can totally see why you’re torn, though. You’ve worked so hard for both, and letting either one go must feel like losing something precious.\n\nIf I were you, I would let your future plans make the call. Sit down and list what each university can offer in the field you love: the courses, the professors and the chances to do real research. Then picture yourself on each campus four years from now and ask which one makes you more excited. It’s also worth talking it through with your parents and teachers, who know your strengths better than anyone.\n\nOnce you’ve made up your mind, don’t look back. Pour all your energy into preparing for that one interview, and I’m sure you’ll shine just as you always do. Keep me posted!\n\nBest wishes,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "对她表示理解",
+          "quote": "I can totally see why you’re torn, though."
+        },
+        {
+          "point": "给出选择建议",
+          "quote": "If I were you, I would let your future plans make the call."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "letting either one go must feel like losing something precious",
+          "explain": "let ... go 比 give up 更有不舍的味道，losing something precious 把“可惜”写得更具体，理解显得更贴心。"
+        },
+        {
+          "quote": "If I were you, I would let your future plans make the call.",
+          "explain": "用虚拟语气提建议，比 My advice is 更委婉；make the call 是“拍板决定”，让“未来规划”来拍板，表达更地道。"
+        },
+        {
+          "quote": "the courses, the professors and the chances to do real research",
+          "explain": "冒号后一口气列出三项可比较的内容，比标准版的 such as 更具体，Lisa 拿到就能列表对照。"
+        }
+      ]
+    }
+  }
+}

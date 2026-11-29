@@ -1,0 +1,1111 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-nankai-2026-m2",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: Hi, are you on your way to work?\nM: No, I don’t catch this bus to work. I have a day off, so I’m going to the park to get some fresh air.\nW: I see. Oh, it’s my stop. We’ll have to catch up for a chat sometime. (1)",
+      "translationZh": "嗨，你这是去上班吗？\n不是，我上班不坐这趟车。我今天休息，要去公园呼吸点新鲜空气。\n这样啊。哦，我到站了。我们改天得找时间好好聊聊。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "女士和男士在公交车上偶遇，男士说自己今天休假要去公园，两人简短寒暄。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "嗨，你这是去上班吗？"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "不是，我上班不坐这趟车。"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "我今天休息，要去公园呼吸点新鲜空气。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "这样啊。"
+        },
+        {
+          "id": "listening-text-1:5",
+          "zh": "哦，我到站了。"
+        },
+        {
+          "id": "listening-text-1:6",
+          "zh": "我们改天得找时间好好聊聊。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "M: Do you have these shoes in size 42?\nW: We just sold the last pair of your size, but I can ask our manager to check if they have any left in our other shops.\nM: I need two, please. My brother also likes the design.",
+      "translationZh": "这双鞋有42码的吗？\n您这个码的最后一双刚卖掉了，不过我可以请经理查一下我们其他分店还有没有货。\n麻烦要两双。我兄弟也喜欢这个款式。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "男士在鞋店想买一款42码的鞋，女士说这个码刚卖完，答应帮他查查其他分店。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "这双鞋有42码的吗？"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "您这个码的最后一双刚卖掉了，不过我可以请经理查一下我们其他分店还有没有货。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "麻烦要两双。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "我兄弟也喜欢这个款式。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: I was reading in a newspaper about some robotaxis in China. (3)\nM: Yes, I saw those on TV. Do they have to have a driver?\nW: That’s a very good question. I will have to check that on the Internet.",
+      "translationZh": "我之前在报纸上读到一篇讲中国无人驾驶出租车的报道。\n是的，我在电视上看到过。车上必须有司机吗？\n这个问题问得好。我得上网查一查。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "科学与技术",
+        "subtopic": "科技发展"
+      },
+      "summaryZh": "两人聊起中国的无人驾驶出租车，男士问车上是否需要司机，女士打算去查一查。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "我之前在报纸上读到一篇讲中国无人驾驶出租车的报道。"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "是的，我在电视上看到过。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "车上必须有司机吗？"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "这个问题问得好。"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "我得上网查一查。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "M: Julie says she’ll be spending most of Sunday packing her suitcase. She starts university the following day. (4)\nW: Don’t you think she should travel there on Saturday to give her some time to get used to the place?\nM: They allow students to settle in during the first week.",
+      "translationZh": "朱莉说她周日大部分时间都要收拾行李。第二天她就开始上大学了。\n你不觉得她应该周六就过去，好给自己一些时间适应那里吗？\n学校允许学生在第一周慢慢安顿下来。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "男士说朱莉正准备去上大学，女士建议她早点动身去适应，男士说学校第一周可以慢慢安顿。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "朱莉说她周日大部分时间都要收拾行李。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "第二天她就开始上大学了。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "你不觉得她应该周六就过去，好给自己一些时间适应那里吗？"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "学校允许学生在第一周慢慢安顿下来。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: Look how big the trees are this year! They have really grown rapidly.\nM: Yes. I’m so glad we planted so many of them. They will remove a lot of carbon dioxide from the air.\nW: Maybe we could plant some more this year to better help the environment.",
+      "translationZh": "看今年这些树长得多高大啊！它们长得真快。\n是啊。真高兴我们种了这么多树。它们会清除空气中的大量二氧化碳。\n也许我们今年可以再多种一些，更好地保护环境。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "环境保护",
+        "subtopic": "人与环境"
+      },
+      "summaryZh": "两人看着自己种下的树长得很快，聊到树能吸收二氧化碳，女士提议今年再多种一些。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "看今年这些树长得多高大啊！"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "它们长得真快。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "是啊。"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "真高兴我们种了这么多树。"
+        },
+        {
+          "id": "listening-text-5:5",
+          "zh": "它们会清除空气中的大量二氧化碳。"
+        },
+        {
+          "id": "listening-text-5:6",
+          "zh": "也许我们今年可以再多种一些，更好地保护环境。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "M: It’s so disappointing that Germany was knocked out early again in the World Cup. (6)\nW: Yes, it was such a pity that my national team couldn’t reach the final. But I still love the game.\nM: So who were you supporting besides Germany?\nW: Well, my dad is French, so they’re always my second team.\nM: I like the French team as well, but I seldom had time to watch their games. I had only watched two of their games before the final against Argentina, and I watched the final together with my family. (7)\nW: Well, although they lost in the final, I’m still proud of them. It was a wonderful game!",
+      "translationZh": "真让人失望，德国队在世界杯上又早早被淘汰了。\n是啊，我们国家队没能进决赛，太可惜了。不过我还是很喜欢足球。\n那除了德国队，你还支持哪支队？\n嗯，我爸爸是法国人，所以法国队一直是我的第二支持队。\n我也喜欢法国队，但我很少有时间看他们的比赛。在对阵阿根廷的决赛之前，我只看过他们两场比赛，决赛是和家人一起看的。\n嗯，虽然他们决赛输了，我还是为他们骄傲。那是一场精彩的比赛！",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "大型体育赛事"
+      },
+      "summaryZh": "两人聊世界杯，先说德国队又早早出局，后来谈到法国队和男士看比赛的经历。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "真让人失望，德国队在世界杯上又早早被淘汰了。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "是啊，我们国家队没能进决赛，太可惜了。"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "不过我还是很喜欢足球。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "那除了德国队，你还支持哪支队？"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "嗯，我爸爸是法国人，所以法国队一直是我的第二支持队。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "我也喜欢法国队，但我很少有时间看他们的比赛。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "在对阵阿根廷的决赛之前，我只看过他们两场比赛，决赛是和家人一起看的。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "嗯，虽然他们决赛输了，我还是为他们骄傲。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "那是一场精彩的比赛！"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9"
+      ],
+      "transcript": "W: I love this painting. (8) Don’t you? The colors are fantastic.\nM: I agree. I actually saw a picture of it in a magazine. But this one looks so big.\nW: Yes, that’s the surprising thing about seeing paintings in real life. They’re often much bigger or smaller than you’ve imagined.\nM: Right. It really is beautiful, but I don’t truly understand what the artist is trying to say.\nW: You have a good point here. How can we find out what it means? Now that you’ve mentioned it, I really want to know. (8)\nM: We can ask the staff here. Maybe they would know.\nW: Or we could get an audio guide! (9) They have some at the ticket office. That would tell us all about each painting.\nM: Yes. We should have gotten one when we came in.",
+      "translationZh": "我好喜欢这幅画。你不喜欢吗？颜色太棒了。\n我同意。其实我在一本杂志上见过这幅画的图片。不过眼前这幅看起来好大。\n是啊，这就是亲眼看画让人意外的地方。真画常常比你想象的大得多或小得多。\n没错。它确实很美，但我不太明白画家想表达什么。\n你说到点子上了。我们怎么才能弄清它的含义呢？你这么一说，我真的很想知道。\n我们可以问问这里的工作人员。也许他们知道。\n或者我们可以拿一个语音导览器！售票处就有。它会把每幅画的情况都告诉我们。\n对。我们进来的时候就该拿一个。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "绘画领域的代表性作品和人物"
+      },
+      "summaryZh": "两人在美术馆看一幅画，聊了画的颜色和大小，又商量怎样进一步了解这幅画。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "我好喜欢这幅画。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "你不喜欢吗？"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "颜色太棒了。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "我同意。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "其实我在一本杂志上见过这幅画的图片。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "不过眼前这幅看起来好大。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "是啊，这就是亲眼看画让人意外的地方。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "真画常常比你想象的大得多或小得多。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "没错。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "它确实很美，但我不太明白画家想表达什么。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "你说到点子上了。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "我们怎么才能弄清它的含义呢？"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "你这么一说，我真的很想知道。"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "我们可以问问这里的工作人员。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "也许他们知道。"
+        },
+        {
+          "id": "listening-text-7:16",
+          "zh": "或者我们可以拿一个语音导览器！"
+        },
+        {
+          "id": "listening-text-7:17",
+          "zh": "售票处就有。"
+        },
+        {
+          "id": "listening-text-7:18",
+          "zh": "它会把每幅画的情况都告诉我们。"
+        },
+        {
+          "id": "listening-text-7:19",
+          "zh": "对。"
+        },
+        {
+          "id": "listening-text-7:20",
+          "zh": "我们进来的时候就该拿一个。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:10",
+        "question:listening:11",
+        "question:listening:12"
+      ],
+      "transcript": "M: If I suggest something, will you promise to think carefully about it?\nW: What is it?\nM: I think we should stop eating meat. (12)\nW: Completely?\nM: Yes. It’s bad for the environment and our health. Also, it’s unfair to animals. Plus, these days there are so many other choices.\nW: Exactly. Remember when we went out to dinner last year on our wedding anniversary? We both chose non-meat options on the menu.\nM: Yes, and we really enjoyed them.\nW: Some of the people I work with don’t eat meat. I sometimes see the food they’re eating, and it makes my mouth water.\nM: They say that cows produce as much pollution as cars. I was shocked when I first heard that.\nW: Yes, it’s surprising. But really, it’s the unkind way of producing meat that I don’t like. There is no need for animals to die just to feed me.\nM: People who don’t eat meat are usually healthier as well. They get vitamins and have fewer heart problems.\nW: Shall we do it then? Are we agreed? (12)\nM: Yes, let’s give it a try.",
+      "translationZh": "如果我提个建议，你能答应认真考虑一下吗？\n什么建议？\n我觉得我们应该不再吃肉了。\n完全不吃？\n对。吃肉对环境和我们的健康都不好。而且，这对动物不公平。再说，现在有那么多别的选择。\n没错。还记得去年结婚纪念日我们出去吃晚饭吗？我们俩点的都是菜单上的素食。\n记得，而且我们都很喜欢。\n我有些同事不吃肉。我有时看到他们吃的东西，馋得直流口水。\n听说牛造成的污染和汽车一样多。我第一次听说的时候很震惊。\n是啊，真让人吃惊。不过说真的，我不喜欢的是生产肉类的方式太残忍。没必要为了让我吃饱就让动物去死。\n不吃肉的人通常也更健康。他们能摄取维生素，心脏问题也更少。\n那我们就这么办？说定了？\n好，我们试试吧。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "健康的生活方式"
+      },
+      "summaryZh": "男士向女士提出一个关于饮食的建议，两人从环境、健康和动物几方面展开讨论。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "如果我提个建议，你能答应认真考虑一下吗？"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "什么建议？"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "我觉得我们应该不再吃肉了。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "完全不吃？"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "对。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "吃肉对环境和我们的健康都不好。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "而且，这对动物不公平。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "再说，现在有那么多别的选择。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "没错。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "还记得去年结婚纪念日我们出去吃晚饭吗？"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "我们俩点的都是菜单上的素食。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "记得，而且我们都很喜欢。"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "我有些同事不吃肉。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "我有时看到他们吃的东西，馋得直流口水。"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "听说牛造成的污染和汽车一样多。"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "我第一次听说的时候很震惊。"
+        },
+        {
+          "id": "listening-text-8:17",
+          "zh": "是啊，真让人吃惊。"
+        },
+        {
+          "id": "listening-text-8:18",
+          "zh": "不过说真的，我不喜欢的是生产肉类的方式太残忍。"
+        },
+        {
+          "id": "listening-text-8:19",
+          "zh": "没必要为了让我吃饱就让动物去死。"
+        },
+        {
+          "id": "listening-text-8:20",
+          "zh": "不吃肉的人通常也更健康。"
+        },
+        {
+          "id": "listening-text-8:21",
+          "zh": "他们能摄取维生素，心脏问题也更少。"
+        },
+        {
+          "id": "listening-text-8:22",
+          "zh": "那我们就这么办？"
+        },
+        {
+          "id": "listening-text-8:23",
+          "zh": "说定了？"
+        },
+        {
+          "id": "listening-text-8:24",
+          "zh": "好，我们试试吧。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:13",
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: I’m reading a really good book at the moment. The story is not that interesting, but it’s so well-written that I can’t stop reading it. I’m sure you’ll like it.\nM: Really? What’s it about?\nW: I suppose you could say it’s a romance. I know you prefer adventure stories, but I think you should give this one a chance.\nM: How did you find out about it?\nW: One of the other teachers at work told me about it. She said she had borrowed all this writer’s books from the library. She likes him so much.\nM: What’s the writer called?\nW: It’s a Japanese name. I can’t remember it.\nM: Well, can you lend it to me when you’ve finished it? (15)\nW: Yes, of course. Actually, I just have about five pages left. I’ll finish it soon, and then I’ll leave it here in your study before I go back home. (16)\nM: Oh, no rush. I’m reading a non-fiction book at the moment about the history of the railways.\nW: That doesn’t sound like something I’d like.\nM: No, it is a bit heavy going, but I’m halfway through, so I’m determined to finish it. It usually takes me about two weeks to finish a book, but I’ve been reading this one twice as long as that.",
+      "translationZh": "我最近在读一本特别好的书。故事情节没那么有趣，但写得太好了，我都停不下来。我相信你会喜欢的。\n是吗？讲的是什么？\n我想可以说是一部爱情小说吧。我知道你更喜欢冒险故事，不过我觉得你应该给这本书一个机会。\n你是怎么知道这本书的？\n单位里另一位老师跟我说的。她说她从图书馆借过这位作家所有的书。她特别喜欢他。\n这位作家叫什么名字？\n是个日本名字。我记不起来了。\n那你读完以后能借给我吗？\n当然可以。其实我只剩大约五页了。我很快就能读完，回家前就把它放在你书房里。\n哦，不着急。我现在在读一本讲铁路历史的非虚构类书。\n这听起来不像我会喜欢的书。\n是啊，读起来有点吃力，但我已经读了一半，所以下决心要读完。我读完一本书通常要两周左右，可这本我已经读了两倍的时间了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士向男士推荐自己正在读的一本小说，两人又聊到这本书的来历和男士在读的书。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "我最近在读一本特别好的书。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "故事情节没那么有趣，但写得太好了，我都停不下来。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "我相信你会喜欢的。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "是吗？"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "讲的是什么？"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "我想可以说是一部爱情小说吧。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "我知道你更喜欢冒险故事，不过我觉得你应该给这本书一个机会。"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "你是怎么知道这本书的？"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "单位里另一位老师跟我说的。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "她说她从图书馆借过这位作家所有的书。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "她特别喜欢他。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "这位作家叫什么名字？"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "是个日本名字。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "我记不起来了。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "那你读完以后能借给我吗？"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "当然可以。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "其实我只剩大约五页了。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "我很快就能读完，回家前就把它放在你书房里。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "哦，不着急。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "我现在在读一本讲铁路历史的非虚构类书。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "这听起来不像我会喜欢的书。"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "是啊，读起来有点吃力，但我已经读了一半，所以下决心要读完。"
+        },
+        {
+          "id": "listening-text-9:23",
+          "zh": "我读完一本书通常要两周左右，可这本我已经读了两倍的时间了。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "History was made on the 30th of November 2022 as China briefly had six astronauts in space. The Shenzhou 15 spacecraft arrived to take over from the previous team, who had been living and working on the Tiangong space station for six months. During this time, the three-person Shenzhou 14 team managed the arrival of two new units to Tiangong. This required them to take three dangerous spacewalks to ensure everything was working correctly. The meeting was a cause for celebration. Chen Dong, leader of the Shenzhou 14 team, with co-workers Liu Yang and Cai Xuzhe, welcomed new arrivals Fei Junlong, Deng Qingming and Zhang Lu with hugs and big smiles. They then took photos and made a video to send home. (18) The two teams spent five days together before the Shenzhou 14 team safely returned to Earth on the 4th of December. The Shenzhou 15 team have the oldest average age of any team before them, but also plenty of experience. In 2005, Fei was a member of Shenzhou 6, the second human spaceflight of the Chinese space program (20). Deng was a member of China’s first group of trained astronauts. And Zhang has been training for 12 years. He had dreamed of becoming a professional singer, but now he is looking forward to singing in space!",
+      "translationZh": "2022年11月30日，中国创造了历史：一度有六名航天员同时在太空中。神舟十五号飞船抵达，接替此前已在天宫空间站生活和工作了六个月的乘组。在此期间，神舟十四号三人乘组负责迎接了两个新舱段与天宫对接。为此，他们进行了三次危险的出舱活动，以确保一切运转正常。这次会面值得庆祝。神舟十四号指令长陈冬和队友刘洋、蔡旭哲，用拥抱和灿烂的笑容欢迎新到的费俊龙、邓清明和张陆。随后他们拍了照，还录了一段视频发回家。两个乘组共同度过了五天，之后神舟十四号乘组于12月4日安全返回地球。神舟十五号乘组的平均年龄比之前所有乘组都大，但经验也很丰富。2005年，费俊龙是神舟六号的成员，那是中国载人航天工程的第二次载人飞行。邓清明是中国第一批受训航天员中的一员。张陆已经训练了12年。他曾梦想成为一名职业歌手，而现在他期待着在太空中唱歌！",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "科学与技术",
+        "subtopic": "科技发展"
+      },
+      "summaryZh": "讲述2022年底神舟十四号与神舟十五号乘组在天宫空间站会面交接的经过，并介绍新乘组成员。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "2022年11月30日，中国创造了历史：一度有六名航天员同时在太空中。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "神舟十五号飞船抵达，接替此前已在天宫空间站生活和工作了六个月的乘组。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "在此期间，神舟十四号三人乘组负责迎接了两个新舱段与天宫对接。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "为此，他们进行了三次危险的出舱活动，以确保一切运转正常。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "这次会面值得庆祝。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "神舟十四号指令长陈冬和队友刘洋、蔡旭哲，用拥抱和灿烂的笑容欢迎新到的费俊龙、邓清明和张陆。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "随后他们拍了照，还录了一段视频发回家。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "两个乘组共同度过了五天，之后神舟十四号乘组于12月4日安全返回地球。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "神舟十五号乘组的平均年龄比之前所有乘组都大，但经验也很丰富。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "2005年，费俊龙是神舟六号的成员，那是中国载人航天工程的第二次载人飞行。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "邓清明是中国第一批受训航天员中的一员。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "张陆已经训练了12年。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "他曾梦想成为一名职业歌手，而现在他期待着在太空中唱歌！"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "女士接下来要做什么？",
+      "optionTranslationsZh": {
+        "A": "去公园。",
+        "B": "进办公室。",
+        "C": "下公交车。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Oh, it’s my stop."
+      },
+      "reasonZh": "男士提到两人坐的是这趟公交车（this bus），女士说自己到站了（it’s my stop），到站就要下车，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "去公园（going to the park）是男士今天休假的安排，女士说的是自己到站了。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "女士可能是什么人？",
+      "optionTranslationsZh": {
+        "A": "店长。",
+        "B": "女售货员。",
+        "C": "鞋子设计师。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "We just sold the last pair of your size, but I can ask our manager to check if they have any left in our other shops."
+      },
+      "reasonZh": "女士接待顾客，告诉他这个码刚卖完，还说要去请经理查货（ask our manager），可见她是店里的售货员，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "经理（our manager）是女士要去请来帮忙的人，她自己不是经理。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "款式（the design）是男士说他兄弟也喜欢这双鞋，与女士的身份无关。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "女士是从哪里得知无人驾驶出租车的？",
+      "optionTranslationsZh": {
+        "A": "在电视上。",
+        "B": "在报纸上。",
+        "C": "在网上。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I was reading in a newspaper about some robotaxis in China."
+      },
+      "reasonZh": "女士直接说是在报纸上（in a newspaper）读到的，选项沿用原词，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "电视（on TV）是男士看到这类出租车的地方，不是女士。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "上网（on the Internet）是女士之后打算去查有没有司机，不是她最初得知的地方。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "朱莉什么时候开始上大学？",
+      "optionTranslationsZh": {
+        "A": "周一。",
+        "B": "周日。",
+        "C": "周六。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "She starts university the following day."
+      },
+      "reasonZh": "男士先说朱莉周日（Sunday）要收拾行李，接着说她第二天（the following day）开学，周日的第二天是周一，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "周日（most of Sunday）是朱莉收拾行李的日子，开学还要再过一天。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "周六（on Saturday）只是女士建议她提前动身的时间，不是开学的日子。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "男士感觉怎么样？",
+      "optionTranslationsZh": {
+        "A": "惊讶。",
+        "B": "后悔。",
+        "C": "高兴。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’m so glad we planted so many of them."
+      },
+      "reasonZh": "“高兴”就是男士说的很庆幸（so glad）当初种了这么多树，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "感叹树长得这么快（grown rapidly）的是女士，男士接话说的是高兴，不是惊讶。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士是哪国人？",
+      "optionTranslationsZh": {
+        "A": "德国。",
+        "B": "阿根廷。",
+        "C": "法国。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Yes, it was such a pity that my national team couldn’t reach the final."
+      },
+      "reasonZh": "男士先说德国队（Germany）早早出局，女士接着说她的国家队（my national team）没进决赛，可见她是德国人，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "阿根廷（Argentina）是法国队决赛的对手，和女士的国籍无关。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "法国人（French）是女士的爸爸，法国队只是她的第二支持队（my second team）。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "男士总共看过法国队几场比赛？",
+      "optionTranslationsZh": {
+        "A": "一场。",
+        "B": "两场。",
+        "C": "三场。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I had only watched two of their games before the final against Argentina, and I watched the final together with my family."
+      },
+      "reasonZh": "男士说决赛前只看过两场（two of their games），决赛又和家人一起看了（watched the final），2 + 1 = 3 场，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "两场（two of their games）只是决赛之前看的场数，还要加上和家人一起看的那场决赛。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "两人都觉得这幅画的哪一点让人困惑？",
+      "optionTranslationsZh": {
+        "A": "它的颜色。",
+        "B": "它的含义。",
+        "C": "它的大小。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "It really is beautiful, but I don’t truly understand what the artist is trying to say."
+      },
+      "reasonZh": "男士说不明白画家想表达什么（what the artist is trying to say），女士接着问怎样弄清它的含义（what it means），两人都不懂的是含义，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "颜色（The colors are fantastic）是女士称赞的地方，不是让人困惑的地方。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "画比想象中大（looks so big）只是让男士觉得意外，两人看不懂的不是尺寸。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士建议做什么？",
+      "optionTranslationsZh": {
+        "A": "问工作人员。",
+        "B": "看杂志。",
+        "C": "拿一个语音导览器。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Or we could get an audio guide!"
+      },
+      "reasonZh": "女士说可以去拿一个语音导览器（get an audio guide），选项沿用原词，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "问工作人员（ask the staff）是男士的提议，女士用“或者”（Or）提出了另一个办法。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "杂志（in a magazine）是男士以前见到这幅画图片的地方，不是女士的建议。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "两人最可能是什么关系？",
+      "optionTranslationsZh": {
+        "A": "同事。",
+        "B": "夫妻。",
+        "C": "朋友。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Remember when we went out to dinner last year on our wedding anniversary?"
+      },
+      "reasonZh": "女士提起两人去年一起过结婚纪念日（our wedding anniversary），可见两人是夫妻，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "同事（people I work with）是女士单位里那些不吃肉的人，不是和她对话的男士。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "两人去年做了什么？",
+      "optionTranslationsZh": {
+        "A": "庆祝了一个纪念日。",
+        "B": "开了一家餐馆。",
+        "C": "参观了一个农场。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Remember when we went out to dinner last year on our wedding anniversary?"
+      },
+      "reasonZh": "女士说去年结婚纪念日那天（on our wedding anniversary）两人出去吃了晚饭，这就是在庆祝纪念日，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "去年两人是出去吃晚饭（went out to dinner），在餐馆点了素食，并不是自己开餐馆。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "两人达成了什么共识？",
+      "optionTranslationsZh": {
+        "A": "买一辆新车。",
+        "B": "养一只宠物。",
+        "C": "不再吃肉。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I think we should stop eating meat."
+      },
+      "reasonZh": "“不再吃肉”就是男士开头的提议（stop eating meat），最后女士问是否说定（Are we agreed?），男士答应试一试，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "汽车（cars）是男士拿来和牛造成的污染作比较的，两人商量的不是买车。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士为什么喜欢这本书？",
+      "optionTranslationsZh": {
+        "A": "她喜欢这位作者。",
+        "B": "她喜欢故事情节。",
+        "C": "她喜欢写作风格。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "The story is not that interesting, but it’s so well-written that I can’t stop reading it."
+      },
+      "reasonZh": "“喜欢写作风格”就是女士说的这本书写得太好（so well-written），让她停不下来，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "特别喜欢这位作家（She likes him so much）的是推荐这本书的那位老师，不是女士本人。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "女士说故事情节没那么有趣（The story is not that interesting），接着用转折（but）引出写得好。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士平时更喜欢读哪类书？",
+      "optionTranslationsZh": {
+        "A": "爱情故事。",
+        "B": "冒险故事。",
+        "C": "非虚构类书。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I know you prefer adventure stories, but I think you should give this one a chance."
+      },
+      "reasonZh": "女士说男士更喜欢冒险故事（prefer adventure stories），选项沿用原词，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "爱情小说（a romance）是女士正在读的这本书，她只是劝男士试一试。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "非虚构类书（a non-fiction book）是男士眼下正在读的一本，不能说明他平时更喜欢这类书。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士请女士做什么？",
+      "optionTranslationsZh": {
+        "A": "把她的书借给他。",
+        "B": "和他一起去图书馆。",
+        "C": "给他推荐一些书。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Well, can you lend it to me when you’ve finished it?"
+      },
+      "reasonZh": "男士问女士读完后能不能把书借给他（lend it to me），选项沿用原词，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "图书馆（from the library）是那位老师借书的地方，男士并没有约女士去。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "推荐书是女士主动做的事，男士提出的请求是借她手里这本书。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "两人最可能在哪里？",
+      "optionTranslationsZh": {
+        "A": "在图书馆。",
+        "B": "在男士家。",
+        "C": "在火车站。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I’ll finish it soon, and then I’ll leave it here in your study before I go back home."
+      },
+      "reasonZh": "女士说回家前把书留在这里男士的书房（here in your study），可见两人在男士家里，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "图书馆（from the library）是那位老师借书的地方，不是两人谈话的地点。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "铁路（the railways）是男士在读的那本书讲的内容，不是两人所在的地方。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "这段讲话的主题是什么？",
+      "optionTranslationsZh": {
+        "A": "中国航天工程的未来。",
+        "B": "太空史上的一个重要事件。",
+        "C": "在太空生活的危险。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "History was made on the 30th of November 2022 as China briefly had six astronauts in space."
+      },
+      "reasonZh": "开头说2022年11月30日创造了历史（History was made），后面讲的都是两个乘组在太空会面交接，概括起来就是太空史上的一件大事，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "中国航天工程（the Chinese space program）是介绍费俊龙经历时提到的，说的是过去的神舟六号，不是未来。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "危险（three dangerous spacewalks）只是讲神舟十四号乘组任务时的一个细节，全篇讲的不是太空生活的危险。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "神舟十四号乘组与新到的乘组会面后做了什么？",
+      "optionTranslationsZh": {
+        "A": "和他们一起拍了照。",
+        "B": "立刻返回了地球。",
+        "C": "进行了五次危险的出舱活动。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "They then took photos and made a video to send home."
+      },
+      "reasonZh": "欢迎完新乘组，原文接着说他们随后（then）拍了照（took photos），选项沿用原词，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "两个乘组先一起待了五天（spent five days together），神舟十四号乘组才返回地球，并不是立刻返回。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "出舱是会面之前做的，次数是三次（three dangerous spacewalks），五（five days）是两个乘组相处的天数。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "关于神舟十五号乘组，我们知道什么？",
+      "optionTranslationsZh": {
+        "A": "他们是经验最丰富的乘组。",
+        "B": "他们是唯一有歌手的乘组。",
+        "C": "他们的平均年龄最大。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "The Shenzhou 15 team have the oldest average age of any team before them, but also plenty of experience."
+      },
+      "reasonZh": "原文说神舟十五号乘组的平均年龄比之前所有乘组都大（the oldest average age），选项沿用原词，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "同一句只说他们经验丰富（plenty of experience），没有和其他乘组比，说不上“最丰富”。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "张陆只是曾经梦想当职业歌手（dreamed of becoming a professional singer），并不是歌手，也没有和别的乘组比较。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "神舟十五号乘组中哪位成员以前去过太空？",
+      "optionTranslationsZh": {
+        "A": "张陆。",
+        "B": "邓清明。",
+        "C": "费俊龙。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "In 2005, Fei was a member of Shenzhou 6, the second human spaceflight of the Chinese space program"
+      },
+      "reasonZh": "2005年费俊龙是神舟六号的成员（a member of Shenzhou 6），而神舟六号是一次载人飞行（human spaceflight），可见他以前去过太空，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "张陆训练了12年（training for 12 years），说的是训练时间，不是去过太空。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "邓清明是第一批受训航天员（first group of trained astronauts），只说明他受训早，没说他飞上过太空。"
+        }
+      ]
+    }
+  }
+}

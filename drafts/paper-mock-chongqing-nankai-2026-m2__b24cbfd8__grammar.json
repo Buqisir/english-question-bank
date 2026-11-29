@@ -1,0 +1,1006 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-nankai-2026-m2",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-nankai-2026-m2:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-nankai-2026-m2:grammar-fill": {
+      "overview": "文章介绍一项跨文化研究：偏爱甜食与宜人性这一人格特质相关。作者用概念隐喻理论解释这种联系，并通过调查1650名不同文化背景的参与者，发现人们普遍借助甜味体验来理解“友善”。",
+      "fullTranslationZh": "研究表明，偏爱甜食与“宜人性”这一人格特质有关。这种关联可以从一些词语中看出：在某些文化里，这些词有时被用来形容善良友好的人以及我们所爱的人（如“甜蜜的”“甜心”或“蜜糖”）。\n这些联系可以基于概念隐喻理论来解释，该理论的核心是：隐喻把抽象概念映射到更具体的领域中，以帮助理解。在这一理论中，隐喻映射是一种认知联系，常常通过经验或具象化过程习得，这种联系最终使人们能够用更容易感知的方式（比如味觉）来思考或表达抽象概念。\n本周发表的一篇新的期刊文章（我是其合著者之一）旨在考察甜味偏好与宜人性之间的关联是否跨文化存在。为回答这个问题，该研究调查了1650名来自不同文化背景的参与者。\n研究发现，在所有样本中，宜人性都与两种不同的甜味偏好测量指标呈显著正相关。与不爱吃甜食的人相比，喜欢甜食的人更有可能“体谅他人的感受”“抽时间帮助别人”“心肠软”等等。因此，研究结果表明，不同文化中的人都会借助甜味体验来理解或概念化“友善”，这与该理论框架相符。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "ls-grammar-1",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:2",
+          "sourceText": "These links can __57__ (explain) based on the conceptual metaphor theory and the center of __58__ is that metaphors map abstract concepts onto more concrete fields to aid understanding.",
+          "displayText": "These links can be explained based on the conceptual metaphor theory and the center of it is that metaphors map abstract concepts onto more concrete fields to aid understanding.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:57",
+            "question:paper-mock-chongqing-nankai-2026-m2:58"
+          ],
+          "translationZh": "这些联系可以基于概念隐喻理论来解释，该理论的核心是：隐喻把抽象概念映射到更具体的领域中，以帮助理解。",
+          "analysisZh": "这是由 and 连接的两个并列分句。前一分句主干是 These links can be explained，based on the conceptual metaphor theory 说明依据什么来解释。后一分句主干是 the center of it is that…，it 指前面的理论；that 引导表语从句，说明核心内容：从句主干是 metaphors map abstract concepts onto more concrete fields（隐喻把抽象概念映射到更具体的领域），map A onto B 表示把 A 映射到 B 上，句末 to aid understanding 是目的状语。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 28,
+              "quote": "These links can be explained"
+            },
+            {
+              "start": 73,
+              "end": 97,
+              "quote": "the center of it is that"
+            },
+            {
+              "start": 108,
+              "end": 155,
+              "quote": "map abstract concepts onto more concrete fields"
+            }
+          ]
+        },
+        {
+          "sentenceId": "ls-grammar-2",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:3",
+          "sourceText": "A new journal article published this week, __60__ which I am a co-author, aimed to examine __61__ the association between sweet taste preferences and agreeableness occurs across cultures.",
+          "displayText": "A new journal article published this week, of which I am a co-author, aimed to examine whether/if the association between sweet taste preferences and agreeableness occurs across cultures.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:60",
+            "question:paper-mock-chongqing-nankai-2026-m2:61"
+          ],
+          "translationZh": "本周发表的一篇新的期刊文章（我是其合著者之一）旨在考察甜味偏好与宜人性之间的关联是否跨文化存在。",
+          "analysisZh": "主干是 A new journal article aimed to examine…（一篇新的期刊文章旨在考察……）。过去分词短语 published this week 作后置定语修饰 article；两个逗号之间的 of which I am a co-author 是插入的非限制性定语从句，交代作者身份。examine 后是 whether/if 引导的宾语从句，从句主语是 the association between sweet taste preferences and agreeableness，between A and B 说明是哪两者的关联，谓语是 occurs，across cultures 说明范围。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 21,
+              "quote": "A new journal article"
+            },
+            {
+              "start": 43,
+              "end": 68,
+              "quote": "of which I am a co-author"
+            },
+            {
+              "start": 70,
+              "end": 97,
+              "quote": "aimed to examine whether/if"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 88,
+              "quote": "研究表明，偏爱甜食与“宜人性”这一人格特质有关。这种关联可以从一些词语中看出：在某些文化里，这些词有时被用来形容善良友好的人以及我们所爱的人（如“甜蜜的”“甜心”或“蜜糖”）。"
+            },
+            {
+              "paragraphId": "tr-2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:2"
+              ],
+              "start": 89,
+              "end": 210,
+              "quote": "这些联系可以基于概念隐喻理论来解释，该理论的核心是：隐喻把抽象概念映射到更具体的领域中，以帮助理解。在这一理论中，隐喻映射是一种认知联系，常常通过经验或具象化过程习得，这种联系最终使人们能够用更容易感知的方式（比如味觉）来思考或表达抽象概念。"
+            },
+            {
+              "paragraphId": "tr-3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:3"
+              ],
+              "start": 211,
+              "end": 291,
+              "quote": "本周发表的一篇新的期刊文章（我是其合著者之一）旨在考察甜味偏好与宜人性之间的关联是否跨文化存在。为回答这个问题，该研究调查了1650名来自不同文化背景的参与者。"
+            },
+            {
+              "paragraphId": "tr-4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:4"
+              ],
+              "start": 292,
+              "end": 423,
+              "quote": "研究发现，在所有样本中，宜人性都与两种不同的甜味偏好测量指标呈显著正相关。与不爱吃甜食的人相比，喜欢甜食的人更有可能“体谅他人的感受”“抽时间帮助别人”“心肠软”等等。因此，研究结果表明，不同文化中的人都会借助甜味体验来理解或概念化“友善”，这与该理论框架相符。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-1",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:1",
+            "text": "Research has shown that a preference for sweet foods is associated with trait agreeableness. The association can be seen in terms sometimes used to describe kind and nice people as well as people we love in some cultures (“sweet”, “sweetie”, or “honey”)."
+          },
+          {
+            "textId": "done-2",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:2",
+            "text": "These links can be explained based on the conceptual metaphor theory and the center of it is that metaphors map abstract concepts onto more concrete fields to aid understanding. In the theory, metaphoric mappings are cognitive association, often learned through experience or a process of embodiment (具象化), which eventually allows people to think about or represent abstract concepts in terms that are more readily perceptible, such as taste."
+          },
+          {
+            "textId": "done-3",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:3",
+            "text": "A new journal article published this week, of which I am a co-author, aimed to examine whether/if the association between sweet taste preferences and agreeableness occurs across cultures. To address this question, the study surveyed 1,650 participants of different cultural backgrounds."
+          },
+          {
+            "textId": "done-4",
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:4",
+            "text": "The study found that agreeableness was significantly and positively connected with the two different measures of sweet taste preferences in all samples. Compared with ones without a sweet tooth, people who like sweet foods are more likely to “sympathize with others’ feelings”, “take time out for others”, “have a soft heart”, and so on. Therefore, the study’s results suggest that people across cultures use sweet taste experiences to understand or conceptualize niceness in line with theory framework."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:1",
+                "start": 153,
+                "end": 185,
+                "quote": "to describe kind and nice people"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-1",
+                "start": 54,
+                "end": 62,
+                "quote": "形容善良友好的人"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:2",
+                "start": 0,
+                "end": 11,
+                "quote": "These links"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 0,
+                "end": 4,
+                "quote": "这些联系"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:2",
+                "start": 42,
+                "end": 72,
+                "quote": "the conceptual metaphor theory"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 8,
+                "end": 14,
+                "quote": "概念隐喻理论"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:2",
+                "start": 225,
+                "end": 246,
+                "quote": "cognitive association"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 62,
+                "end": 68,
+                "quote": "一种认知联系"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:3",
+                "start": 61,
+                "end": 72,
+                "quote": "a co-author"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 17,
+                "end": 22,
+                "quote": "合著者之一"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:3",
+                "start": 74,
+                "end": 90,
+                "quote": "aimed to examine"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 23,
+                "end": 27,
+                "quote": "旨在考察"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:3",
+                "start": 214,
+                "end": 223,
+                "quote": "the study"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 56,
+                "end": 59,
+                "quote": "该研究"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:4",
+                "start": 60,
+                "end": 84,
+                "quote": "and positively connected"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 33,
+                "end": 36,
+                "quote": "正相关"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:4",
+                "start": 160,
+                "end": 200,
+                "quote": "Compared with ones without a sweet tooth"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 37,
+                "end": 47,
+                "quote": "与不爱吃甜食的人相比"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:4",
+                "start": 360,
+                "end": 371,
+                "quote": "the study’s"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 87,
+                "end": 93,
+                "quote": "研究结果表明"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:56",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:1",
+                "start": 140,
+                "end": 144,
+                "quote": "used"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-1",
+                "start": 51,
+                "end": 54,
+                "quote": "被用来"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:57",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:2",
+                "start": 16,
+                "end": 28,
+                "quote": "be explained"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 15,
+                "end": 17,
+                "quote": "解释"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:58",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:2",
+                "start": 87,
+                "end": 89,
+                "quote": "it"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 18,
+                "end": 21,
+                "quote": "该理论"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:59",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:2",
+                "start": 307,
+                "end": 312,
+                "quote": "which"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 84,
+                "end": 88,
+                "quote": "这种联系"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:60",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:3",
+                "start": 43,
+                "end": 45,
+                "quote": "of"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 16,
+                "end": 20,
+                "quote": "其合著者"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:61",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:3",
+                "start": 87,
+                "end": 97,
+                "quote": "whether/if"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 40,
+                "end": 42,
+                "quote": "是否"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:62",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:3",
+                "start": 224,
+                "end": 232,
+                "quote": "surveyed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 59,
+                "end": 62,
+                "quote": "调查了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:63",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:4",
+                "start": 39,
+                "end": 52,
+                "quote": "significantly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 31,
+                "end": 33,
+                "quote": "显著"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:64",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:4",
+                "start": 227,
+                "end": 238,
+                "quote": "more likely"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 54,
+                "end": 58,
+                "quote": "更有可能"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:65",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:4",
+                "start": 361,
+                "end": 368,
+                "quote": "results"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 89,
+                "end": 91,
+                "quote": "结果"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:57",
+              "question:paper-mock-chongqing-nankai-2026-m2:58"
+            ],
+            "selectedSentenceId": "ls-grammar-1",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:2",
+                "start": 0,
+                "end": 177,
+                "quote": "These links can be explained based on the conceptual metaphor theory and the center of it is that metaphors map abstract concepts onto more concrete fields to aid understanding."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 0,
+                "end": 50,
+                "quote": "这些联系可以基于概念隐喻理论来解释，该理论的核心是：隐喻把抽象概念映射到更具体的领域中，以帮助理解。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:60",
+              "question:paper-mock-chongqing-nankai-2026-m2:61"
+            ],
+            "selectedSentenceId": "ls-grammar-2",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:grammar-fill:3",
+                "start": 0,
+                "end": 187,
+                "quote": "A new journal article published this week, of which I am a co-author, aimed to examine whether/if the association between sweet taste preferences and agreeableness occurs across cultures."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 0,
+                "end": 48,
+                "quote": "本周发表的一篇新的期刊文章（我是其合著者之一）旨在考察甜味偏好与宜人性之间的关联是否跨文化存在。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-nankai-2026-m2:56": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "use",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "used",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "句子已有谓语（can be seen），空格不作谓语，而是作后置定语修饰“词语”（terms）。这些词是被人用来形容别人的，与“使用”（use）是被动关系，所以用过去分词（used），相当于（terms that are sometimes used to describe …）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "terms sometimes",
+          "signalSide": "passage",
+          "relation": "空格修饰前面的“词语”，词语是被使用的对象。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "to describe kind and nice people",
+          "signalSide": "passage",
+          "relation": "被用来做某事（be used to do），不定式说明这些词的用途。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:57": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:57",
+      "blankNo": 57,
+      "blankType": "given",
+      "hint": "explain",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "be explained",
+      "role": null,
+      "similarityProfile": {
+        "route": "modal-passive",
+        "features": []
+      },
+      "reason": "空格作主语“这些联系”（These links）的谓语，情态动词（can）之后要用动词原形。联系是被人解释的对象，要用被动语态，所以填（be explained）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "These links",
+          "signalSide": "passage",
+          "relation": "主语是被解释的对象，谓语要用被动。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "based on the conceptual metaphor theory",
+          "signalSide": "passage",
+          "relation": "依据某种理论来解释，说明这些联系是被解释的一方。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:58": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:58",
+      "blankNo": 58,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.pronoun",
+      "answer": "it",
+      "role": null,
+      "similarityProfile": {
+        "route": "referential-it",
+        "features": []
+      },
+      "reason": "空格作介词（of）的宾语，指代前半句的“概念隐喻理论”（the conceptual metaphor theory），说的是这个理论的核心。所指是单数事物，作宾语用（it）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "the conceptual metaphor theory",
+          "signalSide": "passage",
+          "relation": "空格回指这个理论，后面说的是理论的核心内容。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "the center of",
+          "signalSide": "passage",
+          "relation": "介词（of）后要接宾语，用宾格代词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:59": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:59",
+      "blankNo": 59,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "which",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-subject",
+        "features": [
+          "thing",
+          "non-restrictive"
+        ]
+      },
+      "reason": "逗号后的部分缺主语，后面直接接谓语（eventually allows），空格要引导定语从句并在从句里作主语。先行词是逗号前描述的这种“认知联系”（cognitive association），指物；从句放在逗号之后，是非限制性定语从句，不能用（that），所以填（which）。",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "eventually allows people",
+          "signalSide": "passage",
+          "relation": "从句直接以谓语开头，缺主语，由关系代词充当。"
+        },
+        {
+          "type": "antecedent",
+          "signalText": "cognitive association",
+          "signalSide": "passage",
+          "relation": "先行词是一种认知联系，指物，又隔着逗号，用关系代词作主语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:60": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:60",
+      "blankNo": 60,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "of",
+      "role": null,
+      "similarityProfile": {
+        "route": "fixed-collocation",
+        "features": []
+      },
+      "reason": "空格是放在关系代词（which）前面的介词，和它一起引导定语从句，修饰“新的期刊文章”（A new journal article）。把从句还原为（I am a co-author of the article），“……的合著者”要用介词（of），所以填（of）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "A new journal article",
+          "signalSide": "passage",
+          "relation": "先行词是这篇文章，关系代词（which）在从句里指代它。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "a co-author",
+          "signalSide": "passage",
+          "relation": "是某篇文章的合著者（a co-author of），介词由合著者决定。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:61": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:61",
+      "blankNo": 61,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+      "answer": "whether/if",
+      "role": null,
+      "similarityProfile": {
+        "route": "whether-if",
+        "features": [
+          "object-clause"
+        ]
+      },
+      "reason": "空格引导“考察”（examine）的宾语从句，从句（the association … occurs across cultures）主谓齐全、不缺成分。研究要考察的是这种关联“是否”跨文化存在，所以填（whether/if）；下一句称之为“这个问题”（this question），也印证了这一点。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "aimed to examine",
+          "signalSide": "passage",
+          "relation": "考察（examine）后接宾语从句，说明考察的内容。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "To address this question",
+          "signalSide": "passage",
+          "relation": "后句把考察内容称为一个问题，说明前面考察的是“是否”。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:62": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "survey",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "surveyed",
+      "role": null,
+      "similarityProfile": {
+        "route": "past-narrative-chain",
+        "features": []
+      },
+      "reason": "空格作主语“该研究”（the study）的谓语，后面接宾语（1,650 participants）。前一句用过去时（aimed）叙述这篇文章的研究目的，调查参与者是这项已完成研究的下一步，所以用一般过去时（surveyed）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "the study",
+          "signalSide": "passage",
+          "relation": "研究是调查的执行者，空格作它的谓语，用主动。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "aimed to examine",
+          "signalSide": "passage",
+          "relation": "前句用过去时叙述研究，调查也是这项研究过去做过的事。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:63": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:63",
+      "blankNo": 63,
+      "blankType": "given",
+      "hint": "significant",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+      "answer": "significantly",
+      "role": null,
+      "similarityProfile": {
+        "route": "modify-adjective",
+        "features": []
+      },
+      "reason": "空格与（positively）由（and）并列，一起修饰作表语的（connected），说明二者联系有多明显。修饰形容词或分词要用副词，所以把（significant）变为（significantly）。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "and positively connected",
+          "signalSide": "passage",
+          "relation": "与副词（positively）并列，词性要一致，也用副词。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "connected with",
+          "signalSide": "passage",
+          "relation": "空格修饰的是（connected），说明联系的程度。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:64": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "likely",
+      "facetKey": "grammar-fill.given.adjective.comparison",
+      "answer": "more likely",
+      "role": null,
+      "similarityProfile": {
+        "route": "comparative",
+        "features": [
+          "semantic-comparison"
+        ]
+      },
+      "reason": "空格作表语，后接不定式（to “sympathize with others’ feelings”）说明喜欢甜食的人“可能”做什么。句首（Compared with ones without a sweet tooth）把两类人放在一起比，所以用比较级（more likely）。",
+      "evidence": [
+        {
+          "type": "comparison",
+          "signalText": "Compared with ones without a sweet tooth",
+          "signalSide": "passage",
+          "relation": "把喜欢甜食和不爱甜食的人作比较，要用比较级。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "people who like sweet foods are",
+          "signalSide": "passage",
+          "relation": "系动词后接形容词作表语，再接不定式（be likely to do）。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:65": {
+      "blankId": "blank:paper-mock-chongqing-nankai-2026-m2:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "result",
+      "facetKey": "grammar-fill.given.noun.number",
+      "answer": "results",
+      "role": null,
+      "similarityProfile": {
+        "route": "sentence-number-agreement",
+        "features": []
+      },
+      "reason": "空格作主语的中心词，前面由所有格（the study’s）限定。谓语（suggest）没有加 -s，主语须是复数，所以用（results）。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "the study’s",
+          "signalSide": "passage",
+          "relation": "所有格限定后面的名词，说明是这项研究的结果。"
+        },
+        {
+          "type": "subject",
+          "signalText": "suggest that people across cultures",
+          "signalSide": "passage",
+          "relation": "谓语用原形（suggest），与复数主语一致。"
+        }
+      ]
+    }
+  }
+}

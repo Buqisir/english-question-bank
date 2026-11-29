@@ -1,0 +1,829 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-nankai-2026-m2",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-nankai-2026-m2:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-nankai-2026-m2:reading-b": {
+      "overview": "作者戒掉社交媒体后仍渴望晒旅行照，因为照片里有理想中的自己；回想起最快乐的时刻常不在镜头里，又因看别的父母拍照而焦虑地给孩子拍照，最后把照片做成实体相册留作纪念。",
+      "fullTranslationZh": "去年冬天戒掉社交媒体后，我现在却有一股强烈的冲动，想为自己那趟美妙的假期发一条完美的动态。如果你不分享一次旅行，它真的发生过吗？虽然离线时我觉得自己更能活在当下，但我仍会想象那组理想的动态：一张和丈夫的模糊自拍，一张孩子们摆好姿势的照片，还有一张俯拍的当地美食。\n我知道，渴望发帖带来的那种兴奋也许并不酷，但我实在太怀念分享旅行照片了。在照片里，我就是自己想成为的那个人：无忧无虑、敢于冒险。不知怎么的，分享就让这一切成了真。\n然而，一个人的度假照片，可能就是另一个人的存在危机。关注一位朋友的航海之旅曾让我心态扭曲——我竟忘了自己会晕船、会想家，还囊中羞涩。这并不新鲜。多年前，那些惊艳的巴厘岛博客诱使我踏上了第一次出国旅行——现实从未比得上那些光彩夺目的屏幕。后来，我在巴塞罗那遇见了我的丈夫。那晚我一张照片也没拍，一方面是不想被打扰，但更主要是因为我玩得太开心了。我最灿烂的时刻呢？往往都不在镜头里。\n如今身为父母，我努力活在当下，可我的目光总会飘向别的父母——他们为了拍出完美的照片把身子扭成各种姿势。我担心自己是不是漏掉了某种做父母的责任，于是拿起手机，打开相机。在最近去伦敦度假时，我决定拍照，跟人像模式较劲，还央求孩子们笑一笑。\n我的努力换来了187张照片。每天晚上，我都翻看这些照片，惊叹于儿子和女儿最好的模样。有了这些照片，我试着在手机上做一个私密相册，并上传到家里的电子相框。然而，没有什么能和在社交媒体上分享的感觉相比。\n后来我突然想到，可以改用实体相册。我在网上排好了版，几天前相册寄到了。它是我能捧在手里的东西，是能留住的东西。我要把它放在咖啡桌上，朋友们一定会看到。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-b-1",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+          "sourceText": "I didn’t take a single photo that night, wanting to be unbothered, but mostly because I was having too much fun.",
+          "displayText": "I didn’t take a single photo that night, wanting to be unbothered, but mostly because I was having too much fun.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-nankai-2026-m2:25"
+          ],
+          "translationZh": "那晚我一张照片也没拍，一方面是不想被打扰，但更主要是因为我玩得太开心了。",
+          "analysisZh": "主干是 I didn’t take a single photo that night（那晚我一张照片也没拍），not a single 比 no 语气更强。后面交代两个原因：wanting to be unbothered 是现在分词短语作原因状语；but mostly because I was having too much fun 是原因状语从句，but mostly 把重点压在第二个原因上，“玩得太开心”才是主要原因。这句正是“最灿烂的时刻不在镜头里”的例证。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 39,
+              "quote": "I didn’t take a single photo that night"
+            },
+            {
+              "start": 41,
+              "end": 65,
+              "quote": "wanting to be unbothered"
+            },
+            {
+              "start": 67,
+              "end": 85,
+              "quote": "but mostly because"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-b-2",
+          "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+          "sourceText": "Following a friend’s voyage twisted my mind – forgetting my seasickness, homesickness, and empty wallet.",
+          "displayText": "Following a friend’s voyage twisted my mind – forgetting my seasickness, homesickness, and empty wallet.",
+          "relatedQuestionIds": [],
+          "translationZh": "关注一位朋友的航海之旅曾让我心态扭曲——我竟忘了自己会晕船、会想家，还囊中羞涩。",
+          "analysisZh": "主干是 Following a friend’s voyage twisted my mind，主语是动名词短语 Following a friend’s voyage（关注朋友的航海之旅），谓语 twisted，宾语 my mind。破折号后的 forgetting … 是现在分词短语，具体说明“心态扭曲”成了什么样：forgetting 后面带三个并列宾语 my seasickness、homesickness 和 empty wallet，my 管到三个，意思是她看了别人的照片，就忘了自己晕船、想家、没钱这些实际情况。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 27,
+              "quote": "Following a friend’s voyage"
+            },
+            {
+              "start": 28,
+              "end": 43,
+              "quote": "twisted my mind"
+            },
+            {
+              "start": 46,
+              "end": 56,
+              "quote": "forgetting"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-b:1"
+              ],
+              "start": 0,
+              "end": 131,
+              "quote": "去年冬天戒掉社交媒体后，我现在却有一股强烈的冲动，想为自己那趟美妙的假期发一条完美的动态。如果你不分享一次旅行，它真的发生过吗？虽然离线时我觉得自己更能活在当下，但我仍会想象那组理想的动态：一张和丈夫的模糊自拍，一张孩子们摆好姿势的照片，还有一张俯拍的当地美食。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-b:3"
+              ],
+              "start": 132,
+              "end": 213,
+              "quote": "我知道，渴望发帖带来的那种兴奋也许并不酷，但我实在太怀念分享旅行照片了。在照片里，我就是自己想成为的那个人：无忧无虑、敢于冒险。不知怎么的，分享就让这一切成了真。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4"
+              ],
+              "start": 214,
+              "end": 403,
+              "quote": "然而，一个人的度假照片，可能就是另一个人的存在危机。关注一位朋友的航海之旅曾让我心态扭曲——我竟忘了自己会晕船、会想家，还囊中羞涩。这并不新鲜。多年前，那些惊艳的巴厘岛博客诱使我踏上了第一次出国旅行——现实从未比得上那些光彩夺目的屏幕。后来，我在巴塞罗那遇见了我的丈夫。那晚我一张照片也没拍，一方面是不想被打扰，但更主要是因为我玩得太开心了。我最灿烂的时刻呢？往往都不在镜头里。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-b:5"
+              ],
+              "start": 404,
+              "end": 521,
+              "quote": "如今身为父母，我努力活在当下，可我的目光总会飘向别的父母——他们为了拍出完美的照片把身子扭成各种姿势。我担心自己是不是漏掉了某种做父母的责任，于是拿起手机，打开相机。在最近去伦敦度假时，我决定拍照，跟人像模式较劲，还央求孩子们笑一笑。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-b:6"
+              ],
+              "start": 522,
+              "end": 621,
+              "quote": "我的努力换来了187张照片。每天晚上，我都翻看这些照片，惊叹于儿子和女儿最好的模样。有了这些照片，我试着在手机上做一个私密相册，并上传到家里的电子相框。然而，没有什么能和在社交媒体上分享的感觉相比。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-nankai-2026-m2:reading-b:7"
+              ],
+              "start": 622,
+              "end": 697,
+              "quote": "后来我突然想到，可以改用实体相册。我在网上排好了版，几天前相册寄到了。它是我能捧在手里的东西，是能留住的东西。我要把它放在咖啡桌上，朋友们一定会看到。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-b-q24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:3",
+                "start": 103,
+                "end": 167,
+                "quote": "In them, I am the person I want to be: carefree and adventurous."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:3",
+                "start": 168,
+                "end": 197,
+                "quote": "Sharing makes it so, somehow."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p2",
+                "start": 36,
+                "end": 64,
+                "quote": "在照片里，我就是自己想成为的那个人：无忧无虑、敢于冒险。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p2",
+                "start": 64,
+                "end": 81,
+                "quote": "不知怎么的，分享就让这一切成了真。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-b-q25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+                "start": 490,
+                "end": 506,
+                "quote": "Often lens-free."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+                "start": 355,
+                "end": 467,
+                "quote": "I didn’t take a single photo that night, wanting to be unbothered, but mostly because I was having too much fun."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+                "start": 272,
+                "end": 315,
+                "quote": "reality never matched those glowing screens"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p3",
+                "start": 180,
+                "end": 189,
+                "quote": "往往都不在镜头里。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p3",
+                "start": 135,
+                "end": 171,
+                "quote": "那晚我一张照片也没拍，一方面是不想被打扰，但更主要是因为我玩得太开心了。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p3",
+                "start": 101,
+                "end": 117,
+                "quote": "现实从未比得上那些光彩夺目的屏幕"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-b-q26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:5",
+                "start": 49,
+                "end": 208,
+                "quote": "my eyes drift to other parents twisting themselves for the perfect shot. I worry I’m missing some parental duty, so I pick up my phone and open the camera app."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p4",
+                "start": 16,
+                "end": 83,
+                "quote": "我的目光总会飘向别的父母——他们为了拍出完美的照片把身子扭成各种姿势。我担心自己是不是漏掉了某种做父母的责任，于是拿起手机，打开相机。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-b-q27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:7",
+                "start": 0,
+                "end": 62,
+                "quote": "Then it came to me I could use a physical photo album instead."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:7",
+                "start": 122,
+                "end": 186,
+                "quote": "It is something I can hold in my hands, something to hold on to."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p6",
+                "start": 0,
+                "end": 17,
+                "quote": "后来我突然想到，可以改用实体相册。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p6",
+                "start": 35,
+                "end": 55,
+                "quote": "它是我能捧在手里的东西，是能留住的东西。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-b-s1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-nankai-2026-m2:25"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+                "start": 355,
+                "end": 467,
+                "quote": "I didn’t take a single photo that night, wanting to be unbothered, but mostly because I was having too much fun."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p3",
+                "start": 135,
+                "end": 171,
+                "quote": "那晚我一张照片也没拍，一方面是不想被打扰，但更主要是因为我玩得太开心了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-nankai-2026-m2:reading-b-s2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-nankai-2026-m2:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+                "start": 79,
+                "end": 183,
+                "quote": "Following a friend’s voyage twisted my mind – forgetting my seasickness, homesickness, and empty wallet."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-nankai-2026-m2:reading-b-p3",
+                "start": 26,
+                "end": 66,
+                "quote": "关注一位朋友的航海之旅曾让我心态扭曲——我竟忘了自己会晕船、会想家，还囊中羞涩。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "作者从戒掉社交媒体后仍想晒旅行照写起，说出晒照的心理：照片里有理想的自己；接着用自己的经历说明别人的照片会误导人、最快乐的时刻常不在镜头里；然后写当了父母后受别人影响又拍了许多照片，却觉得私密相册比不上晒到网上；最后找到折中办法，做成实体相册。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:1",
+            "summary": "戒掉社交媒体后，作者仍渴望为假期发一条完美动态，并想象出动态的样子。",
+            "function": "引出话题：放不下晒旅行照的冲动。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:3",
+            "summary": "作者坦言怀念晒照，因为照片里的自己无忧无虑、爱冒险，晒出去仿佛让它成真。",
+            "function": "说出想晒照的心理原因。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+            "summary": "别人的度假照会扭曲人的心态，博客照片也曾误导她；她最快乐的时刻往往没有拍照。",
+            "function": "转折，用亲身经历反思晒照，点出真正的快乐不在镜头里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:5",
+            "summary": "当了父母后，她看别的父母都在拍、担心失职，于是在伦敦也努力给孩子拍照。",
+            "function": "写她再次拿起相机的原因和经过。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:6",
+            "summary": "她拍了 187 张照片，试过私密相册和电子相框，却都比不上在社交媒体上分享。",
+            "function": "写尝试替代办法却不满意。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:7",
+            "summary": "她想到做实体相册，相册到手后打算放在咖啡桌上给朋友看。",
+            "function": "收尾，交代她最后找到的办法。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-nankai-2026-m2:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出作者为什么特别想在社交媒体上晒旅行照片。",
+      "stemTranslationZh": "作者为什么非常想在社交媒体上分享旅行照片？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看照片里的她是什么样",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了展现一个理想化的自我。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:3",
+              "quote": "In them, I am the person I want to be: carefree and adventurous.",
+              "anchor": "照片里是想成为的自己"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:3",
+              "quote": "Sharing makes it so, somehow.",
+              "anchor": "分享让它成真"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了成为别人羡慕的对象。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "However, one person’s vacation photos are another person’s existential crisis.",
+            "sourceEntity": "another person’s existential crisis",
+            "optionText": "To become the envy of other people.",
+            "optionEntity": "the envy of other people",
+            "explanation": "[[block:paper-mock-chongqing-nankai-2026-m2:reading-b:4]] 说别人的度假照会让旁人陷入自我怀疑（existential crisis），那是她看朋友照片时自己的感受；她想晒照，是因为照片里有想成为的自己，没说要让别人羡慕。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+              "quote": "However, one person’s vacation photos are another person’s existential crisis.",
+              "anchor": "别人的照片让人失衡"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了和观看者建立联系。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To establish connections with viewers.",
+            "explanation": "原文没提靠晒照和看照片的人建立联系；她说怀念晒照，理由落在照片里的自己无忧无虑、爱冒险，晒出去好像就让这个形象成真。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了记录她和朋友的交往。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Though I felt more present offline, I still imagine that ideal carousel (动态): a blurry selfie with my husband, posed kids’ photo, and overhead shot of local food.",
+            "sourceEntity": "my husband",
+            "optionText": "To record her interactions with friends.",
+            "optionEntity": "friends",
+            "explanation": "她想象的那组动态是和丈夫的自拍、孩子的摆拍、当地美食，拍的是家人和旅途，不是和朋友的往来；原文也没说她晒照是为了记录交往。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:1",
+              "quote": "a blurry selfie with my husband, posed kids’ photo, and overhead shot of local food",
+              "anchor": "想象中的动态内容"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "badly want",
+          "sourceRole": "stem",
+          "targetText": "I know that craving the high of posting may not be cool, but I desperately miss sharing travel photos.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:3",
+          "relationType": "locationCue",
+          "targetCue": "desperately miss",
+          "sourceZh": "非常想",
+          "targetCueZh": "极其怀念",
+          "answerText": "I am the person I want to be: carefree and adventurous",
+          "bridgeZh": "In them 的 them 指她怀念晒出去的旅行照片",
+          "note": "题干 badly want 对应原文 desperately miss。"
+        },
+        {
+          "sourceText": "To present an idealized self",
+          "sourceRole": "correctOption",
+          "targetText": "I am the person I want to be: carefree and adventurous",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:3",
+          "relationType": "paraphrase",
+          "note": "选项的“理想化的自我”就是原文“我想成为的那个人”（the person I want to be），无忧无虑又爱冒险；[[block:paper-mock-chongqing-nankai-2026-m2:reading-b:3|Sharing makes it so]]（Sharing makes it so）说晒出去好像就让这个形象成了真，所以她想晒，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:25": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "读完作者在这一段里的几段旅行经历，推出它们共同暗示的道理。",
+      "stemTranslationZh": "第3段暗示了什么？",
+      "locateBy": "passage",
+      "locateFindZh": "读 [[block:paper-mock-chongqing-nankai-2026-m2:reading-b:4]] 的几件事：看朋友航海照、Bali 博客、Barcelona 那晚，再看她最后自问自答的那句",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "照片记录珍贵的时刻。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "Often lens-free.",
+            "sourceHighlight": "lens-free",
+            "optionText": "Photos record precious moments.",
+            "optionHighlight": "Photos record precious moments",
+            "explanation": "[[block:paper-mock-chongqing-nankai-2026-m2:reading-b:4|Often lens-free]] 说她最灿烂的时刻往往不在镜头里（lens-free），遇见丈夫那晚她一张照片也没拍；选项反过来说珍贵时刻是靠照片留下的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+              "quote": "I didn’t take a single photo that night",
+              "anchor": "那晚一张照片也没拍"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "科技毁掉了真实的体验。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "Years ago, stunning Bali blogs tricked me into my first overseas trip – reality never matched those glowing screens.",
+            "sourceHighlight": "stunning Bali blogs tricked me",
+            "optionText": "Technology ruins real experiences.",
+            "optionHighlight": "Technology ruins",
+            "explanation": "太宽：这一段说的是网上光鲜的旅行照片和博客会误导人，像巴厘岛博客让她期待落空（reality never matched），选项把它扩大成整个科技毁掉了真实体验；巴塞罗那那晚的体验也没被毁。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+              "quote": "Years ago, stunning Bali blogs tricked me into my first overseas trip – reality never matched those glowing screens.",
+              "anchor": "巴厘岛博客误导了她"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "生活中真正的快乐存在于屏幕之外。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+              "quote": "Often lens-free.",
+              "anchor": "最灿烂的时刻不在镜头里"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+              "quote": "I didn’t take a single photo that night, wanting to be unbothered, but mostly because I was having too much fun.",
+              "anchor": "玩得开心没拍照"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+              "quote": "reality never matched those glowing screens",
+              "anchor": "屏幕上的光鲜靠不住"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "旅行博主总是欺骗观众。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Years ago, stunning Bali blogs tricked me into my first overseas trip – reality never matched those glowing screens.",
+            "sourceHighlight": "tricked me",
+            "optionText": "Travel bloggers always cheat viewers.",
+            "optionHighlight": "always",
+            "explanation": "原文只说多年前那些巴厘岛博客让她上了当（tricked me），是她自己的一次经历；选项用 always 说旅行博主总在欺骗观众，把一次说成了一贯如此。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+              "quote": "stunning Bali blogs tricked me into my first overseas trip",
+              "anchor": "一次被博客误导"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Genuine joy in life exists off screen",
+          "sourceRole": "correctOption",
+          "targetText": "Often lens-free.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "这一段的几件事指向同一点：屏幕上的光鲜靠不住（reality never matched those glowing screens），她最开心的巴塞罗那那晚一张照片也没拍（having too much fun），[[block:paper-mock-chongqing-nankai-2026-m2:reading-b:4|Often lens-free]] 干脆说最灿烂的时刻往往不在镜头里（lens-free）；由此推出真正的快乐在屏幕之外，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:26": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出促使作者在伦敦给孩子拍照的原因。",
+      "stemTranslationZh": "是什么促使作者在伦敦给孩子们拍照？",
+      "locateBy": "stem",
+      "locateFindZh": "往前找她拿起手机的原因",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "先进的设备和技术。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "On our recent vacation to London, I decided to take photos, wrestling with portrait mode and begging the children to smile.",
+            "sourceHighlight": "wrestling with portrait mode",
+            "optionText": "Advanced equipment and skills.",
+            "optionHighlight": "skills",
+            "explanation": "她在伦敦拍照时还在跟人像模式较劲（wrestling with portrait mode），可见并不熟练；原文也没提什么高级设备，促使她拍照的是看别人拍、怕自己失职。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:5",
+              "quote": "wrestling with portrait mode",
+              "anchor": "跟人像模式较劲"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "社会压力和焦虑。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:5",
+              "quote": "my eyes drift to other parents twisting themselves for the perfect shot. I worry I’m missing some parental duty, so I pick up my phone and open the camera app.",
+              "anchor": "看别人拍、怕失职"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "孩子们的要求。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "On our recent vacation to London, I decided to take photos, wrestling with portrait mode and begging the children to smile.",
+            "sourceHighlight": "begging the children to smile",
+            "optionText": "Request of the kids.",
+            "optionHighlight": "Request of the kids",
+            "explanation": "原文是她央求孩子们笑一笑（begging the children to smile），提要求的是她；选项反过来说成孩子们要求拍照。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:5",
+              "quote": "begging the children to smile",
+              "anchor": "央求孩子笑"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "深厚的家庭纽带。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Strong family ties.",
+            "explanation": "原文没说是因为一家人感情深才拍照；她拿起手机，是看到别的父母都在拍、担心自己没尽到做父母的责任，推着她的是外面的压力和心里的不安。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "London",
+          "sourceRole": "stem",
+          "targetText": "On our recent vacation to London, I decided to take photos, wrestling with portrait mode and begging the children to smile.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:5",
+          "relationType": "locationCue",
+          "answerText": "my eyes drift to other parents twisting themselves for the perfect shot. I worry I’m missing some parental duty",
+          "bridgeZh": "看到别的父母拍、怕失职在先，伦敦拍照在后",
+          "note": "题干 London 原词出现在原文。"
+        },
+        {
+          "sourceText": "Social pressure and anxiety",
+          "sourceRole": "correctOption",
+          "targetText": "my eyes drift to other parents twisting themselves for the perfect shot",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:5",
+          "relationType": "paraphrase",
+          "note": "选项两半各有落点：“社会压力”是她看到别的父母都在为完美照片费尽心思（other parents twisting themselves），“焦虑”是她担心自己没尽到父母的责任（missing some parental duty），于是拿起手机，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-nankai-2026-m2:27": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出作者最后决定怎样处理这些旅行照片。",
+      "stemTranslationZh": "作者最后选择做什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "把回忆保存在实体相册里。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:7",
+              "quote": "Then it came to me I could use a physical photo album instead.",
+              "anchor": "改用实体相册"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:7",
+              "quote": "It is something I can hold in my hands, something to hold on to.",
+              "anchor": "能留住的东西"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "邀请朋友在网上欣赏照片。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "friends",
+            "optionText": "friends",
+            "matchType": "exact",
+            "relationNote": "选项借了 [[block:paper-mock-chongqing-nankai-2026-m2:reading-b:7]] 的 friends：朋友会在她家咖啡桌上看到这本相册（on my coffee table），是线下翻看的实物，她没有请朋友到网上看照片。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:7",
+              "quote": "I’m putting it on my coffee table, where my friends are sure to see it.",
+              "anchor": "相册放在咖啡桌上"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "在虚拟世界里追求完美的照片。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Then it came to me I could use a physical photo album instead.",
+            "sourceHighlight": "physical photo album",
+            "optionText": "Chase perfect images in a virtual world.",
+            "optionHighlight": "in a virtual world",
+            "explanation": "她最后选的是能捧在手里的实体相册（physical photo album），恰恰离开了网上；为拍好照片费劲是她在伦敦时的做法，不是最后的选择。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:7",
+              "quote": "Then it came to me I could use a physical photo album instead.",
+              "anchor": "改用实体相册"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "把打印出的照片装进相框展示。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "frame",
+            "optionText": "frame",
+            "matchType": "exact",
+            "relationNote": "frame 出自 [[block:paper-mock-chongqing-nankai-2026-m2:reading-b:6]] 的家用电子相框（a family digital frame），那是她先试过、却觉得比不上在网上分享的办法；她最后做的是一本相册，没说把照片打印出来装进相框。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:6",
+              "quote": "Armed with these images, I tried making a private album on my phone and uploading to a family digital frame.",
+              "anchor": "试过电子相框"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "choose",
+          "sourceRole": "stem",
+          "targetText": "Then it came to me I could use a physical photo album instead.",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:7",
+          "relationType": "locationCue",
+          "targetCue": "instead",
+          "sourceZh": "选择",
+          "targetCueZh": "转而，改用",
+          "answerText": "I could use a physical photo album instead",
+          "note": "题干 choose 对应原文 instead：放弃前面的办法，改用新的。"
+        },
+        {
+          "sourceText": "Preserve memories in a physical photo album",
+          "sourceRole": "correctOption",
+          "targetText": "I could use a physical photo album instead",
+          "targetParagraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:7",
+          "relationType": "paraphrase",
+          "note": "“实体相册”用的就是原文的说法（physical photo album）；“留住回忆”落在 [[block:paper-mock-chongqing-nankai-2026-m2:reading-b:7|something to hold on to]]（something to hold on to），这本相册是她能捧在手里、留得住的东西，选 A。"
+        }
+      ]
+    }
+  }
+}
