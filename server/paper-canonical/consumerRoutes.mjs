@@ -18,7 +18,7 @@ export function createPaperCanonicalConsumerRoutes() {
           })
           context.sendJson(response, 200, consumption)
         } catch (error) {
-          context.sendJson(response, 409, {
+          context.sendJson(response, error.code === 'PUBLICATION_NOT_FOUND' ? 404 : 409, {
             error: error instanceof Error ? error.message : String(error),
             code: error?.code || 'CANONICAL_CONSUMPTION_REJECTED',
             diagnostics: error?.diagnostics || [],

@@ -1,3 +1,4 @@
+import { paperHidden } from '../paper-canonical/visibility.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -20,6 +21,7 @@ export function readCurrentListeningMaterialProjection({
   topic = {},
 }) {
   if (!safePaperId.test(paperId) || paperId === '.' || paperId === '..') return null
+  if (paperHidden(paperId)) return null
   const current = currentPublication(db, paperId)
   if (!current) return null
   const filePath = path.join(

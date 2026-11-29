@@ -186,7 +186,7 @@ export function createMySpaceRoutes() {
         // BEFORE the generic 'not found' substring match — otherwise B borrowing A's
         // draftPaperId here would incorrectly get 503 "精排 PDF 不可用" instead of the
         // 404 the plan requires for this exact exfiltration vector.
-        if (message === 'Draft paper not found') {
+        if (message === 'Draft paper not found' || error?.code === 'PUBLICATION_NOT_FOUND') {
           context.sendJson(response, 404, { error: message })
         } else if (message.includes('vivliostyle') || message.includes('not found') || message.includes('ENOENT')) {
           context.sendJson(response, 503, { error: `精排 PDF 不可用: ${message}` })

@@ -15,6 +15,7 @@ import { createDraftPaperRoutes } from './draft-paper/draftPaperRoutes.mjs'
 import { createDraftPaperStore } from './draft-paper/draftPaperStore.mjs'
 import { createExportImplementation } from './exports/exportImplementation.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
+import { publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
 import { loadCanonicalSourceAssetRepresentation } from './paper-canonical/sourceAssetRepresentation.mjs'
@@ -25,8 +26,8 @@ import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime }
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
 import { ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
-import { cleanupPaperImportTempArtifacts, resolvePaperAssetReadPaths } from './paper-import/storage.mjs'
-import { sendPaperAssetStatic, sendListeningAudioFile } from './paper-import/paperAssetStatic.mjs'
+import { cleanupPaperImportTempArtifacts } from './paper-import/storage.mjs'
+import { resolveStaticPublicationPath, sendPaperAssetStatic, sendListeningAudioFile } from './paper-import/paperAssetStatic.mjs'
 import { configuredBlobStore, loadStoredPlayback } from './paper-import/blobStore.mjs'
 import { createQuestionGroupRoutes } from './question-bank/questionGroupRoutes.mjs'
 import { createPaperSetRoutes } from './paper-sets/routes.mjs'
@@ -205,7 +206,8 @@ function invalidatePaperSurfaceAnalysisAvailability() {
 }
 
 function getTeachingFacetIndex() {
-  return teachingFacetIndex.getIndex()
+  const index = teachingFacetIndex.getIndex()
+  return new Map([...index].filter(([id, facets]) => !groupHidden(id) && !paperHidden(facets.paperId)))
 }
 
 function invalidateTeachingFacetIndex() {
@@ -236,7 +238,9 @@ function findPaperAssetGroup(groupId) {
   let identityConflict = null
   for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    const { assetPath } = resolvePaperAssetReadPaths(paperAssetsDir, entry.name)
+    const paths = publishedAssetPaths(paperAssetsDir, entry.name)
+    if (!paths) continue
+    const { assetPath } = paths
     if (!existsSync(assetPath)) continue
     try {
       const sourceAsset = readJsonFile(assetPath)
@@ -258,6 +262,7 @@ function findPaperAssetGroup(groupId) {
       // Ignore invalid paper-asset files; import validation owns that error.
     }
   }
+  if (validMatch && paperHidden(validMatch.paperId)) return null
   return identityConflict || validMatch
 }
 
@@ -405,7 +410,9 @@ function buildPaperAssetGroupIndex() {
   if (!existsSync(paperAssetsDir)) return index
   for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    const { assetPath } = resolvePaperAssetReadPaths(paperAssetsDir, entry.name)
+    const paths = publishedAssetPaths(paperAssetsDir, entry.name)
+    if (!paths) continue
+    const { assetPath } = paths
     if (!existsSync(assetPath)) continue
     try {
       const sourceAsset = readJsonFile(assetPath)
@@ -1386,7 +1393,7 @@ function buildPaperAssetQuestionGroupCard(asset, group, paperSurfaceAnalysis, dr
   const groupType = normalizePaperAssetGroupType(group?.groupType) || 'other'
   let importMeta = null
   try {
-    const { baseDir } = resolvePaperAssetReadPaths(paperAssetsDir, asset.paper.paperId)
+    const { baseDir } = publishedAssetPaths(paperAssetsDir, asset.paper.paperId)
     const candidate = readJsonFile(path.join(baseDir, 'import-meta.json'))
     if (candidate.paperId === asset.paper.paperId) importMeta = candidate
   } catch {
@@ -1448,11 +1455,14 @@ function listPaperAssetAnalysisGroupCards(paperSurfaceAnalysisAvailabilityByGrou
   if (!existsSync(paperAssetsDir)) return []
   const cards = []
   for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue
-    const { assetPath } = resolvePaperAssetReadPaths(paperAssetsDir, entry.name)
+    if (!entry.isDirectory() || paperHidden(entry.name)) continue
+    const paths = publishedAssetPaths(paperAssetsDir, entry.name)
+    if (!paths) continue
+    const { assetPath } = paths
     if (!existsSync(assetPath)) continue
     try {
       const asset = readJsonFile(assetPath)
+      if (paperHidden(asset?.paper?.paperId)) continue
       const groups = asset?.content?.groups && typeof asset.content.groups === 'object'
         ? Object.values(asset.content.groups)
         : []
@@ -1505,7 +1515,7 @@ function selectQuestionGroupCards(db, whereClause = '', params = [], draftContex
           title
       `,
     )
-    .all(...params)
+    .all(...params).filter(row => !groupHidden(row.id))
 
   const topicLabelsByGroupId = getTopicLabelsForQuestionGroups(
     db,
@@ -1734,6 +1744,7 @@ export function getQuestionGroupDetail(id) {
   const db = openDatabase()
 
   try {
+    if (groupHidden(id)) return null
     const card = selectQuestionGroupCards(db, 'WHERE id = ?', [id])[0]
     if (!card) {
       // Paper-asset-only fallback: no question_groups row exists, but a canonical
@@ -2580,6 +2591,7 @@ function rowToPaperSetSummary(row) {
 }
 
 function selectPaperSetSummaries(db, whereClause = '', params = []) {
+  const hiddenGroups = [...(requestPublicationReader()?.hiddenGroups || [])]
   return db
     .prepare(
       `
@@ -2605,11 +2617,15 @@ function selectPaperSetSummaries(db, whereClause = '', params = []) {
       LEFT JOIN paper_items pi ON pi.paper_set_id = ps.id
       LEFT JOIN v_question_group_cards card ON card.id = pi.item_id AND pi.item_type = 'question_group'
       ${whereClause}
+      ${whereClause ? 'AND' : 'WHERE'} NOT EXISTS (
+        SELECT 1 FROM paper_items pi2 LEFT JOIN questions q ON pi2.item_type = 'question' AND q.id = pi2.item_id
+        WHERE pi2.paper_set_id = ps.id AND COALESCE(q.group_id, pi2.item_id) IN (SELECT value FROM json_each(?))
+      )
       GROUP BY ps.id, ps.title, ps.created_at, ps.updated_at
       ORDER BY ps.updated_at DESC, ps.created_at DESC
       `,
     )
-    .all(...params)
+    .all(...params, JSON.stringify(hiddenGroups))
     .map(rowToPaperSetSummary)
 }
 
@@ -4030,25 +4046,28 @@ const server = createServer(async (request, response) => {
       return
     }
 
-    if (['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith('/paper-assets/')) {
-      const audio = /^\/paper-assets\/([a-z0-9][a-z0-9._-]{0,127})\/versions\/(v[1-9]\d*)\/listening\/playback\.mp3$/.exec(url.pathname)
-      if (audio) {
-        const consumption = loadCanonicalConsumption({ paperId: audio[1], version: audio[2], consumerId: 'screen' })
-        const db = openDatabase({ readOnly: true })
-        try {
-          const bytes = await loadStoredPlayback({ db, consumption })
-          if (bytes) {
-            sendListeningAudioFile(request, response, null, { bytes })
-            return
-          }
-        } finally { db.close() }
+    const publicationActor = url.pathname.startsWith('/api/public/') ? null : authResult
+    const handled = await withPublicationReader(publicationActor, openDatabase, response, async () => {
+      if (['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith('/paper-assets/')) {
+        const resolved = resolveStaticPublicationPath(url.pathname, requestPublicationReader())
+        if (!resolved) throw publicationNotFound()
+        const audio = /^\/paper-assets\/([a-z0-9][a-z0-9._-]{0,127})\/versions\/(v[1-9]\d*)\/listening\/playback\.mp3$/.exec(resolved.urlPath)
+        if (audio) {
+          const consumption = loadCanonicalConsumption({ paperId: audio[1], version: audio[2], consumerId: 'screen' })
+          const db = openDatabase({ readOnly: true })
+          try {
+            const bytes = await loadStoredPlayback({ db, consumption })
+            if (bytes) {
+              sendListeningAudioFile(request, response, null, { bytes, cacheControl: resolved.cacheControl })
+              return true
+            }
+          } finally { db.close() }
+        }
+        sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl)
+        return true
       }
-      sendPaperAssetStatic(request, response, url.pathname, paperAssetsDir)
-      return
-    }
 
-    if (
-      await runRoutes(serverRoutes, {
+      return runRoutes(serverRoutes, {
         request,
         response,
         url,
@@ -4056,9 +4075,8 @@ const server = createServer(async (request, response) => {
           ? { ...serverContext, session: authResult.session, authMode: authResult.authMode }
           : { ...serverContext, authMode: authResult.authMode, ...(authResult.agent ? { agent: authResult.agent } : {}) },
       }, { beforeHandle: ownerGateBeforeHandle })
-    ) {
-      return
-    }
+    })
+    if (handled) return
 
     if (request.method === 'GET' && url.pathname === '/api/ai/verify-trace') {
       const traceId = url.searchParams.get('traceId')?.trim()
@@ -4091,6 +4109,7 @@ const server = createServer(async (request, response) => {
     sendJson(response, 404, { error: 'Not found' })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
+    if (error.code === 'PUBLICATION_NOT_FOUND') return sendJson(response, 404, { error: error.message })
     if (error.errcode === 5 || error.code === 'SQLITE_BUSY' || /database is locked|database is busy/.test(message)) {
       sendJson(response, 409, { error: '数据库正忙，稍后重试。', code: 'DATABASE_BUSY', retryable: true })
     } else sendJson(response, 500, { error: message })

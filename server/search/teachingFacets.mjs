@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
-import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
+import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 
 /**
  * Teaching-dimension retrieval layer (I16·A).
@@ -322,7 +322,9 @@ export function createTeachingFacetIndex({ paperAssetsDir, warn = console.warn }
     for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue
 
-      const { assetPath, baseDir } = resolvePaperAssetReadPaths(paperAssetsDir, entry.name)
+      const paths = publishedAssetPaths(paperAssetsDir, entry.name)
+      if (!paths) continue
+      const { assetPath, baseDir } = paths
       if (!existsSync(assetPath)) continue
 
       try {
@@ -348,7 +350,7 @@ export function createTeachingFacetIndex({ paperAssetsDir, warn = console.warn }
         const publicFacets = readPublicFacetEntries({ baseDir, paperId, questionToGroup })
         if (publicFacets) {
           for (const raw of publicFacets.entries.values()) {
-            if (!index.has(raw.groupId)) index.set(raw.groupId, { ...createEmptyFacetBucket(), groupType: raw.groupType })
+            if (!index.has(raw.groupId)) index.set(raw.groupId, { ...createEmptyFacetBucket(), paperId, groupType: raw.groupType })
             const bucket = index.get(raw.groupId)
             if (raw.groupType === 'grammarFill') extractGrammarFillFacets(bucket, raw)
             else if (raw.groupType === 'sevenChoices') extractSevenChoicesFacets(bucket, raw)
@@ -373,7 +375,7 @@ export function createTeachingFacetIndex({ paperAssetsDir, warn = console.warn }
           for (const [groupId, facets] of groupFacets) {
             if (publicFacets?.groupIds.has(groupId)) continue
             // Tag with groupType for query filtering
-            index.set(groupId, { ...facets, groupType: config.groupType })
+            index.set(groupId, { ...facets, paperId, groupType: config.groupType })
           }
         }
       } catch (error) {

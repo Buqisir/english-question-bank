@@ -1,3 +1,4 @@
+import { paperHidden } from '../paper-canonical/visibility.mjs'
 import path from 'node:path'
 import { readFileSync } from 'node:fs'
 import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
@@ -35,5 +36,5 @@ export function listCanonicalPaperCatalog({ db, rootDir, paperId = null }) {
     for (const id of paper.groupIds) owners.set(id, (owners.get(id) || 0) + 1)
   }
   // Never pick an arbitrary owner or advertise the remaining part of its paper.
-  return papers.filter(paper => paper.groupIds.every(id => owners.get(id) === 1))
+  return papers.filter(paper => !paperHidden(paper.paperId) && paper.groupIds.every(id => owners.get(id) === 1))
 }

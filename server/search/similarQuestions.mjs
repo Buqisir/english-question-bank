@@ -1,7 +1,7 @@
+import { publishedAssetPaths, groupHidden, publicationNotFound } from '../paper-canonical/visibility.mjs'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
-import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
 import { analysisConfigs, readPublicFacetEntries } from './teachingFacets.mjs'
 
 /**
@@ -103,7 +103,9 @@ function buildRawFacetIndex(paperAssetsDir) {
 
   for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    const { assetPath, baseDir } = resolvePaperAssetReadPaths(paperAssetsDir, entry.name)
+    const paths = publishedAssetPaths(paperAssetsDir, entry.name)
+    if (!paths) continue
+    const { assetPath, baseDir } = paths
     if (!existsSync(assetPath)) continue
 
     try {
@@ -425,6 +427,7 @@ function findSimilarPassages(db, input, { getTeachingFacetIndex, getRawIndex }) 
   const groupId = parseGroupIdInput(input)
   const limit = parseLimit(input)
 
+  if (groupHidden(groupId)) throw publicationNotFound()
   const seedRow = resolvePassageSeedGroupRow(db, groupId)
   if (!seedRow) {
     throw new SimilarQuestionsError(`未找到题组 ${groupId}`)
@@ -739,6 +742,7 @@ function findSimilar(db, input, { getTeachingFacetIndex, getRawIndex }) {
   const limit = parseLimit(input)
 
   const seedRows = resolveSeedRows(db, seedQuestionIds)
+  if (seedRows.some(row => row && groupHidden(row.group_id))) throw publicationNotFound()
   seedRows.forEach((row, index) => {
     if (!row) throw new SimilarQuestionsError(`未找到题目 ${seedQuestionIds[index]}`)
   })
@@ -922,7 +926,7 @@ export function createSimilarQuestionsRoutes() {
         const result = context.similarQuestionsStore.findSimilar(db, input)
         context.sendJson(response, 200, result)
       } catch (error) {
-        const status = error instanceof SimilarQuestionsError ? error.status : 400
+        const status = error.code === 'PUBLICATION_NOT_FOUND' ? 404 : error instanceof SimilarQuestionsError ? error.status : 400
         context.sendJson(response, status, { error: routeErrorMessage(error) })
       } finally {
         db.close()
@@ -942,7 +946,7 @@ export function createSimilarQuestionsRoutes() {
         const result = context.similarQuestionsStore.findSimilarPassages(db, input)
         context.sendJson(response, 200, result)
       } catch (error) {
-        const status = error instanceof SimilarQuestionsError ? error.status : 400
+        const status = error.code === 'PUBLICATION_NOT_FOUND' ? 404 : error instanceof SimilarQuestionsError ? error.status : 400
         context.sendJson(response, status, { error: routeErrorMessage(error) })
       } finally {
         db.close()

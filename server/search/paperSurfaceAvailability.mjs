@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
+import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 
 const analysisConfigs = [
   {
@@ -106,7 +106,9 @@ export function createPaperSurfaceAnalysisAvailability({ paperAssetsDir, warn = 
       if (!entry.isDirectory()) continue
 
       const assetDir = path.join(paperAssetsDir, entry.name)
-      const { assetPath, baseDir } = resolvePaperAssetReadPaths(paperAssetsDir, entry.name)
+      const paths = publishedAssetPaths(paperAssetsDir, entry.name)
+      if (!paths) continue
+      const { assetPath, baseDir } = paths
       if (!existsSync(assetPath)) continue
 
       try {

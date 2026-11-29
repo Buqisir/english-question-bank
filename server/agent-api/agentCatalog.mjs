@@ -1,3 +1,4 @@
+import { paperHidden } from '../paper-canonical/visibility.mjs'
 import path from 'node:path'
 import { readFileSync, statSync } from 'node:fs'
 import { listCanonicalPaperCatalog } from '../search/canonicalPaperCatalog.mjs'
@@ -60,6 +61,7 @@ export function listAgentPapers(context, reviewStore, { dictionary = false } = {
     reviewPaperCaches.set(reviewStore, cache)
     const activeKeys = new Set()
     for (const revision of reviewStore.listAwaitingCandidateRevisions()) {
+      if (paperHidden(revision.paperId)) continue
       const published = publishedById.get(revision.paperId)
       if (published && (!dictionary || Date.parse(revision.updatedAt) <= published.publishedAt)) continue
       const key = `${revision.id}:${revision.bundleDigest}`

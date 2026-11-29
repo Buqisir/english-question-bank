@@ -48,7 +48,7 @@ const RENDERER_MISSING_CODE = 'RENDERER_MISSING'
 // pagination route for the same throw.
 function sendDraftMutationError(response, context, error) {
   const message = routeError(error)
-  if (NOT_FOUND_MESSAGES.has(message)) {
+  if (NOT_FOUND_MESSAGES.has(message) || error?.code === 'PUBLICATION_NOT_FOUND') {
     context.sendJson(response, 404, { error: message })
     return
   }
@@ -99,7 +99,7 @@ export function createDraftPaperRoutes() {
         const draftPaper = context.draftPaperStore.addGroupToCurrentDraftPaper(userId, String(input.groupId || ''))
         context.sendJson(response, 201, { draftPaper })
       } catch (error) {
-        context.sendJson(response, 400, { error: routeError(error) })
+        context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : 400, { error: routeError(error) })
       }
     }),
 
@@ -110,7 +110,7 @@ export function createDraftPaperRoutes() {
         const result = context.draftPaperStore.migrateAssemblyBasketToDraftPaper(userId, input)
         context.sendJson(response, 201, result)
       } catch (error) {
-        context.sendJson(response, 400, { error: routeError(error) })
+        context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : 400, { error: routeError(error) })
       }
     }),
 

@@ -1,3 +1,4 @@
+import { requireReadablePublication } from '../paper-canonical/visibility.mjs'
 import { consumerContractRefs, resolveConsumerContract } from '../../shared/paper-canonical/consumers.mjs'
 import {
   createFileSystemCanonicalPublicationStore,
@@ -176,6 +177,7 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
       disposition: 'incompatible',
       diagnostics: [{ code: 'CANONICAL_PUBLICATION_PAPER_ID_INVALID' }],
     })
+    requireReadablePublication(paperId, version)
     const consumerContract = consumerContractRefs[consumerId]
     if (!consumerContract) throw rejected({
       disposition: 'incompatible',

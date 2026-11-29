@@ -1,9 +1,22 @@
 import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
-import { listPaperAssetVersions } from './storage.mjs'
+
+export function resolveStaticPublicationPath(urlPath, reader) {
+  let decoded
+  try { decoded = decodeURIComponent(urlPath) } catch { return null }
+  const match = /^\/paper-assets\/([a-z0-9][a-z0-9._-]*)\/(?:latest|versions\/(v[1-9]\d*))\/(.+)$/.exec(decoded)
+  if (!match || match[3].split('/').some(part => !part || part === '.' || part === '..' || part.includes('\\'))) return null
+  const row = reader.resolveReadablePublication(match[1], match[2])
+  if (!row) return null
+  return {
+    urlPath: `/paper-assets/${match[1]}/versions/${row.version_name}/${match[3].split('/').map(encodeURIComponent).join('/')}`,
+    cacheControl: row.visibility === 'staff' || reader.resolveReadablePublication(match[1]).visibility === 'staff'
+      ? 'private, no-store' : undefined,
+  }
+}
 
 // Called only after the existing authenticated paper-assets gate.
-export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir) {
+export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir, cacheControl) {
   const fail = (status, error) => {
     response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
     response.end(JSON.stringify({ error }))
@@ -22,15 +35,8 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir)
     return fail(404, 'Paper asset file not found')
   }
   let filePath = path.resolve(paperAssetsDir, relativePath)
-  if (!existsSync(filePath)) {
-    const parts = relativePath.split('/')
-    if (parts.length > 2 && parts[1] === 'latest') {
-      const versions = listPaperAssetVersions(paperAssetsDir, parts[0])
-      if (versions.length) filePath = path.resolve(paperAssetsDir, parts[0], 'versions', `v${versions.at(-1)}`, ...parts.slice(2))
-    }
-  }
   if (!existsSync(filePath)) return fail(404, 'Paper asset file not found')
-  const root = realpathSync(paperAssetsDir)
+  const root = path.resolve(realpathSync(paperAssetsDir), ...relativePath.split('/').slice(0, 3))
   filePath = realpathSync(filePath)
   if (!filePath.startsWith(`${root}${path.sep}`) || !statSync(filePath).isFile()) return fail(404, 'Paper asset file not found')
   if (!audio) {
@@ -43,7 +49,7 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir)
     response.end(request.method === 'HEAD' ? undefined : readFileSync(filePath))
     return
   }
-  return sendListeningAudioFile(request, response, filePath)
+  return sendListeningAudioFile(request, response, filePath, { cacheControl })
 }
 
 // Callers establish authorization and resolve the immutable file first.

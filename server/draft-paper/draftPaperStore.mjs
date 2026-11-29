@@ -1,3 +1,4 @@
+import { groupHidden, paperHidden, publicationNotFound, requireReadablePublication } from '../paper-canonical/visibility.mjs'
 // draft-desk-b step4 (SW-5 retirement, plan.md "步4"): the Vivliostyle CLI
 // export line that used to live in exportDraftPaperPdf below (execFileSync +
 // mkdtempSync + copyFileSync + a scratch tempdir under `exportDir`) is gone —
@@ -1044,6 +1045,7 @@ export function createDraftPaperStore({
       )
       .all(draftPaperId)
 
+    if (rows.some(row => paperHidden(row.source_paper_id) || groupHidden(row.group_id))) throw publicationNotFound()
     if (rows.length === 0) return []
 
     const groupIds = Array.from(new Set(rows.map((row) => row.group_id)))
@@ -1192,6 +1194,7 @@ export function createDraftPaperStore({
       .map((item) => item.group_id)
     if (addGroupId) groupIds.push(addGroupId)
     const items = groupIds.map((candidateGroupId) => {
+      if (groupHidden(candidateGroupId)) throw publicationNotFound()
       const detail = getQuestionGroupDetail(candidateGroupId)
       if (!detail) throw new Error(`questionGroupId not found: ${candidateGroupId}`)
       return { detail }
@@ -1213,6 +1216,7 @@ export function createDraftPaperStore({
       .prepare("SELECT id FROM draft_papers WHERE id = ? AND user_id = ? AND status = 'active'")
       .get(draftPaperId, userId)
     if (!ownedDraft) throw new Error('Draft paper not found')
+    if (groupHidden(groupId)) throw publicationNotFound()
     const [card] = selectQuestionGroupCards(bankDb, 'WHERE id = ?', [groupId])
     if (!card) throw new Error(`questionGroupId not found: ${groupId}`)
     const ready = isGroupPrintReady(bankDb, groupId)
@@ -1693,12 +1697,14 @@ export function createDraftPaperStore({
   // Assemblies below still render because teachers can change their selection.
   async function getPublishedPaperProducts(paperId, expectedPublicationDigest, edition) {
     if (!/^sha256:[a-f0-9]{64}$/.test(expectedPublicationDigest || '')) throw new Error('缺少精确试卷版本')
+    requireReadablePublication(paperId)
     const db = openDatabase({ readOnly: true })
     try {
       const version = db.prepare(`SELECT v.asset_version FROM canonical_paper_publications AS c
         JOIN paper_asset_versions AS v ON v.paper_id = c.paper_id AND c.version_name = 'v' || v.asset_version
         WHERE c.paper_id = ? AND c.publication_digest = ? AND v.status = 'published'`).get(paperId, expectedPublicationDigest)
       if (!version) throw new Error('此试卷版本尚未发布')
+      requireReadablePublication(paperId, `v${version.asset_version}`)
       return await loadStoredProducts({ db, edition, consumption: {
         paperId, sourceAssetVersion: version.asset_version, publicationDigest: expectedPublicationDigest,
       } })
@@ -1729,6 +1735,7 @@ export function createDraftPaperStore({
     const draftPaper = { id: `assembly:${createHash('sha256').update(JSON.stringify(input)).digest('hex')}`,
       title: input.title.trim(), printForm: 'a4', questionNumberStart: input.questionNumberStart ?? 1,
       items: ids.map((groupId, index) => {
+        if (groupHidden(groupId)) throw publicationNotFound()
         const questionGroup = getQuestionGroupDetail(groupId)
         if (!questionGroup) throw new Error(`questionGroupId not found: ${groupId}`)
         return { id: `assembly-item:${index}`, groupId, questionGroup, orderIndex: index + 1,

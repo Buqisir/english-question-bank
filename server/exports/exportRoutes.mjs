@@ -35,7 +35,7 @@ export function createExportRoutes(exportImplementation) {
         if (match[1] === 'html') sendHtml(response, { body: result.paginatedHtml, fileName: `${name}.html` })
         else sendPdf(response, result.pdfBytes, `${name}.pdf`, '')
       } catch (error) {
-        context.sendJson(response, error?.code === 'RENDERER_MISSING' ? 503 : 400, { error: routeError(error) })
+        context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : error?.code === 'RENDERER_MISSING' ? 503 : 400, { error: routeError(error) })
       }
     }),
 
@@ -46,7 +46,7 @@ export function createExportRoutes(exportImplementation) {
           decodeURIComponent(match[1]), url.searchParams.get('publicationDigest'))
         context.sendJson(response, 200, inventory)
       } catch (error) {
-        context.sendJson(response, 409, { error: routeError(error) })
+        context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : 409, { error: routeError(error) })
       }
     }),
 
@@ -68,7 +68,7 @@ export function createExportRoutes(exportImplementation) {
           response.end(request.method === 'HEAD' ? undefined : result.pdfBytes)
         }
       } catch (error) {
-        context.sendJson(response, error?.code === 'RENDERER_MISSING' ? 503 : 400, { error: routeError(error) })
+        context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : error?.code === 'RENDERER_MISSING' ? 503 : 400, { error: routeError(error) })
       }
     })),
   ]
