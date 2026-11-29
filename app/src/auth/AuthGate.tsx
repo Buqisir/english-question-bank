@@ -61,14 +61,16 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     let revision = 0
     let checking = false
+    let focusPending = false
 
     async function checkSession(hideCurrentView: boolean) {
       const request = ++revision
       checking = true
+      focusPending = false
       if (hideCurrentView) setState({ status: 'loading' })
       try {
         const me = await fetchMe()
-        if (request !== revision) return
+        if (request !== revision || focusPending) return
         if (!me.authRequired) {
           setState({ status: 'open' })
         } else if (me.user) {
@@ -78,14 +80,21 @@ export function AuthGate({ children }: { children: ReactNode }) {
         }
       } catch {
         // A failed background check must preserve the teacher's current work.
-        if (request === revision && hideCurrentView) setState({ status: 'unauthenticated' })
+        if (request === revision && !focusPending && hideCurrentView) setState({ status: 'unauthenticated' })
       } finally {
-        if (request === revision) checking = false
+        if (request === revision) {
+          if (focusPending) void checkSession(hideCurrentView)
+          else checking = false
+        }
       }
     }
 
     const refresh = () => { void checkSession(true) }
-    const onFocus = () => { if (!checking) void checkSession(false) }
+    const onFocus = () => {
+      // The in-flight response may predate the session change while away.
+      if (checking) focusPending = true
+      else void checkSession(false)
+    }
     const channel = openSessionChannel()
     channel?.addEventListener('message', refresh)
     window.addEventListener(SESSION_CHANGE_EVENT, refresh)
