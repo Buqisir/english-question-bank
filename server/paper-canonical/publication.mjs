@@ -1561,9 +1561,12 @@ export function rollbackCanonicalPaperPublication({
 export function createFileSystemCanonicalPublicationStore({ rootDir, db }) {
   return {
     readPublishedRefs(paperId, versionName = null) {
-      ensureCanonicalPublicationDatabaseShape(db)
       const paths = paperPaths(rootDir, paperId)
-      const current = currentDbRef(db, paperId, versionName)
+      // The reference fields predate visibility. Schema changes belong to startup and writers.
+      const hasPublicationTable = db.prepare(
+        "SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'canonical_paper_publications'",
+      ).get()
+      const current = hasPublicationTable ? currentDbRef(db, paperId, versionName) : null
       const latest = versionName ? current : readLatestRef(paths)
       return { current, latest }
     },

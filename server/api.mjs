@@ -604,7 +604,7 @@ function openDatabase({ readOnly = true } = {}) {
 }
 
 function withCanonicalConsumerRuntime(callback) {
-  const db = openDatabase({ readOnly: false })
+  const db = openDatabase()
   try {
     return callback(createCanonicalConsumerRuntime({
       rootDir: paperAssetsDir,
