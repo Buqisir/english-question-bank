@@ -22,7 +22,7 @@ export function mapSourceEmphasisEdits(text, ranges, corrections) {
   return { text, ranges: mapped }
 }
 
-export function splitSourceEmphasis(text, ranges, nodeId, ruleVersion = '3') {
+export function splitSourceEmphasis(text, ranges, nodeId, ruleVersion = '3', { requireEffectiveTypography = false } = {}) {
   if (!['3', '4'].includes(ruleVersion)) throw new Error('Unknown source emphasis typography rule version')
   const nodes = []
   let cursor = 0
@@ -42,9 +42,11 @@ export function splitSourceEmphasis(text, ranges, nodeId, ruleVersion = '3') {
   append(cursor, text.length)
   const closes = (version) => nodes.map((node) => canonicalizeVisibleEnglishTypography(node.text, version)).join('')
     === canonicalizeVisibleEnglishTypography(text, version)
-  // Preserve every historically accepted split; only an explicit v4 rule may
-  // additionally admit a boundary that closes under v4 but not under v3.
-  if (!closes('3') && !(ruleVersion === '4' && closes('4'))) {
+  // Existing callers admit historically accepted v3 splits as well as v4 splits.
+  const preservesTypography = requireEffectiveTypography
+    ? closes(ruleVersion)
+    : closes('3') || (ruleVersion === '4' && closes('4'))
+  if (!preservesTypography) {
     throw new Error('Source emphasis boundary changes visible typography normalization')
   }
   return nodes

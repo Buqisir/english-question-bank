@@ -1,7 +1,10 @@
 import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { resolveConfirmedNck1OcrEvidence } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { extractDocxParagraphEmphasis } from '../../server/paper-canonical/docxSourceAdapter.mjs'
-import { resolveDocxParagraphSelector, sourceOrderedParagraphEntries, sourceEmphasisParagraphParts } from '../../server/paper-canonical/nck1MaterializationAdapter.mjs'
+import {
+  dropsUnmatchedOcrSourceEmphasis, nck1MaterializationAuthorityForInput, resolveDocxParagraphSelector,
+  sourceOrderedParagraphEntries, sourceEmphasisParagraphParts,
+} from '../../server/paper-canonical/nck1MaterializationAdapter.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { resolveOcrQuestionTextEmphasis } from '../../server/paper-canonical/ocrQuestionTextEmphasis.mjs'
 
@@ -41,10 +44,12 @@ export function loadSpellingSourceEmphasis(paperDir, request) {
       return end > start ? [{ start, end, marks: range.marks }] : []
     }))
   }
+  const useClozeEmphasis = !dropsUnmatchedOcrSourceEmphasis(nck1MaterializationAuthorityForInput(sourceInput))
   for (const [groupIndex, group] of raw.groups.entries()) {
-    if (!['reading', 'seven-choices', 'application-writing', 'continuation-writing'].includes(group.family)) continue
+    const hasBlankRefs = group.family === 'seven-choices' || (group.family === 'cloze' && useClozeEmphasis)
+    if (!hasBlankRefs && !['reading', 'application-writing', 'continuation-writing'].includes(group.family)) continue
     for (const { block, path } of sourceOrderedParagraphEntries(group.blocks, `/groups/${groupIndex}/blocks`)) {
-      if (block.content.some(item => item.kind !== 'text' && !(group.family === 'seven-choices' && item.kind === 'blank_ref'))) continue
+      if (block.content.some(item => item.kind !== 'text' && !(hasBlankRefs && item.kind === 'blank_ref'))) continue
       let paragraph = ocrParagraphs.get(digestJson(block.source))
       let leading = 0
       let ranges = paragraph?.sourceEmphasis
@@ -58,7 +63,7 @@ export function loadSpellingSourceEmphasis(paperDir, request) {
         leading = paragraph.text.length - paragraph.text.replace(/^\p{Zs}+/u, '').length
       }
       if (!ranges?.length) continue
-      const parts = group.family === 'seven-choices'
+      const parts = hasBlankRefs
         ? sourceEmphasisParagraphParts(block.content, paragraph.text) : block.content
       const text = parts.map(item => item.text).join('')
       const expected = paragraph.text.slice(leading)
@@ -72,7 +77,7 @@ export function loadSpellingSourceEmphasis(paperDir, request) {
         offset += item.text.length
       }
     }
-    if (group.family === 'seven-choices') continue
+    if (hasBlankRefs) continue
     for (const [index, question] of group.questions.entries()) {
       if (['nck1-source-materialization-v11', 'nck1-source-materialization-v12'].includes(raw.schemaVersion) && group.family === 'reading'
         && question.options.every(option => !option.figure)) {

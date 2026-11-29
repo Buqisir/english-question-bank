@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { execFileSync } from 'node:child_process'
 import { resolveOcrQuestionTextEmphasis } from '../../server/paper-canonical/ocrQuestionTextEmphasis.mjs'
 import { mapSourceEmphasisEdits } from '../../server/paper-canonical/sourceEmphasis.mjs'
 import { makeSyntheticNck1OcrFixture } from '../../test-fixtures/paper-import/nck1-ocr-evidence-v1/fixture.mjs'
@@ -16,9 +17,10 @@ import { reviewPrintHtml } from '../../server/import-review/reviewPagination.mjs
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
 import { buildCanonicalReadingConsumptionSurfaceData, buildCanonicalConsumptionSurfaceData } from '../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { loadSpellingSourceEmphasis } from './spelling-source-emphasis.mjs'
-import { prepareSpellingReview } from '../../server/paper-import/spellingReview.mjs'
+import { prepareSpellingReview, TEXT_REVIEW_POLICY } from '../../server/paper-import/spellingReview.mjs'
 import path from 'node:path'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -110,24 +112,33 @@ test('seven-choice source emphasis maps around blank refs without changing their
   assert(rejected.issues.some(issue => /exact materialized text/u.test(issue.message)), JSON.stringify(rejected.issues))
 })
 
-test('cloze source emphasis preserves the bold paragraph opening and blank identity', async () => {
-  const f = await makeSyntheticNck1OcrFixture()
+function clozeEmphasisInput(f, prefix, markedText) {
   const confirmation = structuredClone(f.confirmation)
   confirmation.schemaVersion = 'nck1-ocr-source-confirmation-v2'
-  const opening = 'A learner'
+  const original = 'A learner finished the plan:'
   const paragraph = confirmation.documents[0].pages.flatMap(page => page.orderedItems)
-    .find(item => item.text.startsWith('A learner finished the plan:'))
+    .find(item => item.text.startsWith(original))
   assert(paragraph)
-  paragraph.sourceEmphasis = [{ start: 0, end: opening.length, marks: ['bold'] }]
+  paragraph.text = prefix + paragraph.text.slice(original.length)
+  const start = prefix.indexOf(markedText)
+  assert(start >= 0)
+  paragraph.sourceEmphasis = [{ start, end: start + markedText.length, marks: ['bold'] }]
   const produced = produceNck1OcrMaterialization({ paperId: f.paperId, documents: f.sourceDocuments,
     evidence: f.evidence, confirmation })
   assert.equal(produced.disposition, 'ready_for_verification', JSON.stringify(produced.issues))
   const encode = value => Buffer.from(JSON.stringify(value))
-  const imported = importCanonicalCandidate({
+  return {
     kind: 'nck1-source-materialization', materializationBytes: encode(produced.materialization),
     documents: f.sourceDocuments.map(({ documentId, bytes }) => ({ documentId, bytes })),
     media: produced.mediaFiles || [], ocrSourceBytes: { evidenceBytes: encode(f.evidence), confirmationBytes: encode(confirmation) },
-  })
+  }
+}
+
+test('cloze source emphasis preserves the bold paragraph opening and blank identity', async (t) => {
+  const f = await makeSyntheticNck1OcrFixture()
+  const opening = 'A learner'
+  const input = clozeEmphasisInput(f, 'A learner—finished the plan:', opening)
+  const imported = importCanonicalCandidate(input)
   assert.deepEqual(imported.issues, [])
   const preview = compileNck1MaterializationCandidatePreview(imported.candidate)
   assert(preview.compilation, JSON.stringify(preview.unresolvedIssues))
@@ -145,6 +156,67 @@ test('cloze source emphasis preserves the bold paragraph opening and blank ident
   assert.equal(screen.surfaceData.questions[0].questionNo, '41')
   const html = reviewPrintHtml({ consumption, paperId: f.paperId, paperName: 'Synthetic cloze', paperAsset: {} }, 'student', buildPrintHtml)
   assert(html.includes(`data-source-marks="bold">${opening}</span>`))
+
+  await t.test('v81 still drops cloze emphasis and derives the original unmarked source', () => {
+    const historical = deriveNck1MaterializationBundle(input, nck1InImageOptionLabelsV2AuthorityRef)
+    assert.deepEqual(historical.issues, [])
+    assert.deepEqual(historical.request.authority, nck1InImageOptionLabelsV2AuthorityRef)
+    assert.deepEqual(historical.warnings.map(warning => warning.code), ['MATERIALIZATION_SOURCE_EMPHASIS_DROPPED'])
+    const confirmation = JSON.parse(input.ocrSourceBytes.confirmationBytes)
+    confirmation.documents[0].pages.flatMap(page => page.orderedItems)
+      .forEach(item => { delete item.sourceEmphasis })
+    const unmarked = deriveNck1MaterializationBundle({ ...input, ocrSourceBytes: {
+      ...input.ocrSourceBytes, confirmationBytes: Buffer.from(JSON.stringify(confirmation)),
+    } }, nck1InImageOptionLabelsV2AuthorityRef)
+    assert.deepEqual(unmarked.issues, [])
+    assert.deepEqual(unmarked.warnings, [])
+    assert.deepEqual(historical.source, unmarked.source)
+  })
+
+  await t.test('automatic spelling skips a mechanical edit across the mark only on the strict path', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'eqb-cloze-emphasis-spelling-'))
+    try {
+      const write = (name, bytes) => {
+        const file = path.join(dir, name)
+        mkdirSync(path.dirname(file), { recursive: true })
+        writeFileSync(file, bytes)
+      }
+      write('config.json', JSON.stringify({ paperId: f.paperId }))
+      write('universal-source-manifest.json', JSON.stringify(f.manifest))
+      for (const document of f.sourceDocuments) write(document.path, document.bytes)
+      write('materialization/nck1-ocr-source-evidence-v1.json', input.ocrSourceBytes.evidenceBytes)
+      write('materialization/nck1-ocr-source-confirmation-v1.json', input.ocrSourceBytes.confirmationBytes)
+      mkdirSync(path.join(dir, 'flags'))
+      const raw = JSON.parse(input.materializationBytes)
+      for (const schemaVersion of [raw.schemaVersion, 'nck1-source-materialization-v13']) {
+        // The spelling producer selects authority from the source schema before Candidate validation.
+        const materialization = { ...raw, schemaVersion }
+        const materializationBytes = Buffer.from(JSON.stringify(materialization))
+        write(f.manifest.materializationPath, materializationBytes)
+        const report = prepareSpellingReview(materializationBytes, TEXT_REVIEW_POLICY)
+        write('spelling-request.json', JSON.stringify({ paperId: f.paperId, materialization, report }))
+        const output = path.join(dir, `${schemaVersion}-spelling-review.json`)
+        execFileSync(process.execPath, [fileURLToPath(new URL('./text-review-parts.mjs', import.meta.url)),
+          'auto', path.join(dir, 'spelling-request.json'), '--paper-dir', dir,
+          '--flags', path.join(dir, 'flags'), '--output', output])
+        const target = JSON.parse(readFileSync(output)).targets.find(entry => entry.before.startsWith('A learner—finished'))
+        assert(target)
+        if (schemaVersion === raw.schemaVersion) {
+          assert.deepEqual(target.corrections, [])
+          assert.equal(target.note, '跨强调边界，保留原排印')
+        } else {
+          assert.deepEqual(target.corrections.map(correction => correction.before), ['learner—finished'])
+        }
+      }
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  })
+
+  await t.test('cloze rejects a split that changes visible typography under v4', () => {
+    const unsafe = clozeEmphasisInput(f, 'a word（词） , then', 'word（词） ')
+    const rejected = deriveNck1MaterializationBundle(unsafe)
+    assert(rejected.issues.some(issue => issue.code === 'MATERIALIZATION_SOURCE_EMPHASIS_UNSUPPORTED'
+      && /boundary changes visible typography normalization/u.test(issue.message)), JSON.stringify(rejected.issues))
+  })
 })
 
 test('OCR body and option splits use their authority typography version while preserving historical boundaries', async () => {
