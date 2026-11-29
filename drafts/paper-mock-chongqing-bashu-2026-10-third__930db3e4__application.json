@@ -1,0 +1,152 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Mr Harrington,\n\nI’m Li Hua, an exchange student at our school. Hearing that you are collecting ideas for Global Food Week, I’d like to suggest two activities.\n\nFirst, how about a dumpling-making workshop? As a Chinese student, I could show my classmates how to fold dumplings and tell them why families make them at the Spring Festival. Cooking with their own hands, students would taste a culture, not just read about it.\n\nSecond, we could set up a “food passport” corner, where students from different countries offer samples of their home dishes and visitors get a stamp for each dish they try. This would make tasting a game and encourage young people to try new flavours.\n\nI’d be glad to help with the workshop if you like my ideas.\n\nYours,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "电子邮件，沿用题面给出的称呼 Mr Harrington、首句、结尾 Yours 和署名 Li Hua",
+        "personTense": "用第一人称提出建议，以一般现在时为主，设想活动效果时用 would、could",
+        "readerTone": "写给学校活动负责人，学生对老师，语气礼貌、热情，提建议时用商量的口吻",
+        "goal": "为“环球饮食周”提出具体活动建议并说明理由，让负责人愿意采纳"
+      },
+      "taskRequires": [
+        "提出活动建议",
+        "说明建议的理由"
+      ],
+      "thisEssayChooses": "标准版提出两项活动：由“我”这个中国学生带大家包饺子，理由是亲手做才能真正体会文化；再办“美食护照”集章品尝，理由是好玩、能吸引年轻人尝新。结尾表示愿意帮忙。"
+    },
+    "standard": {
+      "essay": "Mr Harrington,\n\nI’m Li Hua, an exchange student at our school. Hearing that you are collecting ideas for Global Food Week, I’d like to suggest two activities.\n\nFirst, how about a dumpling-making workshop? As a Chinese student, I could show my classmates how to fold dumplings and tell them why families make them at the Spring Festival. Cooking with their own hands, students would taste a culture, not just read about it.\n\nSecond, we could set up a “food passport” corner, where students from different countries offer samples of their home dishes and visitors get a stamp for each dish they try. This would make tasting a game and encourage young people to try new flavours.\n\nI’d be glad to help with the workshop if you like my ideas.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "提出活动建议",
+          "quote": "First, how about a dumpling-making workshop?"
+        },
+        {
+          "point": "提出活动建议",
+          "quote": "Second, we could set up a “food passport” corner"
+        },
+        {
+          "point": "说明建议的理由",
+          "quote": "Cooking with their own hands, students would taste a culture, not just read about it."
+        },
+        {
+          "point": "说明建议的理由",
+          "quote": "This would make tasting a game and encourage young people to try new flavours."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "接在给定首句后说明写信目的：回应征集，提出两条建议。",
+          "items": [
+            {
+              "quote": "Hearing that you are collecting ideas for Global Food Week",
+              "explain": "先交代写信的起因是看到征集，读者一看就知道这是一封回应征集的建议信。"
+            },
+            {
+              "quote": "I’d like to suggest two activities.",
+              "explain": "直接说有两条建议，后面两段各讲一条，读者心里有了路标。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "第一条建议：包饺子工作坊，并说明理由。",
+          "items": [
+            {
+              "quote": "how about a dumpling-making workshop?",
+              "explain": "how about 是商量口吻的建议，学生对老师用它，既清楚又不生硬。"
+            },
+            {
+              "quote": "As a Chinese student, I could show my classmates how to fold dumplings",
+              "explain": "紧扣交换生身份：由“我”来教，活动有人落实，比只说“办个中国美食活动”具体可行。"
+            },
+            {
+              "quote": "Cooking with their own hands, students would taste a culture, not just read about it.",
+              "explain": "这是理由句：taste a culture 把“尝味道”和“了解文化”连在一起，呼应“文化宴”这个主题；not just read about it 和只看书作对比，理由更有说服力。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "第二条建议：美食护照集章，并说明它为什么能吸引年轻人。",
+          "items": [
+            {
+              "quote": "where students from different countries offer samples of their home dishes",
+              "explain": "用 where 从句把活动怎么办写清楚：谁来出菜、出什么，负责人读了就能想象现场。"
+            },
+            {
+              "quote": "visitors get a stamp for each dish they try",
+              "explain": "集章这个小玩法让“护照”二字落到实处，也是后面“变成游戏”这条理由的依据。"
+            },
+            {
+              "quote": "encourage young people to try new flavours",
+              "explain": "理由回到主题里的 Young People’s Taste Buds：活动就是要让年轻人去尝新的味道。"
+            }
+          ]
+        },
+        {
+          "paragraph": 4,
+          "role": "礼貌收尾，并主动提出可以帮忙。",
+          "items": [
+            {
+              "quote": "I’d be glad to help with the workshop if you like my ideas.",
+              "explain": "不只说“希望采纳”，还说出自己能做什么，负责人读完就知道可以找“我”帮忙。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "how about ...?",
+          "function": "向老师提建议时用商量的问句，礼貌又直接，后接名词或动名词。"
+        },
+        {
+          "expression": "set up a ... corner",
+          "function": "说明在活动里设一个角落或摊位，把想法落到具体形式上。"
+        },
+        {
+          "expression": "encourage young people to try new flavours",
+          "function": "写理由时从对方关心的“吸引年轻人”出发，紧扣本题主题。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Mr Harrington,\n\nI’m Li Hua, an exchange student at our school. When I heard you were looking for ideas for Global Food Week, I couldn’t wait to suggest two activities that fit its theme, “A Cultural Feast for Young People’s Taste Buds”.\n\nTo start with, I’d suggest a dumpling-making workshop. I’d love to show everyone how to fold dumplings and explain why Chinese families make them together on the eve of the Spring Festival. With flour on their hands, students would get a real taste of the family warmth behind the food.\n\nBesides, a “food passport” fair could bring the whole school together. Students from different countries could each run a stall offering bite-sized samples of their home dishes, while visitors collect a stamp for every new flavour they try. Since young people love a challenge, a full passport might tempt even the pickiest eaters.\n\nIf you find these ideas worth trying, I’d be happy to help prepare.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "提出活动建议",
+          "quote": "To start with, I’d suggest a dumpling-making workshop."
+        },
+        {
+          "point": "提出活动建议",
+          "quote": "Besides, a “food passport” fair could bring the whole school together."
+        },
+        {
+          "point": "说明建议的理由",
+          "quote": "With flour on their hands, students would get a real taste of the family warmth behind the food."
+        },
+        {
+          "point": "说明建议的理由",
+          "quote": "Since young people love a challenge, a full passport might tempt even the pickiest eaters."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "I couldn’t wait to suggest two activities that fit its theme, “A Cultural Feast for Young People’s Taste Buds”",
+          "explain": "标准版只说要提两条建议，这里用 couldn’t wait 写出学生的热情，又点出活动主题，说明建议是照着主题想的。"
+        },
+        {
+          "quote": "With flour on their hands, students would get a real taste of the family warmth behind the food.",
+          "explain": "标准版只说“亲手做”，这里用“手上沾着面粉”的画面写出动手的样子；get a taste of 既指尝味道，也指体会饺子背后的团圆，比 taste a culture 更具体。"
+        },
+        {
+          "quote": "a full passport might tempt even the pickiest eaters",
+          "explain": "标准版只说“鼓励尝新”，这里先说年轻人爱挑战，再说集满护照连最挑食的人也会动心，理由从年轻人的心理出发，更有说服力。"
+        }
+      ]
+    }
+  }
+}

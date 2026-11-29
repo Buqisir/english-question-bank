@@ -1,0 +1,1028 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill": {
+      "overview": "文章介绍贵州江口县的抹茶产业：茶农采摘嫩芽，经多道工序制成抹茶；江口凭借优越的种茶条件把茶叶定为主导产业，今年已向日本出口抹茶；铜仁的抹茶文化体验中心也吸引了大批年轻人。",
+      "fullTranslationZh": "初夏的晨光洒在中国西南部贵州省江口县云雾缭绕的群山上，茶农们在一排排茶树间开始了一天的劳作，熟练地采摘着嫩绿的芽叶。经过二十多道工序，这些新鲜的叶子被精制成优质抹茶，销往世界各地，走进人们的茶杯。\n江口曾是一个贫困山区，2007 年，它利用自身优越的种茶条件，即海拔高、纬度低、云雾多、日照少，把茶叶定为主导产业。\n饮用抹茶起源于中国古代，后来被传到日本。如今，中国已成为世界上最大的抹茶生产国和消费国。今年到目前为止，仅江口一地就已向日本出口了四吨抹茶，另有六吨已安排交付。\n随着抹茶产品越来越受欢迎，抹茶背后深厚的文化也不断吸引着年轻消费者。在贵州铜仁市，一家抹茶文化体验中心展示着抹茶面条等独特产品，同时邀请游客了解抹茶的历史，并亲手尝试点茶这一传统制茶技艺。\n“我们的游客中八成以上是年轻人，其中许多来自外地。”中心的茶艺师卢倩说。她一边说，一边将抹茶粉与热水调和，用竹制茶筅打出浓郁细腻的茶沫。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+          "sourceText": "Once __58__ poverty-stricken mountainous region, Jiangkou made tea its key industry in 2007, taking advantage of its favorable tea-growing conditions, __59__ (name) high altitude, low latitude, frequent fog and cloud cover, and limited sunlight.",
+          "displayText": "Once a poverty-stricken mountainous region, Jiangkou made tea its key industry in 2007, taking advantage of its favorable tea-growing conditions, namely high altitude, low latitude, frequent fog and cloud cover, and limited sunlight.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:58",
+            "question:paper-mock-chongqing-bashu-2026-10-third:59"
+          ],
+          "translationZh": "江口曾是一个贫困山区，2007 年，它利用自身优越的种茶条件，即海拔高、纬度低、云雾多、日照少，把茶叶定为主导产业。",
+          "analysisZh": "主干是 Jiangkou made tea its key industry in 2007（江口在 2007 年把茶叶定为主导产业），make 后面是宾语 tea 加宾语补足语 its key industry。句首的 Once a poverty-stricken mountainous region 是名词短语，交代江口过去的身份。taking advantage of … 是现在分词短语作状语，说明江口凭什么这样做。namely 引出四个并列的名词短语：high altitude、low latitude、frequent fog and cloud cover、limited sunlight，逐项解释前面的 conditions。",
+          "underlineRanges": [
+            {
+              "start": 44,
+              "end": 78,
+              "quote": "Jiangkou made tea its key industry"
+            },
+            {
+              "start": 88,
+              "end": 144,
+              "quote": "taking advantage of its favorable tea-growing conditions"
+            },
+            {
+              "start": 146,
+              "end": 166,
+              "quote": "namely high altitude"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+          "sourceText": "“Over 80 percent of our visitors are young people, many __64__ outside the region,” said Lu Qian, a tea master at the center, __65__ she mixed matcha powder with hot water and used a bamboo whisk to create a rich, frothy brew.",
+          "displayText": "“Over 80 percent of our visitors are young people, many from outside the region,” said Lu Qian, a tea master at the center, as she mixed matcha powder with hot water and used a bamboo whisk to create a rich, frothy brew.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:64",
+            "question:paper-mock-chongqing-bashu-2026-10-third:65"
+          ],
+          "translationZh": "“我们的游客中八成以上是年轻人，其中许多来自外地。”中心的茶艺师卢倩说。她一边说，一边将抹茶粉与热水调和，用竹制茶筅打出浓郁细腻的茶沫。",
+          "analysisZh": "直接引语放在句首，后面的 said Lu Qian 主谓倒装，是全句的主干（卢倩说）。引语本身的主干是 Over 80 percent of our visitors are young people，many from outside the region 是省略结构，补充说明其中许多人来自外地。a tea master at the center 是 Lu Qian 的同位语。as 引导时间状语从句，从句里有两个并列谓语 mixed … 和 used …，to create … 作目的状语，说明用竹筅是为了打出茶沫。",
+          "underlineRanges": [
+            {
+              "start": 82,
+              "end": 94,
+              "quote": "said Lu Qian"
+            },
+            {
+              "start": 124,
+              "end": 150,
+              "quote": "as she mixed matcha powder"
+            },
+            {
+              "start": 170,
+              "end": 189,
+              "quote": "used a bamboo whisk"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 98,
+              "quote": "初夏的晨光洒在中国西南部贵州省江口县云雾缭绕的群山上，茶农们在一排排茶树间开始了一天的劳作，熟练地采摘着嫩绿的芽叶。经过二十多道工序，这些新鲜的叶子被精制成优质抹茶，销往世界各地，走进人们的茶杯。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2"
+              ],
+              "start": 99,
+              "end": 157,
+              "quote": "江口曾是一个贫困山区，2007 年，它利用自身优越的种茶条件，即海拔高、纬度低、云雾多、日照少，把茶叶定为主导产业。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3"
+              ],
+              "start": 158,
+              "end": 238,
+              "quote": "饮用抹茶起源于中国古代，后来被传到日本。如今，中国已成为世界上最大的抹茶生产国和消费国。今年到目前为止，仅江口一地就已向日本出口了四吨抹茶，另有六吨已安排交付。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:4"
+              ],
+              "start": 239,
+              "end": 333,
+              "quote": "随着抹茶产品越来越受欢迎，抹茶背后深厚的文化也不断吸引着年轻消费者。在贵州铜仁市，一家抹茶文化体验中心展示着抹茶面条等独特产品，同时邀请游客了解抹茶的历史，并亲手尝试点茶这一传统制茶技艺。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5"
+              ],
+              "start": 334,
+              "end": 402,
+              "quote": "“我们的游客中八成以上是年轻人，其中许多来自外地。”中心的茶艺师卢倩说。她一边说，一边将抹茶粉与热水调和，用竹制茶筅打出浓郁细腻的茶沫。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+            "text": "With the morning light of early summer breaking over the misty hills of Jiangkou County in southwest China’s Guizhou Province, tea farmers began their day among rows of tea trees, skillfully picking tender green buds. By way of more than 20 processes, these fresh leaves are refined (精制) into premium matcha, destined for teacups around the world."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+            "text": "Once a poverty-stricken mountainous region, Jiangkou made tea its key industry in 2007, taking advantage of its favorable tea-growing conditions, namely high altitude, low latitude, frequent fog and cloud cover, and limited sunlight."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+            "text": "The drinking of matcha originated from ancient China, and was introduced to Japan later. Today, China has become the world’s largest matcha producer and consumer. So far this year, Jiangkou alone has exported four tonnes of matcha to Japan, with another six tonnes scheduled for delivery."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:4",
+            "text": "As matcha products gain popularity, the profound culture behind matcha continues to attract young consumers. In the city of Tongren in Guizhou, a matcha culture experience center showcases unique products such as matcha noodles, while inviting visitors to learn about the history of matcha and try their hand at Diancha, a traditional tea-making technique."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+            "text": "“Over 80 percent of our visitors are young people, many from outside the region,” said Lu Qian, a tea master at the center, as she mixed matcha powder with hot water and used a bamboo whisk to create a rich, frothy brew."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+                "start": 71,
+                "end": 76,
+                "quote": "hills"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+                "start": 23,
+                "end": 25,
+                "quote": "群山"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+                "start": 260,
+                "end": 271,
+                "quote": "these fresh"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+                "start": 67,
+                "end": 72,
+                "quote": "这些新鲜的"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "start": 12,
+                "end": 47,
+                "quote": "poverty-stricken mountainous region"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "start": 6,
+                "end": 10,
+                "quote": "贫困山区"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "start": 117,
+                "end": 149,
+                "quote": "favorable tea-growing conditions"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "start": 23,
+                "end": 30,
+                "quote": "优越的种茶条件"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 0,
+                "end": 22,
+                "quote": "The drinking of matcha"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 23,
+                "end": 52,
+                "quote": "originated from ancient China"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 0,
+                "end": 4,
+                "quote": "饮用抹茶"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 4,
+                "end": 11,
+                "quote": "起源于中国古代"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 167,
+                "end": 183,
+                "quote": "So far this year"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 44,
+                "end": 51,
+                "quote": "今年到目前为止"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 272,
+                "end": 285,
+                "quote": "scheduled for"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 74,
+                "end": 77,
+                "quote": "已安排"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:4",
+                "start": 144,
+                "end": 178,
+                "quote": "a matcha culture experience center"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:4",
+                "start": 41,
+                "end": 51,
+                "quote": "一家抹茶文化体验中心"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "start": 63,
+                "end": 81,
+                "quote": "outside the region"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "start": 22,
+                "end": 24,
+                "quote": "外地"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "start": 133,
+                "end": 171,
+                "quote": "she mixed matcha powder with hot water"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "start": 43,
+                "end": 52,
+                "quote": "将抹茶粉与热水调和"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:56",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+                "start": 57,
+                "end": 62,
+                "quote": "misty"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+                "start": 18,
+                "end": 23,
+                "quote": "云雾缭绕的"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:57",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+                "start": 264,
+                "end": 270,
+                "quote": "leaves"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+                "start": 72,
+                "end": 74,
+                "quote": "叶子"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:58",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "start": 5,
+                "end": 6,
+                "quote": "a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "start": 4,
+                "end": 6,
+                "quote": "一个"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:59",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "start": 146,
+                "end": 152,
+                "quote": "namely"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "start": 31,
+                "end": 32,
+                "quote": "即"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:60",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 58,
+                "end": 72,
+                "quote": "was introduced"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 14,
+                "end": 17,
+                "quote": "被传到"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:61",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 196,
+                "end": 208,
+                "quote": "has exported"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 58,
+                "end": 65,
+                "quote": "已向日本出口了"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:62",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 279,
+                "end": 287,
+                "quote": "delivery"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:3",
+                "start": 77,
+                "end": 79,
+                "quote": "交付"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:63",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:4",
+                "start": 235,
+                "end": 243,
+                "quote": "inviting"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:4",
+                "start": 66,
+                "end": 68,
+                "quote": "邀请"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:64",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "start": 56,
+                "end": 60,
+                "quote": "from"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "start": 20,
+                "end": 22,
+                "quote": "来自"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:65",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "start": 124,
+                "end": 126,
+                "quote": "as"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "start": 37,
+                "end": 43,
+                "quote": "一边说，一边"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:58",
+              "question:paper-mock-chongqing-bashu-2026-10-third:59"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:1",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "start": 0,
+                "end": 233,
+                "quote": "Once a poverty-stricken mountainous region, Jiangkou made tea its key industry in 2007, taking advantage of its favorable tea-growing conditions, namely high altitude, low latitude, frequent fog and cloud cover, and limited sunlight."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+                "start": 0,
+                "end": 58,
+                "quote": "江口曾是一个贫困山区，2007 年，它利用自身优越的种茶条件，即海拔高、纬度低、云雾多、日照少，把茶叶定为主导产业。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:64",
+              "question:paper-mock-chongqing-bashu-2026-10-third:65"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:2",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "start": 0,
+                "end": 220,
+                "quote": "“Over 80 percent of our visitors are young people, many from outside the region,” said Lu Qian, a tea master at the center, as she mixed matcha powder with hot water and used a bamboo whisk to create a rich, frothy brew."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:grammar-fill:5",
+                "start": 0,
+                "end": 68,
+                "quote": "“我们的游客中八成以上是年轻人，其中许多来自外地。”中心的茶艺师卢倩说。她一边说，一边将抹茶粉与热水调和，用竹制茶筅打出浓郁细腻的茶沫。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-10-third:56": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "mist",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "answer": "misty",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格修饰名词“群山”（hills），作定语，要用形容词。名词“雾”（mist）加 -y 变成形容词（misty），表示云雾缭绕的。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "hills",
+          "signalSide": "passage",
+          "relation": "空格修饰群山，需要形容词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:57": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:57",
+      "blankNo": 57,
+      "blankType": "given",
+      "hint": "leaf",
+      "facetKey": "grammar-fill.given.noun.number",
+      "answer": "leaves",
+      "role": null,
+      "similarityProfile": {
+        "route": "quantity-determiner",
+        "features": []
+      },
+      "reason": "空格作主语的中心名词，前面有复数限定词“这些”（these），谓语也是复数（are refined），所以“叶子”（leaf）要用复数。以 -f 结尾的 leaf 变 f 为 v 再加 -es，填 leaves。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "these fresh",
+          "signalSide": "passage",
+          "relation": "复数限定词“这些”（these）要求后面的名词用复数。"
+        },
+        {
+          "type": "subject",
+          "signalText": "are refined",
+          "signalSide": "passage",
+          "relation": "复数谓语（are refined）与复数主语对应。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:58": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:58",
+      "blankNo": 58,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "answer": "a",
+      "role": null,
+      "similarityProfile": {
+        "route": "indefinite-identity-category",
+        "features": [
+          "a-consonant-sound"
+        ]
+      },
+      "reason": "空格限定单数可数名词“地区”（region），这个短语说明江口过去属于哪一类地方，泛指一个贫困山区，用不定冠词。“贫困的”（poverty-stricken）以辅音音素开头，填 a。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "poverty-stricken mountainous region",
+          "signalSide": "passage",
+          "relation": "单数可数名词前需要冠词，这里说江口过去是哪一类地方。"
+        },
+        {
+          "type": "subject",
+          "signalText": "Jiangkou",
+          "signalSide": "passage",
+          "relation": "句首短语说明的是江口过去的身份。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:59": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:59",
+      "blankNo": 59,
+      "blankType": "given",
+      "hint": "name",
+      "facetKey": "grammar-fill.given.conversion.verb-to-adverb",
+      "answer": "namely",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adverb",
+        "features": []
+      },
+      "reason": "空格引出后面四项，具体解释前面的“优越的种茶条件”（favorable tea-growing conditions），起“即、也就是”的作用，要用副词。提示词 name 变来的副词是 namely。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "favorable tea-growing conditions",
+          "signalSide": "passage",
+          "relation": "后面列出的四项正是这些条件的具体内容。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "high altitude, low latitude",
+          "signalSide": "passage",
+          "relation": "空格后是并列的名词短语，逐项解释前面的条件。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:60": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "introduce",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "was introduced",
+      "role": null,
+      "similarityProfile": {
+        "route": "past-narrative-chain",
+        "features": []
+      },
+      "reason": "空格和“起源于”（originated）由并列连词（and）连接，作主语“饮用抹茶”（The drinking of matcha）的第二个谓语。抹茶饮法是被传到日本的，用被动语态；它与起源一样是过去的事，又有“后来”（later），主语是单数的动名词短语，填 was introduced。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "The drinking of matcha",
+          "signalSide": "passage",
+          "relation": "主语是单数的动名词短语，饮法是被传播的对象。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "originated from ancient China",
+          "signalSide": "passage",
+          "relation": "并列谓语“起源于”（originated）是一般过去时，空格与它时态一致。"
+        },
+        {
+          "type": "time-marker",
+          "signalText": "later",
+          "signalSide": "passage",
+          "relation": "“后来”（later）说明这是过去事件链的下一步。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:61": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "export",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "has exported",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-perfect-explicit-marker",
+        "features": []
+      },
+      "reason": "空格作主语“仅江口一地”（Jiangkou alone）的谓语。“今年到目前为止”（So far this year）说的是从年初到现在累计的结果，用现在完成时；主语是单数，填 has exported。",
+      "evidence": [
+        {
+          "type": "time-marker",
+          "signalText": "So far this year",
+          "signalSide": "passage",
+          "relation": "到目前为止的累计结果，用现在完成时。"
+        },
+        {
+          "type": "subject",
+          "signalText": "Jiangkou alone",
+          "signalSide": "passage",
+          "relation": "主语是单数，助动词用单数形式（has）。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:62": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "deliver",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "answer": "delivery",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格作介词（for）的宾语，“安排好待交付”（scheduled for）后面要接表示这件事的名词。deliver 的名词形式是 delivery。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "scheduled for",
+          "signalSide": "passage",
+          "relation": "介词（for）后面要接名词作宾语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:63": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:63",
+      "blankNo": 63,
+      "blankType": "given",
+      "hint": "invite",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "inviting",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-active",
+        "features": []
+      },
+      "reason": "连词“同时”（while）后面省略了主语，空格作状语，逻辑主语是句子主语“抹茶文化体验中心”（a matcha culture experience center），由中心主动邀请游客（visitors to learn），所以用现在分词 inviting。",
+      "evidence": [
+        {
+          "type": "connector",
+          "signalText": "while",
+          "signalSide": "passage",
+          "relation": "连词（while）后省略了主语，接分词作状语。"
+        },
+        {
+          "type": "subject",
+          "signalText": "a matcha culture experience center",
+          "signalSide": "passage",
+          "relation": "体验中心是邀请这一动作的发出者，是主动关系。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "visitors to learn",
+          "signalSide": "passage",
+          "relation": "邀请某人做某事，空格后接宾语和不定式。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:64": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:64",
+      "blankNo": 64,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "from",
+      "role": null,
+      "similarityProfile": {
+        "route": "contextual-relation",
+        "features": []
+      },
+      "reason": "空格接在“许多人”（many）后面，引出他们的来处“本地区以外”（outside the region），说明这些年轻游客来自哪里，用介词 from。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "many",
+          "signalSide": "passage",
+          "relation": "空格补充说明许多游客的来处。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "outside the region",
+          "signalSide": "passage",
+          "relation": "表示来自外地，介词短语（outside the region）前要有表示来处的介词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:65": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:65",
+      "blankNo": 65,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.adverbial-clause",
+      "answer": "as",
+      "role": null,
+      "similarityProfile": {
+        "route": "time",
+        "features": [
+          "simultaneous"
+        ]
+      },
+      "reason": "空格连接一个完整的分句（she mixed matcha powder … and used a bamboo whisk），修饰主句的“说”（said），表示卢倩说话的同时在调抹茶，要用表示“一边……一边”的连词 as。",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "she mixed matcha powder with hot water",
+          "signalSide": "passage",
+          "relation": "空格后是主谓齐全的分句，需要连词引导。"
+        },
+        {
+          "type": "connector",
+          "signalText": "said Lu Qian",
+          "signalSide": "passage",
+          "relation": "说话与调茶同时发生，连词要表示同时。"
+        }
+      ]
+    }
+  }
+}

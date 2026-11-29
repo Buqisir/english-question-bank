@@ -1,0 +1,1073 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: What time does your flight leave, Simon?\nM: It leaves at ten to three. I have to be at the airport at 1: 50. Now there are only forty minutes left for me.",
+      "translationZh": "女：西蒙，你的航班几点起飞？\n男：两点五十起飞。我得在一点五十到机场。现在我只剩四十分钟了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士问西蒙航班几点起飞，西蒙说了起飞时刻、到机场的时刻和剩下的时间。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "西蒙，你的航班几点起飞？"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "两点五十起飞。"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "我得在一点五十到机场。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "现在我只剩四十分钟了。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "W: I joined a photography class!\nM: Cool. I focused on urban life and people in university. What about you?\nW: Landscapes and wildlife. We mostly meet in the local park but sometimes we get a bus to the countryside together.",
+      "translationZh": "女：我报了一个摄影班！\n男：真酷。我主要拍城市生活和大学里的人。你呢？\n女：风景和野生动物。我们大多在本地公园活动，不过有时也会一起坐公交车去乡下。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "丰富自我"
+      },
+      "summaryZh": "女士说自己报了摄影班，两人聊起各自拍摄的题材和平时活动的地点。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "我报了一个摄影班！"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "真酷。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "我主要拍城市生活和大学里的人。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "你呢？"
+        },
+        {
+          "id": "listening-text-2:5",
+          "zh": "风景和野生动物。"
+        },
+        {
+          "id": "listening-text-2:6",
+          "zh": "我们大多在本地公园活动，不过有时也会一起坐公交车去乡下。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: Wow, it looks like a flood here! Do we really need to replace the whole pipe?\nM: Yeah, unfortunately, the damage is pretty bad.\nW: Got it. Can we get it fixed today?\nM: Hmm, it might be tough to get it all done today.",
+      "translationZh": "女：哇，这里像发了大水一样！我们真的需要把整根水管都换掉吗？\n男：是的，很遗憾，损坏得相当严重。\n女：明白了。今天能修好吗？\n男：嗯，今天全部弄完恐怕有点难。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "女士和维修工在家中查看损坏情况，询问要不要换整根水管、当天能否修好。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "哇，这里像发了大水一样！"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "我们真的需要把整根水管都换掉吗？"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "是的，很遗憾，损坏得相当严重。"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "明白了。"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "今天能修好吗？"
+        },
+        {
+          "id": "listening-text-3:6",
+          "zh": "嗯，今天全部弄完恐怕有点难。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "W: I’ve been trying for ages but still don’t have the faintest idea how to put this table together.\nM: Let’s see. Oh, in the instructions there are only pictures, no words. But I’m sure we can figure it out together. Okay, so... Which is part 1A?",
+      "translationZh": "女：我试了好久，可还是一点也不知道这张桌子该怎么装。\n男：我看看。哦，说明书上只有图，没有文字。不过我相信我们一起能弄明白。好，那么……哪个是 1A 号零件？",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "女士组装一张桌子试了很久没装好，男士看了说明书，打算和她一起装。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "我试了好久，可还是一点也不知道这张桌子该怎么装。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "我看看。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "哦，说明书上只有图，没有文字。"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "不过我相信我们一起能弄明白。"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "好，那么……"
+        },
+        {
+          "id": "listening-text-4:6",
+          "zh": "哪个是 1A 号零件？"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: How was your show?\nM: It was amazing and the stage set-up was fantastic as well.\nW: Oh, cool! I’ve always admired your talent. Were there any other performances apart from the drama?\nM: There was also a ballet and a piano performance! It was a lot of fun!",
+      "translationZh": "女：你的演出怎么样？\n男：棒极了，舞台布置也很出色。\n女：哦，真酷！我一直很佩服你的才华。除了话剧，还有别的表演吗？\n男：还有一段芭蕾和一场钢琴表演！特别有意思！",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "戏剧"
+      },
+      "summaryZh": "女士问男士演出情况如何，男士谈到舞台布置和当晚还有哪些别的节目。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "你的演出怎么样？"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "棒极了，舞台布置也很出色。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "哦，真酷！"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "我一直很佩服你的才华。"
+        },
+        {
+          "id": "listening-text-5:5",
+          "zh": "除了话剧，还有别的表演吗？"
+        },
+        {
+          "id": "listening-text-5:6",
+          "zh": "还有一段芭蕾和一场钢琴表演！"
+        },
+        {
+          "id": "listening-text-5:7",
+          "zh": "特别有意思！"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "W: I need a gift for my niece. She’s turning 10 this week.\nM: Sure, we’ve got a great selection of toys. Has she got any hobbies or interests like sports or dancing?\nW: She loves art and crafts, and maybe science experiments.\nM: Great, we’ve got science kits for $35 with a microscope and experiment materials. We also have art sets with paints and brushes for $40. Or you can get both with a 10% discount.\nW: Hmm, I think my sister would want me to take the science kit. Do you take credit cards?\nM: Absolutely.",
+      "translationZh": "女：我想给侄女买件礼物。她这周就满十岁了。\n男：好的，我们的玩具品种很多。她有什么爱好或兴趣吗，比如运动或跳舞？\n女：她喜欢美术和手工，也许还喜欢科学实验。\n男：太好了，我们有科学套装，35 美元，带一台显微镜和实验材料。我们还有美术套装，配颜料和画笔，40 美元。或者两套一起买，可以打九折。\n女：嗯，我想我姐姐会希望我买科学套装。你们收信用卡吗？\n男：当然。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士在店里给快满十岁的侄女挑礼物，店员介绍了两种套装、价格和优惠。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "我想给侄女买件礼物。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "她这周就满十岁了。"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "好的，我们的玩具品种很多。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "她有什么爱好或兴趣吗，比如运动或跳舞？"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "她喜欢美术和手工，也许还喜欢科学实验。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "太好了，我们有科学套装，35 美元，带一台显微镜和实验材料。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "我们还有美术套装，配颜料和画笔，40 美元。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "或者两套一起买，可以打九折。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "嗯，我想我姐姐会希望我买科学套装。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "你们收信用卡吗？"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "当然。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9"
+      ],
+      "transcript": "W: Ms. Wilson will give me a lift tonight to go to Steve’s house-warming party. What about you?\nM: I was going to drive there, but my car broke down this morning. I ended up getting my car into a garage, and I had to take the bus to work. Do you think it’s possible for me to get a ride with you tonight?\nW: It will be fine, but I'll ask Ms. Wilson to make sure. I'll let you know during lunch.\nM: All right. I will see you at the cafe then.",
+      "translationZh": "女：今晚威尔逊女士会开车捎我去史蒂夫的乔迁派对。你呢？\n男：我本来打算开车去，可今天早上我的车坏了。最后我把车送进了修车厂，只好坐公交车去上班。你看今晚我能不能搭你们的车？\n女：应该没问题，不过我会问问威尔逊女士确认一下。午饭时我告诉你。\n男：好的。那到时咖啡馆见。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "两人谈今晚怎么去史蒂夫的乔迁派对，男士的车今早坏了，想找人捎他一程。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "今晚威尔逊女士会开车捎我去史蒂夫的乔迁派对。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "你呢？"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "我本来打算开车去，可今天早上我的车坏了。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "最后我把车送进了修车厂，只好坐公交车去上班。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "你看今晚我能不能搭你们的车？"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "应该没问题，不过我会问问威尔逊女士确认一下。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "午饭时我告诉你。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "那到时咖啡馆见。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:10",
+        "question:listening:11",
+        "question:listening:12"
+      ],
+      "transcript": "M: Today we have with us Lisa Rainbow, who is a writer. Good morning, Lisa. Do you enjoy your\nwork?\nW: Mostly, I enjoy it.\nM: So what’s the drawback?\nW: The only thing that causes me stress is that sometimes I have too many things to do at the same time, while at other times I have nothing to do. It’s difficult to organize my time, but I always make sure I stop for lunch.\nM: How many hours do you work on an average day?\nW: There is no such thing as an average day. But generally, I start work at eight in the morning, and go through until seven in the evening. It is much longer than the eight hours that most people work.",
+      "translationZh": "男：今天我们请到了作家丽莎（Lisa Rainbow）。早上好，丽莎。你喜欢你的工作吗？\n女：大体上喜欢。\n男：那缺点是什么呢？\n女：唯一让我有压力的是，有时我同时有太多事要做，有时又什么事都没有。我很难安排自己的时间，不过我总会确保停下来吃午饭。\n男：你平均一天工作多少小时？\n女：根本没有所谓平均的一天。不过一般来说，我早上八点开始工作，一直干到晚上七点。这比大多数人工作的八小时要长得多。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "个人职业倾向"
+      },
+      "summaryZh": "主持人采访作家丽莎（Lisa Rainbow），问她喜不喜欢工作、工作的难处和每天工作多久。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "今天我们请到了作家丽莎（Lisa Rainbow）。"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "早上好，丽莎。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "你喜欢你的"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "工作吗？"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "大体上喜欢。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "那缺点是什么呢？"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "唯一让我有压力的是，有时我同时有太多事要做，有时又什么事都没有。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "我很难安排自己的时间，不过我总会确保停下来吃午饭。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "你平均一天工作多少小时？"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "根本没有所谓平均的一天。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "不过一般来说，我早上八点开始工作，一直干到晚上七点。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "这比大多数人工作的八小时要长得多。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:13",
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "M: Huh! This is an interesting article. It’s all about the history of schools. For example, in the old days, girls didn’t use to go to school. Only boys.\nW: When did girls start going to school, then?\nM: After 1870, all children between the ages of five and ten had to go to school. But they used to have separate playgrounds for boys and girls.\nW: Really? What about the classrooms? What were they like?\nM: Very boring, I think. They didn’t use to have any posters or anything on the walls, and the windows used to be really high up so the children couldn’t see outside.\nW: Sounds awful! What about the teachers?\nM: Well, the teachers were mostly single women. After women got married, they would stop teaching. Not many men taught either because the pay was very low.\nW: So, you wouldn’t have been a teacher in those days, Dad.\nM: No. They didn’t teach geography in those days, anyway.\nW: What subjects did they teach?\nM: Mostly reading, writing, and math.\nW: What time did they start school?\nM: School used to start at 9 a.m. and finish at 5 p.m. But they had a two-hour lunch break because everyone used to walk home for lunch.",
+      "translationZh": "男：嗬！这篇文章挺有意思。讲的全是学校的历史。比如，过去女孩是不上学的。只有男孩上学。\n女：那女孩是什么时候开始上学的？\n男：1870 年以后，所有五到十岁的孩子都必须上学。不过那时男孩和女孩的操场是分开的。\n女：真的吗？那教室呢？教室是什么样的？\n男：我想挺枯燥的。墙上没有任何海报之类的东西，窗户开得很高，孩子们看不到外面。\n女：听起来真糟糕！那老师呢？\n男：嗯，老师大多是单身女性。女性结婚以后就不再教书了。男老师也不多，因为工资很低。\n女：这么说，爸爸，你要是在那个年代就当不了老师了。\n男：是啊。反正那时候也不教地理。\n女：那他们教什么科目？\n男：主要是阅读、写作和数学。\n女：那他们几点上学？\n男：过去学校早上 9 点上课，下午 5 点放学。不过中午有两个小时的午休，因为大家都走回家吃午饭。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "父亲读到一篇讲学校历史的文章，和女儿聊起过去的入学、教室、老师和作息。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "嗬！"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "这篇文章挺有意思。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "讲的全是学校的历史。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "比如，过去女孩是不上学的。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "只有男孩上学。"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "那女孩是什么时候开始上学的？"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "1870 年以后，所有五到十岁的孩子都必须上学。"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "不过那时男孩和女孩的操场是分开的。"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "真的吗？"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "那教室呢？"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "教室是什么样的？"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "我想挺枯燥的。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "墙上没有任何海报之类的东西，窗户开得很高，孩子们看不到外面。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "听起来真糟糕！"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "那老师呢？"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "嗯，老师大多是单身女性。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "女性结婚以后就不再教书了。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "男老师也不多，因为工资很低。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "这么说，爸爸，你要是在那个年代就当不了老师了。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "是啊。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "反正那时候也不教地理。"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "那他们教什么科目？"
+        },
+        {
+          "id": "listening-text-9:23",
+          "zh": "主要是阅读、写作和数学。"
+        },
+        {
+          "id": "listening-text-9:24",
+          "zh": "那他们几点上学？"
+        },
+        {
+          "id": "listening-text-9:25",
+          "zh": "过去学校早上 9 点上课，下午 5 点放学。"
+        },
+        {
+          "id": "listening-text-9:26",
+          "zh": "不过中午有两个小时的午休，因为大家都走回家吃午饭。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "Hi, everyone. If you’ve been with us from the beginning, you’ll know that we began our tour in Amsterdam, walked our way through Germany and Austria, down into Italy, back up through Switzerland and this week we are in Paris. We won’t spend much time at the big attractions. In a tourist destination like Paris, even a new traveler knows to see the famous art museums of Paris and no one misses the Eiffel Tower. But we’re going to some of the places the average tourist misses. For instance, the best view in town may not be from the top of the Eiffel Tower, but from the top of the Montparnasse Tower. The view includes the Eiffel Tower as well as everything else. It’s cheaper and easier to get up here. We can join a ride on a public bus. I like the views from Line 63. Or we can cruise through Paris in one of their river tour boats. To cover more territory, traffic and streets for you, I ride the subway. Many European cities have subway systems, the one in Paris is really amazing. You can go anywhere in town for a reasonable price. And don’t worry, getting lost is cheap. In fact, you could stay underground all day long on one ticket about the cost of a cup of coffee.",
+      "translationZh": "大家好。如果你从一开始就跟着我们，就会知道我们的旅程从阿姆斯特丹开始，一路走过德国和奥地利，南下进入意大利，又经瑞士折回，这周我们来到了巴黎。我们不会在大景点上花太多时间。在巴黎这样的旅游胜地，连新手游客都知道要去看巴黎著名的艺术博物馆，也没有人会错过埃菲尔铁塔。但我们要去一些普通游客错过的地方。比如，城里最好的景色也许不在埃菲尔铁塔顶上，而在蒙帕纳斯大楼顶上。那里的景色既包括埃菲尔铁塔，也包括其他一切。而且登上去更便宜、更方便。我们可以坐一趟公交车。我喜欢 63 路沿途的风景。或者我们可以乘这里的游船在巴黎的河上巡游。为了给大家多跑些地方、多看看交通和街道，我坐地铁。欧洲很多城市都有地铁，巴黎的地铁真的很了不起。花合理的价钱就能到城里任何地方。别担心，迷路也花不了多少钱。事实上，一张票大约一杯咖啡的价钱，你就可以在地下待上一整天。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "自然生态",
+        "subtopic": "不同国家地理概况"
+      },
+      "summaryZh": "导游回顾旅行团一路走过的国家，介绍在巴黎看风景和出行的几种方式。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "大家好。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "如果你从一开始就跟着我们，就会知道我们的旅程从阿姆斯特丹开始，一路走过德国和奥地利，南下进入意大利，又经瑞士折回，这周我们来到了巴黎。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "我们不会在大景点上花太多时间。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "在巴黎这样的旅游胜地，连新手游客都知道要去看巴黎著名的艺术博物馆，也没有人会错过埃菲尔铁塔。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "但我们要去一些普通游客错过的地方。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "比如，城里最好的景色也许不在埃菲尔铁塔顶上，而在蒙帕纳斯大楼顶上。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "那里的景色既包括埃菲尔铁塔，也包括其他一切。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "而且登上去更便宜、更方便。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "我们可以坐一趟公交车。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "我喜欢 63 路沿途的风景。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "或者我们可以乘这里的游船在巴黎的河上巡游。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "为了给大家多跑些地方、多看看交通和街道，我坐地铁。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "欧洲很多城市都有地铁，巴黎的地铁真的很了不起。"
+        },
+        {
+          "id": "listening-text-10:14",
+          "zh": "花合理的价钱就能到城里任何地方。"
+        },
+        {
+          "id": "listening-text-10:15",
+          "zh": "别担心，迷路也花不了多少钱。"
+        },
+        {
+          "id": "listening-text-10:16",
+          "zh": "事实上，一张票大约一杯咖啡的价钱，你就可以在地下待上一整天。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "现在几点？",
+      "optionTranslationsZh": {
+        "A": "1:10。",
+        "B": "1:50。",
+        "C": "2:50。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Now there are only forty minutes left for me."
+      },
+      "reasonZh": "西蒙要在 1:50 到机场（at the airport at 1: 50），现在只剩 40 分钟（only forty minutes left），1:50 − 40 分钟 = 1:10，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "1:50 是西蒙必须赶到机场的时刻，再减去剩下的 40 分钟才是现在。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "2:50 是航班起飞的时刻（ten to three，差十分三点），不是现在的时间。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "女士拍摄的重点是什么？",
+      "optionTranslationsZh": {
+        "A": "校园活动。",
+        "B": "自然界。",
+        "C": "城市生活。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Landscapes and wildlife."
+      },
+      "reasonZh": "女士说自己拍风景和野生动物（Landscapes and wildlife），两样合起来就是自然界，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "城市生活（urban life）是男士说的自己的拍摄重点，女士回答“你呢”时说的是风景和野生动物。"
+        },
+        {
+          "label": "A",
+          "explanationZh": "大学里的人（people in university）也是男士的拍摄对象，而且说的是人，不是校园活动。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "说话人在谈论什么？",
+      "optionTranslationsZh": {
+        "A": "一场洪水。",
+        "B": "一根新水管。",
+        "C": "一个漏水问题。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Do we really need to replace the whole pipe?"
+      },
+      "reasonZh": "女士说这里像发了大水（looks like a flood），又问要不要换整根水管（replace the whole pipe），合起来是在谈水管漏水，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "“像发了大水”（looks like a flood）是女士形容屋里到处是水，并不是真的发了洪水。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "换整根水管（replace the whole pipe）只是修漏水的办法，两人谈的是漏水这件事本身。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "女士感觉如何？",
+      "optionTranslationsZh": {
+        "A": "满意的。",
+        "B": "困惑的。",
+        "C": "宽慰的。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I’ve been trying for ages but still don’t have the faintest idea how to put this table together."
+      },
+      "reasonZh": "女士试了很久，还是一点也不知道（don’t have the faintest idea）桌子怎么装，可见她很困惑，选 B。"
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "男士可能是做什么的？",
+      "optionTranslationsZh": {
+        "A": "舞蹈演员。",
+        "B": "演员。",
+        "C": "钢琴家。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Were there any other performances apart from the drama?"
+      },
+      "reasonZh": "女士问男士的演出、夸他有才华，又问除了话剧（apart from the drama）还有没有别的表演，可见男士演的是话剧，是演员，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "芭蕾（a ballet）是男士回答“还有别的表演吗”时提到的其他节目，不是他自己的演出。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "钢琴表演（a piano performance）同样是话剧之外的其他节目，不是男士本人演的。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士要花多少钱？",
+      "optionTranslationsZh": {
+        "A": "35 美元。",
+        "B": "40 美元。",
+        "C": "67.5 美元。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Hmm, I think my sister would want me to take the science kit."
+      },
+      "reasonZh": "店员说科学套装 35 美元（science kits for $35），女士最后决定买科学套装（take the science kit），所以花 35 美元，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "40 美元是美术套装（art sets … for $40）的价钱，女士没有选它。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "67.5 美元是两套一起买打九折的价钱，（35 + 40）× 90% = 67.5，女士只买了科学套装。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "从对话中我们可以了解到什么？",
+      "optionTranslationsZh": {
+        "A": "女士将用现金付款。",
+        "B": "女士的侄女喜欢美术。",
+        "C": "女士的姐姐喜欢画画。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "She loves art and crafts, and maybe science experiments."
+      },
+      "reasonZh": "“侄女喜欢美术”就是女士说的她喜欢美术和手工（loves art and crafts），选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "喜欢美术的是侄女（She loves art），女士的姐姐只出现在“姐姐会希望我买科学套装”（my sister would want me to take the science kit）这句里。"
+        },
+        {
+          "label": "A",
+          "explanationZh": "女士问店里收不收信用卡（Do you take credit cards），店员说当然，她要刷卡，不是付现金。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士将怎样去派对？",
+      "optionTranslationsZh": {
+        "A": "坐公交车。",
+        "B": "开自己的车。",
+        "C": "搭别人的车。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Ms. Wilson will give me a lift tonight to go to Steve’s house-warming party."
+      },
+      "reasonZh": "“搭别人的车”就是女士说的威尔逊女士今晚会开车捎她（give me a lift）去派对，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "坐公交车（take the bus）是男士今早上班的方式，不是女士去派对的方式。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "原本打算开车去（was going to drive there）的是男士，而且他的车今早坏了。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士中午要做什么？",
+      "optionTranslationsZh": {
+        "A": "和女士见面。",
+        "B": "把车修好。",
+        "C": "和威尔逊女士谈话。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I will see you at the cafe then."
+      },
+      "reasonZh": "女士说午饭时（during lunch）告诉他结果，男士答那就在咖啡馆见（see you at the cafe），可见中午他要和女士见面，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "男士的车（my car）今早已经送进修车厂，他没有说中午要去修车。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "说要去问威尔逊女士（ask Ms. Wilson）的是女士，不是男士。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "关于工作，丽莎说了什么？",
+      "optionTranslationsZh": {
+        "A": "她总体上喜欢这份工作。",
+        "B": "她不适合这份工作。",
+        "C": "她总是处于压力之下。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Mostly, I enjoy it."
+      },
+      "reasonZh": "“总体上喜欢”就是丽莎说的大体上喜欢（Mostly, I enjoy it），选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "让她有压力的只有一件事（The only thing that causes me stress），而且是有时（sometimes）事情扎堆才会这样，不是总有压力。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "丽莎工作的缺点是什么？",
+      "optionTranslationsZh": {
+        "A": "她有时不得不错过午饭。",
+        "B": "她很难安排时间。",
+        "C": "她总是有太多工作要做。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "It’s difficult to organize my time, but I always make sure I stop for lunch."
+      },
+      "reasonZh": "“很难安排时间”就是丽莎说的很难规划自己的时间（difficult to organize my time），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "丽莎说她总会停下来吃午饭（always make sure I stop for lunch），并没有错过午饭。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "丽莎说的是有时事情太多（sometimes I have too many things），有时又无事可做，不是总有做不完的工作。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "丽莎通常一天工作几个小时？",
+      "optionTranslationsZh": {
+        "A": "七个。",
+        "B": "八个。",
+        "C": "十一个。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "But generally, I start work at eight in the morning, and go through until seven in the evening."
+      },
+      "reasonZh": "丽莎早上八点（eight in the morning）开始，干到晚上七点（seven in the evening），8:00 到 19:00 共 11 小时，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "七点是丽莎晚上收工的时刻，不是工作时长。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "八点是她开始工作的时刻；八小时（the eight hours）是大多数人的工作时长，不是丽莎的。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "1870 年以后男孩和女孩怎么样了？",
+      "optionTranslationsZh": {
+        "A": "他们被要求上学。",
+        "B": "他们必须在分开的教室学习。",
+        "C": "他们可以在同一个操场玩。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "After 1870, all children between the ages of five and ten had to go to school."
+      },
+      "reasonZh": "“被要求上学”就是男士说的 1870 年后五到十岁的孩子都必须上学（had to go to school），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "录音里分开的（separate）是男孩和女孩的操场，不是教室。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士说的恰恰是男女操场分开（separate playgrounds for boys and girls），不是同一个操场。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "那时的教室是什么样的？",
+      "optionTranslationsZh": {
+        "A": "课桌摆成一圈。",
+        "B": "窗户一直开着。",
+        "C": "墙上没有任何海报。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "They didn’t use to have any posters or anything on the walls, and the windows used to be really high up so the children couldn’t see outside."
+      },
+      "reasonZh": "男士直接说墙上没有任何海报（didn’t use to have any posters … on the walls），选项沿用这句，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "录音说的是窗户开得很高（really high up），孩子看不到外面，没有说窗户一直开着。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士教哪门课？",
+      "optionTranslationsZh": {
+        "A": "数学。",
+        "B": "地理。",
+        "C": "历史。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "They didn’t teach geography in those days, anyway."
+      },
+      "reasonZh": "女儿说爸爸在那个年代当不了老师，男士说反正那时也不教地理（didn’t teach geography），可见他现在教地理，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "数学（math）是男士回答“那时教什么科目”时说的旧时学校的科目，不是他自己教的。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "历史（history）出现在开头，指文章讲的是学校的历史（the history of schools），不是男士教的科目。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "从对话中我们可以了解到什么？",
+      "optionTranslationsZh": {
+        "A": "过去大多数老师是女性。",
+        "B": "过去学生在学校吃午饭。",
+        "C": "过去学校比现在上课早。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Well, the teachers were mostly single women."
+      },
+      "reasonZh": "“老师大多是女性”就是男士说的老师大多是单身女性（mostly single women），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "过去学生午饭是走回家吃的（walk home for lunch），不是在学校吃。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "录音只说过去早上 9 点上课（start at 9 a.m.），没有和现在比较，推不出比现在早。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "这次旅程从哪里开始？",
+      "optionTranslationsZh": {
+        "A": "德国。",
+        "B": "阿姆斯特丹。",
+        "C": "瑞士。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "If you’ve been with us from the beginning, you’ll know that we began our tour in Amsterdam, walked our way through Germany and Austria, down into Italy, back up through Switzerland and this week we are in Paris."
+      },
+      "reasonZh": "说话人直接说旅程从阿姆斯特丹开始（began our tour in Amsterdam），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "德国（Germany）是从阿姆斯特丹出发后一路走过的地方，不是起点。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "瑞士（Switzerland）是从意大利往回走时经过的地方，也不是起点。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人推荐了哪个特别的景点？",
+      "optionTranslationsZh": {
+        "A": "艺术博物馆。",
+        "B": "埃菲尔铁塔。",
+        "C": "蒙帕纳斯大楼。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "For instance, the best view in town may not be from the top of the Eiffel Tower, but from the top of the Montparnasse Tower."
+      },
+      "reasonZh": "说话人要带大家去普通游客错过的地方，举的例子是城里最好的景色在蒙帕纳斯大楼顶上（the top of the Montparnasse Tower），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "艺术博物馆（art museums）是连新手游客都会去的大景点，说话人说不会在这类地方多花时间。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "埃菲尔铁塔也是人人都去的大景点，说话人说最好的景色可能不在它顶上（may not be from the top of the Eiffel Tower）。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人为什么喜欢 63 路？",
+      "optionTranslationsZh": {
+        "A": "它沿途风景好。",
+        "B": "它能去更多地方。",
+        "C": "它是最便宜的交通方式。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I like the views from Line 63."
+      },
+      "reasonZh": "说话人直接说喜欢 63 路沿途的风景（the views from Line 63），选项沿用，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "想多跑些地方（To cover more territory）时，说话人坐的是地铁，不是 63 路公交车。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "录音里说更便宜（It’s cheaper）的是登蒙帕纳斯大楼，没有说 63 路是最便宜的交通方式。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人强调了巴黎地铁的什么特点？",
+      "optionTranslationsZh": {
+        "A": "有免费咖啡摊。",
+        "B": "运营时间有限。",
+        "C": "价格低、覆盖广。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "You can go anywhere in town for a reasonable price."
+      },
+      "reasonZh": "“价格低、覆盖广”概括了说话人的话：花合理的价钱（for a reasonable price）就能到城里任何地方（go anywhere in town），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "一杯咖啡（a cup of coffee）是拿来比票价的，意思是一张票大约一杯咖啡钱，不是有免费咖啡摊。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "说话人说一张票就能在地下待上一整天（all day long），没有说运营时间有限。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1037 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-third:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-third:seven-choices": {
+      "overview": "文章讨论要不要把孩子加为信用卡授权用户：这能帮孩子建立信用，却也让家长犹豫；文中用三个问题介绍授权用户的好处、风险，以及决定前要查的发卡规定和孩子的准备情况。",
+      "fullTranslationZh": "该不该把孩子加到你的信用卡上？\n把孩子加到你的信用卡上，可以成为帮他们建立自己信用记录的一条捷径，而信用记录对他们未来的财务状况极其重要。但要把一张以你的名义办的信用卡交出去，心情复杂也很正常。\n那么，你该这样做吗？做这个决定的第一步，是弄清授权用户的基本知识。在此基础上，你还要权衡利弊，考虑自己的具体情况，再决定怎样做才对。\n把孩子加为授权用户对他们有什么帮助？\n你可以把孩子设为授权用户，从而把他们加到你的信用卡账户上。这种安排能帮他们建立信用记录。此外，如果孩子已经到了能开始了解信用卡和预算的年龄，这也可以成为他们的一堂理财课。\n把孩子加到你的信用卡上有哪些风险？\n把孩子加到你的信用卡上有一个明显的坏处：他们最终可能会损害你的信用。如果他们刷卡花了很多钱，你就要为一笔可能更大的账单负责。另一方面，你也有可能最终损害他们的信用。只有你（主卡持有人）每月按时还款，授权用户的身份才能帮他们建立信用。\n让孩子成为授权用户之前，你应该考虑些什么？\n你可以先查看发卡机构的相关规定。有些机构对授权用户有最低年龄要求，另一些则对添加授权用户收费。同样重要的是，要判断孩子是否真的准备好承担这份财务责任，以及在这个过程中你将如何随时掌握他们的情况。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+          "sourceText": "Adding your kid to your credit card can be a shortcut to helping them establish their own credit history, which is hugely important for their financial future.",
+          "displayText": "Adding your kid to your credit card can be a shortcut to helping them establish their own credit history, which is hugely important for their financial future.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:36"
+          ],
+          "translationZh": "把孩子加到你的信用卡上，可以成为帮他们建立自己信用记录的一条捷径，而信用记录对他们未来的财务状况极其重要。",
+          "analysisZh": "主干是 Adding your kid to your credit card can be a shortcut：动名词短语 Adding your kid to your credit card 作主语，谓语是 can be。shortcut to 里的 to 是介词，后面接动名词 helping，再按 help sb do 的结构接 them establish their own credit history。逗号后的 which 引导非限制性定语从句，补充说明 their own credit history（信用记录）对孩子将来的财务极其重要。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 35,
+              "quote": "Adding your kid to your credit card"
+            },
+            {
+              "start": 36,
+              "end": 69,
+              "quote": "can be a shortcut to helping them"
+            },
+            {
+              "start": 106,
+              "end": 131,
+              "quote": "which is hugely important"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+          "sourceText": "It is equally important to determine whether your child is really ready for this financial responsibility – and how you will keep tabs on them along the way.",
+          "displayText": "It is equally important to determine whether your child is really ready for this financial responsibility – and how you will keep tabs on them along the way.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:40"
+          ],
+          "translationZh": "同样重要的是，要判断孩子是否真的准备好承担这份财务责任，以及在这个过程中你将如何随时掌握他们的情况。",
+          "analysisZh": "It 是形式主语，真正的主语是不定式 to determine 及其后的内容，主干是 It is equally important to determine...。determine 带两个并列的宾语从句：一个是 whether your child is really ready for this financial responsibility，另一个是破折号后由 and 连接的 how you will keep tabs on them along the way。keep tabs on 意为密切留意。equally 说明这件事和前一句查看发卡机构的规定同样重要。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 36,
+              "quote": "It is equally important to determine"
+            },
+            {
+              "start": 37,
+              "end": 71,
+              "quote": "whether your child is really ready"
+            },
+            {
+              "start": 112,
+              "end": 142,
+              "quote": "how you will keep tabs on them"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "标题提出问题；前两段说加卡有好处也让人犹豫，并提出先弄清基础知识、再权衡利弊的思路；后面用三个问句小标题依次讲好处、风险和决定前要考虑的事。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "heading": "Should You Add Your Child to Your Credit Card?",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:1",
+              "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+              "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3"
+            ],
+            "summary": "加卡能帮孩子建立信用，但家长心情复杂；做决定要先弄清授权用户的基本知识，再权衡利弊。"
+          },
+          {
+            "unitId": "unit-2",
+            "heading": "How can adding your kid as an authorized user help them?",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:4",
+              "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:5"
+            ],
+            "summary": "好处：把孩子设为授权用户能帮他们建立信用记录，还能给孩子上一堂理财课。"
+          },
+          {
+            "unitId": "unit-3",
+            "heading": "What are the risks of adding your child to your credit card?",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:6",
+              "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7"
+            ],
+            "summary": "风险：孩子乱刷卡会连累家长的信用；家长不按时还款，也会拖累孩子的信用。"
+          },
+          {
+            "unitId": "unit-4",
+            "heading": "What should you consider before making your child an authorized user?",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:8",
+              "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9"
+            ],
+            "summary": "决定前要查看发卡机构的年龄和收费规定，还要判断孩子是否准备好，以及怎样随时掌握孩子的用卡情况。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "B": {
+          "target": 40,
+          "secondary": 37,
+          "kind": "shadow",
+          "shadowOf": "C",
+          "shared": [
+            "You can"
+          ],
+          "text": "选项也在讲做决定前怎么办，像第 40 题小标题下该接的话。但空后 \"Some have a minimum age requirement\" 列的正是要查的规定，选项却叫人 \"skip the research\"。放进第 37 题也接不上：空后要 \"weigh the pros and cons\"，和 \"trust your feelings\" 相反。",
+          "quotes": [
+            "Some have a minimum age requirement",
+            "skip the research",
+            "weigh the pros and cons",
+            "trust your feelings"
+          ]
+        },
+        "D": {
+          "target": 38,
+          "secondary": null,
+          "kind": "shadow",
+          "shadowOf": "G",
+          "shared": [
+            "credit card"
+          ],
+          "text": "选项是问句，又问信用卡的好处，像第 38 题这个讲好处的小标题。但下段讲的是把孩子设为授权用户（making them an authorized user）对孩子的帮助，选项问的却是给自己办卡（getting yourself credit cards），对象换了。",
+          "quotes": [
+            "making them an authorized user",
+            "getting yourself credit cards"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 15,
+              "quote": "该不该把孩子加到你的信用卡上？"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2"
+              ],
+              "start": 16,
+              "end": 97,
+              "quote": "把孩子加到你的信用卡上，可以成为帮他们建立自己信用记录的一条捷径，而信用记录对他们未来的财务状况极其重要。但要把一张以你的名义办的信用卡交出去，心情复杂也很正常。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3"
+              ],
+              "start": 98,
+              "end": 164,
+              "quote": "那么，你该这样做吗？做这个决定的第一步，是弄清授权用户的基本知识。在此基础上，你还要权衡利弊，考虑自己的具体情况，再决定怎样做才对。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:4"
+              ],
+              "start": 165,
+              "end": 183,
+              "quote": "把孩子加为授权用户对他们有什么帮助？"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:5"
+              ],
+              "start": 184,
+              "end": 269,
+              "quote": "你可以把孩子设为授权用户，从而把他们加到你的信用卡账户上。这种安排能帮他们建立信用记录。此外，如果孩子已经到了能开始了解信用卡和预算的年龄，这也可以成为他们的一堂理财课。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:6"
+              ],
+              "start": 270,
+              "end": 287,
+              "quote": "把孩子加到你的信用卡上有哪些风险？"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7"
+              ],
+              "start": 288,
+              "end": 404,
+              "quote": "把孩子加到你的信用卡上有一个明显的坏处：他们最终可能会损害你的信用。如果他们刷卡花了很多钱，你就要为一笔可能更大的账单负责。另一方面，你也有可能最终损害他们的信用。只有你（主卡持有人）每月按时还款，授权用户的身份才能帮他们建立信用。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:8"
+              ],
+              "start": 405,
+              "end": 426,
+              "quote": "让孩子成为授权用户之前，你应该考虑些什么？"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9"
+              ],
+              "start": 427,
+              "end": 524,
+              "quote": "你可以先查看发卡机构的相关规定。有些机构对授权用户有最低年龄要求，另一些则对添加授权用户收费。同样重要的是，要判断孩子是否真的准备好承担这份财务责任，以及在这个过程中你将如何随时掌握他们的情况。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+            "text": "Adding your kid to your credit card can be a shortcut to helping them establish their own credit history, which is hugely important for their financial future. But it’s natural to have mixed feelings about handing over a credit card in your name."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+            "text": "So, should you do it? The first step in making this decision is getting clear on authorized-user basics. From there, you will want to weigh the pros and cons and consider the specifics of your situation to decide what the right call is."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:4",
+            "text": "• How can adding your kid as an authorized user help them?"
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+            "text": "One notable downside of adding your kid to your credit card: They could end up hurting your credit. If they run up charges, you are responsible for a potentially larger bill. On the other hand, it is also possible that you could end up hurting their credit. Being an authorized user can only help build credit as long as you [the primary user] pay your bill on time every month."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+            "text": "You can start by reviewing your card issuer’s policies. Some have a minimum age requirement for authorized users and others charge a fee for adding one. It is equally important to determine whether your child is really ready for this financial responsibility – and how you will keep tabs on them along the way."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+                "start": 36,
+                "end": 104,
+                "quote": "can be a shortcut to helping them establish their own credit history"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+                "start": 0,
+                "end": 21,
+                "quote": "So, should you do it?"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+                "start": 12,
+                "end": 32,
+                "quote": "可以成为帮他们建立自己信用记录的一条捷径"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+                "start": 0,
+                "end": 10,
+                "quote": "那么，你该这样做吗？"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+                "start": 0,
+                "end": 21,
+                "quote": "So, should you do it?"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+                "start": 29,
+                "end": 39,
+                "quote": "From there"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+                "start": 0,
+                "end": 10,
+                "quote": "那么，你该这样做吗？"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+                "start": 33,
+                "end": 38,
+                "quote": "在此基础上"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:5",
+                "start": 86,
+                "end": 143,
+                "quote": "This arrangement can help establish their credit history."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:5",
+                "start": 29,
+                "end": 44,
+                "quote": "这种安排能帮他们建立信用记录。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+                "start": 0,
+                "end": 60,
+                "quote": "One notable downside of adding your kid to your credit card:"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+                "start": 143,
+                "end": 225,
+                "quote": "On the other hand, it is also possible that you could end up hurting their credit."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+                "start": 0,
+                "end": 20,
+                "quote": "把孩子加到你的信用卡上有一个明显的坏处："
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+                "start": 62,
+                "end": 82,
+                "quote": "另一方面，你也有可能最终损害他们的信用。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+                "start": 7,
+                "end": 103,
+                "quote": "Some have a minimum age requirement for authorized users and others charge a fee for adding one."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+                "start": 16,
+                "end": 47,
+                "quote": "有些机构对授权用户有最低年龄要求，另一些则对添加授权用户收费。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+                "start": 160,
+                "end": 246,
+                "quote": "But it’s natural to have mixed feelings about handing over a credit card in your name."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+                "start": 53,
+                "end": 81,
+                "quote": "但要把一张以你的名义办的信用卡交出去，心情复杂也很正常。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+                "start": 22,
+                "end": 104,
+                "quote": "The first step in making this decision is getting clear on authorized-user basics."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+                "start": 10,
+                "end": 33,
+                "quote": "做这个决定的第一步，是弄清授权用户的基本知识。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:4",
+                "start": 2,
+                "end": 58,
+                "quote": "How can adding your kid as an authorized user help them?"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:4",
+                "start": 0,
+                "end": 18,
+                "quote": "把孩子加为授权用户对他们有什么帮助？"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+                "start": 61,
+                "end": 99,
+                "quote": "They could end up hurting your credit."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+                "start": 20,
+                "end": 34,
+                "quote": "他们最终可能会损害你的信用。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+                "start": 0,
+                "end": 55,
+                "quote": "You can start by reviewing your card issuer’s policies."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+                "start": 0,
+                "end": 16,
+                "quote": "你可以先查看发卡机构的相关规定。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:36"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+                "start": 0,
+                "end": 159,
+                "quote": "Adding your kid to your credit card can be a shortcut to helping them establish their own credit history, which is hugely important for their financial future."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+                "start": 0,
+                "end": 53,
+                "quote": "把孩子加到你的信用卡上，可以成为帮他们建立自己信用记录的一条捷径，而信用记录对他们未来的财务状况极其重要。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:40"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+                "start": 104,
+                "end": 261,
+                "quote": "It is equally important to determine whether your child is really ready for this financial responsibility – and how you will keep tabs on them along the way."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+                "start": 47,
+                "end": 97,
+                "quote": "同样重要的是，要判断孩子是否真的准备好承担这份财务责任，以及在这个过程中你将如何随时掌握他们的情况。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-third:36": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:36",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "a shortcut",
+        "establish their own credit history",
+        "hugely important",
+        "should you do it"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:2",
+        "beforeQuote": "which is hugely important for their financial future.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "But",
+          "signalSide": "option",
+          "targetText": "can be a shortcut / hugely important",
+          "relation": "But 把话题从加卡的好处转到家长的顾虑上。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "hugely important",
+          "signalSide": "context-before",
+          "targetText": "mixed feelings",
+          "relation": "空前只说好处有多重要，But 后面才能转出犹豫。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "should you do it",
+          "signalSide": "context-after",
+          "targetText": "mixed feelings",
+          "relation": "下段的疑问 should you do it 正来自 mixed feelings 这份犹豫。"
+        }
+      ],
+      "lock": [
+        "But",
+        "mixed feelings",
+        "should you do it"
+      ],
+      "find": {
+        "text": "空前只讲好处，选项用 \"But\" 转到 \"mixed feelings\"；下段开头问 \"should you do it\"，正是这份犹豫引出的问题。",
+        "quotes": [
+          "But",
+          "mixed feelings",
+          "should you do it"
+        ]
+      },
+      "explain": "本段先肯定加卡能帮孩子建立信用，这句接着说出家长的犹豫：卡是自己名下的。有好处又有顾虑，下一段才问该不该做，全文的讨论由此展开。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "can be a shortcut / hugely important",
+            "optionSide": "But it’s natural to have mixed feelings",
+            "relation": "空前讲好处，选项用 But 转向顾虑，形成先扬后抑。"
+          },
+          {
+            "contextSide": "should you do it",
+            "optionSide": "mixed feelings about handing over a credit card in your name",
+            "relation": "心情复杂，所以下一段才问要不要这样做。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "本段先肯定加卡能帮孩子建立信用，这句接着说出家长的犹豫：卡是自己名下的。有好处又有顾虑，下一段才问该不该做，全文的讨论由此展开。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:37": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "should you do it",
+        "From there",
+        "weigh the pros and cons",
+        "decide what the right call is"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:3",
+        "beforeQuote": "So, should you do it?",
+        "afterQuote": "From there, you will want to weigh the pros and cons"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "From there",
+          "signalSide": "context-after",
+          "targetText": "The first step",
+          "relation": "From there 意为从那一步出发，要求空里先交代起点。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "this decision",
+          "signalSide": "option",
+          "targetText": "should you do it",
+          "relation": "this decision 指空前提出的要不要给孩子加卡这个决定。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "should you do it",
+          "signalSide": "context-before",
+          "targetText": "this decision",
+          "relation": "空前的问句就是 this decision 所指的决定。"
+        }
+      ],
+      "lock": [
+        "this decision",
+        "The first step",
+        "From there"
+      ],
+      "find": {
+        "text": "空后 \"From there\" 要从某一步接着走，F 的 \"The first step\" 给了起点，\"this decision\" 又指空前 \"should you do it\"。",
+        "quotes": [
+          "From there",
+          "The first step",
+          "this decision",
+          "should you do it"
+        ]
+      },
+      "explain": "空前抛出该不该做的问题，这句先不急着回答，而是定下第一步：弄清授权用户的基本规则；空后再权衡利弊、考虑自身情况，做决定的先后顺序就排好了。",
+      "distractors": [
+        {
+          "label": "G",
+          "text": "G 的 \"mixed feelings\" 似乎能回应问句，但它只说心情，没给步骤，空后 \"From there\" 找不到出发点。",
+          "quotes": [
+            "mixed feelings",
+            "From there"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "From there",
+            "optionSide": "The first step",
+            "relation": "先有第一步，空后才能“在此基础上”权衡利弊。"
+          },
+          {
+            "contextSide": "should you do it",
+            "optionSide": "this decision",
+            "relation": "this decision 指的就是该不该做的决定。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "空前抛出该不该做的问题，这句先不急着回答，而是定下第一步：弄清授权用户的基本规则；空后再权衡利弊、考虑自身情况，做决定的先后顺序就排好了。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "G",
+          "reason": "G 的 \"mixed feelings\" 似乎能回应问句，但它只说心情，没给步骤，空后 \"From there\" 找不到出发点。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:38": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:38",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "making them an authorized user",
+        "help establish their credit history",
+        "financial literacy lesson",
+        "add your child to your credit card account"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:4",
+        "beforeQuote": "",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "help them",
+          "signalSide": "option",
+          "targetText": "help establish their credit history",
+          "relation": "小标题问怎样帮孩子，下段回答能帮他们建立信用。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "help establish their credit history",
+          "signalSide": "context-after",
+          "targetText": "help them",
+          "relation": "下段讲的正是授权用户给孩子的帮助。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "an authorized user",
+          "signalSide": "option",
+          "targetText": "making them an authorized user",
+          "relation": "选项和下段都用 authorized user 这个说法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "making them an authorized user",
+          "signalSide": "context-after",
+          "targetText": "an authorized user",
+          "relation": "下段开头说明怎样让孩子成为授权用户。"
+        }
+      ],
+      "lock": [
+        "help them",
+        "help establish"
+      ],
+      "find": {
+        "text": "小标题空，先跳过，做完后面几段再回来。下段说这种安排能 \"help establish their credit history\"，标题要问的是 \"help them\"。",
+        "quotes": [
+          "help establish their credit history",
+          "help them"
+        ]
+      },
+      "explain": "这个标题管下面一段：怎样加卡、能帮孩子建立信用、还能顺便上一堂理财课，讲的都是好处。它和后面问风险、问注意事项的两个小标题一样用问句，三问排成一组。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "This arrangement can help establish their credit history / financial literacy lesson",
+            "optionSide": "How can adding your kid as an authorized user help them?",
+            "relation": "下段列出的建立信用、学习理财，正是对“怎样帮到孩子”的回答。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "这个标题管下面一段：怎样加卡、能帮孩子建立信用、还能顺便上一堂理财课，讲的都是好处。它和后面问风险、问注意事项的两个小标题一样用问句，三问排成一组。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "D",
+          "reason": "选项是问句，又问信用卡的好处，像第 38 题这个讲好处的小标题。但下段讲的是把孩子设为授权用户（making them an authorized user）对孩子的帮助，选项问的却是给自己办卡（getting yourself credit cards），对象换了。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:39": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:39",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion",
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "One notable downside",
+        "run up charges",
+        "a potentially larger bill",
+        "hurting their credit"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:7",
+        "beforeQuote": "One notable downside of adding your kid to your credit card:",
+        "afterQuote": "If they run up charges, you are responsible for a potentially larger bill. On the other hand, it is also possible that you could end up hurting their credit."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "On the other hand",
+          "signalSide": "context-after",
+          "targetText": "They could end up hurting your credit.",
+          "relation": "On the other hand 引出另一面：前面是孩子伤你的信用，这里是你伤孩子的信用。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "hurting your credit",
+          "signalSide": "option",
+          "targetText": "hurting their credit",
+          "relation": "选项和空后只换了主语和 your / their，正好一正一反。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "downside",
+          "signalSide": "context-before",
+          "targetText": "They could end up hurting your credit.",
+          "relation": "冒号前说有一个坏处，冒号后要说出是什么坏处。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "They",
+          "signalSide": "option",
+          "targetText": "your kid",
+          "relation": "They 指空前的 your kid，与空后的 they 一致。"
+        }
+      ],
+      "lock": [
+        "downside",
+        "On the other hand",
+        "hurting their credit"
+      ],
+      "find": {
+        "text": "冒号前说 \"downside\"，冒号后要说出坏处；空后 \"On the other hand\" 转说 \"hurting their credit\"，空里该反过来是 \"hurting your credit\"。",
+        "quotes": [
+          "downside",
+          "On the other hand",
+          "hurting their credit",
+          "hurting your credit"
+        ]
+      },
+      "explain": "这句点出第一种风险：孩子可能连累家长的信用；空后 \"If they run up charges\" 解释怎样连累，再转到另一种风险：家长不按时还款，也会拖累孩子的信用。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "One notable downside ... :",
+            "optionSide": "They could end up hurting your credit.",
+            "relation": "冒号后给出坏处的具体内容。"
+          },
+          {
+            "contextSide": "If they run up charges, you are responsible for a potentially larger bill",
+            "optionSide": "hurting your credit",
+            "relation": "孩子乱刷卡、你来还更大的账单，说明了怎样伤到你的信用。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "这句点出第一种风险：孩子可能连累家长的信用；空后 \"If they run up charges\" 解释怎样连累，再转到另一种风险：家长不按时还款，也会拖累孩子的信用。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:40": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:40",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "What should you consider",
+        "minimum age requirement",
+        "charge a fee",
+        "equally important"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:seven-choices:9",
+        "beforeQuote": "",
+        "afterQuote": "Some have a minimum age requirement for authorized users and others charge a fee for adding one. It is equally important to determine whether your child is really ready for this financial responsibility – and how you will keep tabs on them along the way."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "Some",
+          "signalSide": "context-after",
+          "targetText": "card issuer’s policies",
+          "relation": "Some 后面省了名词，指的是各家发卡机构。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "others",
+          "signalSide": "context-after",
+          "targetText": "card issuer’s policies",
+          "relation": "others 同样指另一些发卡机构。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "policies",
+          "signalSide": "option",
+          "targetText": "a minimum age requirement / charge a fee",
+          "relation": "年龄要求和收费都是发卡机构的规定。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "charge a fee",
+          "signalSide": "context-after",
+          "targetText": "policies",
+          "relation": "空后举出的具体规定之一。"
+        }
+      ],
+      "lock": [
+        "card issuer’s policies",
+        "Some",
+        "others"
+      ],
+      "find": {
+        "text": "小标题问 \"What should you consider\"；空后 \"Some\" 和 \"others\" 没说是谁，只有 \"card issuer’s policies\" 能交代这些机构和它们的规定。",
+        "quotes": [
+          "What should you consider",
+          "Some",
+          "others",
+          "card issuer’s policies"
+        ]
+      },
+      "explain": "小标题问做决定前要考虑什么，这句用 start by 给出第一件事：查看发卡机构的规定；空后举年龄和收费两条规定，再用 \"equally important\" 引出第二件：孩子是否准备好。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Some have a minimum age requirement ... others charge a fee",
+            "optionSide": "card issuer’s policies",
+            "relation": "空后两条规定是对 policies 的举例，Some 和 others 指发卡机构。"
+          },
+          {
+            "contextSide": "It is equally important",
+            "optionSide": "You can start by",
+            "relation": "start by 给出第一件事，equally important 引出同样重要的第二件。"
+          }
+        ],
+        "correctOptionLabel": "C",
+        "fitSummary": "小标题问做决定前要考虑什么，这句用 start by 给出第一件事：查看发卡机构的规定；空后举年龄和收费两条规定，再用 \"equally important\" 引出第二件：孩子是否准备好。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "B",
+          "reason": "选项也在讲做决定前怎么办，像第 40 题小标题下该接的话。但空后 \"Some have a minimum age requirement\" 列的正是要查的规定，选项却叫人 \"skip the research\"。放进第 37 题也接不上：空后要 \"weigh the pros and cons\"，和 \"trust your feelings\" 相反。"
+        }
+      ]
+    }
+  }
+}

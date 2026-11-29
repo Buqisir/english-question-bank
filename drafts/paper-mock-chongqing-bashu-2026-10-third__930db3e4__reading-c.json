@@ -1,0 +1,839 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-third:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-third:reading-c": {
+      "overview": "纽约布莱恩特公园启用了一台名叫 Belawncé 的人工智能割草机器人。文章介绍它的工作方式和成效，交代公园换用机型的经过，也写到别处员工担心失业、机器适应不了陡坡和树荫等问题。",
+      "fullTranslationZh": "在曼哈顿摩天大楼间的一片绿洲里，周一上午，一个怪家伙在公园游客中格外显眼。那是一台名叫“Belawncé”的机器人割草机。它看上去像一台加大号、装着重型轮子的Roomba扫地机器人，靠一套形似一双人眼的人工智能摄像系统自行驾驶。割草两到四个小时后，这台机器人会自己开到充电站。\n过去几个月里，这台电动机器人割草机接管了布莱恩特公园主草坪的修剪工作。这座公共公园面积不大，但使用频繁。公园主任托希·亚诺在接受采访时说，事实证明这台机器人割草机高效、安全，而且比燃油驱动、由人操作的割草机更环保。\nBelawncé让人得以一窥用机器人干庭院活儿这类工作的前景和问题。布莱恩特公园以前试用过另外几台很难伺候的机器人割草机。以前的机器人会卡在公园的某些地方。为了连接卫星导航，公园有时得在现场装一个接收器，再在附近一座写字楼上装一个。从今年春天起，布莱恩特公园选用了一家名为Sunseeker的公司生产的型号。随着时间推移，它需要的人工干预越来越少。\n和与它同名的流行歌星不同，Belawncé和其他机器人割草机并非人人喜爱。南希·菲奥拉万蒂是布鲁克林一处热门绿地Green-Wood的景观经理，那里用着两台机器人割草机，她不得不安抚担心因自动化而失业的员工。菲奥拉万蒂还说，机器人割草机不适合Green-Wood的陡坡地带，也不适合树荫浓密、会让它们丢失信号的地方。\n公园管理人员确保Belawncé会绕开或停下来避让行人和野生动物。“不管是鸟、人工智能，还是两者共同起作用，它们都在各司其职，彼此避让，”亚诺说。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+          "sourceText": "Looking like an oversize Roomba with heavy-duty wheels, it pilots itself with the help of an artificial intelligence camera system that resembles a pair of human eyes.",
+          "displayText": "Looking like an oversize Roomba with heavy-duty wheels, it pilots itself with the help of an artificial intelligence camera system that resembles a pair of human eyes.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:28"
+          ],
+          "translationZh": "它看上去像一台加大号、装着重型轮子的Roomba扫地机器人，靠一套形似一双人眼的人工智能摄像系统自行驾驶。",
+          "analysisZh": "主干是 it pilots itself（它自己驾驶自己），it 指这台割草机。句首 Looking like an oversize Roomba with heavy-duty wheels 是现在分词短语，逻辑主语也是 it，描写它的外形。with the help of ... 说明它靠什么来驾驶。that resembles a pair of human eyes 是定语从句，修饰 an artificial intelligence camera system：像人眼的是摄像系统，不是整台机器。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 31,
+              "quote": "Looking like an oversize Roomba"
+            },
+            {
+              "start": 56,
+              "end": 72,
+              "quote": "it pilots itself"
+            },
+            {
+              "start": 131,
+              "end": 166,
+              "quote": "that resembles a pair of human eyes"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+          "sourceText": "Nanci Fioravanti, landscape manager for Green-Wood, a popular green space in Brooklyn that uses two robot mowers, has had to reassure staff worried about job losses from automation.",
+          "displayText": "Nanci Fioravanti, landscape manager for Green-Wood, a popular green space in Brooklyn that uses two robot mowers, has had to reassure staff worried about job losses from automation.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:30"
+          ],
+          "translationZh": "南希·菲奥拉万蒂是布鲁克林一处热门绿地Green-Wood的景观经理，那里用着两台机器人割草机，她不得不安抚担心因自动化而失业的员工。",
+          "analysisZh": "主干是 Nanci Fioravanti has had to reassure staff（她不得不安抚员工）。主语和谓语之间夹着两层同位语：landscape manager for Green-Wood 说明她的身份，a popular green space in Brooklyn 说明 Green-Wood 是什么地方，that uses two robot mowers 是定语从句，修饰这片绿地。worried about job losses from automation 是过去分词短语，修饰 staff，说明员工担心什么。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 16,
+              "quote": "Nanci Fioravanti"
+            },
+            {
+              "start": 114,
+              "end": 139,
+              "quote": "has had to reassure staff"
+            },
+            {
+              "start": 140,
+              "end": 180,
+              "quote": "worried about job losses from automation"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1"
+              ],
+              "start": 0,
+              "end": 138,
+              "quote": "在曼哈顿摩天大楼间的一片绿洲里，周一上午，一个怪家伙在公园游客中格外显眼。那是一台名叫“Belawncé”的机器人割草机。它看上去像一台加大号、装着重型轮子的Roomba扫地机器人，靠一套形似一双人眼的人工智能摄像系统自行驾驶。割草两到四个小时后，这台机器人会自己开到充电站。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:2"
+              ],
+              "start": 139,
+              "end": 246,
+              "quote": "过去几个月里，这台电动机器人割草机接管了布莱恩特公园主草坪的修剪工作。这座公共公园面积不大，但使用频繁。公园主任托希·亚诺在接受采访时说，事实证明这台机器人割草机高效、安全，而且比燃油驱动、由人操作的割草机更环保。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3"
+              ],
+              "start": 247,
+              "end": 421,
+              "quote": "Belawncé让人得以一窥用机器人干庭院活儿这类工作的前景和问题。布莱恩特公园以前试用过另外几台很难伺候的机器人割草机。以前的机器人会卡在公园的某些地方。为了连接卫星导航，公园有时得在现场装一个接收器，再在附近一座写字楼上装一个。从今年春天起，布莱恩特公园选用了一家名为Sunseeker的公司生产的型号。随着时间推移，它需要的人工干预越来越少。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4"
+              ],
+              "start": 422,
+              "end": 580,
+              "quote": "和与它同名的流行歌星不同，Belawncé和其他机器人割草机并非人人喜爱。南希·菲奥拉万蒂是布鲁克林一处热门绿地Green-Wood的景观经理，那里用着两台机器人割草机，她不得不安抚担心因自动化而失业的员工。菲奥拉万蒂还说，机器人割草机不适合Green-Wood的陡坡地带，也不适合树荫浓密、会让它们丢失信号的地方。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:5"
+              ],
+              "start": 581,
+              "end": 654,
+              "quote": "公园管理人员确保Belawncé会绕开或停下来避让行人和野生动物。“不管是鸟、人工智能，还是两者共同起作用，它们都在各司其职，彼此避让，”亚诺说。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+                "start": 226,
+                "end": 300,
+                "quote": "it pilots itself with the help of an artificial intelligence camera system"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+                "start": 338,
+                "end": 415,
+                "quote": "After two to four hours of mowing, the robot navigates to a charging station."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p1",
+                "start": 91,
+                "end": 113,
+                "quote": "靠一套形似一双人眼的人工智能摄像系统自行驾驶"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p1",
+                "start": 114,
+                "end": 138,
+                "quote": "割草两到四个小时后，这台机器人会自己开到充电站。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+                "start": 178,
+                "end": 240,
+                "quote": "The prior robots would get stuck in certain parts of the park."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+                "start": 241,
+                "end": 365,
+                "quote": "To connect to satellites for navigation, at times the park needed one receiver on-site and another on a nearby office tower."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+                "start": 451,
+                "end": 501,
+                "quote": "It has required less human intervention over time."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p3",
+                "start": 61,
+                "end": 78,
+                "quote": "以前的机器人会卡在公园的某些地方。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p3",
+                "start": 78,
+                "end": 116,
+                "quote": "为了连接卫星导航，公园有时得在现场装一个接收器，再在附近一座写字楼上装一个。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p3",
+                "start": 154,
+                "end": 174,
+                "quote": "随着时间推移，它需要的人工干预越来越少。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+                "start": 30,
+                "end": 88,
+                "quote": "Belawncé and its fellow robot mowers aren’t beloved by all"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+                "start": 204,
+                "end": 270,
+                "quote": "has had to reassure staff worried about job losses from automation"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+                "start": 298,
+                "end": 400,
+                "quote": "the robot mowers aren’t suited to steep areas of Green-Wood or where tree cover makes them lose signal"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p4",
+                "start": 13,
+                "end": 36,
+                "quote": "Belawncé和其他机器人割草机并非人人喜爱"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p4",
+                "start": 85,
+                "end": 103,
+                "quote": "她不得不安抚担心因自动化而失业的员工"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p4",
+                "start": 112,
+                "end": 157,
+                "quote": "机器人割草机不适合Green-Wood的陡坡地带，也不适合树荫浓密、会让它们丢失信号的地方"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:2",
+                "start": 0,
+                "end": 118,
+                "quote": "For the past few months, the electric robot mower has taken over grass-clipping duties on the main lawn of Bryant Park"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+                "start": 366,
+                "end": 450,
+                "quote": "Starting this spring, Bryant Park picked a model made by a company called Sunseeker."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p2",
+                "start": 0,
+                "end": 34,
+                "quote": "过去几个月里，这台电动机器人割草机接管了布莱恩特公园主草坪的修剪工作"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p3",
+                "start": 116,
+                "end": 154,
+                "quote": "从今年春天起，布莱恩特公园选用了一家名为Sunseeker的公司生产的型号。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:28"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+                "start": 170,
+                "end": 337,
+                "quote": "Looking like an oversize Roomba with heavy-duty wheels, it pilots itself with the help of an artificial intelligence camera system that resembles a pair of human eyes."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p1",
+                "start": 61,
+                "end": 114,
+                "quote": "它看上去像一台加大号、装着重型轮子的Roomba扫地机器人，靠一套形似一双人眼的人工智能摄像系统自行驾驶。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:30"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+                "start": 90,
+                "end": 271,
+                "quote": "Nanci Fioravanti, landscape manager for Green-Wood, a popular green space in Brooklyn that uses two robot mowers, has had to reassure staff worried about job losses from automation."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-c-p4",
+                "start": 37,
+                "end": 104,
+                "quote": "南希·菲奥拉万蒂是布鲁克林一处热门绿地Green-Wood的景观经理，那里用着两台机器人割草机，她不得不安抚担心因自动化而失业的员工。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先介绍公园里的割草机器人和它的工作方式，再说明它的成效和公园换用机型的经过，接着写这类机器在别处遇到的顾虑和局限，最后写它避让人和动物的安全表现。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+            "summary": "曼哈顿的公园里出现了一台名叫Belawncé的机器人割草机，它靠人工智能摄像系统自行驾驶，会自己去充电",
+            "function": "引出报道对象，介绍工作方式"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:2",
+            "summary": "几个月来它接管了布莱恩特公园的割草工作，公园主任称它高效、安全、环保",
+            "function": "说明使用情况和成效"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+            "summary": "公园之前试过几台难伺候的机器，今年春天换成Sunseeker的型号后，需要的人工干预越来越少",
+            "function": "交代换用机型的经过"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+            "summary": "Green-Wood的景观经理要安抚担心失业的员工，并指出这类机器不适合陡坡和树荫下",
+            "function": "写这类割草机的局限和引起的顾虑"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:5",
+            "summary": "公园确保它会避让行人和野生动物，主任说鸟和机器彼此相安无事",
+            "function": "补充它的安全表现"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-third:28": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据对 Belawncé 外形和工作方式的介绍，找出它的关键特点。",
+      "stemTranslationZh": "Belawncé的一个关键特点是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看它怎么开动",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它靠燃油驱动。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "gas-powered",
+            "optionText": "gas-powered",
+            "matchType": "exact",
+            "relationNote": "原文的 gas-powered 说的是拿来比较的传统人工割草机，Belawncé 本身是电动的（electric）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:2",
+              "quote": "the electric robot mower",
+              "anchor": "电动割草机"
+            },
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:2",
+              "quote": "more environmentally friendly than gas-powered, human-operated mowers",
+              "anchor": "与燃油割草机比较"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它外形像人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "Looking like an oversize Roomba with heavy-duty wheels, it pilots itself with the help of an artificial intelligence camera system that resembles a pair of human eyes.",
+            "sourceHighlight": "resembles a pair of human eyes",
+            "optionText": "It looks human-like.",
+            "optionHighlight": "looks human-like",
+            "explanation": "原文只说它的摄像系统像一双人眼（resembles a pair of human eyes），整台机器看上去像加大号的扫地机器人，并不像人。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+              "quote": "an artificial intelligence camera system that resembles a pair of human eyes",
+              "anchor": "摄像系统像人眼"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它的形状独一无二。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Looking like an oversize Roomba with heavy-duty wheels",
+            "sourceHighlight": "Looking like an oversize Roomba",
+            "optionText": "It is uniquely shaped.",
+            "optionHighlight": "uniquely shaped",
+            "explanation": "原文说它看上去像一台放大的 Roomba 扫地机器人（like an oversize Roomba），外形有现成的东西可比，谈不上独一无二。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+              "quote": "Looking like an oversize Roomba with heavy-duty wheels",
+              "anchor": "外形描写"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它能自主运行。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+              "quote": "it pilots itself with the help of an artificial intelligence camera system",
+              "anchor": "自行驾驶"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+              "quote": "After two to four hours of mowing, the robot navigates to a charging station.",
+              "anchor": "自己去充电"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Belawncé",
+          "sourceRole": "stem",
+          "targetText": "It was a robot mower (割草机) named “Belawncé.”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+          "relationType": "locationCue",
+          "answerText": "it pilots itself",
+          "bridgeZh": "it 指的就是这台叫 Belawncé 的割草机",
+          "note": "题干 Belawncé 原词出现在原文。"
+        },
+        {
+          "sourceText": "It operates autonomously",
+          "sourceRole": "correctOption",
+          "targetText": "it pilots itself with the help of an artificial intelligence camera system",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1",
+          "relationType": "paraphrase",
+          "note": "选项的“自主运行”（operates autonomously）就是原文的“自己驾驶”（pilots itself）：它靠人工智能摄像系统找路，割完草还会自己开去充电（navigates to a charging station），选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:29": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据后文写的旧割草机出的毛病，推断 finicky 的意思。",
+      "stemTranslationZh": "第3段中画线词“finicky”最可能是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "往后找那几台出了什么毛病",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "高效的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "The prior robots would get stuck in certain parts of the park.",
+            "sourceHighlight": "get stuck",
+            "optionText": "Efficient.",
+            "optionHighlight": "Efficient",
+            "explanation": "放进去就成了“以前试过的几台割草机效率很高”，可原文接着说它们会卡在公园某些地方（get stuck），公园这才换了新型号。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+              "quote": "The prior robots would get stuck in certain parts of the park.",
+              "anchor": "旧机器会卡住"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "难伺候的；要求高的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+              "quote": "The prior robots would get stuck in certain parts of the park.",
+              "anchor": "旧机器会卡住"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+              "quote": "To connect to satellites for navigation, at times the park needed one receiver on-site and another on a nearby office tower.",
+              "anchor": "导航要另装接收器"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+              "quote": "It has required less human intervention over time.",
+              "anchor": "新机型少需人工干预"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "独立的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "To connect to satellites for navigation, at times the park needed one receiver on-site and another on a nearby office tower.",
+            "sourceHighlight": "needed one receiver on-site and another on a nearby office tower",
+            "optionText": "Independent.",
+            "optionHighlight": "Independent",
+            "explanation": "放进去就成了“以前那几台割草机能独立工作”，可它们会卡住，导航还得另在写字楼上装接收器，离不开人照管；越来越少需要人插手的是新换的型号。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+              "quote": "To connect to satellites for navigation, at times the park needed one receiver on-site and another on a nearby office tower.",
+              "anchor": "导航要另装接收器"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "传统的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Conventional.",
+            "explanation": "放进去就成了“以前那几台割草机很传统”，可它们同样是机器人割草机，原文接着讲的是它们老出毛病，没说它们样式老。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "finicky",
+          "sourceRole": "stem",
+          "targetText": "Bryant Park previously tried a couple of other robot mowers that were finicky.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+          "relationType": "locationCue",
+          "answerText": "would get stuck in certain parts of the park",
+          "bridgeZh": "The prior robots 就是前面那几台 finicky 的割草机",
+          "note": "题干 finicky 原词出现在原文。"
+        },
+        {
+          "sourceText": "Demanding",
+          "sourceRole": "correctOption",
+          "targetText": "The prior robots would get stuck in certain parts of the park.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+          "relationType": "paraphrase",
+          "note": "finicky 形容公园以前试过的几台割草机，后文说它们会卡住（get stuck），导航还得另装接收器，所以它必须是说机器麻烦、离不开人照管的贬义词。放回去：以前试过的几台割草机都很难伺候，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:30": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "paragraph-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括写 Green-Wood 的那一段谈的是机器人割草机哪方面的问题。",
+      "stemTranslationZh": "第4段提到了机器人割草机的哪个方面？",
+      "locateBy": "passage",
+      "locateFindZh": "先看 [[block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4]] 开头的 aren’t beloved by all，再看后面举出的问题",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它们的适应能力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Fioravanti also said that the robot mowers aren’t suited to steep areas of Green-Wood or where tree cover makes them lose signal.",
+            "sourceHighlight": "aren’t suited to steep areas",
+            "optionText": "Their adaptability.",
+            "optionHighlight": "adaptability",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4]] 说它们适应不了陡坡和树荫（aren’t suited to），这只是问题之一，员工担心失业与适应能力无关；这一段也不是在介绍它们能适应什么。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+              "quote": "the robot mowers aren’t suited to steep areas of Green-Wood",
+              "anchor": "不适合陡坡"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它们的局限。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+              "quote": "Belawncé and its fellow robot mowers aren’t beloved by all",
+              "anchor": "并非人人喜爱"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+              "quote": "has had to reassure staff worried about job losses from automation",
+              "anchor": "员工担心失业"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+              "quote": "the robot mowers aren’t suited to steep areas of Green-Wood or where tree cover makes them lose signal",
+              "anchor": "不适合陡坡和树荫"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它们的环保价值。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "environmentally",
+            "optionText": "environmental",
+            "matchType": "wordFamily",
+            "relationNote": "原文的 environmentally friendly 出现在 [[block:paper-mock-chongqing-bashu-2026-10-third:reading-c:2]]，是公园主任夸它比燃油割草机环保；[[block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4]] 讲的是它的问题，没谈环保。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:2",
+              "quote": "more environmentally friendly than gas-powered, human-operated mowers",
+              "anchor": "主任称其环保"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它们的维护成本。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Their maintenance costs.",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4]] 讲的是员工怕失业、机器在陡坡和树荫下用不了，全文都没提维护要花多少钱。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Their limitations",
+          "sourceRole": "correctOption",
+          "targetText": "the robot mowers aren’t suited to steep areas of Green-Wood or where tree cover makes them lose signal",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "这一段先说这类割草机不是人人都喜欢（aren’t beloved by all），接着写员工担心因自动化丢掉工作，又说它们不适合陡坡、在树荫下会丢信号（aren’t suited to）。这几样都是它的不足和带来的麻烦，选项的“局限”把它们都包了进去，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:31": {
+      "skill": {
+        "primary": "authorPurpose"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "writing-purpose",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "看全文各段围绕什么展开，判断作者写这篇文章的目的。",
+      "stemTranslationZh": "作者写这篇文章的目的是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-10-third:reading-c:1]] 公园里的新面孔读起，看各段围绕它写了哪些方面",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "推广使用机器人割草机。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Belawncé is a glimpse at the promise and the problems of using robots for tasks such as yard work.",
+            "sourceHighlight": "the promise and the problems",
+            "optionText": "To promote the use of robot mowers.",
+            "optionHighlight": "To promote",
+            "explanation": "文章好处和问题都写（the promise and the problems），还写了员工怕失业，只是如实报道，没有劝人推广使用。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+              "quote": "Belawncé is a glimpse at the promise and the problems of using robots for tasks such as yard work.",
+              "anchor": "前景与问题并写"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "呼吁重新审视机器人割草机。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To call for a review of robot mowers.",
+            "explanation": "文中写到它的局限和员工的顾虑，但只是摆出事实，作者没有呼吁重新审视这类割草机。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "报道一台机器人割草机投入使用的情况。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:2",
+              "quote": "For the past few months, the electric robot mower has taken over grass-clipping duties on the main lawn of Bryant Park",
+              "anchor": "接管草坪修剪"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+              "quote": "Starting this spring, Bryant Park picked a model made by a company called Sunseeker.",
+              "anchor": "公园选用新型号"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "介绍一台机器人割草机的研发过程。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Starting this spring, Bryant Park picked a model made by a company called Sunseeker.",
+            "sourceEntity": "Bryant Park picked a model",
+            "optionText": "To present the development of a robot mower.",
+            "optionEntity": "the development of a robot mower",
+            "explanation": "原文提到公园先试过几台老出毛病的机器，今年才选了 Sunseeker 的型号，讲的是公园换用的经过，不是这台割草机怎样研发出来的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:3",
+              "quote": "Bryant Park previously tried a couple of other robot mowers that were finicky.",
+              "anchor": "之前试过的机器"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "report on the adoption of a robot mower",
+          "sourceRole": "correctOption",
+          "targetText": "For the past few months, the electric robot mower has taken over grass-clipping duties on the main lawn of Bryant Park",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "文章从公园里新来的割草机器人写起，接着写它接手了草坪修剪（has taken over grass-clipping duties）、公园换型号的经过、别处员工的担忧和它避让人与鸟的表现，各段都围绕这台机器投入使用后的情况。选项的“报道一台割草机的使用情况”正好概括这些，选 C。"
+        }
+      ]
+    }
+  }
+}

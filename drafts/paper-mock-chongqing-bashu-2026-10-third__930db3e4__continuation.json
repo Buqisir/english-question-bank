@@ -1,0 +1,194 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: To her surprise, there was a wet, shaking baby cat on the porch. Its fur was covered in snow, and it gave another weak cry when it saw her. Siya gently carried it inside, dried it with a towel and set it near the heater with a saucer of warm milk. Slowly, the kitten stopped shaking and began to purr. “You’re alone too, aren’t you?” she whispered. For the next few days, Siya read with the kitten curled up on her lap, and the guest house no longer felt empty. On the fifth day, the snow finally stopped and the roads were cleared. That afternoon, a car pulled up outside, and Siya, holding the kitten, ran to open the door.\n\nParagraph 2: As her parents stepped inside, Siya spotted an adult cat in the doorway. It was thin and wet, with its eyes fixed on the kitten in her arms. The kitten cried loudly and struggled to get down. As soon as Siya put it on the floor, it ran to the big cat, which licked its head again and again. “That must be its mother,” Siya said softly. “She has been looking for her baby all along.” Her mother put an arm around her. “Just like we kept trying to get to you,” she said with a smile. Her holiday had not started the way she had planned, but now everyone was together at last.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写主要写 Siya：她独自困在山里的民宿，盼着父母早点到；父母要到第二段才进门。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第三人称、一般过去时，紧跟 Siya 的所见所感；句子不长，描写简短，人物的话不多，只在关键处有几句直接引语（管家报信、妈妈的短信、Siya 的自言自语）。续写也用短句叙事，只留两三句短的直接引语。",
+          "evidence": [
+            "“Well, what now?” Siya muttered to herself, feeling disappointed."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在 Siya 循着细小的哭声走到门廊。要解决的是：这个声音是什么，她独自等待的孤单怎样被打破，父母什么时候、怎样赶到。",
+          "evidence": [
+            "she heard a soft sound, like a tiny cry.",
+            "What will I do alone for so long?!"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Siya",
+          "role": "来山里度假的年轻女子，先到民宿等父母",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "盼着和父母一起在山里过一个月的假期。",
+              "evidence": "I was looking forward to seeing them."
+            },
+            {
+              "label": "此刻",
+              "text": "大雪封路，父母被困，她一个人待了两天，又安静又孤单。",
+              "evidence": "It was peaceful yet lonely."
+            },
+            {
+              "label": "表现",
+              "text": "听到奇怪的声音先愣住，再起身循声去找，做事谨慎但不退缩。",
+              "evidence": "She froze for a moment, wondering if her mind was playing tricks on her."
+            }
+          ]
+        },
+        {
+          "name": "Siya 的父母",
+          "role": "因大雪航班取消，被困在外地",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "尽快赶到女儿身边，也担心她的安全。",
+              "evidence": "Stay safe, and we’ll be there as soon as we can."
+            },
+            {
+              "label": "此刻",
+              "text": "还要再等五天才能动身。",
+              "evidence": "We’re stuck here for five more days."
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "like a tiny cry",
+          "use": "第 1 段开头让小猫再叫一声，坐实 Siya 听到的正是它的叫声。"
+        },
+        {
+          "sourceQuote": "We’re stuck here for five more days.",
+          "use": "第 1 段用“第五天雪停、路通”交代父母为什么此时能到，时间和妈妈的短信对得上。"
+        },
+        {
+          "sourceQuote": "It was peaceful yet lonely.",
+          "use": "第 1 段写小猫陪伴后民宿不再空荡，第 2 段母猫找来、全家团聚，把“孤单”收住。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "救下小猫、有它作伴熬过等待，父母赶到时母猫也循迹找来，两家各自团聚。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "从发现湿透发抖的小猫写起；第 2 段首句写父母进门，所以第 1 段结尾必须写到父母已经赶到门口。",
+          "draft": "Siya 把小猫抱进屋擦干、喂奶，小猫陪她度过几天；第五天雪停路通，父母的车到了，她跑去开门。",
+          "bridgeQuote": "As her parents stepped inside",
+          "bridge": "父母进门时，门口这只大猫和屋里的小猫是什么关系？"
+        },
+        {
+          "paragraph": 2,
+          "must": "从父母进门、Siya 看见门口一只大猫写起，交代大猫和小猫的关系，收住 Siya 孤单等待的问题。",
+          "draft": "小猫挣下地跑向大猫，Siya 明白这是来找孩子的母猫；妈妈说家人也一直在设法赶来，全家坐下看两只猫，团聚收尾。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: To her surprise, there was a wet, shaking baby cat on the porch. Its fur was covered in snow, and it gave another weak cry when it saw her. Siya gently carried it inside, dried it with a towel and set it near the heater with a saucer of warm milk. Slowly, the kitten stopped shaking and began to purr. “You’re alone too, aren’t you?” she whispered. For the next few days, Siya read with the kitten curled up on her lap, and the guest house no longer felt empty. On the fifth day, the snow finally stopped and the roads were cleared. That afternoon, a car pulled up outside, and Siya, holding the kitten, ran to open the door.\n\nParagraph 2: As her parents stepped inside, Siya spotted an adult cat in the doorway. It was thin and wet, with its eyes fixed on the kitten in her arms. The kitten cried loudly and struggled to get down. As soon as Siya put it on the floor, it ran to the big cat, which licked its head again and again. “That must be its mother,” Siya said softly. “She has been looking for her baby all along.” Her mother put an arm around her. “Just like we kept trying to get to you,” she said with a smile. Her holiday had not started the way she had planned, but now everyone was together at last.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "救下小猫，写它怎样陪 Siya 熬过等待，结尾把父母送到门口，为第 2 段首句铺好路。",
+          "items": [
+            {
+              "quote": "it gave another weak cry when it saw her",
+              "explain": "让小猫再叫一声，接上原文那声 tiny cry，读者知道她听到的就是它。"
+            },
+            {
+              "quote": "dried it with a towel and set it near the heater with a saucer of warm milk",
+              "explain": "用擦干、放到暖气旁、喂奶几个动作回应段首句里的 wet 和 shaking，用的都是民宿里本来就有的东西。"
+            },
+            {
+              "quote": "“You’re alone too, aren’t you?” she whispered.",
+              "explain": "一句短短的自语，把小猫的处境和她自己的孤单连在一起，又和原文里她的自言自语是同一种写法。"
+            },
+            {
+              "quote": "On the fifth day, the snow finally stopped and the roads were cleared.",
+              "explain": "用雪停、路通交代父母为什么能来，“第五天”对上妈妈短信里的 five more days，结尾开门就自然接到第 2 段父母进门。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "揭开大猫的身份，让小猫和母猫、Siya 和父母同时团聚，收住孤单的问题。",
+          "items": [
+            {
+              "quote": "with its eyes fixed on the kitten in her arms",
+              "explain": "先写大猫盯着小猫，给后面认出母猫埋下线索，不直接说破。"
+            },
+            {
+              "quote": "As soon as Siya put it on the floor, it ran to the big cat, which licked its head again and again.",
+              "explain": "用小猫奔过去、大猫一遍遍舔它两个动作写母子相认，比直接说“它们很高兴”更有画面。"
+            },
+            {
+              "quote": "“Just like we kept trying to get to you,”",
+              "explain": "妈妈一句话把母猫找孩子和父母赶来找女儿连起来，团聚的意思点到为止。"
+            },
+            {
+              "quote": "but now everyone was together at last",
+              "explain": "结尾回到原文“假期开头不顺”的失落，落在一家人终于团聚这件具体的事上，不另喊口号。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "curled up on her lap",
+          "function": "写小猫蜷在她腿上，用一个画面写出陪伴，替代“她不再孤单”这类直说。"
+        },
+        {
+          "expression": "struggled to get down",
+          "function": "写小猫在怀里挣着要下地，用动作写出它急着奔向母猫。"
+        },
+        {
+          "expression": "with its eyes fixed on ...",
+          "function": "写大猫一直盯着小猫，用目光暗示两者的关系。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第 1 段没写父母到达，或让父母直接进屋",
+          "why": "第 2 段首句是 As her parents stepped inside，第 1 段结尾必须写到父母已经到门口；但“进门”这个动作属于第 2 段，第 1 段不要提前写掉。"
+        },
+        {
+          "pitfall": "父母很快就到，或者没交代路怎么通的",
+          "why": "原文说雪下个不停、路被封住，妈妈说还要被困 five more days；父母要能到，得先交代雪停路通，时间也要对得上。"
+        },
+        {
+          "pitfall": "让管家或新人物把小猫送走、替她解决问题",
+          "why": "原文的主角是 Siya，救猫、照顾猫要由她来做；母猫自己找来，也比让别人把猫送回去更顺。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: To her surprise, there was a wet, shaking baby cat on the porch. Its tiny body was trembling, its fur heavy with melted snow, and it let out another thin cry as she bent down. Without a second thought, Siya scooped it up and hurried back inside. She rubbed it dry with a soft towel and placed it beside the heater with a saucer of warm milk. Little by little, it stopped shaking and began to purr. “Looks like you’re stuck here too,” Siya whispered. From then on, the quiet days felt far less lonely. The kitten followed her from room to room, dozed on her lap while she read, and pawed at the window whenever snowflakes drifted past. On the fifth morning, the snow finally stopped, and by noon the roads had been cleared. When she heard a car crunch up the drive, Siya gathered up the kitten and rushed to fling open the door.\n\nParagraph 2: As her parents stepped inside, Siya spotted an adult cat in the doorway. It was thin, its coat soaked, and it stood frozen on the step with its eyes fixed on the bundle in her arms. At once the kitten wriggled free, gave a loud meow and ran straight to the big cat, which began licking its head again and again. “That must be its mother,” Siya breathed. “She’s been searching for her baby all along.” Her mother slipped an arm around her shoulders. “Just like we kept trying to reach you,” she said with a smile. Then the family sat down to watch mother and baby curl up together beside the heater. The holiday had not begun the way Siya had planned, yet as she leaned against her parents, she felt that her holiday had truly begun.",
+      "beyondStandard": [
+        {
+          "quote": "Without a second thought, Siya scooped it up and hurried back inside.",
+          "explain": "标准版用 picked it up 和 carried it inside，这里用 scooped it up、hurried back inside，动作更快，写出她不假思索去救的样子。"
+        },
+        {
+          "quote": "pawed at the window whenever snowflakes drifted past",
+          "explain": "原文里她独自 watching snowflakes，这里让小猫去扑窗外的雪花，同一个场景从孤单变成了有趣，比标准版更贴原文的细节。"
+        },
+        {
+          "quote": "as she leaned against her parents, she felt that her holiday had truly begun",
+          "explain": "标准版直接说一家人团聚了，这里用靠在父母身上的动作收尾，her holiday had truly begun 回应原文 how her holiday had begun 的失落，落点更具体。"
+        }
+      ]
+    }
+  }
+}

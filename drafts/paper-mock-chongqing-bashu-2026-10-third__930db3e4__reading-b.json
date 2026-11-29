@@ -1,0 +1,796 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-third:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-third:reading-b": {
+      "overview": "作者回忆第一次随男友去德国时，竟对当地早已熟悉，由此意识到在纽约长大让她见识了世界：移民邻居带来各国语言、食物和传统，免费博物馆等资源让整座城市成了她的课堂。",
+      "fullTranslationZh": "我第一次和男友去德国时还很年轻，没去过多少地方。我们一到，我就有了一个不可思议的发现。“这一带我全都了解！这里的食物、语言。我对黑森林（Schwarzwald）了如指掌，”我对他的德国家人说。\n“你怎么会知道这些？”他们难以置信地问。\n那是我第一次猛然意识到，仅仅因为在纽约长大，我对世界其他地方了解得有多少，又为走向世界做了多充分的准备——还没真正去过任何地方，我就已经哪儿都去过了。\n我在切尔西公租房社区长大，地址是第十大道288号，在第26街路口。那里很多孩子是第一代美国人，父母是移民，仍然说着意第绪语、汉语或葡萄牙语——随便说出一种语言，都有人在说。在那里，你能吃到世界各地能想象到的各种食物，接触到各种各样的传统。\n不仅如此。整座城市就是一间教室。在城里各处，你都能学到东西，连自己都没意识到在学习。而且你不必有钱也能学到。我妈妈是一名老师——一位出色的“启智计划”教师——她确保我享受到纽约为没钱的人提供的一切，因为她知道那是世界上最好的教育。\n我们去了所有的博物馆，那时它们都是免费的。我们会坐公交车去林肯中心——那时它还不叫林肯中心——看舞者在那里跳舞。或者我们坐火车去科尼岛。那些出行是我最美好的回忆之一。\n纽约在很大程度上造就了今天的我。正是在这里，我懂得了我可以追求自己热爱的任何东西，但绝不能做个懒人。这座城市就是你听说的那样。它疯狂、可怕，又壮丽、美丽。它真是充满活力，让人难以离开。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:3",
+          "sourceText": "That was the first time it dawned on me how much I knew about the rest of the world, and how prepared I was for it, just from growing up in New York City – that I had been everywhere before I'd ever actually gone anywhere.",
+          "displayText": "That was the first time it dawned on me how much I knew about the rest of the world, and how prepared I was for it, just from growing up in New York City – that I had been everywhere before I'd ever actually gone anywhere.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:24"
+          ],
+          "translationZh": "那是我第一次猛然意识到，仅仅因为在纽约长大，我对世界其他地方了解得有多少，又为走向世界做了多充分的准备——还没真正去过任何地方，我就已经哪儿都去过了。",
+          "analysisZh": "主干是 That was the first time（那是第一次），后面的 it dawned on me ... 修饰 the first time，前面省略了 that 或 when。dawn on sb 意为“某人忽然明白”，it 是形式主语，真正明白的内容是两个并列的 how 从句：how much I knew about the rest of the world 和 how prepared I was for it，it 指 the rest of the world。just from growing up in New York City 说明这些了解从哪来。破折号后的 that 从句把这层意思再说透：还没真正出过门，就已经“哪儿都去过了”。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 23,
+              "quote": "That was the first time"
+            },
+            {
+              "start": 24,
+              "end": 39,
+              "quote": "it dawned on me"
+            },
+            {
+              "start": 116,
+              "end": 153,
+              "quote": "just from growing up in New York City"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+          "sourceText": "My mom was a teacher – a great Head Start teacher – and she made sure I partook of everything New York had to offer people who didn’t have any money, because she knew it was the greatest education in the world.",
+          "displayText": "My mom was a teacher – a great Head Start teacher – and she made sure I partook of everything New York had to offer people who didn’t have any money, because she knew it was the greatest education in the world.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:26"
+          ],
+          "translationZh": "我妈妈是一名老师——一位出色的“启智计划”教师——她确保我享受到纽约为没钱的人提供的一切，因为她知道那是世界上最好的教育。",
+          "analysisZh": "这是 and 连接的两个分句。前一句 My mom was a teacher，两个破折号之间的 a great Head Start teacher 补充说明她是哪种老师。后一句主干是 she made sure I partook of everything（她确保我享用了一切），partake of 意为“享用”。everything 后面省略了关系词 that，New York had to offer people who didn’t have any money 修饰 everything：offer sb sth 中的 sth 就是前面的 everything，people 是接受者，who 从句又限定这些人是没钱的人。because 从句说原因，it 指纽约提供的这一切。",
+          "underlineRanges": [
+            {
+              "start": 56,
+              "end": 93,
+              "quote": "she made sure I partook of everything"
+            },
+            {
+              "start": 94,
+              "end": 148,
+              "quote": "New York had to offer people who didn’t have any money"
+            },
+            {
+              "start": 150,
+              "end": 196,
+              "quote": "because she knew it was the greatest education"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:1"
+              ],
+              "start": 0,
+              "end": 96,
+              "quote": "我第一次和男友去德国时还很年轻，没去过多少地方。我们一到，我就有了一个不可思议的发现。“这一带我全都了解！这里的食物、语言。我对黑森林（Schwarzwald）了如指掌，”我对他的德国家人说。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:2"
+              ],
+              "start": 97,
+              "end": 117,
+              "quote": "“你怎么会知道这些？”他们难以置信地问。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:3"
+              ],
+              "start": 118,
+              "end": 193,
+              "quote": "那是我第一次猛然意识到，仅仅因为在纽约长大，我对世界其他地方了解得有多少，又为走向世界做了多充分的准备——还没真正去过任何地方，我就已经哪儿都去过了。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4"
+              ],
+              "start": 194,
+              "end": 313,
+              "quote": "我在切尔西公租房社区长大，地址是第十大道288号，在第26街路口。那里很多孩子是第一代美国人，父母是移民，仍然说着意第绪语、汉语或葡萄牙语——随便说出一种语言，都有人在说。在那里，你能吃到世界各地能想象到的各种食物，接触到各种各样的传统。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5"
+              ],
+              "start": 314,
+              "end": 429,
+              "quote": "不仅如此。整座城市就是一间教室。在城里各处，你都能学到东西，连自己都没意识到在学习。而且你不必有钱也能学到。我妈妈是一名老师——一位出色的“启智计划”教师——她确保我享受到纽约为没钱的人提供的一切，因为她知道那是世界上最好的教育。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:6"
+              ],
+              "start": 430,
+              "end": 513,
+              "quote": "我们去了所有的博物馆，那时它们都是免费的。我们会坐公交车去林肯中心——那时它还不叫林肯中心——看舞者在那里跳舞。或者我们坐火车去科尼岛。那些出行是我最美好的回忆之一。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:7"
+              ],
+              "start": 514,
+              "end": 606,
+              "quote": "纽约在很大程度上造就了今天的我。正是在这里，我懂得了我可以追求自己热爱的任何东西，但绝不能做个懒人。这座城市就是你听说的那样。它疯狂、可怕，又壮丽、美丽。它真是充满活力，让人难以离开。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:3",
+                "start": 116,
+                "end": 153,
+                "quote": "just from growing up in New York City"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4",
+                "start": 252,
+                "end": 315,
+                "quote": "You ate every imaginable food from the rest of the world there."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p3",
+                "start": 12,
+                "end": 21,
+                "quote": "仅仅因为在纽约长大"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p4",
+                "start": 86,
+                "end": 107,
+                "quote": "在那里，你能吃到世界各地能想象到的各种食物"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4",
+                "start": 67,
+                "end": 251,
+                "quote": "A lot of kids there were first generation Americans with immigrant parents who were still speaking Yiddish or Chinese or Portuguese, or just name a language, and they were speaking it."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p4",
+                "start": 33,
+                "end": 85,
+                "quote": "那里很多孩子是第一代美国人，父母是移民，仍然说着意第绪语、汉语或葡萄牙语——随便说出一种语言，都有人在说"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+                "start": 21,
+                "end": 125,
+                "quote": "The whole city was a classroom. All over town, you learned stuff you didn’t even know you were learning."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:6",
+                "start": 0,
+                "end": 54,
+                "quote": "We went to all the museums, which were free back then."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p5",
+                "start": 5,
+                "end": 42,
+                "quote": "整座城市就是一间教室。在城里各处，你都能学到东西，连自己都没意识到在学习。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p6",
+                "start": 0,
+                "end": 21,
+                "quote": "我们去了所有的博物馆，那时它们都是免费的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:7",
+                "start": 0,
+                "end": 54,
+                "quote": "New York City played a big part in making me who I am."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:7",
+                "start": 259,
+                "end": 296,
+                "quote": "It’s a real live wire, hard to leave."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p7",
+                "start": 0,
+                "end": 16,
+                "quote": "纽约在很大程度上造就了今天的我。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p7",
+                "start": 77,
+                "end": 92,
+                "quote": "它真是充满活力，让人难以离开。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:24"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:3",
+                "start": 0,
+                "end": 222,
+                "quote": "That was the first time it dawned on me how much I knew about the rest of the world, and how prepared I was for it, just from growing up in New York City – that I had been everywhere before I'd ever actually gone anywhere."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p3",
+                "start": 0,
+                "end": 75,
+                "quote": "那是我第一次猛然意识到，仅仅因为在纽约长大，我对世界其他地方了解得有多少，又为走向世界做了多充分的准备——还没真正去过任何地方，我就已经哪儿都去过了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:26"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+                "start": 174,
+                "end": 384,
+                "quote": "My mom was a teacher – a great Head Start teacher – and she made sure I partook of everything New York had to offer people who didn’t have any money, because she knew it was the greatest education in the world."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-b-p5",
+                "start": 54,
+                "end": 115,
+                "quote": "我妈妈是一名老师——一位出色的“启智计划”教师——她确保我享受到纽约为没钱的人提供的一切，因为她知道那是世界上最好的教育。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先用德国之行的小插曲引出“在纽约长大就见识了世界”，再分述社区里的多元文化和城市这间大课堂，最后总结纽约塑造了作者、让人难以离开。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:1",
+            "summary": "作者第一次随男友去德国，发现自己对当地的食物、语言和黑森林都很熟悉",
+            "function": "用亲身经历引出话题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:2",
+            "summary": "男友的德国家人难以置信，问她怎么知道",
+            "function": "用对方的惊讶衬托作者的熟悉"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:3",
+            "summary": "作者意识到，仅仅在纽约长大就让她了解了世界",
+            "function": "点明全文主旨"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4",
+            "summary": "她成长的社区住着许多移民家庭，各国语言、食物和传统汇聚一处",
+            "function": "具体说明见识从何而来之一"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+            "summary": "整座城市就是课堂，没钱也能学；当老师的母亲带她享用纽约的一切",
+            "function": "具体说明见识从何而来之二"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:6",
+            "summary": "她们去免费博物馆、林肯中心和科尼岛，这些是她最美好的回忆",
+            "function": "举例说明城市里的学习机会"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:7",
+            "summary": "纽约塑造了作者，教她追求所爱、不能偷懒，这座城让人难以离开",
+            "function": "总结纽约对作者的影响，抒发眷恋"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-third:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出作者熟悉德国的真正来源。",
+      "stemTranslationZh": "是什么使作者了解德国？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 from 引出的来源",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "她的童年经历。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:3",
+              "quote": "just from growing up in New York City",
+              "anchor": "在纽约长大"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4",
+              "quote": "You ate every imaginable food from the rest of the world there.",
+              "anchor": "从小接触各国食物"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "她男友的描述。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Her boyfriend’s descriptions.",
+            "explanation": "原文只说她和男友一起去德国，没说男友给她讲过德国；男友家人听她说起黑森林时还很惊讶（in disbelief）。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "她过去的旅行经历。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "I was very young and hadn’t been to many places",
+            "sourceHighlight": "hadn’t been to many places",
+            "optionText": "Her past travel adventures.",
+            "optionHighlight": "past travel adventures",
+            "explanation": "原文说她当时还小，没去过多少地方（hadn’t been to many places）；“哪儿都去过了”是说在纽约就见识了世界，并非真出门旅行。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:1",
+              "quote": "I was very young and hadn’t been to many places",
+              "anchor": "当时没去过多少地方"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "她以前受的学校教育。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "education",
+            "optionText": "education",
+            "matchType": "exact",
+            "relationNote": "原文的 education 指妈妈带她享用纽约的各种资源，整座城市就是课堂（The whole city was a classroom），不是学校里的教育。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+              "quote": "because she knew it was the greatest education in the world",
+              "anchor": "城市是最好的教育"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "knowledge",
+          "sourceRole": "stem",
+          "targetText": "That was the first time it dawned on me how much I knew about the rest of the world, and how prepared I was for it, just from growing up in New York City – that I had been everywhere before I'd ever actually gone anywhere.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:3",
+          "relationType": "locationCue",
+          "targetCue": "knew",
+          "sourceZh": "了解",
+          "targetCueZh": "知道",
+          "answerText": "just from growing up in New York City",
+          "note": "题干 knowledge 对应原文的 knew。"
+        },
+        {
+          "sourceText": "Her childhood experience",
+          "sourceRole": "correctOption",
+          "targetText": "just from growing up in New York City",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:3",
+          "relationType": "paraphrase",
+          "note": "选项的“童年经历”就是原文的“在纽约长大”（growing up in New York City）：她从小在移民社区吃遍各国食物（[[block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4|You ate every imaginable food]]），所以到了德国并不陌生，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:25": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据作者对所住社区的描写，判断哪一项符合那里的情况。",
+      "stemTranslationZh": "关于作者住的街区，我们可以了解到什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后读那里的孩子和父母",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "那里是以传统闻名的旅游热点。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "traditions",
+            "optionText": "traditions",
+            "matchType": "exact",
+            "relationNote": "原文的 traditions 是说住在那里能接触到各种传统，因为邻居来自世界各地，没说那里是吸引游客的景点。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4",
+              "quote": "You were exposed to all different kinds of traditions.",
+              "anchor": "接触各种传统"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "那里因餐馆众多而出名。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It was famous for its many restaurants.",
+            "explanation": "原文说在那里能吃到世界各地的食物（every imaginable food），讲的是移民邻居多，没提餐馆，也没说那里因此出名。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "那里的孩子出生在美国以外。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "A lot of kids there were first generation Americans with immigrant parents",
+            "sourceEntity": "immigrant parents",
+            "optionText": "Kids there were born outside of America.",
+            "optionEntity": "Kids there",
+            "explanation": "原文说那里很多孩子是第一代美国人（first generation Americans），移民来的是他们的父母（immigrant parents），选项把移民身份安到了孩子身上。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4",
+              "quote": "A lot of kids there were first generation Americans with immigrant parents",
+              "anchor": "孩子与移民父母"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "那里的父母说各自的母语。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4",
+              "quote": "A lot of kids there were first generation Americans with immigrant parents who were still speaking Yiddish or Chinese or Portuguese, or just name a language, and they were speaking it.",
+              "anchor": "移民父母仍说自己的语言"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "neighborhood",
+          "sourceRole": "stem",
+          "targetText": "I grew up in the Chelsea Projects, 288 10th Avenue at 26th Street.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4",
+          "relationType": "locationCue",
+          "targetCue": "Chelsea Projects",
+          "sourceZh": "住的街区",
+          "targetCueZh": "切尔西公租房社区",
+          "answerText": "immigrant parents who were still speaking Yiddish or Chinese or Portuguese",
+          "bridgeZh": "there 就指她长大的这片公租房社区",
+          "note": "题干 neighborhood 对应原文她长大的 Chelsea Projects。"
+        },
+        {
+          "sourceText": "Parents there spoke their mother tongues",
+          "sourceRole": "correctOption",
+          "targetText": "immigrant parents who were still speaking Yiddish or Chinese or Portuguese",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "原文说那里的移民父母仍说着意第绪语、汉语或葡萄牙语（still speaking Yiddish or Chinese or Portuguese）；移民说的正是故乡的语言，也就是选项的“母语”（mother tongues），选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:26": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把作者写纽约的几处内容合起来，概括纽约给了她什么。",
+      "stemTranslationZh": "纽约提供了什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往前看纽约被比作什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "多种多样的学习机会。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+              "quote": "The whole city was a classroom. All over town, you learned stuff you didn’t even know you were learning.",
+              "anchor": "整座城市是课堂"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:6",
+              "quote": "We went to all the museums, which were free back then.",
+              "anchor": "免费博物馆"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "优质的教育项目。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "education",
+            "optionText": "education",
+            "matchType": "exact",
+            "relationNote": "原文的 the greatest education 指在城里到处看、到处学的经历，妈妈是 Head Start 教师也只是交代身份，没说纽约提供了什么正式的教育项目。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+              "quote": "because she knew it was the greatest education in the world",
+              "anchor": "最好的教育"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "给父母的经济支持。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Financial support for parents.",
+            "explanation": "原文说没钱也能学到东西（You didn’t have to be rich），靠的是免费博物馆这类资源，没提给父母钱。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "给穷人的福利待遇。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "she made sure I partook of everything New York had to offer people who didn’t have any money",
+            "sourceEntity": "everything New York had to offer",
+            "optionText": "Welfare benefits for the poor.",
+            "optionEntity": "Welfare benefits",
+            "explanation": "原文是说没钱的人也能享用纽约提供的一切（everything New York had to offer），指的是博物馆、演出这些见识，不是救济福利。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+              "quote": "she made sure I partook of everything New York had to offer people who didn’t have any money",
+              "anchor": "纽约提供的一切"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "provide",
+          "sourceRole": "stem",
+          "targetText": "My mom was a teacher – a great Head Start teacher – and she made sure I partook of everything New York had to offer people who didn’t have any money, because she knew it was the greatest education in the world.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+          "relationType": "locationCue",
+          "targetCue": "had to offer",
+          "sourceZh": "提供",
+          "targetCueZh": "能给予",
+          "answerText": "The whole city was a classroom",
+          "bridgeZh": "妈妈要她享用的一切，就是这间城市大课堂里的见闻",
+          "note": "题干 provide 对应原文的 had to offer。"
+        },
+        {
+          "sourceText": "Diverse learning opportunities",
+          "sourceRole": "correctOption",
+          "targetText": "All over town, you learned stuff you didn’t even know you were learning.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+          "relationType": "paraphrase",
+          "note": "选项把两处合起来概括：先说整座城就是课堂，城里处处能学（All over town, you learned），接着写逛免费博物馆、去林肯中心看舞蹈、坐火车去科尼岛（[[block:paper-mock-chongqing-bashu-2026-10-third:reading-b:6|We went to all the museums]]）。学的东西多种多样，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:27": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "source",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据全文内容和结尾的情感，判断文章可能出自哪本书。",
+      "stemTranslationZh": "这篇文章最可能选自哪本书？",
+      "locateBy": "passage",
+      "locateFindZh": "看全文写的是哪座城，再看 [[block:paper-mock-chongqing-bashu-2026-10-third:reading-b:7]] 作者对它的感情",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "《飞入未知的天空》",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Into Unknown Skies.",
+            "explanation": "书名说的是闯入陌生的天地，文章写的却是作者熟悉的纽约怎样塑造了她，连初到德国都觉得早就了解。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "《永远说不出再见》",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:7",
+              "quote": "New York City played a big part in making me who I am.",
+              "anchor": "纽约造就了作者"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:7",
+              "quote": "It’s a real live wire, hard to leave.",
+              "anchor": "让人难以离开"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "《妈妈永远在我身边》",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "New York City played a big part in making me who I am.",
+            "sourceEntity": "New York City",
+            "optionText": "Mom is Always by My Side.",
+            "optionEntity": "Mom",
+            "explanation": "妈妈只在 [[block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5|My mom was a teacher]] 出现，是带她享用城市资源的人；全文写的是纽约（New York City）怎样塑造了作者，不是母亲的陪伴。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:5",
+              "quote": "My mom was a teacher",
+              "anchor": "母亲出场"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "《爱上家乡女孩》",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Falling for the Hometown Girl.",
+            "explanation": "开头虽提到和男友去德国，只是借这件事引出话题；全文写纽约对作者成长的影响，没有爱情故事。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Never Can Say Goodbye",
+          "sourceRole": "correctOption",
+          "targetText": "It’s a real live wire, hard to leave.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-b:7",
+          "relationType": "paraphrase",
+          "note": "全文都在写纽约怎样塑造了作者：社区让她见识各国文化，城市是她的课堂。结尾说这座城充满活力、让人难以离开（hard to leave），书名“永远说不出再见”正是这份眷恋，选 B。"
+        }
+      ]
+    }
+  }
+}

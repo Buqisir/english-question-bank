@@ -1,0 +1,814 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-third:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-third:reading-a": {
+      "overview": "本文介绍美国国家艺术荣誉协会（NAHS），依次说明它的创立历史、入会要求和会员能得到的好处，最后附上编者的三点评价，指出它更看重学分与艺术才华。",
+      "fullTranslationZh": "什么是美国国家艺术荣誉协会？\n美国国家艺术荣誉协会有怎样的历史？\n美国国家艺术荣誉协会于1978年由美国国家艺术教育协会（NAEA）在美国创立，面向9至12年级的高中生。美国国家艺术教育协会还为6至8年级的学生设立了全国初级艺术荣誉协会。\n加入美国国家艺术荣誉协会有哪些要求？\n- 就读9至12年级，且至少修满一年的艺术学分\n- 两封教师推荐信\n- 至少八小时与艺术相关的社区服务\n- 其他科目保持平均“B”的成绩\n成为美国国家艺术荣誉协会会员有哪些主要好处？\n学生：\n• 成为由58,000多名优秀艺术学生组成的杰出群体中的一员；\n• 获得同伴的认可、提升领导力的机会，并为升学和就业做好准备；\n• 有资格申请哥伦布艺术与设计学院、马里兰艺术学院和艺术学院的奖学金（仅限毕业年级学生）；\n• 有机会在《NAHS News》（NAHS项目每半年出版一期的全彩数字刊物）上发表作品；\n• 有资格提交作品，争取入选在美国国家艺术教育协会工作室与画廊举办的年度NAHS/NJAHS评审展。\n根据以上信息，以下是我们的评价：\n1. NJAHS是面向初中生的初级协会，为他们升入高中后加入NAHS做准备。\n2. 与平均绩点相比，NAHS更看重学分和才华。\n3. NAHS为高中生提供奖学金机会，这能真正为他们日后在艺术领域发展打下基础。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:3",
+          "sourceText": "The National Art Honor Society was established in 1978 in the United States by the National Art Education Association for high school students in grades 9-12.",
+          "displayText": "The National Art Honor Society was established in 1978 in the United States by the National Art Education Association for high school students in grades 9-12.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:23"
+          ],
+          "translationZh": "美国国家艺术荣誉协会于1978年由美国国家艺术教育协会在美国创立，面向9至12年级的高中生。",
+          "analysisZh": "主干是 The National Art Honor Society was established（该协会被创立），用的是被动语态。后面依次跟了四个状语：in 1978 说时间，in the United States 说地点，by the National Art Education Association 说由谁创立，for high school students 说为谁而设，其中 in grades 9-12 修饰 high school students，限定是九到十二年级的高中生。看清这一层，就知道 NAHS 面向高中生，面向初中生的是另一个组织。",
+          "underlineRanges": [
+            {
+              "start": 31,
+              "end": 46,
+              "quote": "was established"
+            },
+            {
+              "start": 76,
+              "end": 117,
+              "quote": "by the National Art Education Association"
+            },
+            {
+              "start": 118,
+              "end": 157,
+              "quote": "for high school students in grades 9-12"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:18",
+          "sourceText": "NAHS is less GPA based than credit and talent based.",
+          "displayText": "NAHS is less GPA based than credit and talent based.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:23"
+          ],
+          "translationZh": "与平均绩点相比，NAHS更看重学分和才华。",
+          "analysisZh": "主干是 NAHS is ... based。GPA based 意为“以平均绩点为依据的”，credit and talent based 意为“以学分和才华为依据的”，名词放在 based 前面说明依据什么，规范写法一般加连字符（GPA-based）。less A than B 表示“与其说 A，不如说 B”，比的是两种依据：NAHS 不那么看平均绩点，更看学分和才华。",
+          "underlineRanges": [
+            {
+              "start": 8,
+              "end": 22,
+              "quote": "less GPA based"
+            },
+            {
+              "start": 23,
+              "end": 51,
+              "quote": "than credit and talent based"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:1"
+              ],
+              "start": 0,
+              "end": 14,
+              "quote": "什么是美国国家艺术荣誉协会？"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:2"
+              ],
+              "start": 15,
+              "end": 32,
+              "quote": "美国国家艺术荣誉协会有怎样的历史？"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:3"
+              ],
+              "start": 33,
+              "end": 119,
+              "quote": "美国国家艺术荣誉协会于1978年由美国国家艺术教育协会（NAEA）在美国创立，面向9至12年级的高中生。美国国家艺术教育协会还为6至8年级的学生设立了全国初级艺术荣誉协会。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:4"
+              ],
+              "start": 120,
+              "end": 138,
+              "quote": "加入美国国家艺术荣誉协会有哪些要求？"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:5"
+              ],
+              "start": 139,
+              "end": 162,
+              "quote": "- 就读9至12年级，且至少修满一年的艺术学分"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:6"
+              ],
+              "start": 163,
+              "end": 172,
+              "quote": "- 两封教师推荐信"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:7"
+              ],
+              "start": 173,
+              "end": 190,
+              "quote": "- 至少八小时与艺术相关的社区服务"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:8"
+              ],
+              "start": 191,
+              "end": 207,
+              "quote": "- 其他科目保持平均“B”的成绩"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:9"
+              ],
+              "start": 208,
+              "end": 230,
+              "quote": "成为美国国家艺术荣誉协会会员有哪些主要好处？"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:10"
+              ],
+              "start": 231,
+              "end": 234,
+              "quote": "学生："
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p11",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:11"
+              ],
+              "start": 235,
+              "end": 266,
+              "quote": "• 成为由58,000多名优秀艺术学生组成的杰出群体中的一员；"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p12",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:12"
+              ],
+              "start": 267,
+              "end": 298,
+              "quote": "• 获得同伴的认可、提升领导力的机会，并为升学和就业做好准备；"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p13",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:13"
+              ],
+              "start": 299,
+              "end": 344,
+              "quote": "• 有资格申请哥伦布艺术与设计学院、马里兰艺术学院和艺术学院的奖学金（仅限毕业年级学生）；"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p14",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:14"
+              ],
+              "start": 345,
+              "end": 390,
+              "quote": "• 有机会在《NAHS News》（NAHS项目每半年出版一期的全彩数字刊物）上发表作品；"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p15",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:15"
+              ],
+              "start": 391,
+              "end": 441,
+              "quote": "• 有资格提交作品，争取入选在美国国家艺术教育协会工作室与画廊举办的年度NAHS/NJAHS评审展。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p16",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:16"
+              ],
+              "start": 442,
+              "end": 458,
+              "quote": "根据以上信息，以下是我们的评价："
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p17",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:17"
+              ],
+              "start": 459,
+              "end": 497,
+              "quote": "1. NJAHS是面向初中生的初级协会，为他们升入高中后加入NAHS做准备。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p18",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:18"
+              ],
+              "start": 498,
+              "end": 522,
+              "quote": "2. 与平均绩点相比，NAHS更看重学分和才华。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p19",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:19"
+              ],
+              "start": 523,
+              "end": 563,
+              "quote": "3. NAHS为高中生提供奖学金机会，这能真正为他们日后在艺术领域发展打下基础。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:7",
+                "start": 2,
+                "end": 55,
+                "quote": "At least eight hours of art-related community service"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p7",
+                "start": 2,
+                "end": 17,
+                "quote": "至少八小时与艺术相关的社区服务"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:13",
+                "start": 2,
+                "end": 47,
+                "quote": "are eligible (有资格的) to apply for scholarships"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p13",
+                "start": 2,
+                "end": 34,
+                "quote": "有资格申请哥伦布艺术与设计学院、马里兰艺术学院和艺术学院的奖学金"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:18",
+                "start": 3,
+                "end": 55,
+                "quote": "NAHS is less GPA based than credit and talent based."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p18",
+                "start": 3,
+                "end": 24,
+                "quote": "与平均绩点相比，NAHS更看重学分和才华。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:23"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:3",
+                "start": 0,
+                "end": 158,
+                "quote": "The National Art Honor Society was established in 1978 in the United States by the National Art Education Association for high school students in grades 9-12."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p3",
+                "start": 0,
+                "end": 52,
+                "quote": "美国国家艺术荣誉协会于1978年由美国国家艺术教育协会（NAEA）在美国创立，面向9至12年级的高中生。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:23"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:18",
+                "start": 3,
+                "end": 55,
+                "quote": "NAHS is less GPA based than credit and talent based."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-a-p18",
+                "start": 3,
+                "end": 24,
+                "quote": "与平均绩点相比，NAHS更看重学分和才华。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "全文用一串问题作引导：先说协会的创立历史，再列入会的四条要求和会员的五项好处，最后编者用三点评价收尾，点出它与初级协会的衔接、更看重学分与才华以及奖学金机会。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:1",
+            "summary": "提出全文要回答的问题：什么是美国国家艺术荣誉协会",
+            "function": "标题，点明介绍对象"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:2",
+            "summary": "引出协会的历史",
+            "function": "引出第一部分"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:3",
+            "summary": "协会1978年由美国国家艺术教育协会创立，面向9至12年级学生；另有面向6至8年级的初级协会",
+            "function": "介绍创立背景和招收对象"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:4",
+            "summary": "引出入会要求",
+            "function": "引出第二部分"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:5",
+            "summary": "要求就读9至12年级并修满至少一年艺术学分",
+            "function": "列出入会要求之一"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:6",
+            "summary": "要求两封教师推荐信",
+            "function": "列出入会要求之一"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:7",
+            "summary": "要求至少八小时与艺术相关的社区服务",
+            "function": "列出入会要求之一"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:8",
+            "summary": "要求其他科目保持平均B",
+            "function": "列出入会要求之一"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:9",
+            "summary": "引出会员的主要好处",
+            "function": "引出第三部分"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:10",
+            "summary": "说明以下好处的主语是学生",
+            "function": "引出好处清单"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:11",
+            "summary": "成为五万八千多名优秀艺术学生中的一员",
+            "function": "列出会员好处之一"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:12",
+            "summary": "获得同伴认可、领导力成长和升学就业准备",
+            "function": "列出会员好处之一"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:13",
+            "summary": "毕业年级学生有资格申请三所艺术院校的奖学金",
+            "function": "列出会员好处之一"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:14",
+            "summary": "有机会在协会刊物上发表作品",
+            "function": "列出会员好处之一"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:15",
+            "summary": "有资格投稿参加年度评审展",
+            "function": "列出会员好处之一"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:16",
+            "summary": "引出编者的评价",
+            "function": "引出第四部分"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:17",
+            "summary": "初级协会为初中生升入高中后加入NAHS做准备",
+            "function": "评价两个组织的衔接"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:18",
+            "summary": "NAHS看重学分和才华多于平均绩点",
+            "function": "评价协会的选拔侧重"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:19",
+            "summary": "NAHS提供的奖学金机会对高中生帮助很大",
+            "function": "评价奖学金的意义"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-third:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "在入会要求清单里找出加入协会必须满足的条件。",
+      "stemTranslationZh": "加入美国国家艺术荣誉协会需要满足什么条件？",
+      "locateBy": "stem",
+      "locateFindZh": "往下逐条看列出的要求",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "艺术课成绩好。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "grades",
+            "optionText": "grades",
+            "matchType": "exact",
+            "relationNote": "原文的 grades 指年级（grades 9-12，九到十二年级），对艺术课只要求修满一年学分（one year of credit），没要求成绩好。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:5",
+              "quote": "Be in grades 9-12 with at least one year of credit in art",
+              "anchor": "年级与艺术学分要求"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "非艺术科目成绩优异。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Maintain a “B” average in other subject areas",
+            "sourceHighlight": "a “B” average",
+            "optionText": "Excellence in non-art subjects.",
+            "optionHighlight": "Excellence",
+            "explanation": "原文对其他科目只要求保持平均 B（a “B” average），这是良好的水平，选项拔高成了出类拔萃。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:8",
+              "quote": "Maintain a “B” average in other subject areas",
+              "anchor": "其他科目成绩要求"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一定时长的艺术类志愿服务。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:7",
+              "quote": "At least eight hours of art-related community service",
+              "anchor": "入会要求：社区服务时长"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "提交个人陈述。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Submission of personal statements.",
+            "explanation": "原文要求提交的材料只有两封老师推荐信（two teacher recommendations），没提个人陈述。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "required",
+          "sourceRole": "stem",
+          "targetText": "What are the requirements to be in the National Art Honor Society?",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:4",
+          "relationType": "locationCue",
+          "targetCue": "requirements",
+          "sourceZh": "要求具备",
+          "targetCueZh": "要求",
+          "answerText": "At least eight hours of art-related community service",
+          "bridgeZh": "这个问题下面列出的四条，就是入会要满足的条件",
+          "note": "题干 required 对应原文的 requirements。"
+        },
+        {
+          "sourceText": "Certain hours of art volunteering",
+          "sourceRole": "correctOption",
+          "targetText": "At least eight hours of art-related community service",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:7",
+          "relationType": "paraphrase",
+          "note": "选项的“一定时长”（certain hours）就是原文的“至少八小时”（at least eight hours），“艺术类志愿服务”就是“与艺术相关的社区服务”（art-related community service），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "在会员好处清单里找出与选项相符的一项。",
+      "stemTranslationZh": "成为NAHS会员能带来什么好处？",
+      "locateBy": "stem",
+      "locateFindZh": "往下逐条对照列出的好处",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "结识艺术专业人士的机会。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "become members of a distinguished group of 58,000+ outstanding art students",
+            "sourceEntity": "outstanding art students",
+            "optionText": "Chances to meet art professionals.",
+            "optionEntity": "art professionals",
+            "explanation": "原文说会员加入的是五万八千多名优秀艺术学生（outstanding art students）组成的群体，身边是同龄学生，不是艺术专业人士。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:11",
+              "quote": "become members of a distinguished group of 58,000+ outstanding art students",
+              "anchor": "会员群体"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "受邀举办个人展览。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "are eligible to submit artwork for possible inclusion in the annual NAHS/NJAHS Juried Exhibition",
+            "sourceHighlight": "submit artwork for possible inclusion",
+            "optionText": "Invitations to hold solo exhibitions.",
+            "optionHighlight": "Invitations to hold solo exhibitions",
+            "explanation": "原文只说会员可以投稿，作品有可能入选年度评审展（possible inclusion），既不是受邀，也不是办个人展。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:15",
+              "quote": "are eligible to submit artwork for possible inclusion in the annual NAHS/NJAHS Juried Exhibition",
+              "anchor": "投稿评审展"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "在出版行业工作的机会。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "published",
+            "optionText": "publishing",
+            "matchType": "wordFamily",
+            "relationNote": "原文的 be published 是说作品有机会刊登在协会刊物 NAHS News 上，选项借同根词 publishing 改成了到出版行业工作。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:14",
+              "quote": "have the opportunity to be published in NAHS News",
+              "anchor": "作品刊登机会"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "申请奖学金的资格。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:13",
+              "quote": "are eligible (有资格的) to apply for scholarships",
+              "anchor": "会员好处：申请奖学金"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "benefit",
+          "sourceRole": "stem",
+          "targetText": "What are the key benefits of being a member of the National Art Honor Society?",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:9",
+          "relationType": "locationCue",
+          "targetCue": "key benefits",
+          "sourceZh": "好处",
+          "targetCueZh": "主要好处",
+          "answerText": "are eligible (有资格的) to apply for scholarships",
+          "bridgeZh": "这个问题下面逐条列出的，就是会员能得到的好处",
+          "note": "题干 benefit 对应原文的 key benefits。"
+        },
+        {
+          "sourceText": "Qualifications to apply for scholarships",
+          "sourceRole": "correctOption",
+          "targetText": "are eligible (有资格的) to apply for scholarships",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:13",
+          "relationType": "paraphrase",
+          "note": "选项的“资格”（qualifications）就是原文的“有资格的”（eligible），后面 to apply for scholarships 原样沿用，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把四个选项分别放回招收对象、入会要求和编者评价里核对。",
+      "stemTranslationZh": "关于NAHS，我们可以知道什么？",
+      "locateBy": "options",
+      "locateFindZh": "各项分别回到招收对象、入会要求和编者评价里核对",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它看重艺术才华。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:18",
+              "quote": "NAHS is less GPA based than credit and talent based.",
+              "anchor": "编者评价：看重学分和才华"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它的学业标准很高。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Maintain a “B” average in other subject areas",
+            "sourceHighlight": "a “B” average",
+            "optionText": "It has high academic standards.",
+            "optionHighlight": "high academic standards",
+            "explanation": "原文对其他科目只要求平均 B，编者还说它不太看平均绩点（less GPA based），谈不上学业标准高。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:8",
+              "quote": "Maintain a “B” average in other subject areas",
+              "anchor": "其他科目成绩要求"
+            },
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:18",
+              "quote": "NAHS is less GPA based than credit and talent based.",
+              "anchor": "编者评价"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它保证会员被大学录取。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "gain peer recognition, leadership growth opportunities, and college and career preparation",
+            "sourceHighlight": "college and career preparation",
+            "optionText": "It guarantees college admission.",
+            "optionHighlight": "guarantees college admission",
+            "explanation": "原文只说会员能为升学和就业做准备（college and career preparation），毕业年级还能申请几所艺术院校的奖学金，没说保证被大学录取。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:12",
+              "quote": "gain peer recognition, leadership growth opportunities, and college and career preparation",
+              "anchor": "升学就业准备"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它面向初中生。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The National Art Honor Society was established in 1978 in the United States by the National Art Education Association for high school students in grades 9-12.",
+            "sourceEntity": "high school students",
+            "optionText": "It targets middle school students.",
+            "optionEntity": "middle school students",
+            "explanation": "面向初中生（middle school students）的是初级协会 NJAHS，NAHS 招的是九到十二年级的高中生（high school students）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:3",
+              "quote": "for high school students in grades 9-12",
+              "anchor": "NAHS 招收对象"
+            },
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:17",
+              "quote": "NJAHS is a Junior society for middle school students",
+              "anchor": "初级协会招收对象"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "It values artistic talent",
+          "sourceRole": "correctOption",
+          "targetText": "NAHS is less GPA based than credit and talent based.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-a:18",
+          "relationType": "paraphrase",
+          "note": "选项的“看重艺术才华”落在编者评价的 talent based（以才华为依据）上：编者说 NAHS 不太看平均绩点，更看学分和才华，选 A。"
+        }
+      ]
+    }
+  }
+}

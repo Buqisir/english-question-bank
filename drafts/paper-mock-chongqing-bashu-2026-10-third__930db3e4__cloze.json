@@ -1,0 +1,1880 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-third:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-third:cloze": {
+      "overview": "作者时隔两年多去看望91岁、记忆衰退的祖母米莉，祖母已认不出家人。一次花园谈话中，她得知丈夫已去世而落泪，随后说出感到被爱才是最重要的；离别时她笑着说这些天过得很开心。",
+      "fullTranslationZh": "“亲爱的，这是我们俩，对吧？”我 91 岁的祖母米莉在我们自拍时说。这是两年多来我第一次来看望她，尽管她的头脑已经糊涂了，她温暖柔和的性情却依然清晰地流露出来。\n前一天，我和父亲冲进门来，经过一夜的飞行和从机场出发五个小时的车程终于到了，我们都很兴奋。然而，我很快意识到，祖母认不出我们了——她以为我父亲是她的兄弟，还亲昵地称我为“那个女孩”。\n米莉的头脑似乎在早上更清醒些。她喝着咖啡，在电视上看切尔西花展。到了午饭时分，她开始问问题。有一天，她看着家里的照片问：“这是谁的房子？”是你的，米莉，我告诉她。“哦！嗯，这房子真漂亮。”她回答，似乎并不相信。\n几天后，我和米莉有过一次让我永远难忘的交谈。我们坐在花园的长椅上，她问起了她的丈夫。“保罗在哪儿？”她疑惑地问，“他不常在这儿。”我握住她的手：“米莉，我想他已经去世了。”她凝望着花园里的金银花，眼里噙满了泪水。\n她终于开口说：“哦。那真令人难过，不是吗？”\n“是很令人难过。但他是在家里走的，你陪在他身边，他觉得自己被深深地爱着。”\n“嗯，那是最重要的事，不是吗？”她说，“感到被爱。”\n我们离开的那天早上，雾漫进了港湾。我们拥抱道别时，米莉笑了。“亲爱的，我们玩得很开心，对吧？”",
+      "mainLine": {
+        "theme": {
+          "text": "祖母记忆模糊，却说出人生最要紧的是感到被爱（To feel loved）。",
+          "quote": "To feel loved"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+            "text": "作者两年多后再去看望91岁的祖母，她神志模糊但性情温和。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+            "text": "前一天父女俩风尘仆仆赶到，祖母却认不出他们。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+            "text": "祖母上午清醒些，午后开始发问，不信房子是自己的。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+            "text": "几天后的花园谈话里，祖母问起丈夫，得知他已去世而落泪。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:5",
+            "text": "祖母沉默良久，终于开口说这很令人难过。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:6",
+            "text": "作者安慰她：丈夫在家中走，有她陪伴，深感被爱。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:7",
+            "text": "祖母说感到被爱是最重要的事，点出全文主题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:8",
+            "text": "离别那天，祖母微笑着说这些天过得很开心。"
+          }
+        ],
+        "emotion": "重逢的欣喜→认不出人的失落→丧夫的悲伤→被爱的慰藉→告别的温暖"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+          "sourceText": "I quickly __45__, however, that my grandmother couldn’t __46__ us – she thought my dad was her brother, and she affectionately referred to me as “the girl”.",
+          "displayText": "I quickly realized, however, that my grandmother couldn’t recognize us – she thought my dad was her brother, and she affectionately referred to me as “the girl”.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:45",
+            "question:paper-mock-chongqing-bashu-2026-10-third:46"
+          ],
+          "translationZh": "然而，我很快意识到，祖母认不出我们了——她以为我父亲是她的兄弟，还亲昵地称我为“那个女孩”。",
+          "analysisZh": "主干是 I quickly realized that…（我很快意识到……），however 插在中间表示转折，接上前一句进门时的兴奋。that 引导宾语从句，说意识到的内容：祖母认不出我们。破折号后是两个用 and 连接的并列分句，具体说明怎么认不出：一是 she thought（后面省略 that）my dad was her brother，把父亲当成兄弟；二是 referred to me as “the girl”，把作者叫作“那个女孩”。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 18,
+              "quote": "I quickly realized"
+            },
+            {
+              "start": 29,
+              "end": 70,
+              "quote": "that my grandmother couldn’t recognize us"
+            },
+            {
+              "start": 73,
+              "end": 107,
+              "quote": "she thought my dad was her brother"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+          "sourceText": "I was __41__ her for the first time in more than two years, and although her mind was __42__ her warm and gentle personality shone right through.",
+          "displayText": "I was visiting her for the first time in more than two years, and although her mind was foggy her warm and gentle personality shone right through.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:41",
+            "question:paper-mock-chongqing-bashu-2026-10-third:42"
+          ],
+          "translationZh": "这是两年多来我第一次来看望她，尽管她的头脑已经糊涂了，她温暖柔和的性情却依然清晰地流露出来。",
+          "analysisZh": "这是 and 连接的两个并列分句。前一个主干是 I was visiting her（我在看望她），for the first time in more than two years 说明是两年多来第一次。后一个分句先放 although 引导的让步状语从句（她的头脑糊涂了），主句是 her warm and gentle personality shone right through（她温柔的性情依然显露）。原句在 foggy 后少了一个逗号，读的时候要在这里断开，主句从 her warm 开始。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 18,
+              "quote": "I was visiting her"
+            },
+            {
+              "start": 66,
+              "end": 93,
+              "quote": "although her mind was foggy"
+            },
+            {
+              "start": 94,
+              "end": 145,
+              "quote": "her warm and gentle personality shone right through"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:cloze:1"
+              ],
+              "start": 0,
+              "end": 80,
+              "quote": "“亲爱的，这是我们俩，对吧？”我 91 岁的祖母米莉在我们自拍时说。这是两年多来我第一次来看望她，尽管她的头脑已经糊涂了，她温暖柔和的性情却依然清晰地流露出来。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2"
+              ],
+              "start": 81,
+              "end": 172,
+              "quote": "前一天，我和父亲冲进门来，经过一夜的飞行和从机场出发五个小时的车程终于到了，我们都很兴奋。然而，我很快意识到，祖母认不出我们了——她以为我父亲是她的兄弟，还亲昵地称我为“那个女孩”。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3"
+              ],
+              "start": 173,
+              "end": 278,
+              "quote": "米莉的头脑似乎在早上更清醒些。她喝着咖啡，在电视上看切尔西花展。到了午饭时分，她开始问问题。有一天，她看着家里的照片问：“这是谁的房子？”是你的，米莉，我告诉她。“哦！嗯，这房子真漂亮。”她回答，似乎并不相信。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:cloze:4"
+              ],
+              "start": 279,
+              "end": 385,
+              "quote": "几天后，我和米莉有过一次让我永远难忘的交谈。我们坐在花园的长椅上，她问起了她的丈夫。“保罗在哪儿？”她疑惑地问，“他不常在这儿。”我握住她的手：“米莉，我想他已经去世了。”她凝望着花园里的金银花，眼里噙满了泪水。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:cloze:5"
+              ],
+              "start": 386,
+              "end": 408,
+              "quote": "她终于开口说：“哦。那真令人难过，不是吗？”"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:cloze:6"
+              ],
+              "start": 409,
+              "end": 446,
+              "quote": "“是很令人难过。但他是在家里走的，你陪在他身边，他觉得自己被深深地爱着。”"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:cloze:7"
+              ],
+              "start": 447,
+              "end": 473,
+              "quote": "“嗯，那是最重要的事，不是吗？”她说，“感到被爱。”"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:cloze:8"
+              ],
+              "start": 474,
+              "end": 521,
+              "quote": "我们离开的那天早上，雾漫进了港湾。我们拥抱道别时，米莉笑了。“亲爱的，我们玩得很开心，对吧？”"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+            "text": "“That’s us, darling, isn’t it?” said Milly, my 91-year-old grandmother, as we snapped a selfie. I was visiting her for the first time in more than two years, and although her mind was foggy her warm and gentle personality shone right through."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+            "text": "The day before, my dad and I had burst through the door, thrilled to have arrived after an overnight flight and the five-hour drive from the airport. I quickly realized, however, that my grandmother couldn’t recognize us – she thought my dad was her brother, and she affectionately referred to me as “the girl”."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+            "text": "Milly’s mind seemed sharper in the mornings. She drank coffee and watched the Chelsea Flower Show on television. Around lunchtime, she started asking questions. “Whose house is this?” she said one day, looking around at family photographs. It’s yours, Milly, I told her. “Oh! Well, it’s a lovely house,” she replied, seeming unconvinced."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+            "text": "A few days later, Milly and I had a(n) exchange that I’ll never forget. While sitting on the garden bench, she asked about her husband. “Where’s Paulo?” she wondered “He isn’t here very often.” I took her hand, “I think he died, Milly.” As she gazed over the honeysuckle in the garden, her eyes filled with tears."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:5",
+            "text": "She finally said, “Oh. That’s very sad, isn’t it?”"
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:7",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:7",
+            "text": "“Well, that’s the most important thing, isn’t it?” she said. “To feel loved.”"
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:8",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:8",
+            "text": "The fog rolled into the harbor the morning we left. As we hugged goodbye, Milly smiled. “We had great fun, didn’t we, darling?”"
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "start": 113,
+                "end": 154,
+                "quote": "for the first time in more than two years"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "start": 36,
+                "end": 44,
+                "quote": "两年多来我第一次"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "start": 189,
+                "end": 240,
+                "quote": "her warm and gentle personality shone right through"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "start": 61,
+                "end": 79,
+                "quote": "她温暖柔和的性情却依然清晰地流露出来"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 50,
+                "end": 74,
+                "quote": "thrilled to have arrived"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 38,
+                "end": 44,
+                "quote": "我们都很兴奋"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 105,
+                "end": 141,
+                "quote": "the five-hour drive from the airport"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 21,
+                "end": 33,
+                "quote": "从机场出发五个小时的车程"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 211,
+                "end": 245,
+                "quote": "she thought my dad was her brother"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 65,
+                "end": 76,
+                "quote": "她以为我父亲是她的兄弟"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 211,
+                "end": 245,
+                "quote": "she thought my dad was her brother"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 65,
+                "end": 76,
+                "quote": "她以为我父亲是她的兄弟"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 15,
+                "end": 45,
+                "quote": "seemed sharper in the mornings"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 5,
+                "end": 14,
+                "quote": "似乎在早上更清醒些"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 99,
+                "end": 112,
+                "quote": "on television"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 21,
+                "end": 25,
+                "quote": "在电视上"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 284,
+                "end": 303,
+                "quote": "it’s a lovely house"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 86,
+                "end": 92,
+                "quote": "这房子真漂亮"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 242,
+                "end": 272,
+                "quote": "It’s yours, Milly, I told her."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 69,
+                "end": 81,
+                "quote": "是你的，米莉，我告诉她。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "start": 105,
+                "end": 132,
+                "quote": "she asked about her husband"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "start": 33,
+                "end": 41,
+                "quote": "她问起了她的丈夫"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "start": 135,
+                "end": 149,
+                "quote": "Where’s Paulo?"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "start": 43,
+                "end": 49,
+                "quote": "保罗在哪儿？"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "start": 282,
+                "end": 308,
+                "quote": "her eyes filled with tears"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "start": 98,
+                "end": 105,
+                "quote": "眼里噙满了泪水"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:6",
+                "start": 64,
+                "end": 82,
+                "quote": "he felt very loved"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:6",
+                "start": 24,
+                "end": 35,
+                "quote": "他觉得自己被深深地爱着"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-third:55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:8",
+                "start": 74,
+                "end": 86,
+                "quote": "Milly smiled"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:8",
+                "start": 25,
+                "end": 29,
+                "quote": "米莉笑了"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:41",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "start": 102,
+                "end": 110,
+                "quote": "visiting"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "start": 45,
+                "end": 47,
+                "quote": "看望"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:42",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "start": 184,
+                "end": 189,
+                "quote": "foggy"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "start": 57,
+                "end": 59,
+                "quote": "糊涂"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:43",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 33,
+                "end": 46,
+                "quote": "burst through"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 8,
+                "end": 12,
+                "quote": "冲进门来"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:44",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 101,
+                "end": 107,
+                "quote": "flight"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 18,
+                "end": 20,
+                "quote": "飞行"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:45",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 160,
+                "end": 168,
+                "quote": "realized"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 51,
+                "end": 54,
+                "quote": "意识到"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:46",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 208,
+                "end": 217,
+                "quote": "recognize"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 57,
+                "end": 60,
+                "quote": "认不出"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:47",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 8,
+                "end": 12,
+                "quote": "mind"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 3,
+                "end": 5,
+                "quote": "头脑"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:48",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 66,
+                "end": 73,
+                "quote": "watched"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 25,
+                "end": 26,
+                "quote": "看"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:49",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 168,
+                "end": 173,
+                "quote": "house"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 65,
+                "end": 67,
+                "quote": "房子"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:50",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 325,
+                "end": 336,
+                "quote": "unconvinced"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:3",
+                "start": 100,
+                "end": 104,
+                "quote": "并不相信"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:51",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "start": 39,
+                "end": 47,
+                "quote": "exchange"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "start": 19,
+                "end": 21,
+                "quote": "交谈"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:52",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "start": 157,
+                "end": 165,
+                "quote": "wondered"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:4",
+                "start": 51,
+                "end": 55,
+                "quote": "疑惑地问"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:53",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:5",
+                "start": 4,
+                "end": 11,
+                "quote": "finally"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:5",
+                "start": 1,
+                "end": 3,
+                "quote": "终于"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:54",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:7",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:7",
+                "start": 23,
+                "end": 32,
+                "quote": "important"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:7",
+                "start": 5,
+                "end": 8,
+                "quote": "最重要"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-third:55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:55",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:8",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:8",
+                "start": 102,
+                "end": 105,
+                "quote": "fun"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:8",
+                "start": 40,
+                "end": 42,
+                "quote": "开心"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:45",
+              "question:paper-mock-chongqing-bashu-2026-10-third:46"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 150,
+                "end": 311,
+                "quote": "I quickly realized, however, that my grandmother couldn’t recognize us – she thought my dad was her brother, and she affectionately referred to me as “the girl”."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+                "start": 45,
+                "end": 91,
+                "quote": "然而，我很快意识到，祖母认不出我们了——她以为我父亲是她的兄弟，还亲昵地称我为“那个女孩”。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:41",
+              "question:paper-mock-chongqing-bashu-2026-10-third:42"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-third:cloze:2",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "start": 96,
+                "end": 242,
+                "quote": "I was visiting her for the first time in more than two years, and although her mind was foggy her warm and gentle personality shone right through."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-third:cloze",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-10-third:cloze:1",
+                "start": 34,
+                "end": 80,
+                "quote": "这是两年多来我第一次来看望她，尽管她的头脑已经糊涂了，她温暖柔和的性情却依然清晰地流露出来。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "重逢的欣喜→认不出人的失落→丧夫的悲伤→被爱的慰藉→告别的温暖"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-10-third:41": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "main",
+      "context": "开篇交代作者为什么和祖母在一起，要表示去探望亲人。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是作者的祖母（her），又是两年多来头一回（for the first time in more than two years），是去看望她。",
+        "quotes": [
+          "for the first time in more than two years"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "看望",
+        "reason": "开篇交代作者为什么和祖母在一起，要表示去探望亲人。动词看搭配：宾语是作者的祖母（her），又是两年多来头一回（for the first time in more than two years），是去看望她。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "guiding",
+          "meaning": "给……带路；作者是两年多来第一次（for the first time in more than two years）见祖母，来探望她，不是领她去哪里。",
+          "quote": "for the first time in more than two years"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "interviewing",
+          "meaning": "采访；对方是作者的祖母（my 91-year-old grandmother），两人一起自拍，是亲人相聚，不是采访。",
+          "quote": "my 91-year-old grandmother"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "comforting",
+          "meaning": "安慰；两人正开心地自拍（snapped a selfie），此刻是久别重逢，不是去安慰她。",
+          "quote": "snapped a selfie"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "for the first time in more than two years",
+          "signalSide": "context-after",
+          "targetText": "visiting her for the first time in more than two years",
+          "relation": "两年多来第一次见面，说明作者是来看望祖母。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:42": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:42",
+      "blankNo": 42,
+      "pos": "adjective",
+      "role": "main",
+      "context": "让步从句的前半，要说祖母头脑的不好状态，和后面性格依旧温和相对。",
+      "find": {
+        "check": "affect",
+        "text": "尽管（although）引出让步，后半说她温和的性格依然显露（shone right through），前半应是负面的头脑不清。",
+        "quotes": [
+          "although",
+          "shone right through"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "糊涂的",
+        "meaning": "记忆模糊、神志不清",
+        "reason": "让步从句的前半，要说祖母头脑的不好状态，和后面性格依旧温和相对。形容词看情感：尽管（although）引出让步，后半说她温和的性格依然显露（shone right through），前半应是负面的头脑不清。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "clear",
+          "meaning": "清醒的；后文她把作者父亲当成自己的兄弟（thought my dad was her brother），头脑并不清醒。",
+          "quote": "thought my dad was her brother"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "blank",
+          "meaning": "一片空白的；她上午还看电视，午后会提问（started asking questions），头脑并非全无内容。",
+          "quote": "started asking questions"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "open",
+          "meaning": "开明的；前后对照的是头脑和性格，这里说她记不清人（thought my dad was her brother），与开不开明无关。",
+          "quote": "thought my dad was her brother"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "logical-connector",
+          "signalText": "although",
+          "signalSide": "context-before",
+          "relation": "让步连词（although）说明前半的头脑状态与后半依旧温和的性格相反。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "her mind was",
+          "signalSide": "context-before",
+          "targetText": "her mind was foggy",
+          "relation": "空格作表语，接在她的头脑（her mind was）后面说头脑的状态。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:43": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:43",
+      "blankNo": 43,
+      "pos": "phrase",
+      "role": "detail",
+      "context": "父女俩长途奔波终于到达，要一个兴冲冲进门的动作。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "宾语是门（the door），又因终于到了而兴奋（thrilled to have arrived），是急匆匆冲进门。",
+        "quotes": [
+          "the door",
+          "thrilled to have arrived"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "冲过",
+        "meaning": "兴冲冲推门进屋",
+        "reason": "父女俩长途奔波终于到达，要一个兴冲冲进门的动作。词组看语境义：宾语是门（the door），又因终于到了而兴奋（thrilled to have arrived），是急匆匆冲进门。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "torn down",
+          "meaning": "拆毁；他们只是兴奋地刚到（thrilled to have arrived），不会把祖母家的门拆掉。",
+          "quote": "thrilled to have arrived"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "set up",
+          "meaning": "安装；这里写的是到达（thrilled to have arrived）那一刻进屋的动作，不是给门做安装。",
+          "quote": "thrilled to have arrived"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "crashed into",
+          "meaning": "撞上；兴奋到达（thrilled to have arrived）后是进屋见祖母，撞上门成了意外事故。",
+          "quote": "thrilled to have arrived"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the door",
+          "signalSide": "context-after",
+          "targetText": "burst through the door",
+          "relation": "宾语是门，动作是穿门而入。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "thrilled to have arrived",
+          "signalSide": "context-after",
+          "relation": "终于到达的兴奋，解释了为什么急着冲进门。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "through",
+          "signalSide": "option",
+          "targetText": "burst through the door",
+          "relation": "小品词穿过（through）接门，就是冲进门里。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:44": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:44",
+      "blankNo": 44,
+      "pos": "noun",
+      "role": "detail",
+      "context": "和后面五小时的车程并列，要一种过夜的出行方式。",
+      "find": {
+        "check": "topic",
+        "text": "紧接着是从机场开车五小时（the five-hour drive from the airport），前面过夜的那段行程是坐飞机。",
+        "quotes": [
+          "the five-hour drive from the airport"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "航班",
+        "reason": "和后面五小时的车程并列，要一种过夜的出行方式。名词看话题：紧接着是从机场开车五小时（the five-hour drive from the airport），前面过夜的那段行程是坐飞机。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "voyage",
+          "meaning": "航海；后文是从机场（from the airport）开车过来，来时坐的是飞机，不是船。",
+          "quote": "from the airport"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "hiking",
+          "meaning": "徒步旅行；接下来是从机场（from the airport）出发，前一段是空中飞行，不是步行。",
+          "quote": "from the airport"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "ride",
+          "meaning": "乘车；后面已有五小时的开车（the five-hour drive），而且从机场出发，前一段应是飞行。",
+          "quote": "the five-hour drive"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "semantic-field",
+          "signalText": "airport",
+          "signalSide": "context-after",
+          "relation": "机场和航班属于同一话题，说明前一段行程是飞行。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "an overnight",
+          "signalSide": "context-before",
+          "targetText": "an overnight flight",
+          "relation": "过夜的（overnight）修饰空格名词，指过夜的那段行程。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:45": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:45",
+      "blankNo": 45,
+      "pos": "verb",
+      "role": "main",
+      "context": "兴奋进门后情况转折，作者发现祖母认不出人，要表示察觉到。",
+      "find": {
+        "check": "collocation",
+        "text": "空前有很快（quickly），后接宾语从句，内容被破折号后的事实证实（she thought my dad was her brother），是很快意识到。",
+        "quotes": [
+          "quickly",
+          "she thought my dad was her brother"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "意识到",
+        "reason": "兴奋进门后情况转折，作者发现祖母认不出人，要表示察觉到。动词看搭配：空前有很快（quickly），后接宾语从句，内容被破折号后的事实证实（she thought my dad was her brother），是很快意识到。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "assumed",
+          "meaning": "假定；破折号后她把父亲当成兄弟（she thought my dad was her brother）是眼前的事实，不是作者的假设。",
+          "quote": "she thought my dad was her brother"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "admitted",
+          "meaning": "承认；祖母认错人（she thought my dad was her brother）是作者当场发现的，谈不上承认自己的什么错。",
+          "quote": "she thought my dad was her brother"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "feared",
+          "meaning": "担心；破折号后已写出她把父亲当成兄弟（she thought my dad was her brother），是已经发现，不是担心会发生。",
+          "quote": "she thought my dad was her brother"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "logical-connector",
+          "signalText": "however",
+          "signalSide": "context-after",
+          "relation": "然而（however）把兴奋到达转到令人失落的发现。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "quickly",
+          "signalSide": "context-before",
+          "targetText": "quickly realized",
+          "relation": "很快（quickly）修饰空格动词，说明是一进门很快就发觉。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:46": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:46",
+      "blankNo": 46,
+      "pos": "verb",
+      "role": "main",
+      "context": "说出祖母病情的具体表现，要表示认出家人。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是父女俩（us），破折号后她把父亲当成兄弟（thought my dad was her brother），可见认不出他们。",
+        "quotes": [
+          "thought my dad was her brother"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "认出",
+        "reason": "说出祖母病情的具体表现，要表示认出家人。动词看搭配：宾语是父女俩（us），破折号后她把父亲当成兄弟（thought my dad was her brother），可见认不出他们。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "locate",
+          "meaning": "找到……的位置；父女俩就在眼前，她却把父亲当成兄弟（thought my dad was her brother），问题是认错了人。",
+          "quote": "thought my dad was her brother"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "describe",
+          "meaning": "描述；破折号后说她把作者叫作“那个女孩”（the girl），是认不出人，不是不会描述。",
+          "quote": "the girl"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "greet",
+          "meaning": "问候；她还亲热地称呼作者（affectionately referred to me），并没有不打招呼，只是认不出来。",
+          "quote": "affectionately referred to me"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "thought my dad was her brother",
+          "signalSide": "context-after",
+          "targetText": "couldn’t recognize us",
+          "relation": "把儿子当成兄弟，正是认不出家人的表现。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:47": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:47",
+      "blankNo": 47,
+      "pos": "noun",
+      "role": "main",
+      "context": "本段开头说祖母上午状态好些，要一个指头脑的名词。",
+      "find": {
+        "check": "echo",
+        "text": "首段说她头脑糊涂（her mind was），这里说上午头脑显得清楚些（seemed sharper），复现首段的头脑一词。",
+        "quotes": [
+          "her mind was",
+          "seemed sharper"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "头脑",
+        "meaning": "神志",
+        "reason": "本段开头说祖母上午状态好些，要一个指头脑的名词。名词看复现：首段说她头脑糊涂（her mind was），这里说上午头脑显得清楚些（seemed sharper），复现首段的头脑一词。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "words",
+          "meaning": "言辞；午后她开始发问（started asking questions），这里比的是上午和午后的清醒程度，不是说话尖刻。",
+          "quote": "started asking questions"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "eyes",
+          "meaning": "眼睛；午后她问起这是谁的房子（Whose），变化的是记性，不是视力。",
+          "quote": "Whose"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "pain",
+          "meaning": "疼痛；本段比的是上午和午后的清醒程度，午后她才犯糊涂地发问（started asking questions），与疼痛无关。",
+          "quote": "started asking questions"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "her mind was",
+          "signalSide": "context-before",
+          "relation": "首段写过她的头脑，这里再次说头脑。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "seemed sharper",
+          "signalSide": "context-after",
+          "targetText": "mind seemed sharper",
+          "relation": "头脑更敏锐（seemed sharper），指神志更清醒。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:48": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:48",
+      "blankNo": 48,
+      "pos": "verb",
+      "role": "detail",
+      "context": "祖母上午在家的活动，要表示收看电视节目。",
+      "find": {
+        "check": "collocation",
+        "text": "花展是在电视上（on television）的，又和喝咖啡（drank coffee）一样是在家里做的事。",
+        "quotes": [
+          "on television",
+          "drank coffee"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "观看",
+        "reason": "祖母上午在家的活动，要表示收看电视节目。动词看搭配：花展是在电视上（on television）的，又和喝咖啡（drank coffee）一样是在家里做的事。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "attended",
+          "meaning": "出席；花展是在电视上（on television）播出的，她在家喝咖啡，并没有去现场。",
+          "quote": "on television"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "starred",
+          "meaning": "主演；她是在电视上（on television）看节目的观众，不是节目里的主角。",
+          "quote": "on television"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "hosted",
+          "meaning": "主持；她在家边喝咖啡（drank coffee）边看电视，不是节目主持人。",
+          "quote": "drank coffee"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "on television",
+          "signalSide": "context-after",
+          "targetText": "watched the Chelsea Flower Show on television",
+          "relation": "在电视上的花展只能是收看。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:49": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:49",
+      "blankNo": 49,
+      "pos": "noun",
+      "role": "detail",
+      "context": "祖母午后犯糊涂，问眼前这地方归谁，要一个指住处的名词。",
+      "find": {
+        "check": "echo",
+        "text": "听作者说是她的，她回答这房子真漂亮（it’s a lovely house），问句问的正是这所房子。",
+        "quotes": [
+          "it’s a lovely house"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "房子",
+        "reason": "祖母午后犯糊涂，问眼前这地方归谁，要一个指住处的名词。名词看复现：听作者说是她的，她回答这房子真漂亮（it’s a lovely house），问句问的正是这所房子。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "photo",
+          "meaning": "照片；她看着的是全家福（family photographs），听完却夸房子漂亮（a lovely house），问的不是照片。",
+          "quote": "a lovely house"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "garden",
+          "meaning": "花园；她听完夸的是房子漂亮（a lovely house），问的是这屋子归谁，不是花园。",
+          "quote": "a lovely house"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "family",
+          "meaning": "家庭；问谁的家庭，接不上她随后夸房子漂亮（a lovely house）。",
+          "quote": "a lovely house"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "a lovely house",
+          "signalSide": "context-after",
+          "relation": "回答里的房子（house）复现了问句里问的东西。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "Whose",
+          "signalSide": "context-before",
+          "targetText": "Whose house is this",
+          "relation": "谁的（Whose）修饰空格名词，问这地方归谁。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:50": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:50",
+      "blankNo": 50,
+      "pos": "adjective",
+      "role": "main",
+      "context": "听说房子是她的，祖母嘴上夸房子，心里却不信，要一个表示不信的词。",
+      "find": {
+        "check": "affect",
+        "text": "作者说是她的（It’s yours, Milly），她只说这房子真漂亮（it’s a lovely house），像在夸别人家，并没接受。",
+        "quotes": [
+          "It’s yours, Milly",
+          "it’s a lovely house"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "不信服的",
+        "meaning": "不信房子是自己的",
+        "reason": "听说房子是她的，祖母嘴上夸房子，心里却不信，要一个表示不信的词。形容词看情感：作者说是她的（It’s yours, Milly），她只说这房子真漂亮（it’s a lovely house），像在夸别人家，并没接受。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "impatient",
+          "meaning": "不耐烦的；她还客气地夸房子漂亮（it’s a lovely house），语气并不急躁。",
+          "quote": "it’s a lovely house"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "uninterested",
+          "meaning": "不感兴趣的；她主动发问（started asking questions），还夸房子漂亮，并非没兴趣。",
+          "quote": "started asking questions"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "insensitive",
+          "meaning": "不顾及别人感受的；她客气地夸房子漂亮（a lovely house），没有冒犯作者，问题在不信房子是她的。",
+          "quote": "a lovely house"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "seeming",
+          "signalSide": "context-before",
+          "targetText": "seeming unconvinced",
+          "relation": "似乎（seeming）后接形容词，描述她回答时的神情。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "It’s yours, Milly",
+          "signalSide": "context-before",
+          "relation": "作者告诉她房子是她的，她的回答却像没听进去。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:51": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:51",
+      "blankNo": 51,
+      "pos": "noun",
+      "role": "main",
+      "context": "概括后文花园长椅上祖孙一问一答的那番话，要一个指交谈的名词。",
+      "find": {
+        "check": "echo",
+        "text": "后文她问起丈夫（she asked about her husband），作者回答（I think he died, Milly），一问一答就是交谈。",
+        "quotes": [
+          "she asked about her husband",
+          "I think he died, Milly"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "交谈",
+        "reason": "概括后文花园长椅上祖孙一问一答的那番话，要一个指交谈的名词。名词看复现：后文她问起丈夫（she asked about her husband），作者回答（I think he died, Milly），一问一答就是交谈。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "story",
+          "meaning": "故事；后文是她问丈夫在哪、作者回答（I think he died, Milly），是双方对话，不是谁讲故事。",
+          "quote": "I think he died, Milly"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "secret",
+          "meaning": "秘密；作者是直接告诉她丈夫已去世（I think he died, Milly），说的不是秘密。",
+          "quote": "I think he died, Milly"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "message",
+          "meaning": "口信；两人当面一问一答（she asked about her husband），不是替谁传话。",
+          "quote": "she asked about her husband"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "she asked about her husband",
+          "signalSide": "context-after",
+          "relation": "后文的一问一答具体展开了这次交谈。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "had a(n)",
+          "signalSide": "context-before",
+          "targetText": "had an exchange",
+          "relation": "进行一次交谈常说有一次交流（had a(n) exchange）。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:52": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:52",
+      "blankNo": 52,
+      "pos": "verb",
+      "role": "detail",
+      "context": "引出祖母问丈夫在哪的话，要一个表示疑惑发问的说话动词。",
+      "find": {
+        "check": "collocation",
+        "text": "引号里是问句（Where’s Paulo?），后面又说他不常在（He isn’t here very often），是疑惑地问。",
+        "quotes": [
+          "Where’s Paulo?",
+          "He isn’t here very often"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "想知道",
+        "meaning": "疑惑地问",
+        "reason": "引出祖母问丈夫在哪的话，要一个表示疑惑发问的说话动词。动词看搭配：引号里是问句（Where’s Paulo?），后面又说他不常在（He isn’t here very often），是疑惑地问。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "choked",
+          "meaning": "哽咽地说；她此时还不知道丈夫去世，作者说出以后她才泪水盈眶（her eyes filled with tears）。",
+          "quote": "her eyes filled with tears"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "commented",
+          "meaning": "评论；引出的是问句（Where’s Paulo?），她在发问，不是发表看法。",
+          "quote": "Where’s Paulo?"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "shouted",
+          "meaning": "大喊；她坐在花园长椅上（sitting on the garden bench）平静地问起丈夫，并不激动。",
+          "quote": "sitting on the garden bench"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "Where’s Paulo?",
+          "signalSide": "context-before",
+          "relation": "引出问句的说话动词，要带疑问的意思。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:53": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:53",
+      "blankNo": 53,
+      "pos": "adverb",
+      "role": "detail",
+      "context": "祖母含泪凝望花园之后才开口，要表示过了一阵才说的副词。",
+      "find": {
+        "check": "direction",
+        "text": "前一段她凝望着金银花（gazed over the honeysuckle），泪水盈眶（her eyes filled with tears），沉默一阵后才说话。",
+        "quotes": [
+          "gazed over the honeysuckle",
+          "her eyes filled with tears"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "终于",
+        "meaning": "过了好一会儿才",
+        "reason": "祖母含泪凝望花园之后才开口，要表示过了一阵才说的副词。副词看走向：前一段她凝望着金银花（gazed over the honeysuckle），泪水盈眶（her eyes filled with tears），沉默一阵后才说话。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "immediately",
+          "meaning": "立刻；她先凝望花园、泪水盈眶（her eyes filled with tears），过了一阵才说话，不是马上开口。",
+          "quote": "her eyes filled with tears"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "carefully",
+          "meaning": "小心地；她说的只是一句简短的感叹（That’s very sad），不是斟酌字句。",
+          "quote": "That’s very sad"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "firmly",
+          "meaning": "坚定地；她刚含着泪（her eyes filled with tears），说这很令人难过，语气伤感，不是坚定。",
+          "quote": "her eyes filled with tears"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "said",
+          "signalSide": "context-after",
+          "targetText": "finally said",
+          "relation": "副词修饰说（said），交代她什么时候开口。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "her eyes filled with tears",
+          "signalSide": "context-before",
+          "relation": "含泪沉默在前，开口在后。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adverb.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:54": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:54",
+      "blankNo": 54,
+      "pos": "adjective",
+      "role": "main",
+      "context": "全文点题处，祖母说感到被爱是最要紧的事，要一个分量最重的正面词。",
+      "find": {
+        "check": "affect",
+        "text": "作者用他深感被爱（he felt very loved）安慰她，她接过话说感到被爱（To feel loved）是最要紧的。",
+        "quotes": [
+          "he felt very loved",
+          "To feel loved"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "重要的",
+        "reason": "全文点题处，祖母说感到被爱是最要紧的事，要一个分量最重的正面词。形容词看情感：作者用他深感被爱（he felt very loved）安慰她，她接过话说感到被爱（To feel loved）是最要紧的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "difficult",
+          "meaning": "困难的；作者说他深感被爱（he felt very loved）是在安慰她，她认同的是这件事分量重，不是难。",
+          "quote": "he felt very loved"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "surprising",
+          "meaning": "令人惊讶的；被爱是作者用来安慰她的话（he felt very loved），她是接受安慰，不是感到意外。",
+          "quote": "he felt very loved"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "successful",
+          "meaning": "成功的；感到被爱（To feel loved）是一种感受，谈不上成不成功。",
+          "quote": "To feel loved"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "he felt very loved",
+          "signalSide": "context-before",
+          "relation": "祖母说的感到被爱（To feel loved）复现了作者的安慰。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "the most",
+          "signalSide": "context-before",
+          "targetText": "the most important thing",
+          "relation": "最（the most）加形容词修饰事情，说这件事分量最重。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:55": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-third:55",
+      "blankNo": 55,
+      "pos": "noun",
+      "role": "main",
+      "context": "告别时祖母笑着回顾这几天，要一个表示开心的名词收束全文。",
+      "find": {
+        "check": "collocation",
+        "text": "空前是说过得怎样的搭配（had great），告别时她面带微笑（Milly smiled），是说玩得很开心。",
+        "quotes": [
+          "had great",
+          "Milly smiled"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "乐趣",
+        "meaning": "开心的时光",
+        "reason": "告别时祖母笑着回顾这几天，要一个表示开心的名词收束全文。名词看搭配：空前是说过得怎样的搭配（had great），告别时她面带微笑（Milly smiled），是说玩得很开心。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "interest",
+          "meaning": "兴趣；告别时她笑着（Milly smiled）回顾这几天，是说过得开心，不是说对什么有兴趣。",
+          "quote": "Milly smiled"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "hope",
+          "meaning": "希望；她回顾的是已经过去的几天（didn’t we, darling），说的是开心，不是希望。",
+          "quote": "didn’t we, darling"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "courage",
+          "meaning": "勇气；告别时她微笑着（Milly smiled）回顾相聚，谈不上需要勇气。",
+          "quote": "Milly smiled"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "We had great",
+          "signalSide": "context-before",
+          "targetText": "We had great fun",
+          "relation": "玩得很开心常说过得很有乐趣（had great fun）。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "Milly smiled",
+          "signalSide": "context-before",
+          "relation": "告别时的微笑说明她回忆起的是快乐。"
+        }
+      ]
+    }
+  }
+}

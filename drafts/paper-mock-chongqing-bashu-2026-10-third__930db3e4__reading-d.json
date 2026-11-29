@@ -1,0 +1,778 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-third:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-third:reading-d": {
+      "overview": "文章从纸质词典被搜索引擎取代说起，借记者 Fatsis 的新书谈词典编纂的悠久传统，以及人们为图方便可能失去的东西，再结合作者儿时爱词典的回忆，表明自己仍要留着心爱的纸质词典。",
+      "fullTranslationZh": "对一些读者来说，一本词典能打开一个世界。词典带来多种乐趣，比如靠真正翻动书页来平息文字游戏中的争执。而对其余的人来说，词典要么已经过时，要么只存在于网上。2012年，《大英百科全书》停止印刷新版，只出数字版。\n美国记者斯特凡·法齐斯在他的书《足本：现代词典的魅力（与威胁）》中，写到了我们十年来对搜索引擎的依赖所带来的转变：“释义不论好坏，点一下就有，而大多数人并不在乎，或者分不清哪个是哪个：专家研究、抓取的数据、僵尸网站，搜索时冒出来的随便什么东西。”\n我小时候很爱词典，加尔各答每一位明智的家长也是如此。如果你的孩子识字，那么二十卷本《牛津英语词典》中的一卷，或是一本带插图的《柯林斯词典》，就是让孩子开开心心忙个不停的最可靠的办法，它会引着他们去搜寻那些失落或被遗忘的词。\n法齐斯把词典编纂看作“一项可以追溯到公元前三千纪的人类事业”。从阿卡德人到梵语学者，词典编纂者想做的事远远超出了本已棘手的撰写释义的任务：他们的工作是解释并追踪“语言无穷无尽的变化”。\n变化不可避免，不过法齐斯也追问，我们以方便之名失去了什么。他写道：“词典的职责曾经是牢固确立的……等到我写完这本书时，已经说不清有血有肉的词典编纂者还会被需要多久，去记录英语的演进了。在传统搜索引擎和借助大语言模型的人工智能增强搜索之间，我们查词的方式，乃至在语言本身中寻找意义的方式，都已经改变了。”\n我们不能说人类仍然需要纸质词典。和百科全书、地图集一样，其中最好的那些早已搬到了网上。的确，大多数搜索引擎的起点正是专家们编纂的百科全书和词典。但我打算留着我心爱的、翻得卷了角的纸质词典——它们是如此珍贵的时间胶囊，是让人摆脱无尽滚动的数字内容的最后几处乐园之一。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+          "sourceText": "By the time I finished this book, it wasn’t clear how much longer flesh-bone-and-blood lexicographers would be needed to document the march of the English language.",
+          "displayText": "By the time I finished this book, it wasn’t clear how much longer flesh-bone-and-blood lexicographers would be needed to document the march of the English language.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:33"
+          ],
+          "translationZh": "等到我写完这本书时，已经说不清有血有肉的词典编纂者还会被需要多久，去记录英语的演进了。",
+          "analysisZh": "主干是 it wasn’t clear（说不清），it 是形式主语，真正的主语是后面的 how much longer ... would be needed：有血有肉的词典编纂者还会被需要多久。to document the march of the English language 是不定式，说明需要他们去做什么，即记录英语的演进。句首 By the time I finished this book 是时间状语，意为“等到我写完这本书时”。",
+          "underlineRanges": [
+            {
+              "start": 34,
+              "end": 49,
+              "quote": "it wasn’t clear"
+            },
+            {
+              "start": 50,
+              "end": 117,
+              "quote": "how much longer flesh-bone-and-blood lexicographers would be needed"
+            },
+            {
+              "start": 118,
+              "end": 163,
+              "quote": "to document the march of the English language"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6",
+          "sourceText": "But I plan to hold on to my beloved, dog-eared physical dictionaries – such priceless time capsules, one of the last paradises of freedom from the endless scroll of digital content.",
+          "displayText": "But I plan to hold on to my beloved, dog-eared physical dictionaries – such priceless time capsules, one of the last paradises of freedom from the endless scroll of digital content.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-third:34"
+          ],
+          "translationZh": "但我打算留着我心爱的、翻得卷了角的纸质词典——它们是如此珍贵的时间胶囊，是让人摆脱无尽滚动的数字内容的最后几处乐园之一。",
+          "analysisZh": "主干是 I plan to hold on to my ... physical dictionaries（我打算留着纸质词典），beloved 和 dog-eared 都修饰 dictionaries。破折号后两个名词短语都是在补充说明这些词典：such priceless time capsules 说它们像珍贵的时间胶囊；one of the last paradises of freedom from the endless scroll of digital content 说它们是最后几处乐园之一，freedom from 意为“摆脱”，摆脱的是刷不完的数字内容。one of 用单数，是把纸质词典整体看作一处乐园。",
+          "underlineRanges": [
+            {
+              "start": 4,
+              "end": 24,
+              "quote": "I plan to hold on to"
+            },
+            {
+              "start": 71,
+              "end": 99,
+              "quote": "such priceless time capsules"
+            },
+            {
+              "start": 101,
+              "end": 137,
+              "quote": "one of the last paradises of freedom"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:1"
+              ],
+              "start": 0,
+              "end": 104,
+              "quote": "对一些读者来说，一本词典能打开一个世界。词典带来多种乐趣，比如靠真正翻动书页来平息文字游戏中的争执。而对其余的人来说，词典要么已经过时，要么只存在于网上。2012年，《大英百科全书》停止印刷新版，只出数字版。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:2"
+              ],
+              "start": 105,
+              "end": 228,
+              "quote": "美国记者斯特凡·法齐斯在他的书《足本：现代词典的魅力（与威胁）》中，写到了我们十年来对搜索引擎的依赖所带来的转变：“释义不论好坏，点一下就有，而大多数人并不在乎，或者分不清哪个是哪个：专家研究、抓取的数据、僵尸网站，搜索时冒出来的随便什么东西。”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:3"
+              ],
+              "start": 229,
+              "end": 340,
+              "quote": "我小时候很爱词典，加尔各答每一位明智的家长也是如此。如果你的孩子识字，那么二十卷本《牛津英语词典》中的一卷，或是一本带插图的《柯林斯词典》，就是让孩子开开心心忙个不停的最可靠的办法，它会引着他们去搜寻那些失落或被遗忘的词。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:4"
+              ],
+              "start": 341,
+              "end": 433,
+              "quote": "法齐斯把词典编纂看作“一项可以追溯到公元前三千纪的人类事业”。从阿卡德人到梵语学者，词典编纂者想做的事远远超出了本已棘手的撰写释义的任务：他们的工作是解释并追踪“语言无穷无尽的变化”。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5"
+              ],
+              "start": 434,
+              "end": 585,
+              "quote": "变化不可避免，不过法齐斯也追问，我们以方便之名失去了什么。他写道：“词典的职责曾经是牢固确立的……等到我写完这本书时，已经说不清有血有肉的词典编纂者还会被需要多久，去记录英语的演进了。在传统搜索引擎和借助大语言模型的人工智能增强搜索之间，我们查词的方式，乃至在语言本身中寻找意义的方式，都已经改变了。”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6"
+              ],
+              "start": 586,
+              "end": 718,
+              "quote": "我们不能说人类仍然需要纸质词典。和百科全书、地图集一样，其中最好的那些早已搬到了网上。的确，大多数搜索引擎的起点正是专家们编纂的百科全书和词典。但我打算留着我心爱的、翻得卷了角的纸质词典——它们是如此珍贵的时间胶囊，是让人摆脱无尽滚动的数字内容的最后几处乐园之一。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:2",
+                "start": 195,
+                "end": 239,
+                "quote": "Definitions, good and bad, were a click away"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+                "start": 29,
+                "end": 85,
+                "quote": "Fatsis also asks what we lose in the name of convenience"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p2",
+                "start": 58,
+                "end": 70,
+                "quote": "释义不论好坏，点一下就有"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p5",
+                "start": 9,
+                "end": 28,
+                "quote": "法齐斯也追问，我们以方便之名失去了什么"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+                "start": 185,
+                "end": 268,
+                "quote": "it wasn’t clear how much longer flesh-bone-and-blood lexicographers would be needed"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+                "start": 316,
+                "end": 487,
+                "quote": "Between traditional search engines and AI-enhanced search through LLMs (large language models), the way we look up words, and find meaning in language itself, has changed."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p5",
+                "start": 59,
+                "end": 81,
+                "quote": "已经说不清有血有肉的词典编纂者还会被需要多久"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p5",
+                "start": 92,
+                "end": 150,
+                "quote": "在传统搜索引擎和借助大语言模型的人工智能增强搜索之间，我们查词的方式，乃至在语言本身中寻找意义的方式，都已经改变了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6",
+                "start": 353,
+                "end": 432,
+                "quote": "one of the last paradises of freedom from the endless scroll of digital content"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p6",
+                "start": 108,
+                "end": 131,
+                "quote": "是让人摆脱无尽滚动的数字内容的最后几处乐园之一"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+                "start": 29,
+                "end": 85,
+                "quote": "Fatsis also asks what we lose in the name of convenience"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6",
+                "start": 252,
+                "end": 320,
+                "quote": "But I plan to hold on to my beloved, dog-eared physical dictionaries"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p5",
+                "start": 9,
+                "end": 28,
+                "quote": "法齐斯也追问，我们以方便之名失去了什么"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p6",
+                "start": 72,
+                "end": 93,
+                "quote": "但我打算留着我心爱的、翻得卷了角的纸质词典"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:33"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+                "start": 151,
+                "end": 315,
+                "quote": "By the time I finished this book, it wasn’t clear how much longer flesh-bone-and-blood lexicographers would be needed to document the march of the English language."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p5",
+                "start": 49,
+                "end": 92,
+                "quote": "等到我写完这本书时，已经说不清有血有肉的词典编纂者还会被需要多久，去记录英语的演进了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-third:34"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6",
+                "start": 252,
+                "end": 433,
+                "quote": "But I plan to hold on to my beloved, dog-eared physical dictionaries – such priceless time capsules, one of the last paradises of freedom from the endless scroll of digital content."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-10-third:reading-d-p6",
+                "start": 72,
+                "end": 132,
+                "quote": "但我打算留着我心爱的、翻得卷了角的纸质词典——它们是如此珍贵的时间胶囊，是让人摆脱无尽滚动的数字内容的最后几处乐园之一。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先摆出纸质词典式微、人们转向网络查询的现状，再借 Fatsis 的书点出依赖搜索引擎带来的问题，穿插作者儿时爱词典的回忆，回顾词典编纂的悠久传统并追问为方便失去了什么，最后表明作者仍要留着纸质词典。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:1",
+            "summary": "词典对一些人是乐趣，对另一些人已过时或只在网上；《大英百科全书》2012年起只出数字版",
+            "function": "摆出纸质词典式微的现状，引出话题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:2",
+            "summary": "Fatsis 指出人们依赖搜索引擎后，释义唾手可得，却不在乎也分不清好坏",
+            "function": "指出依赖搜索引擎带来的问题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:3",
+            "summary": "作者儿时爱词典，翻词典是让孩子开心忙碌的好办法",
+            "function": "用个人回忆表达对词典的感情"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:4",
+            "summary": "Fatsis 认为词典编纂是延续数千年的人类事业，任务是记录语言的变化",
+            "function": "说明词典编纂的悠久传统和价值"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+            "summary": "变化不可避免，但 Fatsis 追问为方便失去了什么，并担心词典编纂者不再被需要",
+            "function": "提出对变化的忧虑"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6",
+            "summary": "作者承认纸质词典已不再必需，但仍要留着它们，视其为远离数字内容的乐园",
+            "function": "表明作者的态度，收束全文"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-third:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出人们不再依赖纸质词典的原因。",
+      "stemTranslationZh": "是什么减少了人们对纸质词典的依赖？",
+      "locateBy": "stem",
+      "locateFindZh": "看冒号后引的那句话",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "纸质媒体的衰落。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "In 2012, Encyclopaedia Britannica stopped printing new editions, going digital-only.",
+            "sourceHighlight": "stopped printing new editions",
+            "optionText": "The decline of the print media.",
+            "optionHighlight": "The decline of the print media",
+            "explanation": "原文只举了《大英百科全书》2012 年停印新版这一例（stopped printing new editions），用来说明词典转到网上的现状，没谈整个纸媒衰落，更没把它当成原因。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:1",
+              "quote": "In 2012, Encyclopaedia Britannica stopped printing new editions, going digital-only.",
+              "anchor": "大英百科停印"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "在线查询的便利。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:2",
+              "quote": "Definitions, good and bad, were a click away",
+              "anchor": "释义点一下就有"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+              "quote": "Fatsis also asks what we lose in the name of convenience",
+              "anchor": "以方便之名"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "人们对准确性漠不关心。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "causeEffectReversal",
+            "sourceQuote": "and most people didn’t care or couldn’t tell which was which",
+            "sourceHighlight": "didn’t care",
+            "optionText": "People’s indifference to accuracy.",
+            "optionHighlight": "indifference to accuracy",
+            "explanation": "原文说释义点一下就有之后，大多数人不在乎也分不清好坏（didn’t care），这是依赖搜索引擎带来的结果，选项把它倒过来当成了原因。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:2",
+              "quote": "and most people didn’t care or couldn’t tell which was which",
+              "anchor": "不在乎释义好坏"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "出版商坚持数字化。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "going digital",
+            "optionText": "going digital",
+            "matchType": "exact",
+            "relationNote": "原文的 going digital-only 只说《大英百科全书》停印后只出数字版，是一家出版方的做法，没说出版商坚持数字化才让人们不用纸质词典。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:1",
+              "quote": "In 2012, Encyclopaedia Britannica stopped printing new editions, going digital-only.",
+              "anchor": "大英百科只出数字版"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "reliance",
+          "sourceRole": "stem",
+          "targetText": "In his book, Unabridged: The Thrill of (and Threat to) the Modern Dictionary, American journalist Stefan Fatsis writes of the shift brought about by our decade-old dependence on search engines: “Definitions, good and bad, were a click away, and most people didn’t care or couldn’t tell which was which: expert research, scrape data, zombie (僵尸) websites, whatever popped up in a search.”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:2",
+          "relationType": "locationCue",
+          "targetCue": "dependence",
+          "sourceZh": "依赖",
+          "targetCueZh": "依赖",
+          "answerText": "Definitions, good and bad, were a click away",
+          "note": "题干 reliance 对应原文的 dependence。"
+        },
+        {
+          "sourceText": "The convenience of online lookup",
+          "sourceRole": "correctOption",
+          "targetText": "Definitions, good and bad, were a click away",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:2",
+          "relationType": "paraphrase",
+          "note": "选项的“在线查询的便利”就是原文的“释义点一下就有”（a click away），人们因此转而依赖搜索引擎；[[block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5|in the name of convenience]] 也点明这种转变图的是方便（convenience），选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:33": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从 Fatsis 对词典编纂者前景的疑问，推断他们的未来处境。",
+      "stemTranslationZh": "关于现实中词典编纂者的未来，我们可以推断出什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看他对“还要多久”的疑问",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "他们的工作量会翻倍。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Their workload will double.",
+            "explanation": "原文只说不清还会需要他们多久，没谈他们的工作量会变多，更没说翻倍。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "他们仍会有需求。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "it wasn’t clear how much longer flesh-bone-and-blood lexicographers would be needed",
+            "sourceHighlight": "it wasn’t clear how much longer",
+            "optionText": "They will remain in demand.",
+            "optionHighlight": "remain in demand",
+            "explanation": "原文是怀疑还会需要他们多久（wasn’t clear how much longer），选项说他们仍有需求，正好把这层担忧说反了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+              "quote": "it wasn’t clear how much longer flesh-bone-and-blood lexicographers would be needed",
+              "anchor": "不清楚还需要多久"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "他们的存在受到威胁。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+              "quote": "it wasn’t clear how much longer flesh-bone-and-blood lexicographers would be needed",
+              "anchor": "不清楚还需要多久"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+              "quote": "Between traditional search engines and AI-enhanced search through LLMs (large language models), the way we look up words, and find meaning in language itself, has changed.",
+              "anchor": "搜索方式已改变"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "他们需要提升技能。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "They need to upgrade their skills.",
+            "explanation": "原文提到人工智能搜索（AI-enhanced search）改变了查词方式，但只是担心编纂者不再被需要，没说他们要提升技能来应对。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "lexicographers",
+          "sourceRole": "stem",
+          "targetText": "He writes, “the job of the dictionary was firmly established... By the time I finished this book, it wasn’t clear how much longer flesh-bone-and-blood lexicographers would be needed to document the march of the English language. Between traditional search engines and AI-enhanced search through LLMs (large language models), the way we look up words, and find meaning in language itself, has changed.”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+          "relationType": "locationCue",
+          "answerText": "it wasn’t clear how much longer flesh-bone-and-blood lexicographers would be needed",
+          "note": "题干 lexicographers 原词出现在原文。"
+        },
+        {
+          "sourceText": "Their existence is threatened",
+          "sourceRole": "correctOption",
+          "targetText": "it wasn’t clear how much longer flesh-bone-and-blood lexicographers would be needed",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+          "relationType": "paraphrase",
+          "note": "原文说不清有血有肉的词典编纂者还会被需要多久（how much longer … would be needed），又说搜索引擎和人工智能已经改变了查词方式，由此推出这份职业可能被取代，也就是选项的“存在受到威胁”，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:34": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出作者坚持保留纸质词典的理由。",
+      "stemTranslationZh": "作者为什么坚持使用纸质词典？",
+      "locateBy": "stem",
+      "locateFindZh": "看破折号后怎么形容它们",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它们能增强长期记忆。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "They boost long-term memory.",
+            "explanation": "原文说留着纸质词典是因为心爱它们、能借此远离数字内容，没提它对记忆力有什么帮助。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它们比数字文件保存得更久。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "They last longer than digital files.",
+            "explanation": "原文把纸质词典比作时间胶囊（time capsules），是说它们珍藏着过去的时光，没拿它们和数字文件比哪个保存得更久。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它们让人得以远离屏幕。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6",
+              "quote": "one of the last paradises of freedom from the endless scroll of digital content",
+              "anchor": "远离数字内容的乐园"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它们给出的释义更权威。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "They give more authoritative definitions.",
+            "explanation": "原文提到专家编纂的词典是多数搜索引擎的起点（compiled by experts），说的是网上内容从哪来；作者留着纸质词典并不是因为它的释义更权威。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "stick to",
+          "sourceRole": "stem",
+          "targetText": "But I plan to hold on to my beloved, dog-eared physical dictionaries – such priceless time capsules, one of the last paradises of freedom from the endless scroll of digital content.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6",
+          "relationType": "locationCue",
+          "targetCue": "hold on to",
+          "sourceZh": "坚持使用",
+          "targetCueZh": "继续保留",
+          "answerText": "one of the last paradises of freedom from the endless scroll of digital content",
+          "note": "题干 stick to 对应原文的 hold on to。"
+        },
+        {
+          "sourceText": "They offer an escape from screens",
+          "sourceRole": "correctOption",
+          "targetText": "one of the last paradises of freedom from the endless scroll of digital content",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6",
+          "relationType": "paraphrase",
+          "note": "选项的“远离屏幕”（an escape from screens）就是原文的“摆脱无尽滚动的数字内容”（freedom from the endless scroll of digital content）：刷不完的数字内容都在屏幕上，翻纸质词典就能躲开它们，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-third:35": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括全文各段共同的立场，选出最合适的标题。",
+      "stemTranslationZh": "本文最合适的标题是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-10-third:reading-d:1]] 词典的两种处境读起，看 [[block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6]] 作者最后站在哪一边",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为词典说句好话",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+              "quote": "Fatsis also asks what we lose in the name of convenience",
+              "anchor": "为方便失去了什么"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6",
+              "quote": "But I plan to hold on to my beloved, dog-eared physical dictionaries",
+              "anchor": "作者要留着纸质词典"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "我对查词的热爱",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "When I was a child, I loved dictionaries, and so did every sensible parent in Calcutta.",
+            "sourceHighlight": "I loved dictionaries",
+            "optionText": "My Love for Looking up Words",
+            "optionHighlight": "My Love for Looking up Words",
+            "explanation": "作者儿时爱词典只是 [[block:paper-mock-chongqing-bashu-2026-10-third:reading-d:3]] 的回忆，全文谈的是词典在搜索时代的价值；而且她爱的是词典本身，不是查词这件事。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:3",
+              "quote": "When I was a child, I loved dictionaries",
+              "anchor": "儿时爱词典"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一本以变化为主题的畅销书",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Change",
+            "optionText": "Change",
+            "matchType": "exact",
+            "relationNote": "原文的 Change is inevitable 说的是查词方式的变化躲不开；Fatsis 的书只是被引来作依据，原文没说它畅销，文章也不是在评这本书。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:5",
+              "quote": "Change is inevitable",
+              "anchor": "变化不可避免"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "词典编纂中的人类努力",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "human endeavor",
+            "optionText": "Human Endeavors",
+            "matchType": "exact",
+            "relationNote": "原文的 a human endeavor 只出现在 [[block:paper-mock-chongqing-bashu-2026-10-third:reading-d:4]]，是 Fatsis 对词典编纂历史的评价，只是文章的一部分；全文的落点是作者要守住纸质词典。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:4",
+              "quote": "Fatsis sees dictionary-making as “a human endeavor (努力) stretching back to the third millennium BCE”.",
+              "anchor": "词典编纂是人类事业"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "A Word in Favor of Dictionaries",
+          "sourceRole": "correctOption",
+          "targetText": "But I plan to hold on to my beloved, dog-eared physical dictionaries",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:6",
+          "relationType": "paraphrase",
+          "note": "文章先写词典被搜索引擎取代的现状，再回忆儿时爱词典，借 Fatsis 的话说词典编纂是延续数千年的人类事业，追问为图方便失去了什么，最后表示要留着纸质词典（hold on to）。各段都在替词典说话，标题的“为词典说句好话”（A Word in Favor of）正好概括，选 A。"
+        }
+      ]
+    }
+  }
+}
