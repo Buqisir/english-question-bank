@@ -21,7 +21,7 @@ export type NotebookQuestion = {
   answer: string | null
 }
 
-type Entry = { id: string; position: number; addedAt: string; source: Source }
+type Entry = { id: string; position: number; source: Source }
 type ReadableEntry = Entry & { publication: Publication; paperTitle: string | null; question: NotebookQuestion }
 export type ReadyEntry = ReadableEntry & {
   availability: 'ready'
@@ -38,9 +38,10 @@ export type ReadyEntry = ReadableEntry & {
   analysis: ListeningQuestionAnalysis | null
 }
 
-export type NotebookEntry = ReadyEntry
+export type SharedNotebookEntry = ReadyEntry
   | (ReadableEntry & { availability: 'changed'; currentPublication: Publication; notice: string })
-  | (Entry & { availability: 'unavailable' })
+
+export type NotebookEntry = (SharedNotebookEntry | (Entry & { availability: 'unavailable' })) & { addedAt: string }
 
 export class NotebookError extends Error {
   readonly status: number
@@ -71,28 +72,37 @@ export function notebookHref(id: string) {
   return `?${new URLSearchParams({ view: 'listening-notebook', notebookId: id })}`
 }
 
+export function notebookShareUrl(shareId: string) {
+  const search = new URLSearchParams({ view: 'listening-notebook-share', shareId })
+  return new URL(`/?${search}`, window.location.origin).href
+}
+
 export function validNotebookName(name: string) {
   const length = [...name.trim()].length
   return length > 0 && length <= 100
 }
 
-async function request<T>(path = '', method = 'GET', body?: object): Promise<T> {
-  const response = await fetch(`/api/listening-notebooks${path}`, {
-    method,
-    cache: 'no-store',
-    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-  })
+async function readResponse<T>(response: Response): Promise<T> {
   const result = await response.json().catch(() => null)
   if (!response.ok) throw new NotebookError(response.status, result?.code)
   if (!result) throw new Error('Missing notebook response')
   return result as T
 }
 
+async function request<T>(path = '', method = 'GET', body?: object): Promise<T> {
+  return readResponse<T>(await fetch(`/api/listening-notebooks${path}`, {
+    method,
+    cache: 'no-store',
+    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  }))
+}
+
 const notebookPath = (id: string) => `/${encodeURIComponent(id)}`
 const itemPath = (id: string, item: string) => `${notebookPath(id)}/items/${encodeURIComponent(item)}`
 export const listNotebooks = () => request<{ notebooks: Notebook[] }>()
 export const createNotebook = (name: string) => request<{ notebook: Notebook }>('', 'POST', { name: name.trim() })
-export const readNotebook = (id: string) => request<{ notebook: Notebook; items: NotebookEntry[] }>(notebookPath(id))
+export const readNotebook = (id: string) =>
+  request<{ notebook: Notebook & { shareId: string | null }; items: NotebookEntry[] }>(notebookPath(id))
 export const renameNotebook = (id: string, name: string) =>
   request<{ notebook: Notebook }>(notebookPath(id), 'PATCH', { name: name.trim() })
 export const deleteNotebook = (id: string) => request<{ deleted: true }>(notebookPath(id), 'DELETE')
@@ -103,3 +113,13 @@ export const restoreNotebookItem = (id: string, item: string) =>
   request<{ item: NotebookEntry }>(`${itemPath(id, item)}/restore`, 'POST')
 export const moveNotebookItem = (id: string, item: string, direction: 'up' | 'down') =>
   request<{ positions: Pick<NotebookEntry, 'id' | 'position'>[] }>(`${itemPath(id, item)}/move`, 'POST', { direction })
+export const createNotebookShare = (id: string) => request<{ shareId: string }>(`${notebookPath(id)}/share`, 'POST')
+export const revokeNotebookShare = (id: string) => request<{ shareId: null }>(`${notebookPath(id)}/share`, 'DELETE')
+
+export async function readSharedNotebook(shareId: string, signal: AbortSignal) {
+  return readResponse<{ notebook: Pick<Notebook, 'id' | 'name' | 'itemCount'>; items: SharedNotebookEntry[] }>(
+    await fetch(`/api/public/listening-notebooks/${encodeURIComponent(shareId)}`, {
+      cache: 'no-store', credentials: 'omit', signal,
+    }),
+  )
+}

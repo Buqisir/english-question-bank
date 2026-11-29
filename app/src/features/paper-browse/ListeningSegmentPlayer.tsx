@@ -5,7 +5,7 @@ import { iconMotionInput } from '../../icons/motionInput'
 import { EqbIcon } from '../../icons/EqbIcon'
 
 type Props = {
-  src: string
+  src: string | undefined
   label: string
   startSeconds: number
   endSeconds: number
@@ -402,10 +402,11 @@ function ListeningProgress({ label, startSeconds, endSeconds, marks, position, s
   </>
 }
 
-export function ListeningTransport({ audio, onActivate, sentenceControls }: {
+export function ListeningTransport({ audio, onActivate, sentenceControls, onPlaybackError }: {
   audio: HTMLAudioElement | null | undefined
   onActivate: Props['onActivate']
   sentenceControls?: ReactNode
+  onPlaybackError?: () => void
 }) {
   const range = audio && audioRanges.get(audio)
   const [time, setTime] = useState(0)
@@ -438,6 +439,10 @@ export function ListeningTransport({ audio, onActivate, sentenceControls }: {
       audio.removeEventListener('timeupdate', onTimeUpdate)
     }
   }, [audio])
+
+  useEffect(() => {
+    if (error) onPlaybackError?.()
+  }, [error, onPlaybackError])
 
   async function play() {
     if (!audio) return
@@ -474,6 +479,6 @@ export function ListeningTransport({ audio, onActivate, sentenceControls }: {
       </button>}
     </div>
     {sentenceControls && <div className="listening-transport-secondary">{sentenceControls}</div>}
-    {audio && error && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}
+    {audio && error && !onPlaybackError && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}
   </div>
 }

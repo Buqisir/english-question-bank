@@ -94,6 +94,18 @@ const publicVocabularyDictationRequest = getPublicVocabularyDictationRequest()
 const root = createRoot(document.getElementById('root')!)
 
 async function bootstrap() {
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('view') === 'listening-notebook-share') {
+    root.render(<main className="public-vocabulary-boot" role="status"><div>正在打开分享题本</div></main>)
+    const { SharedListeningNotebookPage } = await import('./features/listening-notebook/SharedListeningNotebookPage.tsx')
+    root.render(
+      <StrictMode>
+        <SharedListeningNotebookPage shareId={params.get('shareId') ?? ''} />
+      </StrictMode>,
+    )
+    return
+  }
+
   if (publicVocabularyDictationRequest) {
     const bootStartedAt = performance.now()
     // 灰块一呼一吸一圈的长度读 tokens.css 的 --wait-breathe-cycle（和 waiting.css .eqb-skeleton 同一个变量，等待第六轮收成 token）。
@@ -124,7 +136,7 @@ async function bootstrap() {
     return
   }
 
-  if (new URLSearchParams(window.location.search).get('view') === 'ops-review') {
+  if (params.get('view') === 'ops-review') {
     const [{ OpsReviewPage }, { AuthGate }] = await Promise.all([
       import('./features/ops-review/OpsReviewPage.tsx'), import('./auth/AuthGate.tsx'),
     ])

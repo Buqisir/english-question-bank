@@ -42,6 +42,12 @@
   background: var(--eqb-color-bg);
 }
 
+.notebook-page--shared {
+  --desk-ink: var(--eqb-color-text);
+  --desk-muted: var(--eqb-color-text-muted);
+  --desk-border: var(--eqb-color-border);
+}
+
 .notebook-page > .topbar,
 .notebook-shell {
   box-sizing: border-box;
@@ -190,6 +196,13 @@
 .notebook-dialog-fields {
   display: grid;
   gap: var(--eqb-space-4);
+}
+
+.notebook-share-qr {
+  display: block;
+  justify-self: center;
+  max-inline-size: 100%;
+  height: auto;
 }
 
 .notebook-pick-list {
