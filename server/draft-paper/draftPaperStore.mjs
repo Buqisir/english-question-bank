@@ -1,4 +1,4 @@
-import { groupHidden, paperHidden, publicationNotFound, requireReadablePublication } from '../paper-canonical/visibility.mjs'
+import { groupHidden, matchesReadablePublication, paperHidden, publicationNotFound, requestPublicationReader, requireReadablePublication } from '../paper-canonical/visibility.mjs'
 // draft-desk-b step4 (SW-5 retirement, plan.md "步4"): the Vivliostyle CLI
 // export line that used to live in exportDraftPaperPdf below (execFileSync +
 // mkdtempSync + copyFileSync + a scratch tempdir under `exportDir`) is gone —
@@ -898,7 +898,7 @@ export function createDraftPaperStore({
     if (!draftPaper.items.length) return ''
     const input = buildDraftPaperExportInput(draftPaper, { questionNumberStart: draftPaper.questionNumberStart ?? 1, ...exportOptions })
     if (!input.items.length) return ''
-    const exportItems = resolveDraftExportItems(input).filter((item) =>
+    const exportItems = (exportOptions.exportItems ?? resolveDraftExportItems(input)).filter((item) =>
       exportOptions.includeListening !== false || item.detail.groupType !== 'listening')
     if (!exportItems.length) return ''
     const canonicalConsumption =
@@ -967,13 +967,11 @@ export function createDraftPaperStore({
     })
   }
 
-  function resolveDraftCanonicalConsumption(draftPaper) {
+  function resolveDraftCanonicalConsumption(draftPaper, exportItems) {
     if (!resolveCanonicalConsumption) return null
-    const input = buildDraftPaperExportInput(draftPaper)
-    const exportItems = resolveDraftExportItems(input)
     return resolveCanonicalConsumption({
       consumerId: 'print_pdf',
-      items: exportItems,
+      items: exportItems ?? resolveDraftExportItems(buildDraftPaperExportInput(draftPaper)),
     })
   }
 
@@ -1671,6 +1669,7 @@ export function createDraftPaperStore({
       userDb.close()
     }
     return { body: pagination.pdfBytes, fileName, outputPath: '', draftPaper, reusedRecent: pagination.reused === true,
+      sourcePublications: pagination.sourcePublications,
       fontSizePt: pagination.fontSizePt,
       crossingGroupCount: pagination.crossingGroupIds?.length ?? 0,
       splitOptionBankCount: pagination.splitOptionBankCount ?? 0 }
@@ -1761,14 +1760,14 @@ export function createDraftPaperStore({
       if (draftPaper.items.some(item => item.groupMissing)) {
         throw Object.assign(new Error('选中的题组已缺失，不能生成不完整产品'), { code: 'PRODUCT_GROUP_MISSING' })
       }
-      const canonicalConsumption = exactConsumption || resolveDraftCanonicalConsumption(draftPaper)
+      const allExportItems = resolveDraftExportItems(buildDraftPaperExportInput(draftPaper))
+      const canonicalConsumption = exactConsumption || resolveDraftCanonicalConsumption(draftPaper, allExportItems)
       if (!canonicalConsumption) throw Object.assign(new Error('选中的题组没有完整 Canonical 来源'), { code: 'PRODUCT_NO_CANONICAL' })
       const sourceByPaper = new Map()
-      const selected = draftPaper.items.filter(item => edition === 'answerOnly' || edition === 'largeComplete'
-        || item.questionGroup?.groupType !== 'listening')
-      if (!selected.length) throw Object.assign(new Error('此产品没有可导出的题组'), { code: 'PRODUCT_ONLY_LISTENING' })
-      const exportItems = resolveDraftExportItems(buildDraftPaperExportInput(draftPaper))
-        .filter(item => selected.some(selected => selected.groupId === item.detail.id))
+      const exportItems = allExportItems.filter(({ detail }) => edition === 'answerOnly' || edition === 'largeComplete'
+        || detail.groupType !== 'listening')
+      if (!exportItems.length) throw Object.assign(new Error('此产品没有可导出的题组'), { code: 'PRODUCT_ONLY_LISTENING' })
+      const selected = draftPaper.items.filter(item => exportItems.some(({ detail }) => detail.id === item.groupId))
       if (edition === 'answerOnly') {
         for (const item of exportItems) {
           const source = canonicalSourceConsumptionForGroup(canonicalConsumption, item.detail.id)
@@ -1776,10 +1775,10 @@ export function createDraftPaperStore({
             readSourceReferencePublication({ db: bankDb, paperAssetsDir, consumption: source }))
         }
       } else {
-        const listening = selected.filter(item => item.questionGroup?.groupType === 'listening')
+        const listening = exportItems.filter(({ detail }) => detail.groupType === 'listening')
         studentProductPolicy(edition, listening.length)
         if (edition === 'largeComplete' && new Set(listening.map(item =>
-          canonicalSourceConsumptionForGroup(canonicalConsumption, item.groupId).paperId)).size !== 1) {
+          canonicalSourceConsumptionForGroup(canonicalConsumption, item.detail.id).paperId)).size !== 1) {
           throw Object.assign(new Error('大字完整版需要同一源卷完整的两个听力题组'), { code: 'LISTENING_PAIR_SAME_SOURCE' })
         }
       }
@@ -1834,9 +1833,26 @@ export function createDraftPaperStore({
 
   async function renderPaperProduct(draftPaper, bankDb, edition, { exactConsumption = null, cache = true } = {}) {
       const prepared = preparePaperProduct(draftPaper, bankDb, edition, { exactConsumption })
-      const { canonicalConsumption, selected, sourceByPaper } = prepared
+      const { canonicalConsumption, selected, exportItems, sourceByPaper } = prepared
+      // Product membership and source identity come from the inputs to this render.
+      // In particular, a no-listening edition can omit an entire source paper.
+      const sourceBindings = exportItems.map(({ detail }) => {
+        const consumption = canonicalSourceConsumptionForGroup(canonicalConsumption, detail.id)
+        const source = immutablePublicationSourceForConsumption(consumption)
+        return source?.paperId === detail.paperId && selectedFamilyContractIdForGroup({ consumption, groupId: detail.id })
+          ? source : null
+      })
+      const sources = [...new Set(sourceBindings.filter(Boolean))]
+        .map(({ paperId, versionName, publicationDigest }) => ({ paperId, versionName, publicationDigest }))
+      const sourcePublications = sourceBindings.includes(null) ? null : sources
+      const reader = requestPublicationReader()
+      if (reader && sources.some(source => !matchesReadablePublication(reader, source)
+        || (!exactConsumption && reader.resolveReadablePublication(source.paperId)?.version_name !== source.versionName))) {
+        throw publicationNotFound()
+      }
       const signature = draftPaperPaginationSignature(draftPaper, edition, JSON.stringify({
         canonical: consumptionSignature(canonicalConsumption),
+        sourcePublications,
         references: [...sourceByPaper].map(([paperId, source]) => [paperId, source?.commitment]),
       }))
       const cacheKey = draftPaginationCacheKey(draftPaper.id, edition)
@@ -1849,7 +1865,7 @@ export function createDraftPaperStore({
         rendered = await renderPaginatedPaper(buildAnswerOnlyProductHtml(draftPaper, prepared))
       } else {
         const html = buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
-          includeListening: edition === 'largeComplete', canonicalConsumption })
+          includeListening: edition === 'largeComplete', canonicalConsumption, exportItems })
         const groupIds = selected.map(item => item.groupId)
         let explicit = null
         if (ownsCompletePaperOpening(canonicalConsumption, groupIds)) {
@@ -1868,7 +1884,7 @@ export function createDraftPaperStore({
       const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, {
         groupIds: edition === 'answerOnly' ? null : groupIds, pageCount: rendered.pageCount,
       })
-      const result = { ...rendered, paginatedHtml, signature, edition }
+      const result = { ...rendered, paginatedHtml, signature, edition, sourcePublications }
       if (cache) draftPaginationCacheSet(cacheKey, result)
       return { ...result, draftPaper, reused: false, pageBreakSuggestions: edition === 'answerOnly' ? []
         : derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm }) }

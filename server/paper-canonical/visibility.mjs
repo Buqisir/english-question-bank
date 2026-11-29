@@ -83,15 +83,20 @@ export function createPublicationReader(db, actor, onStaffRead = () => {}) {
   }
 }
 
-export function requestPublicationReader() {
+export function requestPublicationReader({ refresh = false } = {}) {
   const request = publicationRequest.getStore()
   if (!request) return null
-  if (!request.reader) {
-    request.db = request.openDatabase()
+  if (!request.reader || refresh) {
+    request.db ??= request.openDatabase()
     request.reader = createPublicationReader(request.db, request.actor,
       () => request.response.setHeader('cache-control', 'private, no-store'))
   }
   return request.reader
+}
+
+export function matchesReadablePublication(reader, { paperId, versionName, publicationDigest }) {
+  return Boolean(reader && versionName && publicationDigest
+    && reader.resolveReadablePublication(paperId, versionName)?.publication_digest === publicationDigest)
 }
 
 export function paperHidden(id) {

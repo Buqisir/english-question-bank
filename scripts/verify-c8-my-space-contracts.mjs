@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
+import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publication.mjs'
+import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -116,7 +118,7 @@ assert('static route rejects invalid artifact id', mySpaceRoutes.includes("Inval
 // comment on exportDraftPaperPdf) — so this checks for that call instead, and
 // `reusedRecentPdf` (the response field surfacing whether that cache was hit)
 // stays exactly as-is (API surface unchanged).
-assert('save-to-space exports via exportDraftPaperPdf and surfaces reuse status', mySpaceRoutes.includes('exportDraftPaperPdf(userId, draftPaperId)') && mySpaceRoutes.includes('reusedRecentPdf'))
+assert('save-to-space exports via exportDraftPaperPdf and surfaces reuse status', mySpaceRoutes.includes('exportDraftPaperPdf(userId, draftPaperId, { edition })') && mySpaceRoutes.includes('reusedRecentPdf'))
 
 const moduleSource = read('server/my-space/mySpace.mjs')
 assert('My Space module writes PDF to disk', moduleSource.includes('writeFileSync(filePath, body)'))
@@ -209,12 +211,19 @@ try {
   assert('renameMySpaceFolder updates name', renamed.name === '高三二轮')
 
   const body = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Page >>\nendobj\n2 0 obj\n<< /Type /Page >>\nendobj\n%%EOF')
+  const source = { paperId: 'paper-fixture', versionName: 'v1', publicationDigest: `sha256:${'a'.repeat(64)}` }
+  ensureCanonicalPublicationDatabaseShape(db)
+  db.prepare(`INSERT INTO canonical_paper_publications
+    (paper_id, version_name, source_asset_version, publication_digest, is_current) VALUES (?, ?, 1, ?, 1)`)
+    .run(source.paperId, source.versionName, source.publicationDigest)
+  const readArtifact = action => withPublicationReader(null, () => ({ prepare: sql => db.prepare(sql), close() {} }), {}, action)
   const artifact = mySpace.saveMySpaceArtifact(db, USER_ID, {
     filesRoot,
     draftPaper: { id: 'draft-1', title: '0523 英语草稿卷' },
     folderId: folder.id,
     fileName: '0523 学生卷.pdf',
     pdfBody: body,
+    sourcePublications: [source],
   })
   assert('saveMySpaceArtifact returns artifact id', /^artifact-/.test(artifact.id))
   assert('saveMySpaceArtifact returns static pdf URL', artifact.fileUrl === `/user-space/files/${artifact.id}.pdf`)
@@ -225,7 +234,7 @@ try {
   assert('artifact file exists on disk', existsSync(row.file_path))
   assert('artifact row does not store PDF body column', !Object.keys(row).some((key) => /blob|body/i.test(key)))
 
-  const download = mySpace.resolveMySpaceArtifactForDownload(db, USER_ID, filesRoot, artifact.id)
+  const download = await readArtifact(() => mySpace.resolveMySpaceArtifactForDownload(db, USER_ID, filesRoot, artifact.id))
   assert('resolveMySpaceArtifactForDownload returns body', Buffer.isBuffer(download?.body) && download.body.length === body.length)
   const downloadWrongUser = mySpace.resolveMySpaceArtifactForDownload(db, 'someone-else', filesRoot, artifact.id)
   assert('resolveMySpaceArtifactForDownload scopes by userId (cross-user = null)', downloadWrongUser === null)
@@ -249,7 +258,7 @@ try {
   assert('deleteMySpaceFolder blocks non-empty folders', blockedFolderDelete)
 
   db.prepare("UPDATE draft_papers SET status = 'deleted' WHERE id = 'draft-1'").run()
-  const afterSourceGone = mySpace.listMySpace(db, USER_ID, { folderId: folder.id }).artifacts[0]
+  const afterSourceGone = await readArtifact(() => mySpace.listMySpace(db, USER_ID, { folderId: folder.id }).artifacts[0])
   assert('artifact survives source draft deletion', afterSourceGone.sourceDraftExists === false && existsSync(row.file_path))
 
   mySpace.deleteMySpaceArtifact(db, USER_ID, filesRoot, artifact.id)

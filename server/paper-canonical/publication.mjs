@@ -1938,6 +1938,7 @@ function validateConsumptionPublication({
     mediaArtifacts: canonicalMediaArtifacts(validated),
     publicationSource: Object.freeze({
       paperId: manifest.paperId,
+      versionName: ref.versionName,
       sourceAssetVersion: ref.sourceAssetVersion,
       publicationDigest: manifest.publicationDigest,
       authorityRef: Object.freeze(structuredClone(manifest.authority)),

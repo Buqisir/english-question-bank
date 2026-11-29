@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { matchesReadablePublication, publicationNotFound, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 
 // M0-4 user data isolation (docs/cuts/m0-4-user-scope/plan.md decisions 4-6):
 // new-form shape only. my_space_folders.name is per-user unique (UNIQUE(user_id,
@@ -29,6 +30,7 @@ export function ensureMySpaceDatabaseShape(db) {
       file_path TEXT NOT NULL,
       artifact_type TEXT NOT NULL DEFAULT 'student-paper' CHECK (artifact_type IN ('student-paper')),
       source_draft_paper_id TEXT NOT NULL,
+      source_publications_json TEXT,
       page_count INTEGER NOT NULL DEFAULT 0,
       generated_at TEXT NOT NULL DEFAULT (datetime('now')),
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -37,6 +39,9 @@ export function ensureMySpaceDatabaseShape(db) {
     CREATE INDEX IF NOT EXISTS idx_my_space_artifacts_folder ON my_space_artifacts(folder_id, generated_at);
     CREATE INDEX IF NOT EXISTS idx_my_space_artifacts_draft ON my_space_artifacts(source_draft_paper_id);
   `)
+  if (!db.prepare('PRAGMA table_info(my_space_artifacts)').all().some(column => column.name === 'source_publications_json')) {
+    db.exec('ALTER TABLE my_space_artifacts ADD COLUMN source_publications_json TEXT')
+  }
 }
 
 export function ensureMySpaceFilesRoot(filesRoot) {
@@ -122,36 +127,36 @@ function studentLabelSelectExpr(db) {
   return hasColumn ? 'dp.student_label' : 'NULL'
 }
 
+function validSourcePublications(sources) {
+  return Array.isArray(sources) && sources.length > 0 && sources.every(source =>
+    typeof source?.paperId === 'string' && source.paperId.length > 0
+    && typeof source.versionName === 'string' && /^v[1-9]\d*$/.test(source.versionName)
+    && typeof source.publicationDigest === 'string' && /^sha256:[a-f0-9]{64}$/.test(source.publicationDigest))
+}
+
+function artifactSourcesReadable(row) {
+  // SQL NULL (or an old schema without the column) covers pre-soft-publication files.
+  if (row.source_publications_json == null) return true
+  let sources
+  try {
+    sources = JSON.parse(row.source_publications_json)
+  } catch {
+    return false
+  }
+  if (!validSourcePublications(sources)) return false
+  const reader = requestPublicationReader()
+  return sources.every(source => matchesReadablePublication(reader, source))
+}
+
 export function listMySpace(db, userId, { folderId = null } = {}) {
   requireUserId(userId)
-  const folders = db
-    .prepare(
-      `
-      SELECT f.*, COUNT(a.id) AS artifact_count
-      FROM my_space_folders f
-      LEFT JOIN my_space_artifacts a ON a.folder_id = f.id AND a.user_id = f.user_id
-      WHERE f.user_id = ?
-      GROUP BY f.id
-      ORDER BY f.updated_at DESC, f.created_at DESC
-      `,
-    )
-    .all(userId)
-    .map((row) => rowToFolder(row, Number(row.artifact_count || 0)))
-
-  const params = [userId]
-  let where = 'WHERE a.user_id = ?'
-  if (folderId) {
-    where += ' AND a.folder_id = ?'
-    params.push(folderId)
-  }
-
   // PA SW-3 (plan.md decision 3): both sides of the LEFT JOIN are scoped
   // (a.user_id = ? via the WHERE above, dp.user_id = a.user_id here) as an
   // explicit belt-and-suspenders — normal-path artifacts only ever point at a
   // same-user draft, but without this, a cross-user artifact whose
   // source_draft_paper_id happens to collide with another user's draft id could
   // make source_draft_exists misreport true.
-  const artifacts = db
+  const visibleRows = db
     .prepare(
       `
       SELECT
@@ -161,12 +166,19 @@ export function listMySpace(db, userId, { folderId = null } = {}) {
         CASE WHEN dp.id IS NULL THEN 0 ELSE 1 END AS source_draft_exists
       FROM my_space_artifacts a
       LEFT JOIN draft_papers dp ON dp.id = a.source_draft_paper_id AND dp.status = 'active' AND dp.user_id = a.user_id
-      ${where}
+      WHERE a.user_id = ?
       ORDER BY a.generated_at DESC, a.created_at DESC
       `,
     )
-    .all(...params)
-    .map(rowToArtifact)
+    .all(userId)
+    .filter(artifactSourcesReadable)
+  const artifactCounts = new Map()
+  for (const row of visibleRows) {
+    if (row.folder_id) artifactCounts.set(row.folder_id, (artifactCounts.get(row.folder_id) || 0) + 1)
+  }
+  const folders = db.prepare('SELECT * FROM my_space_folders WHERE user_id = ? ORDER BY updated_at DESC, created_at DESC')
+    .all(userId).map(row => rowToFolder(row, artifactCounts.get(row.id) || 0))
+  const artifacts = visibleRows.filter(row => !folderId || row.folder_id === folderId).map(rowToArtifact)
 
   return { folders, artifacts }
 }
@@ -191,8 +203,9 @@ export function renameMySpaceFolder(db, userId, folderId, input) {
   if (!name) throw new Error('文件夹名称不能为空')
   const current = db.prepare('SELECT * FROM my_space_folders WHERE id = ? AND user_id = ?').get(folderId, userId)
   if (!current) throw new Error('文件夹不存在')
-  const count = db.prepare('SELECT COUNT(*) AS count FROM my_space_artifacts WHERE folder_id = ? AND user_id = ?').get(folderId, userId)?.count || 0
-  if (current.name === name) return rowToFolder(current, Number(count))
+  const count = db.prepare('SELECT source_publications_json FROM my_space_artifacts WHERE folder_id = ? AND user_id = ?')
+    .all(folderId, userId).filter(artifactSourcesReadable).length
+  if (current.name === name) return rowToFolder(current, count)
 
   let result
   try {
@@ -202,7 +215,7 @@ export function renameMySpaceFolder(db, userId, folderId, input) {
     throw error
   }
   if (result.changes === 0) throw new Error('文件夹不存在')
-  return rowToFolder(db.prepare('SELECT * FROM my_space_folders WHERE id = ? AND user_id = ?').get(folderId, userId), Number(count))
+  return rowToFolder(db.prepare('SELECT * FROM my_space_folders WHERE id = ? AND user_id = ?').get(folderId, userId), count)
 }
 
 export function deleteMySpaceFolder(db, userId, folderId) {
@@ -227,6 +240,7 @@ export function saveMySpaceArtifact(db, userId, {
   filesRoot,
   draftPaper,
   pdfBody,
+  sourcePublications,
   folderId = null,
   fileName,
   sourcePdfPath = '',
@@ -239,6 +253,13 @@ export function saveMySpaceArtifact(db, userId, {
   if (selectedFolderId) {
     const folder = db.prepare('SELECT id FROM my_space_folders WHERE id = ? AND user_id = ?').get(selectedFolderId, userId)
     if (!folder) throw new Error('文件夹不存在')
+  }
+  if (!validSourcePublications(sourcePublications)) throw new Error('缺少 PDF 来源版本')
+  // Rendering can await Chromium. Recheck the exact result against fresh
+  // visibility before committing the bytes and their source bindings together.
+  const reader = requestPublicationReader({ refresh: true })
+  if (reader && !sourcePublications.every(source => matchesReadablePublication(reader, source))) {
+    throw publicationNotFound()
   }
 
   const id = `artifact-${randomUUID()}`
@@ -254,11 +275,12 @@ export function saveMySpaceArtifact(db, userId, {
       `
       INSERT INTO my_space_artifacts (
         id, user_id, folder_id, title, file_name, file_path, artifact_type,
-        source_draft_paper_id, page_count, generated_at
+        source_draft_paper_id, source_publications_json, page_count, generated_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, 'student-paper', ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, 'student-paper', ?, ?, ?, ?)
       `,
-    ).run(id, userId, selectedFolderId, finalFileName.replace(/\.pdf$/i, ''), finalFileName, filePath, draftPaper.id, pageCount, generatedAt)
+    ).run(id, userId, selectedFolderId, finalFileName.replace(/\.pdf$/i, ''), finalFileName, filePath,
+      draftPaper.id, JSON.stringify(sourcePublications), pageCount, generatedAt)
   } catch (error) {
     rmSync(filePath, { force: true })
     throw error
@@ -295,7 +317,7 @@ export function deleteMySpaceArtifact(db, userId, filesRoot, artifactId) {
 export function resolveMySpaceArtifactForDownload(db, userId, filesRoot, artifactId) {
   requireUserId(userId)
   const row = db.prepare('SELECT * FROM my_space_artifacts WHERE id = ? AND user_id = ?').get(artifactId, userId)
-  if (!row) return null
+  if (!row || !artifactSourcesReadable(row)) return null
   const filePath = resolveMySpaceArtifactPath(filesRoot, row.file_path)
   if (!existsSync(filePath) || statSync(filePath).isDirectory()) return null
   return {

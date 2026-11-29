@@ -15,6 +15,7 @@ function routeError(error) {
 }
 
 function sendMySpaceArtifactStatic(response, urlPath, context) {
+  response.setHeader('cache-control', 'private, no-store')
   const match = urlPath.match(/^\/user-space\/files\/([^/]+)\.pdf$/)
   if (!match) {
     context.sendJson(response, 400, { error: 'Invalid user-space path' })
@@ -63,6 +64,7 @@ export function createMySpaceRoutes() {
     }),
 
     defineRoute('GET', /^\/api\/my-space$/, ({ response, url, context }) => {
+      response.setHeader('cache-control', 'private, no-store')
       const userId = context.resolveDataUserId(context)
       const db = context.openUserDatabase({ readOnly: true })
       try {
@@ -73,6 +75,7 @@ export function createMySpaceRoutes() {
     }),
 
     defineRoute('GET', /^\/api\/my-space\/folders$/, ({ response, context }) => {
+      response.setHeader('cache-control', 'private, no-store')
       const userId = context.resolveDataUserId(context)
       const db = context.openUserDatabase({ readOnly: true })
       try {
@@ -84,6 +87,7 @@ export function createMySpaceRoutes() {
     }),
 
     defineRoute('GET', /^\/api\/my-space\/artifacts$/, ({ response, url, context }) => {
+      response.setHeader('cache-control', 'private, no-store')
       const userId = context.resolveDataUserId(context)
       const db = context.openUserDatabase({ readOnly: true })
       try {
@@ -172,6 +176,7 @@ export function createMySpaceRoutes() {
             filesRoot: context.userSpaceFilesDir,
             draftPaper: result.draftPaper,
             pdfBody: result.body,
+            sourcePublications: result.sourcePublications,
             sourcePdfPath: result.outputPath,
             folderId: input.folderId,
             fileName: input.fileName || result.fileName,

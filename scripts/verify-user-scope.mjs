@@ -260,7 +260,9 @@ function seedBankDatabaseWithConfirmedCanonicalGroups(dbPath, paperAssetsDir) {
     fixture.sourceAsset,
   )
   db.close()
-  return { groupIds }
+  return { groupIds, sourcePublication: {
+    paperId: asset.paper.paperId, versionName: published.versionName, publicationDigest: published.publicationDigest,
+  } }
 }
 
 function makeTempFixture(prefix) {
@@ -353,7 +355,7 @@ async function verifyOpenModeRegression() {
 
 async function verifyTwoUserIsolation() {
   const fixture = makeTempFixture('eqb-verify-user-scope-multi-')
-  const { groupIds: [, canonicalGrammarFillGroupId] } = seedBankDatabaseWithConfirmedCanonicalGroups(
+  const { groupIds: [, canonicalGrammarFillGroupId], sourcePublication } = seedBankDatabaseWithConfirmedCanonicalGroups(
     fixture.dbPath,
     fixture.paperAssetsDir,
   )
@@ -475,6 +477,7 @@ async function verifyTwoUserIsolation() {
         filesRoot: fixture.userSpaceRoot,
         draftPaper: { id: draftIdA, title: 'A\'s draft' },
         pdfBody: fakePdfBody,
+        sourcePublications: [sourcePublication],
         folderId: folderA.json.folder.id,
         fileName: 'A-draft.pdf',
       })
@@ -514,6 +517,7 @@ async function verifyTwoUserIsolation() {
         filesRoot: fixture.userSpaceRoot,
         draftPaper: { id: draftIdB, title: 'B\'s draft' },
         pdfBody: Buffer.from('%PDF-1.4\n%%EOF'),
+        sourcePublications: [sourcePublication],
         folderId: folderA.json.folder.id,
         fileName: 'B-misfile.pdf',
       })
@@ -867,6 +871,8 @@ async function verifyMigration() {
       assert('3. v2 migration: my_space_folders has user_id column', folderCols.includes('user_id'))
       const artifactCols = db.prepare('PRAGMA table_info(my_space_artifacts)').all().map((row) => row.name)
       assert('3. v2 migration: my_space_artifacts has user_id column', artifactCols.includes('user_id'))
+      const migratedArtifact = db.prepare("SELECT * FROM my_space_artifacts WHERE id = 'mig-a1'").get()
+      assert('3. v2 migration: historical PDF retains NULL source publications', migratedArtifact?.source_publications_json === null)
 
       const draftRows = db.prepare('SELECT id, user_id, current_marker FROM draft_papers ORDER BY id').all()
       assert('3. v2 migration: existing draft rows backfilled to user_id=local', draftRows.every((row) => row.user_id === 'local'), JSON.stringify(draftRows))

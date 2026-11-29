@@ -54,7 +54,9 @@ try {
   assert.equal(result.ok, true)
   const setVisibility = db.prepare('UPDATE canonical_paper_publications SET visibility = ? WHERE paper_id = ?')
   setVisibility.run('staff', paperId)
-  const ref = db.prepare('SELECT publication_digest FROM canonical_paper_publications WHERE paper_id = ?').get(paperId)
+  const publicationRef = id => ({ ...db.prepare(`SELECT paper_id AS paperId, version_name AS versionName,
+    publication_digest AS publicationDigest FROM canonical_paper_publications WHERE paper_id = ? AND is_current = 1`).get(id) })
+  const source = publicationRef(paperId)
   const reading = Object.values(projection.paperAsset.content.groups).find(group => group.groupType === 'reading')
   const groupId = reading.groupId
   const traceLog = path.join(directory, 'audit.jsonl')
@@ -93,10 +95,10 @@ try {
   }
   await startApi()
 
-  async function check(headers, route, status, { method = 'GET', body, range, cacheControl } = {}) {
+  async function check(headers, route, status, { body, method = body ? 'POST' : 'GET', range, cacheControl } = {}) {
     const response = await fetch(`http://127.0.0.1:${port}${route}`, {
       headers: { ...headers, ...(range && { range }), ...(body && { 'content-type': 'application/json' }) },
-      method: body ? 'POST' : method, body: body && JSON.stringify(body),
+      method, body: body && JSON.stringify(body),
     })
     const text = await response.text()
     assert.equal(response.status, status, `${route} ${text.slice(0, 250)}`)
@@ -129,7 +131,7 @@ try {
     assert.equal(JSON.parse(await check(headers, '/api/paper-sets', 200)).paperSets.some(set => set.id === 'probe'), visible)
     await check(headers, '/api/paper-sets/probe', status)
     for (const edition of ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly']) {
-      await check(headers, `/api/exports/papers/${paperId}/pdf?edition=${edition}&publicationDigest=${ref.publication_digest}`, status)
+      await check(headers, `/api/exports/papers/${paperId}/pdf?edition=${edition}&publicationDigest=${source.publicationDigest}`, status)
     }
     await check(headers, `/paper-assets/${paperId}/latest/paper-asset.json`, status)
     await check(headers, `/paper-assets/${paperId}/latest/listening/playback.mp3`, visible ? 206 : 404, {
@@ -192,13 +194,73 @@ try {
   await check(bearer, `/api/agent/v1/papers/${paperId}`, 404)
   await check(owner, `/api/draft-papers/${draft}/pdf-editions`, 200)
   const preview = `/api/draft-papers/${draft}/print-html?edition=largeNoListening`
+  const mixed = JSON.parse(await check(owner, '/api/draft-papers/current/items', 201,
+    { body: { groupId: publicPaper.groupIds[0] } })).draftPaper
+  assert.equal(mixed.id, draft)
+  const folder = JSON.parse(await check({ ...owner }, '/api/my-space/folders', 201,
+    { body: { name: 'Saved PDFs' } })).folder
+  const save = () => check(owner, '/api/my-space/artifacts', 201, {
+    body: { draftPaperId: draft, edition: 'largeNoListening', folderId: folder.id },
+  }).then(JSON.parse)
+  const first = await save()
+  assert.equal(first.reusedRecentPdf, false)
   await check(owner, preview, 200)
+  const saved = await save()
+  assert.equal(saved.reusedRecentPdf, true)
+  const artifactRow = users.prepare('SELECT * FROM my_space_artifacts WHERE id = ?')
+  const savedRow = artifactRow.get(saved.artifact.id)
+  assert.deepEqual(JSON.parse(savedRow.source_publications_json), [source, publicationRef(publicPaper.paperId)])
+  assert.equal(artifactRow.get(first.artifact.id).source_publications_json, savedRow.source_publications_json)
+  await check({ ...owner }, `/api/my-space/artifacts/${first.artifact.id}`, 200, { method: 'DELETE' })
+  assert.match(await check(owner, saved.artifact.fileUrl, 200), /^%PDF-/)
+  await check(member, saved.artifact.fileUrl, 404, { cacheControl: 'private, no-store' })
+
+  const legacyPdfPath = path.join(directory, 'space', 'artifact-legacy.pdf')
+  writeFileSync(legacyPdfPath, '%PDF-1.4\n%%EOF')
+  users.prepare(`INSERT INTO my_space_artifacts (id, user_id, folder_id, title, file_name, file_path, source_draft_paper_id)
+    VALUES ('artifact-legacy', ?, ?, 'Legacy PDF', 'legacy.pdf', ?, ?)`)
+    .run(savedRow.user_id, folder.id, legacyPdfPath, draft)
+  const staffItem = mixed.items.find(item => item.groupId === groupId)
+  await check({ ...owner }, `/api/draft-papers/${draft}/items/${staffItem.id}`, 200, { method: 'DELETE' })
+
+  async function verifySavedPdf(visible, sourceDraftExists = true) {
+    const headers = { ...owner }
+    const cache = { cacheControl: 'private, no-store' }
+    const list = JSON.parse(await check(headers, `/api/my-space?folderId=${folder.id}`, 200, cache))
+    assert.equal(list.artifacts.some(artifact => artifact.id === saved.artifact.id), visible)
+    assert.ok(list.artifacts.every(artifact => artifact.sourceDraftExists === sourceDraftExists))
+    assert.equal(list.folders[0].artifactCount, visible ? 2 : 1)
+    assert.deepEqual(JSON.parse(await check(headers, '/api/my-space/artifacts', 200, cache)).artifacts, list.artifacts)
+    assert.deepEqual(JSON.parse(await check(headers, '/api/my-space/folders', 200, cache)).folders, list.folders)
+    assert.ok(list.artifacts.some(artifact => artifact.id === 'artifact-legacy'))
+    await check(headers, saved.artifact.fileUrl, visible ? 200 : 404, cache)
+    await check(headers, '/user-space/files/artifact-legacy.pdf', 200, cache)
+  }
+  await verifySavedPdf(true)
+  db.prepare('UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?').run(paperId)
+  db.prepare(`INSERT INTO canonical_paper_publications
+    (paper_id, version_name, source_asset_version, publication_digest, is_current, visibility)
+    VALUES (?, 'v99', 99, 'newer-public-version', 1, 'public')`).run(paperId)
+  await verifySavedPdf(true)
+  users.prepare("UPDATE users SET role = 'member' WHERE id = ?").run(savedRow.user_id)
+  await verifySavedPdf(false)
+  users.prepare("UPDATE users SET role = 'owner' WHERE id = ?").run(savedRow.user_id)
+  db.prepare("DELETE FROM canonical_paper_publications WHERE paper_id = ? AND version_name = 'v99'").run(paperId)
+  db.prepare('UPDATE canonical_paper_publications SET is_current = 1 WHERE paper_id = ?').run(paperId)
+  db.prepare("UPDATE canonical_paper_publications SET publication_digest = 'mismatch' WHERE paper_id = ?").run(paperId)
+  await verifySavedPdf(false)
+  db.prepare('UPDATE canonical_paper_publications SET publication_digest = ? WHERE paper_id = ?').run(source.publicationDigest, paperId)
+  await check(owner, '/api/draft-papers/current/items', 201, { body: { groupId } })
   setVisibility.run('withdrawn', paperId)
+  await verifySavedPdf(false)
   for (const actor of [member, owner]) await verify(actor, false)
   for (const route of ['pagination', 'print-html?edition=largeNoListening']) {
     await check(owner, `/api/draft-papers/${draft}/${route}`, 404)
   }
+  users.prepare("UPDATE draft_papers SET status = 'deleted', current_marker = 0 WHERE id = ?").run(draft)
+  await verifySavedPdf(false, false)
   setVisibility.run('public', paperId)
+  await verifySavedPdf(true, false)
   await verify(member, true)
   await check(bearer, `/api/agent/v1/papers/${paperId}`, 200)
   const archive = path.join(assets, paperId, 'versions/v2')
@@ -224,7 +286,7 @@ try {
         assert.equal(row, undefined)
         db.prepare(`INSERT INTO canonical_paper_publications
           (paper_id,version_name,source_asset_version,publication_digest,is_current,visibility)
-          VALUES (?,'v1',1,?,1,'staff')`).run(id, ref.publication_digest)
+          VALUES (?,'v1',1,?,1,'staff')`).run(id, source.publicationDigest)
         return row
       } }
     },
@@ -299,6 +361,7 @@ try {
   } finally { lease.release() }
   console.log('PASS migration under compatibility lock, legacy and pending assets, point query plans and dictionary examples')
   console.log('PASS publication read gate across discovery, search, canonical, drafts, products, token catalog and audio')
+  console.log('PASS saved PDF binds cached multi-source render and rechecks archive visibility, digest and account role')
 } finally {
   if (child && child.exitCode === null && child.signalCode === null) {
     const exited = once(child, 'exit')
