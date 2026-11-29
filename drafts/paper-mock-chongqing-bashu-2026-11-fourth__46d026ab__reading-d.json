@@ -1,0 +1,793 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-d": {
+      "overview": "Glassdoor 调查显示，多数 Z 世代不愿为管理岗本身而往上爬，却渴望指导、看重灵活，并把热情投入副业。文章由此说明，Z 世代正在重新定义职业成功：既要经济保障，也要个人成就感。",
+      "fullTranslationZh": "Z 世代正在改变职场规则，其结果正在重新定义 2025 年职业成功的样子。根据 Glassdoor 的一份新报告，“职业极简主义”是这一转变的核心。\n在 Glassdoor 对 1000 多名美国职场人士的调查中，高达 68% 的 Z 世代受访者表示，要不是为了薪水或头衔，他们不会去争取管理职位。这表明他们拒绝前几代人推崇的传统企业晋升之路，并认为管理岗有点像一只“有毒的圣杯”。\n不过，这项调查与 Glassdoor 收集的其他数据有些出入。该公司首席经济学家 Daniel Zhao 告诉《财富》杂志，此前的一份报告发现，Z 世代进入管理层的比例与前几代人相同。“管理岗并不适合每个人，这没关系，”他说，“但它仍被视为攀登职业阶梯的最佳途径。”\n新调查表明，管理岗如今被看作职业阶梯上的一步，而不是本身就有价值的东西。Z 世代以“理性的怀疑”看待人生中的传统里程碑。他们渴望得到指导，欢迎在办公室里协作，但也希望抛弃朝九晚五的观念，拥抱灵活性。\n既然 Z 世代并非缺乏抱负，却又对企业管理岗兴趣不大，那么他们的干劲去了哪里？报告援引哈里斯民调的结果：57% 的 Z 世代目前有副业，而千禧一代和 X 世代的这一比例分别是 48% 和 31%。\n副业是 Z 世代身份认同的核心，为他们提供主业给不了的创意或社会行动的出口。对许多人来说，“正职”只是为“热爱的项目”提供资金——正如一位 Glassdoor 社区成员所说：“我总开玩笑说我可不梦想着干活……要是人们真的热爱自己的工作，那份工作就不会付钱了。热爱是留给朝九晚五之后的‘五点到九点’的。”\nGlassdoor 发现，当 Z 世代真的走上管理岗位时，他们正在改写传统的做法。此刻，Z 世代正在重新思考在工作中取得成功意味着什么。他们并没有放弃抱负——而是把它转向那些兼顾经济保障和个人成就感的可持续职业道路。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-d-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:2",
+          "sourceText": "In Glassdoor’s survey of more than 1,000 U. S. professionals, a striking 68% of Gen Z respondents said they wouldn’t pursue management if it weren’t for paycheck or title, signaling a rejection of the traditional corporate climb favored by previous generations and a belief that management is something of a poisonous chalice (圣杯).",
+          "displayText": "In Glassdoor’s survey of more than 1,000 U. S. professionals, a striking 68% of Gen Z respondents said they wouldn’t pursue management if it weren’t for paycheck or title, signaling a rejection of the traditional corporate climb favored by previous generations and a belief that management is something of a poisonous chalice (圣杯).",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:35"
+          ],
+          "translationZh": "在 Glassdoor 对 1000 多名美国职场人士的调查中，高达 68% 的 Z 世代受访者表示，要不是为了薪水或头衔，他们不会去争取管理职位。这表明他们拒绝前几代人推崇的传统企业晋升之路，并认为管理岗有点像一只“有毒的圣杯”。",
+          "analysisZh": "句首 In Glassdoor’s survey … 是状语，交代数据来源。主干是 a striking 68% of Gen Z respondents said（高达 68% 的 Z 世代受访者说），said 后接省略 that 的宾语从句：they wouldn’t pursue management if it weren’t for paycheck or title。if it weren’t for 是虚拟语气，意为“要不是因为”，整句意思是：要不是为了薪水或头衔，他们不会去争取管理岗。逗号后的 signaling 是现在分词短语，说明这一结果表明了什么，它带两个并列宾语：a rejection of the traditional corporate climb 和 a belief that …；favored by previous generations 是过去分词短语，修饰 the traditional corporate climb；that management is … 是同位语从句，说明 belief 的内容。",
+          "underlineRanges": [
+            {
+              "start": 62,
+              "end": 102,
+              "quote": "a striking 68% of Gen Z respondents said"
+            },
+            {
+              "start": 135,
+              "end": 170,
+              "quote": "if it weren’t for paycheck or title"
+            },
+            {
+              "start": 172,
+              "end": 193,
+              "quote": "signaling a rejection"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-d-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:7",
+          "sourceText": "They’re not rejecting ambition – they’re redirecting it toward sustainable career paths that prioritize both financial security and personal fulfillment.",
+          "displayText": "They’re not rejecting ambition – they’re redirecting it toward sustainable career paths that prioritize both financial security and personal fulfillment.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:35"
+          ],
+          "translationZh": "他们并没有放弃抱负——而是把它转向那些兼顾经济保障和个人成就感的可持续职业道路。",
+          "analysisZh": "破折号连接两个分句，构成“不是……而是……”的对照：They’re not rejecting ambition（他们并没有放弃抱负）—— they’re redirecting it（而是把它转了向），it 指 ambition。toward sustainable career paths 说转向哪里；that prioritize … 是定语从句，修饰 sustainable career paths；both … and … 连接两个并列宾语 financial security 和 personal fulfillment，说明这条路两样都要。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 30,
+              "quote": "They’re not rejecting ambition"
+            },
+            {
+              "start": 33,
+              "end": 55,
+              "quote": "they’re redirecting it"
+            },
+            {
+              "start": 104,
+              "end": 152,
+              "quote": "both financial security and personal fulfillment"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:1"
+              ],
+              "start": 0,
+              "end": 74,
+              "quote": "Z 世代正在改变职场规则，其结果正在重新定义 2025 年职业成功的样子。根据 Glassdoor 的一份新报告，“职业极简主义”是这一转变的核心。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:2"
+              ],
+              "start": 75,
+              "end": 191,
+              "quote": "在 Glassdoor 对 1000 多名美国职场人士的调查中，高达 68% 的 Z 世代受访者表示，要不是为了薪水或头衔，他们不会去争取管理职位。这表明他们拒绝前几代人推崇的传统企业晋升之路，并认为管理岗有点像一只“有毒的圣杯”。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:3"
+              ],
+              "start": 192,
+              "end": 325,
+              "quote": "不过，这项调查与 Glassdoor 收集的其他数据有些出入。该公司首席经济学家 Daniel Zhao 告诉《财富》杂志，此前的一份报告发现，Z 世代进入管理层的比例与前几代人相同。“管理岗并不适合每个人，这没关系，”他说，“但它仍被视为攀登职业阶梯的最佳途径。”"
+            },
+            {
+              "paragraphId": "zh-reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4"
+              ],
+              "start": 326,
+              "end": 425,
+              "quote": "新调查表明，管理岗如今被看作职业阶梯上的一步，而不是本身就有价值的东西。Z 世代以“理性的怀疑”看待人生中的传统里程碑。他们渴望得到指导，欢迎在办公室里协作，但也希望抛弃朝九晚五的观念，拥抱灵活性。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:5"
+              ],
+              "start": 426,
+              "end": 524,
+              "quote": "既然 Z 世代并非缺乏抱负，却又对企业管理岗兴趣不大，那么他们的干劲去了哪里？报告援引哈里斯民调的结果：57% 的 Z 世代目前有副业，而千禧一代和 X 世代的这一比例分别是 48% 和 31%。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:6"
+              ],
+              "start": 525,
+              "end": 676,
+              "quote": "副业是 Z 世代身份认同的核心，为他们提供主业给不了的创意或社会行动的出口。对许多人来说，“正职”只是为“热爱的项目”提供资金——正如一位 Glassdoor 社区成员所说：“我总开玩笑说我可不梦想着干活……要是人们真的热爱自己的工作，那份工作就不会付钱了。热爱是留给朝九晚五之后的‘五点到九点’的。”"
+            },
+            {
+              "paragraphId": "zh-reading-d-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:7"
+              ],
+              "start": 677,
+              "end": 785,
+              "quote": "Glassdoor 发现，当 Z 世代真的走上管理岗位时，他们正在改写传统的做法。此刻，Z 世代正在重新思考在工作中取得成功意味着什么。他们并没有放弃抱负——而是把它转向那些兼顾经济保障和个人成就感的可持续职业道路。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "reading-d-evidence-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:3",
+                "start": 0,
+                "end": 80,
+                "quote": "The survey, however, is somewhat at odds with other data collected by Glassdoor."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p3",
+                "start": 0,
+                "end": 31,
+                "quote": "不过，这项调查与 Glassdoor 收集的其他数据有些出入。"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-d-evidence-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4",
+                "start": 197,
+                "end": 225,
+                "quote": "They are hungry for coaching"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 60,
+                "end": 68,
+                "quote": "他们渴望得到指导"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-d-evidence-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:6",
+                "start": 0,
+                "end": 44,
+                "quote": "Side hustles are central to Gen Z’s identity"
+              },
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4",
+                "start": 322,
+                "end": 341,
+                "quote": "embrace flexibility"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p6",
+                "start": 0,
+                "end": 15,
+                "quote": "副业是 Z 世代身份认同的核心"
+              },
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 93,
+                "end": 98,
+                "quote": "拥抱灵活性"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-d-evidence-4",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:7",
+                "start": 275,
+                "end": 334,
+                "quote": "prioritize both financial security and personal fulfillment"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p7",
+                "start": 87,
+                "end": 99,
+                "quote": "兼顾经济保障和个人成就感"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-d-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:35"
+            ],
+            "selectedSentenceId": "sentence-reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:2",
+                "start": 0,
+                "end": 331,
+                "quote": "In Glassdoor’s survey of more than 1,000 U. S. professionals, a striking 68% of Gen Z respondents said they wouldn’t pursue management if it weren’t for paycheck or title, signaling a rejection of the traditional corporate climb favored by previous generations and a belief that management is something of a poisonous chalice (圣杯)."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p2",
+                "start": 0,
+                "end": 116,
+                "quote": "在 Glassdoor 对 1000 多名美国职场人士的调查中，高达 68% 的 Z 世代受访者表示，要不是为了薪水或头衔，他们不会去争取管理职位。这表明他们拒绝前几代人推崇的传统企业晋升之路，并认为管理岗有点像一只“有毒的圣杯”。"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-d-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:35"
+            ],
+            "selectedSentenceId": "sentence-reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:7",
+                "start": 182,
+                "end": 335,
+                "quote": "They’re not rejecting ambition – they’re redirecting it toward sustainable career paths that prioritize both financial security and personal fulfillment."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p7",
+                "start": 68,
+                "end": 108,
+                "quote": "他们并没有放弃抱负——而是把它转向那些兼顾经济保障和个人成就感的可持续职业道路。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先提出 Z 世代正在改写职场规则、核心是“职业极简主义”，再用调查数据和另一份报告的不同说法讨论他们对管理岗的态度，接着写他们把精力转向副业，最后总结他们并非放弃抱负，而是转向兼顾收入和成就感的职业道路。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:1",
+            "summary": "Z 世代正在改变职场规则，“职业极简主义”是这一转变的核心。",
+            "function": "引出话题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:2",
+            "summary": "68% 的 Z 世代受访者表示若非薪水或头衔不会去当管理者，显示他们拒绝传统晋升之路。",
+            "function": "用调查数据支撑话题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:3",
+            "summary": "Glassdoor 的其他数据显示 Z 世代进入管理层的比例与前几代相同，Daniel Zhao 认为管理仍是最佳晋升途径。",
+            "function": "提出另一种看法，让讨论更全面"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4",
+            "summary": "管理岗如今被看作晋升手段；Z 世代渴望指导、欢迎协作，同时想摆脱朝九晚五、拥抱灵活。",
+            "function": "解释调查的含义，描述 Z 世代的工作态度"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:5",
+            "summary": "Z 世代并不缺乏抱负，有副业的比例高于前几代。",
+            "function": "设问引出副业话题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:6",
+            "summary": "副业是 Z 世代身份认同的核心，为他们提供主业给不了的出口。",
+            "function": "说明副业对他们的意义"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:7",
+            "summary": "Z 世代并未放弃抱负，而是转向兼顾经济保障和个人成就感的可持续职业道路。",
+            "function": "总结全文，回答 Z 世代怎样定义成功"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:32": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "quotation"
+      },
+      "questionFocus": "弄清作者引用 Daniel Zhao 的话，是想和前面的调查形成怎样的关系。",
+      "stemTranslationZh": "第 3 段为什么引用 Daniel Zhao 的话？",
+      "locateBy": "stem",
+      "locateFindZh": "往前一句看他的话用来说明什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了引起人们对一个新概念的关注。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "“career minimalism” is at the heart of this shift",
+            "sourceEntity": "“career minimalism”",
+            "optionText": "To draw attention to a new concept.",
+            "optionEntity": "a new concept",
+            "explanation": "新概念“职业极简主义”（career minimalism）出自 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:1]] 的新报告；Zhao 的话没提它，讲的是另一份报告的数据。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:1",
+              "quote": "According to a new Glassdoor report, “career minimalism” is at the heart of this shift.",
+              "anchor": "新报告提出职业极简主义"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了证实这份报告的准确性。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "The survey, however, is somewhat at odds with other data collected by Glassdoor.",
+            "sourceHighlight": "at odds with",
+            "optionText": "To confirm the accuracy of the report.",
+            "optionHighlight": "confirm the accuracy",
+            "explanation": "Zhao 引的数据和新调查有出入（at odds with），是在说明新结论不一定全面，不是证实它准确。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:3",
+              "quote": "The survey, however, is somewhat at odds with other data collected by Glassdoor.",
+              "anchor": "调查与其他数据有出入"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了让人们意识到一个令人担忧的趋势。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Management is not for everybody, and that’s okay",
+            "sourceHighlight": "that’s okay",
+            "optionText": "To raise awareness of a worrying trend.",
+            "optionHighlight": "worrying trend",
+            "explanation": "Zhao 说管理岗不适合每个人，这没关系（that’s okay），语气平和；他的数据还说明 Z 世代照常进入管理层，谈不上令人担忧。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:3",
+              "quote": "“Management is not for everybody, and that’s okay,” he said, “but it is still seen as the best path for climbing the career ladder.”",
+              "anchor": "管理岗不适合每个人也没关系"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了对这项调查提供另一种视角。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:3",
+              "quote": "The survey, however, is somewhat at odds with other data collected by Glassdoor.",
+              "anchor": "调查与其他数据有出入"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:3",
+              "quote": "Daniel Zhao, chief economist for the company, told Fortune that an earlier report had found Gen Z entering the ranks of management at the same rates as older generations did.",
+              "anchor": "早前报告：Z 世代进入管理层比例相同"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Daniel Zhao",
+          "sourceRole": "stem",
+          "targetText": "Daniel Zhao, chief economist for the company, told Fortune that an earlier report had found Gen Z entering the ranks of management at the same rates as older generations did.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:3",
+          "relationType": "locationCue",
+          "answerText": "is somewhat at odds with other data collected by Glassdoor",
+          "bridgeZh": "Zhao 的话正是用来说明调查与其他数据不一致",
+          "note": "题干 Daniel Zhao 原词出现在原文。"
+        },
+        {
+          "sourceText": "To offer another perspective on the survey.",
+          "sourceRole": "correctOption",
+          "targetText": "The survey, however, is somewhat at odds with other data collected by Glassdoor.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:3",
+          "relationType": "paraphrase",
+          "note": "选项的“另一种视角”对应 at odds with other data（与其他数据不一致）：新调查说 Z 世代不想当管理者，Zhao 却说早前报告显示他们进入管理层的比例和前几代一样，管理仍是晋升的最佳途径。作者借他的话摆出不同的数据，提醒读者新调查不是定论，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:33": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据文中对 Z 世代工作态度的描述，推断典型的 Z 世代员工可能会怎么做。",
+      "stemTranslationZh": "一个典型的 Z 世代员工可能会做什么？",
+      "locateBy": "options",
+      "locateFindZh": "把各选项的做法拿回 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4]]，对照 Z 世代的工作态度",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "发表批评性的言论。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Gen Z approaches life’s traditional milestones with “reasoned skepticism”.",
+            "sourceHighlight": "“reasoned skepticism”",
+            "optionText": "Make critical remarks.",
+            "optionHighlight": "critical remarks",
+            "explanation": "“理性的怀疑”（reasoned skepticism）是他们看待人生传统里程碑的态度；心里存疑，不等于开口批评别人。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4",
+              "quote": "Gen Z approaches life’s traditional milestones with “reasoned skepticism”.",
+              "anchor": "以理性的怀疑看待传统里程碑"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "最晚五点下班。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "They are hungry for coaching and welcome in-office collaboration yet also desire the death of the nine-to-five mentality and embrace flexibility.",
+            "sourceEntity": "the nine-to-five mentality",
+            "optionText": "Leave work no later than 5.",
+            "optionEntity": "no later than 5",
+            "explanation": "nine-to-five 指朝九晚五的固定上班观念，他们想丢掉的是这种死板作息，要的是灵活（flexibility），没说要五点前下班。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4",
+              "quote": "They are hungry for coaching and welcome in-office collaboration yet also desire the death of the nine-to-five mentality and embrace flexibility.",
+              "anchor": "想抛弃朝九晚五的观念"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "向前辈寻求指导。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4",
+              "quote": "They are hungry for coaching and welcome in-office collaboration yet also desire the death of the nine-to-five mentality and embrace flexibility.",
+              "anchor": "渴望得到指导"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "避免和同事一起工作。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "They are hungry for coaching and welcome in-office collaboration yet also desire the death of the nine-to-five mentality and embrace flexibility.",
+            "sourceHighlight": "welcome in-office collaboration",
+            "optionText": "Avoid working with colleagues.",
+            "optionHighlight": "Avoid working with colleagues",
+            "explanation": "原文说他们欢迎在办公室里和人协作（welcome in-office collaboration），选项说成躲着同事，方向正好相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4",
+              "quote": "They are hungry for coaching and welcome in-office collaboration yet also desire the death of the nine-to-five mentality and embrace flexibility.",
+              "anchor": "欢迎办公室协作"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Seek guidance from seniors.",
+          "sourceRole": "correctOption",
+          "targetText": "They are hungry for coaching",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4",
+          "relationType": "paraphrase",
+          "note": "选项是从 hungry for coaching（渴望得到指导）推一步得来的：想要有人辅导，通常就会向更有经验的人请教，所以典型的 Z 世代员工可能会向前辈求教，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:34": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "把文中副业对 Z 世代的意义和他们看重的工作方式合起来，推断他们选副业时会考虑什么。",
+      "stemTranslationZh": "Z 世代在副业上可能会考虑哪些因素？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "高薪和显赫的头衔。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "they wouldn’t pursue management if it weren’t for paycheck or title",
+            "sourceEntity": "management",
+            "optionText": "High pay and grand titles.",
+            "optionEntity": "High pay and grand titles",
+            "explanation": "薪水和头衔（paycheck or title）是 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:2]] 里 Z 世代肯当管理者的理由，说的是主业里的管理岗，不是副业。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:2",
+              "quote": "In Glassdoor’s survey of more than 1,000 U. S. professionals, a striking 68% of Gen Z respondents said they wouldn’t pursue management if it weren’t for paycheck or title, signaling a rejection of the traditional corporate climb favored by previous generations and a belief that management is something of a poisonous chalice (圣杯).",
+              "anchor": "若非薪水头衔不当管理者"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "工时短、活儿轻松。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Gen Z looks for short hours and easy work in side hustles.",
+            "explanation": "原文没说副业省时省力；副业是在下班后的时间里做的（five-nine），图的是主业给不了的创意或社会行动的出口。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "个人身份认同和灵活性。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:6",
+              "quote": "Side hustles are central to Gen Z’s identity, offering creative or activist outlets that main jobs cannot supply.",
+              "anchor": "副业是身份认同的核心"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4",
+              "quote": "They are hungry for coaching and welcome in-office collaboration yet also desire the death of the nine-to-five mentality and embrace flexibility.",
+              "anchor": "拥抱灵活性"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "福利和工作条件。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Gen Z considers benefits and working conditions in side hustles.",
+            "explanation": "选项借的是找正式工作时常比的条件，原文写副业时没提福利和工作环境，只说它提供创意或社会行动的出口（creative or activist outlets）。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "side hustles",
+          "sourceRole": "stem",
+          "targetText": "Side hustles are central to Gen Z’s identity, offering creative or activist outlets that main jobs cannot supply.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:6",
+          "relationType": "locationCue",
+          "answerText": "Side hustles are central to Gen Z’s identity",
+          "note": "题干 side hustles 原词出现在原文。"
+        },
+        {
+          "sourceText": "Personal identity and flexibility.",
+          "sourceRole": "correctOption",
+          "targetText": "Side hustles are central to Gen Z’s identity",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:6",
+          "relationType": "paraphrase",
+          "note": "选项的两个词出自两处：“个人身份认同”就是定位句里的 central to Gen Z’s identity；“灵活性”出自 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4|embrace flexibility]]（embrace flexibility），他们想摆脱朝九晚五、自己安排时间，副业放在下班后的时间里做，正合这一点，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:35": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出文章结尾对 Z 世代成功观的概括，判断他们怎样定义职业成功。",
+      "stemTranslationZh": "Z 世代所定义的职业成功是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句找他们转向的职业路径",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "赚钱且有意义。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:7",
+              "quote": "They’re not rejecting ambition – they’re redirecting it toward sustainable career paths that prioritize both financial security and personal fulfillment.",
+              "anchor": "兼顾经济保障和个人成就感"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "通过努力赢得权力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "signaling a rejection of the traditional corporate climb favored by previous generations",
+            "sourceHighlight": "a rejection of the traditional corporate climb",
+            "optionText": "Winning power through effort.",
+            "optionHighlight": "Winning power",
+            "explanation": "靠拼搏往上爬、掌权，正是 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:2]] 说 Z 世代拒绝的传统企业晋升之路（traditional corporate climb）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:2",
+              "quote": "In Glassdoor’s survey of more than 1,000 U. S. professionals, a striking 68% of Gen Z respondents said they wouldn’t pursue management if it weren’t for paycheck or title, signaling a rejection of the traditional corporate climb favored by previous generations and a belief that management is something of a poisonous chalice (圣杯).",
+              "anchor": "拒绝传统晋升之路"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了爱好放弃升职。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "They’re not rejecting ambition – they’re redirecting it toward sustainable career paths that prioritize both financial security and personal fulfillment.",
+            "sourceHighlight": "They’re not rejecting ambition",
+            "optionText": "Dropping promotion for hobbies.",
+            "optionHighlight": "Dropping promotion",
+            "explanation": "原文说他们并没有放弃抱负（not rejecting ambition），只是换了方向；副业是主业之外的追求，没说为了爱好放弃升职。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:7",
+              "quote": "They’re not rejecting ambition – they’re redirecting it toward sustainable career paths that prioritize both financial security and personal fulfillment.",
+              "anchor": "并非放弃抱负"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了经济保障而安于现状。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "They’re not rejecting ambition – they’re redirecting it toward sustainable career paths that prioritize both financial security and personal fulfillment.",
+            "sourceHighlight": "both financial security and personal fulfillment",
+            "optionText": "Staying put for financial security.",
+            "optionHighlight": "Staying put for financial security",
+            "explanation": "原文要的是经济保障和个人成就感两样都顾（both … and），选项只留下经济保障，还加上原文没说的“安于现状”。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:7",
+              "quote": "They’re not rejecting ambition – they’re redirecting it toward sustainable career paths that prioritize both financial security and personal fulfillment.",
+              "anchor": "两样都要"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "professional success",
+          "sourceRole": "stem",
+          "targetText": "Gen Z is reconsidering what it means to be successful at work in this moment.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:7",
+          "relationType": "locationCue",
+          "targetCue": "successful at work",
+          "sourceZh": "职业成功",
+          "targetCueZh": "工作上成功",
+          "answerText": "prioritize both financial security and personal fulfillment",
+          "bridgeZh": "they 指 Z 世代，接着交代他们重新定义的成功是什么样",
+          "note": "题干 professional success 对应原文 successful at work。"
+        },
+        {
+          "sourceText": "Earning money with meaning.",
+          "sourceRole": "correctOption",
+          "targetText": "prioritize both financial security and personal fulfillment",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:7",
+          "relationType": "paraphrase",
+          "note": "选项把原文的两样合在一起：“赚钱”对应 financial security（经济保障），“有意义”对应 personal fulfillment（个人成就感），选 A。"
+        }
+      ]
+    }
+  }
+}

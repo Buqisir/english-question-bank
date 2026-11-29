@@ -1,0 +1,724 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-a": {
+      "overview": "这是棋盘游戏 Sorry! 的规则说明，依次交代游戏目标、所需用具和开局准备，再分小节讲抽牌、棋子出发、跳越与碰撞、倒退进安全区等走棋规则。",
+      "fullTranslationZh": "Sorry!（《抱歉！》）\n目标\n成为第一个把自己的四枚棋子全部从本色起点（START）走到本色终点（HOME）的玩家。\n用具\n■ Sorry! 游戏棋盘\n■ 一副纸牌（不含 6 和 9）\n■ 16 枚棋子（4 种颜色，每种 4 枚）\n准备\n● 选四枚同色棋子，全部放在该颜色的起点（START）格上。\n● 洗牌，牌面朝下放在“Place Pack Here（牌堆放此处）”上，组成抽牌堆。\n● 选出一名玩家先走。棋子沿棋盘顺时针方向移动（除非另有指示！），轮次往左传。\n游戏进行\n注意\n● 如果是你的第一个回合，而你没有抽到能让棋子出起点的牌，你就跳过这一回合。\n● 每个回合都从抽牌堆顶上摸一张牌，能走就照牌面走。然后把这张牌牌面朝上放在“Drop Here（弃牌处）”。\n让棋子出发\n要把棋子从起点移到跑道上，你必须抽到 1 或 2。如果是 2，照它的要求走，然后再抽一张，能走就走。用其他任何牌都不能让棋子出发！\n跳越与碰撞\n挡在你路上的棋子，无论是你自己的还是别人的，你都可以跳过去，跳过的棋子算一格。但是，如果你落在已被对手棋子占着的格子上，就把那枚棋子撞回它本色的起点格。\n倒退\n4 和 10 的牌让你倒退。如果你已经成功地让一枚棋子倒退到越过自己起点至少两格的位置，你就可以在之后的某个回合直接进入自己的安全区（SAFETY ZONE），不必绕棋盘走一整圈。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-a-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:21",
+          "sourceText": "If you have successfully moved a pawn backwards at least two spaces beyond your own START space, you may, on a subsequent turn, move into your own SAFETY ZONE without moving all the way around the board.",
+          "displayText": "If you have successfully moved a pawn backwards at least two spaces beyond your own START space, you may, on a subsequent turn, move into your own SAFETY ZONE without moving all the way around the board.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:23"
+          ],
+          "translationZh": "如果你已经成功地让一枚棋子倒退到越过自己起点至少两格的位置，你就可以在之后的某个回合直接进入自己的安全区（SAFETY ZONE），不必绕棋盘走一整圈。",
+          "analysisZh": "先找主干：you may move into your own SAFETY ZONE（你可以进入自己的安全区）。前面的 If 从句是条件，用现在完成时 have moved 表示“倒退”这件事要先完成；at least two spaces beyond your own START space 说清倒退的距离：越过自己的起点至少两格。主干中间插入 on a subsequent turn，说进安全区是在之后的某个回合，而不是倒退的当回合；句末 without moving all the way around the board 说明这样做的好处：不用绕棋盘一整圈。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 47,
+              "quote": "If you have successfully moved a pawn backwards"
+            },
+            {
+              "start": 97,
+              "end": 104,
+              "quote": "you may"
+            },
+            {
+              "start": 128,
+              "end": 158,
+              "quote": "move into your own SAFETY ZONE"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:1"
+              ],
+              "start": 0,
+              "end": 13,
+              "quote": "Sorry!（《抱歉！》）"
+            },
+            {
+              "paragraphId": "zh-reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:2"
+              ],
+              "start": 14,
+              "end": 16,
+              "quote": "目标"
+            },
+            {
+              "paragraphId": "zh-reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:3"
+              ],
+              "start": 17,
+              "end": 60,
+              "quote": "成为第一个把自己的四枚棋子全部从本色起点（START）走到本色终点（HOME）的玩家。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:4"
+              ],
+              "start": 61,
+              "end": 63,
+              "quote": "用具"
+            },
+            {
+              "paragraphId": "zh-reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:5"
+              ],
+              "start": 64,
+              "end": 77,
+              "quote": "■ Sorry! 游戏棋盘"
+            },
+            {
+              "paragraphId": "zh-reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:6"
+              ],
+              "start": 78,
+              "end": 94,
+              "quote": "■ 一副纸牌（不含 6 和 9）"
+            },
+            {
+              "paragraphId": "zh-reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:7"
+              ],
+              "start": 95,
+              "end": 117,
+              "quote": "■ 16 枚棋子（4 种颜色，每种 4 枚）"
+            },
+            {
+              "paragraphId": "zh-reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:8"
+              ],
+              "start": 118,
+              "end": 120,
+              "quote": "准备"
+            },
+            {
+              "paragraphId": "zh-reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:9"
+              ],
+              "start": 121,
+              "end": 151,
+              "quote": "● 选四枚同色棋子，全部放在该颜色的起点（START）格上。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:10"
+              ],
+              "start": 152,
+              "end": 195,
+              "quote": "● 洗牌，牌面朝下放在“Place Pack Here（牌堆放此处）”上，组成抽牌堆。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p11",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:11"
+              ],
+              "start": 196,
+              "end": 235,
+              "quote": "● 选出一名玩家先走。棋子沿棋盘顺时针方向移动（除非另有指示！），轮次往左传。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p12",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:12"
+              ],
+              "start": 236,
+              "end": 240,
+              "quote": "游戏进行"
+            },
+            {
+              "paragraphId": "zh-reading-a-p13",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:13"
+              ],
+              "start": 241,
+              "end": 243,
+              "quote": "注意"
+            },
+            {
+              "paragraphId": "zh-reading-a-p14",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:14"
+              ],
+              "start": 244,
+              "end": 282,
+              "quote": "● 如果是你的第一个回合，而你没有抽到能让棋子出起点的牌，你就跳过这一回合。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p15",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:15"
+              ],
+              "start": 283,
+              "end": 338,
+              "quote": "● 每个回合都从抽牌堆顶上摸一张牌，能走就照牌面走。然后把这张牌牌面朝上放在“Drop Here（弃牌处）”。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p16",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:16"
+              ],
+              "start": 339,
+              "end": 344,
+              "quote": "让棋子出发"
+            },
+            {
+              "paragraphId": "zh-reading-a-p17",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:17"
+              ],
+              "start": 345,
+              "end": 410,
+              "quote": "要把棋子从起点移到跑道上，你必须抽到 1 或 2。如果是 2，照它的要求走，然后再抽一张，能走就走。用其他任何牌都不能让棋子出发！"
+            },
+            {
+              "paragraphId": "zh-reading-a-p18",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:18"
+              ],
+              "start": 411,
+              "end": 416,
+              "quote": "跳越与碰撞"
+            },
+            {
+              "paragraphId": "zh-reading-a-p19",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:19"
+              ],
+              "start": 417,
+              "end": 493,
+              "quote": "挡在你路上的棋子，无论是你自己的还是别人的，你都可以跳过去，跳过的棋子算一格。但是，如果你落在已被对手棋子占着的格子上，就把那枚棋子撞回它本色的起点格。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p20",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:20"
+              ],
+              "start": 494,
+              "end": 496,
+              "quote": "倒退"
+            },
+            {
+              "paragraphId": "zh-reading-a-p21",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:21"
+              ],
+              "start": 497,
+              "end": 587,
+              "quote": "4 和 10 的牌让你倒退。如果你已经成功地让一枚棋子倒退到越过自己起点至少两格的位置，你就可以在之后的某个回合直接进入自己的安全区（SAFETY ZONE），不必绕棋盘走一整圈。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "reading-a-evidence-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:7",
+                "start": 2,
+                "end": 31,
+                "quote": "16 Pawns (4 each of 4 colors)"
+              },
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:9",
+                "start": 2,
+                "end": 38,
+                "quote": "Choose four pawns of the same color."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p7",
+                "start": 2,
+                "end": 22,
+                "quote": "16 枚棋子（4 种颜色，每种 4 枚）"
+              },
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p9",
+                "start": 2,
+                "end": 9,
+                "quote": "选四枚同色棋子"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-a-evidence-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:11",
+                "start": 103,
+                "end": 126,
+                "quote": "play passes to the left"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p11",
+                "start": 33,
+                "end": 38,
+                "quote": "轮次往左传"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-a-evidence-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:21",
+                "start": 35,
+                "end": 238,
+                "quote": "If you have successfully moved a pawn backwards at least two spaces beyond your own START space, you may, on a subsequent turn, move into your own SAFETY ZONE without moving all the way around the board."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p21",
+                "start": 14,
+                "end": 79,
+                "quote": "如果你已经成功地让一枚棋子倒退到越过自己起点至少两格的位置，你就可以在之后的某个回合直接进入自己的安全区（SAFETY ZONE）"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-a-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:23"
+            ],
+            "selectedSentenceId": "sentence-reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:21",
+                "start": 35,
+                "end": 238,
+                "quote": "If you have successfully moved a pawn backwards at least two spaces beyond your own START space, you may, on a subsequent turn, move into your own SAFETY ZONE without moving all the way around the board."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p21",
+                "start": 14,
+                "end": 90,
+                "quote": "如果你已经成功地让一枚棋子倒退到越过自己起点至少两格的位置，你就可以在之后的某个回合直接进入自己的安全区（SAFETY ZONE），不必绕棋盘走一整圈。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "规则按“目标—用具—准备—玩法”排列：先说谁先把四枚棋子走到终点谁赢，再列出棋盘、纸牌和四色共 16 枚棋子，接着交代开局摆棋、洗牌和轮流的方向，最后分小节规定抽牌、出发、跳越碰撞和倒退。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:3",
+            "summary": "谁先把自己的四枚棋子全部从本色起点走到本色终点，谁就获胜。",
+            "function": "交代游戏目标，后面的规则都围绕“把棋子走到终点”展开"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:9",
+            "summary": "每人选四枚同色棋子，放在该颜色的起点格。",
+            "function": "开局准备的第一步：一人一色"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:10",
+            "summary": "洗牌后牌面朝下放好，组成抽牌堆。",
+            "function": "交代抽牌堆怎么摆"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:11",
+            "summary": "选一人先走；棋子顺时针移动，轮次往左传。",
+            "function": "规定棋子移动方向和轮流顺序"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:14",
+            "summary": "第一回合抽不到能出发的牌就跳过这一回合。",
+            "function": "说明开局的特殊情况"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:15",
+            "summary": "每回合从牌堆顶摸牌，照牌走，用过的牌正面朝上放到弃牌处。",
+            "function": "规定每个回合的基本动作"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:17",
+            "summary": "只有抽到 1 或 2 才能让棋子出起点；抽到 2 还能再抽一张。",
+            "function": "规定棋子出发的条件"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:19",
+            "summary": "可以跳过挡路的棋子，跳过的算一格；落在对手棋子所在格就把它撞回起点。",
+            "function": "区分“跳过”和“落上”两种情况"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:21",
+            "summary": "4 和 10 的牌让棋子倒退；倒退越过起点至少两格，之后可直接进安全区。",
+            "function": "介绍倒退带来的捷径"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:21": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "calculation",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据用具清单和开局规则，推算这个游戏最多能几个人玩。",
+      "stemTranslationZh": "这个游戏最多可以几个人玩？",
+      "locateBy": "options",
+      "locateFindZh": "拿选项人数对照棋子有几种颜色、每人用几枚",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "2 人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "16 Pawns (4 each of 4 colors)",
+            "sourceHighlight": "4 colors",
+            "optionText": "2.",
+            "optionHighlight": "2",
+            "explanation": "两个人只用得上两种颜色的棋子，另外两色空着；题目问最多几人，棋子有四种颜色（4 colors），一人一色就是四人。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "4 人。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:7",
+              "quote": "16 Pawns (4 each of 4 colors)",
+              "anchor": "棋子分四种颜色，每色四枚"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:9",
+              "quote": "Choose four pawns of the same color.",
+              "anchor": "每人选四枚同色棋子"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "6 人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Pack of Cards (no 6’s or 9’s)",
+            "sourceEntity": "6’s",
+            "optionText": "6.",
+            "optionEntity": "6",
+            "explanation": "6 出自用具清单里“不含 6 和 9 的纸牌”（no 6’s or 9’s），说的是牌面数字，和人数无关。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:6",
+              "quote": "Pack of Cards (no 6’s or 9’s)",
+              "anchor": "纸牌里没有 6 和 9"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "10 人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "4 and 10 cards move you backwards.",
+            "sourceEntity": "10 cards",
+            "optionText": "10.",
+            "optionEntity": "10",
+            "explanation": "10 出自 Moving Backwards 一节，是能让棋子倒退的牌（10 cards），不是玩家人数。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:21",
+              "quote": "4 and 10 cards move you backwards.",
+              "anchor": "4 和 10 的牌让棋子倒退"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "4.",
+          "sourceRole": "correctOption",
+          "targetText": "16 Pawns (4 each of 4 colors)",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:7",
+          "relationType": "calculation",
+          "note": "选项的 4 人是算出来的：用具清单写棋子分四种颜色、每色四枚（4 each of 4 colors），准备规则要求每人选四枚同色棋子（four pawns of the same color），一人占一色，四种颜色最多坐四人，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出规则里轮流的方向，判断你走完后轮到谁。",
+      "stemTranslationZh": "你走完一轮后，通常接着由谁走？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "你左边的玩家。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:11",
+              "quote": "Movement is clockwise around the board (unless instructed otherwise!) and play passes to the left.",
+              "anchor": "轮次往左传"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "你右边的玩家。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "play passes to the left",
+            "sourceHighlight": "to the left",
+            "optionText": "The player on your right.",
+            "optionHighlight": "on your right",
+            "explanation": "顺时针（clockwise）说的是棋子在棋盘上走的方向；轮到谁，原文明说往左传（to the left），选项改成了右边。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:11",
+              "quote": "Movement is clockwise around the board (unless instructed otherwise!) and play passes to the left.",
+              "anchor": "棋子顺时针走，轮次往左传"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "坐在你对面的玩家。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The player sitting across plays next.",
+            "explanation": "原文只说轮次往左传（to the left），没提由坐在对面的人接着走。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "被撞回起点的玩家。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "BUMP",
+            "optionText": "bumped",
+            "matchType": "wordFamily",
+            "relationNote": "bumped 借自 Jumping and Bumping 一节的 BUMP，那里说落在对手棋子的格子上就把它撞回起点，讲的是棋子被撞回去，和下一个轮到谁无关。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:19",
+              "quote": "BUMP that pawn back to its own color START space.",
+              "anchor": "把对手棋子撞回起点"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "plays next",
+          "sourceRole": "stem",
+          "targetText": "Movement is clockwise around the board (unless instructed otherwise!) and play passes to the left.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:11",
+          "relationType": "locationCue",
+          "targetCue": "play passes",
+          "sourceZh": "接着走",
+          "targetCueZh": "轮次传下去",
+          "answerText": "play passes to the left",
+          "note": "题干 plays next 对应原文 play passes。"
+        },
+        {
+          "sourceText": "The player on your left.",
+          "sourceRole": "correctOption",
+          "targetText": "play passes to the left",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:11",
+          "relationType": "paraphrase",
+          "note": "轮次往左传（passes to the left），下一个接着走的就是你左边的人，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把四个选项说的做法分别拿回对应的规则小节，找出规则允许的那一项。",
+      "stemTranslationZh": "按照规则，玩家可以做什么？",
+      "locateBy": "options",
+      "locateFindZh": "按选项里的动作找对应规则小节，核对条件",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "抽到 1 或 2 时跳过一个回合。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "If it’s your first turn and you do not draw a card that lets you start a pawn out, you skip your turn.",
+            "sourceHighlight": "you do not draw a card that lets you start a pawn out",
+            "optionText": "Skip a turn when drawing a 1 or 2.",
+            "optionHighlight": "when drawing a 1 or 2",
+            "explanation": "To Start a pawn 一节说 1 或 2 正是能让棋子出发的牌；要跳过回合的是第一回合没抽到这种牌的人（do not draw），选项把条件说反了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:14",
+              "quote": "If it’s your first turn and you do not draw a card that lets you start a pawn out, you skip your turn.",
+              "anchor": "第一回合抽不到出发牌才跳过"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "把用过的牌牌面朝下放在 Drop Here 上。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Place the card face up on “Drop Here.”",
+            "sourceHighlight": "face up",
+            "optionText": "Put used cards face down on Drop Here.",
+            "optionHighlight": "face down",
+            "explanation": "牌面朝下（face down）是 SETUP 里摆抽牌堆的做法；用过的牌放到 Drop Here 时要牌面朝上（face up）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:15",
+              "quote": "Place the card face up on “Drop Here.”",
+              "anchor": "用过的牌正面朝上放"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "跳过对手的棋子就能打败对手。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "BUT if you land on a space that’s already occupied by an opponent’s pawn, BUMP that pawn back to its own color START space.",
+            "sourceEntity": "land on a space",
+            "optionText": "Defeat an opponent by jumping over his pawn.",
+            "optionEntity": "jumping over his pawn",
+            "explanation": "跳过（jump over）对手棋子只算走一格；要落在对手棋子所在的格子上（land on）才能把它撞回起点，而且也只是撞回去，谈不上打败对手。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:19",
+              "quote": "You may jump over your own or another player’s pawn that is in your way, counting it as one space.",
+              "anchor": "跳过的棋子只算一格"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "倒退越过起点两格以上后进入安全区。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:21",
+              "quote": "If you have successfully moved a pawn backwards at least two spaces beyond your own START space, you may, on a subsequent turn, move into your own SAFETY ZONE without moving all the way around the board.",
+              "anchor": "倒退越过起点至少两格，之后可进安全区"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Enter SAFETY ZONE after backing 2+ past START.",
+          "sourceRole": "correctOption",
+          "targetText": "If you have successfully moved a pawn backwards at least two spaces beyond your own START space, you may, on a subsequent turn, move into your own SAFETY ZONE without moving all the way around the board.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:21",
+          "relationType": "paraphrase",
+          "note": "选项是 Moving Backwards 那条规则的缩写：“倒退两格以上越过起点”对应 backwards at least two spaces beyond your own START，“进安全区”对应 move into your own SAFETY ZONE，选 D。"
+        }
+      ]
+    }
+  }
+}

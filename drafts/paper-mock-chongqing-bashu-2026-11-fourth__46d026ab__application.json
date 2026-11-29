@@ -1,0 +1,134 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Should Parents Track Their Children?\nGood morning, everyone! Many parents now check where their children are through smartwatches or phones. In my opinion, they should not track us all the time, though their worry is understandable.\n\nFirst, constant tracking shows that we are not trusted. If my mum checks my location every few minutes, I feel watched rather than cared for. Besides, we need chances to solve small problems ourselves, like finding another way home when the bus is late. That is how we become independent.\n\nOf course, safety matters. Instead of tracking us, parents can agree on a simple rule with us: we share our plans and send a message when we arrive. Let's talk it over with our parents. Thank you!",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "英语课“一分钟演讲”的演讲稿，沿用题面给出的标题和开场问候",
+        "personTense": "用第一人称表明看法，以一般现在时为主",
+        "readerTone": "听众是班上同学，语气真诚、口语化，像同龄人之间讲道理",
+        "goal": "对父母用智能手表或手机定位追踪孩子的现象表明看法，讲清理由"
+      },
+      "taskRequires": [
+        "表明对父母通过智能手表或手机定位追踪孩子的看法",
+        "说明理由"
+      ],
+      "thisEssayChooses": "反对父母时时刻刻追踪孩子，同时承认父母担心安全；理由选信任和独立两点，用妈妈每隔几分钟查定位、公交晚点自己找路两个场景支撑，最后给出“说好计划、到了发消息”的替代办法。"
+    },
+    "standard": {
+      "essay": "Should Parents Track Their Children?\nGood morning, everyone! Many parents now check where their children are through smartwatches or phones. In my opinion, they should not track us all the time, though their worry is understandable.\n\nFirst, constant tracking shows that we are not trusted. If my mum checks my location every few minutes, I feel watched rather than cared for. Besides, we need chances to solve small problems ourselves, like finding another way home when the bus is late. That is how we become independent.\n\nOf course, safety matters. Instead of tracking us, parents can agree on a simple rule with us: we share our plans and send a message when we arrive. Let's talk it over with our parents. Thank you!",
+      "pointMap": [
+        {
+          "point": "你的看法",
+          "quote": "In my opinion, they should not track us all the time, though their worry is understandable."
+        },
+        {
+          "point": "说明理由（信任）",
+          "quote": "First, constant tracking shows that we are not trusted."
+        },
+        {
+          "point": "说明理由（独立）",
+          "quote": "Besides, we need chances to solve small problems ourselves, like finding another way home when the bus is late."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "开场问候之后点出现象，亮明立场。",
+          "items": [
+            {
+              "quote": "Many parents now check where their children are through smartwatches or phones.",
+              "explain": "先用一句话把题面现象说成同学们熟悉的日常，听的人马上知道今天谈什么。"
+            },
+            {
+              "quote": "they should not track us all the time, though their worry is understandable",
+              "explain": "立场是“不要时时刻刻追踪”，不是一概反对；though 先接住父母担心安全的顾虑，第三段再给替代办法就顺了。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "主体段讲两条理由：被追踪伤信任，也剥夺了自己解决问题的机会。",
+          "items": [
+            {
+              "quote": "If my mum checks my location every few minutes, I feel watched rather than cared for.",
+              "explain": "用“妈妈每隔几分钟查定位”这个场景把“不被信任”说具体；rather than 把“被监视”和“被关心”对比，说出孩子心里的落差。"
+            },
+            {
+              "quote": "like finding another way home when the bus is late",
+              "explain": "第二条理由配一个高中生真会碰到的小麻烦，“自己解决问题”就有了落点。"
+            },
+            {
+              "quote": "That is how we become independent.",
+              "explain": "一句短句把例子收回到“独立”上，例子和理由之间不跳步。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "回应安全顾虑，给出替代办法，号召同学行动后致谢收尾。",
+          "items": [
+            {
+              "quote": "Instead of tracking us, parents can agree on a simple rule with us",
+              "explain": "反对之后马上给出办法，父母要的安全也照顾到了，立场更站得住。"
+            },
+            {
+              "quote": "we share our plans and send a message when we arrive",
+              "explain": "冒号后把规则说具体：出门前说计划，到了发消息，听众听完就能照做。"
+            },
+            {
+              "quote": "Let's talk it over with our parents.",
+              "explain": "演讲最后落在一个下一步上：回家和父母商量，比空喊“要相互理解”更像真实的号召。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "In my opinion, they should not ..., though their worry is understandable.",
+          "function": "表明立场的同时承认对方的担心，观点类演讲用它显得讲理而不偏激。"
+        },
+        {
+          "expression": "I feel watched rather than cared for",
+          "function": "用 A rather than B 对比两种感受，一句话说出被追踪的孩子真正的不舒服。"
+        },
+        {
+          "expression": "Instead of tracking us, parents can ...",
+          "function": "反对一种做法之后提出替代做法，让听众知道“那该怎么办”。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Should Parents Track Their Children?\nGood morning, everyone! These days, a smartwatch on a student's wrist often works as a map for worried parents. Personally, I don't think parents should keep tracking their children, although I understand why they want to.\n\nTo begin with, constant tracking quietly damages trust. When my mum can see every move I make, I feel watched rather than cared for, and I may gradually stop telling her about my day.\n\nWhat's more, tracking takes away chances to grow up. Finding another way home when the bus is late may seem small, but such moments teach us to stay calm and think for ourselves.\n\nSafety does matter, but there is a better way: we share our plans in advance, check in with a quick message, and turn on location sharing only for long trips. Why not talk it over with your parents tonight? Thank you!",
+      "pointMap": [
+        {
+          "point": "你的看法",
+          "quote": "Personally, I don't think parents should keep tracking their children, although I understand why they want to."
+        },
+        {
+          "point": "说明理由（信任）",
+          "quote": "To begin with, constant tracking quietly damages trust."
+        },
+        {
+          "point": "说明理由（独立）",
+          "quote": "What's more, tracking takes away chances to grow up."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "a smartwatch on a student's wrist often works as a map for worried parents",
+          "explain": "标准版直接陈述现象；这里把手表说成父母手里的“地图”，开头一句就让同学会心一笑，更像真实的演讲。"
+        },
+        {
+          "quote": "I may gradually stop telling her about my day",
+          "explain": "标准版只说“感觉被监视”；这里多推一步，写出后果：慢慢不再和妈妈聊每天的事，信任受损的理由更有说服力。"
+        },
+        {
+          "quote": "turn on location sharing only for long trips",
+          "explain": "替代办法更周全：不是完全不用定位，而是只在出远门时打开，正面回应了父母对安全的顾虑。"
+        }
+      ]
+    }
+  }
+}

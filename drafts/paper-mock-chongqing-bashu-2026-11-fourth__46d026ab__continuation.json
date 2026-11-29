@@ -1,0 +1,193 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: Manny bent to gather them up, feeling his face turn red. When he stood up, the photograph was still in his hand. It showed an astronaut standing beside a flag on the moon. Manny looked at the picture, then at his messy notes, and made a decision. He put the notes down on the desk. “Forget my notes,” he said. “Imagine you are sitting inside this tiny spacecraft, almost 400,000 kilometers from home.” He passed the model and the photograph around the room. Slowly, heads began to lift. One student asked how the astronauts ate in space, and another wanted to know how they got back. Manny couldn’t answer every question, but at last the class was listening.\n\nParagraph 2: After class, Ms. Hargrove called Manny to her desk. “So, is teaching as easy as you thought?” she asked with a smile. Manny shook his head. He admitted that he had thought he only needed to know a lot and talk. Ms. Hargrove nodded. “Talking is the easy part. The hard part is noticing when your students are lost and bringing them back. You did that when you put down your notes.” Manny felt his shoulders relax. He picked up the plastic spacecraft and turned it over in his hand. Could this be his career? Maybe. But next time, he would plan questions, not just facts to read out.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写要动笔的是代课的学生 Manny 和他的社会课老师 Ms. Hargrove；同学们只在一旁反应。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第三人称、一般过去时，跟着 Manny 写他看到的和感到的。句子短而具体，多写动作和小细节（看笔记、手心出汗、纸飘落），直接引语只有 Manny 讲课的几句。续写照样用第三人称过去时，以动作推进，对话少而短。",
+          "evidence": [
+            "Manny felt sweat starting to form on his palms"
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在纸张飘落一地、全班冷场的时刻：Manny 照着“查资料再讲一小时”的想法备课，讲不下去了。续写要交代这堂课怎么收场，以及他对“教书很容易”的看法怎样改变。",
+          "evidence": [
+            "He had always thought teaching was a pretty easy job."
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Manny",
+          "role": "社会课“职业体验”项目中选了教师职业、给全班代一节课的学生",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "想把这节课上好，当一回真正的老师",
+              "evidence": "“I’m excited to be your teacher today,” Manny said with a grin."
+            },
+            {
+              "label": "性格",
+              "text": "把教书想得很简单，以为备好资料、照着讲就行",
+              "evidence": "Teachers simply did some research and then talked for an hour."
+            },
+            {
+              "label": "此刻",
+              "text": "同学没反应，他手心出汗、找不到笔记，又把纸掉了一地",
+              "evidence": "they stared back at him blankly"
+            }
+          ]
+        },
+        {
+          "name": "Ms. Hargrove",
+          "role": "Manny 的社会课老师",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "主动让 Manny 替她上一节课，并在一旁鼓励他",
+              "evidence": "smiled at him reassuringly"
+            },
+            {
+              "label": "想要",
+              "text": "想让 Manny 亲身体验教书这份工作，而不只是做展示",
+              "evidence": "His teacher suggested that he take her place for one class instead of giving a presentation."
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "He pulled a photograph out of his bag",
+          "use": "第 1 段：Manny 捡纸起身时照片还在手里，他放下笔记，改用照片让同学想象登月，课堂从这里转回来。"
+        },
+        {
+          "sourceQuote": "a small plastic spacecraft",
+          "use": "第 1 段把模型传给同学看；第 2 段结尾他把模型拿在手里翻看，想自己能不能当老师。"
+        },
+        {
+          "sourceQuote": "this “Could This Be Your Career?” project",
+          "use": "第 2 段结尾用 Could this be his career? 回扣项目名，落在 Manny 对这份职业的新认识上。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "Manny 放下照本宣科的笔记，用手里的照片和模型把同学拉回课堂；课后老师点出教书难在留住学生，他改变了“教书很容易”的看法。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "从弯腰捡纸、脸红写起；第二段首句写“下课后”，所以第一段要把这节课写到结束。课上得好坏都说得通，由你选择。",
+          "draft": "Manny 捡起纸，看到手里的登月照片，放下笔记，让同学想象坐在飞船里，并传看照片和模型；同学开始抬头提问，他答不全，但大家终于在听了。",
+          "bridgeQuote": "After class, Ms. Hargrove called Manny to her desk.",
+          "bridge": "老师叫他过去会说什么，Manny 又会怎样看待这节课和教书这份工作？"
+        },
+        {
+          "paragraph": 2,
+          "must": "题面只定下课后老师叫 Manny 到讲台边；谈什么由前文决定，最自然的是回应他原来“教书很容易”的想法。",
+          "draft": "老师笑着问教书是不是像他想的那么容易；Manny 承认以为懂得多、会讲就够了；老师说难的是发现学生走神并把他们拉回来，他放下笔记时就做到了；Manny 拿起飞船模型，决定下次多准备问题。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: Manny bent to gather them up, feeling his face turn red. When he stood up, the photograph was still in his hand. It showed an astronaut standing beside a flag on the moon. Manny looked at the picture, then at his messy notes, and made a decision. He put the notes down on the desk. “Forget my notes,” he said. “Imagine you are sitting inside this tiny spacecraft, almost 400,000 kilometers from home.” He passed the model and the photograph around the room. Slowly, heads began to lift. One student asked how the astronauts ate in space, and another wanted to know how they got back. Manny couldn’t answer every question, but at last the class was listening.\n\nParagraph 2: After class, Ms. Hargrove called Manny to her desk. “So, is teaching as easy as you thought?” she asked with a smile. Manny shook his head. He admitted that he had thought he only needed to know a lot and talk. Ms. Hargrove nodded. “Talking is the easy part. The hard part is noticing when your students are lost and bringing them back. You did that when you put down your notes.” Manny felt his shoulders relax. He picked up the plastic spacecraft and turned it over in his hand. Could this be his career? Maybe. But next time, he would plan questions, not just facts to read out.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "从狼狈中找到转机：Manny 用原文里的照片和模型换一种讲法，把这节课讲完。",
+          "items": [
+            {
+              "quote": "the photograph was still in his hand",
+              "explain": "原文里他刚掏出照片，纸才掉了一地。让照片还在手里，转机来自他手边本来就有的东西，不靠别人救场。"
+            },
+            {
+              "quote": "Manny looked at the picture, then at his messy notes, and made a decision.",
+              "explain": "先看照片、再看乱成一团的笔记，两样东西一比，放下笔记的决定就有了触发，不是突然变好。"
+            },
+            {
+              "quote": "“Forget my notes,” he said.",
+              "explain": "一句很短的直接引语就是转折：他不再照着笔记讲，正好回应原文“查资料再讲一小时”的做法。"
+            },
+            {
+              "quote": "Slowly, heads began to lift.",
+              "explain": "对应原文同学们低头看桌子、盯着地板，用“抬头”这个动作写注意力回来；Slowly 说明是一点点好转，不夸张。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "课后谈话：老师点出教书难在哪里，Manny 改变了原来的看法。",
+          "items": [
+            {
+              "quote": "“So, is teaching as easy as you thought?”",
+              "explain": "老师的问题直接回扣原文 Manny 以为教书是 a pretty easy job，续写和原文的伏笔接上了。"
+            },
+            {
+              "quote": "The hard part is noticing when your students are lost and bringing them back.",
+              "explain": "老师说的道理落在今天课上的具体做法上，也正是 Manny 在第一段做到的事，不是空喊口号。"
+            },
+            {
+              "quote": "He picked up the plastic spacecraft and turned it over in his hand.",
+              "explain": "结尾回到原文的飞船模型，用一个拿起来翻看的动作写他在想事情，不用直接说 he thought deeply。"
+            },
+            {
+              "quote": "Could this be his career? Maybe.",
+              "explain": "回扣项目名 Could This Be Your Career?；只答 Maybe，再写下次多备问题，认识变了但不夸口。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "heads began to lift",
+          "function": "用全班抬头写注意力回来，和原文低头、盯地板的冷场画面形成对照。"
+        },
+        {
+          "expression": "felt his shoulders relax",
+          "function": "用肩膀放松写紧张消退，和段首句 feeling his face turn red 一前一后，情绪变化看得见。"
+        },
+        {
+          "expression": "turned it over in his hand",
+          "function": "拿着小物件翻看，写人物在琢磨事情，比直接写“他想了很多”更自然。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第一段让 Ms. Hargrove 上台救场，替 Manny 把课讲完",
+          "why": "第二段首句才写课后老师叫他，课上应由 Manny 自己收场；老师接手会抢走主角的戏，成了天降的帮助。"
+        },
+        {
+          "pitfall": "第一段就写老师的评价或 Manny 的感悟",
+          "why": "老师的谈话属于第二段 After class 之后的事，提前写掉，第二段就没有东西可写。"
+        },
+        {
+          "pitfall": "结尾写成“我终于明白了教师职业的伟大”之类的口号",
+          "why": "原文的问题是 Manny 把教书想得太容易；落在他拿起模型、决定下次多备问题这样的具体动作上，更可信。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: Manny bent to gather them up, feeling his face turn red. A giggle came from the back row. By the time he straightened up, his notes were in a hopeless mess, but the photograph was still pressed against his palm. It showed an astronaut standing beside a flag, the gray dust of the moon all around him. Manny stared at it for a moment. Then he laid the notes face down on the desk and took a deep breath. “Okay, forget my notes,” he said. “Picture this. You’re squeezed into this tiny spacecraft, almost 400,000 kilometers from home.” He sent the model and the photograph down the rows. One by one, heads came up. A girl by the window wanted to know how astronauts ate in space; a boy asked what would happen if the engine failed. Manny didn’t have every answer, but he admitted it honestly and promised to find out. By the end of the hour, nobody was staring at the floor.\n\nParagraph 2: After class, Ms. Hargrove called Manny to her desk. “Well,” she said, her eyes twinkling, “is teaching as easy as you thought?” Manny let out a long breath and shook his head. He confessed that he had expected to read out his research and be done. “Reading out is the easy part,” Ms. Hargrove said. “The real work is noticing the moment you lose your students and finding a way to win them back. You did exactly that when you put your notes away.” Warmth spread through Manny’s chest. He picked up the little plastic spacecraft and turned it slowly in his hand. Could this be his career? He wasn’t sure yet. But one thing was clear: next time, he would come with fewer facts and more questions.",
+      "beyondStandard": [
+        {
+          "quote": "the photograph was still pressed against his palm",
+          "explain": "pressed against his palm 比 in his hand 更具体，还呼应原文他手心出汗的 palms。"
+        },
+        {
+          "quote": "A girl by the window wanted to know how astronauts ate in space; a boy asked what would happen if the engine failed.",
+          "explain": "同学的两个问题写得更具体，分号把两个反应并排，课堂回暖更可信；同学仍不起名字，只做反应。"
+        },
+        {
+          "quote": "He confessed that he had expected to read out his research and be done.",
+          "explain": "Manny 的话改成转述，更贴原文少用引语的写法；read out his research and be done 呼应原文“查资料、讲一小时”。"
+        }
+      ]
+    }
+  }
+}

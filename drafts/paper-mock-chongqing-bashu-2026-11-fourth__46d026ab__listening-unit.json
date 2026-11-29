@@ -1,0 +1,1073 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: This is kind of awkward, but remember the money I lent you? Could you pay me back?\nM: Yes, totally. Sorry, I keep forgetting. I’ll transfer it to you through mobile banking.",
+      "translationZh": "女：这事有点难开口，你还记得我借给你的那笔钱吗？你能还给我吗？\n男：当然可以。抱歉，我老是忘。我会用手机银行转给你。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士向男士提起之前借给他的那笔钱，男士道歉并说了打算怎么处理。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "这事有点难开口，你还记得我借给你的那笔钱吗？"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "你能还给我吗？"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "当然可以。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "抱歉，我老是忘。"
+        },
+        {
+          "id": "listening-text-1:5",
+          "zh": "我会用手机银行转给你。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "W: So, are you ready to pay?\nM: Actually, there’s a problem with our bill. We ordered 2 beers, but you charged us $9.\nW: My apologies! I must have mixed up the tables. I’ll take $5 off and give you a new bill.",
+      "translationZh": "女：那么，你们准备结账了吗？\n男：其实，我们的账单有点问题。我们点了两杯啤酒，可你们收了我们9美元。\n女：非常抱歉！我一定是把桌子弄混了。我给您减去5美元，再给您开一张新账单。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "顾客结账时指出账单有问题，服务员道歉并答应重新开一张账单。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "那么，你们准备结账了吗？"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "其实，我们的账单有点问题。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "我们点了两杯啤酒，可你们收了我们9美元。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "非常抱歉！"
+        },
+        {
+          "id": "listening-text-2:5",
+          "zh": "我一定是把桌子弄混了。"
+        },
+        {
+          "id": "listening-text-2:6",
+          "zh": "我给您减去5美元，再给您开一张新账单。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: Jim, I’m going to dig up that tree in my front garden – do you want it?\nM: Thanks for the offer, Maggie, but I recently moved into a house with little outdoor space.",
+      "translationZh": "女：吉姆，我要把前院那棵树挖掉——你想要吗？\n男：谢谢你的好意，玛吉，不过我最近搬进了一栋几乎没有户外空间的房子。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "社区生活"
+      },
+      "summaryZh": "玛吉打算挖掉前院的一棵树，问吉姆要不要，吉姆作出回应。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "吉姆，我要把前院那棵树挖掉——你想要吗？"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "谢谢你的好意，玛吉，不过我最近搬进了一栋几乎没有户外空间的房子。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "M: Hello, Aunt Polly, this is John. Mary and I have tickets for the concert tonight. Would you be able to come over and look after our baby while we’re out?\nW: No problem. I’d be happy to help. What time should I arrive?",
+      "translationZh": "男：你好，波莉姑妈，我是约翰。我和玛丽有今晚音乐会的票。我们出去的时候，你能过来帮我们照看一下宝宝吗？\n女：没问题。我很乐意帮忙。我应该几点到？",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "约翰给波莉姑妈打电话，说起今晚的音乐会并请她帮忙，波莉答应了。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "你好，波莉姑妈，我是约翰。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "我和玛丽有今晚音乐会的票。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "我们出去的时候，你能过来帮我们照看一下宝宝吗？"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "没问题。"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "我很乐意帮忙。"
+        },
+        {
+          "id": "listening-text-4:6",
+          "zh": "我应该几点到？"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: Excuse me, how can I get to the nearest museum from here?\nM: Go down this street for three blocks and then turn left at the post office. It’s right on the corner.\nW: Thank you. Oh, could I have this bar of chocolate please?",
+      "translationZh": "女：打扰一下，从这儿去最近的博物馆怎么走？\n男：沿这条街走过三个街区，然后在邮局那儿左转。它就在拐角处。\n女：谢谢。哦，请给我拿这块巧克力好吗？",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "社区生活"
+      },
+      "summaryZh": "女士向男士打听去最近的博物馆怎么走，男士指路，女士道谢后又提出请求。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "打扰一下，从这儿去最近的博物馆怎么走？"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "沿这条街走过三个街区，然后在邮局那儿左转。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "它就在拐角处。"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "谢谢。"
+        },
+        {
+          "id": "listening-text-5:5",
+          "zh": "哦，请给我拿这块巧克力好吗？"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "W: Gavin, have you finished your project? You know your grandma and grandpa are coming today. We need to get the spare room ready for them and get some food. I’ll need your help.\nM: Sure. I don’t mind getting the sheet and blanket on. The house is pretty clean though, isn’t it?\nW: No, not really.\nM: Well, I did some cleaning like you asked last week, and I’ve got homework, you know. I also have to go to the shop to get a pen, so I’m quite busy.\nW: Okay then.",
+      "translationZh": "女：加文，你的作业项目做完了吗？你知道的，你爷爷奶奶今天要来。我们得给他们把客房收拾好，还要准备些吃的。我需要你帮忙。\n男：好的。我愿意去铺床单、放好毯子。不过房子挺干净的，不是吗？\n女：不，并不怎么干净。\n男：嗯，上周我按你说的打扫过了，而且你知道的，我还有作业。我还得去商店买支笔，所以我挺忙的。\n女：那好吧。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "加文的祖父母今天来访，女士要他帮忙收拾客房、准备食物，两人商量分工。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "加文，你的作业项目做完了吗？"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "你知道的，你爷爷奶奶今天要来。"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "我们得给他们把客房收拾好，还要准备些吃的。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "我需要你帮忙。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "我愿意去铺床单、放好毯子。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "不过房子挺干净的，不是吗？"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "不，并不怎么干净。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "嗯，上周我按你说的打扫过了，而且你知道的，我还有作业。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "我还得去商店买支笔，所以我挺忙的。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "那好吧。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9",
+        "question:listening:10"
+      ],
+      "transcript": "W: I’ve finally saved up enough to buy my first car.\nM: Have you been looking around?\nW: Yes, I went to a car dealership for a test drive last Friday.\nM: You have to be careful when you negotiate with those salesmen.\nW: I know. They’ll try to take advantage of people. I’m going to take Joseph with me. He used to work as a salesman.\nM: Good idea. How much are you planning to spend?\nW: I have twenty thousand dollars.\nM: Wow. Are you going to pay in full, or take out a car loan?\nW: I’m thinking about the latter. I don’t want to be stuck for money.\nM: That makes sense.",
+      "translationZh": "女：我终于攒够钱买我的第一辆车了。\n男：你一直在到处看车吗？\n女：是的，上周五我去了一家汽车经销店试驾。\n男：和那些销售员讲价时你可得小心。\n女：我知道。他们会想方设法占人便宜。我打算带约瑟夫一起去。他以前当过销售员。\n男：好主意。你打算花多少钱？\n女：我有两万美元。\n男：哇。你打算全款付清，还是贷款买车？\n女：我在考虑后者。我不想手头太紧。\n男：这有道理。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士攒够了买第一辆车的钱，和男士聊看车、和销售员打交道以及付款方式。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "我终于攒够钱买我的第一辆车了。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "你一直在到处看车吗？"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "是的，上周五我去了一家汽车经销店试驾。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "和那些销售员讲价时你可得小心。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "我知道。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "他们会想方设法占人便宜。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "我打算带约瑟夫一起去。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "他以前当过销售员。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "好主意。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "你打算花多少钱？"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "我有两万美元。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "哇。"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "你打算全款付清，还是贷款买车？"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "我在考虑后者。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "我不想手头太紧。"
+        },
+        {
+          "id": "listening-text-7:16",
+          "zh": "这有道理。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:11",
+        "question:listening:12",
+        "question:listening:13"
+      ],
+      "transcript": "W: Michael! What can I do for you today?\nM: Well, Ms. Green, I feel like I’m dying! I don’t know if I’m just tired or what, but I’m not myself! I’ve had random chest pain.\nW: How long have you felt like this? Do you have a running nose?\nM: No, I can breathe through my nose fine. I think it’s something else. I’ve felt sick for the past three days.\nW: Well, it could be heartburn. Do fatty foods or drinks like coffee set it off?\nM: No, I don’t know. But the chest pain has me worried! Do you think it could be cancer?\nW: We need to do some scans and blood work to narrow this down. I’ll book you an appointment for\ntomorrow. And don’t eat anything before the test.\nM: But I’m going out for a buffet tonight! I already bought the tickets last week. I’ve been looking forward to it.\nW: Not anymore. Doctor’s orders!",
+      "translationZh": "女：迈克尔！今天有什么需要帮忙的？\n男：唉，格林医生，我感觉自己快不行了！我不知道自己是累了还是怎么了，反正我浑身不对劲！我时不时会胸口疼。\n女：你这种感觉有多久了？你流鼻涕吗？\n男：没有，我用鼻子呼吸很顺畅。我觉得是别的问题。这三天我一直觉得不舒服。\n女：嗯，可能是胃灼热。油腻的食物或者咖啡之类的饮料会引起这种症状吗？\n男：不会，我也说不清。可是胸口疼让我很担心！你觉得会不会是癌症？\n女：我们需要做一些扫描和验血来缩小范围。我会给你预约明天的检查。检查前什么都不要吃。\n男：可我今晚要去吃自助餐啊！我上周就买好票了。我一直盼着呢。\n女：现在不行了。这是医嘱！",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "健康的生活方式"
+      },
+      "summaryZh": "迈克尔身体不适来看格林医生，医生询问症状后为他作出安排。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "迈克尔！"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "今天有什么需要帮忙的？"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "唉，格林医生，我感觉自己快不行了！"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "我不知道自己是累了还是怎么了，反正我浑身不对劲！"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "我时不时会胸口疼。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "你这种感觉有多久了？"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "你流鼻涕吗？"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "没有，我用鼻子呼吸很顺畅。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "我觉得是别的问题。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "这三天我一直觉得不舒服。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "嗯，可能是胃灼热。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "油腻的食物或者咖啡之类的饮料会引起这种症状吗？"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "不会，我也说不清。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "可是胸口疼让我很担心！"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "你觉得会不会是癌症？"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "我们需要做一些扫描和验血来缩小范围。"
+        },
+        {
+          "id": "listening-text-8:17",
+          "zh": "我会给你预约"
+        },
+        {
+          "id": "listening-text-8:18",
+          "zh": "明天的检查。"
+        },
+        {
+          "id": "listening-text-8:19",
+          "zh": "检查前什么都不要吃。"
+        },
+        {
+          "id": "listening-text-8:20",
+          "zh": "可我今晚要去吃自助餐啊！"
+        },
+        {
+          "id": "listening-text-8:21",
+          "zh": "我上周就买好票了。"
+        },
+        {
+          "id": "listening-text-8:22",
+          "zh": "我一直盼着呢。"
+        },
+        {
+          "id": "listening-text-8:23",
+          "zh": "现在不行了。"
+        },
+        {
+          "id": "listening-text-8:24",
+          "zh": "这是医嘱！"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: Hi Jack. I heard you’re interested in joining our Fitness Club?\nM: Yeah! I’ve brought my medical check-up records and sports certificates.\nW: Awesome! Welcome to the club! All new members get free training sessions.\nM: Do you provide clothes and shoes?\nW: We only provide shoes. Bring your own black shorts and a red top. If you don’t have them, you can buy some at the campus store. Club members get 30% off. Plus, you can enjoy special meal rates at the school canteen.\nM: Cool. How about practice times?\nW: Mainly on weekends. Most sessions are at the East Gym – you can take bus No.5. If practice ends after 8 p.m., we cover your taxi fare.\nM: Good to know. What skills do you value most?\nW: Teamwork is key! And a first-aid certificate is a plus.\nM: No problem.\nW: We need a Fitness Leader – 6–7 a.m. on weekdays. That role earns volunteer hours. Or a Junior Nutrition Assistant helping with meal plans, from 3 to 5 p.m. on Fridays.\nM: The afternoon role suits me better – I have morning classes.",
+      "translationZh": "女：嗨，杰克。听说你有兴趣加入我们的健身俱乐部？\n男：是的！我带来了我的体检记录和体育证书。\n女：太好了！欢迎加入俱乐部！所有新会员都能参加免费的训练课。\n男：你们提供服装和鞋子吗？\n女：我们只提供鞋子。你自己带黑色短裤和红色上衣。如果没有，可以在校园商店买。俱乐部会员享受七折优惠。另外，你在学校食堂吃饭还能享受特价餐。\n男：太棒了。训练时间怎么安排？\n女：主要在周末。大部分训练在东体育馆——你可以坐5路公交车。如果训练在晚上8点以后结束，我们报销你的出租车费。\n男：知道了。你们最看重什么能力？\n女：团队合作是关键！有急救证书也会加分。\n男：没问题。\n女：我们需要一名健身领队——工作日早上6点到7点。这个岗位可以计志愿服务时长。或者一名青年营养助理，协助制订膳食计划，时间是每周五下午3点到5点。\n男：下午那个岗位更适合我——我上午有课。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "杰克申请加入健身俱乐部，女士介绍会员福利、训练安排和正在招募的岗位。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "嗨，杰克。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "听说你有兴趣加入我们的健身俱乐部？"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "是的！"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "我带来了我的体检记录和体育证书。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "太好了！"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "欢迎加入俱乐部！"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "所有新会员都能参加免费的训练课。"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "你们提供服装和鞋子吗？"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "我们只提供鞋子。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "你自己带黑色短裤和红色上衣。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "如果没有，可以在校园商店买。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "俱乐部会员享受七折优惠。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "另外，你在学校食堂吃饭还能享受特价餐。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "太棒了。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "训练时间怎么安排？"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "主要在周末。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "大部分训练在东体育馆——你可以坐5路公交车。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "如果训练在晚上8点以后结束，我们报销你的出租车费。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "知道了。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "你们最看重什么能力？"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "团队合作是关键！"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "有急救证书也会加分。"
+        },
+        {
+          "id": "listening-text-9:23",
+          "zh": "没问题。"
+        },
+        {
+          "id": "listening-text-9:24",
+          "zh": "我们需要一名健身领队——工作日早上6点到7点。"
+        },
+        {
+          "id": "listening-text-9:25",
+          "zh": "这个岗位可以计志愿服务时长。"
+        },
+        {
+          "id": "listening-text-9:26",
+          "zh": "或者一名青年营养助理，协助制订膳食计划，时间是每周五下午3点到5点。"
+        },
+        {
+          "id": "listening-text-9:27",
+          "zh": "下午那个岗位更适合我——我上午有课。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "M: This is the afternoon traffic update. A major accident involving several cars has occurred on the Harbour Bridge into the city, and it is now blocked in both directions. All traffic heading into the city is being directed to use another road, causing delays of over an hour. Drivers are strongly advised to avoid this area and use a different bridge instead. Separately, on the M4 highway, a large truck has broken down in the main lane near a popular exit, resulting in very slow traffic for those traveling away from the city. Emergency services are on scene, but delays are expected to last through the evening rush hour. Lastly, due to repairs earlier today, train services on the T1 Western Line have restarted but are running up to twenty minutes late. Passengers should check the transport app for the latest information before they travel.",
+      "translationZh": "男：现在是下午交通播报。通往市区的港湾大桥上发生了一起多车相撞的严重事故，目前大桥双向封闭。所有进城车辆正被引导改走另一条道路，造成一个多小时的延误。强烈建议司机避开这一区域，改走另一座桥。另外，在M4公路上，一辆大卡车在一个热门出口附近的主车道上抛锚，导致出城方向的车辆行驶非常缓慢。救援人员已经赶到现场，但预计延误将持续到晚高峰。最后，由于今天早些时候的维修，T1西线的火车已恢复运行，但最多晚点二十分钟。乘客出行前请查看交通应用程序上的最新信息。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "灾害防范",
+        "subtopic": "安全常识"
+      },
+      "summaryZh": "下午交通播报介绍港湾大桥、M4公路和T1西线火车的路况与运行情况。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "现在是下午交通播报。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "通往市区的港湾大桥上发生了一起多车相撞的严重事故，目前大桥双向封闭。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "所有进城车辆正被引导改走另一条道路，造成一个多小时的延误。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "强烈建议司机避开这一区域，改走另一座桥。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "另外，在M4公路上，一辆大卡车在一个热门出口附近的主车道上抛锚，导致出城方向的车辆行驶非常缓慢。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "救援人员已经赶到现场，但预计延误将持续到晚高峰。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "最后，由于今天早些时候的维修，T1西线的火车已恢复运行，但最多晚点二十分钟。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "乘客出行前请查看交通应用程序上的最新信息。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "男士忘了做什么？",
+      "optionTranslationsZh": {
+        "A": "更新他的银行应用。",
+        "B": "还钱。",
+        "C": "给女士发短信。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Sorry, I keep forgetting."
+      },
+      "reasonZh": "女士请男士把借的钱还给她（pay me back），男士道歉说自己老是忘（I keep forgetting），忘的就是还钱，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "男士提到手机银行（mobile banking），是他打算用来转账还钱的方式，并没说要更新银行应用。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "男士应该付多少钱？",
+      "optionTranslationsZh": {
+        "A": "4美元。",
+        "B": "5美元。",
+        "C": "9美元。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I’ll take $5 off and give you a new bill."
+      },
+      "reasonZh": "男士说两杯啤酒被收了 9 美元（charged us $9），服务员答应减去 5 美元（take $5 off），9 − 5 = 4 美元，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "5 美元是服务员要从账单里减掉的钱（take $5 off），不是男士要付的钱。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "9 美元是收错的原账单金额（charged us $9），减去 5 美元后才是男士该付的钱。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "男士是什么意思？",
+      "optionTranslationsZh": {
+        "A": "他很快要搬走。",
+        "B": "他没地方放这棵树。",
+        "C": "他欣然接受女士的提议。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Thanks for the offer, Maggie, but I recently moved into a house with little outdoor space."
+      },
+      "reasonZh": "男士谢过好意后用“不过”（but）转折，说新家几乎没有户外空间（little outdoor space），言下之意是树没地方种，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "男士说的是最近刚搬进新房子（recently moved into a house），不是马上要搬走。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士虽然先道谢（Thanks for the offer），但“不过”后面说的是没有空间，是在婉拒这棵树。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "男士为什么给波莉打电话？",
+      "optionTranslationsZh": {
+        "A": "请她帮忙照看孩子。",
+        "B": "邀请她去听音乐会。",
+        "C": "告诉她音乐会的时间。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Would you be able to come over and look after our baby while we’re out?"
+      },
+      "reasonZh": "约翰请波莉在他和玛丽外出时过来照看宝宝（look after our baby），这就是请她帮忙看孩子，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "音乐会的票是约翰和玛丽两人的（Mary and I have tickets），他们去听音乐会，是请波莉留下来看孩子。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "问时间的是波莉（What time should I arrive），她问自己几点过来，约翰并没有通知音乐会几点开始。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "这段对话发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在博物馆里。",
+        "B": "在邮局里。",
+        "C": "在商店里。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Oh, could I have this bar of chocolate please?"
+      },
+      "reasonZh": "问完路，女士请对方给她拿这块巧克力（this bar of chocolate），能当场买东西，说明两人在商店里，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "博物馆是女士要去的地方（the nearest museum），她正在问怎么走，说明人还不在那里。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "邮局是男士指路时说的左转处（turn left at the post office），只是路线上的地标。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "加文主动提出做什么？",
+      "optionTranslationsZh": {
+        "A": "铺床。",
+        "B": "打扫房子。",
+        "C": "准备食物。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I don’t mind getting the sheet and blanket on."
+      },
+      "reasonZh": "加文说愿意把床单铺上、把毯子放好（getting the sheet and blanket on），也就是给客房铺床，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "加文反问房子挺干净吧（The house is pretty clean），又说上周已经打扫过，是在推掉打扫。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "准备食物是女士说要做的事之一（get some food），加文只揽下了铺床这件事。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "说话人之间最可能是什么关系？",
+      "optionTranslationsZh": {
+        "A": "奶奶和孙子。",
+        "B": "母亲和儿子。",
+        "C": "姐姐和弟弟。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "You know your grandma and grandpa are coming today."
+      },
+      "reasonZh": "女士对加文说要来的是“你的爷爷奶奶”（your grandma and grandpa），加文又说上周照她的吩咐打扫过（like you asked），她像在安排家务的妈妈，两人最可能是母子，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "奶奶（grandma）是今天要来的客人，女士说的是“你的奶奶”，她本人不是奶奶。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士上周五做了什么？",
+      "optionTranslationsZh": {
+        "A": "她买了第一辆车。",
+        "B": "她去试驾了。",
+        "C": "她上了驾驶课。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Yes, I went to a car dealership for a test drive last Friday."
+      },
+      "reasonZh": "女士说上周五去汽车经销店试驾（for a test drive last Friday），选项沿用试驾，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "第一辆车（my first car）是她攒够钱准备买的，后面还在商量怎么付款，说明还没买。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "关于约瑟夫，我们知道什么？",
+      "optionTranslationsZh": {
+        "A": "他在攒钱买车。",
+        "B": "他想当汽车经销商。",
+        "C": "他懂销售技巧。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "He used to work as a salesman."
+      },
+      "reasonZh": "女士怕被销售员占便宜，要带约瑟夫同去，因为他以前当过销售员（used to work as a salesman），可见他懂销售那一套，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "攒够钱买车的是女士本人（I’ve finally saved up），不是约瑟夫。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "汽车经销店（car dealership）是女士试驾的地方；约瑟夫是以前做过销售，没说他想当车商。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士对女士的付款选择有什么看法？",
+      "optionTranslationsZh": {
+        "A": "惊讶。",
+        "B": "怀疑。",
+        "C": "理解。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "That makes sense."
+      },
+      "reasonZh": "女士考虑后者，也就是贷款买车（the latter），理由是不想手头太紧，男士回答这有道理（That makes sense），表示理解，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "男士说“哇”（Wow）是听到她有两万美元时的反应，对付款方式他说的是有道理。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "男士怎么了？",
+      "optionTranslationsZh": {
+        "A": "他胸口疼。",
+        "B": "他流鼻涕。",
+        "C": "他心痛。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I’ve had random chest pain."
+      },
+      "reasonZh": "男士说自己时不时胸口疼（random chest pain），选项沿用胸痛，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "流鼻涕（running nose）是医生问的，男士回答没有，鼻子呼吸很顺畅（I can breathe through my nose fine）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "医生只是猜可能是胃灼热（heartburn），男士自己说的症状是胸口疼，没有说心痛。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士为男士安排了什么？",
+      "optionTranslationsZh": {
+        "A": "一次线上问诊。",
+        "B": "一项医学检查。",
+        "C": "一台紧急手术。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "We need to do some scans and blood work to narrow this down."
+      },
+      "reasonZh": "医生说要给男士做扫描和验血（scans and blood work）来查明原因，并叮嘱检查前（before the test）别吃东西，安排的是医学检查，选 B。"
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "男士原计划今晚做什么？",
+      "optionTranslationsZh": {
+        "A": "吃一顿大餐。",
+        "B": "买一张票。",
+        "C": "预约。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "But I’m going out for a buffet tonight!"
+      },
+      "reasonZh": "男士说今晚要出去吃自助餐（going out for a buffet tonight），吃自助餐就是吃一顿大餐，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "票（the tickets）是男士上周就买好的（already bought），今晚不是去买票。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "预约（an appointment）是医生替他约的明天的检查，不是他今晚的计划。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "杰克交给女士什么？",
+      "optionTranslationsZh": {
+        "A": "他的课程表。",
+        "B": "他的健康报告。",
+        "C": "他的出生证明。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I’ve brought my medical check-up records and sports certificates."
+      },
+      "reasonZh": "“健康报告”就是杰克说带来的体检记录（medical check-up records），选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "杰克带的证书是体育证书（sports certificates），不是出生证明。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "健身俱乐部提供什么福利？",
+      "optionTranslationsZh": {
+        "A": "免费餐食。",
+        "B": "住宿。",
+        "C": "运动服折扣。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Club members get 30% off."
+      },
+      "reasonZh": "运动短裤和上衣要自己准备，可以在校园商店买（buy some at the campus store），会员享受七折（30% off），这就是运动服折扣，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "免费的是训练课（free training sessions），在食堂吃饭只是享受特价（special meal rates），并不免费。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "杰克会申请哪个岗位？",
+      "optionTranslationsZh": {
+        "A": "急救教练。",
+        "B": "健身领队。",
+        "C": "青年营养助理。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "The afternoon role suits me better – I have morning classes."
+      },
+      "reasonZh": "女士介绍了两个岗位：健身领队在工作日早上，青年营养助理在周五下午 3 点到 5 点（from 3 to 5 p.m. on Fridays）；杰克说下午的岗位更适合他，所以选营养助理，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "急救证书（a first-aid certificate）只是加分项，俱乐部招的岗位里没有急救教练。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "健身领队（Fitness Leader）在工作日早上 6 点到 7 点，杰克上午有课，选的是下午的岗位。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "港湾大桥是什么情况？",
+      "optionTranslationsZh": {
+        "A": "因维修而关闭。",
+        "B": "严重受损。",
+        "C": "因事故而封闭。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "A major accident involving several cars has occurred on the Harbour Bridge into the city, and it is now blocked in both directions."
+      },
+      "reasonZh": "港湾大桥上发生多车相撞的严重事故（A major accident），现在双向封闭（blocked in both directions），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "维修（repairs）说的是 T1 西线火车今天早些时候的维修，不是大桥封闭的原因。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "播报建议进城的司机怎么做？",
+      "optionTranslationsZh": {
+        "A": "改走另一条路线。",
+        "B": "开慢一点。",
+        "C": "耐心排队等候。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Drivers are strongly advised to avoid this area and use a different bridge instead."
+      },
+      "reasonZh": "播报建议司机避开这一区域、改走另一座桥（use a different bridge），就是换条路线进城，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "车流很慢（very slow traffic）说的是 M4 公路出城方向的路况，不是给进城司机的建议。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "M4公路上出了什么问题？",
+      "optionTranslationsZh": {
+        "A": "发生了一起撞车事故。",
+        "B": "一辆卡车抛锚了。",
+        "C": "正在进行道路施工。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Separately, on the M4 highway, a large truck has broken down in the main lane near a popular exit, resulting in very slow traffic for those traveling away from the city."
+      },
+      "reasonZh": "M4 公路上一辆大卡车在主车道抛锚（a large truck has broken down），选项沿用卡车抛锚，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "多车相撞（involving several cars）发生在港湾大桥上，不在 M4 公路。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "关于火车运行情况，我们可以了解到什么？",
+      "optionTranslationsZh": {
+        "A": "火车晚点运行。",
+        "B": "所有火车都停运了。",
+        "C": "运行已恢复正常。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Lastly, due to repairs earlier today, train services on the T1 Western Line have restarted but are running up to twenty minutes late."
+      },
+      "reasonZh": "T1 西线火车已恢复运行，但最多晚点二十分钟（running up to twenty minutes late），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "火车已经恢复运行（have restarted），并没有全部停运；“所有”（All）出现在进城车辆改道那句。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "火车虽然恢复运行，但还在晚点（running up to twenty minutes late），不算恢复正常。"
+        }
+      ]
+    }
+  }
+}

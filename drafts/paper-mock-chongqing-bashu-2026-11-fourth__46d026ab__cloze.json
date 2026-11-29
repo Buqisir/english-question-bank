@@ -1,0 +1,1990 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:cloze": {
+      "overview": "杰德十二岁时突患罕见疾病，从此终身坐轮椅。丈夫约翰把两人初次约会时影院只有台阶的窘事幽默地发到网上，帖子走红，夫妻俩继续用诙谐的家庭视频告诉残障人士也能过正常生活。",
+      "fullTranslationZh": "你也许会以为，如果知道自己余生都要坐轮椅，就很难看到生活中有趣的一面，但杰德·雷诺兹做到的恰恰就是这一点。\n杰德十二岁那年，有一次在公园里跑来跑去，突然注意到身体有些异样。\n“我的双腿突然没了力气，”她回忆道，“我走的最后几步，是拖着身子挪到一张长椅边坐下。”原来，杰德患上了一种罕见的疾病，从此再也不能走路了。\n这意味着杰德认识约翰时就已经坐在轮椅上了。他们的第一次约会本可能是一场灾难。“我带杰德去电影院，事先没查一查她进去方不方便，到了才发现那里有三十级台阶，却没有电梯。”约翰承认道。约翰天生风趣，他把这件事发到网上，标题叫作：“我第一次和坐轮椅的女孩约会”。\n接着，为了防止这个标题让人觉得低俗失礼，他又补了一句：“剧透提醒：她现在是我老婆了！”这条帖子获得了极高的浏览量，如今约翰的故事已拥有数百万关注者。\n“有一个视频是我出的主意，”杰德解释道，“我让约翰抱怨他又得去室内游乐区接孩子——‘而我老婆却坐着喝咖啡……’接着镜头一转，大家就明白我为什么只是坐在那儿了。”\n“我们寻找能引起所有家庭共鸣的事情，再加上一点幽默的转折，”约翰透露，“但我们也在用自己的故事告诉其他残障人士：你真的可以过上相当正常的生活。”",
+      "mainLine": {
+        "theme": {
+          "text": "坐轮椅也能笑对生活，残障人士同样可以过上相当正常的日子（lead a pretty normal life）。",
+          "quote": "lead a pretty normal life"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:1",
+            "text": "开篇点题：终身坐轮椅的杰德依然能看到生活有趣的一面。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:2",
+            "text": "杰德十二岁时在公园奔跑，察觉身体出现异样。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+            "text": "她双腿突然无力，查出罕见疾病，从此再不能走路。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+            "text": "初次约会影院只有台阶没电梯，约翰把这件糗事发到网上。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+            "text": "他补上一句她已是我妻子，帖子走红，收获大批粉丝。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+            "text": "杰德出主意拍视频，用镜头揭开她坐着不动的原因。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+            "text": "两人用幽默的家庭故事告诉残障人士也能正常生活。"
+          }
+        ],
+        "emotion": "突然瘫痪的打击→把约会窘事当笑料→乐观地分享生活"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "ls-cloze-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:1",
+          "sourceText": "You might imagine it would be hard to see the funny side if you knew you were going to use a wheelchair for the rest of your life, but that is precisely what Jade Reynolds does.",
+          "displayText": "You might imagine it would be hard to see the funny side if you knew you were going to use a wheelchair for the rest of your life, but that is precisely what Jade Reynolds does.",
+          "relatedQuestionIds": [],
+          "translationZh": "你也许会以为，如果知道自己余生都要坐轮椅，就很难看到生活中有趣的一面，但杰德·雷诺兹做到的恰恰就是这一点。",
+          "analysisZh": "这是 but 连接的两个分句。前一分句主干是 You might imagine（你也许会以为），后面省略了 that 的宾语从句；从句里 it 是形式主语，真正的主语是 to see the funny side（看到有趣的一面），if 引导条件从句，交代“知道自己余生都要坐轮椅”这个前提。后一分句 that is precisely what Jade Reynolds does 中，that 指“看到有趣的一面”这件事，what 引导表语从句，意思是杰德做的恰恰就是这件事。",
+          "underlineRanges": [
+            {
+              "start": 18,
+              "end": 56,
+              "quote": "it would be hard to see the funny side"
+            },
+            {
+              "start": 57,
+              "end": 68,
+              "quote": "if you knew"
+            },
+            {
+              "start": 143,
+              "end": 176,
+              "quote": "precisely what Jade Reynolds does"
+            }
+          ]
+        },
+        {
+          "sentenceId": "ls-cloze-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+          "sourceText": "“I took Jade to the cinema without checking first how __47__ it would be for her to get in, only to find there were thirty steps but no __48__,” John admits.",
+          "displayText": "“I took Jade to the cinema without checking first how accessible it would be for her to get in, only to find there were thirty steps but no lift,” John admits.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:47",
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:48"
+          ],
+          "translationZh": "“我带杰德去电影院，事先没查一查她进去方不方便，到了才发现那里有三十级台阶，却没有电梯。”约翰承认道。",
+          "analysisZh": "引号里的主干是 I took Jade to the cinema（我带杰德去电影院）。without checking first 说明他是在没先查看的情况下去的，checking 的宾语是 how accessible it would be for her to get in 这个宾语从句，其中 it 是形式主语，真正的主语是 for her to get in（她进去）。only to find 表示出乎意料的结果，后接 there were thirty steps but no lift，but 把“有台阶”和“没电梯”对照起来。句末 John admits 交代这是约翰承认的话。",
+          "underlineRanges": [
+            {
+              "start": 1,
+              "end": 26,
+              "quote": "I took Jade to the cinema"
+            },
+            {
+              "start": 27,
+              "end": 49,
+              "quote": "without checking first"
+            },
+            {
+              "start": 96,
+              "end": 108,
+              "quote": "only to find"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:1"
+              ],
+              "start": 0,
+              "end": 53,
+              "quote": "你也许会以为，如果知道自己余生都要坐轮椅，就很难看到生活中有趣的一面，但杰德·雷诺兹做到的恰恰就是这一点。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:2"
+              ],
+              "start": 54,
+              "end": 86,
+              "quote": "杰德十二岁那年，有一次在公园里跑来跑去，突然注意到身体有些异样。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3"
+              ],
+              "start": 87,
+              "end": 156,
+              "quote": "“我的双腿突然没了力气，”她回忆道，“我走的最后几步，是拖着身子挪到一张长椅边坐下。”原来，杰德患上了一种罕见的疾病，从此再也不能走路了。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4"
+              ],
+              "start": 157,
+              "end": 284,
+              "quote": "这意味着杰德认识约翰时就已经坐在轮椅上了。他们的第一次约会本可能是一场灾难。“我带杰德去电影院，事先没查一查她进去方不方便，到了才发现那里有三十级台阶，却没有电梯。”约翰承认道。约翰天生风趣，他把这件事发到网上，标题叫作：“我第一次和坐轮椅的女孩约会”。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5"
+              ],
+              "start": 285,
+              "end": 359,
+              "quote": "接着，为了防止这个标题让人觉得低俗失礼，他又补了一句：“剧透提醒：她现在是我老婆了！”这条帖子获得了极高的浏览量，如今约翰的故事已拥有数百万关注者。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6"
+              ],
+              "start": 360,
+              "end": 440,
+              "quote": "“有一个视频是我出的主意，”杰德解释道，“我让约翰抱怨他又得去室内游乐区接孩子——‘而我老婆却坐着喝咖啡……’接着镜头一转，大家就明白我为什么只是坐在那儿了。”"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7"
+              ],
+              "start": 441,
+              "end": 513,
+              "quote": "“我们寻找能引起所有家庭共鸣的事情，再加上一点幽默的转折，”约翰透露，“但我们也在用自己的故事告诉其他残障人士：你真的可以过上相当正常的生活。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:2",
+            "text": "Jade was twelve when she was running around in a park and noticed something unusual."
+          },
+          {
+            "textId": "done-3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+            "text": "“My legs suddenly went weak,” she recalls. “The last steps I took were as I dragged myself to a bench to sit down.” It turned out that Jade had a rare disorder, and she would never walk again."
+          },
+          {
+            "textId": "done-4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+            "text": "This means Jade was already in a wheelchair when she met John. Their first date could have been a disaster. “I took Jade to the cinema without checking first how accessible it would be for her to get in, only to find there were thirty steps but no lift,” John admits. A naturally entertaining man, he posted the story online, calling it: “The first time I dated a girl in a wheelchair.”"
+          },
+          {
+            "textId": "done-5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+            "text": "Then, in case that looked like bad taste, he added: “Spoiler (剧透) alert: she’s now my wife!” The post got so many views that John’s stories now have millions of followers."
+          },
+          {
+            "textId": "done-6",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+            "text": "“One video was my idea,” Jade explains. “I got John to complain that he had to collect the kids from soft play areas – again — ‘while my wife sits sipping coffee…’ Then the camera shows why I’m just sitting there.”"
+          },
+          {
+            "textId": "done-7",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+            "text": "“We look for things that resonate (共鸣) with all families and add a funny twist,” John reveals. “But we’re also using our stories to show other disabled people that you really can lead a pretty normal life.”"
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:2",
+                "start": 65,
+                "end": 82,
+                "quote": "something unusual"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 1,
+                "end": 27,
+                "quote": "My legs suddenly went weak"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:2",
+                "start": 25,
+                "end": 31,
+                "quote": "身体有些异样"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 1,
+                "end": 11,
+                "quote": "我的双腿突然没了力气"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:41",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:2",
+                "start": 58,
+                "end": 65,
+                "quote": "noticed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:2",
+                "start": 22,
+                "end": 25,
+                "quote": "注意到"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 43,
+                "end": 64,
+                "quote": "The last steps I took"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 19,
+                "end": 26,
+                "quote": "我走的最后几步"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:42",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 34,
+                "end": 41,
+                "quote": "recalls"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 14,
+                "end": 17,
+                "quote": "回忆道"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 18,
+                "end": 27,
+                "quote": "went weak"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 82,
+                "end": 99,
+                "quote": "myself to a bench"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 7,
+                "end": 11,
+                "quote": "没了力气"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 32,
+                "end": 39,
+                "quote": "挪到一张长椅边"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:43",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 76,
+                "end": 83,
+                "quote": "dragged"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 28,
+                "end": 32,
+                "quote": "拖着身子"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 171,
+                "end": 187,
+                "quote": "never walk again"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 59,
+                "end": 68,
+                "quote": "从此再也不能走路了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:44",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 151,
+                "end": 159,
+                "quote": "disorder"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:3",
+                "start": 56,
+                "end": 58,
+                "quote": "疾病"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:1",
+                "start": 87,
+                "end": 103,
+                "quote": "use a wheelchair"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 348,
+                "end": 370,
+                "quote": "a girl in a wheelchair"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:1",
+                "start": 17,
+                "end": 20,
+                "quote": "坐轮椅"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 117,
+                "end": 123,
+                "quote": "坐轮椅的女孩"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:45",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 33,
+                "end": 43,
+                "quote": "wheelchair"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 16,
+                "end": 18,
+                "quote": "轮椅"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 218,
+                "end": 237,
+                "quote": "thirty steps but no"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 67,
+                "end": 81,
+                "quote": "那里有三十级台阶，却没有电梯"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:46",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 98,
+                "end": 106,
+                "quote": "disaster"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 35,
+                "end": 37,
+                "quote": "灾难"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 175,
+                "end": 192,
+                "quote": "for her to get in"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 54,
+                "end": 57,
+                "quote": "她进去"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:47",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 162,
+                "end": 172,
+                "quote": "accessible"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 57,
+                "end": 61,
+                "quote": "方不方便"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 218,
+                "end": 237,
+                "quote": "thirty steps but no"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 69,
+                "end": 79,
+                "quote": "有三十级台阶，却没有"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:48",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 248,
+                "end": 252,
+                "quote": "lift"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 79,
+                "end": 81,
+                "quote": "电梯"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:1",
+                "start": 38,
+                "end": 56,
+                "quote": "see the funny side"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 59,
+                "end": 76,
+                "quote": "add a funny twist"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:1",
+                "start": 24,
+                "end": 34,
+                "quote": "看到生活中有趣的一面"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 18,
+                "end": 28,
+                "quote": "再加上一点幽默的转折"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:49",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 280,
+                "end": 292,
+                "quote": "entertaining"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 93,
+                "end": 95,
+                "quote": "风趣"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 6,
+                "end": 34,
+                "quote": "in case that looked like bad"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 74,
+                "end": 91,
+                "quote": "she’s now my wife"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 3,
+                "end": 15,
+                "quote": "为了防止这个标题让人觉得"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 33,
+                "end": 41,
+                "quote": "她现在是我老婆了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:50",
+            "sourceRanges": [
+              {
+                "textId": "done-5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 35,
+                "end": 40,
+                "quote": "taste"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 15,
+                "end": 19,
+                "quote": "低俗失礼"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 94,
+                "end": 114,
+                "quote": "The post got so many"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 151,
+                "end": 172,
+                "quote": "millions of followers"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 43,
+                "end": 53,
+                "quote": "这条帖子获得了极高的"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 67,
+                "end": 73,
+                "quote": "数百万关注者"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:51",
+            "sourceRanges": [
+              {
+                "textId": "done-5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 114,
+                "end": 119,
+                "quote": "views"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:5",
+                "start": 53,
+                "end": 56,
+                "quote": "浏览量"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+                "start": 86,
+                "end": 115,
+                "quote": "the kids from soft play areas"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+                "start": 30,
+                "end": 39,
+                "quote": "去室内游乐区接孩子"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:52",
+            "sourceRanges": [
+              {
+                "textId": "done-6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+                "start": 79,
+                "end": 86,
+                "quote": "collect"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+                "start": 36,
+                "end": 37,
+                "quote": "接"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+                "start": 1,
+                "end": 10,
+                "quote": "One video"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+                "start": 179,
+                "end": 211,
+                "quote": "shows why I’m just sitting there"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+                "start": 1,
+                "end": 6,
+                "quote": "有一个视频"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+                "start": 62,
+                "end": 78,
+                "quote": "大家就明白我为什么只是坐在那儿了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:53",
+            "sourceRanges": [
+              {
+                "textId": "done-6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+                "start": 173,
+                "end": 179,
+                "quote": "camera"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:6",
+                "start": 57,
+                "end": 59,
+                "quote": "镜头"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 11,
+                "end": 31,
+                "quote": "things that resonate"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 59,
+                "end": 76,
+                "quote": "add a funny twist"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 5,
+                "end": 17,
+                "quote": "能引起所有家庭共鸣的事情"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 18,
+                "end": 28,
+                "quote": "再加上一点幽默的转折"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:54",
+            "sourceRanges": [
+              {
+                "textId": "done-7",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 4,
+                "end": 12,
+                "quote": "look for"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 3,
+                "end": 5,
+                "quote": "寻找"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 348,
+                "end": 370,
+                "quote": "a girl in a wheelchair"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 175,
+                "end": 200,
+                "quote": "lead a pretty normal life"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 117,
+                "end": 123,
+                "quote": "坐轮椅的女孩"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 56,
+                "end": 70,
+                "quote": "你真的可以过上相当正常的生活"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:55",
+            "sourceRanges": [
+              {
+                "textId": "done-7",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 143,
+                "end": 151,
+                "quote": "disabled"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:7",
+                "start": 51,
+                "end": 53,
+                "quote": "残障"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "ls-cloze-1",
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:1",
+                "start": 0,
+                "end": 177,
+                "quote": "You might imagine it would be hard to see the funny side if you knew you were going to use a wheelchair for the rest of your life, but that is precisely what Jade Reynolds does."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:1",
+                "start": 0,
+                "end": 53,
+                "quote": "你也许会以为，如果知道自己余生都要坐轮椅，就很难看到生活中有趣的一面，但杰德·雷诺兹做到的恰恰就是这一点。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:47",
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:48"
+            ],
+            "selectedSentenceId": "ls-cloze-2",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 108,
+                "end": 267,
+                "quote": "“I took Jade to the cinema without checking first how accessible it would be for her to get in, only to find there were thirty steps but no lift,” John admits."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:cloze:4",
+                "start": 38,
+                "end": 89,
+                "quote": "“我带杰德去电影院，事先没查一查她进去方不方便，到了才发现那里有三十级台阶，却没有电梯。”约翰承认道。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "突然瘫痪的打击→把约会窘事当笑料→乐观地分享生活"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:41": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "detail",
+      "context": "她在公园奔跑时察觉到身体有些不对劲，要一个“察觉到”的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是异样（something unusual），下一段马上说双腿突然没了力气（My legs suddenly went weak），是她自己察觉到的。",
+        "quotes": [
+          "something unusual",
+          "My legs suddenly went weak"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "注意到",
+        "reason": "她在公园奔跑时察觉到身体有些不对劲，要一个“察觉到”的动作。动词看搭配：宾语是异样（something unusual），下一段马上说双腿突然没了力气（My legs suddenly went weak），是她自己察觉到的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "hid",
+          "meaning": "藏起；后文讲的是她双腿突然没了力气（My legs suddenly went weak），不是她把什么东西藏了起来。",
+          "quote": "My legs suddenly went weak"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "dug",
+          "meaning": "挖；她当时在公园里跑来跑去（running around in a park），并没有挖东西的动作。",
+          "quote": "running around in a park"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "heard",
+          "meaning": "听到；异样来自她自己的双腿（My legs suddenly went weak），是身体的感觉，不是听到的声音。",
+          "quote": "My legs suddenly went weak"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "something unusual",
+          "signalSide": "context-after",
+          "targetText": "noticed something unusual",
+          "relation": "异样（something unusual）是空格动词的宾语，要的是察觉到某种情况。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "My legs suddenly went weak",
+          "signalSide": "context-after",
+          "relation": "下一段的双腿发软就是她察觉到的那种异样。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:42": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:42",
+      "blankNo": 42,
+      "pos": "verb",
+      "role": "detail",
+      "context": "杰德如今讲起十二岁那年的事，要一个“回想着说起往事”的说话动词。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "引语讲的是过去的经历（The last steps I took），如今的她（she）讲起当年的事，就是在回忆。",
+        "quotes": [
+          "The last steps I took"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "回忆起",
+        "meaning": "回想着讲述往事",
+        "reason": "杰德如今讲起十二岁那年的事，要一个“回想着说起往事”的说话动词。动词看语境义：引语讲的是过去的经历（The last steps I took），如今的她（she）讲起当年的事，就是在回忆。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "complains",
+          "meaning": "抱怨；她平静地讲双腿发软、挪到长椅的经过（The last steps I took），没有发牢骚的意思。",
+          "quote": "The last steps I took"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "replies",
+          "meaning": "回答；前文没有人向她提问，她是主动讲起十二岁那年（Jade was twelve）的事。",
+          "quote": "Jade was twelve"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "admits",
+          "meaning": "承认；双腿发软（My legs suddenly went weak）不是她的过错，谈不上承认；后文约翰没查影院才用承认。",
+          "quote": "My legs suddenly went weak"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "she",
+          "signalSide": "context-before",
+          "targetText": "she recalls",
+          "relation": "主语是杰德本人，空格是她说这段话的方式。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "The last steps I took",
+          "signalSide": "context-after",
+          "relation": "引语讲的是过去走的最后几步，说明她在回忆往事。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:43": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:43",
+      "blankNo": 43,
+      "pos": "verb",
+      "role": "detail",
+      "context": "双腿已经发软，最后几步只能吃力地挪到长椅边，要一个“费力拖着走”的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "前句双腿突然没了力气（went weak），空格后接反身宾语和去向（myself to a bench），是拖着身子挪过去。",
+        "quotes": [
+          "went weak",
+          "myself to a bench"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "拖动",
+        "meaning": "拖着身子挪过去",
+        "reason": "双腿已经发软，最后几步只能吃力地挪到长椅边，要一个“费力拖着走”的动作。动词看搭配：前句双腿突然没了力气（went weak），空格后接反身宾语和去向（myself to a bench），是拖着身子挪过去。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "paced",
+          "meaning": "踱步；双腿已经没了力气（went weak），没法来回踱步，她是勉强挪到长椅（a bench）坐下。",
+          "quote": "went weak"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "limited",
+          "meaning": "限制；把自己限制在某处接不上这里腿软后挪去长椅坐下（to a bench to sit down）的动作。",
+          "quote": "to a bench to sit down"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "secured",
+          "meaning": "保护；这里讲的是她走的最后几步（The last steps I took）怎样到达长椅，是移动的动作，不是保护自己。",
+          "quote": "The last steps I took"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "myself to a bench",
+          "signalSide": "context-after",
+          "targetText": "dragged myself to a bench",
+          "relation": "反身宾语加去向，说明她把自己挪到长椅那里。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "went weak",
+          "signalSide": "context-before",
+          "relation": "双腿发软，走路只能拖着身子。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:44": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:44",
+      "blankNo": 44,
+      "pos": "noun",
+      "role": "main",
+      "context": "这是她再也不能走路的原因，故事在这里落到低谷，要一个表示“病”的名词。",
+      "find": {
+        "check": "topic",
+        "text": "前面双腿突然没了力气（went weak），结果是再也不能走路（never walk again），这里谈的是病因。",
+        "quotes": [
+          "went weak",
+          "never walk again"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "疾病",
+        "reason": "这是她再也不能走路的原因，故事在这里落到低谷，要一个表示“病”的名词。名词看话题：前面双腿突然没了力气（went weak），结果是再也不能走路（never walk again），这里谈的是病因。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "exception",
+          "meaning": "例外；“罕见的例外”交代不了病因，后文的结果是她再也不能走路（never walk again）。",
+          "quote": "never walk again"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "chance",
+          "meaning": "机会；“罕见的机会”是好事，与她再也不能走路（never walk again）的不幸结果相反。",
+          "quote": "never walk again"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "appearance",
+          "meaning": "外貌；外貌不会让双腿突然没了力气（went weak），更不会让她再也不能走路。",
+          "quote": "went weak"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "a rare",
+          "signalSide": "context-before",
+          "targetText": "a rare disorder",
+          "relation": "罕见的（rare）修饰空格名词，常说罕见的病。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "never walk again",
+          "signalSide": "context-after",
+          "relation": "再也不能走路是这种病造成的后果。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:45": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:45",
+      "blankNo": 45,
+      "pos": "noun",
+      "role": "main",
+      "context": "承接她再也不能走路，认识约翰时她已经靠轮椅出行，后面的约会窘事由此而来。",
+      "find": {
+        "check": "echo",
+        "text": "前文说她要坐一辈子轮椅（use a wheelchair），后面帖子标题又称她坐轮椅的女孩（a girl in a wheelchair），前后复现。",
+        "quotes": [
+          "use a wheelchair",
+          "a girl in a wheelchair"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "轮椅",
+        "reason": "承接她再也不能走路，认识约翰时她已经靠轮椅出行，后面的约会窘事由此而来。名词看复现：前文说她要坐一辈子轮椅（use a wheelchair），后面帖子标题又称她坐轮椅的女孩（a girl in a wheelchair），前后复现。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "crisis",
+          "meaning": "危机；她再也不能走路已成定局，帖子称她为坐轮椅的女孩（a girl in a wheelchair），说的是坐轮椅，不是身陷危机。",
+          "quote": "a girl in a wheelchair"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "relationship",
+          "meaning": "恋爱关系；她是在这时才认识约翰（when she met John），认识之前谈不上已在和他恋爱。",
+          "quote": "when she met John"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "hospital",
+          "meaning": "医院；她接下来能去电影院约会（took Jade to the cinema），并不是住在医院里。",
+          "quote": "took Jade to the cinema"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "already in a",
+          "signalSide": "context-before",
+          "targetText": "already in a wheelchair",
+          "relation": "已经坐在某物里（already in a），与轮椅搭配说她已坐上轮椅。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "a girl in a wheelchair",
+          "signalSide": "context-after",
+          "relation": "后文帖子标题里再次出现轮椅。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:46": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:46",
+      "blankNo": 46,
+      "pos": "noun",
+      "role": "main",
+      "context": "初次约会碰上影院只有台阶，本可能彻底搞砸，要一个很负面的名词来概括这件事。",
+      "find": {
+        "check": "echo",
+        "text": "后文讲影院有三十级台阶却没有电梯（thirty steps but no），一个名词提前概括这件糟糕的事。",
+        "quotes": [
+          "thirty steps but no"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "灾难",
+        "meaning": "彻底搞砸的事",
+        "reason": "初次约会碰上影院只有台阶，本可能彻底搞砸，要一个很负面的名词来概括这件事。名词看复现：后文讲影院有三十级台阶却没有电梯（thirty steps but no），一个名词提前概括这件糟糕的事。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "trick",
+          "meaning": "恶作剧；约翰是事先没查（without checking first）才出了状况，并非故意捉弄她。",
+          "quote": "without checking first"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "highlight",
+          "meaning": "最精彩的部分；只有台阶没有电梯（thirty steps but no）让坐轮椅的她进不去，是窘事不是亮点。",
+          "quote": "thirty steps but no"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "surprise",
+          "meaning": "惊喜；约翰到了才发现（only to find）只有台阶，这对坐轮椅的杰德是麻烦，不是惊喜。",
+          "quote": "only to find"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "could have been a",
+          "signalSide": "context-before",
+          "targetText": "could have been a disaster",
+          "relation": "本可能成为（could have been a）后接对这次约会的评价。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "thirty steps but no",
+          "signalSide": "context-after",
+          "relation": "后文只有台阶、没有电梯的遭遇就是这场“灾难”的内容。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:47": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:47",
+      "blankNo": 47,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "约翰事先该查的是影院对坐轮椅的人是否便于进入，要一个“进得去”的意思。",
+      "find": {
+        "check": "collocation",
+        "text": "空格后的真正主语是她进去（for her to get in），问的是进入方不方便，又有台阶挡路（thirty steps）。",
+        "quotes": [
+          "for her to get in",
+          "thirty steps"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "可进入的",
+        "meaning": "便于轮椅进出",
+        "reason": "约翰事先该查的是影院对坐轮椅的人是否便于进入，要一个“进得去”的意思。形容词看搭配：空格后的真正主语是她进去（for her to get in），问的是进入方不方便，又有台阶挡路（thirty steps）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "distant",
+          "meaning": "遥远的；后文的麻烦是三十级台阶（thirty steps），不是电影院离得远。",
+          "quote": "thirty steps"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "safe",
+          "meaning": "安全的；约翰该查的是她能不能进去（for her to get in），台阶挡住的是入口，不是安全问题。",
+          "quote": "for her to get in"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "urgent",
+          "meaning": "紧急的；“进去有多紧急”与她能否进入（for her to get in）的问题无关。",
+          "quote": "for her to get in"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "for her to get in",
+          "signalSide": "context-after",
+          "targetText": "how accessible it would be for her to get in",
+          "relation": "形式主语 it 指她进去这件事，空格形容进去的难易。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:48": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:48",
+      "blankNo": 48,
+      "pos": "noun",
+      "role": "detail",
+      "context": "影院有台阶，却缺少能让轮椅上去的设施，要一个能代替台阶的东西。",
+      "find": {
+        "check": "topic",
+        "text": "有三十级台阶（thirty steps），用转折（but no）引出缺的东西，坐轮椅进影院要的是电梯。",
+        "quotes": [
+          "thirty steps",
+          "but no"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "电梯",
+        "reason": "影院有台阶，却缺少能让轮椅上去的设施，要一个能代替台阶的东西。名词看话题：有三十级台阶（thirty steps），用转折（but no）引出缺的东西，坐轮椅进影院要的是电梯。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "stairs",
+          "meaning": "楼梯；前面已说有三十级台阶（thirty steps），转折之后不能再说没有楼梯。",
+          "quote": "thirty steps"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "end",
+          "meaning": "尽头；问题是她进不进得去（for her to get in），不是台阶有没有尽头。",
+          "quote": "for her to get in"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "signs",
+          "meaning": "标志；缺标志并不妨碍进门，挡住轮椅的是三十级台阶（thirty steps）。",
+          "quote": "thirty steps"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "but no",
+          "signalSide": "context-before",
+          "targetText": "but no lift",
+          "relation": "没有（no）后接名词，和台阶形成对照。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "thirty steps",
+          "signalSide": "context-before",
+          "relation": "台阶和电梯都是进出建筑的设施，坐轮椅只能用电梯。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:49": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:49",
+      "blankNo": 49,
+      "pos": "adjective",
+      "role": "main",
+      "context": "约翰把约会糗事写成逗趣的帖子，这正是全文“看到有趣一面”的那条线，要“风趣”的意思。",
+      "find": {
+        "check": "echo",
+        "text": "文章开篇说杰德能看到有趣的一面（see the funny side），结尾又说给故事加点幽默（add a funny twist），都落在风趣上。",
+        "quotes": [
+          "see the funny side",
+          "add a funny twist"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "有趣的",
+        "meaning": "天生会逗乐",
+        "reason": "约翰把约会糗事写成逗趣的帖子，这正是全文“看到有趣一面”的那条线，要“风趣”的意思。形容词看复现：文章开篇说杰德能看到有趣的一面（see the funny side），结尾又说给故事加点幽默（add a funny twist），都落在风趣上。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "reserved",
+          "meaning": "拘谨内向的；他把约会糗事直接发到网上（posted the story online），一点也不拘谨。",
+          "quote": "posted the story online"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "ambitious",
+          "meaning": "有雄心的；他发帖是拿约会窘事开玩笑，还起了个逗趣的标题（calling it），与追求成就无关。",
+          "quote": "calling it"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "warm-hearted",
+          "meaning": "热心肠的；后文写他把糗事发到网上（posted the story online）逗乐，表现的是风趣而非热心助人。",
+          "quote": "posted the story online"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "man",
+          "signalSide": "context-after",
+          "targetText": "A naturally entertaining man",
+          "relation": "空格形容词修饰 man，说约翰是个什么样的人。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "add a funny twist",
+          "signalSide": "context-after",
+          "relation": "给故事加点幽默，与约翰风趣的性格呼应。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:50": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:50",
+      "blankNo": 50,
+      "pos": "noun",
+      "role": "detail",
+      "context": "约翰怕那个标题让人觉得拿残疾开玩笑、显得失礼，要一个和“品位”有关的词。",
+      "find": {
+        "check": "collocation",
+        "text": "空格与差（bad）连成低品位，前有怕显得（in case that looked like），后补她现在是我妻子（she’s now my wife）。",
+        "quotes": [
+          "in case that looked like",
+          "she’s now my wife"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "品位",
+        "meaning": "言行得体与否",
+        "reason": "约翰怕那个标题让人觉得拿残疾开玩笑、显得失礼，要一个和“品位”有关的词。名词看搭配：空格与差（bad）连成低品位，前有怕显得（in case that looked like），后补她现在是我妻子（she’s now my wife）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "news",
+          "meaning": "消息；帖子讲的是约会趣事，他补一句她现在是我妻子（she’s now my wife）是怕冒犯人，不是在发坏消息。",
+          "quote": "she’s now my wife"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "criticism",
+          "meaning": "批评；“看起来像差劲的批评”接不上，他补充说明（he added）是怕标题本身显得失礼。",
+          "quote": "he added"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "judgement",
+          "meaning": "判断；他补上她现在是我妻子（she’s now my wife），是怕标题冒犯人，不是承认自己判断失误。",
+          "quote": "she’s now my wife"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "looked like bad",
+          "signalSide": "context-before",
+          "targetText": "looked like bad taste",
+          "relation": "看起来像低品位（looked like bad taste），说标题可能显得低俗失礼。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "in case",
+          "signalSide": "context-before",
+          "relation": "以防（in case）说明他补那句话是为了避免标题显得冒犯。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:51": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:51",
+      "blankNo": 51,
+      "pos": "noun",
+      "role": "detail",
+      "context": "帖子火了，后来引来数百万关注者，要一个说帖子热度的名词。",
+      "find": {
+        "check": "topic",
+        "text": "主语是网上的帖子（The post），结果是拥有数百万关注者（millions of followers），网帖热度看浏览量。",
+        "quotes": [
+          "The post",
+          "millions of followers"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "观看次数",
+        "meaning": "浏览量",
+        "reason": "帖子火了，后来引来数百万关注者，要一个说帖子热度的名词。名词看话题：主语是网上的帖子（The post），结果是拥有数百万关注者（millions of followers），网帖热度看浏览量。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "suggestions",
+          "meaning": "建议；帖子讲的是约会趣事，带来的结果是数百万关注者（millions of followers），不是收到很多建议。",
+          "quote": "millions of followers"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "ratings",
+          "meaning": "评分；网帖不是打分的对象，如此之多（so many）引出的结果是数百万关注者（millions of followers）。",
+          "quote": "millions of followers"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "donations",
+          "meaning": "捐款；约翰发帖并非募捐，帖子带来的是数百万关注者（millions of followers）。",
+          "quote": "millions of followers"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "The post got so many",
+          "signalSide": "context-before",
+          "targetText": "The post got so many views",
+          "relation": "帖子获得（The post got）后接网帖能“获得”的东西。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "millions of followers",
+          "signalSide": "context-after",
+          "relation": "关注者和浏览量都是网帖热度。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:52": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:52",
+      "blankNo": 52,
+      "pos": "verb",
+      "role": "detail",
+      "context": "约翰抱怨又得跑一趟去游乐区把孩子带回家，要一个“接（孩子）”的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是孩子（the kids），后接去处（from soft play areas），从游乐区把孩子接走。",
+        "quotes": [
+          "the kids",
+          "from soft play areas"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "接走",
+        "reason": "约翰抱怨又得跑一趟去游乐区把孩子带回家，要一个“接（孩子）”的动作。动词看搭配：宾语是孩子（the kids），后接去处（from soft play areas），从游乐区把孩子接走。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "inspire",
+          "meaning": "激励；把孩子从游乐区（from soft play areas）带回来是跑腿的家务，激励孩子不是他要抱怨的事。",
+          "quote": "from soft play areas"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "adopt",
+          "meaning": "收养；孩子是他们自家的，不会又一次（again）从游乐区被收养，他抱怨的是跑腿接孩子。",
+          "quote": "again"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "attract",
+          "meaning": "吸引；他要做的是把孩子带回来，从游乐区（from soft play areas）吸引孩子不是要抱怨的家务。",
+          "quote": "from soft play areas"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the kids from soft play areas",
+          "signalSide": "context-after",
+          "targetText": "collect the kids from soft play areas",
+          "relation": "宾语孩子加从某处，表示把孩子从游乐区接走。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:53": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:53",
+      "blankNo": 53,
+      "pos": "noun",
+      "role": "main",
+      "context": "视频最后由画面揭开她一直坐着的原因：她坐着轮椅，要一个拍视频的东西。",
+      "find": {
+        "check": "topic",
+        "text": "讲的是一个视频（One video），空格的东西能展示她为什么坐着（shows why I’m just sitting there），是镜头。",
+        "quotes": [
+          "One video",
+          "shows why I’m just sitting there"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "摄像机",
+        "meaning": "视频镜头",
+        "reason": "视频最后由画面揭开她一直坐着的原因：她坐着轮椅，要一个拍视频的东西。名词看话题：讲的是一个视频（One video），空格的东西能展示她为什么坐着（shows why I’m just sitting there），是镜头。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "comment",
+          "meaning": "评论；评论是观众留下的，在视频（One video）里展示她为何坐着的是画面。",
+          "quote": "One video"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "alert",
+          "meaning": "提醒；剧透提醒（Spoiler (剧透) alert）是那条帖子里的话，这里视频要靠画面展示（shows）。",
+          "quote": "Spoiler (剧透) alert"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "example",
+          "meaning": "例子；例子本身拍不出画面，在视频（One video）里让人看清她为何坐着的是镜头。",
+          "quote": "One video"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "shows why I’m just sitting there",
+          "signalSide": "context-after",
+          "targetText": "the camera shows why I’m just sitting there",
+          "relation": "空格名词作主语，能展示画面的是镜头。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "One video",
+          "signalSide": "context-before",
+          "relation": "视频与镜头同属拍摄话题。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:54": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:54",
+      "blankNo": 54,
+      "pos": "phrase",
+      "role": "detail",
+      "context": "约翰讲两人拍视频的做法：先挑能引起各家共鸣的事，再加笑点，要“寻找”的意思。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "宾语是能引起所有家庭共鸣的事（things that resonate），后面再加幽默（add a funny twist），先找素材再加工。",
+        "quotes": [
+          "things that resonate",
+          "add a funny twist"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "寻找",
+        "reason": "约翰讲两人拍视频的做法：先挑能引起各家共鸣的事，再加笑点，要“寻找”的意思。词组看语境义：宾语是能引起所有家庭共鸣的事（things that resonate），后面再加幽默（add a funny twist），先找素材再加工。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "make up",
+          "meaning": "编造；他们讲的是自家真实的故事（our stories），能引起共鸣的事是找来的，不是编的。",
+          "quote": "our stories"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "cut out",
+          "meaning": "删掉；能引起共鸣的事（things that resonate）正是要用的素材，不会删掉。",
+          "quote": "things that resonate"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "go through",
+          "meaning": "经历；后面接再加点幽默（add a funny twist），说的是挑素材做视频的方法，不是经历。",
+          "quote": "add a funny twist"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "things that resonate",
+          "signalSide": "context-after",
+          "targetText": "look for things that resonate",
+          "relation": "空格词组的宾语是能引起共鸣的事，是要寻找的素材。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "look",
+          "signalSide": "option",
+          "relation": "看（look）加介词（for），组成寻找。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:55": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:55",
+      "blankNo": 55,
+      "pos": "adjective",
+      "role": "main",
+      "context": "点题：他们想让和杰德一样坐轮椅的人看到，也能过正常日子，要“残障的”意思。",
+      "find": {
+        "check": "echo",
+        "text": "其他（other）指和杰德同类的人，前文反复说她坐轮椅（a girl in a wheelchair），后面落到也能正常生活（lead a pretty normal life）。",
+        "quotes": [
+          "a girl in a wheelchair",
+          "lead a pretty normal life"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "残疾的",
+        "reason": "点题：他们想让和杰德一样坐轮椅的人看到，也能过正常日子，要“残障的”意思。形容词看复现：其他（other）指和杰德同类的人，前文反复说她坐轮椅（a girl in a wheelchair），后面落到也能正常生活（lead a pretty normal life）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "elder",
+          "meaning": "年长的；杰德十二岁就坐上了轮椅（Jade was twelve），这些故事并不针对老年人。",
+          "quote": "Jade was twelve"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "struggling",
+          "meaning": "处境艰难的；其他（other）指和坐轮椅的杰德（a girl in a wheelchair）同类的人，处境艰难的人范围太宽。",
+          "quote": "a girl in a wheelchair"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "inexperienced",
+          "meaning": "缺乏经验的；要说明的是也能过正常生活（lead a pretty normal life），针对的是身体残障而非经验不足。",
+          "quote": "lead a pretty normal life"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "other",
+          "signalSide": "context-before",
+          "targetText": "other disabled people",
+          "relation": "其他（other）和空格一起修饰 people，指和杰德一样的人。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "a girl in a wheelchair",
+          "signalSide": "context-before",
+          "relation": "前文坐轮椅的女孩，就是残障人士的具体说法。"
+        }
+      ]
+    }
+  }
+}

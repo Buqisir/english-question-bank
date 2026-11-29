@@ -1,0 +1,1120 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill": {
+      "overview": "今年大闸蟹不再只来自江浙，黄河三角洲和青藏高原的螃蟹也通过线上生鲜平台上市。文章介绍两地螃蟹的特点，以及电商平台从各地直接采购、签约支持螃蟹产业的做法。",
+      "fullTranslationZh": "大闸蟹传统上与江苏、浙江两省的江河湖泊联系在一起，如今正从中国的一些新产区采购。今年，消费者可以买到来自黄河三角洲和青藏高原的螃蟹，这些螃蟹通过线上生鲜平台供应。\n黄河三角洲的螃蟹因肉质紧实鲜甜、风味咸甜独特而备受青睐。该地区的季节性条件让它们比传统产区早15到20天上市，成为当季最早上市的一批螃蟹。\n青藏高原的螃蟹养殖在海拔3000多米、由冰川融水补给的天然湖泊中，养殖期超过两年。它们生长缓慢，因而肉质细嫩鲜甜、蟹黄饱满，这挑战了“大闸蟹只能在低海拔水域生长”的观念。\n在全国各地，从因蟹黄金黄而得名的洪泽湖“六月黄”，到阳澄湖大闸蟹和天山雪蟹，电商生鲜平台都直接从多个产区采购，把品类丰富的各地螃蟹送进全国市场。\n九月，黄河三角洲螃蟹开捕季在山东省东营开幕，与中国农民丰收节同时开始，各大线上生鲜平台纷纷签下大规模协议，以支持这一产业。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "ls-grammar-fill-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+          "sourceText": "Their slow __59__ (grow) results in tender, sweet meat and full roe, challenging the belief __60__ hairy crabs can only thrive in low-altitude waters.",
+          "displayText": "Their slow growth results in tender, sweet meat and full roe, challenging the belief that hairy crabs can only thrive in low-altitude waters.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:59",
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:60"
+          ],
+          "translationZh": "它们生长缓慢，因而肉质细嫩鲜甜、蟹黄饱满，这挑战了“大闸蟹只能在低海拔水域生长”的观念。",
+          "analysisZh": "主干是 Their slow growth results in tender, sweet meat and full roe（它们缓慢的生长带来细嫩鲜甜的肉和饱满的蟹黄）。results in 后有两个并列宾语：tender, sweet meat 和 full roe，前一个里 tender 和 sweet 一起修饰 meat。逗号后的 challenging the belief 是现在分词短语，补充说明这一结果带来的影响；that 引导的从句交代 belief 的内容，即“大闸蟹只能在低海拔水域生长”。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 28,
+              "quote": "Their slow growth results in"
+            },
+            {
+              "start": 62,
+              "end": 84,
+              "quote": "challenging the belief"
+            },
+            {
+              "start": 85,
+              "end": 117,
+              "quote": "that hairy crabs can only thrive"
+            }
+          ]
+        },
+        {
+          "sentenceId": "ls-grammar-fill-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+          "sourceText": "Across China, from Hongze Lake’s “June yellow” crabs – so called because of their golden roes — __61__ Yangcheng Lake and Tianshan snow crabs, e-grocery platforms buy __62__ (direct) from multiple regions, helping to bring __63__ diverse range of regional crabs to the national market.",
+          "displayText": "Across China, from Hongze Lake’s “June yellow” crabs – so called because of their golden roes — to Yangcheng Lake and Tianshan snow crabs, e-grocery platforms buy directly from multiple regions, helping to bring a diverse range of regional crabs to the national market.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:61",
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:62",
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:63"
+          ],
+          "translationZh": "在全国各地，从因蟹黄金黄而得名的洪泽湖“六月黄”，到阳澄湖大闸蟹和天山雪蟹，电商生鲜平台都直接从多个产区采购，把品类丰富的各地螃蟹送进全国市场。",
+          "analysisZh": "主干在句子中部：e-grocery platforms buy directly from multiple regions（电商生鲜平台直接从多个产区采购）。句首 Across China 和 from … to … 交代范围，从洪泽湖“六月黄”一直列到阳澄湖蟹和天山雪蟹；两个破折号之间的 so called because of their golden roes 是插入语，解释“六月黄”因蟹黄金黄而得名。句末 helping to bring a diverse range of regional crabs to the national market 是现在分词短语，说明平台直采带来的结果。",
+          "underlineRanges": [
+            {
+              "start": 14,
+              "end": 32,
+              "quote": "from Hongze Lake’s"
+            },
+            {
+              "start": 55,
+              "end": 93,
+              "quote": "so called because of their golden roes"
+            },
+            {
+              "start": 139,
+              "end": 193,
+              "quote": "e-grocery platforms buy directly from multiple regions"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-grammar-fill",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-grammar-fill",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 81,
+              "quote": "大闸蟹传统上与江苏、浙江两省的江河湖泊联系在一起，如今正从中国的一些新产区采购。今年，消费者可以买到来自黄河三角洲和青藏高原的螃蟹，这些螃蟹通过线上生鲜平台供应。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2"
+              ],
+              "start": 82,
+              "end": 151,
+              "quote": "黄河三角洲的螃蟹因肉质紧实鲜甜、风味咸甜独特而备受青睐。该地区的季节性条件让它们比传统产区早15到20天上市，成为当季最早上市的一批螃蟹。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3"
+              ],
+              "start": 152,
+              "end": 237,
+              "quote": "青藏高原的螃蟹养殖在海拔3000多米、由冰川融水补给的天然湖泊中，养殖期超过两年。它们生长缓慢，因而肉质细嫩鲜甜、蟹黄饱满，这挑战了“大闸蟹只能在低海拔水域生长”的观念。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4"
+              ],
+              "start": 238,
+              "end": 310,
+              "quote": "在全国各地，从因蟹黄金黄而得名的洪泽湖“六月黄”，到阳澄湖大闸蟹和天山雪蟹，电商生鲜平台都直接从多个产区采购，把品类丰富的各地螃蟹送进全国市场。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5"
+              ],
+              "start": 311,
+              "end": 372,
+              "quote": "九月，黄河三角洲螃蟹开捕季在山东省东营开幕，与中国农民丰收节同时开始，各大线上生鲜平台纷纷签下大规模协议，以支持这一产业。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:1",
+            "text": "Traditionally associated with rivers and lakes in Jiangsu and Zhejiang provinces, hairy crabs are now being sourced from new regions in China. This year, consumers can find crabs (螃蟹) from the Yellow River Delta and the Qinghai-Xizang Plateau, made available through online fresh grocery platforms."
+          },
+          {
+            "textId": "done-2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+            "text": "Yellow River Delta crabs are prized for their firm, sweet meat and unique salty-sweet flavor. The region’s seasonal conditions allow them to reach markets 15 to 20 days earlier than traditional sources, making them among the first available crabs of the season."
+          },
+          {
+            "textId": "done-3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+            "text": "The Qinghai-Xizang Plateau crabs are raised in natural lakes over 3,000 meters above sea level which are fed by glacial meltwater, and cultivated for more than two years. Their slow growth results in tender, sweet meat and full roe, challenging the belief that hairy crabs can only thrive in low-altitude waters."
+          },
+          {
+            "textId": "done-4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+            "text": "Across China, from Hongze Lake’s “June yellow” crabs – so called because of their golden roes — to Yangcheng Lake and Tianshan snow crabs, e-grocery platforms buy directly from multiple regions, helping to bring a diverse range of regional crabs to the national market."
+          },
+          {
+            "textId": "done-5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+            "text": "In September, the Yellow River Delta crab season opened in Dongying, Shandong province, starting with China’s farmers’ harvest festival, with major online grocers signing large-scale agreements to support the industry."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:1",
+                "start": 154,
+                "end": 178,
+                "quote": "consumers can find crabs"
+              },
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:1",
+                "start": 258,
+                "end": 306,
+                "quote": "available through online fresh grocery platforms"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:1",
+                "start": 43,
+                "end": 50,
+                "quote": "消费者可以买到"
+              },
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:1",
+                "start": 70,
+                "end": 78,
+                "quote": "通过线上生鲜平台"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:56",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:1",
+                "start": 244,
+                "end": 248,
+                "quote": "made"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:1",
+                "start": 78,
+                "end": 80,
+                "quote": "供应"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 0,
+                "end": 24,
+                "quote": "Yellow River Delta crabs"
+              },
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 40,
+                "end": 66,
+                "quote": "for their firm, sweet meat"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 0,
+                "end": 8,
+                "quote": "黄河三角洲的螃蟹"
+              },
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 8,
+                "end": 15,
+                "quote": "因肉质紧实鲜甜"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:57",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 25,
+                "end": 35,
+                "quote": "are prized"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 23,
+                "end": 27,
+                "quote": "备受青睐"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 98,
+                "end": 110,
+                "quote": "The region’s"
+              },
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 127,
+                "end": 137,
+                "quote": "conditions"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 28,
+                "end": 32,
+                "quote": "该地区的"
+              },
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 35,
+                "end": 37,
+                "quote": "条件"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:58",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 107,
+                "end": 115,
+                "quote": "seasonal"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:2",
+                "start": 32,
+                "end": 35,
+                "quote": "季节性"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 171,
+                "end": 181,
+                "quote": "Their slow"
+              },
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 196,
+                "end": 206,
+                "quote": "results in"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 41,
+                "end": 43,
+                "quote": "它们"
+              },
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 48,
+                "end": 50,
+                "quote": "因而"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:59",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 182,
+                "end": 188,
+                "quote": "growth"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 43,
+                "end": 45,
+                "quote": "生长"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 252,
+                "end": 262,
+                "quote": "the belief"
+              },
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 270,
+                "end": 320,
+                "quote": "hairy crabs can only thrive in low-altitude waters"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 81,
+                "end": 84,
+                "quote": "的观念"
+              },
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 67,
+                "end": 80,
+                "quote": "大闸蟹只能在低海拔水域生长"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:60",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 256,
+                "end": 260,
+                "quote": "that"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 66,
+                "end": 84,
+                "quote": "“大闸蟹只能在低海拔水域生长”的观念"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 14,
+                "end": 52,
+                "quote": "from Hongze Lake’s “June yellow” crabs"
+              },
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 103,
+                "end": 141,
+                "quote": "Yangcheng Lake and Tianshan snow crabs"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 6,
+                "end": 24,
+                "quote": "从因蟹黄金黄而得名的洪泽湖“六月黄”"
+              },
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 26,
+                "end": 37,
+                "quote": "阳澄湖大闸蟹和天山雪蟹"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:61",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 96,
+                "end": 98,
+                "quote": "to"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 25,
+                "end": 26,
+                "quote": "到"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 143,
+                "end": 166,
+                "quote": "e-grocery platforms buy"
+              },
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 183,
+                "end": 204,
+                "quote": "from multiple regions"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 38,
+                "end": 44,
+                "quote": "电商生鲜平台"
+              },
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 47,
+                "end": 54,
+                "quote": "从多个产区采购"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:62",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 163,
+                "end": 171,
+                "quote": "directly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 45,
+                "end": 47,
+                "quote": "直接"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 230,
+                "end": 261,
+                "quote": "diverse range of regional crabs"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 56,
+                "end": 65,
+                "quote": "品类丰富的各地螃蟹"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:63",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 212,
+                "end": 213,
+                "quote": "a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 56,
+                "end": 61,
+                "quote": "品类丰富的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+                "start": 14,
+                "end": 55,
+                "quote": "the Yellow River Delta crab season opened"
+              },
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+                "start": 103,
+                "end": 141,
+                "quote": "with China’s farmers’ harvest festival"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+                "start": 3,
+                "end": 21,
+                "quote": "黄河三角洲螃蟹开捕季在山东省东营开幕"
+              },
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+                "start": 22,
+                "end": 30,
+                "quote": "与中国农民丰收节"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:64",
+            "sourceRanges": [
+              {
+                "textId": "done-5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+                "start": 88,
+                "end": 96,
+                "quote": "starting"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+                "start": 30,
+                "end": 34,
+                "quote": "同时开始"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+                "start": 169,
+                "end": 199,
+                "quote": "signing large-scale agreements"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+                "start": 45,
+                "end": 52,
+                "quote": "签下大规模协议"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:65",
+            "sourceRanges": [
+              {
+                "textId": "done-5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+                "start": 194,
+                "end": 204,
+                "quote": "to support"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:5",
+                "start": 53,
+                "end": 56,
+                "quote": "以支持"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:59",
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:60"
+            ],
+            "selectedSentenceId": "ls-grammar-fill-1",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 171,
+                "end": 312,
+                "quote": "Their slow growth results in tender, sweet meat and full roe, challenging the belief that hairy crabs can only thrive in low-altitude waters."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:3",
+                "start": 41,
+                "end": 85,
+                "quote": "它们生长缓慢，因而肉质细嫩鲜甜、蟹黄饱满，这挑战了“大闸蟹只能在低海拔水域生长”的观念。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:61",
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:62",
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:63"
+            ],
+            "selectedSentenceId": "ls-grammar-fill-2",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 0,
+                "end": 269,
+                "quote": "Across China, from Hongze Lake’s “June yellow” crabs – so called because of their golden roes — to Yangcheng Lake and Tianshan snow crabs, e-grocery platforms buy directly from multiple regions, helping to bring a diverse range of regional crabs to the national market."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar-fill",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill:4",
+                "start": 0,
+                "end": 72,
+                "quote": "在全国各地，从因蟹黄金黄而得名的洪泽湖“六月黄”，到阳澄湖大闸蟹和天山雪蟹，电商生鲜平台都直接从多个产区采购，把品类丰富的各地螃蟹送进全国市场。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:56": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "make",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "空格前句子已有谓语（can find），空格引出的短语作后置定语，修饰前面的螃蟹（crabs），说明这些螃蟹经由线上平台供应。螃蟹是被供应的一方，与提示词（make）是被动关系，用过去分词（made），相当于（which are made available）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "consumers can find crabs",
+          "signalSide": "passage",
+          "relation": "空格短语修饰的是螃蟹，螃蟹是被供应的一方。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "available through online fresh grocery platforms",
+          "signalSide": "passage",
+          "relation": "使……可以买到（make … available），螃蟹被线上平台供应。"
+        }
+      ],
+      "answer": "made"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:57": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:57",
+      "blankNo": 57,
+      "blankType": "given",
+      "hint": "prize",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-stable-description",
+        "features": []
+      },
+      "reason": "这一句缺谓语，主语是复数名词螃蟹（Yellow River Delta crabs）。螃蟹是被人们看重的一方，要用被动（be prized for 因……而受青睐）；讲的是这种蟹一贯的特点，属于一般事实，用一般现在时，填（are prized）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "Yellow River Delta crabs",
+          "signalSide": "passage",
+          "relation": "主语是复数的螃蟹，它们是被看重的一方，谓语用复数被动。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "for their firm, sweet meat",
+          "signalSide": "passage",
+          "relation": "因……而受青睐（be prized for），for 引出受欢迎的原因。"
+        }
+      ],
+      "answer": "are prized"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:58": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "season",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格夹在名词所有格（The region’s）和名词（conditions）之间，修饰条件（conditions），要用形容词。名词（season）加后缀变成形容词（seasonal），指季节性的条件。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "conditions",
+          "signalSide": "passage",
+          "relation": "空格修饰名词条件，要用形容词。"
+        },
+        {
+          "type": "determiner",
+          "signalText": "The region’s",
+          "signalSide": "passage",
+          "relation": "所有格后先接修饰语，再接被修饰的名词。"
+        }
+      ],
+      "answer": "seasonal"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:59": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:59",
+      "blankNo": 59,
+      "blankType": "given",
+      "hint": "grow",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格作句子的主语，前有物主代词和形容词（Their slow）修饰，后接谓语（results in），所以要用名词。动词（grow）的名词形式是（growth）。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "Their slow",
+          "signalSide": "passage",
+          "relation": "物主代词加形容词后面要接名词。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "results in",
+          "signalSide": "passage",
+          "relation": "谓语前缺主语，空格要由名词充当。"
+        }
+      ],
+      "answer": "growth"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:60": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:60",
+      "blankNo": 60,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+      "role": null,
+      "similarityProfile": {
+        "route": "that-clause",
+        "features": [
+          "appositive-clause"
+        ]
+      },
+      "reason": "空格引导的从句说明前面名词观念（the belief）的具体内容：大闸蟹只能在低海拔水域生长。从句成分完整，不缺主语宾语，也不需要补充意思，是同位语从句，用（that）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "the belief",
+          "signalSide": "passage",
+          "relation": "抽象名词观念后接从句，说明观念的内容。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "hairy crabs can only thrive in low-altitude waters",
+          "signalSide": "passage",
+          "relation": "从句主谓齐全，连接词不充当成分。"
+        }
+      ],
+      "answer": "that"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:61": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:61",
+      "blankNo": 61,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "role": null,
+      "similarityProfile": {
+        "route": "fixed-collocation",
+        "features": []
+      },
+      "reason": "空格要把阳澄湖蟹和天山雪蟹（Yangcheng Lake and Tianshan snow crabs）接到前面的（from）上，中间隔着破折号里的插入语。这里列的是从一地到另一地的范围，与（from）配对，用介词（to）。",
+      "evidence": [
+        {
+          "type": "collocation",
+          "signalText": "from Hongze Lake’s “June yellow” crabs",
+          "signalSide": "passage",
+          "relation": "前面的（from）引出范围的起点，空格要接出终点。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "Yangcheng Lake and Tianshan snow crabs",
+          "signalSide": "passage",
+          "relation": "空格后是范围的另一端。"
+        }
+      ],
+      "answer": "to"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:62": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "direct",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+      "role": null,
+      "similarityProfile": {
+        "route": "modify-predicate",
+        "features": []
+      },
+      "reason": "空格修饰谓语动词采购（buy），说明平台怎样采购，要用副词。形容词（direct）加 -ly 得（directly），即直接从多个产区采购。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "e-grocery platforms buy",
+          "signalSide": "passage",
+          "relation": "空格修饰动词采购，要用副词。"
+        }
+      ],
+      "answer": "directly"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:63": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:63",
+      "blankNo": 63,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "role": null,
+      "similarityProfile": {
+        "route": "indefinite-structural",
+        "features": [
+          "fixed-indefinite-phrase",
+          "a-consonant-sound"
+        ]
+      },
+      "reason": "空格限定后面的单数名词（range），构成（a range of 一系列……），需要不定冠词；紧跟的（diverse）以辅音音素开头，用（a）。",
+      "evidence": [
+        {
+          "type": "collocation",
+          "signalText": "diverse range of regional crabs",
+          "signalSide": "passage",
+          "relation": "不定冠词与（range of）构成“一系列”的意思。"
+        },
+        {
+          "type": "determiner",
+          "signalText": "diverse",
+          "signalSide": "passage",
+          "relation": "（diverse）以辅音音素开头，冠词用（a）。"
+        }
+      ],
+      "answer": "a"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:64": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "start",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-active",
+        "features": []
+      },
+      "reason": "空格前句子已有谓语（opened），空格引出的短语作状语，补充说明开捕季怎样开场；它的逻辑主语就是句子主语开捕季（the Yellow River Delta crab season），开捕季与丰收节一同开始，是主动关系，用现在分词（starting）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "the Yellow River Delta crab season opened",
+          "signalSide": "passage",
+          "relation": "分词的逻辑主语是开捕季，它主动开始。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "with China’s farmers’ harvest festival",
+          "signalSide": "passage",
+          "relation": "以……开始（start with），引出与开捕季同时到来的丰收节。"
+        }
+      ],
+      "answer": "starting"
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:65": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "support",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-purpose",
+        "features": []
+      },
+      "reason": "空格前是介词（with）带出的复合结构，平台签协议（signing large-scale agreements）已经说完；空格交代签协议是为了支持这一产业，作目的状语，用不定式（to support）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "signing large-scale agreements",
+          "signalSide": "passage",
+          "relation": "签协议是动作，空格说明签协议的目的。"
+        }
+      ],
+      "answer": "to support"
+    }
+  }
+}

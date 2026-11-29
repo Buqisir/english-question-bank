@@ -1,0 +1,967 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices": {
+      "overview": "文章介绍情绪麻木：它表现为人在场却难以投入，可能源于压力、抑郁、焦虑或求生状态，也可能与用药有关。作者指出麻木不是缺陷而是信号，重新连接情绪可从小事做起。",
+      "fullTranslationZh": "如果你曾发觉自己在想：“为什么我什么都感觉不到？”——你并不孤单。情绪麻木是一种常见的体验。它往往表现为按部就班地过日子，却没有真正投入其中。你可能人虽在场，却感觉没有完全投入。\n这种疏离感是大脑保护自己的方式。情绪麻木可能是对压力过大、精疲力竭或未被处理的情绪的一种反应。对有些人来说，它可能是抑郁的一部分。它并不总是表现为悲伤，也可能表现为情绪平淡或内心空虚。对另一些人来说，它可能伴随焦虑出现，此时身体长时间处于过度反应的状态，最终导致封闭或退缩。\n在求生模式下，情绪麻木也可能出现。当一个人专注于“熬过去”而不是去感受时，尤其如此。久而久之，回避困难的情绪可能变成一种自动反应，使人更难重新体验完整的情绪。\n有时，人们在适应新药物时会察觉到情绪的变化。某些治疗在帮助恢复平衡的过程中，可能会暂时减弱情绪的强度。这并不意味着药物是有害的。事实上，对许多人来说，药物对提高生活质量起着至关重要的作用。如果你在用药期间感到情绪平淡或疏离，值得和你的医生谈一谈，为身心找到合适的平衡。\n需要记住的重要一点是，情绪麻木并不是缺陷。它是一个信号——你的身体和大脑在告诉你，它们需要休息、反思或支持。重新与自己的情绪建立联系是可能的，而且这要从小事做起：放慢脚步，关注自己的身体，允许自己去感受，并为快乐和痛苦都留出空间。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+          "sourceText": "In others, it can accompany anxiety, where the body stays in an extended state of hyperarousal (反应过度), leading to shutdown or withdrawal.",
+          "displayText": "In others, it can accompany anxiety, where the body stays in an extended state of hyperarousal (反应过度), leading to shutdown or withdrawal.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:37"
+          ],
+          "translationZh": "对另一些人来说，它可能伴随焦虑出现，此时身体长时间处于过度反应的状态，最终导致封闭或退缩。",
+          "analysisZh": "主干是 it can accompany anxiety（它可能伴随焦虑出现），it 指情绪麻木；句首 In others 与空前答案里的 For some 对应，说的是“另一些人”。where 引导非限制性定语从句，修饰 anxiety，说明焦虑时身体的状态：长时间处于过度反应中。句末 leading to shutdown or withdrawal 是现在分词短语作结果状语，说明这种状态最终导致封闭或退缩。",
+          "underlineRanges": [
+            {
+              "start": 11,
+              "end": 35,
+              "quote": "it can accompany anxiety"
+            },
+            {
+              "start": 37,
+              "end": 57,
+              "quote": "where the body stays"
+            },
+            {
+              "start": 103,
+              "end": 136,
+              "quote": "leading to shutdown or withdrawal"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+          "sourceText": "Over time, avoiding difficult emotions can become automatic, making it harder to reconnect with the full range of emotional experience.",
+          "displayText": "Over time, avoiding difficult emotions can become automatic, making it harder to reconnect with the full range of emotional experience.",
+          "relatedQuestionIds": [],
+          "translationZh": "久而久之，回避困难的情绪可能变成一种自动反应，使人更难重新体验完整的情绪。",
+          "analysisZh": "主干是 avoiding difficult emotions can become automatic：主语是动名词短语 avoiding difficult emotions（回避困难的情绪），can become automatic 说它会变成不假思索的习惯。逗号后 making it harder to reconnect ... 是现在分词短语作结果状语；其中 it 是形式宾语，真正的宾语是不定式 to reconnect with the full range of emotional experience，harder 是宾语补足语。",
+          "underlineRanges": [
+            {
+              "start": 11,
+              "end": 38,
+              "quote": "avoiding difficult emotions"
+            },
+            {
+              "start": 39,
+              "end": 59,
+              "quote": "can become automatic"
+            },
+            {
+              "start": 61,
+              "end": 90,
+              "quote": "making it harder to reconnect"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "先描述情绪麻木的表现，再分析它的成因（自我保护、抑郁、焦虑、求生模式）和药物带来的影响，最后指出麻木是需要休息和支持的信号，重新连接情绪可以从小步骤开始。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1"
+            ],
+            "summary": "提出现象：情绪麻木很常见，表现为照常生活却没有真正投入。"
+          },
+          {
+            "unitId": "unit-2",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+              "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3"
+            ],
+            "summary": "分析成因：麻木是大脑的自我保护，可能与抑郁、焦虑相伴，也会出现在只顾硬撑的求生模式中。"
+          },
+          {
+            "unitId": "unit-3",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4"
+            ],
+            "summary": "说明药物可能暂时减弱情绪，但药物并非有害，感到不适应与医生沟通。"
+          },
+          {
+            "unitId": "unit-4",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5"
+            ],
+            "summary": "总结：麻木不是缺陷而是信号，重新连接情绪可以从放慢脚步等小事做起。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "D": {
+          "target": 40,
+          "secondary": 36,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项的 daily routines、easily achieved 像在概括第 40 题空后的 \"small steps\"。但空后 \"and it begins with\" 的 it 要单数先行词，These are 是复数。放进第 36 题也接不上：下一段 \"This sense of disconnection\" 要回指疏离感，选项没有。",
+          "quotes": [
+            "daily routines",
+            "easily achieved",
+            "small steps",
+            "and it begins with",
+            "These are",
+            "This sense of disconnection"
+          ]
+        },
+        "G": {
+          "target": 37,
+          "secondary": 39,
+          "kind": "shadow",
+          "shadowOf": "C",
+          "shared": [
+            "emotions"
+          ],
+          "text": "选项的 \"In certain cases\" 像能和第 37 题空后的 \"In others\" 成对，\"emotions\" 也是空前原词。但空后 \"sadness\" 要承接抑郁，选项却说情绪妨碍自我保护。放进第 39 题也接不上：certain 呼应 \"Certain treatments\"，空后 \"it plays a vital role\" 的 it 却要指药物。",
+          "quotes": [
+            "In certain cases",
+            "In others",
+            "emotions",
+            "sadness",
+            "Certain treatments",
+            "it plays a vital role"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 89,
+              "quote": "如果你曾发觉自己在想：“为什么我什么都感觉不到？”——你并不孤单。情绪麻木是一种常见的体验。它往往表现为按部就班地过日子，却没有真正投入其中。你可能人虽在场，却感觉没有完全投入。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2"
+              ],
+              "start": 90,
+              "end": 227,
+              "quote": "这种疏离感是大脑保护自己的方式。情绪麻木可能是对压力过大、精疲力竭或未被处理的情绪的一种反应。对有些人来说，它可能是抑郁的一部分。它并不总是表现为悲伤，也可能表现为情绪平淡或内心空虚。对另一些人来说，它可能伴随焦虑出现，此时身体长时间处于过度反应的状态，最终导致封闭或退缩。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3"
+              ],
+              "start": 228,
+              "end": 307,
+              "quote": "在求生模式下，情绪麻木也可能出现。当一个人专注于“熬过去”而不是去感受时，尤其如此。久而久之，回避困难的情绪可能变成一种自动反应，使人更难重新体验完整的情绪。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4"
+              ],
+              "start": 308,
+              "end": 442,
+              "quote": "有时，人们在适应新药物时会察觉到情绪的变化。某些治疗在帮助恢复平衡的过程中，可能会暂时减弱情绪的强度。这并不意味着药物是有害的。事实上，对许多人来说，药物对提高生活质量起着至关重要的作用。如果你在用药期间感到情绪平淡或疏离，值得和你的医生谈一谈，为身心找到合适的平衡。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5"
+              ],
+              "start": 443,
+              "end": 558,
+              "quote": "需要记住的重要一点是，情绪麻木并不是缺陷。它是一个信号——你的身体和大脑在告诉你，它们需要休息、反思或支持。重新与自己的情绪建立联系是可能的，而且这要从小事做起：放慢脚步，关注自己的身体，允许自己去感受，并为快乐和痛苦都留出空间。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+            "text": "If you’ve found yourself thinking, “Why don’t I feel anything?” — you’re not alone. Emotional numbness (麻木) is a common experience. It often comes across as going through the motions of life without truly connecting to it. You might not feel fully engaged though you’re present."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+            "text": "This sense of disconnection is the mind’s way of protecting itself. Emotional numbness can develop as a response to overwhelm, burnout, or unprocessed emotions. For some, it may be part of depression. It doesn’t always appear as sadness but can show up as emotional flatness or internal emptiness. In others, it can accompany anxiety, where the body stays in an extended state of hyperarousal (反应过度), leading to shutdown or withdrawal."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+            "text": "Emotional numbness can also occur during survival mode. This is especially true when someone is focused on “getting through” rather than feeling. Over time, avoiding difficult emotions can become automatic, making it harder to reconnect with the full range of emotional experience."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4",
+            "text": "Sometimes, people notice emotional changes while adjusting to new medications. Certain treatments may temporarily dampen emotional intensity as they work to restore balance. This doesn’t mean medication is harmful. In fact, for many people, it plays a vital role in improving the quality of life. If you ever feel emotionally flat or distant while on medication, it’s worth having a conversation with your provider to find the right balance for your mind and body."
+          },
+          {
+            "textId": "completed:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5",
+            "text": "The important thing to remember is that emotional numbness is not a flaw. It’s a signal – your body and brain telling you they need rest, reflection, or support. Reconnecting with your emotions is possible, and it begins with small steps: slowing down, tuning into your body, giving yourself permission to feel, and allowing space for both joy and pain."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+                "start": 191,
+                "end": 221,
+                "quote": "without truly connecting to it"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "start": 0,
+                "end": 27,
+                "quote": "This sense of disconnection"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+                "start": 61,
+                "end": 70,
+                "quote": "却没有真正投入其中"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "start": 0,
+                "end": 5,
+                "quote": "这种疏离感"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "start": 169,
+                "end": 204,
+                "quote": "It doesn’t always appear as sadness"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "start": 266,
+                "end": 275,
+                "quote": "In others"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "start": 65,
+                "end": 75,
+                "quote": "它并不总是表现为悲伤"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "start": 92,
+                "end": 99,
+                "quote": "对另一些人来说"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+                "start": 8,
+                "end": 96,
+                "quote": "This is especially true when someone is focused on “getting through” rather than feeling"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+                "start": 17,
+                "end": 41,
+                "quote": "当一个人专注于“熬过去”而不是去感受时，尤其如此"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4",
+                "start": 182,
+                "end": 262,
+                "quote": "In fact, for many people, it plays a vital role in improving the quality of life"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4",
+                "start": 64,
+                "end": 93,
+                "quote": "事实上，对许多人来说，药物对提高生活质量起着至关重要的作用"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5",
+                "start": 174,
+                "end": 200,
+                "quote": "it begins with small steps"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5",
+                "start": 73,
+                "end": 80,
+                "quote": "这要从小事做起"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+                "start": 223,
+                "end": 277,
+                "quote": "You might not feel fully engaged though you’re present"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+                "start": 71,
+                "end": 88,
+                "quote": "你可能人虽在场，却感觉没有完全投入"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "start": 161,
+                "end": 199,
+                "quote": "For some, it may be part of depression"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "start": 47,
+                "end": 64,
+                "quote": "对有些人来说，它可能是抑郁的一部分"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+                "start": 0,
+                "end": 54,
+                "quote": "Emotional numbness can also occur during survival mode"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+                "start": 0,
+                "end": 16,
+                "quote": "在求生模式下，情绪麻木也可能出现"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4",
+                "start": 174,
+                "end": 213,
+                "quote": "This doesn’t mean medication is harmful"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4",
+                "start": 51,
+                "end": 63,
+                "quote": "这并不意味着药物是有害的"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5",
+                "start": 162,
+                "end": 205,
+                "quote": "Reconnecting with your emotions is possible"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5",
+                "start": 54,
+                "end": 70,
+                "quote": "重新与自己的情绪建立联系是可能的"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:37"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "start": 266,
+                "end": 403,
+                "quote": "In others, it can accompany anxiety, where the body stays in an extended state of hyperarousal (反应过度), leading to shutdown or withdrawal."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+                "start": 92,
+                "end": 137,
+                "quote": "对另一些人来说，它可能伴随焦虑出现，此时身体长时间处于过度反应的状态，最终导致封闭或退缩。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+                "start": 98,
+                "end": 233,
+                "quote": "Over time, avoiding difficult emotions can become automatic, making it harder to reconnect with the full range of emotional experience."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+                "start": 42,
+                "end": 79,
+                "quote": "久而久之，回避困难的情绪可能变成一种自动反应，使人更难重新体验完整的情绪。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:36": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:36",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "going through the motions of life",
+        "without truly connecting to it",
+        "Emotional numbness",
+        "This sense of disconnection"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:1",
+        "beforeQuote": "It often comes across as going through the motions of life without truly connecting to it",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "This sense of disconnection",
+          "signalSide": "context-after",
+          "targetText": "not feel fully engaged though you’re present",
+          "relation": "下一段开头的 This sense of disconnection 回指空里“人在场却没投入”的疏离状态。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "fully engaged",
+          "signalSide": "option",
+          "targetText": "truly connecting",
+          "relation": "fully engaged 和空前的 truly connecting 意思相近，说的都是“投入”。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "though you’re present",
+          "signalSide": "option",
+          "targetText": "going through the motions of life",
+          "relation": "人照常在场做事，对应空前 going through the motions；心却不在，对应 without truly connecting。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "without truly connecting to it",
+          "signalSide": "context-before",
+          "targetText": "not feel fully engaged",
+          "relation": "空前说没有真正投入生活，选项接着把这种状态落到读者“你”身上。"
+        }
+      ],
+      "lock": [
+        "fully engaged",
+        "This sense of disconnection"
+      ],
+      "find": {
+        "text": "先看下一段开头 \"This sense of disconnection\"：要回指一种疏离状态，只有 \"not feel fully engaged though you’re present\" 说的是人在场、心不在。",
+        "quotes": [
+          "This sense of disconnection",
+          "not feel fully engaged though you’re present"
+        ]
+      },
+      "explain": "空前用 going through the motions 描述麻木，这句改用第二人称，让读者拿自己对照；段尾停在这种状态上，下一段才能用 This sense of disconnection 接过去讲它从哪来。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "without truly connecting to it / This sense of disconnection",
+            "optionSide": "not feel fully engaged though you’re present",
+            "relation": "选项把空前“没有真正投入”的描述具体成“人在场却没投入”，下一段再把它概括为 disconnection。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "空前用 going through the motions 描述麻木，这句改用第二人称，让读者拿自己对照；段尾停在这种状态上，下一段才能用 This sense of disconnection 接过去讲它从哪来。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:37": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion",
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "overwhelm, burnout, or unprocessed emotions",
+        "sadness",
+        "emotional flatness or internal emptiness",
+        "In others",
+        "anxiety"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:2",
+        "beforeQuote": "Emotional numbness can develop as a response to overwhelm, burnout, or unprocessed emotions",
+        "afterQuote": "It doesn’t always appear as sadness but can show up as emotional flatness or internal emptiness. In others, it can accompany anxiety"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "For some",
+          "signalSide": "option",
+          "targetText": "In others",
+          "relation": "For some 先说一部分人，空后 In others 再说另一部分人，两句分人群对举。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "In others",
+          "signalSide": "context-after",
+          "targetText": "For some",
+          "relation": "In others 要求前面已经出现“有些人”的说法，只有选项 A 以 For some 开头。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "it",
+          "signalSide": "option",
+          "targetText": "Emotional numbness",
+          "relation": "选项里的 it 指空前的 Emotional numbness。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "sadness",
+          "signalSide": "context-after",
+          "targetText": "depression",
+          "relation": "空后说它不总是表现为 sadness，正是承接选项的 depression 往下补充。"
+        }
+      ],
+      "lock": [
+        "For some",
+        "In others",
+        "sadness"
+      ],
+      "find": {
+        "text": "先看空后 \"In others\"：前面要先有 \"For some\" 才成对；\"sadness\" 又承接选项的 \"depression\"，只能是它。",
+        "quotes": [
+          "In others",
+          "For some",
+          "sadness",
+          "depression"
+        ]
+      },
+      "explain": "空前讲麻木可能由压力、倦怠引起，这句开始分人群说：一部分人身上它与抑郁相连；空后补一句它不一定表现为悲伤，再转到另一部分人的焦虑。",
+      "distractors": [
+        {
+          "label": "F",
+          "text": "F 的 also 能接空前列出的几种成因，但空后 \"In others\" 要前面先说“有些人”，F 没有这一半。",
+          "quotes": [
+            "also",
+            "In others"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "In others / sadness",
+            "optionSide": "For some / depression",
+            "relation": "For some 与 In others 分人群对举；depression 与空后 sadness 相承。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "空前讲麻木可能由压力、倦怠引起，这句开始分人群说：一部分人身上它与抑郁相连；空后补一句它不一定表现为悲伤，再转到另一部分人的焦虑。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "F",
+          "reason": "F 的 also 能接空前列出的几种成因，但空后 \"In others\" 要前面先说“有些人”，F 没有这一半。"
+        },
+        {
+          "optionLabel": "G",
+          "reason": "选项的 \"In certain cases\" 像能和第 37 题空后的 \"In others\" 成对，\"emotions\" 也是空前原词。但空后 \"sadness\" 要承接抑郁，选项却说情绪妨碍自我保护。放进第 39 题也接不上：certain 呼应 \"Certain treatments\"，空后 \"it plays a vital role\" 的 it 却要指药物。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:38": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:38",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment",
+        "seven-choices.cohesion.grammatical.logical-connector"
+      ],
+      "topicClues": [
+        "This is especially true",
+        "“getting through” rather than feeling",
+        "avoiding difficult emotions",
+        "become automatic"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:3",
+        "beforeQuote": "",
+        "afterQuote": "This is especially true when someone is focused on “getting through” rather than feeling"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "This is especially true",
+          "signalSide": "context-after",
+          "targetText": "Emotional numbness can also occur during survival mode",
+          "relation": "This 指空里的整句说法，especially true 在它的基础上再限定一种更典型的情况。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "getting through",
+          "signalSide": "context-after",
+          "targetText": "survival mode",
+          "relation": "空后的 getting through（硬撑着熬过去）就是选项 survival mode 的具体表现。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "survival mode",
+          "signalSide": "option",
+          "targetText": "getting through",
+          "relation": "survival mode 给出总的情形，空后用 getting through 把它说具体。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "also",
+          "signalSide": "option",
+          "targetText": "overwhelm, burnout / depression / anxiety",
+          "relation": "also 表示在上一段的几种情形之外，再补一种会出现麻木的情形。"
+        }
+      ],
+      "lock": [
+        "survival mode",
+        "getting through"
+      ],
+      "find": {
+        "text": "先看空后 \"This is especially true when\"：前面要有一个总的说法；\"getting through\" 对上 \"survival mode\"，只能是它。",
+        "quotes": [
+          "This is especially true when",
+          "getting through",
+          "survival mode"
+        ]
+      },
+      "explain": "段首先补出又一种会出现麻木的情形，also 把它接在上一段的抑郁、焦虑之后；空后 This is especially true 加以限定，再讲回避情绪久了会成习惯。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "This is especially true / “getting through” rather than feeling",
+            "optionSide": "Emotional numbness can also occur during survival mode",
+            "relation": "选项先给出总的情形，空后用 This 回指并举出“只顾熬过去”这一更典型的情况。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "段首先补出又一种会出现麻木的情形，also 把它接在上一段的抑郁、焦虑之后；空后 This is especially true 加以限定，再讲回避情绪久了会成习惯。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:39": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:39",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "new medications",
+        "Certain treatments",
+        "temporarily dampen emotional intensity",
+        "a vital role",
+        "while on medication"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:4",
+        "beforeQuote": "Certain treatments may temporarily dampen emotional intensity as they work to restore balance",
+        "afterQuote": "In fact, for many people, it plays a vital role in improving the quality of life"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "In fact",
+          "signalSide": "context-after",
+          "targetText": "This doesn’t mean medication is harmful",
+          "relation": "In fact 在“并不有害”的否定之后更进一步：不但无害，还很重要。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "doesn’t mean",
+          "signalSide": "option",
+          "targetText": "temporarily dampen emotional intensity",
+          "relation": "doesn’t mean 先打消空前“药物减弱情绪”可能引起的担心。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "This",
+          "signalSide": "option",
+          "targetText": "temporarily dampen emotional intensity",
+          "relation": "This 指空前说的治疗会暂时减弱情绪强度这件事。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "it plays a vital role",
+          "signalSide": "context-after",
+          "targetText": "medication",
+          "relation": "空后 it 要指药物，选项正好提供 medication 作先行词。"
+        }
+      ],
+      "lock": [
+        "medication",
+        "In fact",
+        "it plays a vital role"
+      ],
+      "find": {
+        "text": "先看空后 \"In fact\" 和 \"it plays a vital role\"：it 要指药物，前面还要先否定一种担心，\"This doesn’t mean medication is harmful\" 两样都有。",
+        "quotes": [
+          "In fact",
+          "it plays a vital role",
+          "This doesn’t mean medication is harmful"
+        ]
+      },
+      "explain": "空前说药物会暂时减弱情绪，读者容易因此担心；这句先把担心按下，空后 In fact 再进一层说药物对许多人很重要，段末才自然落到和医生沟通。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "temporarily dampen emotional intensity / In fact, ... it plays a vital role",
+            "optionSide": "This doesn’t mean medication is harmful",
+            "relation": "选项先否定“药物有害”的推断，空后 In fact 递进说明药物的积极作用。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "空前说药物会暂时减弱情绪，读者容易因此担心；这句先把担心按下，空后 In fact 再进一层说药物对许多人很重要，段末才自然落到和医生沟通。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:40": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-11-fourth:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "rest, reflection, or support",
+        "small steps",
+        "tuning into your body",
+        "giving yourself permission to feel",
+        "both joy and pain"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices:5",
+        "beforeQuote": "It’s a signal – your body and brain telling you they need rest, reflection, or support",
+        "afterQuote": "and it begins with small steps: slowing down, tuning into your body, giving yourself permission to feel"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "it begins with small steps",
+          "signalSide": "context-after",
+          "targetText": "Reconnecting with your emotions",
+          "relation": "空后 it 指空里的 Reconnecting with your emotions，冒号后列的就是开始这件事的小步骤。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "Reconnecting",
+          "signalSide": "option",
+          "targetText": "it begins with small steps",
+          "relation": "Reconnecting 是一件可以一步步去做的事，给空后的 it 当先行词。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "your emotions",
+          "signalSide": "option",
+          "targetText": "giving yourself permission to feel / both joy and pain",
+          "relation": "空后的允许自己去感受、给快乐和痛苦留空间，都是在重新接触自己的情绪。"
+        }
+      ],
+      "lock": [
+        "Reconnecting",
+        "it begins with small steps"
+      ],
+      "find": {
+        "text": "先看空后 \"and it begins with small steps\"：it 要指一件能一步步做的事，\"Reconnecting with your emotions\" 正是后面小步骤要达成的。",
+        "quotes": [
+          "and it begins with small steps",
+          "Reconnecting with your emotions"
+        ]
+      },
+      "explain": "空前把麻木说成需要休息和支持的信号，这句转向希望：麻木可以走出来；空后冒号列出放慢脚步、关注身体等做法，全文落在可以动手的建议上。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "it begins with small steps / giving yourself permission to feel",
+            "optionSide": "Reconnecting with your emotions is possible",
+            "relation": "选项提出“可以重新连接情绪”，空后用 it 回指并列出具体步骤。"
+          }
+        ],
+        "correctOptionLabel": "C",
+        "fitSummary": "空前把麻木说成需要休息和支持的信号，这句转向希望：麻木可以走出来；空后冒号列出放慢脚步、关注身体等做法，全文落在可以动手的建议上。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "D",
+          "reason": "选项的 daily routines、easily achieved 像在概括第 40 题空后的 \"small steps\"。但空后 \"and it begins with\" 的 it 要单数先行词，These are 是复数。放进第 36 题也接不上：下一段 \"This sense of disconnection\" 要回指疏离感，选项没有。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,760 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b": {
+      "overview": "作者回忆在南非沃特伯格的一次观兽旅行：目睹母狮与雄狮对峙，了解当地多方合作保护犀牛的成效，结识热情博学的向导，最后在一个安静的雨后清晨收尾，依然心满意足。",
+      "fullTranslationZh": "如果说有一种声音能代表观兽旅行中所有让人着迷的东西，那就是暮色中的狮吼。一天傍晚，我在 Qwabi 私人野生动物保护区听到了这种吼声，那里的沃特伯格山脉向外铺展，宛如一个徐徐展开的故事。\n我们刚刚目睹了一场惊人的对峙：几头母狮冲着一头靠得太近的强势雄狮龇牙、亮出肌肉。先是一阵吼叫，接着是一次突如其来、令人震撼的猛扑。爪子乱飞，它们呼出的气在草原上空凝成白雾，最后雄狮终于转身，沮丧地趴倒在地。这简直是一出纯粹的戏剧，而我们坐在前排。\n沃特伯格是一个默默取得成功的地方。这片位于林波波省、面积 65.4 万公顷的地区自 2001 年起成为联合国教科文组织生物圈保护区，是南非藏得最深的观兽秘境之一。在这里，保护野生动物像是一种身体力行的价值。得益于私人保护区、土地所有者和反偷猎队伍之间的合作，这一地区的犀牛偷猎数据处于全国最低之列。\n首席向导 Damien Fourie 知识渊博，对每一处景象、每一种声音都像个男孩一样兴奋。经过仔细追踪，我们发现一群狮子在一棵荆棘树下休息，只有甩动的尾巴暴露了它们的身影。后来在观兽途中，我们看到一头出生两周的小白犀牛在妈妈身边蹒跚而行，他和我们一样激动。\n不过，即使你除了天空和寂静什么也没看到，沃特伯格也不会让你失望。最后一天早上，下了一夜雨，我没去乘车观兽，而是在露台上喝咖啡。我看着热气升腾，晨光温暖着山谷。我在丛林里的日子结束时，没有远处的狮吼，没有低语的兽群，也没有新生的小犀牛。并不是每一次观兽都需要鼓声隆隆的结尾。有时候，一个慢悠悠、雾蒙蒙的早晨和一个安静的露台就已样样称心。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-b-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:1",
+          "sourceText": "If there’s one sound which represents everything there is to fall in love with on safari (观兽旅行), it’s the roar of a lion at nightfall.",
+          "displayText": "If there’s one sound which represents everything there is to fall in love with on safari (观兽旅行), it’s the roar of a lion at nightfall.",
+          "relatedQuestionIds": [],
+          "translationZh": "如果说有一种声音能代表观兽旅行中所有让人着迷的东西，那就是暮色中的狮吼。",
+          "analysisZh": "主干在逗号后：it’s the roar of a lion at nightfall（那就是暮色中的狮吼），it 指前面说的那一种声音。逗号前是 If 条件从句：there’s one sound（有一种声音），which 引导定语从句修饰 sound，谓语是 represents。everything 后面的 there is to fall in love with 是省略了 that 的定语从句，修饰 everything，意思是“（观兽旅行中）所有值得爱上的东西”。整句先设一个“如果有”，再用主句给出答案，突出狮吼的分量。",
+          "underlineRanges": [
+            {
+              "start": 21,
+              "end": 48,
+              "quote": "which represents everything"
+            },
+            {
+              "start": 49,
+              "end": 78,
+              "quote": "there is to fall in love with"
+            },
+            {
+              "start": 97,
+              "end": 133,
+              "quote": "it’s the roar of a lion at nightfall"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-b-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+          "sourceText": "We’d just watched a remarkable standoff: lionesses baring teeth and muscle to a dominant male who’d wandered too close.",
+          "displayText": "We’d just watched a remarkable standoff: lionesses baring teeth and muscle to a dominant male who’d wandered too close.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:24"
+          ],
+          "translationZh": "我们刚刚目睹了一场惊人的对峙：几头母狮冲着一头靠得太近的强势雄狮龇牙、亮出肌肉。",
+          "analysisZh": "主干是 We’d just watched a remarkable standoff（我们刚看了一场惊人的对峙），We’d 是 We had，过去完成时说明这件事发生在作者讲述的时刻之前。冒号后具体说对峙是什么样：lionesses baring teeth and muscle 是“名词 + 现在分词”的独立结构，lionesses 是 baring 的逻辑主语，teeth and muscle 是并列宾语；to a dominant male 说母狮冲着谁；who’d wandered too close 是定语从句，修饰 a dominant male，交代雄狮先靠得太近，冲突才发生。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 39,
+              "quote": "We’d just watched a remarkable standoff"
+            },
+            {
+              "start": 41,
+              "end": 74,
+              "quote": "lionesses baring teeth and muscle"
+            },
+            {
+              "start": 94,
+              "end": 118,
+              "quote": "who’d wandered too close"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:1"
+              ],
+              "start": 0,
+              "end": 93,
+              "quote": "如果说有一种声音能代表观兽旅行中所有让人着迷的东西，那就是暮色中的狮吼。一天傍晚，我在 Qwabi 私人野生动物保护区听到了这种吼声，那里的沃特伯格山脉向外铺展，宛如一个徐徐展开的故事。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2"
+              ],
+              "start": 94,
+              "end": 217,
+              "quote": "我们刚刚目睹了一场惊人的对峙：几头母狮冲着一头靠得太近的强势雄狮龇牙、亮出肌肉。先是一阵吼叫，接着是一次突如其来、令人震撼的猛扑。爪子乱飞，它们呼出的气在草原上空凝成白雾，最后雄狮终于转身，沮丧地趴倒在地。这简直是一出纯粹的戏剧，而我们坐在前排。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:3"
+              ],
+              "start": 218,
+              "end": 367,
+              "quote": "沃特伯格是一个默默取得成功的地方。这片位于林波波省、面积 65.4 万公顷的地区自 2001 年起成为联合国教科文组织生物圈保护区，是南非藏得最深的观兽秘境之一。在这里，保护野生动物像是一种身体力行的价值。得益于私人保护区、土地所有者和反偷猎队伍之间的合作，这一地区的犀牛偷猎数据处于全国最低之列。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:4"
+              ],
+              "start": 368,
+              "end": 497,
+              "quote": "首席向导 Damien Fourie 知识渊博，对每一处景象、每一种声音都像个男孩一样兴奋。经过仔细追踪，我们发现一群狮子在一棵荆棘树下休息，只有甩动的尾巴暴露了它们的身影。后来在观兽途中，我们看到一头出生两周的小白犀牛在妈妈身边蹒跚而行，他和我们一样激动。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5"
+              ],
+              "start": 498,
+              "end": 665,
+              "quote": "不过，即使你除了天空和寂静什么也没看到，沃特伯格也不会让你失望。最后一天早上，下了一夜雨，我没去乘车观兽，而是在露台上喝咖啡。我看着热气升腾，晨光温暖着山谷。我在丛林里的日子结束时，没有远处的狮吼，没有低语的兽群，也没有新生的小犀牛。并不是每一次观兽都需要鼓声隆隆的结尾。有时候，一个慢悠悠、雾蒙蒙的早晨和一个安静的露台就已样样称心。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "reading-b-evidence-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+                "start": 18,
+                "end": 93,
+                "quote": "a remarkable standoff: lionesses baring teeth and muscle to a dominant male"
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+                "start": 120,
+                "end": 173,
+                "quote": "The roars came first, then a sudden, striking charge."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 7,
+                "end": 39,
+                "quote": "一场惊人的对峙：几头母狮冲着一头靠得太近的强势雄狮龇牙、亮出肌肉"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 40,
+                "end": 65,
+                "quote": "先是一阵吼叫，接着是一次突如其来、令人震撼的猛扑。"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-b-evidence-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:3",
+                "start": 240,
+                "end": 415,
+                "quote": "Thanks to collaboration between private reserves, landowners and anti-poaching units, the region has recorded some of the lowest rhino (犀牛) poaching statistics in the country."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 103,
+                "end": 149,
+                "quote": "得益于私人保护区、土地所有者和反偷猎队伍之间的合作，这一地区的犀牛偷猎数据处于全国最低之列。"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-b-evidence-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:4",
+                "start": 29,
+                "end": 104,
+                "quote": "extensive in his knowledge and boyishly excited about every sight and sound"
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:4",
+                "start": 349,
+                "end": 378,
+                "quote": "he was as thrilled as we were"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 19,
+                "end": 45,
+                "quote": "知识渊博，对每一处景象、每一种声音都像个男孩一样兴奋"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 120,
+                "end": 128,
+                "quote": "他和我们一样激动"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-b-evidence-4",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5",
+                "start": 0,
+                "end": 75,
+                "quote": "Still, even if you see nothing but sky and silence, the Waterberg delivers."
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5",
+                "start": 388,
+                "end": 457,
+                "quote": "Sometimes, a slow, misty morning and a quiet deck tick all the boxes."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p5",
+                "start": 3,
+                "end": 31,
+                "quote": "即使你除了天空和寂静什么也没看到，沃特伯格也不会让你失望"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p5",
+                "start": 140,
+                "end": 166,
+                "quote": "一个慢悠悠、雾蒙蒙的早晨和一个安静的露台就已样样称心"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-b-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:1",
+                "start": 0,
+                "end": 134,
+                "quote": "If there’s one sound which represents everything there is to fall in love with on safari (观兽旅行), it’s the roar of a lion at nightfall."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p1",
+                "start": 0,
+                "end": 36,
+                "quote": "如果说有一种声音能代表观兽旅行中所有让人着迷的东西，那就是暮色中的狮吼。"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-b-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:24"
+            ],
+            "selectedSentenceId": "sentence-reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+                "start": 0,
+                "end": 119,
+                "quote": "We’d just watched a remarkable standoff: lionesses baring teeth and muscle to a dominant male who’d wandered too close."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 0,
+                "end": 40,
+                "quote": "我们刚刚目睹了一场惊人的对峙：几头母狮冲着一头靠得太近的强势雄狮龇牙、亮出肌肉。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章以旅行经历为线：先用狮吼和狮群对峙写观兽最精彩的一刻，再介绍沃特伯格的保护成就，接着写向导和途中见闻，最后以没有动物出场的安静清晨收尾，落到“观兽不一定要有轰轰烈烈的结尾”。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:1",
+            "summary": "作者认为暮色中的狮吼最能代表观兽旅行的魅力，并交代自己在 Qwabi 保护区听到狮吼。",
+            "function": "用狮吼开篇，引出旅行地点"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+            "summary": "作者一行目睹母狮与一头靠得太近的雄狮激烈对峙，雄狮最终败退。",
+            "function": "具体写最精彩的一幕"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:3",
+            "summary": "沃特伯格是联合国教科文组织生物圈保护区，多方合作让当地犀牛偷猎数据处于全国最低之列。",
+            "function": "介绍旅行地的背景和保护成就"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:4",
+            "summary": "向导 Damien 知识丰富又充满热情，带大家找到狮群，看到小犀牛时和游客一样激动。",
+            "function": "写向导和途中见闻"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5",
+            "summary": "最后一个雨后清晨，作者在露台喝咖啡，没有看到动物也觉得心满意足。",
+            "function": "收尾，点出全文对这趟旅行的评价"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找到作者看到的狮群场面，判断那是一场什么性质的事。",
+      "stemTranslationZh": "作者目睹了狮子的什么情况？",
+      "locateBy": "stem",
+      "locateFindZh": "看冒号后具体是什么场面",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它们嬉闹着赛跑。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "We’d just watched a remarkable standoff: lionesses baring teeth and muscle to a dominant male who’d wandered too close.",
+            "sourceHighlight": "baring teeth and muscle",
+            "optionText": "Their playful race.",
+            "optionHighlight": "playful race",
+            "explanation": "母狮冲雄狮龇牙亮肌肉（baring teeth and muscle），雄狮最后沮丧地趴下（in frustration），是真打真斗，不是嬉闹赛跑。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+              "quote": "We’d just watched a remarkable standoff: lionesses baring teeth and muscle to a dominant male who’d wandered too close.",
+              "anchor": "母狮冲雄狮龇牙"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它们安排好的表演。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "It was pure theatre, to which we had front-row seats.",
+            "sourceEntity": "pure theatre",
+            "optionText": "Their staged show.",
+            "optionEntity": "staged show",
+            "explanation": "“纯粹的戏剧”（pure theatre）是作者打的比方，说这场打斗像好戏一样精彩；冲突起于雄狮自己靠得太近，没有谁安排表演。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+              "quote": "It was pure theatre, to which we had front-row seats.",
+              "anchor": "作者把打斗比作戏剧"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它们之间激烈的冲突。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+              "quote": "We’d just watched a remarkable standoff: lionesses baring teeth and muscle to a dominant male who’d wandered too close.",
+              "anchor": "母狮与雄狮对峙"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+              "quote": "The roars came first, then a sudden, striking charge.",
+              "anchor": "吼叫后猛扑"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它们一次捕猎尝试。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "We’d just watched a remarkable standoff: lionesses baring teeth and muscle to a dominant male who’d wandered too close.",
+            "sourceEntity": "a dominant male",
+            "optionText": "Their hunting attempt.",
+            "optionEntity": "hunting attempt",
+            "explanation": "猛扑（charge）让人想到捕猎，但母狮冲的是一头靠得太近的雄狮（a dominant male），是狮子之间的冲突，现场没有猎物。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+              "quote": "We’d just watched a remarkable standoff: lionesses baring teeth and muscle to a dominant male who’d wandered too close.",
+              "anchor": "母狮冲的是雄狮"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "witness",
+          "sourceRole": "stem",
+          "targetText": "We’d just watched a remarkable standoff: lionesses baring teeth and muscle to a dominant male who’d wandered too close.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+          "relationType": "locationCue",
+          "targetCue": "watched",
+          "sourceZh": "目睹",
+          "targetCueZh": "看到",
+          "answerText": "a remarkable standoff: lionesses baring teeth and muscle to a dominant male",
+          "note": "题干 witness 对应原文 watched。"
+        },
+        {
+          "sourceText": "Their fierce conflict.",
+          "sourceRole": "correctOption",
+          "targetText": "a remarkable standoff: lionesses baring teeth and muscle to a dominant male",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "“激烈冲突”是对这一整幕的概括：母狮冲雄狮龇牙亮肌肉（baring teeth and muscle），接着吼叫、猛扑（a sudden, striking charge），雄狮最后败下阵来，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:25": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "phrase",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据后文写到的具体做法和成效，推断 a lived value 在句中的意思。",
+      "stemTranslationZh": "第 3 段中画线短语 “a lived value” 是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句找当地具体做了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一个关键概念。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Conservation is a key concept in the region.",
+            "explanation": "放进去成了“保护在这里像一个关键概念”，只停在想法上；后句写的是各方真去合作、偷猎数据真降下来，重在做。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一种公众形象。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Conservation is a public image of the region.",
+            "explanation": "放进去成了“保护在这里像一种对外形象”，像是做给人看的；可同段说这里是藏得最深的观兽秘境（best-kept safari secrets），后句给的是实打实的偷猎数据。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一个被忽视的想法。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Thanks to collaboration between private reserves, landowners and anti-poaching units, the region has recorded some of the lowest rhino (犀牛) poaching statistics in the country.",
+            "sourceHighlight": "collaboration",
+            "optionText": "An ignored idea.",
+            "optionHighlight": "ignored",
+            "explanation": "放进去成了“保护在这里像一个没人理会的想法”，可后句说保护区、土地主和反偷猎队一起合作（collaboration），正好相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:3",
+              "quote": "Thanks to collaboration between private reserves, landowners and anti-poaching units, the region has recorded some of the lowest rhino (犀牛) poaching statistics in the country.",
+              "anchor": "多方合作保护犀牛"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "一种积极的实践。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:3",
+              "quote": "Thanks to collaboration between private reserves, landowners and anti-poaching units, the region has recorded some of the lowest rhino (犀牛) poaching statistics in the country.",
+              "anchor": "多方合作，偷猎数据全国最低之列"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "a lived value",
+          "sourceRole": "stem",
+          "targetText": "It’s a region where conservation feels like a lived value.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:3",
+          "relationType": "locationCue",
+          "answerText": "collaboration between private reserves, landowners and anti-poaching units",
+          "bridgeZh": "各方合作护犀牛、偷猎数据全国最低，说明保护是真在做的事",
+          "note": "题干 a lived value 原词出现在原文。"
+        },
+        {
+          "sourceText": "An active practice.",
+          "sourceRole": "correctOption",
+          "targetText": "collaboration between private reserves, landowners and anti-poaching units",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:3",
+          "relationType": "paraphrase",
+          "note": "后句说私人保护区、土地主和反偷猎队一起合作（collaboration），偷猎数据还降到全国最低之列，所以 a lived value 必须是“实实在在做着的事”。放回去：在这里，保护像一种天天在做的实践，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:26": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "character-trait",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据作者对向导 Damien 的描写，概括他的特点。",
+      "stemTranslationZh": "下列哪一项最能描述 Damien？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "冷静而疏远。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Head guide Damien Fourie was extensive in his knowledge and boyishly excited about every sight and sound.",
+            "sourceHighlight": "boyishly excited",
+            "optionText": "Calm and distant.",
+            "optionHighlight": "Calm and distant",
+            "explanation": "他见到什么都像男孩一样兴奋（boyishly excited），看到小犀牛时和游客一样激动，既不冷静也不疏远。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:4",
+              "quote": "Head guide Damien Fourie was extensive in his knowledge and boyishly excited about every sight and sound.",
+              "anchor": "像男孩一样兴奋"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "见多识广且充满热情。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:4",
+              "quote": "Head guide Damien Fourie was extensive in his knowledge and boyishly excited about every sight and sound.",
+              "anchor": "知识渊博、像男孩一样兴奋"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:4",
+              "quote": "And when we spotted a two-week-old white rhino walking unsteadily beside its mother later on the drive, he was as thrilled as we were.",
+              "anchor": "和游客一样激动"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "精力充沛且富有创造力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Damien is creative.",
+            "explanation": "“精力充沛”还能挂上他的兴奋，可原文没写他有什么创意，也漏掉了他知识丰富这一点。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "自律且有雄心。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Damien is disciplined and ambitious.",
+            "explanation": "“仔细追踪”（careful tracking）只说一行人找狮子时很细致，撑不起“自律”这种性格评价；“有雄心”原文更没提。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Damien",
+          "sourceRole": "stem",
+          "targetText": "Head guide Damien Fourie was extensive in his knowledge and boyishly excited about every sight and sound.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:4",
+          "relationType": "locationCue",
+          "answerText": "extensive in his knowledge and boyishly excited about every sight and sound",
+          "note": "题干 Damien 原词出现在原文。"
+        },
+        {
+          "sourceText": "Informed and passionate.",
+          "sourceRole": "correctOption",
+          "targetText": "extensive in his knowledge and boyishly excited about every sight and sound",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "两个词各有落点：“见多识广”对应 extensive in his knowledge，“充满热情”对应 boyishly excited，后文看到小犀牛时 as thrilled as we were 也印证了这份热情，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:27": {
+      "skill": {
+        "primary": "attitude"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从结尾作者对最后一个清晨的评价，判断她对整趟观兽旅行的看法。",
+      "stemTranslationZh": "作者认为这次观兽旅行怎么样？",
+      "locateBy": "passage",
+      "locateFindZh": "读 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5]]：最后一早没看到动物，作者是失望还是满足",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它展现了种族和谐。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The safari displayed racial harmony.",
+            "explanation": "原文讲的合作是 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:3]] 里私人保护区、土地主和反偷猎队一起保护犀牛，和种族关系无关。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它的结尾令人失望。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Not every safari needs a drumroll ending.",
+            "sourceHighlight": "Not every safari needs a drumroll ending",
+            "optionText": "It had a disappointing ending.",
+            "optionHighlight": "disappointing ending",
+            "explanation": "结尾确实没有狮吼和小犀牛（no distant lion roars），但作者说观兽不必有隆重的收尾（drumroll ending），一个安静的雾晨就让她满意，她并不失望。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5",
+              "quote": "Not every safari needs a drumroll ending.",
+              "anchor": "不必有隆重的结尾"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它揭示了她热爱大自然的原因。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "fall in love with",
+            "optionText": "loved",
+            "matchType": "wordFamily",
+            "relationNote": "loved 借自 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:1]] 的 fall in love with，那句说狮吼最能代表观兽旅行的迷人之处，讲的是一种声音，没解释她为什么热爱大自然。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:1",
+              "quote": "If there’s one sound which represents everything there is to fall in love with on safari (观兽旅行), it’s the roar of a lion at nightfall.",
+              "anchor": "狮吼代表观兽的魅力"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它满足了她所能期待的一切。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5",
+              "quote": "Sometimes, a slow, misty morning and a quiet deck tick all the boxes.",
+              "anchor": "安静的早晨也样样称心"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5",
+              "quote": "Still, even if you see nothing but sky and silence, the Waterberg delivers.",
+              "anchor": "什么都没看到也不失望"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "It satisfied what she could hope for.",
+          "sourceRole": "correctOption",
+          "targetText": "Sometimes, a slow, misty morning and a quiet deck tick all the boxes.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5",
+          "relationType": "paraphrase",
+          "note": "选项的“满足了她所能期待的”对应 tick all the boxes（样样都合心意）。最后一早没有狮吼也没有小犀牛，作者却说即使什么都看不到，沃特伯格也不会让人失望（the Waterberg delivers），可见这趟旅行让她心满意足，选 D。"
+        }
+      ]
+    }
+  }
+}

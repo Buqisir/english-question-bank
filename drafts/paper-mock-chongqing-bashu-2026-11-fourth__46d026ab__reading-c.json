@@ -1,0 +1,833 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-c": {
+      "overview": "百老汇新合同允许剧目用节目单上的二维码等方式公布演员变动，替补登台时夹在节目单里的通知纸条将变得可有可无。文章介绍这一变化，以及替补出身的明星和业内人士对纸条退场的惋惜。",
+      "fullTranslationZh": "对剧院观众来说，这会带来一种再熟悉不过的心里一沉的感觉。你翻开节目单（Playbill），一张小纸片滑落出来，提醒你有一位演员缺席，将由一个意想不到的人登台演出。\n不过，对于终于轮到站上聚光灯下的替补演员来说，这些小纸条带来了难得的被认可的时刻。\n不管你爱它们还是恨它们，它们都是一项正在退场的百老汇传统。\n本月百老汇联盟与演员工会达成的一份合同中，有一项不太引人注意的条款，将使这些“插页纸条”变成可有可无。这份协议正由工会成员投票表决，它允许各剧目通过印在节目单上的二维码公布大部分演员变动，同时配合口头通知或在入口处张贴演员名单。\n但一些一路苦熬出头的百老汇明星担心，很少有观众会费心用手机扫二维码去看是谁在演出。\n“从环保的角度看，我明白这些纸条很浪费，我也明白制作方出于成本和其他原因不想要它们，”曾是替补、抓住机会一举成名的 Julie Benko 说。“但是，”她接着说，“我认为替补演员、轮替演员和候补演员付出了那么多，得到的认可却那么少——这一张小纸片能确保台下观看的人知道他们。”\n百老汇不会是第一个尝试数字化替代方案的。在美国巡演的百老汇剧目中，二维码已经是一种可选方式。\n制作人、百老汇历史书作者 Jennifer Ashley Tepper 说，她保存着“几张裱起来的替补纸条，来自朋友和未来的明星顶替他们所候补的角色登台的那些演出”。她把这一变化称为“一次苦乐参半的转变”。\n“替补纸条的终结，”她说，“意味着戏剧史上又一个看得见摸得着的部分将会消失。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-c-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+          "sourceText": "The deal, which is being voted on by Equity members, allows shows to announce most cast changes through QR codes (二维码) printed in Playbills, along with either a verbal announcement or a cast list posted at the entrance.",
+          "displayText": "The deal, which is being voted on by Equity members, allows shows to announce most cast changes through QR codes (二维码) printed in Playbills, along with either a verbal announcement or a cast list posted at the entrance.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:29"
+          ],
+          "translationZh": "这份协议正由工会成员投票表决，它允许各剧目通过印在节目单上的二维码公布大部分演员变动，同时配合口头通知或在入口处张贴演员名单。",
+          "analysisZh": "先找主干：The deal allows shows to announce most cast changes（协议允许各剧目公布大部分演员变动），用的是 allow sb to do。两个逗号之间的 which is being voted on by Equity members 是非限制性定语从句，补充说明 the deal，现在进行时的被动语态表示协议正在表决中。through QR codes 说用什么方式公布，printed in Playbills 是过去分词短语，修饰 QR codes。along with 引出同时要配合的做法，either … or … 连接 a verbal announcement 和 a cast list 两种方式，posted at the entrance 修饰 a cast list。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 8,
+              "quote": "The deal"
+            },
+            {
+              "start": 53,
+              "end": 95,
+              "quote": "allows shows to announce most cast changes"
+            },
+            {
+              "start": 141,
+              "end": 195,
+              "quote": "along with either a verbal announcement or a cast list"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-c-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:6",
+          "sourceText": "I think the understudies, the swings and the standbys do so much work with so little recognition – this is a little piece of paper that makes sure they’re acknowledged by the people who are watching them.",
+          "displayText": "I think the understudies, the swings and the standbys do so much work with so little recognition – this is a little piece of paper that makes sure they’re acknowledged by the people who are watching them.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-11-fourth:30"
+          ],
+          "translationZh": "我认为替补演员、轮替演员和候补演员付出了那么多，得到的认可却那么少——这一张小纸片能确保台下观看的人知道他们。",
+          "analysisZh": "破折号把这段话分成两句。前一句 I think 后接宾语从句：the understudies, the swings and the standbys 是三个并列主语，谓语是 do so much work，with so little recognition 和 so much work 形成对比（付出那么多，认可那么少）。破折号后是第二句，主干 this is a little piece of paper；that makes sure … 是定语从句，修饰 paper；makes sure 后接宾语从句 they’re acknowledged by the people（他们被观众认识到），who are watching them 修饰 the people。",
+          "underlineRanges": [
+            {
+              "start": 8,
+              "end": 53,
+              "quote": "the understudies, the swings and the standbys"
+            },
+            {
+              "start": 54,
+              "end": 96,
+              "quote": "do so much work with so little recognition"
+            },
+            {
+              "start": 99,
+              "end": 130,
+              "quote": "this is a little piece of paper"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:1"
+              ],
+              "start": 0,
+              "end": 81,
+              "quote": "对剧院观众来说，这会带来一种再熟悉不过的心里一沉的感觉。你翻开节目单（Playbill），一张小纸片滑落出来，提醒你有一位演员缺席，将由一个意想不到的人登台演出。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:2"
+              ],
+              "start": 82,
+              "end": 123,
+              "quote": "不过，对于终于轮到站上聚光灯下的替补演员来说，这些小纸条带来了难得的被认可的时刻。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:3"
+              ],
+              "start": 124,
+              "end": 153,
+              "quote": "不管你爱它们还是恨它们，它们都是一项正在退场的百老汇传统。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4"
+              ],
+              "start": 154,
+              "end": 268,
+              "quote": "本月百老汇联盟与演员工会达成的一份合同中，有一项不太引人注意的条款，将使这些“插页纸条”变成可有可无。这份协议正由工会成员投票表决，它允许各剧目通过印在节目单上的二维码公布大部分演员变动，同时配合口头通知或在入口处张贴演员名单。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:5"
+              ],
+              "start": 269,
+              "end": 310,
+              "quote": "但一些一路苦熬出头的百老汇明星担心，很少有观众会费心用手机扫二维码去看是谁在演出。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:6"
+              ],
+              "start": 311,
+              "end": 450,
+              "quote": "“从环保的角度看，我明白这些纸条很浪费，我也明白制作方出于成本和其他原因不想要它们，”曾是替补、抓住机会一举成名的 Julie Benko 说。“但是，”她接着说，“我认为替补演员、轮替演员和候补演员付出了那么多，得到的认可却那么少——这一张小纸片能确保台下观看的人知道他们。”"
+            },
+            {
+              "paragraphId": "zh-reading-c-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:7"
+              ],
+              "start": 451,
+              "end": 497,
+              "quote": "百老汇不会是第一个尝试数字化替代方案的。在美国巡演的百老汇剧目中，二维码已经是一种可选方式。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:8"
+              ],
+              "start": 498,
+              "end": 601,
+              "quote": "制作人、百老汇历史书作者 Jennifer Ashley Tepper 说，她保存着“几张裱起来的替补纸条，来自朋友和未来的明星顶替他们所候补的角色登台的那些演出”。她把这一变化称为“一次苦乐参半的转变”。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:9"
+              ],
+              "start": 602,
+              "end": 641,
+              "quote": "“替补纸条的终结，”她说，“意味着戏剧史上又一个看得见摸得着的部分将会消失。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "reading-c-evidence-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:1",
+                "start": 0,
+                "end": 66,
+                "quote": "For theatergoers, it produces an all too familiar sinking feeling."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p1",
+                "start": 0,
+                "end": 28,
+                "quote": "对剧院观众来说，这会带来一种再熟悉不过的心里一沉的感觉。"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-c-evidence-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+                "start": 212,
+                "end": 298,
+                "quote": "allows shows to announce most cast changes through QR codes (二维码) printed in Playbills"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 66,
+                "end": 93,
+                "quote": "它允许各剧目通过印在节目单上的二维码公布大部分演员变动"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-c-evidence-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:6",
+                "start": 173,
+                "end": 227,
+                "quote": "a former understudy who caught a break and made it big"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p6",
+                "start": 43,
+                "end": 57,
+                "quote": "曾是替补、抓住机会一举成名的"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-c-evidence-4",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:3",
+                "start": 24,
+                "end": 68,
+                "quote": "they are a Broadway tradition on the way out"
+              },
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:9",
+                "start": 1,
+                "end": 28,
+                "quote": "The end of understudy slips"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 12,
+                "end": 28,
+                "quote": "它们都是一项正在退场的百老汇传统"
+              },
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p9",
+                "start": 1,
+                "end": 8,
+                "quote": "替补纸条的终结"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-c-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:29"
+            ],
+            "selectedSentenceId": "sentence-reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+                "start": 159,
+                "end": 378,
+                "quote": "The deal, which is being voted on by Equity members, allows shows to announce most cast changes through QR codes (二维码) printed in Playbills, along with either a verbal announcement or a cast list posted at the entrance."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 51,
+                "end": 114,
+                "quote": "这份协议正由工会成员投票表决，它允许各剧目通过印在节目单上的二维码公布大部分演员变动，同时配合口头通知或在入口处张贴演员名单。"
+              }
+            ]
+          },
+          {
+            "annotationId": "reading-c-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-11-fourth:30"
+            ],
+            "selectedSentenceId": "sentence-reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:6",
+                "start": 250,
+                "end": 454,
+                "quote": "I think the understudies, the swings and the standbys do so much work with so little recognition – this is a little piece of paper that makes sure they’re acknowledged by the people who are watching them."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p6",
+                "start": 83,
+                "end": 138,
+                "quote": "我认为替补演员、轮替演员和候补演员付出了那么多，得到的认可却那么少——这一张小纸片能确保台下观看的人知道他们。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先写替补纸条对观众和替补演员的不同意义，点出这一传统正在退场；再交代新合同的具体规定；最后引用替补出身的明星和制作人的话，表达对纸条消失的担忧和惋惜。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:1",
+            "summary": "观众翻开节目单看到滑出的纸条，就知道原定演员缺席，心里一沉。",
+            "function": "从观众的感受引出替补纸条"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:2",
+            "summary": "对替补演员来说，这张纸条却是难得的被认可的时刻。",
+            "function": "与上段对照，写纸条对替补的意义"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:3",
+            "summary": "不管喜欢与否，这项百老汇传统正在退场。",
+            "function": "点明全文话题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+            "summary": "新合同让插页纸条变成可选，剧目可用节目单上的二维码配合口头通知或入口名单公布演员变动。",
+            "function": "交代变化的具体内容"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:5",
+            "summary": "一些苦熬出头的明星担心观众不会去扫二维码。",
+            "function": "引出反对的声音"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:6",
+            "summary": "Julie Benko 理解纸条浪费、制作方不想要，但认为它能让观众认得付出很多的替补演员。",
+            "function": "用亲历者的话说明纸条的价值"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:7",
+            "summary": "二维码已经用在美国巡演的百老汇剧目中。",
+            "function": "补充背景：数字化并非首创"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:8",
+            "summary": "制作人 Tepper 收藏了几张裱起来的替补纸条，称这一变化苦乐参半。",
+            "function": "用业内人士的经历表达惋惜"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:9",
+            "summary": "Tepper 认为纸条的终结意味着戏剧史又一个实物部分将消失。",
+            "function": "收尾，点出这一变化的意义"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:28": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "弄清开头那张从节目单里滑出的小纸条是什么、给观众带来什么感受。",
+      "stemTranslationZh": "关于第一段提到的那张纸，我们可以知道什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往前一句找观众的感受",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它是百老汇的纪念品。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "Jennifer Ashley Tepper, a producer and author of Broadway history books, said she kept “several framed understudy slips from performances when friends and future stars went on for roles that they covered.”",
+            "sourceHighlight": "several framed understudy slips",
+            "optionText": "It is a Broadway souvenir.",
+            "optionHighlight": "souvenir",
+            "explanation": "把纸条裱起来留作纪念的是制作人 Tepper（[[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:8]]），因为上场的是她的朋友；对 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:1]] 里的普通观众来说，这张纸带来的是心里一沉。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:8",
+              "quote": "Jennifer Ashley Tepper, a producer and author of Broadway history books, said she kept “several framed understudy slips from performances when friends and future stars went on for roles that they covered.”",
+              "anchor": "Tepper 收藏裱起来的纸条"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它让剧院观众失望。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:1",
+              "quote": "For theatergoers, it produces an all too familiar sinking feeling.",
+              "anchor": "观众心里一沉"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:1",
+              "quote": "You open your Playbill and a little piece of paper slips out, alerting you that a member of the cast is out and someone unexpected will be performing.",
+              "anchor": "纸条通知演员换人"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它宣布演出日程有变。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "You open your Playbill and a little piece of paper slips out, alerting you that a member of the cast is out and someone unexpected will be performing.",
+            "sourceEntity": "a member of the cast is out",
+            "optionText": "It announces a schedule change.",
+            "optionEntity": "a schedule change",
+            "explanation": "纸条通知的是演员换人（a member of the cast is out），演出照常进行，没说时间安排有变。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:1",
+              "quote": "You open your Playbill and a little piece of paper slips out, alerting you that a member of the cast is out and someone unexpected will be performing.",
+              "anchor": "纸条通知演员缺席"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它概括了节目单的内容。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Playbill",
+            "optionText": "Playbill",
+            "matchType": "exact",
+            "relationNote": "Playbill 是原文的词，但纸条只是从节目单里滑出来（slips out）的一张插页，写的是换演员的通知，不是节目单的内容摘要。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:1",
+              "quote": "You open your Playbill and a little piece of paper slips out, alerting you that a member of the cast is out and someone unexpected will be performing.",
+              "anchor": "纸条从节目单里滑出"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "piece of paper",
+          "sourceRole": "stem",
+          "targetText": "You open your Playbill and a little piece of paper slips out, alerting you that a member of the cast is out and someone unexpected will be performing.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:1",
+          "relationType": "locationCue",
+          "answerText": "it produces an all too familiar sinking feeling",
+          "bridgeZh": "it 指的就是这种纸条滑出来的情形",
+          "note": "题干 piece of paper 原词出现在原文。"
+        },
+        {
+          "sourceText": "It disappoints theatergoers.",
+          "sourceRole": "correctOption",
+          "targetText": "For theatergoers, it produces an all too familiar sinking feeling.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:1",
+          "relationType": "paraphrase",
+          "note": "选项的“让观众失望”对应 an all too familiar sinking feeling（再熟悉不过的心里一沉）：纸条一滑出来，观众就知道原定演员不上了，自然泄气，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:29": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出新合同允许剧目用什么新方式公布演员变动。",
+      "stemTranslationZh": "这份合同允许做出什么改变？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "选择使用节目单。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "optional",
+            "optionText": "Opting",
+            "matchType": "wordFamily",
+            "relationNote": "Opting 和 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4]] 的 optional 同词族，但原文是说插页纸条（stuffers）变得可有可无，不是让人选择节目单。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+              "quote": "A little-noticed provision in a contract agreed to this month between the Broadway League and Actors’ Equity Association would make those “stuffers” optional.",
+              "anchor": "插页纸条变成可选"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "把演员变动信息数字化。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+              "quote": "The deal, which is being voted on by Equity members, allows shows to announce most cast changes through QR codes (二维码) printed in Playbills, along with either a verbal announcement or a cast list posted at the entrance.",
+              "anchor": "用二维码公布演员变动"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "对演员变动进行投票。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "voted on",
+            "optionText": "Voting on",
+            "matchType": "wordFamily",
+            "relationNote": "Voting on 借自 is being voted on，那里是工会成员在表决这份协议本身，不是让人对演员变动投票。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+              "quote": "The deal, which is being voted on by Equity members, allows shows to announce most cast changes through QR codes (二维码) printed in Playbills, along with either a verbal announcement or a cast list posted at the entrance.",
+              "anchor": "协议正由工会成员表决"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "取消通知。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "along with either a verbal announcement or a cast list posted at the entrance",
+            "sourceHighlight": "a verbal announcement",
+            "optionText": "Cancelling announcements.",
+            "optionHighlight": "Cancelling announcements",
+            "explanation": "协议只让纸条变得可有可无，通知照样要发：二维码之外还要口头通知（a verbal announcement）或在入口贴演员名单。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+              "quote": "The deal, which is being voted on by Equity members, allows shows to announce most cast changes through QR codes (二维码) printed in Playbills, along with either a verbal announcement or a cast list posted at the entrance.",
+              "anchor": "还要口头通知或张贴名单"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "contract",
+          "sourceRole": "stem",
+          "targetText": "The deal, which is being voted on by Equity members, allows shows to announce most cast changes through QR codes (二维码) printed in Playbills, along with either a verbal announcement or a cast list posted at the entrance.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+          "relationType": "locationCue",
+          "targetCue": "The deal",
+          "sourceZh": "合同",
+          "targetCueZh": "这份协议",
+          "answerText": "allows shows to announce most cast changes through QR codes (二维码) printed in Playbills",
+          "note": "题干 contract 对应原文 The deal。"
+        },
+        {
+          "sourceText": "Digitizing cast updates.",
+          "sourceRole": "correctOption",
+          "targetText": "allows shows to announce most cast changes through QR codes (二维码) printed in Playbills",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "选项的“演员变动”（cast updates）就是原文的 cast changes，“数字化”指用手机扫的二维码（QR codes）来公布，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:30": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据文中对 Julie Benko 的介绍和她的话，判断关于她的正确信息。",
+      "stemTranslationZh": "关于 Julie Benko，我们可以了解到什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "她当过电影制片人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Jennifer Ashley Tepper, a producer and author of Broadway history books",
+            "sourceEntity": "Jennifer Ashley Tepper",
+            "optionText": "She worked as a movie producer.",
+            "optionEntity": "She",
+            "explanation": "当制作人的是 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:8]] 的 Tepper，而且是百老汇的制作人；Benko 是替补出身的演员，也和电影无关。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:8",
+              "quote": "Jennifer Ashley Tepper, a producer and author of Broadway history books",
+              "anchor": "Tepper 是制作人"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "她支持逐步取消插页纸条。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "I think the understudies, the swings and the standbys do so much work with so little recognition – this is a little piece of paper that makes sure they’re acknowledged by the people who are watching them.",
+            "sourceHighlight": "makes sure they’re acknowledged",
+            "optionText": "She supported phasing out stuffers.",
+            "optionHighlight": "supported phasing out",
+            "explanation": "她先承认纸条浪费、制作方不想要，But 之后才是她的立场：这张小纸能让观众认得替补演员，她是想留住纸条。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:6",
+              "quote": "I think the understudies, the swings and the standbys do so much work with so little recognition – this is a little piece of paper that makes sure they’re acknowledged by the people who are watching them.",
+              "anchor": "纸条让替补被观众认识"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "她从替补一跃成为明星。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:6",
+              "quote": "a former understudy who caught a break and made it big",
+              "anchor": "替补出身，一举成名"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "她把环保问题放在首位。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "environmental",
+            "optionText": "environmental",
+            "matchType": "exact",
+            "relationNote": "environmental 是她让步时说的（I understand…），But 之后她更看重替补得到认可，环保并不是她放在首位的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:6",
+              "quote": "I understand, from an environmental standpoint, that they’re wasteful",
+              "anchor": "她承认纸条不环保"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Julie Benko",
+          "sourceRole": "stem",
+          "targetText": "“I understand, from an environmental standpoint, that they’re wasteful, and I understand why producers, cost-wise and for other reasons, don’t want them,” said Julie Benko, a former understudy who caught a break and made it big.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:6",
+          "relationType": "locationCue",
+          "answerText": "a former understudy who caught a break and made it big",
+          "note": "题干 Julie Benko 原词出现在原文。"
+        },
+        {
+          "sourceText": "She leaped from understudy to star.",
+          "sourceRole": "correctOption",
+          "targetText": "a former understudy who caught a break and made it big",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:6",
+          "relationType": "paraphrase",
+          "note": "“替补”对应 a former understudy（曾是替补），“跃升为明星”对应 caught a break and made it big（抓住机会一举成名），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-11-fourth:31": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "找出全文反复围绕的话题，选出最能概括它的标题。",
+      "stemTranslationZh": "本文最好的标题是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:3]] 的 on the way out 读起，看后面各段围绕替补纸条讲了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "替补纸条的谢幕",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:3",
+              "quote": "Love them or hate them, they are a Broadway tradition on the way out.",
+              "anchor": "传统正在退场"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:9",
+              "quote": "“The end of understudy slips,” she said, “means yet another physical part of theater history will disappear.”",
+              "anchor": "纸条终结，戏剧史一部分消失"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "替补演员被新政策冷落",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "A little-noticed provision in a contract agreed to this month between the Broadway League and Actors’ Equity Association would make those “stuffers” optional.",
+            "sourceEntity": "those “stuffers”",
+            "optionText": "Understudies Sidelined by New Policy",
+            "optionEntity": "Understudies",
+            "explanation": "新合同改的是通知方式，让插页纸条（stuffers）变得可有可无；替补照样上台，并没有被晾在一边。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+              "quote": "A little-noticed provision in a contract agreed to this month between the Broadway League and Actors’ Equity Association would make those “stuffers” optional.",
+              "anchor": "变成可选的是纸条"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "百老汇选角中苦乐参半的转变",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "a bittersweet shift",
+            "optionText": "A Bittersweet Shift",
+            "matchType": "exact",
+            "relationNote": "Bittersweet Shift 照搬 Tepper 的原话（[[block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:8]]），她说的是纸条退场这件事；标题加上 Casting 就成了选角方式的变化，而全文没讲怎么挑演员。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:8",
+              "quote": "She called the change “a bittersweet shift.”",
+              "anchor": "Tepper 称之为苦乐参半的转变"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "纸质节目单让位于二维码",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "QR codes (二维码) printed in Playbills",
+            "sourceHighlight": "printed in Playbills",
+            "optionText": "Printed Playbills Giving Way to QR Codes",
+            "optionHighlight": "Printed Playbills Giving Way",
+            "explanation": "二维码就印在节目单上（printed in Playbills），节目单并没有被取代；被二维码代替的只是夹在里面的替补纸条。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:4",
+              "quote": "The deal, which is being voted on by Equity members, allows shows to announce most cast changes through QR codes (二维码) printed in Playbills, along with either a verbal announcement or a cast list posted at the entrance.",
+              "anchor": "二维码印在节目单上"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "A Curtain Call for Understudy Slips",
+          "sourceRole": "correctOption",
+          "targetText": "Love them or hate them, they are a Broadway tradition on the way out.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:3",
+          "relationType": "paraphrase",
+          "note": "标题里的 curtain call 是演出结束时演员的谢幕，用来比喻替补纸条的退场（on the way out）。全文都围着这张纸条转：先写它对观众和替补的意义，再讲新合同让它变得可有可无，最后几位业内人士惋惜它消失，选 A。"
+        }
+      ]
+    }
+  }
+}
