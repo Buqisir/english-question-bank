@@ -368,10 +368,11 @@ try {
     assert('teacher draft renders the answer and explanation from version 1 together',
       html.includes('【答案】</strong>C</p>') && html.includes('【解析】</strong>Explanation for C'))
     publish(2, 'B')
-    assert('real detail now reads the corrected answer B', getQuestionGroupDetail(groupId).questions[0].answer === 'B')
+    assert('real detail keeps committed answer C while version 2 is not committed', getQuestionGroupDetail(groupId).questions[0].answer === 'C')
     db.prepare('UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?').run(paperId)
     db.prepare(`INSERT INTO canonical_paper_publications (paper_id,version_name,source_asset_version,publication_digest,is_current)
       VALUES (?, 'v2', 2, 'new-digest', 1)`).run(paperId)
+    assert('real detail now reads the corrected answer B', getQuestionGroupDetail(groupId).questions[0].answer === 'B')
     const report = { paperId, assetVersion: 1, versionName: 'v1', canonicalPublicationDigest: canonicalConsumption.publicationDigest,
       answerCorrections: { approvalId: 'approval', revisionId: 'revision', bundleDigest: 'bundle', approvedBy: 'owner',
         approvedAt: new Date().toISOString(), declaration: { paperId, corrections: [{ questionId: questionIds[0], correctedAnswer: 'A' }] } } }
@@ -401,7 +402,7 @@ try {
 console.log('\n-- 4. findPaperAssetGroup contract regression (server/api.mjs) --')
 
 const apiSource = read('server/api.mjs')
-assert('findPaperAssetGroup still exists', /function findPaperAssetGroup\(groupId\)/.test(apiSource))
+assert('findPaperAssetGroup still exists', /function findPaperAssetGroup\(db,\s*groupId\)/.test(apiSource))
 assert(
   'findPaperAssetGroup keeps the valid { asset, group, paperId } shape and propagates identity conflicts first',
   /if \(validMatch\) return \{ identityConflict: true \}\s*validMatch = \{ asset, group, paperId: entry\.name \}/.test(apiSource)
@@ -414,7 +415,7 @@ assert(
 )
 assert(
   'question-group detail fails closed before projecting valid asset/group matches and adding scoped paper availability',
-  /const paperAssetMatch = findPaperAssetGroup\(id\)\s*if \(paperAssetMatch\?\.identityConflict\) return null\s*if \(paperAssetMatch\) \{\s*return attachCanonicalPaperAvailability\(db, \[\s*applyPaperAssetToQuestionGroupDetail\(baseDetail, paperAssetMatch\.asset, paperAssetMatch\.group, questions\),\s*\], EMPTY_DRAFT_CONTEXT, false, paperAssetMatch\.paperId\)\[0\]/.test(apiSource),
+  /const paperAssetMatch = findPaperAssetGroup\(db,\s*id\)\s*if \(paperAssetMatch\?\.identityConflict\) return null\s*if \(paperAssetMatch\) \{\s*return attachCanonicalPaperAvailability\(db, \[\s*applyPaperAssetToQuestionGroupDetail\(baseDetail, paperAssetMatch\.asset, paperAssetMatch\.group, questions\),\s*\], EMPTY_DRAFT_CONTEXT, false, paperAssetMatch\.paperId\)\[0\]/.test(apiSource),
 )
 assert(
   'paperAssetsDir now injected into draftPaperStore factory call',

@@ -45,8 +45,8 @@ assert('print-ready validates paper-asset source groups', server.includes('getPa
 // list-groups-perf (docs/cuts/list-groups-perf/plan.md): the paper-asset-bypass
 // check moved into the shared computePrintReadyJudgment (used by both the
 // single-row isGroupPrintReady and the batch getPrintReadyByGroupId), so it no
-// longer sits directly under the findPaperAssetGroup(groupId) call site.
-assert('isGroupPrintReady looks up a paper-asset match', /const paperAssetMatch = findPaperAssetGroup\(groupId\)/.test(server))
+// longer sits directly under the findPaperAssetGroup(db, groupId) call site.
+assert('isGroupPrintReady looks up a paper-asset match', /const paperAssetMatch = findPaperAssetGroup\(db,\s*groupId\)/.test(server))
 assert('paper-asset groups bypass DB-only option rows', /if \(paperAssetMatch\) return getPaperAssetPrintReady/.test(server))
 assert('search derives print-ready field canAddToDraftPaper', server.includes('canAddToDraftPaper: printReady.ok'))
 assert('search derives draftPaperButtonState', server.includes('draftPaperButtonState'))
