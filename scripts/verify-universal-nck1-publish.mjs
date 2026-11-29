@@ -3944,6 +3944,9 @@ try {
     message: 'The first option needs more space.', ...viewedPublication,
   }, 'synthetic-owner').issues[0]
   assert.equal(repairIssue.publicationDigest, viewedPublication.publicationDigest)
+  online.reviewStore.updateIssue(paperId, repairIssue.id, { action: 'dismiss' })
+  online.reviewStore.updateIssue(paperId, repairIssue.id, { action: 'reopen' })
+  assert.equal(online.reviewStore.getRevision(online.revision.id).state, 'approved')
   assert.deepEqual(online.reviewStore.getRevision(online.revision.id).approval, online.approval,
     'feedback never erases the immutable approval of a published version')
   const nextFixture = makeReviewRoot(

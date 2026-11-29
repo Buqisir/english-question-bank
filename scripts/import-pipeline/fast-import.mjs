@@ -2150,11 +2150,16 @@ async function feedbackFix(ctx, args, readStatus, listeningOnly = false) {
     || restore.bundleDigest !== status.latest.bundleDigest)) {
     fail('feedback-fix：hydrate 恢复凭据须与线上最新 Candidate 的卷、站点、revision 和 bundleDigest 一致')
   }
-  if (!baseRevisionId || status.paperId !== ctx.paperId || status.latest?.state !== 'changes_requested'
+  const published = status.latest?.state === 'approved' && status.latest.reviewKind === 'candidate'
+    && status.currentPublishedReview?.revisionId === baseRevisionId
+    && status.currentPublishedReview?.bundleDigest === status.latest.bundleDigest
+  if (!baseRevisionId || status.paperId !== ctx.paperId || !(published || status.latest?.state === 'changes_requested')
     || status.latest.id !== baseRevisionId || status.latestRevisionId !== baseRevisionId
     || !Array.isArray(status.issues) || issues.some(id => !status.issues.some(issue =>
-      issue.id === id && issue.paperId === ctx.paperId && ['open', 'fixed_pending_review'].includes(issue.state)))) {
-    fail('feedback-fix：最新修订须为本地送审的 changes_requested，issue 须属于该卷且未解决')
+      issue.id === id && issue.paperId === ctx.paperId && ['open', 'fixed_pending_review'].includes(issue.state)
+      && (!published || (issue.revisionId === baseRevisionId
+        && (!issue.publicationDigest || issue.publicationDigest === status.currentPublishedReview.publicationDigest)))))) {
+    fail('feedback-fix：最新修订须为退回版本或当前已发布版本，并有对应的待处理反馈')
   }
   if (listeningOnly && !restore) fail('listening-redo 需要 hydrate 恢复凭据')
   if (listeningOnly && (!status.latest.manifest

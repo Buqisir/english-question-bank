@@ -12,7 +12,7 @@ import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pd
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, draftsForMerge } from './lecture-redo.mjs'
+import { assertLectureAnalysisPdf, draftsForMerge, pushPreparedCandidate } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -130,7 +130,7 @@ test('lecture merge refreshes only byte-identical sealed historical source refer
   draft.groups[group.groupId].overview += ' 更新讲评。'
   write(boundPath(key), draft)
   const merge = () => spawnSync(process.execPath, [path.join(import.meta.dirname, 'lecture-redo.mjs'),
-    'merge', '--work', work, '--only', key], {
+    'merge', '--work', work, '--only', key, '--resolves', 'issue-1,issue-2'], {
     encoding: 'utf8', timeout: 60_000, env: { ...process.env, QUESTION_BANK_IMPORT_OPS_ORIGIN: origin },
   })
   const bundleReferences = path.join(bundle, referenceFile)
@@ -141,6 +141,11 @@ test('lecture merge refreshes only byte-identical sealed historical source refer
   cpSync(path.join(reviewRoot, referenceFile), bundleReferences)
   const unchanged = merge()
   equal(unchanged.status, 0, unchanged.stderr || String(unchanged.error))
+  const mergedManifest = JSON.parse(readFileSync(path.join(work, 'ready/manifest.json')))
+  deepStrictEqual(mergedManifest.resolvesIssueIds, ['issue-1', 'issue-2'])
+  deepStrictEqual(JSON.parse(readFileSync(path.join(work, 'ready/merge-receipt.json'))).resolvesIssueIds, mergedManifest.resolvesIssueIds)
+  write(path.join(work, 'ready/manifest.json'), { ...mergedManifest, resolvesIssueIds: ['issue-1', 'issue-other'] })
+  await rejects(pushPreparedCandidate(work), /待上传反馈 ID 不一致/u)
   match(unchanged.stdout, /"status": "local_finalized"/u)
 })
 

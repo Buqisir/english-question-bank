@@ -2305,7 +2305,9 @@ export function createImportReviewStore({
           db.prepare(`
             UPDATE import_review_revisions
             SET state = 'changes_requested', approval_receipt_json = NULL, updated_at = ?
-            WHERE id = ?
+            WHERE id = ? AND NOT EXISTS (
+              SELECT 1 FROM import_review_promotions WHERE revision_id = import_review_revisions.id AND state = 'published'
+            )
           `).run(timestamp, latest.latest_revision_id)
         }
         db.prepare(`UPDATE import_review_papers SET updated_at = ? WHERE paper_id = ?`)

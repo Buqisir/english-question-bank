@@ -10,6 +10,7 @@ import { defineRoute } from '../router/index.mjs'
 import { sealedSearchSidecarGenerationInput } from '../search/searchSidecars.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { buildCompanionAnalysisHtml } from '../exports/companionAnalysisRenderer.mjs'
+import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
 import { reviewUploadMetrics } from './reviewUploadMetrics.mjs'
 import { rasterPdfRegion } from '../paper-canonical/pdfRegionRaster.mjs'
@@ -427,7 +428,19 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 401, { error: 'agent_auth_required' })
       return
     }
-    context.sendJson(response, 200, store.agentPaperStatus(decodeURIComponent(match[1])))
+    const paperId = decodeURIComponent(match[1])
+    const status = store.agentPaperStatus(paperId)
+    if (openDatabase && status.latest?.state === 'approved' && status.unresolvedCount > 0) {
+      const db = openDatabase({ readOnly: true })
+      try {
+        const current = getCurrentCanonicalPublication(db, paperId)
+        if (current) {
+          try { status.currentPublishedReview = store.publishedReview(paperId, current) }
+          catch (error) { if (error.code !== 'IMPORT_REVIEW_NOT_FOUND') throw error }
+        }
+      } finally { db.close() }
+    }
+    context.sendJson(response, 200, status)
   })))
 
   routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/revisions\/([^/]+)\/search-sidecar-input$/, route(({ request, response, context, match }) => {

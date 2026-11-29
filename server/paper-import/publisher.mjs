@@ -218,7 +218,7 @@ function getPublishedDbAssetVersions(db, paperId) {
   ).all(paperId).map(({ asset_version: version }) => Number(version))
 }
 
-function getCurrentCanonicalPublication(db, paperId) {
+export function getCurrentCanonicalPublication(db, paperId) {
   const table = db.prepare(
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'canonical_paper_publications'",
   ).get()

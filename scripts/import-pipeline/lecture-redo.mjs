@@ -195,7 +195,7 @@ export function assertLectureAnalysisPdf(pdfs, after) {
   if (analysisPdfDigest(after) && !pdfs.some(file => file.path === analysisPdf)) throw new Error('缺少解析 PDF')
 }
 
-function merge(work, only) {
+function merge(work, only, resolves) {
   const sealed = path.join(work, 'sealed')
   const base = hydratedEvidenceBase(sealed)?.revision
   if (!base || !existsSync(path.join(work, 'requests', 'INDEX.md'))) throw new Error('请先运行 prepare')
@@ -224,7 +224,8 @@ function merge(work, only) {
     }
     const merged = drafts.map(({ output }) => output)
     run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)
-    const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
+    const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id,
+      resolvesIssueIds: (resolves || '').split(',').map(id => id.trim()).filter(Boolean) })
     const mutable = new Set([...merged, PRODUCT_MANIFEST, analysisPdf])
     const unchanged = files => files.filter(file => !mutable.has(file.path)).sort((a, b) => a.path.localeCompare(b.path))
     deepStrictEqual(unchanged(manifest.files), unchanged(base.manifest.files), '封存文件哈希或四款 PDF 字节发生变化')
@@ -248,7 +249,8 @@ function merge(work, only) {
     const pdfs = manifest.files.filter(file => file.role === 'pdf_product')
     assertLectureAnalysisPdf(pdfs, after)
     writeJson(path.join(staging, 'manifest.json'), manifest)
-    writeJson(path.join(staging, 'merge-receipt.json'), { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest, merged })
+    writeJson(path.join(staging, 'merge-receipt.json'), { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest, merged,
+      resolvesIssueIds: manifest.resolvesIssueIds || [] })
     writeFileSync(path.join(staging, 'INDEX.md'), [`# ${base.paperId} · ${base.id}`, '', '本次合入', '',
       ...merged.map(file => `- ${file}`), '', '[请求清单](../requests/INDEX.md)', ''].join('\n'))
     renameSync(staging, ready)
@@ -266,8 +268,9 @@ export async function pushPreparedCandidate(work) {
   const bundle = path.join(ready, 'bundle')
   const manifest = readJson(path.join(ready, 'manifest.json'))
   const base = manifest.expectedBaseRevisionId
-  const { baseRevisionId, bundleDigest, merged } = readJson(path.join(ready, 'merge-receipt.json'))
+  const { baseRevisionId, bundleDigest, merged, resolvesIssueIds = [] } = readJson(path.join(ready, 'merge-receipt.json'))
   deepStrictEqual([baseRevisionId, bundleDigest], [base, manifest.bundleDigest], '合稿回执与待上传清单不一致')
+  deepStrictEqual(manifest.resolvesIssueIds ?? [], resolvesIssueIds, '合稿回执与待上传反馈 ID 不一致')
   const attempt = path.join(work, 'upload-attempt.json')
   if (!/^rev-[a-z0-9-]+$/iu.test(base)) throw new Error('缺少基线 revision')
   const identity = { base, bundleDigest }
@@ -290,14 +293,14 @@ export async function pushPreparedCandidate(work) {
 
 async function main() {
   const [command, ...args] = process.argv.slice(2)
-  const { values } = parseArgs({ args, options: { paper: { type: 'string' }, work: { type: 'string' }, only: { type: 'string' } } })
+  const { values } = parseArgs({ args, options: { paper: { type: 'string' }, work: { type: 'string' }, only: { type: 'string' }, resolves: { type: 'string' } } })
   if (!['prepare', 'merge', 'push'].includes(command) || !values.work || (command === 'prepare') !== Boolean(values.paper)
-    || (command !== 'merge' && values.only !== undefined)) {
-    throw new Error('用法：lecture-redo.mjs prepare --paper ID --work DIR | merge --work DIR [--only FILE,...] | push --work DIR')
+    || (command !== 'merge' && (values.only !== undefined || values.resolves !== undefined))) {
+    throw new Error('用法：lecture-redo.mjs prepare --paper ID --work DIR | merge --work DIR [--only FILE,...] [--resolves ISSUE,...] | push --work DIR')
   }
   const work = path.resolve(values.work)
   if (command === 'prepare') await prepare(work, values.paper)
-  else if (command === 'merge') merge(work, values.only)
+  else if (command === 'merge') merge(work, values.only, values.resolves)
   else await pushPreparedCandidate(work)
 }
 

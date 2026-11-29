@@ -308,6 +308,11 @@ for (const mode of ['preserves all other bundle bytes', 'rejects a newer revisio
   const status = { ...JSON.parse(fakeStatus(ctx, [{ id: stale ? 'rev-new' : restore.revisionId,
     state: 'changes_requested', bundleDigest: restore.bundleDigest, manifest }])),
     issues: [{ id: 'issue-listening', paperId: ctx.paperId, state: 'open' }] }
+  if (!stale && !mismatch) {
+    status.latest.state = 'approved'
+    status.currentPublishedReview = { revisionId: restore.revisionId, bundleDigest: restore.bundleDigest }
+    status.issues[0].revisionId = restore.revisionId
+  }
   const before = snapshot(dir), bundle = snapshot(ctx.paperDir)
   const calls = []
   const options = {
@@ -1283,6 +1288,15 @@ for (const redo of ['source-references', 'freeze']) test(`feedback fix from ${re
   json(analysis, { retained: 'new staged lecture' })
   const status = { ...JSON.parse(fakeStatus(ctx, [{ id: 'rev-returned', state: 'changes_requested' }])),
     issues: [{ id: 'issue-1', paperId: ctx.paperId, state: 'open' }] }
+  if (redo === 'freeze') {
+    status.latest.state = 'approved'
+    status.issues[0].revisionId = status.latest.id
+    status.currentPublishedReview = { revisionId: 'rev-previous', bundleDigest: status.latest.bundleDigest }
+    const run = () => finish(ctx, ['--feedback-fix', 'issue-1', '--redo-from', redo],
+      { ...options, readStatus: async () => JSON.stringify(status) })
+    await assert.rejects(run, /feedback-fix/)
+    status.currentPublishedReview.revisionId = status.latest.id
+  }
   await finish(ctx, ['--feedback-fix', 'issue-1', '--redo-from', redo],
     { ...options, readStatus: async () => JSON.stringify(status) })
   assert.deepEqual(calls, downstream.slice(downstream.indexOf(redo)))
