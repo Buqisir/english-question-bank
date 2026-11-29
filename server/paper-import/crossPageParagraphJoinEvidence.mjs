@@ -1,14 +1,14 @@
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { resolveCrossPageParagraphJoins, paragraphFragmentText, paragraphJoinSourceLocator,
   CROSS_PAGE_PARAGRAPH_JOIN_VERSION_V2 } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
-import { validateNck1ProducerGroups } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
+import { resolveWritingGivenBlocks, validateNck1ProducerGroups } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
 import { nck1CrossPageJoinV2AuthorityRef, nck1CrossPageProducerIssueAuthorityRef, nck1MultipleWritingNoticesAuthorityRef, nck1InImageOptionLabelsV2AuthorityRef, resolveCanonicalAuthority } from '../../shared/paper-canonical/authority.mjs'
 
 const same = (a, b) => digestJson(a) === digestJson(b)
 const flatten = blocks => blocks.flatMap(block => block.kind === 'framed_columns'
   ? block.columns.flatMap(column => flatten(column.blocks)) : [block])
 
-function scopedProducerIssue(issue, materialization, relation, evidence, confirmation, resolved) {
+function scopedProducerIssue(issue, materialization, relation, evidence, confirmation, resolved, expected) {
   if (!issue || typeof issue !== 'object' || Array.isArray(issue)
     || Object.keys(issue).sort().join(',') !== 'code,message,path,source'
     || typeof issue.message !== 'string') return false
@@ -17,8 +17,28 @@ function scopedProducerIssue(issue, materialization, relation, evidence, confirm
   if (answer.length !== 1 || questions.length !== 1 || answer[0].documentId === questions[0].documentId
     || relation.join.fragments.some(fragment => fragment.source.documentId !== questions[0].documentId)) return false
   const src = issue.source
-  if (!src || typeof src !== 'object' || Array.isArray(src) || src.documentId !== answer[0].documentId) return false
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return false
   const keys = Object.keys(src).sort().join(',')
+  if (issue.code === 'NCK1_OCR_WRITING_SKELETON_AMBIGUOUS') {
+    if (issue.path !== 'groups.writing.application.writingTask.givenSkeleton'
+      || keys !== 'documentId' || src.documentId !== questions[0].documentId) return false
+    const group = materialization.groups.find(group => group.slotId === 'writing.application')
+    const replay = expected.groups.find(owner => owner.slotId === 'writing.application')
+    if (!group?.writingTask?.givenBlockRefs || !replay || replay.groupId !== group.groupId
+      || replay.family !== 'application-writing' || group.family !== replay.family) return false
+    // The issue names the entire response run. Recover its extent from the
+    // producer, so a declaration covering only a suffix cannot clear it.
+    const givens = resolveWritingGivenBlocks(group.blocks, group.writingTask, group.family)
+    const sourceGivens = resolveWritingGivenBlocks(replay.blocks, replay.writingTask, replay.family)
+    return !!givens?.length && same(givens, sourceGivens) && givens.every(({ source }) =>
+      source.kind === 'page_region' && source.documentId === src.documentId
+      && relation.join.fragments.every(({ source: fragment }) => {
+        const a = fragment.region, b = source.region
+        return fragment.page !== source.page || a.x + a.width <= b.x || b.x + b.width <= a.x
+          || a.y + a.height <= b.y || b.y + b.height <= a.y
+      }))
+  }
+  if (src.documentId !== answer[0].documentId) return false
   if (keys !== 'documentId' && keys !== 'documentId,page,region') return false
   if (keys !== 'documentId') {
     const region = src.region
@@ -32,6 +52,15 @@ function scopedProducerIssue(issue, materialization, relation, evidence, confirm
       || !(resolved.structures.get(src.documentId)?.body || []).some(item => item.sourceIndex?.page === src.page && same(item.sourceIndex.region, region))) return false
   }
   if (issue.code === 'NCK1_OCR_LISTENING_TRANSCRIPT_AMBIGUOUS') return issue.path === 'listening.transcript'
+  if (issue.code === 'NCK1_OCR_LISTENING_CUE_BOUNDARY_AMBIGUOUS') {
+    // Bundle validation binds all ten segments to exact recording DOCX
+    // paragraphs, question numbers and the recording's audio digest.
+    const transcript = materialization.listening?.transcript
+    return keys === 'documentId,page,region' && issue.path === 'listening.transcript'
+      && materialization.documents.some(document => document.role === 'unofficial_listening' && document.documentId === 'recording-transcript')
+      && transcript?.length === 10 && transcript.every(({ source }) =>
+        source?.kind === 'docx_part' && source.documentId === 'recording-transcript')
+  }
   if (issue.code === 'NCK1_OCR_ANSWER_MISSING') {
     const match = /^answers\.([1-9]\d*)$/u.exec(issue.path)
     return !!match && Number(match[1]) >= 21 && Number(match[1]) <= 65
@@ -80,7 +109,7 @@ export function verifyCrossPageParagraphJoinEvidence(materialization, { evidence
     if (mixed && (!Array.isArray(expected.issues) || expected.issues.length)) {
       if (policy === 'legacy') reject('requires the complete verified OCR stream for its relation and confirmation version')
       const blockedIndex = Array.isArray(expected.issues)
-        ? expected.issues.findIndex(issue => !scopedProducerIssue(issue, materialization, relation, evidence, confirmation, resolved))
+        ? expected.issues.findIndex(issue => !scopedProducerIssue(issue, materialization, relation, evidence, confirmation, resolved, expected))
         : 0
       if (blockedIndex !== -1) {
         const blocked = Array.isArray(expected.issues) ? expected.issues[blockedIndex] : null

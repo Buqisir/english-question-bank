@@ -253,6 +253,55 @@ test('v79 scopes producer issues to the separate answer document without mutatin
   assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), /authority policy/)
 })
 
+test('an explicit writing given resolves a replay ambiguity outside the joined fragments', () => {
+  const m = makeFixture()
+  const group = m.groups.find(g => g.slotId === 'writing.application')
+  const given = group.blocks.at(-1)
+  given.source.page = 7
+  given.content[0].text = 'Good morning, class!'
+  group.writingTask.givenSkeleton = [{ text: given.content[0].text, role: 'opening' }]
+  const f = fixture(undefined, m)
+  f.proof.authorityRef = nck1CrossPageProducerIssueAuthorityRef
+  f.proof.expected.issues = [{ code: 'NCK1_OCR_WRITING_SKELETON_AMBIGUOUS',
+    path: 'groups.writing.application.writingTask.givenSkeleton', source: { documentId: 'paper' }, message: 'ambiguous' }]
+  const blocked = { code: 'MATERIALIZATION_PARAGRAPH_JOIN_PRODUCER_ISSUE' }
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
+  const confirmed = confirmMaterializationWritingGivens(f.result, {
+    groupId: group.groupId, givenBlockRefs: [given.blockId], confirmed: true,
+  })
+  assert.equal(verifyCrossPageParagraphJoinEvidence(confirmed, f.proof).length, 1)
+  const claimed = confirmed.groups.find(g => g.slotId === group.slotId).blocks.at(-1)
+  claimed.source.page = 6
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(confirmed, f.proof), blocked)
+  claimed.source.page = 1
+  f.proof.expected.groups.find(g => g.slotId === group.slotId).blocks.at(-1).source.page = 1
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(confirmed, f.proof), blocked)
+})
+
+test('a printed cue ambiguity requires the complete separately bound recording transcript', () => {
+  const f = fixture(undefined, makeFixture({ listening: true }))
+  f.proof.authorityRef = nck1CrossPageProducerIssueAuthorityRef
+  const region = { x: 0.1, y: 0.2, width: 0.5, height: 0.1 }
+  const src = { documentId: 'answers', page: 2, region }
+  for (const stream of [f.proof.evidence, f.proof.confirmation]) {
+    stream.documents.push({ documentId: 'answers', pages: [{ page: 2 }] })
+  }
+  f.proof.resolved.structures.set('answers', { body: [{ sourceIndex: { kind: 'page_region', ...src } }] })
+  f.proof.expected.issues = [{ code: 'NCK1_OCR_LISTENING_CUE_BOUNDARY_AMBIGUOUS',
+    path: 'listening.transcript', message: 'ambiguous', source: src }]
+  const blocked = { code: 'MATERIALIZATION_PARAGRAPH_JOIN_PRODUCER_ISSUE' }
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
+  const documentId = 'recording-transcript'
+  f.result.documents.push({ ...f.result.documents[0], documentId, role: 'unofficial_listening',
+    mediaType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
+  for (const [index, segment] of f.result.listening.transcript.entries()) {
+    segment.source = { kind: 'docx_part', documentId, part: 'word/document.xml', selector: `(/w:document/w:body//w:p)[${index + 5}]` }
+  }
+  assert.equal(verifyCrossPageParagraphJoinEvidence(f.result, f.proof).length, 1)
+  f.result.listening.transcript[0].source = { kind: 'page_region', ...src }
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
+})
+
 test('historical v1 retains its v3-only interpretation; v2 cannot be downgraded', () => {
   const f = fixture()
   const historical = structuredClone(f.result)
