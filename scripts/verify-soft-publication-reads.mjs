@@ -10,14 +10,14 @@ import { DatabaseSync } from 'node:sqlite'
 import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape } from '../server/auth/auth.mjs'
 import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
 import { acquireReviewCompatibilityLeader } from '../server/import-review/reviewCompatibilityScheduling.mjs'
-import { createPublicationReader, withPublicationReader } from '../server/paper-canonical/visibility.mjs'
+import { createPublicationReader, publishedAssetPaths, withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { persistWritingAnalysisGroup } from '../server/writing-analysis/writingAnalysisBackfillService.mjs'
 import { readCurrentListeningMaterialProjection } from '../server/search/listeningMaterialProjection.mjs'
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
-import { loadCanonicalImportRequest } from '../server/paper-canonical/importRequest.mjs'
-import { publishUniversalNck1Import } from '../server/paper-import/publisher.mjs'
+import { createSinglePaperPromotionService } from '../server/import-review/singlePaperPromotion.mjs'
+import { createBlobStore } from '../server/paper-import/blobStore.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
-import { finalizeReviewFixture, freezeReviewFixture, publicationFixtureInput } from './lib/reviewPublicationFixture.mjs'
+import { finalizeReviewFixture, freezeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
 const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
@@ -49,13 +49,19 @@ try {
   const store = createImportReviewStore({ dbPath: path.join(output, 'review.sqlite'), filesRoot: path.join(output, 'files'), rendererBuildId: 'fixture' })
   await store.ready()
   const reviewed = finalizeReviewFixture({ directory: fixture.reviewRoot, output, projection, store })
-  const result = publishUniversalNck1Import({
-    ...publicationFixtureInput(reviewed), reviewRootDir: fixture.reviewRoot, db, paperAssetsDir: assets,
-    canonicalRequest: loadCanonicalImportRequest(fixture.requestPath),
+  const promotion = createSinglePaperPromotionService({
+    getStore: () => store, openDatabase: () => new DatabaseSync(bankPath),
+    paperAssetsDir: assets, blobStore: createBlobStore({ rootDir: path.join(output, 'blobs') }),
   })
-  assert.equal(result.ok, true)
+  const result = await promotion.promoteOwner(paperId, reviewed.revision.id, { intent: 'publish',
+    bundleDigest: reviewed.revision.bundleDigest, rendererBuildId: reviewed.revision.rendererBuildId,
+    targetVisibility: 'staff' }, 'synthetic-owner')
+  assert.equal(result.status, 'published', JSON.stringify(result.failure))
+  const staffRoot = path.join(assets, paperId)
+  const latest = path.join(staffRoot, 'latest')
+  assert.equal(existsSync(latest), false)
+  assert.equal(existsSync(publishedAssetPaths(assets, paperId).assetPath), false)
   const setVisibility = db.prepare('UPDATE canonical_paper_publications SET visibility = ? WHERE paper_id = ?')
-  setVisibility.run('staff', paperId)
   const publicationRef = id => ({ ...db.prepare(`SELECT paper_id AS paperId, version_name AS versionName,
     publication_digest AS publicationDigest FROM canonical_paper_publications WHERE paper_id = ? AND is_current = 1`).get(id) })
   const source = publicationRef(paperId)
@@ -138,7 +144,7 @@ try {
   async function verify(headers, visible) {
     const status = visible ? 200 : 404
     const list = JSON.parse(await check(headers, '/api/question-groups', 200)).questionGroups
-    assert.equal(list.some(group => group.id === groupId), visible)
+    assert.equal(list.find(group => group.id === groupId)?.canonicalPaperId, visible ? paperId : undefined)
     assert.ok(list.some(group => group.id === publicPaper.groupIds[0]))
     await check(headers, `/api/question-groups/${groupId}`, status)
     await check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, status)
@@ -161,6 +167,7 @@ try {
       await check(headers, `/api/exports/papers/${paperId}/pdf?edition=${edition}&publicationDigest=${source.publicationDigest}`, status)
     }
     await check(headers, `/paper-assets/${paperId}/latest/paper-asset.json`, status)
+    await check(headers, `/paper-assets/${paperId}/latest/analyses/reading-choice-analysis-v1.json`, status)
     await check(headers, `/paper-assets/${paperId}/latest/listening/playback.mp3`, visible ? 206 : 404, {
       range: 'bytes=1-4', cacheControl: visible && (headers === owner ? 'private, no-store' : 'private, no-cache'),
     })
@@ -302,6 +309,10 @@ try {
   }
   users.prepare("UPDATE draft_papers SET status = 'deleted', current_marker = 0 WHERE id = ?").run(draft)
   await verifySavedPdf(false, false)
+  // The following legacy read checks model a public row and its matching snapshot.
+  cpSync(path.join(staffRoot, 'versions/v1'), latest, { recursive: true })
+  writeFileSync(path.join(latest, 'canonical-paper-publication-ref-v1.json'),
+    JSON.stringify({ ...source, sourceAssetVersion: 1 }))
   setVisibility.run('public', paperId)
   await verifySavedPdf(true, false)
   await verify(member, true)

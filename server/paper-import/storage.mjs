@@ -1,7 +1,13 @@
 import {
   cpSync,
+  closeSync,
+  constants,
   existsSync,
+  fstatSync,
+  fsyncSync,
+  lstatSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
   renameSync,
@@ -41,8 +47,14 @@ const analysisArtifacts = Object.freeze([
 ])
 const latestSwapJournalFileName = '.latest-swap.json'
 
-export function resolvePaperAssetReadPaths(paperAssetsDir, paperId, version = null) {
+export function resolvePaperAssetReadPaths(paperAssetsDir, paperId, version = null, { scanVersions = true } = {}) {
   const paperDir = path.join(paperAssetsDir, paperId)
+  if (version === 'latest') return {
+    baseDir: path.join(paperDir, 'latest'),
+    assetPath: path.join(paperDir, 'latest', 'paper-asset.json'),
+    analysisPath: path.join(paperDir, 'latest', 'analyses', readingChoiceAnalysisFileName),
+    normalizedGroupsPath: path.join(paperDir, 'latest', PAPER_NORMALIZED_GROUPS_FILE_NAME),
+  }
   if (version) {
     return {
       baseDir: path.join(paperDir, 'versions', version),
@@ -58,17 +70,9 @@ export function resolvePaperAssetReadPaths(paperAssetsDir, paperId, version = nu
   }
   const latestBaseDir = path.join(paperDir, 'latest')
   if (existsSync(path.join(latestBaseDir, 'paper-asset.json'))) {
-    return {
-      baseDir: latestBaseDir,
-      assetPath: path.join(latestBaseDir, 'paper-asset.json'),
-      analysisPath: path.join(latestBaseDir, 'analyses', readingChoiceAnalysisFileName),
-      normalizedGroupsPath: path.join(
-        latestBaseDir,
-        PAPER_NORMALIZED_GROUPS_FILE_NAME,
-      ),
-    }
+    return resolvePaperAssetReadPaths(paperAssetsDir, paperId, 'latest')
   }
-  const versions = listPaperAssetVersions(paperAssetsDir, paperId)
+  const versions = scanVersions ? listPaperAssetVersions(paperAssetsDir, paperId) : []
   if (versions.length > 0) {
     const latestVersion = `v${versions[versions.length - 1]}`
     return {
@@ -641,6 +645,7 @@ export function beginPaperImportPublish({
   paperId,
   versionName,
   tempVersionDir,
+  staffDigest = null,
 }) {
   const paperDir = path.join(paperAssetsDir, paperId)
   const journalPath = path.join(paperDir, latestSwapJournalFileName)
@@ -656,14 +661,59 @@ export function beginPaperImportPublish({
   if (existsSync(journalPath)) {
     throw new Error(`Interrupted latest swap must be recovered before publishing ${paperId}`)
   }
-  writeJson(journalPath, {
+  const journal = {
     schemaVersion: 'paper-import-latest-swap-v1',
     phase: 'version_staged',
-    operation: 'publish',
+    operation: staffDigest ? 'version_only' : 'publish',
     targetVersion: versionName,
     tempVersion: path.basename(tempVersionDir),
-  })
+    ...(staffDigest ? {
+      targetVisibility: 'staff',
+      publicationDigest: staffDigest,
+      stagedDirectory: directoryIdentity(tempVersionDir),
+    } : {}),
+  }
+  if (staffDigest) writeFileSync(journalPath, JSON.stringify(journal), { flag: 'wx' })
+  else writeJson(journalPath, journal)
   return journalPath
+}
+
+function directoryIdentity(directory) {
+  const stat = lstatSync(directory, { bigint: true, throwIfNoEntry: false })
+  if (!stat) return null
+  if (!stat.isDirectory()) throw new Error('Unexpected version staging path')
+  return `${stat.dev}:${stat.ino}`
+}
+
+export function recoverPaperImportVersionOnly({ paperAssetsDir, paperId, versionName, publicationDigest, inspect }) {
+  const paperDir = path.join(paperAssetsDir, paperId)
+  const journalPath = path.join(paperDir, latestSwapJournalFileName)
+  const entry = lstatSync(journalPath, { throwIfNoEntry: false })
+  if (!entry) return { recovered: false }
+  if (!entry.isFile()) throw new Error(`Invalid version-only journal path for ${paperId}`)
+  const journal = JSON.parse(readFileSync(journalPath, 'utf8'))
+  if (!/^v[1-9]\d*$/.test(versionName) || journal.schemaVersion !== 'paper-import-latest-swap-v1'
+    || journal.operation !== 'version_only' || journal.phase !== 'version_staged'
+    || journal.targetVisibility !== 'staff' || journal.targetVersion !== versionName
+    || !/^sha256:[a-f0-9]{64}$/.test(publicationDigest) || journal.publicationDigest !== publicationDigest
+    || !/^\d+:\d+$/.test(journal.stagedDirectory)
+    || !new RegExp(`^\\.tmp-${versionName}-[a-f0-9-]+$`).test(journal.tempVersion)) {
+    throw new Error(`Unmatched version-only publication journal for ${paperId}`)
+  }
+  const versions = path.join(paperDir, 'versions')
+  const stage = path.join(versions, journal.tempVersion)
+  const version = path.join(versions, versionName)
+  const staged = directoryIdentity(stage), installed = directoryIdentity(version)
+  if ((staged && installed) || [staged, installed].some(id => id && id !== journal.stagedDirectory)) {
+    throw new Error(`Version directory does not match the publication journal for ${paperId}`)
+  }
+  const targetVersion = Number(versionName.slice(1))
+  const committed = inspect(targetVersion)
+  if (committed && !installed) throw new Error(`Committed version directory is missing for ${paperId}`)
+  if (!committed && installed) rmSync(version, { recursive: true })
+  if (staged) rmSync(stage, { recursive: true })
+  rmSync(journalPath)
+  return { recovered: !committed, finalized: committed, targetVersion }
 }
 
 export function removePaperImportVersion({ paperAssetsDir, paperId, versionName }) {
@@ -879,6 +929,147 @@ export function commitPaperImportLatestSwap(swap) {
   }
 }
 
+const publicPromotionRefFile = 'canonical-paper-publication-ref-v1.json'
+
+function syncFileOrDirectory(target) {
+  const fd = openSync(target, 'r')
+  try { fsyncSync(fd) } finally { closeSync(fd) }
+}
+
+function latestTreeDigest(directory, { omitRef = false, sync = false } = {}) {
+  const hash = createHash('sha256')
+  function visit(relative = '') {
+    const target = path.join(directory, relative)
+    const stat = lstatSync(target)
+    if (stat.isDirectory()) {
+      hash.update(JSON.stringify([relative, 'directory']))
+      for (const name of readdirSync(target).sort()) {
+        if (omitRef && relative === '' && name === publicPromotionRefFile) continue
+        visit(path.join(relative, name))
+      }
+    } else if (stat.isFile()) {
+      const bytes = readFileSync(target)
+      hash.update(JSON.stringify([relative, bytes.length])).update(bytes)
+    } else throw new Error(`Unexpected file in publication directory: ${target}`)
+    if (sync) syncFileOrDirectory(target)
+  }
+  visit()
+  return hash.digest('hex')
+}
+
+export function readLatestSwapJournal(paperAssetsDir, paperId) {
+  const journalPath = path.join(paperAssetsDir, paperId, latestSwapJournalFileName)
+  let fd
+  try { fd = openSync(journalPath, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK) }
+  catch (error) { if (error.code === 'ENOENT') return null; throw error }
+  try {
+    if (!fstatSync(fd).isFile()) throw new Error(`Invalid latest swap journal path for ${paperId}`)
+    const journal = JSON.parse(readFileSync(fd, 'utf8'))
+    if (!journal || typeof journal !== 'object' || Array.isArray(journal)
+      || journal.schemaVersion !== 'paper-import-latest-swap-v1') {
+      throw new Error(`Invalid latest swap journal for ${paperId}`)
+    }
+    return journal
+  } finally {
+    closeSync(fd)
+  }
+}
+
+// Both the initial swap and explicit recovery run under the bank writer lock.
+// The original journal also covers a successor that reuses this staged tree.
+export function publicPromotionLatest({ paperAssetsDir, ref, identity, operationIds, action }) {
+  const paperDir = path.join(paperAssetsDir, ref.paperId)
+  const journalPath = path.join(paperDir, latestSwapJournalFileName)
+  const versionDir = path.join(paperDir, 'versions', ref.versionName)
+  const latest = path.join(paperDir, 'latest')
+  const conflict = () => { throw new Error(`Ambiguous public promotion latest swap for ${ref.paperId}`) }
+  let journal = readLatestSwapJournal(paperAssetsDir, ref.paperId)
+  if (!journal) {
+    if (action === 'cleanup' || action === 'restore') return
+    if (action === 'committed') return conflict()
+    const previousIdentity = directoryIdentity(latest)
+    if (previousIdentity) {
+      const previousPaper = JSON.parse(readFileSync(path.join(latest, 'paper-asset.json'), 'utf8'))?.paper
+      if (previousPaper?.paperId !== ref.paperId || !Number.isSafeInteger(previousPaper.assetVersion)
+        || previousPaper.assetVersion < 1 || previousPaper.assetVersion >= ref.sourceAssetVersion) return conflict()
+    }
+    if (action === 'inspect_staff') return
+    const tempLatest = `.latest-tmp-${randomUUID()}`
+    const temp = path.join(paperDir, tempLatest)
+    const versionDigest = latestTreeDigest(versionDir)
+    cpSync(versionDir, temp, { recursive: true, errorOnExist: true, force: false })
+    writeJson(path.join(temp, publicPromotionRefFile), ref)
+    if (latestTreeDigest(temp, { omitRef: true, sync: true }) !== versionDigest) return conflict()
+    syncFileOrDirectory(path.join(temp, publicPromotionRefFile))
+    journal = { schemaVersion: 'paper-import-latest-swap-v1', phase: 'latest_prepared',
+      operation: 'promote_public', operationId: operationIds[0], identity, targetVersion: ref.versionName,
+      tempLatest, previousLatest: `.latest-prev-${randomUUID()}`, hadLatest: previousIdentity !== null,
+      previousIdentity, previousDigest: previousIdentity ? latestTreeDigest(latest) : null,
+      stagedIdentity: directoryIdentity(temp), versionDigest }
+    const stagedJournal = `${temp}.json`
+    writeFileSync(stagedJournal, JSON.stringify(journal), { flag: 'wx' })
+    syncFileOrDirectory(stagedJournal)
+    renameSync(stagedJournal, journalPath)
+    syncFileOrDirectory(paperDir)
+  }
+  if (journal.phase !== 'latest_prepared'
+    || journal.operation !== 'promote_public' || !operationIds.includes(journal.operationId)
+    || digestJson(journal.identity) !== digestJson(identity) || journal.targetVersion !== ref.versionName
+    || !/^\.latest-tmp-[a-f0-9-]+$/.test(journal.tempLatest) || !/^\.latest-prev-[a-f0-9-]+$/.test(journal.previousLatest)
+    || typeof journal.hadLatest !== 'boolean' || (journal.previousIdentity !== null) !== journal.hadLatest
+    || !/^\d+:\d+$/.test(journal.stagedIdentity)
+    || (journal.hadLatest && !/^\d+:\d+$/.test(journal.previousIdentity))
+    || (action !== 'cleanup' && journal.versionDigest !== latestTreeDigest(versionDir))) return conflict()
+  const temp = path.join(paperDir, journal.tempLatest)
+  const previous = path.join(paperDir, journal.previousLatest)
+  const latestId = directoryIdentity(latest)
+  const tempId = directoryIdentity(temp)
+  const previousId = directoryIdentity(previous)
+  function assertStaged(directory) {
+    const actualRef = JSON.parse(readFileSync(path.join(directory, publicPromotionRefFile), 'utf8'))
+    if (digestJson(actualRef) !== digestJson(ref)
+      || (action !== 'cleanup' && latestTreeDigest(directory, { omitRef: true }) !== journal.versionDigest)) conflict()
+  }
+  if (action === 'committed' || action === 'cleanup') {
+    if (latestId !== journal.stagedIdentity || tempId !== null
+      || (previousId !== journal.previousIdentity && !(action === 'cleanup' && previousId === null))) return conflict()
+    assertStaged(latest)
+    if (action === 'cleanup') {
+      if (previousId !== null) rmSync(previous, { recursive: true })
+      syncFileOrDirectory(paperDir)
+      rmSync(journalPath)
+      syncFileOrDirectory(paperDir)
+    } else if (previousId !== null && latestTreeDigest(previous) !== journal.previousDigest) return conflict()
+    return
+  }
+  const swapped = latestId === journal.stagedIdentity && tempId === null && previousId === journal.previousIdentity
+  const moved = journal.hadLatest && latestId === null && tempId === journal.stagedIdentity
+    && previousId === journal.previousIdentity
+  const restored = latestId === journal.previousIdentity && tempId === journal.stagedIdentity && previousId === null
+  if (!swapped && !moved && !restored) return conflict()
+  assertStaged(swapped ? latest : temp)
+  if (journal.hadLatest && latestTreeDigest(restored ? latest : previous) !== journal.previousDigest) return conflict()
+  if (action === 'inspect_staff') return
+  if (action === 'restore') {
+    if (swapped) {
+      renameSync(latest, temp)
+      syncFileOrDirectory(paperDir)
+    }
+    if (journal.hadLatest && !restored) {
+      renameSync(previous, latest)
+      syncFileOrDirectory(paperDir)
+    }
+    return
+  }
+  if (!restored) return conflict()
+  if (journal.hadLatest) {
+    renameSync(latest, previous)
+    syncFileOrDirectory(paperDir)
+  }
+  renameSync(temp, latest)
+  syncFileOrDirectory(paperDir)
+}
+
 export function rollbackPaperImportLatestSwap(swap) {
   if (!swap) return
   if (existsSync(swap.latestDir)) {
@@ -997,12 +1188,13 @@ export function recoverPaperImportLatestSwap({
   return { recovered: true, targetVersion }
 }
 
-export function cleanupPaperImportTempArtifacts(paperAssetsDir) {
+export function cleanupPaperImportTempArtifacts(paperAssetsDir, paperId = null) {
   if (!existsSync(paperAssetsDir)) return []
   const removed = []
   for (const paperEntry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
-    if (!paperEntry.isDirectory()) continue
+    if (!paperEntry.isDirectory() || (paperId && paperEntry.name !== paperId)) continue
     const paperDir = path.join(paperAssetsDir, paperEntry.name)
+    if (existsSync(path.join(paperDir, latestSwapJournalFileName))) continue
     for (const entry of readdirSync(paperDir, { withFileTypes: true })) {
       if (entry.isDirectory() && (/^\.latest-tmp-/.test(entry.name) || /^\.latest-prev-/.test(entry.name))) {
         const target = path.join(paperDir, entry.name)

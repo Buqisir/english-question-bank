@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
-import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statfsSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -9,18 +9,20 @@ import { DatabaseSync } from 'node:sqlite'
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
 import { createPromotionWorkerService } from '../server/import-review/runPromotionWorker.mjs'
 import { createPromotionOperationStore, ensurePromotionOperationShape } from '../server/import-review/promotionOperationStore.mjs'
-import { inspectPromotionReservation } from '../server/import-review/reviewCompatibilityScheduling.mjs'
+import { closedPromotionSlot, inspectPromotionReservation } from '../server/import-review/reviewCompatibilityScheduling.mjs'
 import { reviewProcessIdentity, matchingReviewProcess, reviewProcessGroupMembers } from '../server/import-review/reviewProcessTree.mjs'
 import { freezeReviewFixture, finalizeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 import { sha256 } from '../shared/paper-canonical/stable.mjs'
 import { until, verifyPromotionWorkerMatrix } from '../test-fixtures/promotion-worker/verify.mjs'
 import { verifyProcessExitSampling } from '../test-fixtures/promotion-worker/process-exit-sampling.mjs'
+import { createPaperSurfaceAnalysisAvailability } from '../server/search/paperSurfaceAvailability.mjs'
+import { createTeachingFacetIndex } from '../server/search/teachingFacets.mjs'
 
 const onDemandOnly = process.argv.includes('--on-demand-only')
 if (!onDemandOnly) await verifyProcessExitSampling()
 const disk = statfsSync(tmpdir())
 assert.ok(disk.bavail * disk.bsize >= 10_000_000_000, 'DISK_STOP_BELOW_10_GB')
-const root = mkdtempSync(path.join(tmpdir(), 'eqb-promotion-worker-'))
+const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-promotion-worker-')))
 {
   const db = new DatabaseSync(':memory:')
   db.exec('CREATE TABLE idx_review_promotion_unresolved(id)')
@@ -36,7 +38,7 @@ const root = mkdtempSync(path.join(tmpdir(), 'eqb-promotion-worker-'))
 }
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
-const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
+const { makeReviewRoot, startPromotionServer, usePublicPaperFixtureProfile } = await import('./verify-universal-nck1-publish.mjs')
 if (previous === undefined) delete process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 else process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = previous
 process.env.QUESTION_BANK_DB = path.join(root, 'bank.sqlite')
@@ -85,8 +87,20 @@ try {
   db.exec(readFileSync(new URL('../data/sql/schema.sql', import.meta.url), 'utf8'))
   db.close()
   mkdirSync(process.env.QUESTION_BANK_PAPER_ASSET_ROOT)
+  const paperAssetsDir = process.env.QUESTION_BANK_PAPER_ASSET_ROOT
+  const availability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })
+  const facets = createTeachingFacetIndex({ paperAssetsDir })
+  const hook = await import('../test-fixtures/promotion-worker/hook.mjs')
+  const { createSimilarQuestionsStore } = await import('../server/search/similarQuestions.mjs')
+  const similar = createSimilarQuestionsStore({ paperAssetsDir, getTeachingFacetIndex: () => facets.getIndex() })
+  hook.promotionFixtureHooks.deregister()
   let invalidations = 0
-  service = createPromotionWorkerService({ getStore: () => store, afterPublish() { invalidations++ } })
+  service = createPromotionWorkerService({ getStore: () => store, afterPublish() {
+    invalidations++
+    similar.invalidate()
+    availability.invalidate()
+    facets.invalidate()
+  } })
   {
     const invalidFixture = makeReviewRoot(path.join(root, 'source-invalid'), 'paper-promotion-worker-invalid-seal')
     const invalidProjection = freezeReviewFixture(invalidFixture.reviewRoot)
@@ -301,6 +315,12 @@ try {
     const paperId = reviewed.manifest.paperId
     const fixture = makeReviewRoot(path.join(root, 'owner-then-cli'), paperId, 'revised question source for Owner v2')
     const owner = finalizeReviewFixture({ directory: fixture.reviewRoot, output: root, projection: freezeReviewFixture(fixture.reviewRoot), store })
+    const latest = path.join(process.env.QUESTION_BANK_PAPER_ASSET_ROOT, paperId, 'latest/canonical-paper-publication-ref-v1.json')
+    const oldRef = readFileSync(latest)
+    await assert.rejects(service.promoteOwner(paperId, owner.revision.id,
+      { ...owner.approval, intent: 'publish', targetVisibility: 'staff' }, 'synthetic-owner'), { status: 409 })
+    assert.deepEqual(readFileSync(latest), oldRef)
+    assert.equal(store.promotionForApproval(paperId, owner.approval.approvalId), null)
     const ownerResult = await service.promoteOwner(paperId, owner.revision.id,
       { ...owner.approval, intent: 'publish' }, 'synthetic-owner')
     assert.equal(ownerResult.status, 'published')
@@ -311,6 +331,237 @@ try {
     assert.equal(operations.find('ship', 'cli-after-owner', store.preparePromotionOperation(paperId, 'ship', ship, 'cli-after-owner')), null)
     assert.deepEqual(operations.unresolved(), [])
     assert.equal(inspectPromotionReservation().state, 'missing')
+  }
+  {
+    const paperId = 'paper-promotion-worker-staff'
+    const paperRoot = path.join(process.env.QUESTION_BANK_PAPER_ASSET_ROOT, paperId)
+    const latest = path.join(paperRoot, 'latest')
+    const journal = path.join(paperRoot, '.latest-swap.json')
+    const start = await startPromotionServer({ reviewStore: store }, service)
+    const bank = new DatabaseSync(process.env.QUESTION_BANK_DB, { readOnly: true })
+    try {
+      async function request(revision, input) {
+        const route = `/api/import-reviews/papers/${paperId}/revisions/${revision.id}/publish`
+        const response = await fetch(start.origin + route, { method: 'POST', headers: {
+          'content-type': 'application/json', connection: 'close', origin: start.origin,
+          'x-synthetic-owner': 'yes', 'x-eqb-csrf': 'owner-review',
+        }, body: JSON.stringify({ bundleDigest: revision.bundleDigest, rendererBuildId: revision.rendererBuildId,
+          intent: 'publish', targetVisibility: 'staff', ...input }) })
+        return { httpStatus: response.status, ...await response.json() }
+      }
+      for (const [version, fault] of [[1, 'after-version-rename'], [2, 'after-bank-commit-before-reload']]) {
+        const fixture = makeReviewRoot(path.join(root, `staff-${version}`), paperId, `staff source revision ${version}`)
+        usePublicPaperFixtureProfile(fixture)
+        const { revision, approval } = finalizeReviewFixture({ directory: fixture.reviewRoot, output: root,
+          projection: freezeReviewFixture(fixture.reviewRoot), store })
+        assert.equal(approval.approvalScope, 'layout_only')
+        assert.equal(approval.analysisDigest, undefined)
+        await assert.rejects(service.promote(paperId, { ...approval, intent: 'ship', targetVisibility: 'staff' },
+          'synthetic-ship'), { status: 403 })
+        const env = { NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import=${new URL('../test-fixtures/promotion-worker/hook.mjs', import.meta.url).pathname}`,
+          EQB_PROMOTION_FAULT_STAGE: fault, EQB_PROMOTION_FAULT_ACTION: 'exit',
+          EQB_PROMOTION_FAULT_MARKER: path.join(root, `staff-fault-${version}.json`) }
+        const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]))
+        let interrupted
+        try {
+          Object.assign(process.env, env)
+          interrupted = await request(revision)
+        } finally {
+          for (const [key, value] of Object.entries(previous)) {
+            if (value === undefined) delete process.env[key]
+            else process.env[key] = value
+          }
+        }
+        assert.equal(interrupted.code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN', JSON.stringify(interrupted))
+        await until(async () => (await service.reconcile()).recoverable === interrupted.operationId, fault)
+        const bound = store.latestPromotion(paperId)
+        assert.equal(bound.targetVisibility, 'staff')
+        assert.equal(bound.versionName, `v${version}`)
+        assert.equal(operations.get(interrupted.operationId).expected.targetVisibility, 'staff')
+        const evidence = JSON.parse(readFileSync(journal))
+        assert.equal(evidence.operation, 'version_only')
+        assert.equal(evidence.publicationDigest, bound.canonicalPublicationDigest)
+        assert.equal((await request(revision)).operationId, interrupted.operationId)
+        assert.equal((await request(revision, { intent: 'retry_ship', targetVisibility: 'public' })).httpStatus, 409)
+        const retry = await request(revision, { intent: 'retry_ship' })
+        assert.equal(retry.httpStatus, 200, JSON.stringify(retry))
+        assert.equal(retry.status, version === 1 ? 'published' : 'idempotent')
+        assert.equal(retry.promotion.promotionId, bound.promotionId)
+        assert.equal(retry.promotion.canonicalPublicationDigest, bound.canonicalPublicationDigest)
+        const duplicate = await request(revision)
+        assert.equal(duplicate.httpStatus, 200)
+        assert.equal(duplicate.promotion.promotionId, bound.promotionId)
+        assert.equal(duplicate.promotion.attemptCount, retry.promotion.attemptCount)
+        assert.equal(existsSync(journal), false)
+        const ref = bank.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(paperId)
+        assert.equal(ref.visibility, 'staff')
+        assert.equal(ref.version_name, `v${version}`)
+        assert.equal(bank.prepare('SELECT count(*) n FROM paper_asset_versions WHERE paper_id=?').get(paperId).n, version)
+        const sources = bank.prepare('SELECT DISTINCT file_ref FROM sources WHERE file_ref LIKE ?').all(`paper-assets/${paperId}/%`)
+        assert.deepEqual(sources.map(row => row.file_ref), [`paper-assets/${paperId}/versions/v${version}/paper-asset.json`])
+        if (version === 1) {
+          assert.equal(existsSync(latest), false)
+          mkdirSync(latest)
+          writeFileSync(path.join(latest, 'sentinel'), 'untouched')
+        } else {
+          assert.equal(readFileSync(path.join(latest, 'sentinel'), 'utf8'), 'untouched')
+          assert.equal(existsSync(path.join(latest, 'paper-asset.json')), false)
+          assert.throws(() => service.rollback(paperId, randomUUID(),
+            { expectedVersion: 'v2', targetVersion: 'v1', confirm: true }), { status: 409 })
+          assert.equal(readFileSync(path.join(latest, 'sentinel'), 'utf8'), 'untouched')
+        }
+      }
+      console.log('PASS Owner staff publication and retry after rename and commit preserve the exact target and latest')
+    } finally { bank.close(); start.server.close() }
+  }
+  {
+    const openDatabase = options => new DatabaseSync(process.env.QUESTION_BANK_DB, options)
+    const start = await startPromotionServer({ reviewStore: store, openDatabase }, service)
+    const bank = openDatabase({ readOnly: true })
+    const review = new DatabaseSync(process.env.QUESTION_BANK_IMPORT_OPS_DB, { readOnly: true })
+    const receiptRow = review.prepare('SELECT * FROM import_review_promotions WHERE id=?')
+    const guardRow = review.prepare('SELECT * FROM import_review_shipping_guards WHERE paper_id=?')
+    const current = bank.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id=? AND is_current=1')
+    const headers = { connection: 'close', 'x-synthetic-owner': 'yes' }
+    const reviewDbIdentity = realpathSync(process.env.QUESTION_BANK_IMPORT_OPS_DB)
+    try {
+      for (const [label, stage] of [
+        ['normal', null], ['linked', 'public-after-link'], ['swap', 'public-after-latest-swap'],
+        ['committed', 'public-before-outcome'], ['outcome', 'public-after-outcome'],
+        ['ack', 'supervisor-ack-before-recheck'], ['closed', 'after-slot-release'],
+        ['conflict', 'public-after-latest-swap'],
+      ]) {
+        const paperId = `paper-promotion-public-${label}`
+        const fixture = makeReviewRoot(path.join(root, `public-${label}`), paperId)
+        usePublicPaperFixtureProfile(fixture)
+        const { revision, approval } = finalizeReviewFixture({ directory: fixture.reviewRoot, output: root,
+          projection: freezeReviewFixture(fixture.reviewRoot), store })
+        const binding = { bundleDigest: revision.bundleDigest, rendererBuildId: revision.rendererBuildId }
+        const detailPath = `/api/import-reviews/papers/${paperId}`
+        async function request(input, fault) {
+          const env = fault ? {
+            NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import=${new URL('../test-fixtures/promotion-worker/hook.mjs', import.meta.url).pathname}`,
+            EQB_PROMOTION_FAULT_STAGE: fault, EQB_PROMOTION_FAULT_ACTION: 'exit',
+            EQB_PROMOTION_FAULT_MARKER: path.join(root, `public-${label}-${fault}.json`),
+          } : {}
+          const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]))
+          try {
+            Object.assign(process.env, env)
+            const response = await fetch(`${start.origin}${detailPath}/revisions/${revision.id}/publish`, {
+              method: 'POST', headers: { ...headers, origin: start.origin, 'content-type': 'application/json',
+                'x-eqb-csrf': 'owner-review' }, body: JSON.stringify({ ...binding, ...input }),
+            })
+            if (fault) assert.ok(existsSync(env.EQB_PROMOTION_FAULT_MARKER), `${fault} was not reached`)
+            return { httpStatus: response.status, ...await response.json() }
+          } finally {
+            for (const [key, value] of Object.entries(previous)) {
+              if (value === undefined) delete process.env[key]
+              else process.env[key] = value
+            }
+          }
+        }
+        const staff = await request({ intent: 'publish', targetVisibility: 'staff' })
+        assert.equal(staff.httpStatus, 200, JSON.stringify(staff))
+        const { promotionId, versionName, assetVersion, canonicalPublicationDigest } = staff.promotion
+        const originalReceipt = receiptRow.get(promotionId)
+        const paperDir = path.join(paperAssetsDir, paperId)
+        const latest = path.join(paperDir, 'latest')
+        const version = path.join(paperDir, 'versions', versionName)
+        const journal = path.join(paperDir, '.latest-swap.json')
+        const asset = readFileSync(path.join(version, 'paper-asset.json'))
+        const input = { intent: 'promote_public', sourcePromotionId: promotionId, versionName, canonicalPublicationDigest }
+        const publication = visibility => ({ visibility, versionName, assetVersion, canonicalPublicationDigest,
+          revisionId: revision.id, promotionId })
+        async function assertOwnerReads(visibility) {
+          const [detail, list] = await Promise.all([detailPath, '/api/import-reviews']
+            .map(route => fetch(start.origin + route, { headers }).then(response => response.json())))
+          assert.deepEqual(detail.currentPublication, publication(visibility))
+          assert.deepEqual(list.papers.find(paper => paper.paperId === paperId).currentPublication, publication(visibility))
+        }
+        assert.equal(existsSync(latest), false)
+        if (label === 'normal') await assertOwnerReads('staff')
+        const before = invalidations
+        const primed = [availability.getByGroupId(), facets.getIndex(), similar.__promotionFixtureRawIndex()]
+        const initial = await request(input, stage)
+        let result = initial
+        if (stage && label !== 'closed') {
+          assert.equal(initial.code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN', JSON.stringify(initial))
+          if (['linked', 'swap', 'conflict'].includes(label)) {
+            assert.equal(current.get(paperId).visibility, 'staff')
+            assert.equal((await request(input)).operationId, initial.operationId)
+            const guard = guardRow.get(paperId)
+            assert.equal(guard.id, `promote-guard-${initial.operationId}`)
+            assert.throws(() => store.releaseShippingGuard(paperId, guard.id, guard.acquired_by), { status: 403 })
+            await assert.rejects(service.promote(paperId, { ...approval, intent: 'retry_ship' }, 'synthetic-ship'), { status: 409 })
+            assert.equal(existsSync(latest), label !== 'linked')
+            if (label === 'conflict') {
+              const badJournal = JSON.stringify({ ...JSON.parse(readFileSync(journal)), operationId: randomUUID() })
+              writeFileSync(journal, badJournal)
+              const recovery = await request({ ...input, operationId: initial.operationId })
+              assert.equal(recovery.code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN')
+              assert.equal(operations.get(initial.operationId).state, 'unknown')
+              assert.equal(inspectPromotionReservation().operationId, initial.operationId)
+              assert.deepEqual(guardRow.get(paperId), guard)
+              assert.equal(readFileSync(journal, 'utf8'), badJournal)
+              assert.equal(existsSync(latest), true)
+              assert.deepEqual(readFileSync(path.join(version, 'paper-asset.json')), asset)
+              assert.deepEqual(receiptRow.get(promotionId), originalReceipt)
+              console.log('PASS public promotion journal conflict retains UNKNOWN, guard, slot and latest evidence')
+              continue
+            }
+            if (label === 'swap') {
+              const restored = await request({ ...input, operationId: initial.operationId }, 'public-after-restore')
+              assert.equal(restored.code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN', JSON.stringify(restored))
+              assert.notEqual(restored.operationId, initial.operationId)
+              assert.equal(existsSync(latest), false)
+              assert.deepEqual(readFileSync(path.join(version, 'paper-asset.json')), asset)
+              assert.equal(current.get(paperId).visibility, 'staff')
+              assert.equal((await request(input)).operationId, restored.operationId)
+            }
+          } else {
+            assert.equal(current.get(paperId).visibility, 'public')
+            if (label === 'ack') assert.equal(invalidations, before + 1)
+          }
+          assert.equal(existsSync(journal), label !== 'linked')
+          result = await request({ ...input, operationId: initial.operationId })
+        }
+        assert.equal(result.httpStatus, 200, JSON.stringify(result))
+        assert.equal(result.status, 'published')
+        assert.equal(result.promotion.sourcePromotionId, promotionId)
+        assert.equal(result.promotion.promotionId, result.operationId)
+        assert.equal(result.promotion.targetVisibility, 'public')
+        assert.equal(result.promotion.versionName, versionName)
+        assert.equal(result.promotion.assetVersion, assetVersion)
+        assert.equal(result.promotion.canonicalPublicationDigest, canonicalPublicationDigest)
+        if (['linked', 'swap'].includes(label)) assert.notEqual(result.operationId, initial.operationId)
+        const operation = operations.get(result.operationId)
+        assert.ok(closedPromotionSlot(operation.host_slot_token, operation.id, reviewDbIdentity))
+        assert.equal(existsSync(journal), false)
+        assert.equal(guardRow.get(paperId), undefined)
+        assert.equal(current.get(paperId).visibility, 'public')
+        assert.deepEqual(readdirSync(path.dirname(version)), [versionName])
+        assert.deepEqual(readFileSync(path.join(latest, 'paper-asset.json')), asset)
+        assert.deepEqual(receiptRow.get(promotionId), originalReceipt)
+        assert.equal(invalidations, before + 1)
+        assert.notEqual(availability.getByGroupId(), primed[0])
+        assert.notEqual(facets.getIndex(), primed[1])
+        assert.notEqual(similar.__promotionFixtureRawIndex(), primed[2])
+        const duplicate = await service.promoteOwner(paperId, revision.id,
+          { ...binding, ...input, ...(initial.operationId ? { operationId: initial.operationId } : {}) }, 'second-owner')
+        assert.equal(duplicate.operationId, result.operationId)
+        assert.equal((await service.promoteOwner(paperId, revision.id, { ...binding, ...input }, 'second-owner'))
+          .operationId, result.operationId)
+        assert.equal(invalidations, before + 1)
+        if (label === 'normal') {
+          const next = makeReviewRoot(path.join(root, 'public-next-candidate'), paperId, 'later draft revision')
+          usePublicPaperFixtureProfile(next)
+          finalizeReviewFixture({ directory: next.reviewRoot, output: root, projection: freezeReviewFixture(next.reviewRoot),
+            store, approve: false })
+          await assertOwnerReads('public')
+        }
+        console.log(`PASS same-version public promotion ${label}: exact version/digest, immutable staff receipt, closed slot, refreshed caches`)
+      }
+    } finally { bank.close(); review.close(); start.server.close() }
   }
   if (!onDemandOnly) await verifyPromotionWorkerMatrix({ root, seedDb, ship: reviewed.approval,
     scoped: { paperId: second.manifest.paperId, requestId, secretHash },

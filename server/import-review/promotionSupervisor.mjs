@@ -1,6 +1,6 @@
 import { setTimeout as yieldFor } from 'node:timers/promises'
 import { promotionBootstrap, forkPromotionProcess } from './promotionBootstrap.mjs'
-import { createPromotionOperationStore, PROMOTION_PROTOCOL } from './promotionOperationStore.mjs'
+import { createPromotionOperationStore, PROMOTION_PROTOCOL, publicPromotionOutcome } from './promotionOperationStore.mjs'
 import { inspectPromotionReservation, recordPromotionSlotProcess } from './reviewCompatibilityScheduling.mjs'
 import { reviewProcessIdentity, readReviewProcessTree, killReviewProcessTree,
   reviewProcessGroupMembers, matchingReviewProcess } from './reviewProcessTree.mjs'
@@ -79,10 +79,15 @@ async function finish(reason = null) {
     try { operations.unknown(row.id, failureReason) } catch {}
     await stopExecutor()
   }
-  if (inspecting && !failureReason && outcome?.promotion?.promotionId === row.promotion_id
-    && ['published', 'idempotent'].includes(outcome.status)
-    && (await reviewProcessGroupMembers(executor?.pid || -1)).length === 0) {
-    operations.finish(row.id, 'completed', outcome, { reconciled: true })
+  if (inspecting && !failureReason && outcome && !group.length) {
+    if (row.expected.intent === 'promote_public') {
+      if (JSON.stringify(outcome) === JSON.stringify(publicPromotionOutcome(row))) {
+        try { operations.finishPublicPromotion(row.id, outcome, { inspected: true }) }
+        catch { failureReason = 'RECEIPT_MISMATCH' }
+      }
+    } else if (outcome.promotion?.promotionId === row.promotion_id && ['published', 'idempotent'].includes(outcome.status)) {
+      operations.finish(row.id, 'completed', outcome, { reconciled: true })
+    }
   }
   const current = operations.get(row.id)
   const canRelease = !failureReason && outcome && ['completed', 'rejected'].includes(current?.state)

@@ -115,7 +115,7 @@ const service = createPromotionWorkerService({ getStore: () => store, afterPubli
 let httpServer
 function start(message) {
   return message.mode === 'owner_publish'
-    ? service.promoteOwner(message.paperId, message.input.revisionId, message.input, 'synthetic-owner')
+    ? service.promoteOwner(message.paperId, message.input.revisionId, message.input, message.actor ?? 'synthetic-owner')
     : message.mode === 'scoped'
       ? service.promoteScoped(message.paperId, message.input.requestId, message.input.secretHash, 'synthetic-agent')
       : service.promote(message.paperId, message.input, 'synthetic-ship')
@@ -166,6 +166,7 @@ process.on('message', async message => {
       const { runReviewCompatibilityWorker } = await import('../../server/import-review/runReviewCompatibilityWorker.mjs')
       result = await runReviewCompatibilityWorker({ mode: 'compatibility', targetBuildId: 'test' })
     } else if (message.type === 'new-revision') {
+      await store.ready()
       const directory = path.join(path.dirname(process.env.QUESTION_BANK_IMPORT_OPS_DB), 'new-revision')
       cpSync(store.revisionDirectory(message.revisionId), directory, { recursive: true })
       const configPath = path.join(directory, 'config.json')

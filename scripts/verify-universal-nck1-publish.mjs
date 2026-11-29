@@ -1124,6 +1124,44 @@ function reviewManifestFor(reviewRoot, projection) {
   return { ...manifest, bundleDigest: reviewBundleDigest(manifest) }
 }
 
+export function usePublicPaperFixtureProfile(fixture, { preservePublicAnalyses = false } = {}) {
+  const fixturePaperId = fixture.projection.paperId
+  const configPath = path.join(fixture.reviewRoot, 'config.json')
+  writeJson(configPath, {
+    ...JSON.parse(readFileSync(configPath, 'utf8')),
+    importProfile: 'public-paper-v1',
+  })
+  if (!preservePublicAnalyses) {
+    for (const name of readdirSync(fixture.reviewRoot)) {
+      if (name.startsWith('analysis-') && name.endsWith('.json')) {
+        rmSync(path.join(fixture.reviewRoot, name))
+      }
+    }
+  }
+  const targets = enumerateParagraphSummaryTargets(fixture.projection.materialization)
+  writeJson(path.join(fixture.reviewRoot, 'paragraph-summaries-v1.json'), {
+    schemaVersion: 'paragraph-summaries-v1',
+    paperId: fixturePaperId,
+    sourceDigest: fixture.projection.sourceDigest,
+    candidateDigest: fixture.projection.candidateDigest,
+    groups: [...Map.groupBy(targets, ({ groupId }) => groupId)].map(([groupId, values]) => ({
+      groupId,
+      paragraphs: values.map(({ paragraphId }) => ({ paragraphId, summary: `摘要 ${paragraphId}` })),
+    })),
+  })
+  writeJson(
+    path.join(fixture.reviewRoot, 'public-search-metadata-v1.json'),
+    publicMetadataFixture(
+      fixture.projection.materialization,
+      fixture.projection.sourceDigest,
+      fixture.projection.candidateDigest,
+    ),
+  )
+  fixture.projection = buildNck1ReviewProjection(fixture.reviewRoot, {
+    requireAnalyses: true, expectedCandidateDigest: fixture.projection.candidateDigest,
+  })
+}
+
 function makeOnlinePromotionContext(
   label,
   fixturePaperId = paperId,
@@ -1152,42 +1190,7 @@ function makeOnlinePromotionContext(
     convertToAnalyzedPackageReviewSource(fixture.reviewRoot)
     fixture.projection = buildNck1ReviewProjection(fixture.reviewRoot, { requireAnalyses: true })
   }
-  if (publicPaper) {
-    const configPath = path.join(fixture.reviewRoot, 'config.json')
-    writeJson(configPath, {
-      ...JSON.parse(readFileSync(configPath, 'utf8')),
-      importProfile: 'public-paper-v1',
-    })
-    if (!preservePublicAnalyses) {
-      for (const name of readdirSync(fixture.reviewRoot)) {
-        if (name.startsWith('analysis-') && name.endsWith('.json')) {
-          rmSync(path.join(fixture.reviewRoot, name))
-        }
-      }
-    }
-    const targets = enumerateParagraphSummaryTargets(fixture.projection.materialization)
-    writeJson(path.join(fixture.reviewRoot, 'paragraph-summaries-v1.json'), {
-      schemaVersion: 'paragraph-summaries-v1',
-      paperId: fixturePaperId,
-      sourceDigest: fixture.projection.sourceDigest,
-      candidateDigest: fixture.projection.candidateDigest,
-      groups: [...Map.groupBy(targets, ({ groupId }) => groupId)].map(([groupId, values]) => ({
-        groupId,
-        paragraphs: values.map(({ paragraphId }) => ({ paragraphId, summary: `摘要 ${paragraphId}` })),
-      })),
-    })
-    writeJson(
-      path.join(fixture.reviewRoot, 'public-search-metadata-v1.json'),
-      publicMetadataFixture(
-        fixture.projection.materialization,
-        fixture.projection.sourceDigest,
-        fixture.projection.candidateDigest,
-      ),
-    )
-    fixture.projection = buildNck1ReviewProjection(fixture.reviewRoot, {
-      requireAnalyses: true, expectedCandidateDigest: fixture.projection.candidateDigest,
-    })
-  }
+  if (publicPaper) usePublicPaperFixtureProfile(fixture, { preservePublicAnalyses })
   if (paginationBreaks) {
     writeJson(path.join(fixture.reviewRoot, 'pagination-plan.json'), {
       schemaVersion: 'paper-pagination-plan-v1', paperId: fixturePaperId,
@@ -1288,7 +1291,7 @@ function promotionRequest(approval, intent = 'ship') {
   }
 }
 
-async function startPromotionServer(context, promotionService) {
+export async function startPromotionServer(context, promotionService) {
   const routes = createImportReviewRoutes({
     getStore: () => context.reviewStore,
     openDatabase: context.openDatabase,

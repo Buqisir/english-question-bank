@@ -15,7 +15,7 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
-import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
+import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 
 function readJsonFile(filePath) {
   return JSON.parse(readFileSync(filePath, 'utf8'))
@@ -45,11 +45,11 @@ export function resolveGroupFigures(paperAssetsDir, groupId) {
     if (!entry.isDirectory()) continue
     let paths
     try {
-      paths = resolvePaperAssetReadPaths(paperAssetsDir, entry.name)
+      paths = publishedAssetPaths(paperAssetsDir, entry.name)
     } catch {
       continue
     }
-    if (!existsSync(paths.assetPath)) continue
+    if (!paths || !existsSync(paths.assetPath)) continue
 
     let asset
     try {

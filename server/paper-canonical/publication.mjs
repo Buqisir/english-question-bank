@@ -738,18 +738,24 @@ export function ensureCanonicalPublicationDatabaseShape(db) {
   }
 }
 
-export function recordCanonicalPublicationCurrent(db, ref) {
+export function recordCanonicalPublicationCurrent(db, ref, visibility = 'public') {
   ensureCanonicalPublicationDatabaseShape(db)
+  if (!['public', 'staff'].includes(visibility)) throw publicationError('CANONICAL_PUBLICATION_VISIBILITY_INVALID', 'Invalid publication visibility')
+  if (db.prepare(`SELECT 1 FROM canonical_paper_publications WHERE paper_id = ? AND is_current = 1 AND
+    (visibility = 'staff') <> (? = 'staff')`).get(ref.paperId, visibility)) {
+    throw publicationError('CANONICAL_PUBLICATION_VISIBILITY_CONFLICT', 'The current publication has a different visibility')
+  }
   db.prepare(
     'UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?',
   ).run(ref.paperId)
   db.prepare(
-    "INSERT INTO canonical_paper_publications (paper_id, version_name, source_asset_version, publication_digest, is_current, visibility) VALUES (?, ?, ?, ?, 1, 'public')",
+    'INSERT INTO canonical_paper_publications (paper_id, version_name, source_asset_version, publication_digest, is_current, visibility) VALUES (?, ?, ?, ?, 1, ?)',
   ).run(
     ref.paperId,
     ref.versionName,
     ref.sourceAssetVersion,
     ref.publicationDigest,
+    visibility,
   )
 }
 
@@ -1065,6 +1071,7 @@ function readRecoveryJournal(paths, paperId) {
 
 export function recoverCanonicalPaperPublication({ rootDir, db, paperId }) {
   ensureCanonicalPublicationDatabaseShape(db)
+  assertNoCurrentStaffPublication(db, paperId)
   const paths = paperPaths(rootDir, paperId)
   if (!existsSync(paths.journalPath)) return { status: 'clean' }
   const journal = readRecoveryJournal(paths, paperId)
@@ -1103,6 +1110,13 @@ export function recoverCanonicalPaperPublication({ rootDir, db, paperId }) {
   throw publicationError('CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS', 'Journal and SQLite current reference cannot be reconciled uniquely')
 }
 
+function assertNoCurrentStaffPublication(db, paperId) {
+  if (db.prepare(`SELECT 1 FROM canonical_paper_publications
+    WHERE paper_id = ? AND is_current = 1 AND visibility = 'staff'`).get(paperId)) {
+    throw publicationError('CANONICAL_PUBLICATION_VISIBILITY_CONFLICT', 'The current staff publication requires explicit promotion')
+  }
+}
+
 function runJournaledCanonicalRefSwap({
   paths,
   db,
@@ -1135,6 +1149,7 @@ function runJournaledCanonicalRefSwap({
     }
     db.exec('BEGIN IMMEDIATE')
     transactionStarted = true
+    assertNoCurrentStaffPublication(db, journal.target.paperId)
     setLatestRef(paths, journal.target, {
       preparedLatest: journal.preparedLatest,
       previousLatest: journal.previousLatest,
@@ -1407,8 +1422,8 @@ export function publishCanonicalPaperPublication({
   const { sealed } = admission
   const { paperId } = sealed.manifest
   const paths = paperPaths(rootDir, paperId)
-  mkdirSync(paths.versionsDir, { recursive: true })
   recoverCanonicalPaperPublication({ rootDir, db, paperId })
+  mkdirSync(paths.versionsDir, { recursive: true })
   rejectUnreconciledVersionDirectories(paths, db, paperId)
   const existingIdentity = db.prepare(
     'SELECT version_name, publication_digest FROM canonical_paper_publications WHERE paper_id = ? AND source_asset_version = ?',
@@ -1501,6 +1516,10 @@ export function rollbackCanonicalPaperPublication({
   failurePoint = null,
 }) {
   ensureCanonicalPublicationDatabaseShape(db)
+  if (db.prepare(`SELECT 1 FROM canonical_paper_publications
+    WHERE paper_id = ? AND (is_current = 1 OR version_name = ?) AND visibility <> 'public'`).get(paperId, versionName)) {
+    throw publicationError('CANONICAL_PUBLICATION_ROLLBACK_NOT_PUBLIC', 'Only public publications can be rolled back')
+  }
   const paths = paperPaths(rootDir, paperId)
   recoverCanonicalPaperPublication({ rootDir, db, paperId })
   const target = currentDbRef(db, paperId, versionName)

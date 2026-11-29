@@ -103,7 +103,7 @@ function buildRawFacetIndex(paperAssetsDir) {
 
   for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    const paths = publishedAssetPaths(paperAssetsDir, entry.name)
+    const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
     if (!paths) continue
     const { assetPath, baseDir } = paths
     if (!existsSync(assetPath)) continue

@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { realpathSync } from 'node:fs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { closedPromotionSlot, releasePromotionSlot } from './reviewCompatibilityScheduling.mjs'
+import { closedPromotionSlot, inspectPromotionReservation, releasePromotionSlot } from './reviewCompatibilityScheduling.mjs'
 
 export const PROMOTION_PROTOCOL = 1
 export function promotionOperationError(reasonCode, operationId = null) {
@@ -59,6 +59,63 @@ export function readPromotionOperation(db, id) {
   return row ? { ...row, expected: JSON.parse(row.expected_json),
     outcome: row.outcome_json ? JSON.parse(row.outcome_json) : null } : null
 }
+export function samePublicPromotion(left, right) {
+  return left?.expected?.intent === 'promote_public' && right?.expected?.intent === 'promote_public'
+    && left.paper_id === right.paper_id && left.revision_id === right.revision_id
+    && digestJson(left.expected) === digestJson(right.expected)
+}
+
+function verifiedHandoff(previous, next) {
+  return samePublicPromotion(previous, next) && next.mode === 'retry_ship'
+    && previous.state === 'rejected' && previous.outcome?.reasonCode === 'EXPLICIT_RECOVERY_HANDOFF'
+    && previous.outcome.nextOperationId === next.id && previous.host_slot_token === next.host_slot_token
+    && (previous.promotion_id === null || previous.promotion_id === next.expected.sourcePromotionId)
+    && (next.promotion_id === null || next.promotion_id === next.expected.sourcePromotionId)
+    && previous.request_digest === promotionRequestDigest(previous.mode, previous.actor, previous.expected)
+    && next.request_digest === promotionRequestDigest(next.mode, next.actor, next.expected)
+}
+
+export function publicPromotionAncestors(db, row) {
+  if (row?.expected?.intent !== 'promote_public'
+    || row.request_digest !== promotionRequestDigest(row.mode, row.actor, row.expected)) {
+    throw promotionOperationError('UNKNOWN', row?.id)
+  }
+  const ids = [row.id]
+  while (row.mode === 'retry_ship') {
+    const prior = db.prepare(`SELECT id FROM import_review_promotion_operations
+      WHERE host_slot_token=? AND state='rejected' AND json_extract(outcome_json,'$.nextOperationId')=?`)
+      .all(row.host_slot_token, row.id)
+    const previous = prior.length === 1 ? readPromotionOperation(db, prior[0].id) : null
+    if (!verifiedHandoff(previous, row) || ids.includes(previous.id)) throw promotionOperationError('UNKNOWN', ids[0])
+    ids.push(previous.id)
+    row = previous
+  }
+  if (row.mode !== 'owner_publish') throw promotionOperationError('UNKNOWN', ids[0])
+  return ids
+}
+
+export function matchesPublicPromotionSource(promotion, expected) {
+  return promotion?.state === 'published' && promotion.targetVisibility === 'staff'
+    && promotion.promotionId === expected.sourcePromotionId
+    && ['approvalId', 'revisionId', 'bundleDigest', 'versionName', 'assetVersion', 'canonicalPublicationDigest']
+      .every(key => promotion[key] === expected[key])
+}
+
+export function publicPromotionGuardId(operationId) {
+  return `promote-guard-${operationId}`
+}
+
+export function matchesPublicPromotionGuard(guard, row) {
+  return guard?.id === publicPromotionGuardId(row.id) && row.promotion_id === row.expected.sourcePromotionId
+    && guard.revision_id === row.revision_id && guard.approval_id === row.expected.approvalId
+    && guard.acquired_by === row.actor
+}
+
+export function publicPromotionOutcome(row) {
+  return { status: 'published', promotion: {
+    ...row.expected, promotionId: row.id, paperId: row.paper_id, state: 'published',
+  } }
+}
 function executableOperation(row) {
   return row && (row.state === 'reserved' || (row.state === 'unknown'
     && ['API_IPC_LOST', 'HTTP_WAIT_TIMEOUT'].includes(row.outcome?.reasonCode)))
@@ -79,7 +136,10 @@ export function linkPromotionOperation(db, context, promotion) {
   const row = readPromotionOperation(db, context.id)
   if (!executableOperation(row) || !row.started_at || row.promotion_id
     || row.worker_pid !== process.pid || row.launch_nonce_hash !== sha256(context.nonce)
-    || row.paper_id !== promotion.paperId || row.revision_id !== promotion.revisionId) {
+    || row.paper_id !== promotion.paperId || row.revision_id !== promotion.revisionId
+    || (row.expected.intent === 'promote_public'
+      ? !matchesPublicPromotionSource(promotion, row.expected)
+      : (row.expected.targetVisibility ?? 'public') !== promotion.targetVisibility)) {
     throw promotionOperationError('UNKNOWN', context.id)
   }
   const changed = db.prepare(`UPDATE import_review_promotion_operations
@@ -106,6 +166,52 @@ export function createPromotionOperationStore({ dbPath, busyTimeoutMs = 0 }) {
       return withDb(false, db => !!db.prepare("SELECT 1 FROM import_review_promotions WHERE state='publishing' LIMIT 1").get())
     },
     get(id) { return withDb(false, db => readPromotionOperation(db, id)) },
+    findStaffPublication(promotion) {
+      return withDb(false, db => {
+        const rows = db.prepare(`SELECT id FROM import_review_promotion_operations
+          WHERE promotion_id=? AND paper_id=? AND revision_id=? AND state!='rejected'
+            AND json_extract(expected_json,'$.targetVisibility')='staff'
+            AND json_extract(expected_json,'$.intent') IN ('publish','retry_ship')
+          LIMIT 2`).all(promotion.promotionId, promotion.paperId, promotion.revisionId)
+        return rows.length === 1 ? readPromotionOperation(db, rows[0].id) : null
+      })
+    },
+    publicPromotionAncestors(id) {
+      return withDb(false, db => publicPromotionAncestors(db, readPromotionOperation(db, id)))
+    },
+    assertPublicPromotionRecoveryGuard(row, ancestors) {
+      return withDb(false, db => {
+        const guard = db.prepare('SELECT * FROM import_review_shipping_guards WHERE paper_id=?').get(row.paper_id)
+        const lineage = ancestors.map(id => readPromotionOperation(db, id))
+        if ((guard || lineage.some(prior => prior.promotion_id))
+          && !lineage.some(prior => matchesPublicPromotionGuard(guard, prior))) {
+          throw promotionOperationError('UNKNOWN', row.id)
+        }
+      })
+    },
+    publicPromotionSuccessor(id) {
+      return withDb(false, db => {
+        let row = readPromotionOperation(db, id)
+        const seen = new Set()
+        while (row?.outcome?.reasonCode === 'EXPLICIT_RECOVERY_HANDOFF') {
+          const next = readPromotionOperation(db, row.outcome.nextOperationId)
+          if (!verifiedHandoff(row, next) || seen.has(next.id)) throw promotionOperationError('UNKNOWN', id)
+          seen.add(row.id)
+          row = next
+        }
+        return row
+      })
+    },
+    findPublicPromotion(paperId, expected) {
+      return withDb(false, db => {
+        const rows = db.prepare(`SELECT id FROM import_review_promotion_operations
+          WHERE paper_id=? AND revision_id=? AND json_extract(expected_json,'$.intent')='promote_public'
+            AND (state!='rejected' OR json_extract(outcome_json,'$.reasonCode')='EXPLICIT_RECOVERY_HANDOFF')
+          ORDER BY rowid DESC`).all(paperId, expected.revisionId)
+        return rows.map(({ id }) => readPromotionOperation(db, id))
+          .find(row => samePublicPromotion(row, { paper_id: paperId, revision_id: expected.revisionId, expected })) || null
+      })
+    },
     rejectUnbegun(snapshot) {
       if (snapshot.promotion_id || !['reserved', 'unknown'].includes(snapshot.state)) return false
       return withDb(true, db => db.prepare(`UPDATE import_review_promotion_operations
@@ -123,9 +229,11 @@ export function createPromotionOperationStore({ dbPath, busyTimeoutMs = 0 }) {
       WHERE state IN ('reserved','running','unknown')`).all().map(row => readPromotionOperation(db, row.id))) },
     find(mode, actor, expected) {
       return withDb(false, db => {
+        const { targetVisibility, ...legacyExpected } = expected
+        const digest = promotionRequestDigest(mode, actor, expected)
+        const legacyDigest = targetVisibility === 'public' ? promotionRequestDigest(mode, actor, legacyExpected) : digest
         const row = db.prepare(`SELECT id FROM import_review_promotion_operations
-          WHERE request_digest = ? ORDER BY created_at DESC LIMIT 1`)
-          .get(promotionRequestDigest(mode, actor, expected))
+          WHERE request_digest IN (?, ?) ORDER BY created_at DESC LIMIT 1`).get(digest, legacyDigest)
         return row ? readPromotionOperation(db, row.id) : null
       })
     },
@@ -135,12 +243,21 @@ export function createPromotionOperationStore({ dbPath, busyTimeoutMs = 0 }) {
         try {
           const unresolved = db.prepare(`SELECT id FROM import_review_promotion_operations
             WHERE state IN ('reserved','running','unknown')`).get()
+          if (input.replacesOperationId && !unresolved) throw promotionOperationError('UNKNOWN', input.replacesOperationId)
           if (unresolved) {
             const previous = readPromotionOperation(db, unresolved.id)
+            const isPublicPromotion = input.expected.intent === 'promote_public'
             if (input.mode !== 'retry_ship' || previous.id !== input.replacesOperationId
-              || previous.state !== 'unknown' || previous.promotion_id !== input.legacyPromotionId
+              || previous.state !== 'unknown'
+              || (isPublicPromotion
+                ? !samePublicPromotion(previous, { paper_id: input.paperId, revision_id: input.revisionId, expected: input.expected })
+                  || (previous.promotion_id !== null && previous.promotion_id !== input.expected.sourcePromotionId)
+                : previous.expected.intent === 'promote_public' || previous.promotion_id !== input.legacyPromotionId)
               || previous.paper_id !== input.paperId || previous.revision_id !== input.revisionId
-              || previous.host_slot_token !== input.slotToken) throw promotionOperationError('BUSY', unresolved.id)
+              || previous.host_slot_token !== input.slotToken
+              || (previous.expected.targetVisibility ?? 'public') !== (input.expected.targetVisibility ?? 'public')) {
+              throw promotionOperationError('BUSY', unresolved.id)
+            }
             db.prepare(`UPDATE import_review_promotion_operations SET state='rejected',finished_at=?,outcome_json=?
               WHERE id=? AND state='unknown'`).run(new Date().toISOString(),
               JSON.stringify({ reasonCode: 'EXPLICIT_RECOVERY_HANDOFF', promotionId: previous.promotion_id,
@@ -228,6 +345,30 @@ export function createPromotionOperationStore({ dbPath, busyTimeoutMs = 0 }) {
         if (result.changes !== 1) throw promotionOperationError('UNKNOWN', id)
       })
     },
+    finishPublicPromotion(id, outcome, { inspected = false } = {}) {
+      return withDb(true, db => {
+        db.exec('BEGIN IMMEDIATE')
+        try {
+          const row = readPromotionOperation(db, id)
+          if (row.expected.intent !== 'promote_public'
+            || JSON.stringify(publicPromotionOutcome(row)) !== JSON.stringify(outcome)) {
+            throw promotionOperationError('UNKNOWN', id)
+          }
+          const guard = db.prepare('SELECT id FROM import_review_shipping_guards WHERE paper_id=?').get(row.paper_id)
+          const changed = db.prepare(`UPDATE import_review_promotion_operations
+            SET state='completed',outcome_json=?,finished_at=?
+            WHERE id=? AND state IN ('running','unknown') AND promotion_id=?`)
+            .run(JSON.stringify(outcome), new Date().toISOString(), id, row.expected.sourcePromotionId)
+          const removed = db.prepare(`DELETE FROM import_review_shipping_guards
+            WHERE id=? AND paper_id=? AND revision_id=? AND approval_id=? AND acquired_by=?`)
+            .run(publicPromotionGuardId(id), row.paper_id, row.revision_id, row.expected.approvalId, row.actor)
+          if (changed.changes !== 1 || (removed.changes !== 1 && !(inspected && !guard))) {
+            throw promotionOperationError('UNKNOWN', id)
+          }
+          db.exec('COMMIT')
+        } catch (error) { db.exec('ROLLBACK'); throw error }
+      })
+    },
     acknowledge(id, outcome) {
       return withDb(true, db => {
         db.exec('BEGIN IMMEDIATE')
@@ -237,6 +378,11 @@ export function createPromotionOperationStore({ dbPath, busyTimeoutMs = 0 }) {
             && JSON.stringify(current.outcome) === JSON.stringify(outcome)) {
             // Hold the same writer lock as unknown across rename + fsync.
             // The slot cannot close between another process's check/update.
+            if (current.expected.intent === 'promote_public') {
+              const slot = inspectPromotionReservation()
+              if (slot.state !== 'reserved' || slot.operationId !== id || slot.token !== current.host_slot_token
+                || slot.dbIdentity !== realpathSync(dbPath)) throw promotionOperationError('UNKNOWN', id)
+            }
             releasePromotionSlot(current.host_slot_token)
           }
           db.exec('COMMIT')

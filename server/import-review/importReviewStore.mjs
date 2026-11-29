@@ -1,7 +1,8 @@
 import { reviewCompatibilityEligibility } from './reviewRecoveryPolicy.mjs'
 import { sealReviewPublication } from './sealedPublication.mjs'
 import { ensurePromotionOperationShape, linkPromotionOperation, operationForExecution,
-  promotionOperationError } from './promotionOperationStore.mjs'
+  promotionOperationError, publicPromotionAncestors, publicPromotionGuardId, readPromotionOperation,
+  matchesPublicPromotionGuard, matchesPublicPromotionSource } from './promotionOperationStore.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import {
   closeSync,
@@ -583,6 +584,7 @@ function ensureShape(db) {
       paper_id TEXT NOT NULL REFERENCES import_review_papers(paper_id) ON DELETE CASCADE,
       revision_id TEXT NOT NULL REFERENCES import_review_revisions(id),
       approval_id TEXT NOT NULL UNIQUE,
+      target_visibility TEXT NOT NULL DEFAULT 'public' CHECK (target_visibility IN ('staff', 'public')),
       source_digest TEXT NOT NULL,
       candidate_digest TEXT NOT NULL,
       visible_structure_digest TEXT NOT NULL,
@@ -659,6 +661,9 @@ function ensureShape(db) {
   }
   if (!db.prepare('PRAGMA table_info(import_review_revisions)').all().some(column => column.name === 'void_receipt_json')) {
     db.exec('ALTER TABLE import_review_revisions ADD COLUMN void_receipt_json TEXT')
+  }
+  if (!db.prepare('PRAGMA table_info(import_review_promotions)').all().some(column => column.name === 'target_visibility')) {
+    db.exec("ALTER TABLE import_review_promotions ADD COLUMN target_visibility TEXT NOT NULL DEFAULT 'public' CHECK (target_visibility IN ('staff', 'public'))")
   }
   ensureReviewCompatibilityShape(db)
   ensurePromotionOperationShape(db)
@@ -804,6 +809,7 @@ function promotionRow(db, row) {
   return {
     schemaVersion: 'web-import-review-promotion-v1',
     promotionId: row.id,
+    targetVisibility: row.target_visibility ?? 'public',
     paperId: row.paper_id,
     revisionId: row.revision_id,
     approvalId: row.approval_id,
@@ -2166,6 +2172,23 @@ export function createImportReviewStore({
     return withDb(false, db => publicationForFeedback(db, paperId, input))
   }
 
+  function currentPublicationReceipts(currents) {
+    return withDb(false, db => {
+      const lookup = db.prepare(`SELECT id, revision_id FROM import_review_promotions
+        WHERE paper_id=? AND version_name=? AND asset_version=?
+          AND canonical_publication_digest=? AND state='published'`)
+      const receipts = new Map()
+      for (const { paperId, visibility, versionName, sourceAssetVersion, publicationDigest } of currents) {
+        if (!['staff', 'public', 'withdrawn'].includes(visibility)) continue
+        const rows = lookup.all(paperId, versionName, sourceAssetVersion, publicationDigest)
+        if (rows.length !== 1) continue
+        receipts.set(paperId, { visibility, versionName, assetVersion: sourceAssetVersion,
+          canonicalPublicationDigest: publicationDigest, revisionId: rows[0].revision_id, promotionId: rows[0].id })
+      }
+      return receipts
+    })
+  }
+
   function confirmMediaDerivation(paperId, revisionId, input, actor) {
     const bundleDigest = requiredString(input?.bundleDigest, 'bundleDigest', 160)
     const mediaId = requiredString(input?.mediaId, 'mediaId', 200)
@@ -2703,6 +2726,14 @@ export function createImportReviewStore({
     })
   }
 
+  function promotionVisibility(input) {
+    const visibility = input?.targetVisibility === undefined ? 'public' : input.targetVisibility
+    if (visibility !== 'staff' && visibility !== 'public') {
+      throw storeError('IMPORT_REVIEW_PROMOTION_VISIBILITY_INVALID', 'Invalid publication visibility', 400)
+    }
+    return visibility
+  }
+
   function promotionIdentity(input) {
     const publicPaper = input?.importProfile === 'public-paper-v1'
     return {
@@ -2731,10 +2762,14 @@ export function createImportReviewStore({
           }
         : { analysisDigest: requiredString(input?.analysisDigest, 'analysisDigest', 160) }),
       bundleDigest: requiredString(input?.bundleDigest, 'bundleDigest', 160),
+      targetVisibility: promotionVisibility(input),
     }
   }
 
   function assertPromotionIdentity(promotion, expected) {
+    if (promotion.targetVisibility !== expected.targetVisibility) {
+      throw storeError('IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT', 'The original promotion has a different visibility')
+    }
     for (const key of [
       'approvalId',
       'revisionId',
@@ -2828,6 +2863,24 @@ export function createImportReviewStore({
     return withDb(false, db => {
       db.exec('BEGIN')
       try {
+      if (input.intent === 'promote_public' && ['owner_publish', 'retry_ship'].includes(mode)) {
+        const promotion = promotionRow(db, db.prepare(
+          'SELECT * FROM import_review_promotions WHERE id=? AND paper_id=?',
+        ).get(requiredString(input.sourcePromotionId, 'sourcePromotionId', 200), paperId))
+        const revision = revisionRow(db.prepare(
+          'SELECT * FROM import_review_revisions WHERE id=? AND paper_id=?',
+        ).get(input.revisionId, paperId))
+        if (!matchesPublicPromotionSource(promotion, { ...input, approvalId: revision?.approval?.approvalId,
+          assetVersion: promotion?.assetVersion }) || !revision || revision.bundleDigest !== input.bundleDigest
+          || revision.rendererBuildId !== input.rendererBuildId || !SHA256.test(input.canonicalPublicationDigest)
+          || !Number.isSafeInteger(promotion.assetVersion) || promotion.versionName !== `v${promotion.assetVersion}`) {
+          throw storeError('IMPORT_REVIEW_PROMOTION_STALE', 'Exact staff publication changed')
+        }
+        return { intent: 'promote_public', targetVisibility: 'public', sourcePromotionId: promotion.promotionId,
+          approvalId: promotion.approvalId, revisionId: promotion.revisionId, bundleDigest: promotion.bundleDigest,
+          rendererBuildId: revision.rendererBuildId, versionName: promotion.versionName, assetVersion: promotion.assetVersion,
+          canonicalPublicationDigest: promotion.canonicalPublicationDigest }
+      }
       if (mode === 'scoped') {
         const row = db.prepare('SELECT * FROM import_review_publication_requests WHERE id=?').get(input.requestId)
         if (!row || row.paper_id !== paperId || row.requested_by !== principal
@@ -2836,7 +2889,7 @@ export function createImportReviewStore({
         }
         if (!['granted', 'consumed'].includes(row.state)) throw storeError('IMPORT_REVIEW_PUBLICATION_GRANT_REQUIRED', 'Exact Owner publication grant is required', 403)
         if (row.state !== 'consumed' && Date.parse(row.expires_at) <= Date.now()) throw storeError('IMPORT_REVIEW_PUBLICATION_REQUEST_EXPIRED', 'Publication request expired', 410)
-        return { requestId: row.id, revisionId: row.revision_id, grantDigest: publicationGrantDigest(row) }
+        return { requestId: row.id, revisionId: row.revision_id, grantDigest: publicationGrantDigest(row), targetVisibility: 'public' }
       }
       if (mode === 'owner_publish') {
         const revision = revisionRow(db.prepare('SELECT * FROM import_review_revisions WHERE id=? AND paper_id=?').get(input.revisionId, paperId))
@@ -2845,7 +2898,8 @@ export function createImportReviewStore({
         if (input.intent !== 'publish' || !revision || paper?.latest_revision_id !== revision.id
           || revision.reviewKind !== 'candidate' || revision.bundleDigest !== input.bundleDigest
           || revision.rendererBuildId !== input.rendererBuildId) throw storeError('IMPORT_REVIEW_PROMOTION_STALE', 'Exact latest Candidate changed')
-        return { revisionId: revision.id, intent: 'publish', bundleDigest: revision.bundleDigest, rendererBuildId: revision.rendererBuildId }
+        return { revisionId: revision.id, intent: 'publish', bundleDigest: revision.bundleDigest,
+          rendererBuildId: revision.rendererBuildId, targetVisibility: promotionVisibility(input) }
       }
       if (!['ship', 'retry_ship'].includes(mode) || input.intent !== mode) throw storeError('IMPORT_REVIEW_PROMOTION_INTENT_INVALID', 'Promotion intent is invalid', 400)
       const expected = promotionIdentity(input)
@@ -2860,6 +2914,43 @@ export function createImportReviewStore({
   }
   function operationPromotion(promotionId) {
     return withDb(false, db => promotionRow(db, db.prepare('SELECT * FROM import_review_promotions WHERE id=?').get(promotionId)))
+  }
+
+  function checkedPublicPromotionSource(db, paperId, operation) {
+    const { expected } = operation
+    const promotion = promotionRow(db, db.prepare(
+      'SELECT * FROM import_review_promotions WHERE id=? AND paper_id=?',
+    ).get(expected.sourcePromotionId, paperId))
+    if (!matchesPublicPromotionSource(promotion, expected)) throw promotionOperationError('UNKNOWN', operation.id)
+    const checked = assertCurrentApprovedRevision(db, paperId, promotion)
+    if (checked.revision.rendererBuildId !== expected.rendererBuildId) throw promotionOperationError('UNKNOWN', operation.id)
+    return { promotion, ...checked }
+  }
+
+  function beginPublicPromotion(paperId, actor, context) {
+    return withDb(true, db => {
+      db.exec('BEGIN IMMEDIATE')
+      try {
+        const operation = operationForExecution(db, context, paperId, actor)
+        if (operation.expected.intent !== 'promote_public') throw promotionOperationError('UNKNOWN', context.id)
+        const ancestors = publicPromotionAncestors(db, operation)
+        const { promotion } = checkedPublicPromotionSource(db, paperId, operation)
+        const guard = db.prepare('SELECT * FROM import_review_shipping_guards WHERE paper_id=?').get(paperId)
+        if (guard) {
+          const holder = ancestors.slice(1).find(id => publicPromotionGuardId(id) === guard.id)
+          if (!holder || !matchesPublicPromotionGuard(guard, readPromotionOperation(db, holder))) {
+            throw promotionOperationError('UNKNOWN', context.id)
+          }
+          db.prepare('DELETE FROM import_review_shipping_guards WHERE id=?').run(guard.id)
+        }
+        db.prepare(`INSERT INTO import_review_shipping_guards
+          (id,paper_id,revision_id,approval_id,acquired_by,acquired_at) VALUES (?,?,?,?,?,?)`)
+          .run(publicPromotionGuardId(context.id), paperId, promotion.revisionId, promotion.approvalId, actor, nowIso())
+        linkPromotionOperation(db, context, promotion)
+        db.exec('COMMIT')
+        return ancestors
+      } catch (error) { db.exec('ROLLBACK'); throw error }
+    })
   }
 
   function beginPromotion(paperId, input, actor, operation = null) {
@@ -2877,8 +2968,11 @@ export function createImportReviewStore({
         if (execution) {
           const same = execution.mode === 'owner_publish'
             ? execution.expected.bundleDigest === expected.bundleDigest && execution.revision_id === expected.revisionId
-            : execution.mode === intent && digestJson(execution.expected) === digestJson({ ...expected, intent })
-          if (!same) throw promotionOperationError('UNKNOWN', operation.id)
+            : execution.mode === intent && digestJson({ ...execution.expected, targetVisibility: promotionVisibility(execution.expected) })
+              === digestJson({ ...expected, intent })
+          if (!same || promotionVisibility(execution.expected) !== expected.targetVisibility) {
+            throw promotionOperationError('UNKNOWN', operation.id)
+          }
         }
         const existing = promotionRow(db, db.prepare(`
           SELECT * FROM import_review_promotions WHERE approval_id = ?
@@ -2989,8 +3083,8 @@ export function createImportReviewStore({
           INSERT INTO import_review_promotions (
             id, paper_id, revision_id, approval_id, source_digest,
             candidate_digest, visible_structure_digest, analysis_digest,
-            bundle_digest, guard_id, state, requested_by, requested_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'publishing', ?, ?, ?)
+            bundle_digest, guard_id, target_visibility, state, requested_by, requested_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'publishing', ?, ?, ?)
         `).run(
           promotionId,
           paperId,
@@ -3002,6 +3096,7 @@ export function createImportReviewStore({
           approval.analysisDigest || '',
           approval.bundleDigest,
           guardId,
+          expected.targetVisibility,
           requestedBy,
           requestedAt,
           requestedAt,
@@ -3179,6 +3274,7 @@ export function createImportReviewStore({
         const row = db.prepare('SELECT * FROM import_review_publication_requests WHERE id = ?').get(requestId)
         if (!row || row.paper_id !== paperId || row.requested_by !== principal || (execution
           ? execution.mode !== 'scoped' || execution.request_id !== requestId
+            || promotionVisibility(execution.expected) !== 'public'
             || execution.expected.grantDigest !== publicationGrantDigest(row)
           : !SHA256.test(secretHash || '') || row.secret_hash !== secretHash)) {
           throw storeError('IMPORT_REVIEW_PUBLICATION_REQUEST_FORBIDDEN', 'Publication request capability is invalid', 403)
@@ -3231,7 +3327,7 @@ export function createImportReviewStore({
   // Internal publication capability: the durable shipping guard freezes Review
   // mutations; the final synchronous writer runs inside this write transaction.
   // Never hold SQLite across the asynchronous blob archive.
-  function withPromotionContentGuard(paperId, promotionId, expected, callback) {
+  function withPromotionContentGuard(paperId, promotionId, expected, callback, publicOperationId = null) {
     return withDb(true, db => {
       db.exec('BEGIN IMMEDIATE')
       try {
@@ -3241,12 +3337,18 @@ export function createImportReviewStore({
         const guard = shippingGuardRow(db.prepare(
           'SELECT * FROM import_review_shipping_guards WHERE paper_id = ?',
         ).get(paperId))
-        if (!promotion || promotion.state !== 'publishing' || !guard
-          || guard.id !== promotion.guardId || guard.revisionId !== promotion.revisionId
-          || guard.approvalId !== promotion.approvalId) {
+        const operation = publicOperationId ? readPromotionOperation(db, publicOperationId) : null
+        const checked = publicOperationId
+          ? operation?.expected.intent === 'promote_public' && operation.promotion_id === promotionId
+            && operation.worker_pid === process.pid && ['running', 'unknown'].includes(operation.state)
+            && checkedPublicPromotionSource(db, paperId, operation)
+          : promotion?.state === 'publishing'
+        if (!checked || !guard || guard.id !== (operation ? publicPromotionGuardId(operation.id) : promotion.guardId)
+          || guard.revisionId !== promotion.revisionId || guard.approvalId !== promotion.approvalId
+          || (operation && guard.acquiredBy !== operation.actor)) {
           throw storeError('IMPORT_REVIEW_PROMOTION_GUARD_MISSING', 'Promotion guard changed')
         }
-        const { revision, compatibility } = assertCurrentApprovedRevision(db, paperId, promotion)
+        const { revision, compatibility } = operation ? checked : assertCurrentApprovedRevision(db, paperId, promotion)
         // An unavailable content check uses precisely the old renderer guard.
         // Freeze the same Review rows across the asynchronous archive; never
         // manufacture or persist a subject from the current projection.
@@ -3694,7 +3796,7 @@ export function createImportReviewStore({
           db.exec('COMMIT')
           return { released: false }
         }
-        if (guard.id !== guardId || guard.acquiredBy !== actor) {
+        if (guard.id.startsWith('promote-guard-') || guard.id !== guardId || guard.acquiredBy !== actor) {
           throw storeError(
             'IMPORT_REVIEW_SHIPPING_GUARD_MISMATCH',
             'Shipping guard can only be released by its acquiring Agent',
@@ -3746,6 +3848,8 @@ export function createImportReviewStore({
     compatibilityForRevision,
     agentPaperStatus,
     preparePromotionOperation,
+    beginPublicPromotion,
+    currentPublicationReceipts,
     operationPromotion,
     beginPromotion,
     beginScopedPromotion,

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { restoreSealedReviewPublication } from './sealedPublication.mjs'
+import { matchesPublicPromotionSource, promotionOperationError, publicPromotionOutcome } from './promotionOperationStore.mjs'
 
 import {
   createFileSystemCanonicalPublicationStore,
@@ -11,6 +12,8 @@ import {
 } from '../paper-canonical/nck1MaterializationCanonicalRequest.mjs'
 import {
   publishUniversalNck1Import,
+  assertPaperImportVisibility,
+  promoteStaffPaperToPublic,
   recoverInterruptedPaperImportPublish,
 } from '../paper-import/publisher.mjs'
 import {
@@ -60,13 +63,14 @@ function readJson(filePath, label) {
 
 // This is evidence for reconciling an existing target, never a new publish
 // package. It uses the original preview/subject and exact sealed bytes only.
-function originalPromotionEvidence(store, revision) {
+function originalPromotionEvidence(store, revision, { allowProjection = true } = {}) {
   const commitment = store.sealedPublicationCommitmentForRevision(revision.id)
   if (commitment) return restoreSealedReviewPublication({
     directory: store.revisionDirectory(revision.id), revision, ...commitment,
   }).packageData
   let original
   try { original = store.originalReviewEvidenceForRevision(revision.id) } catch (error) {
+    if (!allowProjection) throw error
     const compatibility = store.compatibilityForRevision(revision.id)
     if (!compatibility.fallback || !compatibility.eligible) throw error
     // The pre-fix reconciliation path derives the package from the sealed
@@ -133,6 +137,7 @@ function promotionTargetAbsent({ db, paperAssetsDir, promotion }) {
       SELECT 1 FROM ${table} WHERE paper_id = ? AND (${column} = ? OR version_name = ?)
     `).get(promotion.paperId, promotion.assetVersion, promotion.versionName)) return false
   }
+  if (promotion.targetVisibility === 'staff') return true
   const latestDir = path.join(paperDir, 'latest')
   if (!existsSync(latestDir)) return true
   const latest = readJson(path.join(latestDir, 'paper-asset.json'), 'previous latest paper asset')?.paper
@@ -151,11 +156,15 @@ function inspectCommittedPromotion({ db, paperAssetsDir, promotion, packageData 
     !tableExists(db, 'canonical_paper_publications')
     || !tableExists(db, 'paper_asset_versions')
   ) return null
-  const canonical = db.prepare(`
-    SELECT paper_id, version_name, source_asset_version, publication_digest
+  const rows = db.prepare(`
+    SELECT *
     FROM canonical_paper_publications
     WHERE paper_id = ? AND is_current = 1
-  `).get(promotion.paperId)
+  `).all(promotion.paperId)
+  if (rows.length > 1) {
+    throw promotionError('IMPORT_REVIEW_PROMOTION_COMMITTED_IDENTITY_CONFLICT', 'Promotion has ambiguous Canonical current rows')
+  }
+  const canonical = rows[0]
   if (!canonical) return null
   const expected = {
     paperId: promotion.paperId,
@@ -168,6 +177,7 @@ function inspectCommittedPromotion({ db, paperAssetsDir, promotion, packageData 
     || canonical.version_name !== expected.versionName
     || Number(canonical.source_asset_version) !== expected.sourceAssetVersion
     || canonical.publication_digest !== expected.publicationDigest
+    || (Object.hasOwn(canonical, 'visibility') ? canonical.visibility : 'public') !== (promotion.targetVisibility ?? 'public')
   ) {
     const target = db.prepare(`
       SELECT status FROM paper_asset_versions
@@ -204,6 +214,7 @@ function inspectCommittedPromotion({ db, paperAssetsDir, promotion, packageData 
     promotion.versionName,
   )
   const latestDir = path.join(paperAssetsDir, promotion.paperId, 'latest')
+  const staff = promotion.targetVisibility === 'staff'
   const versionPublicationDigest = promotion.importProfile
     ? assertPaperImportPublicSearchMetadata({ baseDir: versionDir, packageData })
     : assertPaperImportAnalysisSidecars({
@@ -211,7 +222,7 @@ function inspectCommittedPromotion({ db, paperAssetsDir, promotion, packageData 
         packageData,
         version: promotion.assetVersion,
       })
-  const latestPublicationDigest = promotion.importProfile
+  const latestPublicationDigest = staff ? versionPublicationDigest : promotion.importProfile
     ? assertPaperImportPublicSearchMetadata({ baseDir: latestDir, packageData })
     : assertPaperImportAnalysisSidecars({
         baseDir: latestDir,
@@ -219,12 +230,12 @@ function inspectCommittedPromotion({ db, paperAssetsDir, promotion, packageData 
         version: promotion.assetVersion,
       })
   if (promotion.importProfile && promotion.analysisDigest) {
-    for (const baseDir of [versionDir, latestDir]) {
+    for (const baseDir of staff ? [versionDir] : [versionDir, latestDir]) {
       assertPaperImportAnalysisSidecars({ baseDir, packageData, version: promotion.assetVersion })
     }
   }
   const versionPlanDigest = assertPaperImportPaginationPlan({ baseDir: versionDir, packageData })
-  const latestPlanDigest = assertPaperImportPaginationPlan({ baseDir: latestDir, packageData })
+  const latestPlanDigest = staff ? versionPlanDigest : assertPaperImportPaginationPlan({ baseDir: latestDir, packageData })
   if (versionPlanDigest !== latestPlanDigest) {
     throw promotionError(
       'IMPORT_REVIEW_PROMOTION_PAGINATION_IDENTITY_CONFLICT',
@@ -237,14 +248,15 @@ function inspectCommittedPromotion({ db, paperAssetsDir, promotion, packageData 
       'Version and latest publication artifact digests disagree',
     )
   }
-  const latestAsset = readJson(path.join(latestDir, 'paper-asset.json'), 'latest paper asset')
+  const assetDir = staff ? versionDir : latestDir
+  const publishedAsset = readJson(path.join(assetDir, 'paper-asset.json'), 'published paper asset')
   if (
-    latestAsset?.paper?.paperId !== promotion.paperId
-    || Number(latestAsset?.paper?.assetVersion) !== promotion.assetVersion
+    publishedAsset?.paper?.paperId !== promotion.paperId
+    || Number(publishedAsset?.paper?.assetVersion) !== promotion.assetVersion
   ) {
     throw promotionError(
       'IMPORT_REVIEW_PROMOTION_ASSET_IDENTITY_CONFLICT',
-      'Latest paper asset differs from the promotion target',
+      'Published paper asset differs from the promotion target',
     )
   }
   const consumers = loadCanonicalOnlyConsumers({
@@ -263,7 +275,7 @@ function inspectCommittedPromotion({ db, paperAssetsDir, promotion, packageData 
       sourceReferencesDigest: sha256(packageData.sourceReferencesBytes),
     } : null })
   assertPaperImportSourceReferences({ baseDir: versionDir, packageData })
-  assertPaperImportSourceReferences({ baseDir: latestDir, packageData })
+  if (!staff) assertPaperImportSourceReferences({ baseDir: latestDir, packageData })
   return promotion.importProfile
     ? { paragraphSummariesPublicationDigest: versionPublicationDigest, consumers }
     : { analysisPublicationDigest: versionPublicationDigest, consumers }
@@ -359,6 +371,25 @@ export function createSinglePaperPromotionService({
   afterPublish = null,
   blobStore = null,
 }) {
+  function publicPromotion(row, operationIds, action, promotion, revision) {
+    const store = getStore()
+    if (promotion?.paperId !== row.paper_id || !matchesPublicPromotionSource(promotion, row.expected)
+      || revision?.rendererBuildId !== row.expected.rendererBuildId) throw promotionOperationError('UNKNOWN', row.id)
+    const packageData = originalPromotionEvidence(store, revision, { allowProjection: false })
+    const db = openDatabase({ readOnly: action === 'inspect' })
+    try {
+      return promoteStaffPaperToPublic({ db, paperAssetsDir, paperId: row.paper_id, expected: row.expected,
+        operationIds, action, verify(visibility) {
+          const exact = visibility === 'staff' ? promotion : { ...promotion, targetVisibility: 'public' }
+          const committed = inspectCommittedPromotion({ db, paperAssetsDir, promotion: exact, packageData })
+          const digest = committed?.paragraphSummariesPublicationDigest ?? committed?.analysisPublicationDigest
+          if (!committed || digest !== (promotion.paragraphSummariesPublicationDigest ?? promotion.analysisPublicationDigest)) {
+            throw promotionOperationError('UNKNOWN', row.id)
+          }
+        } })
+    } finally { db.close() }
+  }
+
   function execute(paperId, begun, fileStorage = null, contentBinding = null) {
       contentBinding ||= begun.contentBinding
       const store = getStore()
@@ -380,6 +411,9 @@ export function createSinglePaperPromotionService({
       const reviewRootDir = store.revisionDirectory(revision.id)
       const db = openDatabase({ readOnly: false })
       try {
+        const targetVisibility = promotion.targetVisibility ?? 'public'
+        const staff = targetVisibility === 'staff'
+        assertPaperImportVisibility(db, paperId, targetVisibility)
         // The durable target is recorded before publisher writes. Bound targets
         // are also reconciled when a previous rollback already removed its journal.
         let uncommitted = promotion.assetVersion === null
@@ -390,6 +424,7 @@ export function createSinglePaperPromotionService({
             db,
             paperAssetsDir,
             paperId,
+            staffTarget: staff ? promotion : null,
             validateCommittedAssets(targetVersion) {
               if (targetVersion !== promotion.assetVersion) {
                 throw promotionError(
@@ -397,10 +432,9 @@ export function createSinglePaperPromotionService({
                   'Publisher journal target differs from the durable promotion target',
                 )
               }
-              for (const baseDir of [
-                path.join(paperAssetsDir, paperId, 'versions', promotion.versionName),
-                path.join(paperAssetsDir, paperId, 'latest'),
-              ]) {
+              const versionDir = path.join(paperAssetsDir, paperId, 'versions', promotion.versionName)
+              const dirs = staff ? [versionDir] : [versionDir, path.join(paperAssetsDir, paperId, 'latest')]
+              for (const baseDir of dirs) {
                 if (promotion.importProfile) {
                   assertPaperImportParagraphSummaries({ baseDir, packageData: evidence })
                   assertPaperImportPublicSearchMetadata({ baseDir, packageData: evidence })
@@ -440,6 +474,9 @@ export function createSinglePaperPromotionService({
           const receipt = store.markPromotionPublished(paperId, promotion.promotionId, committed)
           return { status: 'idempotent', promotion: receipt, consumers: committed.consumers }
         }
+        if (staff && !uncommitted && !promotionTargetAbsent({ db, paperAssetsDir, promotion })) {
+          throw promotionError('IMPORT_REVIEW_PROMOTION_RECOVERY_TARGET_CONFLICT', 'Cannot reconcile the exact staff publication target')
+        }
         if (begun.action === 'resume' && begun.requireCurrentEqual
           && (uncommitted || promotionTargetAbsent({ db, paperAssetsDir, promotion }))) {
           // beginPromotion matched the guard and linked this worker operation;
@@ -474,12 +511,14 @@ export function createSinglePaperPromotionService({
             .then(storage => execute(paperId, begun, storage, binding))
         }
         const result = publish({
+          targetVisibility,
           sealedPublicationProof: context.sealedPublicationProof,
           approvedReviewSubject: context.subject,
           legacyRendererBuildId: context.binding.guard === 'legacy_renderer' ? context.binding.rendererBuildId : null,
           withPreparedReviewSubject(snapshot, write) {
             return store.withPromotionContentGuard(paperId, promotion.promotionId, context.binding, current => {
               if (current.promotion.assetVersion !== snapshot.version
+                || current.promotion.targetVisibility !== targetVisibility
                 || current.promotion.canonicalPublicationDigest !== snapshot.admission.sealed.manifest.publicationDigest
                 || snapshot.reviewGuard !== (current.subject ? 'content_binding' : 'legacy_renderer')) {
                 const error = promotionError('IMPORT_REVIEW_PUBLICATION_CONTENT_REJECTED', 'Prepared publication target changed')
@@ -545,6 +584,12 @@ export function createSinglePaperPromotionService({
           consumers: committedAfterPublish.consumers,
         }
       } catch (error) {
+        if (error.code === 'IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT'
+          && error.publicationNotWritten && promotion.assetVersion === null) {
+          const failure = { failureCode: error.code, failureMessage: error.message }
+          const receipt = store.markPromotionFailed(paperId, promotion.promotionId, failure)
+          return { status: 'failed', promotion: receipt, failure }
+        }
         if (error.code === 'IMPORT_REVIEW_SEALED_PUBLICATION_INVALID'
           && error.publicationNotWritten === true && promotion.assetVersion === null) {
           const failure = { failureCode: error.code, failureMessage: error.message }
@@ -569,6 +614,20 @@ export function createSinglePaperPromotionService({
       }
   }
   return {
+    inspectPublicPromotion(row, operationIds) {
+      const store = getStore()
+      const promotion = store.operationPromotion(row.expected.sourcePromotionId)
+      return publicPromotion(row, operationIds, 'inspect', promotion, store.getRevision(row.revision_id))
+        ? publicPromotionOutcome(row) : null
+    },
+    promotePublic(row, execution) {
+      const store = getStore()
+      const ancestors = store.beginPublicPromotion(row.paper_id, row.actor, execution)
+      return store.withPromotionContentGuard(row.paper_id, row.expected.sourcePromotionId, null, ({ promotion, revision }) => {
+        publicPromotion(row, ancestors, row.mode === 'retry_ship' ? 'recover' : 'publish', promotion, revision)
+        return publicPromotionOutcome(row)
+      }, row.id)
+    },
     // Read-only, independent reconciliation. In particular this MUST NOT call
     // recoverInterruptedPaperImportPublish (which can mutate journal/files).
     inspectReceipt(paperId, promotionId) {
@@ -598,6 +657,9 @@ export function createSinglePaperPromotionService({
       // A second click is a status read, never a recovery authorization. Keep
       // interrupted/failed attempts and their guards for explicit reconciliation.
       if (detail.promotion?.revisionId === revisionId) {
+        if (detail.promotion.targetVisibility !== (input.targetVisibility ?? 'public')) {
+          throw promotionError('IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT', '发布目标与原回执不同。')
+        }
         return { status: detail.promotion.state, promotion: detail.promotion }
       }
       const approval = revision.approval || store.approveRevision(paperId, revisionId, {
@@ -609,7 +671,9 @@ export function createSinglePaperPromotionService({
       // Both calls are synchronous until the durable guard is acquired. The
       // store rechecks latest revision, content compatibility, approval and issues in its
       // transaction, including races with another process.
-      return execute(paperId, { ...store.beginPromotion(paperId, { ...approval, intent: 'ship' }, actor, operation),
+      return execute(paperId, { ...store.beginPromotion(paperId, {
+        ...approval, intent: 'ship', targetVisibility: input.targetVisibility,
+      }, actor, operation),
         requireCurrentEqual: Boolean(operation) })
     },
     promote(paperId, input, actor, operation = null) {

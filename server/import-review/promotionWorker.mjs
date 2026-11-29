@@ -49,12 +49,26 @@ process.on('message', async message => {
     const service = createSinglePaperPromotionService({ getStore: () => store,
       openDatabase: options => openPromotionBank(config, options), paperAssetsDir: config.paperAssetsDir })
     if (inspecting) {
-      const receipt = row.promotion_id ? service.inspectReceipt(row.paper_id, row.promotion_id) : null
-      send('outcome', { outcome: receipt || { reasonCode: 'NO_EXACT_PUBLISHED_RECEIPT' } })
+      const promotingPublic = row.expected.intent === 'promote_public'
+      const ancestors = promotingPublic ? operations.publicPromotionAncestors(row.id) : null
+      const receipt = promotingPublic
+        ? service.inspectPublicPromotion(row, ancestors)
+        : row.promotion_id ? service.inspectReceipt(row.paper_id, row.promotion_id) : null
+      if (promotingPublic && !receipt) operations.assertPublicPromotionRecoveryGuard(row, ancestors)
+      send('outcome', { outcome: (promotingPublic && !row.promotion_id && receipt
+        ? { reasonCode: 'PUBLIC_PROMOTION_UNLINKED_COMMIT' } : receipt)
+        || { reasonCode: promotingPublic ? 'PUBLIC_PROMOTION_STAFF_CURRENT' : 'NO_EXACT_PUBLISHED_RECEIPT' } })
       process.disconnect()
       return
     }
     const execution = { id: row.id, nonce: message.nonce }
+    if (row.expected.intent === 'promote_public') {
+      const outcome = service.promotePublic(row, execution)
+      operations.finishPublicPromotion(row.id, outcome)
+      send('outcome', { outcome })
+      process.disconnect()
+      return
+    }
     const result = await (row.mode === 'owner_publish'
       ? service.promoteOwner(row.paper_id, row.revision_id, row.expected, row.actor, execution)
       : row.mode === 'scoped'
@@ -73,7 +87,8 @@ process.on('message', async message => {
       status: Number(error.status || 409) }
     try {
       if (inspecting) { /* Inspection never writes business/operation state. */ }
-      else if (row && !row.promotion_id && row.state === 'reserved') operations.finish(row.id, 'rejected', outcome)
+      else if (row && !row.promotion_id && row.state === 'reserved'
+        && !(row.expected.intent === 'promote_public' && row.mode === 'retry_ship')) operations.finish(row.id, 'rejected', outcome)
       else operations.unknown(prepared.operationId, outcome.reasonCode, outcome.error)
     } catch { /* Retain reservation/running if SQLite is locked. */ }
     send('outcome', { outcome })

@@ -40,6 +40,12 @@ function evidence(db, config, { paperId, expectedVersion, targetVersion }) {
       return { status: 'unknown', journal, reason: 'AMBIGUOUS_CURRENT_PUBLICATION' }
     }
     current = getCurrentCanonicalPublication(db, paperId)
+    if (current?.visibility !== 'public') return { status: 'unknown', reason: 'ROLLBACK_CURRENT_NOT_PUBLIC' }
+    const target = db.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id = ? AND version_name = ?')
+      .get(paperId, targetVersion)
+    if (target && Object.hasOwn(target, 'visibility') && target.visibility !== 'public') {
+      return { status: 'unknown', reason: 'ROLLBACK_TARGET_NOT_PUBLIC' }
+    }
     latest = json('latest/canonical-paper-publication-ref-v1.json')
     const asset = json('latest/paper-asset.json')
     if (current && asset.paper?.paperId === paperId && latest.paperId === paperId && current.versionName === latest.versionName

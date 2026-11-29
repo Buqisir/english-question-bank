@@ -450,7 +450,7 @@ export function releasePromotionSlot(token, rollbackOutcome = null) {
   syncDirectory(root)
   return true
 }
-export function closedPromotionSlot(token, operationId, dbIdentity) {
+export function closedPromotionSlot(token, operationId, dbIdentity, { sync = false } = {}) {
   if (!uuid.test(token) || !uuid.test(operationId)) return false
   const directory = path.join(initialize(), `.promotion-closed-${token}`)
   const read = name => {
@@ -467,7 +467,10 @@ export function closedPromotionSlot(token, operationId, dbIdentity) {
     let active
     try { active = read('active.json') } catch (error) { if (error.code !== 'ENOENT') return false }
     const current = active || original
-    return original.token === token && current.token === token
+    const matches = original.token === token && current.token === token
       && current.operationId === operationId && current.dbIdentity === dbIdentity
+    // The supervisor could have exited between the slot rename and fsync.
+    if (matches && sync) syncDirectory(path.dirname(directory))
+    return matches
   } catch { return false }
 }

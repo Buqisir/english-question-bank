@@ -29,7 +29,7 @@ export function listAgentPapers(context, reviewStore, { dictionary = false } = {
   const db = context.openDatabase({ readOnly: true })
   let published
   try {
-    published = listCanonicalPaperCatalog({ db, rootDir: context.paperAssetsDir })
+    published = listCanonicalPaperCatalog({ db, rootDir: context.paperAssetsDir, publicOnly: true })
     if (db.prepare("SELECT name FROM sqlite_master WHERE name = 'sources'").get()) {
       const types = db.prepare('SELECT DISTINCT source_type FROM sources WHERE file_ref = ?')
       for (const paper of published) {

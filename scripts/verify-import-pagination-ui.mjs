@@ -76,7 +76,8 @@ const server = createServer(async (request, response) => {
     const input = JSON.parse(body)
     assert.equal(request.headers['x-eqb-csrf'], 'owner-review')
     if (url.pathname === publishPath) {
-      assert.deepEqual(input, { intent: 'publish', bundleDigest: initial.bundleDigest, rendererBuildId: initial.rendererBuildId })
+      assert.deepEqual(input, { intent: 'publish', targetVisibility: 'public',
+        bundleDigest: initial.bundleDigest, rendererBuildId: initial.rendererBuildId })
       publishCount += 1
       if (publishOutcome === 'different' || publishOutcome === 'unknown') {
         const different = publishOutcome === 'different'
@@ -262,7 +263,12 @@ if (process.argv.includes('--serve')) {
     console.log('PASS compact Owner list: publication navigates to the exact revision; frozen PDF, feedback and mobile states remain intact')
 
     await page.setViewportSize({ width: 1440, height: 900 })
-    const publishButton = page.getByRole('button', { name: '发布到题库', exact: true })
+    const publishButton = page.locator('.ops-review-toolbar').getByRole('button', { name: '发布到题库', exact: true })
+    const confirmPublication = async () => {
+      await publishButton.click()
+      await page.getByRole('dialog', { name: `发布《${initial.paperName}》R${initial.revisionNumber}？` })
+        .getByRole('button', { name: '发布到题库', exact: true }).click()
+    }
     const publishedLink = page.getByRole('link', { name: '查看已发布', exact: true })
     const isPublish = request => request.method() === 'POST' && new URL(request.url()).pathname === publishPath
     for (const [outcome, status, message] of [
@@ -274,7 +280,7 @@ if (process.argv.includes('--serve')) {
       await page.goto(`${origin}${publicationUrl}`)
       const before = publishCount
       const [rejected] = await Promise.all([
-        page.waitForResponse(response => isPublish(response.request())), publishButton.click(),
+        page.waitForResponse(response => isPublish(response.request())), confirmPublication(),
       ])
       assert.equal(rejected.status(), status)
       await page.getByRole('alert').filter({ hasText: message }).waitFor()
@@ -283,7 +289,7 @@ if (process.argv.includes('--serve')) {
       assert.equal(publishCount, before + 1)
 
       publishOutcome = 'success'
-      await publishButton.click()
+      await confirmPublication()
       await publishedLink.waitFor()
       assert.equal(publishCount, before + 2)
     }
@@ -294,8 +300,8 @@ if (process.argv.includes('--serve')) {
     const before = publishCount
     let browserPublishes = 0
     page.on('request', request => { if (isPublish(request)) browserPublishes += 1 })
-    await publishButton.click()
-    await page.getByRole('alert').filter({ hasText: '操作结果需核实' }).waitFor()
+    await confirmPublication()
+    await page.getByRole('alert').filter({ hasText: '发布结果需核实' }).waitFor()
     assert.equal(await publishButton.isDisabled(), true)
     await page.getByRole('button', { name: '刷新状态' }).click()
     await page.getByText('服务器正在发布，请刷新查看状态。').waitFor()

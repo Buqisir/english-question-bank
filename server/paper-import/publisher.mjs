@@ -21,8 +21,10 @@ import {
   computeNextPaperAssetVersion,
   cleanupPaperImportTempArtifacts,
   commitPaperImportLatestSwap,
+  publicPromotionLatest,
   removePaperImportVersion,
   recoverPaperImportLatestSwap,
+  recoverPaperImportVersionOnly,
   rollbackPaperImportLatestSwap,
   swapPaperImportLatest,
   writePaperImportVersion,
@@ -34,6 +36,7 @@ import {
   validatePaperImportPackage,
 } from './validator.mjs'
 import { captureDocxSourceMedia } from './docxSourceMedia.mjs'
+import { assertPaperStorageMounted } from './paperStorageMount.mjs'
 import {
   admitCanonicalPaperImport,
   admitApprovedSealedCanonicalPublication,
@@ -223,19 +226,99 @@ export function getCurrentCanonicalPublication(db, paperId) {
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'canonical_paper_publications'",
   ).get()
   if (!table) return null
-  const row = db.prepare(
+  const rows = db.prepare(
     `
-    SELECT paper_id, version_name, source_asset_version, publication_digest
+    SELECT *
     FROM canonical_paper_publications
     WHERE paper_id = ? AND is_current = 1
     `,
-  ).get(paperId)
+  ).all(paperId)
+  if (rows.length > 1) throw new Error(`Ambiguous current publication for ${paperId}`)
+  const row = rows[0]
   if (!row) return null
   return {
     paperId: row.paper_id,
     versionName: row.version_name,
     sourceAssetVersion: Number(row.source_asset_version),
     publicationDigest: row.publication_digest,
+    visibility: Object.hasOwn(row, 'visibility') ? row.visibility : 'public',
+  }
+}
+
+export function assertPaperImportVisibility(db, paperId, targetVisibility) {
+  const current = getCurrentCanonicalPublication(db, paperId)
+  const conflict = targetVisibility === 'staff'
+    ? current ? current.visibility !== 'staff' : getPublishedDbAssetVersions(db, paperId).length > 0
+    : current?.visibility === 'staff'
+  if (conflict) throw Object.assign(new Error(targetVisibility === 'staff'
+    ? '已有公开版本，修订请留在审卷预览。'
+    : '当前为仅管理可见版本，需要同版晋级。'), {
+    code: 'IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT', status: 409, publicationNotWritten: true,
+  })
+  return current
+}
+
+export function exactPublicPromotionCurrent(db, paperId, expected) {
+  const current = getCurrentCanonicalPublication(db, paperId)
+  if (current?.versionName !== expected.versionName || current.sourceAssetVersion !== expected.assetVersion
+    || current.publicationDigest !== expected.canonicalPublicationDigest
+    || !['staff', 'public'].includes(current.visibility)) {
+    throw Object.assign(new Error('Exact staff publication is no longer current'),
+      { code: 'IMPORT_REVIEW_PROMOTION_STALE', status: 409 })
+  }
+  return current
+}
+
+export function promoteStaffPaperToPublic({ db, paperAssetsDir, paperId, expected, operationIds, action, verify }) {
+  assertPaperStorageMounted([paperAssetsDir])
+  if (action !== 'inspect') db.exec('BEGIN IMMEDIATE')
+  try {
+    const current = exactPublicPromotionCurrent(db, paperId, expected)
+    const { visibility, ...ref } = current
+    const latest = mode => publicPromotionLatest({ paperAssetsDir, ref, identity: expected, operationIds, action: mode })
+    if (action === 'cleanup') {
+      if (visibility !== 'public') throw new Error('Public promotion is no longer current')
+      latest('cleanup')
+      return true
+    }
+    const versionDir = path.join(paperAssetsDir, paperId, 'versions', ref.versionName)
+    const assets = db.prepare(`SELECT asset_version, version_name, version_dir, status FROM paper_asset_versions
+      WHERE paper_id=? AND (asset_version=? OR version_name=?)`).all(paperId, ref.sourceAssetVersion, ref.versionName)
+    if (assets.length !== 1 || assets[0].status !== 'published' || assets[0].asset_version !== ref.sourceAssetVersion
+      || assets[0].version_name !== ref.versionName
+      || assets[0].version_dir !== path.join('app/public/paper-assets', paperId, 'versions', ref.versionName)) {
+      throw new Error('Exact published asset record is required for public promotion')
+    }
+    const asset = JSON.parse(readFileSync(path.join(versionDir, 'paper-asset.json'), 'utf8'))
+    const source = db.prepare(`SELECT sources.id, sources.file_ref FROM question_groups
+      JOIN passages ON question_groups.passage_id=passages.id JOIN sources ON passages.source_id=sources.id
+      WHERE question_groups.id=?`)
+    const groups = Object.values(asset.content.groups)
+    const sourceRef = `paper-assets/${paperId}/versions/${ref.versionName}/paper-asset.json`
+    if (!groups.length || groups.some(({ groupId }) => {
+      const row = source.get(groupId)
+      return row?.file_ref !== sourceRef || row.id !== `src-${stableTail(groupId)}`
+    })) throw new Error('Published source file references differ from the exact staff asset')
+    verify(visibility)
+    if (visibility === 'public') {
+      latest('committed')
+      return true
+    }
+    if (action === 'inspect') {
+      latest('inspect_staff')
+      return false
+    }
+    if (action === 'recover') latest('restore')
+    latest('swap')
+    latest('committed')
+    const changed = db.prepare(`UPDATE canonical_paper_publications SET visibility='public'
+      WHERE paper_id=? AND version_name=? AND source_asset_version=? AND publication_digest=?
+        AND is_current=1 AND visibility='staff'`).run(paperId, ref.versionName, ref.sourceAssetVersion, ref.publicationDigest)
+    if (changed.changes !== 1) throw new Error('Public promotion visibility changed during commit')
+    db.exec('COMMIT')
+    return true
+  } finally {
+    if (db.isTransaction) db.exec('ROLLBACK')
   }
 }
 
@@ -258,8 +341,37 @@ export function recoverInterruptedPaperImportPublish({
   paperAssetsDir,
   paperId,
   validateCommittedAssets = null,
+  staffTarget = null,
 }) {
+  if (staffTarget) {
+    db.exec('BEGIN IMMEDIATE')
+    try {
+      return recoverPaperImportVersionOnly({
+        paperAssetsDir, paperId, versionName: staffTarget.versionName, publicationDigest: staffTarget.canonicalPublicationDigest,
+        inspect(targetVersion) {
+          const current = assertPaperImportVisibility(db, paperId, 'staff')
+          const assets = db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'paper_asset_versions'").get()
+            ? db.prepare('SELECT asset_version, version_name, status FROM paper_asset_versions WHERE paper_id = ? AND (version_name = ? OR asset_version = ?)')
+              .all(paperId, staffTarget.versionName, targetVersion) : []
+          const recorded = db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'canonical_paper_publications'").get()
+            ? db.prepare('SELECT 1 FROM canonical_paper_publications WHERE paper_id = ? AND (version_name = ? OR source_asset_version = ?)')
+              .all(paperId, staffTarget.versionName, targetVersion) : []
+          if (!assets.length && !recorded.length) return false
+          const [asset] = assets
+          if (assets.length !== 1 || recorded.length !== 1 || asset.status !== 'published'
+            || asset.version_name !== staffTarget.versionName || asset.asset_version !== targetVersion
+            || current?.sourceAssetVersion !== targetVersion || current.versionName !== staffTarget.versionName
+            || current.visibility !== 'staff' || current.publicationDigest !== staffTarget.canonicalPublicationDigest) {
+            throw new Error(`Unmatched version-only publication in SQLite for ${paperId}`)
+          }
+          validateCommittedAssets?.(targetVersion)
+          return true
+        },
+      })
+    } finally { db.exec('ROLLBACK') } // Recovery inspects SQLite under the writer lock without changing rows.
+  }
   const current = getCurrentCanonicalPublication(db, paperId)
+  assertPaperImportVisibility(db, paperId, 'public')
   return recoverPaperImportLatestSwap({
     paperAssetsDir,
     paperId,
@@ -387,7 +499,7 @@ function upsertPaperAssetToDb(db, packageData, version, options = {}) {
       importMeta.paper.region,
       importMeta.paper.paperName,
       sectionTitle,
-      `paper-assets/${paper.paperId}/latest/paper-asset.json`,
+      `paper-assets/${paper.paperId}/${options.targetVisibility === 'staff' ? `versions/v${version}` : 'latest'}/paper-asset.json`,
       `C7 whole-paper import v${version}`,
     )
 
@@ -1491,11 +1603,13 @@ function publishUniversalNck1ImportFacts({
   canonicalRequest, db, paperAssetsDir, forceDbFailure = false, failurePoint = null,
   onPrepared = null, externalListeningReviewProof = null, sealedPublicationProof = null,
   sealedPublicationCommitment = null,
+  targetVisibility = 'public',
 }, { packageData, publicValidation, preparedFacts, importProfile, paperId,
   visibleStructureDigest, listeningAudioBytes, playbackUi, sealedReviewPublication }) {
   return publishPreparedPaperImport({
     db,
     paperAssetsDir,
+    targetVisibility,
     packageData,
     publicValidation,
     sealedNormalizedGroupsSidecar: preparedFacts.sealedCompatibility?.normalizedGroupsSidecar,
@@ -1628,8 +1742,15 @@ function publishPreparedPaperImport({
   requireParagraphSummaries = false,
   sealedNormalizedGroupsSidecar = null,
   answerCorrections = null,
+  targetVisibility = 'public',
 }) {
   const paperId = packageData.paperAsset.paper.paperId
+  if (!['staff', 'public'].includes(targetVisibility)) throw new Error('Invalid publication visibility')
+  const staff = targetVisibility === 'staff'
+  assertPaperImportVisibility(db, paperId, targetVisibility)
+  if (staff && existsSync(path.join(paperAssetsDir, paperId, '.latest-swap.json'))) {
+    throw new Error(`Interrupted publication must be reconciled before writing ${paperId}`)
+  }
   const preflightVersion = computeNextPublishVersion({
     db,
     paperAssetsDir,
@@ -1641,7 +1762,7 @@ function publishPreparedPaperImport({
     packageData.paginationPlanBinding.canonicalSourceDigest =
       preflightAdmission.admission.sealed.manifest.sourceAssetDigest
   }
-  const recovery = recoverInterruptedPaperImportPublish({
+  const recovery = staff ? {} : recoverInterruptedPaperImportPublish({
     db,
     paperAssetsDir,
     paperId,
@@ -1696,7 +1817,7 @@ function publishPreparedPaperImport({
         }
       : null,
   })
-  cleanupPaperImportTempArtifacts(paperAssetsDir)
+  if (!staff) cleanupPaperImportTempArtifacts(paperAssetsDir, paperId)
 
   if (recovery.finalized) {
     const current = getCurrentCanonicalPublication(db, paperId)
@@ -1789,7 +1910,14 @@ function publishPreparedPaperImport({
   let writtenVersion = null
   let latestSwap = null
   let dbCommitted = false
+  const staffTarget = staff ? {
+    versionName: publishReport.versionName, canonicalPublicationDigest: publishReport.canonicalPublicationDigest,
+  } : null
   try {
+    if (staff) {
+      db.exec('BEGIN IMMEDIATE')
+      assertPaperImportVisibility(db, paperId, targetVisibility)
+    }
     writtenVersion = writePaperImportVersion({
       paperAssetsDir,
       packageData,
@@ -1806,6 +1934,7 @@ function publishPreparedPaperImport({
           paperId,
           versionName,
           tempVersionDir: tempDir,
+          staffDigest: staffTarget?.canonicalPublicationDigest,
         })
       },
     })
@@ -1840,14 +1969,15 @@ function publishPreparedPaperImport({
       }),
     })
 
-    db.exec('BEGIN')
+    if (!staff) db.exec('BEGIN IMMEDIATE')
+    assertPaperImportVisibility(db, paperId, targetVisibility)
     ensurePaperImportDatabaseShape(db)
     upsertPaperAssetToDb(db, {
       ...packageData,
       paperAsset: writtenVersion.artifacts.paperAsset,
       answerKey: writtenVersion.artifacts.answerKey,
       readingAnalysis: writtenVersion.artifacts.readingAnalysis,
-    }, version, { answerCorrections: answerCorrections?.declaration })
+    }, version, { answerCorrections: answerCorrections?.declaration, targetVisibility })
     if (forceDbFailure || failurePoint === 'db-write') {
       throw new Error(
         forceDbFailure
@@ -1861,8 +1991,8 @@ function publishPreparedPaperImport({
       VALUES (?, ?, ?, 'published', ?, ?)
       `,
     ).run(`pir-${randomUUID()}`, paperId, version, JSON.stringify(publicValidation), JSON.stringify(publishReport))
-    recordCanonicalPublicationCurrent(db, canonicalRef)
-    latestSwap = swapPaperImportLatest({
+    recordCanonicalPublicationCurrent(db, canonicalRef, targetVisibility)
+    if (!staff) latestSwap = swapPaperImportLatest({
       paperAssetsDir,
       paperId,
       versionDir: writtenVersion.versionDir,
@@ -1870,7 +2000,7 @@ function publishPreparedPaperImport({
       deferCleanup: true,
       forceFailureAt: failurePoint,
     })
-    if (verifyAnalysisSidecars) {
+    if (latestSwap && verifyAnalysisSidecars) {
       assertPaperImportAnalysisSidecars({
         baseDir: latestSwap.latestDir,
         packageData,
@@ -1878,7 +2008,7 @@ function publishPreparedPaperImport({
       })
       assertPaperImportPaginationPlan({ baseDir: latestSwap.latestDir, packageData })
     }
-    if (requireParagraphSummaries) {
+    if (latestSwap && requireParagraphSummaries) {
       assertPaperImportParagraphSummaries({ baseDir: latestSwap.latestDir, packageData })
       assertPaperImportPublicSearchMetadata({ baseDir: latestSwap.latestDir, packageData })
       assertPaperImportPaginationPlan({ baseDir: latestSwap.latestDir, packageData })
@@ -1886,8 +2016,9 @@ function publishPreparedPaperImport({
     readSourceReferencePublication({ db, paperAssetsDir, consumption: Object.values(stagedConsumers)[0],
       expected: packageData.sourceReferenceApproval })
     readPublishedProducts({ db, paperAssetsDir, consumption: Object.values(stagedConsumers)[0], required: Boolean(packageData.frozenProducts) })
-    assertPaperImportSourceReferences({ baseDir: latestSwap.latestDir, packageData })
-    if (failurePoint === 'process-exit-after-latest-swap') {
+    assertPaperImportSourceReferences({ baseDir: writtenVersion.versionDir, packageData })
+    if (latestSwap) assertPaperImportSourceReferences({ baseDir: latestSwap.latestDir, packageData })
+    if (failurePoint === 'process-exit-after-latest-swap' && !staff) {
       process.exit(86)
     }
     db.exec('COMMIT')
@@ -1907,8 +2038,17 @@ function publishPreparedPaperImport({
     readSourceReferencePublication({ db, paperAssetsDir, consumption: Object.values(consumers)[0],
       expected: packageData.sourceReferenceApproval })
     readPublishedProducts({ db, paperAssetsDir, consumption: Object.values(consumers)[0], required: Boolean(packageData.frozenProducts) })
-    assertPaperImportSourceReferences({ baseDir: latestSwap.latestDir, packageData })
-    commitPaperImportLatestSwap(latestSwap)
+    if (latestSwap) {
+      assertPaperImportSourceReferences({ baseDir: latestSwap.latestDir, packageData })
+      commitPaperImportLatestSwap(latestSwap)
+    }
+    if (staffTarget) {
+      const committed = recoverInterruptedPaperImportPublish({
+        db, paperAssetsDir, paperId, staffTarget,
+        validateCommittedAssets() { assertPaperImportSourceReferences({ baseDir: writtenVersion.versionDir, packageData }) },
+      })
+      if (!committed.finalized) throw new Error(`Version-only publication journal is missing for ${paperId}`)
+    }
 
     return {
       ok: true,
@@ -1916,7 +2056,7 @@ function publishPreparedPaperImport({
       validation: publicValidation,
       publish: {
         ...publishReport,
-        latestDir: latestSwap.latestDir,
+        ...(latestSwap ? { latestDir: latestSwap.latestDir } : {}),
         versionDir: writtenVersion.versionDir,
         canonicalPublicationDigest:
           admission.sealed.manifest.publicationDigest,
@@ -1924,6 +2064,11 @@ function publishPreparedPaperImport({
       },
     }
   } catch (error) {
+    if (staff) {
+      if (db.isTransaction) db.exec('ROLLBACK')
+      // Keep the exact stage and journal for the retained promotion's recovery.
+      throw error
+    }
     if (!dbCommitted) {
       try {
         db.exec('ROLLBACK')
@@ -1986,7 +2131,6 @@ export function rollbackPaperImportPublication({
   if (!/^v[1-9]\d*$/.test(versionName)) {
     throw new Error(`Invalid rollback version for ${paperId}`)
   }
-  recoverInterruptedPaperImportPublish({ db, paperAssetsDir, paperId })
   function assertRollbackVersions() {
     const currents = db.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id = ? AND is_current = 1').all(paperId)
     if (currents.length !== 1 || (expectedVersion && currents[0].version_name !== expectedVersion)) {
@@ -2000,6 +2144,8 @@ export function rollbackPaperImportPublication({
     }
     return target
   }
+  assertRollbackVersions()
+  recoverInterruptedPaperImportPublish({ db, paperAssetsDir, paperId })
   const row = assertRollbackVersions()
   if (!row) {
     const error = new Error(`Canonical rollback target is not published: ${paperId} ${versionName}`)

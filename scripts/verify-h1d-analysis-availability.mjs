@@ -40,7 +40,7 @@ assert('availability module checks reviewed analysis completeness', availability
 assert('availability module keeps targetGroups guard', availabilitySource.includes('analysis.targetGroups.includes(groupId)'))
 assert('availability module imports and uses the published asset path resolver',
   availabilitySource.includes("import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'")
-    && availabilitySource.includes('publishedAssetPaths(paperAssetsDir, entry.name)'))
+    && availabilitySource.includes('publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })'))
 
 assert('api imports availability owner module', api.includes("from './search/paperSurfaceAvailability.mjs'"))
 assert('api instantiates one availability owner', api.includes('const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })'))

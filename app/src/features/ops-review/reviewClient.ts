@@ -6,6 +6,15 @@ export const sectionKeys = Object.keys(sections) as (keyof typeof sections)[]
 export const coverageLabels = { yes: '有', no: '无', unknown: '未知' } as const
 export type Coverage = keyof typeof coverageLabels
 
+export type CurrentPublication = {
+  visibility: 'staff' | 'public' | 'withdrawn'
+  versionName: string
+  assetVersion: number
+  canonicalPublicationDigest: string
+  revisionId: string | null
+  promotionId: string | null
+}
+
 export type ReviewPaper = {
   paperId: string
   paperName: string
@@ -14,6 +23,7 @@ export type ReviewPaper = {
   reviewKind: string
   state: string
   promotionState: string | null
+  currentPublication?: CurrentPublication | null
   hasEarlierPublication: boolean | 'unknown'
   hasTeachingAnalyses: boolean
   hasMediaCandidates: boolean
@@ -37,6 +47,7 @@ export type ReviewDetail = {
   paperId: string
   paperName: string
   latestRevisionId: string
+  currentPublication?: CurrentPublication | null
   issues: ReviewIssue[]
   revisions: {
     id: string; revisionNumber: number; state: string; createdAt: string
@@ -60,14 +71,19 @@ export const reviewKey = (paper: ReviewPaper) => JSON.stringify([paper.paperId, 
 
 export class ReviewRequestError extends Error {
   readonly code?: string
+  readonly status?: number
+  readonly operationId?: string
   readonly compatibility?: {
     differences?: string[]; differencesTruncated?: boolean
   }
 
-  constructor(message: string, code?: string, compatibility?: ReviewRequestError['compatibility']) {
+  constructor(message: string, code?: string, compatibility?: ReviewRequestError['compatibility'],
+    status?: number, operationId?: string) {
     super(message)
     this.code = code
     this.compatibility = compatibility
+    this.status = status
+    this.operationId = operationId
   }
 }
 
@@ -75,13 +91,14 @@ export async function request<T>(url: string, options?: RequestInit): Promise<T>
   const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options })
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) {
-    throw new ReviewRequestError(data?.error || `请求失败（${response.status}）`, data?.code, data?.compatibility)
+    throw new ReviewRequestError(data?.error || `请求失败（${response.status}）`,
+      data?.code, data?.compatibility, response.status, data?.operationId)
   }
   return data
 }
 
-export function writeReview(url: string, body: object, method: 'POST' | 'PATCH' = 'POST') {
-  return request(url, {
+export function writeReview<T = unknown>(url: string, body: object, method: 'POST' | 'PATCH' = 'POST') {
+  return request<T>(url, {
     method, headers: { 'content-type': 'application/json', 'x-eqb-csrf': 'owner-review' },
     body: JSON.stringify(body),
   })

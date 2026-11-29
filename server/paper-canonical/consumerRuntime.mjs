@@ -1,4 +1,4 @@
-import { requireReadablePublication } from '../paper-canonical/visibility.mjs'
+import { publicationNotFound, requireReadablePublication } from './visibility.mjs'
 import { consumerContractRefs, resolveConsumerContract } from '../../shared/paper-canonical/consumers.mjs'
 import {
   createFileSystemCanonicalPublicationStore,
@@ -177,7 +177,8 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
       disposition: 'incompatible',
       diagnostics: [{ code: 'CANONICAL_PUBLICATION_PAPER_ID_INVALID' }],
     })
-    requireReadablePublication(paperId, version)
+    const row = requireReadablePublication(paperId, version)
+    if (row?.visibility === 'staff') version = row.version_name
     const consumerContract = consumerContractRefs[consumerId]
     if (!consumerContract) throw rejected({
       disposition: 'incompatible',
@@ -189,6 +190,8 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
       ...(version ? { version } : {}),
     }, store)
     if (result.disposition !== 'ready') throw rejected(result)
+    if (row && (row.publication_digest !== result.publicationDigest
+      || row.source_asset_version !== result.sourceAssetVersion)) throw publicationNotFound()
     return result
   }
 

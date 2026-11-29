@@ -1,11 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { setTimeout as yieldFor } from 'node:timers/promises'
 import { realpathSync } from 'node:fs'
+import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { createPaperRollbackService } from './paperRollback.mjs'
-import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
+import { assertPaperImportVisibility, exactPublicPromotionCurrent, getCurrentCanonicalPublication,
+  promoteStaffPaperToPublic } from '../paper-import/publisher.mjs'
+import { readLatestSwapJournal } from '../paper-import/storage.mjs'
 import { openPromotionBank, promotionBootstrap, forkPromotionProcess } from './promotionBootstrap.mjs'
 import { createReviewCompatibilityStore } from './reviewCompatibilityStore.mjs'
-import { createPromotionOperationStore, promotionOperationError, PROMOTION_PROTOCOL } from './promotionOperationStore.mjs'
+import { createPromotionOperationStore, promotionOperationError, PROMOTION_PROTOCOL,
+  promotionRequestDigest, publicPromotionOutcome, samePublicPromotion } from './promotionOperationStore.mjs'
 import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reservePromotionSlot,
   releasePromotionSlot, reviewCompatibilityBusy, readPromotionSlotProcess,
   promotionSlotProcessRecords, handoffPromotionSlot, reconcileDeadReviewCompatibilityLeader,
@@ -21,9 +25,10 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     canStart: () => !operations.unresolved().length && !operations.legacyPublishing() })
   const invalidated = new Set()
   let recovery, recoveryTimer
-  function invalidate(outcome) {
+  function invalidate(outcome, row) {
     if (!['published', 'idempotent'].includes(outcome?.status)) return
-    const key = `${outcome.promotion.promotionId}:${outcome.promotion.canonicalPublicationDigest}`
+    const key = row.expected.intent === 'promote_public' ? row.id
+      : `${outcome.promotion.promotionId}:${outcome.promotion.canonicalPublicationDigest}`
     if (!invalidated.has(key)) {
       afterPublish?.()
       invalidated.add(key)
@@ -35,7 +40,9 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       const current = getCurrentCanonicalPublication(db, promotion.paperId)
       return {
         versionName: current?.versionName,
-        matches: current?.versionName === promotion.versionName && current?.publicationDigest === promotion.canonicalPublicationDigest,
+        matches: current?.versionName === promotion.versionName
+          && current?.publicationDigest === promotion.canonicalPublicationDigest
+          && current?.visibility === (promotion.targetVisibility ?? 'public'),
       }
     } finally { db.close() }
   }
@@ -47,10 +54,74 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
         { status: 409, code: 'IMPORT_REVIEW_PROMOTION_STALE' })
     }
   }
+  function checkPublicPromotion(row) {
+    if (JSON.stringify(publicPromotionOutcome(row)) !== JSON.stringify(row.outcome)
+      || row.promotion_id !== row.expected.sourcePromotionId) throw promotionOperationError('UNKNOWN', row.id)
+    const db = openPromotionBank(config, { readOnly: true })
+    try {
+      if (exactPublicPromotionCurrent(db, row.paper_id, row.expected).visibility !== 'public') {
+        throw promotionOperationError('UNKNOWN', row.id)
+      }
+    } finally { db.close() }
+  }
+  function checkStaffPublication(row) {
+    const promotion = row.promotion_id && getStore().operationPromotion(row.promotion_id)
+    const { expected } = row
+    if (promotion?.state !== 'published' || promotion.targetVisibility !== 'staff'
+      || promotion.paperId !== row.paper_id || promotion.revisionId !== row.revision_id
+      || expected.revisionId !== row.revision_id || expected.bundleDigest !== promotion.bundleDigest
+      || (expected.approvalId && expected.approvalId !== promotion.approvalId)
+      || !['published', 'idempotent'].includes(row.outcome?.status)
+      || !row.outcome.promotion || digestJson(promotion) !== digestJson(row.outcome.promotion)
+      || row.request_digest !== promotionRequestDigest(row.mode, row.actor, expected)
+      || !closedPromotionSlot(row.host_slot_token, row.id, realpathSync(config.reviewDbPath), { sync: true })) {
+      throw promotionOperationError('UNKNOWN', row.id)
+    }
+  }
+  function staffPublicationResult(promotion, previousOperationId) {
+    const row = operations.findStaffPublication(promotion)
+    if (!row) throw promotionOperationError('UNKNOWN', previousOperationId)
+    return currentResult(row)
+  }
+  function cleanupPublicPromotion(row) {
+    if (row.state !== 'completed'
+      || !closedPromotionSlot(row.host_slot_token, row.id, realpathSync(config.reviewDbPath), { sync: true })) {
+      throw promotionOperationError('UNKNOWN', row.id)
+    }
+    checkPublicPromotion(row)
+    const operationIds = operations.publicPromotionAncestors(row.id)
+    const db = openPromotionBank(config)
+    try {
+      promoteStaffPaperToPublic({ db, paperAssetsDir: config.paperAssetsDir, paperId: row.paper_id,
+        expected: row.expected, operationIds, action: 'cleanup' })
+    } catch {
+      throw promotionOperationError('UNKNOWN', row.id)
+    } finally { db.close() }
+  }
+  function cleanupPriorPublicPromotion(paperId) {
+    let operationId
+    try {
+      const journal = readLatestSwapJournal(config.paperAssetsDir, paperId)
+      if (!journal || (['publish', 'rollback', 'version_only'].includes(journal.operation ?? 'publish')
+        && !Object.hasOwn(journal, 'operationId'))) return
+      const source = operations.get(journal.operationId)
+      if (journal.operation !== 'promote_public' || source?.paper_id !== paperId
+        || source.expected.intent !== 'promote_public') throw promotionOperationError('UNKNOWN')
+      operationId = source.id
+      cleanupPublicPromotion(operations.publicPromotionSuccessor(source.id))
+    } catch {
+      throw promotionOperationError('UNKNOWN', operationId)
+    }
+  }
   function currentResult(row) {
     if (row.state === 'completed') {
-      checkPublished(row.outcome.promotion)
-      invalidate(row.outcome)
+      if (row.expected.intent === 'promote_public') {
+        cleanupPublicPromotion(row)
+      } else {
+        if (row.expected.targetVisibility === 'staff') checkStaffPublication(row)
+        checkPublished(row.outcome.promotion)
+      }
+      invalidate(row.outcome, row)
       return { ...row.outcome, operationId: row.id }
     }
     if (row.state === 'rejected') {
@@ -97,7 +168,9 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
           try { operations.unknown(row.id, reason, stderr || null) } catch {}
         }
         // The supervisor retains its deadline and reservation. No cancellation.
-        settle(() => reject(promotionOperationError('UNKNOWN', row.id)))
+        const error = promotionOperationError('UNKNOWN', row.id)
+        if (inspecting) error.reconciliationReason = reason
+        settle(() => reject(error))
       }
       function send(type) {
         if (child.connected) child.send({ ...base, type }, error => { if (error) unknown('SUPERVISOR_IPC_LOST') })
@@ -121,7 +194,8 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
                 || JSON.stringify(current.outcome) !== JSON.stringify(message.outcome)) return unknown('RECEIPT_MISMATCH')
               // All three API caches invalidate BEFORE acknowledging/releasing
               // the host slot and before the successful HTTP response.
-              invalidate(current.outcome)
+              if (current.expected.intent === 'promote_public' && current.state === 'completed') checkPublicPromotion(current)
+              invalidate(current.outcome, current)
               phase = 'ack'
               send('ack')
             } catch { unknown('RECEIPT_MISMATCH') }
@@ -204,12 +278,24 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
       row = fresh
       // Guard against claim/link racing the old snapshot. This CAS cannot
       // overwrite a running/linked promotion or newly registered executor.
-      if (!row.promotion_id) {
+      const promotingPublic = row.expected.intent === 'promote_public'
+      if (!row.promotion_id && !(promotingPublic && row.mode === 'retry_ship')) {
         if (row.state !== 'rejected' && !operations.rejectUnbegun(row)) return { pending: [row.id] }
         releasePromotionSlot(slot.token)
         return { rejected: row.id }
       }
       try { operations.unknown(row.id, 'API_RESTART_RECONCILIATION') } catch {}
+      if (promotingPublic) {
+        try {
+          await supervise(operations.get(row.id), randomUUID(), { inspecting: true })
+          return { completed: row.id }
+        } catch (error) {
+          if (['PUBLIC_PROMOTION_STAFF_CURRENT', 'PUBLIC_PROMOTION_UNLINKED_COMMIT'].includes(error.reconciliationReason)) {
+            return { pending: [row.id], recoverable: row.id }
+          }
+          return { pending: [row.id], reasonCode: 'PUBLIC_PROMOTION_EVIDENCE_UNCERTAIN' }
+        }
+      }
       if (storePromotionPublished(row)) {
         try {
           await supervise(operations.get(row.id), randomUUID(), { inspecting: true })
@@ -228,7 +314,24 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
   async function start(paperId, mode, input, actor, secretHash = null) {
     const store = getStore()
     const expected = store.preparePromotionOperation(paperId, mode, input, actor, secretHash)
-    const duplicate = operations.find(mode, actor, expected)
+    const { targetVisibility } = expected
+    const promotingPublic = expected.intent === 'promote_public'
+    const findPublic = () => operations.findPublicPromotion(paperId, expected)
+    const requestedPublic = promotingPublic && input.operationId != null ? operations.get(input.operationId) : null
+    if (promotingPublic && mode === 'retry_ship'
+      && !samePublicPromotion(requestedPublic, { paper_id: paperId, revision_id: expected.revisionId, expected })) {
+      throw promotionOperationError('UNKNOWN', input.operationId)
+    }
+    if (promotingPublic) {
+      const previous = requestedPublic || findPublic()
+      if (previous) {
+        const current = operations.publicPromotionSuccessor(previous.id)
+        if (current.state === 'completed'
+          && closedPromotionSlot(current.host_slot_token, current.id, realpathSync(config.reviewDbPath))) return currentResult(current)
+        if (!requestedPublic || current.state === 'rejected') throw promotionOperationError('UNKNOWN', current.id)
+      }
+    }
+    const duplicate = promotingPublic ? null : operations.find(mode, actor, expected)
     if (mode === 'scoped' && duplicate?.state === 'completed') {
       // The executor persists completion before the API ACK closes the slot.
       const slot = inspectPromotionReservation()
@@ -237,37 +340,56 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
         throw promotionOperationError('UNKNOWN', duplicate.id)
       }
       // Only a receipt for the current publication can refresh API caches.
-      if (currentPublicationMatch(duplicate.outcome.promotion).matches) invalidate(duplicate.outcome)
+      if (currentPublicationMatch(duplicate.outcome.promotion).matches) invalidate(duplicate.outcome, duplicate)
       return { ...duplicate.outcome, operationId: duplicate.id }
+    }
+    const request = mode === 'scoped' ? store.publicationRequest(expected.requestId, actor) : null
+    const prior = store.latestPromotion(paperId)
+    if (!promotingPublic && request?.state !== 'consumed'
+      && prior?.revisionId === expected.revisionId && prior.targetVisibility !== targetVisibility) {
+      throw Object.assign(new Error('发布目标与原回执不同。仅管理可见版本需要同版晋级。'),
+        { status: 409, code: 'IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT' })
     }
     const resubmitRejected = duplicate?.state === 'rejected'
       && (mode === 'retry_ship' || duplicate.outcome?.reasonCode === 'NOT_BEGUN'
         || (duplicate.outcome?.compatibility && !duplicate.promotion_id)
-        || (mode === 'owner_publish' && !duplicate.promotion_id))
+        || (mode === 'owner_publish' && (!duplicate.promotion_id
+          || (duplicate.outcome?.reasonCode === 'EXPLICIT_RECOVERY_HANDOFF' && duplicate.promotion_id === prior?.promotionId))))
     if (duplicate && duplicate.state !== 'unknown' && !resubmitRejected) return currentResult(duplicate)
     if (duplicate?.state === 'unknown' && mode !== 'retry_ship') return currentResult(duplicate)
-    const request = mode === 'scoped' ? store.publicationRequest(expected.requestId, actor) : null
     if (request?.state === 'consumed') {
       return { status: request.promotion?.state || 'consumed', promotion: request.promotion }
     }
-    const prior = store.latestPromotion(paperId)
-    if (mode === 'owner_publish' && prior?.revisionId === expected.revisionId) {
+    if (!promotingPublic && mode === 'owner_publish' && prior?.revisionId === expected.revisionId) {
+      if (targetVisibility === 'staff' && prior.state === 'published') return staffPublicationResult(prior, duplicate?.id)
       checkPublished(prior)
       return { status: prior?.state || 'consumed', promotion: prior }
     }
     let replacesOperationId = null
     if (mode === 'retry_ship') {
       const reconciliation = await reconcile()
-      if (reconciliation.completed) {
+      if (promotingPublic) {
+        const current = operations.publicPromotionSuccessor(requestedPublic.id)
+        if (current.id === reconciliation.completed || (current.state === 'completed'
+          && closedPromotionSlot(current.host_slot_token, current.id, realpathSync(config.reviewDbPath)))) {
+          return currentResult(current)
+        }
+        if (current.id !== reconciliation.recoverable) throw promotionOperationError('UNKNOWN', current.id)
+        replacesOperationId = current.id
+      }
+      if (!promotingPublic && reconciliation.completed) {
         const completed = operations.get(reconciliation.completed)
-        if (completed.paper_id === paperId && completed.revision_id === expected.revisionId
+        if (completed.expected.intent !== 'promote_public'
+          && completed.paper_id === paperId && completed.revision_id === expected.revisionId
           && completed.promotion_id === prior?.promotionId
+          && (completed.expected.targetVisibility ?? 'public') === targetVisibility
           && completed.outcome?.promotion?.approvalId === expected.approvalId) return currentResult(completed)
       }
-      if (reconciliation.recoverable) {
+      if (!promotingPublic && reconciliation.recoverable) {
         const previous = operations.get(reconciliation.recoverable)
-        if (previous.paper_id !== paperId || previous.promotion_id !== prior?.promotionId
-          || previous.revision_id !== expected.revisionId) throw promotionOperationError('BUSY', previous.id)
+        if (previous.expected.intent === 'promote_public' || previous.paper_id !== paperId || previous.promotion_id !== prior?.promotionId
+          || previous.revision_id !== expected.revisionId
+          || (previous.expected.targetVisibility ?? 'public') !== targetVisibility) throw promotionOperationError('BUSY', previous.id)
         replacesOperationId = previous.id
       }
     }
@@ -280,10 +402,37 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     const nonce = randomUUID(), id = randomUUID()
     try {
       if (!replacesOperationId && reviewCompatibilityBusy()) throw promotionOperationError('BUSY')
+      if (!promotingPublic && mode === 'owner_publish' && targetVisibility === 'staff') {
+        const latest = store.latestPromotion(paperId)
+        if (latest?.revisionId === expected.revisionId && latest.targetVisibility === 'staff'
+          && latest.state === 'published') return staffPublicationResult(latest, duplicate?.id)
+      }
+      if (promotingPublic && !replacesOperationId) {
+        const previous = findPublic()
+        if (previous) return currentResult(operations.publicPromotionSuccessor(previous.id))
+      }
+      // A closed promotion may still own the latest swap after an API crash.
+      // Resolve it under the leader before a new publication can reserve a slot.
+      if (!promotingPublic && !replacesOperationId && mode !== 'retry_ship') cleanupPriorPublicPromotion(paperId)
+      const bank = openPromotionBank(config, { readOnly: true })
+      try {
+        if (promotingPublic) {
+          const current = exactPublicPromotionCurrent(bank, paperId, expected)
+          if (!replacesOperationId && current.visibility !== 'staff') throw promotionOperationError('UNKNOWN')
+        } else assertPaperImportVisibility(bank, paperId, targetVisibility)
+      } finally { bank.close() }
       // Match the exact approval the executor could link, under the same
       // admission lock as rollback and before creating an operation or slot.
       const approvalId = expected.approvalId || request?.approvalId || store.getRevision(expected.revisionId)?.approval?.approvalId
-      if (approvalId) checkPublished(store.promotionForApproval(paperId, approvalId))
+      if (approvalId && !promotingPublic) {
+        const promotion = store.promotionForApproval(paperId, approvalId)
+        if (mode === 'retry_ship' && !replacesOperationId && targetVisibility === 'staff'
+          && promotion?.state === 'published' && promotion.targetVisibility === 'staff'
+          && promotion.revisionId === expected.revisionId && promotion.bundleDigest === expected.bundleDigest) {
+          return staffPublicationResult(promotion, duplicate?.id)
+        }
+        checkPublished(promotion)
+      }
       if (replacesOperationId) {
         const current = inspectPromotionReservation()
         if (current.state !== 'reserved' || current.token !== recoverySlot.token
@@ -301,7 +450,7 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
         mode, actor, expected, requestId: mode === 'scoped' ? expected.requestId : null,
         nonce, slotToken: slot.token, owner, releaseIdentity: config.releaseIdentity,
         deadlineAt: new Date(Date.now() + config.deadlineMs).toISOString(),
-        legacyPromotionId: mode === 'retry_ship' ? prior?.promotionId : null, replacesOperationId })
+        legacyPromotionId: mode === 'retry_ship' && !promotingPublic ? prior?.promotionId : null, replacesOperationId })
       // Keep the host reservation through comparison and supervisor handoff.
       // Interrupted publishing, including legacy rows without an operation,
       // first reconciles its exact target. The publisher guards any new write.
@@ -356,8 +505,28 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
   return {
     rollback: rollbackService.rollback,
     rollbackStatus: rollbackService.rollbackStatus,
-    promote: (paperId, input, actor) => start(paperId, input?.intent, input, actor),
-    promoteOwner: (paperId, revisionId, input, actor) => start(paperId, 'owner_publish', { ...input, revisionId }, actor),
+    async promote(paperId, input, actor) {
+      if (input?.targetVisibility !== undefined && input.targetVisibility !== 'public') {
+        throw Object.assign(new Error('Shipping token only supports public publication'), { status: 403 })
+      }
+      return start(paperId, input?.intent, input, actor)
+    },
+    promoteOwner(paperId, revisionId, input, actor) {
+      if (input?.intent === 'promote_public') {
+        if (input.operationId !== undefined && (typeof input.operationId !== 'string'
+          || !/^[a-f0-9-]{36}$/.test(input.operationId))) {
+          throw Object.assign(new Error('恢复晋级需要原 operationId。'), { status: 400 })
+        }
+        return start(paperId, input.operationId ? 'retry_ship' : 'owner_publish', { ...input, revisionId }, actor)
+      }
+      if (input?.intent !== 'retry_ship') return start(paperId, 'owner_publish', { ...input, revisionId }, actor)
+      const store = getStore()
+      const expected = store.preparePromotionOperation(paperId, 'owner_publish',
+        { ...input, intent: 'publish', revisionId }, actor)
+      const approval = store.getRevision(revisionId)?.approval
+      if (!approval) throw Object.assign(new Error('Retry requires the original approved Candidate'), { status: 409 })
+      return start(paperId, 'retry_ship', { ...approval, intent: 'retry_ship', targetVisibility: expected.targetVisibility }, actor)
+    },
     promoteScoped: (paperId, requestId, secretHash, actor) => start(paperId, 'scoped', { requestId }, actor, secretHash),
     reconcile,
     canCleanup() {

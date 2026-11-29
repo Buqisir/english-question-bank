@@ -71,6 +71,28 @@ function requireOwner(response, context) {
   return false
 }
 
+function ownerCurrentPublications(store, openDatabase, paperId = null) {
+  let db
+  try {
+    db = openDatabase?.({ readOnly: true })
+    if (!db) return {}
+    const rows = db.prepare(`SELECT *
+      FROM canonical_paper_publications WHERE is_current=1 AND (? IS NULL OR paper_id=?)`)
+      .all(paperId, paperId)
+    const counts = new Map()
+    for (const row of rows) counts.set(row.paper_id, (counts.get(row.paper_id) || 0) + 1)
+    const currents = rows.filter(row => counts.get(row.paper_id) === 1).map(row => ({
+      paperId: row.paper_id, versionName: row.version_name, sourceAssetVersion: row.source_asset_version,
+      publicationDigest: row.publication_digest, visibility: Object.hasOwn(row, 'visibility') ? row.visibility : 'public',
+    }))
+    db.close()
+    db = null
+    return { counts, receipts: store.currentPublicationReceipts(currents) }
+  } catch {
+    return {}
+  } finally { db?.close() }
+}
+
 function requireReviewer(response, context) {
   if (
     context.session?.role === 'owner'
@@ -434,7 +456,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       const db = openDatabase({ readOnly: true })
       try {
         const current = getCurrentCanonicalPublication(db, paperId)
-        if (current) {
+        if (current?.visibility === 'public') {
           try { status.currentPublishedReview = store.publishedReview(paperId, current) }
           catch (error) { if (error.code !== 'IMPORT_REVIEW_NOT_FOUND') throw error }
         }
@@ -504,6 +526,9 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       )
     }
     const input = await context.readJsonBody(request, { maxBytes: 20_000 })
+    if (input?.targetVisibility !== undefined && input.targetVisibility !== 'public') {
+      throw reviewError('IMPORT_REVIEW_PROMOTION_VISIBILITY_FORBIDDEN', 'Shipping token only supports public publication', 403)
+    }
     const result = await promotionService.promote(
       decodeURIComponent(match[1]),
       input,
@@ -749,27 +774,11 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   routes.push(defineRoute('GET', /^\/api\/import-reviews$/, route(({ response, context }) => {
     if (!requireOwner(response, context)) return
     const papers = store.listPapers({ includeMetadata: true })
-    const pending = papers.filter(paper => paper.state === 'awaiting_review' && !paper.promotionState)
-    if (pending.length) {
-      let publishedIds
-      try {
-        const db = openDatabase?.({ readOnly: true })
-        if (db) {
-          try {
-            const hasRegistry = db.prepare(`SELECT 1 FROM sqlite_master
-              WHERE type = 'table' AND name = 'canonical_paper_publications'`).get()
-            if (hasRegistry) {
-              publishedIds = new Set(db.prepare(`SELECT paper_id FROM canonical_paper_publications
-                WHERE is_current = 1`).all().map(row => row.paper_id))
-            }
-          } finally { db.close() }
-        }
-      } catch {
-        // The review list remains available when the canonical registry cannot be read.
-        publishedIds = undefined
-      }
-      for (const paper of pending) {
-        paper.hasEarlierPublication = publishedIds?.has(paper.paperId) ?? 'unknown'
+    const { counts, receipts } = ownerCurrentPublications(store, openDatabase)
+    for (const paper of papers) {
+      paper.currentPublication = receipts?.get(paper.paperId) ?? null
+      if (paper.state === 'awaiting_review' && !paper.promotionState) {
+        paper.hasEarlierPublication = counts?.has(paper.paperId) ?? 'unknown'
       }
     }
     context.sendJson(response, 200, { papers })
@@ -807,6 +816,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     )
     context.sendJson(response, result.status === 'publishing' ? 202 : result.status === 'failed' ? 409 : 200, {
       status: result.status, promotion: result.promotion,
+      ...(result.operationId ? { operationId: result.operationId } : {}),
       ...(result.status === 'failed' ? { error: '发布失败，请在 Amp 核实原因；网页不会自动重试。' } : {}),
     })
   })))
@@ -818,7 +828,9 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   }) => {
     if (!requireOwner(response, context)) return
     const paperId = decodeURIComponent(match[1])
-    context.sendJson(response, 200, publicPaperReviewDetail(store, paperId))
+    const detail = publicPaperReviewDetail(store, paperId)
+    const { receipts } = ownerCurrentPublications(store, openDatabase, paperId)
+    context.sendJson(response, 200, { ...detail, currentPublication: receipts?.get(paperId) ?? null })
   })))
 
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/teaching$/, route(({

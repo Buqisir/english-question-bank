@@ -131,6 +131,7 @@
 .ops-review-table :is(th, td):not(:first-child) { white-space: nowrap; }
 .ops-review-table th { font-weight: 600; }
 .ops-review-table td:first-child { width: 42%; }
+.ops-review-table td:first-child small { display: block; }
 .ops-review-table thead,
 .ops-review-status { background: var(--eqb-color-bg); }
 .ops-review-table td { cursor: pointer; }
@@ -174,6 +175,12 @@
 }
 
 .ops-review-toolbar > .eqb-button { justify-self: start; }
+
+/* Override Notice truncation so the refresh instruction stays visible on narrow screens. */
+.ops-review-operation-notice .eqb-notice-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 @media (max-width: 1439.98px) {
   /* Keep the active toggle above PaperBrowsePage's narrow-screen drawer. */

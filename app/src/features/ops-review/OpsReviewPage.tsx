@@ -6,6 +6,7 @@ import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { ArrowLeft } from '../../icons'
 import { Button, ButtonLink } from '../../shared-ui/Button'
 import { ChipToggle } from '../../shared-ui/Chip'
+import { Dialog } from '../../shared-ui/Dialog'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { SelectField, TextAreaField } from '../../shared-ui/Field'
 import { Notice } from '../../shared-ui/Notice'
@@ -39,6 +40,8 @@ const noDraft = () => {}
 const emptyFilters = { year: '', sourceType: '', region: '', status: '', coverage: '' }
 type ListPosition = { view: ListView; query: string; filters: typeof emptyFilters; page: number; top: number; tableLeft: number }
 type PaperRoute = { paperId: string; revisionId: string | null }
+type PublicationTarget = 'staff' | 'public'
+type UnverifiedPublication = { revisionId: string; targetVisibility: PublicationTarget; message: string }
 type AnswerCorrectionChange = { questionId: string; label: string; from: string; to: string; reason: string; withdrawn: boolean }
 type ListeningEdit = { segmentId: string; start: number; before: string; after: string; startSeconds: number;
   endSeconds: number; evidence: Record<string, string>; reason: string }
@@ -61,6 +64,7 @@ function writePaperRoute(route: PaperRoute | null, state: object, method: 'pushS
 const reviewState = (paper: ReviewPaper) => paper.promotionState || paper.state
 const stateName = (state: string) => stateLabels[state] || '未知状态'
 const display = (value: string | number) => value === 'unknown' ? '未知' : value
+const staffVisibilityLabel = '仅管理账号可见'
 const matchesBatch = (paper: ReviewPaper, batch: Batch) => {
   const state = reviewState(paper)
   if (batch === 'returned') return state === 'changes_requested'
@@ -108,13 +112,19 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
   const [notice, setNotice] = useState<string | null>(null)
   const [feedbackKey, setFeedbackKey] = useState<string | null>(null)
   const [publicationBlock, setPublicationBlock] = useState<{ key: string; error: ReviewRequestError }>()
+  const [publicConfirmation, setPublicConfirmation] = useState<string | null>(null)
+  const [publicationBusy, setPublicationBusy] = useState<PublicationTarget | null>(null)
+  const [unverifiedPublications, setUnverifiedPublications] = useState<Record<string, UnverifiedPublication>>({})
   const drafts = useRef(new Map<string, string>())
   const uncertain = useRef(new Set<string>())
   const writing = useRef(false)
+  const publicButton = useRef<HTMLButtonElement>(null)
+  const refreshButton = useRef<HTMLButtonElement>(null)
   const table = useRef<HTMLDivElement>(null)
   const restoreList = useRef(route ? undefined : initialList)
 
   const load = useCallback(async (signal?: AbortSignal) => {
+    if (!writing.current) setPublicConfirmation(null)
     setFresh(false)
     setLoading(true)
     setError('')
@@ -132,6 +142,15 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
       }
       if (discardedDraft) setNotice('待审版本已变化。请查看新版后重新填写反馈。')
       setPapers(next)
+      setUnverifiedPublications(current => {
+        const remaining = { ...current }
+        for (const { paperId, currentPublication } of next) {
+          const pending = current[paperId]
+          if (pending && currentPublication?.revisionId === pending.revisionId
+            && currentPublication.visibility === pending.targetVisibility) delete remaining[paperId]
+        }
+        return remaining
+      })
       setListVersion(version => version + 1)
       uncertain.current.clear()
       setFresh(true)
@@ -155,22 +174,42 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
     setFilters({ ...emptyFilters, sourceType })
   }
 
-  async function mutate(paper: ReviewPaper, url: string, body: object, success: string, method?: 'PATCH') {
-    if (!canWrite || reviewKey(paper) !== selectedKey || writing.current) return
+  async function mutate(paper: ReviewPaper, url: string, body: object, success: string, method?: 'PATCH',
+    publication?: PublicationTarget) {
+    if (!canAct || reviewKey(paper) !== selectedKey || writing.current) return
     writing.current = true
     setBusy(true)
+    setPublicationBusy(publication ?? null)
     setError('')
     setPublicationBlock(undefined)
     setNotice(null)
+    const markUnverified = (detail: string) => {
+      if (!publication) return
+      setUnverifiedPublications(current => ({ ...current, [paper.paperId]: {
+        revisionId: paper.latestRevisionId, targetVisibility: publication,
+        message: `发布结果需核实。请刷新状态，仍未确认时请回 Amp 核实。${detail}`,
+      } }))
+    }
     try {
-      await writeReview(url, body, method)
-      if ('surface' in body) drafts.current.delete(reviewKey(paper))
-      setNotice(success)
+      const result = await writeReview<{ status?: string; operationId?: string }>(url, body, method)
+      if (publication && result.status !== 'published') {
+        markUnverified(result.operationId ? `操作编号 ${result.operationId}。` : '')
+      } else {
+        if ('surface' in body) drafts.current.delete(reviewKey(paper))
+        setNotice(success)
+      }
       await load()
     } catch (failure) {
       if (failure instanceof ReviewRequestError
         && failure.code === 'IMPORT_REVIEW_PUBLICATION_COMPATIBILITY_REJECTED' && failure.compatibility) {
         setPublicationBlock({ key: reviewKey(paper), error: failure })
+      } else if (publication && (!(failure instanceof ReviewRequestError) || (failure.status ?? 500) >= 500
+        || (failure.status ?? 200) < 400 || failure.code === 'IMPORT_REVIEW_PROMOTION_UNKNOWN')) {
+        const operationId = failure instanceof ReviewRequestError ? failure.operationId : undefined
+        markUnverified(operationId ? `操作编号 ${operationId}。` : '')
+      } else if (publication) {
+        uncertain.current.add(paper.paperId)
+        setError(`发布失败。请刷新状态后核实。${(failure as Error).message}`)
       } else {
         uncertain.current.add(paper.paperId)
         setError(`操作结果需核实。${(failure as Error).message} 先刷新状态。若仍在发布中或失败，请回 Amp 处理。`)
@@ -178,6 +217,8 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
     } finally {
       writing.current = false
       setBusy(false)
+      setPublicationBusy(null)
+      if (publication) setPublicConfirmation(null)
     }
   }
 
@@ -221,8 +262,40 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
   }, [correctionsUrl, correctionsKey])
   const correctionState = correctionResult?.key === correctionsKey ? correctionResult : undefined
   const answerChanges = correctionState?.changes
-  const canWrite = Boolean(selected && sameRevision && readyScreenKey === selectedKey && tab === 'screen'
-    && fresh && !busy && !selected.promotionState && !uncertain.current.has(selected.paperId))
+  const current = sameRevision ? selected?.currentPublication : null
+  const staffCurrent = current?.visibility === 'staff' ? current : null
+  const staffIsSelected = selected && staffCurrent?.revisionId === selected.latestRevisionId
+  const publicIsSelected = (current?.visibility === 'public' && selected && current.revisionId === selected.latestRevisionId)
+    || (current === undefined && selected?.promotionState === 'published')
+  const unverifiedPublication = selected && unverifiedPublications[selected.paperId]
+  const canAct = Boolean(selected && sameRevision && readyScreenKey === selectedKey && tab === 'screen'
+    && fresh && !busy && !uncertain.current.has(selected.paperId) && !unverifiedPublication)
+  const canWrite = canAct && !selected?.promotionState
+  const canPublish = canWrite && Boolean(selected && answerChanges && selected.unresolvedCount === 0
+    && ['awaiting_review', 'changes_requested', 'approved'].includes(selected.state))
+  const showStaffPublish = sameRevision && selected && !selected.promotionState
+    && ((current === null && selected.hasEarlierPublication === false)
+      || (staffCurrent?.revisionId && !staffIsSelected))
+  const canPromote = canAct && staffIsSelected && staffCurrent && Boolean(staffCurrent.promotionId
+    && staffCurrent.canonicalPublicationDigest && answerChanges && selected.unresolvedCount === 0
+    && selected.promotionState !== 'publishing' && selected.promotionState !== 'failed')
+  const canPublishPublic = staffIsSelected ? canPromote : !staffCurrent && canPublish && !publicIsSelected
+  const publicKey = JSON.stringify([selectedKey, selected?.rendererBuildId, current])
+  const confirmPublic = Boolean(selected && publicConfirmation === publicKey)
+  const publicationImpact = staffIsSelected ? '本次公开沿用已向管理账号发布的版本。'
+    : current?.visibility === 'public' ? `这一版将替换题库当前的 ${current.versionName} 版。` : ''
+
+  function publish(targetVisibility: PublicationTarget) {
+    if (!selected || (targetVisibility === 'staff' ? !showStaffPublish || !canPublish : !confirmPublic || !canPublishPublic)) return
+    const { bundleDigest, rendererBuildId } = selected
+    const body = targetVisibility === 'public' && staffIsSelected && staffCurrent ? {
+      intent: 'promote_public', bundleDigest, rendererBuildId,
+      sourcePromotionId: staffCurrent.promotionId, versionName: staffCurrent.versionName,
+      canonicalPublicationDigest: staffCurrent.canonicalPublicationDigest,
+    } : { intent: 'publish', targetVisibility, bundleDigest, rendererBuildId }
+    void mutate(selected, `${endpoint(selected)}/revisions/${encodeURIComponent(selected.latestRevisionId)}/publish`,
+      body, '发布请求已处理，请以刷新后的状态为准', undefined, targetVisibility)
+  }
   const onScreenReady = useCallback((ready: boolean) => {
     setReadyScreenKey(current => ready ? selectedKey : current === selectedKey ? null : current)
   }, [selectedKey])
@@ -238,6 +311,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
       setTab('screen')
       setReadyScreenKey(null)
       setFeedbackKey(null)
+      setPublicConfirmation(null)
       setRouteError('')
       if (next) {
         window.scrollTo(0, 0)
@@ -316,6 +390,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
     setReadyScreenKey(null)
     setTab('screen')
     setFeedbackKey(null)
+    setPublicConfirmation(null)
     setRouteError('')
     window.scrollTo(0, 0)
   }
@@ -329,6 +404,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
     setRoute(null)
     setReadyScreenKey(null)
     setFeedbackKey(null)
+    setPublicConfirmation(null)
     setRouteError('')
     window.scrollTo(0, 0)
   }
@@ -336,6 +412,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
   function changeTab(next: Tab) {
     if (next === tab) return
     setReadyScreenKey(null)
+    setPublicConfirmation(null)
     setTab(next)
   }
 
@@ -360,6 +437,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
           <h1>{selected?.paperName ?? '试卷审核'}</h1>
           {selected && <p>R{selected.revisionNumber} · {stateName(reviewState(selected))}
             {selected.hasEarlierPublication === 'unknown' && ' · 发布记录未知'}
+            {staffCurrent && ` · ${staffIsSelected ? '' : '当前发布版 '}${staffCurrent.versionName} · ${staffVisibilityLabel}`}
           </p>}
         </div>
         {selected && <nav className="ops-review-actions" aria-label="预览内容">
@@ -368,22 +446,24 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
           {lectureToggle}
         </nav>}
         <div className="ops-review-actions">
-          <Button onClick={() => void load()} disabled={busy || loading}>刷新状态</Button>
-          {selected?.promotionState === 'published' ? <ButtonLink href={`/?view=paper-browse&paperId=${encodeURIComponent(selected.paperId)}`}>
-            查看已发布
-          </ButtonLink> : selected && <>
+          <Button ref={refreshButton} onClick={() => void load()} disabled={busy || loading}>刷新状态</Button>
+          {selected && (staffCurrent || publicIsSelected) && <ButtonLink
+            href={`/?view=paper-browse&paperId=${encodeURIComponent(selected.paperId)}`}>
+            {staffCurrent ? '打开整卷' : '查看已发布'}
+          </ButtonLink>}
+          {selected && !publicIsSelected && !staffIsSelected &&
             <Button disabled={!canWrite && !(sameRevision && selected.unresolvedCount > 0)}
               onClick={() => setFeedbackKey(feedbackKey === selectedKey ? null : selectedKey)}
-              aria-expanded={feedbackKey === selectedKey}>{selected.unresolvedCount ? '查看反馈' : '退回修改'}</Button>
-            <Button tone="solid" disabled={!canWrite || !answerChanges || selected.unresolvedCount > 0
-              || !['awaiting_review', 'changes_requested', 'approved'].includes(selected.state)}
-              onClick={() => void mutate(selected, `${endpoint(selected)}/revisions/${encodeURIComponent(selected.latestRevisionId)}/publish`,
-                { intent: 'publish', bundleDigest: selected.bundleDigest, rendererBuildId: selected.rendererBuildId },
-                '发布请求已处理，请以列表中的状态为准')}>发布到题库</Button>
-          </>}
+              aria-expanded={feedbackKey === selectedKey}>{selected.unresolvedCount ? '查看反馈' : '退回修改'}</Button>}
+          {showStaffPublish && <Button tone="strong" busy={publicationBusy === 'staff'}
+            disabled={!canPublish && publicationBusy !== 'staff'} onClick={() => publish('staff')}>仅向管理账号发布</Button>}
+          {selected && !publicIsSelected && (!staffCurrent || (fresh && staffIsSelected)) &&
+            <Button ref={publicButton} tone="solid" aria-haspopup="dialog" disabled={!canPublishPublic}
+              onClick={() => setPublicConfirmation(publicKey)}>发布到题库</Button>}
         </div>
       </div>
-      {error && <Notice kind="error">{error}</Notice>}
+      {error && <Notice kind="error" className="ops-review-operation-notice">{error}</Notice>}
+      {unverifiedPublication && <Notice kind="error" className="ops-review-operation-notice">{unverifiedPublication.message}</Notice>}
       {routeError && <Notice kind="error">{routeError}</Notice>}
       {selected && latest && !sameRevision && <Notice kind="info" action={{
         label: '切换查看', onClick: () => showRevision(latest, 'replaceState'),
@@ -392,7 +472,6 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
         {correctionState?.failed && <Notice kind="error">更正记录读取失败。请刷新状态。</Notice>}
         {tab !== 'history' && <AnswerCorrectionSummary changes={answerChanges} />}
         <ListeningCorrectionSummary changes={correctionState?.listeningEdits} />
-        {!selected.promotionState && sameRevision && <small>发布即认可并公开这一版{selected.hasTeachingAnalyses ? '，并认可附带讲解为精选官方参考' : ''}。</small>}
         {selected.hasMediaCandidates && <ButtonLink href="/ops/?view=review">到旧审卷页核对候选图</ButtonLink>}
         {selected.promotionState === 'publishing' && <Notice kind="waiting">服务器正在发布，请刷新查看状态。</Notice>}
         {selected.promotionState === 'failed' && <Notice kind="error">请在 Amp 核实失败原因，保留原发布记录。</Notice>}
@@ -425,6 +504,13 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
         : <ReviewHistory key={`${selectedKey}:${listVersion}`} paper={selected} answerChanges={answerChanges} />
         : !error && !routeError && <Skeleton height={112} />}
     </>}
+    <Dialog open={confirmPublic} onClose={() => setPublicConfirmation(null)} busy={publicationBusy === 'public'}
+      returnFocus={() => publicButton.current?.matches(':enabled') ? publicButton.current : refreshButton.current}
+      title={`发布《${selected?.paperName}》${staffIsSelected ? staffCurrent?.versionName : `R${selected?.revisionNumber}`}？`}
+      description={`普通老师将能在题库中找到并使用这一版。${publicationImpact}${selected?.hasTeachingAnalyses ? '随卷讲解将作为精选官方参考公开。' : ''}`}
+      cancel={{ label: '取消' }}
+      confirm={{ label: '发布到题库', busy: publicationBusy === 'public', disabled: !canPublishPublic && publicationBusy !== 'public',
+        onClick: () => publish('public') }} />
     <Toast message={notice} kind="info" duration={6000} onClose={() => setNotice(null)} />
   </main>
 
@@ -488,7 +574,9 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
                     onClick={() => select(paper)}>
                     <td><button type="button" onClick={event => {
                       event.stopPropagation(); select(paper)
-                    }}>{paper.paperName}</button></td>
+                    }}>{paper.paperName}</button>
+                      {paper.currentPublication?.visibility === 'staff' && <small>{staffVisibilityLabel}</small>}
+                    </td>
                     <td>{display(paper.year)}</td><td>{display(paper.region)}</td><td>{display(paper.sourceType)}</td>
                     {sectionKeys.map(section => <td key={section}>{coverageLabels[paper.analysisCoverage[section]]}</td>)}
                     <td>{paper.unresolvedCount}</td>
@@ -499,7 +587,8 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
           ) : <RowList aria-label={batches[view].title}>
             {pagePapers.map(paper => <Row key={paper.paperId}
               action={{ kind: 'button', label: paper.paperName, onClick: () => select(paper) }}>
-              <div><strong>{paper.paperName}</strong><small>{display(paper.year)} · {display(paper.region)} · {display(paper.sourceType)}</small></div>
+              <div><strong>{paper.paperName}</strong><small>{display(paper.year)} · {display(paper.region)} · {display(paper.sourceType)}
+                {paper.currentPublication?.visibility === 'staff' && ` · ${staffVisibilityLabel}`}</small></div>
             </Row>)}
           </RowList>}
           {pageCount > 1 && <nav className="ops-review-pagination" aria-label="试卷分页">

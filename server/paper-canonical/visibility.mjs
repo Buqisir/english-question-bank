@@ -61,7 +61,12 @@ export function createPublicationReader(db, actor, onStaffRead = () => {}) {
   }
   function sourceHidden(fileRef) {
     const ref = /(?:^|\/)paper-assets\/([^/]+)\/(?:latest|versions\/(v\d+))\//.exec(fileRef || '')
-    return ref && currentPublication(ref[1]).recorded && !resolveReadablePublication(ref[1], ref[2])
+    if (!ref) return false
+    const [, id, version] = ref
+    const current = currentPublication(id)
+    if (!current.recorded) return false
+    const row = resolveReadablePublication(id, version)
+    return !row || (row.visibility === 'staff' && row.version_name !== current.row?.version_name)
   }
   const groupSources = `SELECT g.id, s.file_ref FROM question_groups g JOIN passages p ON p.id = g.passage_id
     JOIN sources s ON s.id = p.source_id`
@@ -112,7 +117,10 @@ export function groupHidden(id) {
 
 export function requireReadablePublication(id, version) {
   const reader = requestPublicationReader()
-  if (reader && !reader.resolveReadablePublication(id, version)) throw publicationNotFound()
+  if (!reader) return null
+  const row = reader.resolveReadablePublication(id, version)
+  if (!row) throw publicationNotFound()
+  return row
 }
 
 function matchesLatestPublication(latest, paperId, row) {
@@ -132,8 +140,8 @@ function matchesLatestPublication(latest, paperId, row) {
 export function committedAssetPaths(root, paperId, row, currentRequest) {
   if (!row) return null
   if (currentRequest && (row.visibility === 'public' || !Object.hasOwn(row, 'visibility'))) {
-    const latest = resolvePaperAssetReadPaths(root, paperId)
-    if (latest.baseDir === path.join(root, paperId, 'latest') && matchesLatestPublication(latest, paperId, row)) return latest
+    const latest = resolvePaperAssetReadPaths(root, paperId, 'latest')
+    if (existsSync(latest.assetPath) && matchesLatestPublication(latest, paperId, row)) return latest
   }
   const version = resolvePaperAssetReadPaths(root, paperId, row.version_name)
   return existsSync(version.baseDir) ? version : null
@@ -181,8 +189,10 @@ export function readCommittedAssetJson(root, paperId, row, relative) {
   catch (error) { if (error.code === 'ENOENT' || error instanceof SyntaxError) return null; throw error }
 }
 
-export function publishedAssetPaths(root, paperId) {
+export function publishedAssetPaths(root, paperId, { indexed = false } = {}) {
   const reader = requestPublicationReader()
-  if (!reader) return resolvePaperAssetReadPaths(root, paperId)
-  return committedAssetPaths(root, paperId, reader.indexedPublication(paperId), true)
+  if (!reader) return resolvePaperAssetReadPaths(root, paperId, null, { scanVersions: false })
+  // Shared search caches apply their request visibility filters to the indexed rows.
+  const row = indexed ? reader.indexedPublication(paperId) : reader.assetPublication(paperId)
+  return committedAssetPaths(root, paperId, row, true)
 }

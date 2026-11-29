@@ -1258,6 +1258,111 @@ export async function verifyPromotionWorkerMatrix({ root, seedDb, ship, scoped, 
       assert.equal(t.rows()[0].state, 'completed')
       assert.equal(t.promotions().length, 1)
     })
+  const staffMessage = { ...ownerMessage, input: { ...owner, targetVisibility: 'staff' } }
+  await trial('soft publication review staff replay waits for exact ACK across Owners',
+    'supervisor-before-outcome', 'gate', async t => {
+      const a = await t.client(), b = await t.client()
+      const crossOwner = { ...staffMessage, actor: 'second-owner' }
+      assert.equal((await b.call({ type: 'cache-prime' })).result?.primed, true)
+      const running = a.call(staffMessage)
+      const gate = await t.checkpoint('supervisor-before-outcome', running, { flow: 'publication', transport: 'ipc' })
+      const [original] = t.rows()
+      assert.equal(gate.pid, original.supervisor_pid)
+      async function expectUnknown(row) {
+        assert.equal(t.slot(row), 'reserved')
+        assert.equal(t.promotions()[0].state, 'published')
+        const replies = await Promise.all([b.call(staffMessage), b.call(crossOwner)])
+        assert.deepEqual(t.rows(), [row])
+        assert.equal(t.slot(row), 'reserved')
+        for (const reply of replies) {
+          assert.equal(reply.code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN', JSON.stringify(replies))
+          assert.equal(reply.operationId, row.id)
+        }
+        const caches = (await b.call({ type: 'cache-consume' })).result
+        assert.deepEqual(caches.invalidations, { similar: 0, facets: 0, availability: 0 })
+      }
+      assert.equal(original.state, 'completed')
+      await expectUnknown(original)
+      process.kill(gate.pid, 'SIGKILL')
+      assert.equal((await running).code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN')
+      const [unknown] = t.rows()
+      assert.equal(unknown.state, 'unknown')
+      await expectUnknown(unknown)
+      t.plan({})
+      await t.recoveryReady(a, unknown, 'completed')
+      const [closed] = t.rows()
+      const outcome = { ...JSON.parse(closed.outcome_json), operationId: original.id }
+      assert.equal(outcome.promotion.targetVisibility, 'staff')
+      assert.deepEqual(outcome.promotion, JSON.parse(original.outcome_json).promotion)
+      const retry = await a.call({ ...staffMessage, input: { ...staffMessage.input, intent: 'retry_ship' } })
+      const sameOwnerReplay = await a.call(staffMessage)
+      const crossOwnerReplay = await b.call(crossOwner)
+      assert.deepEqual(
+        { operations: t.rows().map(row => [row.id, row.state, row.promotion_id]),
+          results: [retry, sameOwnerReplay, crossOwnerReplay].map(reply => [reply.result?.operationId, reply.result?.status, reply.code]) },
+        { operations: [[closed.id, 'completed', closed.promotion_id]],
+          results: Array.from({ length: 3 }, () => [original.id, outcome.status, undefined]) },
+      )
+      for (const replay of [retry, sameOwnerReplay, crossOwnerReplay]) {
+        assert.deepEqual(replay.result, outcome)
+        assert.equal(replay.invalidations, 1)
+      }
+      const caches = (await b.call({ type: 'cache-consume' })).result
+      assert.deepEqual(caches.invalidations, { similar: 1, facets: 1, availability: 1 })
+      assert.deepEqual(caches.refreshed, { similar: true, facets: true, availability: true })
+      assert.deepEqual(t.rows(), [closed])
+    })
+  for (const conflict of [false, true]) {
+    await trial(`soft publication review R2 admission after public slot release ${conflict ? 'preserves conflict' : 'cleans journal'}`,
+      null, null, async t => {
+        const a = await t.client()
+        const staff = await a.call(staffMessage)
+        assert.equal(staff.result?.status, 'published', JSON.stringify(staff))
+        const { promotionId, versionName, canonicalPublicationDigest } = staff.result.promotion
+        t.plan({ 'after-slot-release': 'gate' })
+        const running = a.call({ ...ownerMessage, input: { ...owner, intent: 'promote_public',
+          sourcePromotionId: promotionId, versionName, canonicalPublicationDigest } })
+        const gate = await t.checkpoint('after-slot-release', running, { flow: 'publication', transport: 'ipc' })
+        const [first, published] = t.rows()
+        assert.equal(gate.pid, published.supervisor_pid)
+        assert.equal(published.state, 'completed')
+        assert.equal(t.slot(published), 'closed')
+        const journal = path.join(t.env.QUESTION_BANK_PAPER_ASSET_ROOT, owner.paperId, '.latest-swap.json')
+        const original = JSON.parse(readFileSync(journal, 'utf8'))
+        assert.equal(original.operationId, published.id)
+        a.child.kill('SIGKILL')
+        assert.equal((await running).type, 'exited')
+        process.kill(gate.pid, 'SIGKILL')
+        await t.deadSupervisor(published)
+        assert.equal(t.slot(published), 'closed')
+        assert.deepEqual(JSON.parse(readFileSync(journal, 'utf8')), original)
+        t.plan({})
+        const restarted = await t.client()
+        const next = await restarted.call({ type: 'new-revision', revisionId: owner.revisionId })
+        assert.ok(next.result?.revisionId, JSON.stringify(next))
+        if (conflict) writeFixtureJson(journal, { ...original, identity: { ...original.identity, bundleDigest: 'wrong-bundle' } })
+        const before = readFileSync(journal)
+        const result = await restarted.call({ ...ownerMessage, input: { ...next.result, intent: 'publish' } })
+        const guards = query(t.dbPath, 'SELECT id FROM import_review_shipping_guards WHERE paper_id=?', [owner.paperId])
+        const current = query(t.env.QUESTION_BANK_DB, `SELECT version_name, visibility FROM canonical_paper_publications
+          WHERE paper_id=? AND is_current=1`, [owner.paperId]).map(row => [row.version_name, row.visibility])
+        if (conflict) {
+          assert.equal(result.code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN', JSON.stringify(result))
+          assert.equal(result.operationId, published.id)
+          assert.deepEqual(t.rows(), [first, published])
+          assert.deepEqual(readFileSync(journal), before)
+          assert.deepEqual(current, [['v1', 'public']])
+        } else {
+          assert.equal(result.result?.status, 'published', JSON.stringify(result))
+          assert.equal(result.result.promotion.versionName, 'v2')
+          assert.equal(t.rows().length, 3)
+          assert.equal(existsSync(journal), false)
+          assert.deepEqual(current, [['v2', 'public']])
+        }
+        assert.deepEqual(guards, [])
+        assert.equal(existsSync(path.join(t.directory, 'locks/promotion')), false)
+      })
+  }
   await trial('Owner double click and scoped consumed replay reuse exact durable operation',
     null, null, async t => {
       const a = await t.client(), b = await t.client()
