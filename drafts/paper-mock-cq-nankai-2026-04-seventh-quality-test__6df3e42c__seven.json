@@ -1,0 +1,1041 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices": {
+      "overview": "文章谈怎样经营健康的“社交生态”：朋友相伴有益身心，人们却常忙得顾不上。作者建议平衡独处与交往，多和陌生人搭话，从小互动做起，并沿“沟通阶梯”从线上互动走向当面交流。",
+      "fullTranslationZh": "与朋友相处会带来愉悦感，帮助我们活得更长久、更快乐。当我们感到与人相连时，我们病后恢复得更好，更倾向于养成健康的习惯，感到更安全、压力更小，也更可能向别人伸出援手，更重要的是，也更可能接受别人的帮助。这一切都关乎拥有一个健康的社交生态。然而，有时我们会觉得太忙，没精力去经营。毕竟，维系友谊或结交新朋友都可能很费时间。如果你觉得自己缺少归属感，下面就教你如何增强这一社交生态。\n\n找到愉快的平衡\n\n平衡独处的时间与和他人相处的时间。独处和恢复精力的时间对健康的社交生态至关重要。独处时感到自在，说明你在日常生活中的社交需求正在得到满足。惬意的独处有助于与人建立联系，反之亦然。但愉快的交往需要耗费大量情感能量，我们需要休息时间来给“社交电池”充电。\n\n和公交车上的那位女士聊聊\n\n正是在咖啡馆、火车上这样的日常场所，与陌生人交谈能增进你的幸福感，部分原因是这样的交谈增加了我们的对话次数。质量和数量都很重要。与陌生人频繁互动，与更少的孤独感和更高的生活满意度相关。这些互动只需短短几秒，就能产生价值。\n\n从小处做起\n\n有意义的交往不一定要深度的自我袒露和推心置腹的长谈。花时间叙叙旧、开开玩笑或向某人表达感谢，都会让人感觉良好，并减轻压力和孤独感。从小事开始，能带来更深的联系和亲近感。\n\n了解沟通的阶梯\n\n联系有不同的层次。可以把它想象成爬梯子。最低的一级可能是浏览朋友和家人在社交媒体上发布的内容（并点赞、评论），这是与你在乎的人保持联系的好办法。接下来是在小群里或一对一地发消息。电话和视频通话可以很好地替代失去的面对面交谈，但当面交流位于沟通阶梯的顶端，能培养归属感。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "seven-ls-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:1",
+          "sourceText": "When we feel connected, we recover from illness better, tend to adopt healthier habits, feel safer and less stressed, and are more likely to offer help and, more importantly, accept it.",
+          "displayText": "When we feel connected, we recover from illness better, tend to adopt healthier habits, feel safer and less stressed, and are more likely to offer help and, more importantly, accept it.",
+          "relatedQuestionIds": [],
+          "translationZh": "当我们感到与人相连时，我们病后恢复得更好，更倾向于养成健康的习惯，感到更安全、压力更小，也更可能向别人伸出援手，更重要的是，也更可能接受别人的帮助。",
+          "analysisZh": "主干是主语 we 带四个并列谓语：recover from illness better、tend to adopt healthier habits、feel safer and less stressed，以及最后用 and 连上的 are more likely to ...。句首 When we feel connected 是时间状语从句，交代这些好处在什么情况下出现。第四个谓语里，to 后面又并列了两个动词 offer help 和 accept it（共用 to），more importantly 是插入语，强调“接受帮助”更重要；it 指 help。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 22,
+              "quote": "When we feel connected"
+            },
+            {
+              "start": 24,
+              "end": 34,
+              "quote": "we recover"
+            },
+            {
+              "start": 122,
+              "end": 184,
+              "quote": "are more likely to offer help and, more importantly, accept it"
+            }
+          ]
+        },
+        {
+          "sentenceId": "seven-ls-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:9",
+          "sourceText": "The lowest rung might be looking at what friends and family have posted on social media (and giving likes and comments), which is a good way to keep involved with the people you care about.",
+          "displayText": "The lowest rung might be looking at what friends and family have posted on social media (and giving likes and comments), which is a good way to keep involved with the people you care about.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:40"
+          ],
+          "translationZh": "最低的一级可能是浏览朋友和家人在社交媒体上发布的内容（并点赞、评论），这是与你在乎的人保持联系的好办法。",
+          "analysisZh": "主干是 The lowest rung might be looking at ...：be 后面的动名词短语 looking at ... 作表语，说明最低一级是什么活动；括号里的 giving likes and comments 与 looking at 并列，是同一级里的另一个动作。what friends and family have posted on social media 是 looking at 的宾语从句。逗号后的 which 引导非限制性定语从句，指前面这整件事（看动态并点赞评论），不是只指 social media。the people you care about 省略了关系词，you care about 修饰 people。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 35,
+              "quote": "The lowest rung might be looking at"
+            },
+            {
+              "start": 121,
+              "end": 140,
+              "quote": "which is a good way"
+            },
+            {
+              "start": 163,
+              "end": 188,
+              "quote": "the people you care about"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "开头先讲与人相连的好处，再转到人们常觉得太忙、无暇经营，引出建议；后面四个小标题各给一条做法：平衡独处与交往、和陌生人交谈、从小互动起步、沿沟通阶梯逐级加深联系。",
+        "units": [
+          {
+            "unitId": "unit-intro",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:1"
+            ],
+            "summary": "讲朋友带来的身心好处，转到人们觉得太忙、无暇经营友谊，引出后文的建议。"
+          },
+          {
+            "unitId": "unit-balance",
+            "heading": "Find a happy balance",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:2",
+              "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:3"
+            ],
+            "summary": "说明独处与交往都不可少：独处让人恢复精力，也有助于与人建立联系。"
+          },
+          {
+            "unitId": "unit-strangers",
+            "heading": "Talk to the woman on the bus",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:4",
+              "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:5"
+            ],
+            "summary": "说明在日常场所和陌生人简短交谈也能提升幸福感，交流的质量和数量都重要。"
+          },
+          {
+            "unitId": "unit-small",
+            "heading": "Start small",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:6",
+              "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:7"
+            ],
+            "summary": "说明有意义的互动不必深谈，叙旧、开玩笑、表达感谢这些小事就有好处，还能把关系带深。"
+          },
+          {
+            "unitId": "unit-ladder",
+            "heading": "Discover the communication ladder",
+            "paragraphIds": [
+              "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:8",
+              "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:9"
+            ],
+            "summary": "把联系方式排成阶梯：社交媒体互动、发消息、电话视频，最高一级是当面交流。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "B": {
+          "target": 38,
+          "secondary": 39,
+          "kind": "shadow",
+          "shadowOf": "E",
+          "shared": [
+            "friend"
+          ],
+          "text": "B 是祈使短语，形似小标题 \"Find a happy balance\"，\"Communicate\" 也像在概括第 38 题下一段的交谈。但下一段谈的是 \"talking to strangers\"，B 说的是 friends，对象换了。放进第 39 题也接不上：段尾要回应 \"deep disclosures\"，B 只说常联系，没讲深浅。",
+          "quotes": [
+            "Find a happy balance",
+            "Communicate",
+            "talking to strangers",
+            "friends",
+            "deep disclosures"
+          ]
+        },
+        "G": {
+          "target": 39,
+          "secondary": 38,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "G 的 \"do something fun\" 和第 39 题空前的 \"joke around\" 意思相近，像再补一种做法。但空前两句在讲小互动有什么好处，段尾该就“不必深谈”作结，G 却改用祈使句另提邀请邻居、同事。放进第 38 题也接不上：下一段讲 \"talking to strangers\"，G 请的是熟人。",
+          "quotes": [
+            "do something fun",
+            "joke around",
+            "talking to strangers"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "seven-source",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "seven-translation-zh",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 188,
+              "quote": "与朋友相处会带来愉悦感，帮助我们活得更长久、更快乐。当我们感到与人相连时，我们病后恢复得更好，更倾向于养成健康的习惯，感到更安全、压力更小，也更可能向别人伸出援手，更重要的是，也更可能接受别人的帮助。这一切都关乎拥有一个健康的社交生态。然而，有时我们会觉得太忙，没精力去经营。毕竟，维系友谊或结交新朋友都可能很费时间。如果你觉得自己缺少归属感，下面就教你如何增强这一社交生态。"
+            },
+            {
+              "paragraphId": "zh-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:2"
+              ],
+              "start": 190,
+              "end": 197,
+              "quote": "找到愉快的平衡"
+            },
+            {
+              "paragraphId": "zh-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:3"
+              ],
+              "start": 199,
+              "end": 324,
+              "quote": "平衡独处的时间与和他人相处的时间。独处和恢复精力的时间对健康的社交生态至关重要。独处时感到自在，说明你在日常生活中的社交需求正在得到满足。惬意的独处有助于与人建立联系，反之亦然。但愉快的交往需要耗费大量情感能量，我们需要休息时间来给“社交电池”充电。"
+            },
+            {
+              "paragraphId": "zh-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:4"
+              ],
+              "start": 326,
+              "end": 338,
+              "quote": "和公交车上的那位女士聊聊"
+            },
+            {
+              "paragraphId": "zh-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:5"
+              ],
+              "start": 340,
+              "end": 450,
+              "quote": "正是在咖啡馆、火车上这样的日常场所，与陌生人交谈能增进你的幸福感，部分原因是这样的交谈增加了我们的对话次数。质量和数量都很重要。与陌生人频繁互动，与更少的孤独感和更高的生活满意度相关。这些互动只需短短几秒，就能产生价值。"
+            },
+            {
+              "paragraphId": "zh-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:6"
+              ],
+              "start": 452,
+              "end": 457,
+              "quote": "从小处做起"
+            },
+            {
+              "paragraphId": "zh-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:7"
+              ],
+              "start": 459,
+              "end": 543,
+              "quote": "有意义的交往不一定要深度的自我袒露和推心置腹的长谈。花时间叙叙旧、开开玩笑或向某人表达感谢，都会让人感觉良好，并减轻压力和孤独感。从小事开始，能带来更深的联系和亲近感。"
+            },
+            {
+              "paragraphId": "zh-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:8"
+              ],
+              "start": 545,
+              "end": 552,
+              "quote": "了解沟通的阶梯"
+            },
+            {
+              "paragraphId": "zh-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:9"
+              ],
+              "start": 554,
+              "end": 688,
+              "quote": "联系有不同的层次。可以把它想象成爬梯子。最低的一级可能是浏览朋友和家人在社交媒体上发布的内容（并点赞、评论），这是与你在乎的人保持联系的好办法。接下来是在小群里或一对一地发消息。电话和视频通话可以很好地替代失去的面对面交谈，但当面交流位于沟通阶梯的顶端，能培养归属感。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "seven-completed-p1",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:1",
+            "text": "Being with friends brings a feel-good sensation to help us lead longer happier lives. When we feel connected, we recover from illness better, tend to adopt healthier habits, feel safer and less stressed, and are more likely to offer help and, more importantly, accept it. It’s all about having a healthy social biome. Yet sometimes we can feel too busy to put the effort in. After all, keeping friendships alive or making new ones can be time-consuming If you feel as if you’re missing a sense of belonging, here’s how to boost that social biome."
+          },
+          {
+            "textId": "seven-completed-p3",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:3",
+            "text": "Balance time alone and with others. Solitude and time to recover are absolutely vital to a healthy social biome Feeling comfortable solo is a sign that you are getting your social needs met in everyday life. Contented solitude (独处) facilitates connection and vice versa. But enjoyable interaction takes a lot of emotional energy, and we need downtime to recharge our sociability batteries."
+          },
+          {
+            "textId": "seven-completed-p4",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:4",
+            "text": "Talk to the woman on the bus"
+          },
+          {
+            "textId": "seven-completed-p7",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:7",
+            "text": "Meaningful interactions don’t need to be deep disclosures and heart-to-heart chats. Taking time to catch up, joke around or show appreciation for someone feels good, and lowers stress and loneliness. Beginning with little things allows for deeper connections and a sense of closeness"
+          },
+          {
+            "textId": "seven-completed-p9",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:9",
+            "text": "There are different levels of connection. Think of it like climbing a ladder. The lowest rung might be looking at what friends and family have posted on social media (and giving likes and comments), which is a good way to keep involved with the people you care about. Next comes messaging with small groups or one-on-one Phone and video calls can be a good substitute for lost face-to-face conversations, but in-person connections are at the top of the communication ladder, fostering a sense of belonging."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence-36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:1",
+                "start": 344,
+                "end": 373,
+                "quote": "too busy to put the effort in"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p1",
+                "start": 121,
+                "end": 137,
+                "quote": "有时我们会觉得太忙，没精力去经营"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:3",
+                "start": 0,
+                "end": 34,
+                "quote": "Balance time alone and with others"
+              },
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:3",
+                "start": 43,
+                "end": 67,
+                "quote": "Feeling comfortable solo"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p3",
+                "start": 0,
+                "end": 16,
+                "quote": "平衡独处的时间与和他人相处的时间"
+              },
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p3",
+                "start": 40,
+                "end": 47,
+                "quote": "独处时感到自在"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:5",
+                "start": 67,
+                "end": 87,
+                "quote": "talking to strangers"
+              },
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:5",
+                "start": 33,
+                "end": 61,
+                "quote": "in coffee shops or on trains"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p5",
+                "start": 18,
+                "end": 24,
+                "quote": "与陌生人交谈"
+              },
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p5",
+                "start": 2,
+                "end": 10,
+                "quote": "在咖啡馆、火车上"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:6",
+                "start": 0,
+                "end": 11,
+                "quote": "Start small"
+              },
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:7",
+                "start": 24,
+                "end": 57,
+                "quote": "don’t need to be deep disclosures"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p6",
+                "start": 0,
+                "end": 5,
+                "quote": "从小处做起"
+              },
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p7",
+                "start": 6,
+                "end": 17,
+                "quote": "不一定要深度的自我袒露"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:9",
+                "start": 78,
+                "end": 93,
+                "quote": "The lowest rung"
+              },
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:9",
+                "start": 389,
+                "end": 427,
+                "quote": "at the top of the communication ladder"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p9",
+                "start": 20,
+                "end": 25,
+                "quote": "最低的一级"
+              },
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p9",
+                "start": 117,
+                "end": 126,
+                "quote": "位于沟通阶梯的顶端"
+              }
+            ]
+          },
+          {
+            "annotationId": "insert-36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:36"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:36",
+            "sourceRanges": [
+              {
+                "textId": "seven-completed-p1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:1",
+                "start": 375,
+                "end": 452,
+                "quote": "After all, keeping friendships alive or making new ones can be time-consuming"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p1",
+                "start": 138,
+                "end": 158,
+                "quote": "毕竟，维系友谊或结交新朋友都可能很费时间"
+              }
+            ]
+          },
+          {
+            "annotationId": "insert-37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:37"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:37",
+            "sourceRanges": [
+              {
+                "textId": "seven-completed-p3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:3",
+                "start": 36,
+                "end": 111,
+                "quote": "Solitude and time to recover are absolutely vital to a healthy social biome"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p3",
+                "start": 17,
+                "end": 39,
+                "quote": "独处和恢复精力的时间对健康的社交生态至关重要"
+              }
+            ]
+          },
+          {
+            "annotationId": "insert-38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:38"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:38",
+            "sourceRanges": [
+              {
+                "textId": "seven-completed-p4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:4",
+                "start": 0,
+                "end": 28,
+                "quote": "Talk to the woman on the bus"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p4",
+                "start": 0,
+                "end": 12,
+                "quote": "和公交车上的那位女士聊聊"
+              }
+            ]
+          },
+          {
+            "annotationId": "insert-39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:39"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:39",
+            "sourceRanges": [
+              {
+                "textId": "seven-completed-p7",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:7",
+                "start": 200,
+                "end": 283,
+                "quote": "Beginning with little things allows for deeper connections and a sense of closeness"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p7",
+                "start": 65,
+                "end": 83,
+                "quote": "从小事开始，能带来更深的联系和亲近感"
+              }
+            ]
+          },
+          {
+            "annotationId": "insert-40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:40"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:40",
+            "sourceRanges": [
+              {
+                "textId": "seven-completed-p9",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:9",
+                "start": 268,
+                "end": 320,
+                "quote": "Next comes messaging with small groups or one-on-one"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p9",
+                "start": 72,
+                "end": 88,
+                "quote": "接下来是在小群里或一对一地发消息"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "seven-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:1",
+                "start": 86,
+                "end": 271,
+                "quote": "When we feel connected, we recover from illness better, tend to adopt healthier habits, feel safer and less stressed, and are more likely to offer help and, more importantly, accept it."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p1",
+                "start": 26,
+                "end": 100,
+                "quote": "当我们感到与人相连时，我们病后恢复得更好，更倾向于养成健康的习惯，感到更安全、压力更小，也更可能向别人伸出援手，更重要的是，也更可能接受别人的帮助。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:40"
+            ],
+            "selectedSentenceId": "seven-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "seven-source",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:9",
+                "start": 78,
+                "end": 267,
+                "quote": "The lowest rung might be looking at what friends and family have posted on social media (and giving likes and comments), which is a good way to keep involved with the people you care about."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "seven-translation-zh",
+                "paragraphId": "zh-p9",
+                "start": 20,
+                "end": 72,
+                "quote": "最低的一级可能是浏览朋友和家人在社交媒体上发布的内容（并点赞、评论），这是与你在乎的人保持联系的好办法。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:36": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "too busy to put the effort in",
+        "Being with friends",
+        "a healthy social biome",
+        "missing a sense of belonging"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:1",
+        "beforeQuote": "Yet sometimes we can feel too busy to put the effort in.",
+        "afterQuote": "If you feel as if you’re missing a sense of belonging, here’s how to boost that social biome."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "After all",
+          "signalSide": "option",
+          "targetText": "too busy to put the effort in",
+          "relation": "After all 引出理由，说明空前为什么会觉得太忙、顾不上经营。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "time-consuming",
+          "signalSide": "option",
+          "targetText": "too busy",
+          "relation": "time-consuming 说维系和结交朋友费时间，正好对上空前的 too busy。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "too busy",
+          "signalSide": "context-before",
+          "targetText": "time-consuming",
+          "relation": "空前先摆出“太忙”这个难处，等着下一句交代忙在哪里。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Yet",
+          "signalSide": "context-before",
+          "targetText": "Being with friends brings a feel-good sensation",
+          "relation": "Yet 把话从交友的好处转到难处，答案句接着说这个难处的来由。"
+        }
+      ],
+      "lock": [
+        "too busy",
+        "After all",
+        "time-consuming"
+      ],
+      "find": {
+        "text": "空前 \"too busy to put the effort in\" 说顾不上经营，要接一个理由；只有 E 用 \"After all\" 补原因，\"time-consuming\" 正解释了忙。",
+        "quotes": [
+          "too busy to put the effort in",
+          "After all",
+          "time-consuming"
+        ]
+      },
+      "explain": "开头先讲朋友带来的种种好处，Yet 一转说我们常忙得顾不上；这句替“忙”交代缘由，把难处说实，空后 \"here’s how\" 才顺势引出后文的几条办法。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "too busy to put the effort in",
+            "optionSide": "After all, keeping friendships alive or making new ones can be time-consuming",
+            "relation": "空前说忙得顾不上，选项说维系旧友、结交新友都费时间，给出忙的原因。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "开头先讲朋友带来的种种好处，Yet 一转说我们常忙得顾不上；这句替“忙”交代缘由，把难处说实，空后 \"here’s how\" 才顺势引出后文的几条办法。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:37": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "time alone",
+        "Feeling comfortable solo",
+        "Contented solitude",
+        "downtime to recharge"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:3",
+        "beforeQuote": "Balance time alone and with others.",
+        "afterQuote": "Feeling comfortable solo is a sign that you are getting your social needs met in everyday life. Contented solitude (独处) facilitates connection and vice versa. But enjoyable interaction takes a lot of emotional energy, and we need downtime to recharge our sociability batteries."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Solitude",
+          "signalSide": "option",
+          "targetText": "time alone / solo",
+          "relation": "Solitude 就是空前的 time alone，也是空后 solo 说的独处。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "time to recover",
+          "signalSide": "option",
+          "targetText": "downtime to recharge",
+          "relation": "time to recover 和段末 downtime to recharge 说的都是留时间恢复精力。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "time alone",
+          "signalSide": "context-before",
+          "targetText": "Solitude",
+          "relation": "空前把独处和交往并提，答案句先接住独处这一方。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "solo",
+          "signalSide": "context-after",
+          "targetText": "Solitude",
+          "relation": "空后 Feeling comfortable solo 接着讲独处，说明前一句谈的正是独处。"
+        }
+      ],
+      "lock": [
+        "time alone",
+        "Solitude",
+        "solo"
+      ],
+      "find": {
+        "text": "空前 \"time alone\" 和空后 \"solo\" 都在说独处；七个选项里只有 D 的 \"Solitude\" 谈独处，其余都在讲和人来往。",
+        "quotes": [
+          "time alone",
+          "solo",
+          "Solitude"
+        ]
+      },
+      "explain": "空前一句提出独处与交往要兼顾，这句先替独处一方立论；空后先说独处自在是社交需求被满足的标志，段末再用 \"downtime to recharge\" 呼应这里的恢复时间。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "time alone / Feeling comfortable solo / downtime to recharge",
+            "optionSide": "Solitude and time to recover",
+            "relation": "选项的独处与恢复时间，前接空前的 time alone，后接空后的 solo 和 downtime to recharge。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "空前一句提出独处与交往要兼顾，这句先替独处一方立论；空后先说独处自在是社交需求被满足的标志，段末再用 \"downtime to recharge\" 呼应这里的恢复时间。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:38": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:38",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "talking to strangers",
+        "in coffee shops or on trains",
+        "Frequent interactions with strangers",
+        "only need to take a few seconds"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:4",
+        "beforeQuote": "",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Talk to",
+          "signalSide": "option",
+          "targetText": "talking to strangers",
+          "relation": "Talk to 对上下一段的 talking to strangers，说的是同一个动作。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "on the bus",
+          "signalSide": "option",
+          "targetText": "on trains",
+          "relation": "on the bus 和下一段的 on trains 都是日常出行时遇到陌生人的场所。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "talking to strangers",
+          "signalSide": "context-after",
+          "targetText": "Talk to the woman on the bus",
+          "relation": "下一段一开头就说和陌生人交谈的好处，小标题要概括这件事。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "on trains",
+          "signalSide": "context-after",
+          "targetText": "on the bus",
+          "relation": "下一段举的场所是咖啡馆和火车，和小标题里的公交车同类。"
+        }
+      ],
+      "lock": [
+        "talking to strangers",
+        "on trains",
+        "on the bus"
+      ],
+      "find": {
+        "text": "先跳过，做完后面几段再回来。下一段讲 \"talking to strangers\" \"on trains\"；只有 A 的 \"Talk to\" \"on the bus\" 说的是同陌生人搭话。",
+        "quotes": [
+          "talking to strangers",
+          "on trains",
+          "Talk to",
+          "on the bus"
+        ]
+      },
+      "explain": "小标题拿公交车上一位陌生女士作画面点题；下一段说在咖啡馆、火车上与陌生人交谈能提升幸福感，常与陌生人交流的人更少孤独，几秒钟也有用，全段都在展开这个标题。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "talking to strangers / in coffee shops or on trains",
+            "optionSide": "Talk to the woman on the bus",
+            "relation": "公交车上的那位女士是陌生人，Talk to 对 talking，on the bus 对 on trains。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "小标题拿公交车上一位陌生女士作画面点题；下一段说在咖啡馆、火车上与陌生人交谈能提升幸福感，常与陌生人交流的人更少孤独，几秒钟也有用，全段都在展开这个标题。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "B",
+          "reason": "B 是祈使短语，形似小标题 \"Find a happy balance\"，\"Communicate\" 也像在概括第 38 题下一段的交谈。但下一段谈的是 \"talking to strangers\"，B 说的是 friends，对象换了。放进第 39 题也接不上：段尾要回应 \"deep disclosures\"，B 只说常联系，没讲深浅。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:39": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:39",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.summary",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "Meaningful interactions",
+        "deep disclosures",
+        "heart-to-heart chats",
+        "catch up, joke around or show appreciation"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:7",
+        "beforeQuote": "Meaningful interactions don’t need to be deep disclosures and heart-to-heart chats. Taking time to catch up, joke around or show appreciation for someone feels good, and lowers stress and loneliness.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "little things",
+          "signalSide": "option",
+          "targetText": "catch up, joke around or show appreciation",
+          "relation": "little things 概括空前叙旧、开玩笑、表达感谢这些小互动。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "deeper connections",
+          "signalSide": "option",
+          "targetText": "deep disclosures",
+          "relation": "deeper connections 回应段首的 deep：起点不必深，结果却能更深。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "deep disclosures",
+          "signalSide": "context-before",
+          "targetText": "deeper connections",
+          "relation": "段首说有意义的互动不必是深谈，段尾回到“深”字作结。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "catch up, joke around",
+          "signalSide": "context-before",
+          "targetText": "little things",
+          "relation": "空前列出的叙旧、开玩笑，就是答案句说的 little things。"
+        }
+      ],
+      "lock": [
+        "deep disclosures",
+        "little things",
+        "deeper connections"
+      ],
+      "find": {
+        "text": "段尾要收住全段：空前说有意义的交往不必是 \"deep disclosures\"，F 的 \"little things\" 接住闲聊、开玩笑这些小事，\"deeper connections\" 又回应 deep。",
+        "quotes": [
+          "deep disclosures",
+          "little things",
+          "deeper connections"
+        ]
+      },
+      "explain": "前两句说小互动本身就让人舒服、减压，这句再往前推一步：小事还能把关系带深。全段由此扣回小标题 \"Start small\"，讲清为什么要从小处做起。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "deep disclosures / catch up, joke around or show appreciation",
+            "optionSide": "Beginning with little things allows for deeper connections",
+            "relation": "空前说不必深谈、小互动就有好处，选项把小事和更深的联系连起来作结。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "前两句说小互动本身就让人舒服、减压，这句再往前推一步：小事还能把关系带深。全段由此扣回小标题 \"Start small\"，讲清为什么要从小处做起。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "G",
+          "reason": "G 的 \"do something fun\" 和第 39 题空前的 \"joke around\" 意思相近，像再补一种做法。但空前两句在讲小互动有什么好处，段尾该就“不必深谈”作结，G 却改用祈使句另提邀请邻居、同事。放进第 38 题也接不上：下一段讲 \"talking to strangers\"，G 请的是熟人。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:40": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "climbing a ladder",
+        "The lowest rung",
+        "Phone and video calls",
+        "at the top of the communication ladder"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:seven-choices:9",
+        "beforeQuote": "The lowest rung might be looking at what friends and family have posted on social media (and giving likes and comments), which is a good way to keep involved with the people you care about.",
+        "afterQuote": "Phone and video calls can be a good substitute for lost face-to-face conversations, but in-person connections are at the top of the communication ladder, fostering a sense of belonging."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Next comes",
+          "signalSide": "option",
+          "targetText": "The lowest rung",
+          "relation": "Next comes 按梯子顺序接着最低一级往上数。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "The lowest rung",
+          "signalSide": "context-before",
+          "targetText": "Next comes",
+          "relation": "空前从最低一级讲起，后面要有下一级。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "at the top of the communication ladder",
+          "signalSide": "context-after",
+          "targetText": "Next comes",
+          "relation": "空后已经讲到电话视频和最高一级，中间这一级要由空里补上。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "messaging",
+          "signalSide": "option",
+          "targetText": "Phone and video calls",
+          "relation": "发消息比点赞评论直接，又不如电话视频，正好排在两者之间。"
+        }
+      ],
+      "lock": [
+        "The lowest rung",
+        "Next comes",
+        "at the top"
+      ],
+      "find": {
+        "text": "空前从梯子 \"The lowest rung\" 讲起，空后已到 \"at the top\"，中间缺一级；只有 C 的 \"Next comes\" 接着往上数。",
+        "quotes": [
+          "The lowest rung",
+          "at the top",
+          "Next comes"
+        ]
+      },
+      "explain": "这句给梯子补上第二级：从看动态、点赞评论，到小群或一对一发消息，再到电话视频，最后是当面交流。它承接最低一级，又把话交给空后的电话和视频。",
+      "distractors": [
+        {
+          "label": "F",
+          "text": "F 的 \"Beginning with\" 和 \"deeper connections\" 像在讲由浅入深，但这里在逐级列方式，空后 \"Phone and video calls\" 要求前面也是一级具体方式。",
+          "quotes": [
+            "Beginning with",
+            "deeper connections",
+            "Phone and video calls"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "The lowest rung / Phone and video calls / at the top",
+            "optionSide": "Next comes messaging with small groups or one-on-one",
+            "relation": "选项用 Next comes 排出第二级发消息，夹在最低一级和电话视频之间。"
+          }
+        ],
+        "correctOptionLabel": "C",
+        "fitSummary": "这句给梯子补上第二级：从看动态、点赞评论，到小群或一对一发消息，再到电话视频，最后是当面交流。它承接最低一级，又把话交给空后的电话和视频。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "F",
+          "reason": "F 的 \"Beginning with\" 和 \"deeper connections\" 像在讲由浅入深，但这里在逐级列方式，空后 \"Phone and video calls\" 要求前面也是一级具体方式。"
+        }
+      ]
+    }
+  }
+}

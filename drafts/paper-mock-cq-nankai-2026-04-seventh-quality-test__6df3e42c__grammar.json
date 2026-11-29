@@ -1,0 +1,970 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill": {
+      "overview": "文章介绍食蚜蝇这种“超级传粉者”：它们为大量粮食作物授粉，幼虫捕食蚜虫，易于大规模养殖。西班牙一家公司已大量繁育并运往欧洲农场，食蚜蝇有望助力可持续农业和全球粮食问题。",
+      "fullTranslationZh": "食蚜蝇是促进全球粮食作物生长的秘密武器。这些黄黑相间的小昆虫常被误认作会蜇人的蜜蜂或黄蜂，它们是“超级传粉者”，为世界上近四分之三的粮食作物授粉。与蜜蜂不同，它们不怕下雨，还会飞行数千英里去传播植物物种。\n昆虫专家指出，在某些方面它们可能比蜜蜂或黄蜂更有用。食蚜蝇还能帮助防治害虫。它们幼小的时候以蚜虫为食——蚜虫是一种以植物为食、危害粮食作物的小昆虫。企业也在开发它们的潜力。西班牙公司 PolyFly 每年繁育十亿只食蚜蝇供应给农场，而引入更多这类昆虫对农作物和野生植物都有好处。据报道，食蚜蝇授粉和防治害虫的能力已引起全世界的关注。此外，它们易于大规模养殖，这使它们成为农业的理想帮手。去年，该公司向欧洲各地的农场运送了超过 5 亿只食蚜蝇。凭借独特的优势，食蚜蝇有望在未来的可持续农业中发挥更重要的作用。这反过来又将逐步推动全球粮食问题的解决。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "grammar-ls-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+          "sourceText": "These small, yellow-and-black insects, often __56__ (mistake) for stinging bees or wasps, are “super pollinators (传粉者)” __57__ fertilize nearly three-quarters of the world’s food plants.",
+          "displayText": "These small, yellow-and-black insects, often mistaken for stinging bees or wasps, are “super pollinators (传粉者)” that/which fertilize nearly three-quarters of the world’s food plants.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:56",
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:57"
+          ],
+          "translationZh": "这些黄黑相间的小昆虫常被误认作会蜇人的蜜蜂或黄蜂，它们是“超级传粉者”，为世界上近四分之三的粮食作物授粉。",
+          "analysisZh": "主干是“这些小昆虫是超级传粉者”（These small, yellow-and-black insects … are “super pollinators”），small 和 yellow-and-black 都修饰 insects。两个逗号之间的 often mistaken for stinging bees or wasps 是插在主语和谓语之间的过去分词短语，补充说明这些昆虫常被误认作会蜇人的蜜蜂或黄蜂。句末 that/which 引导的定语从句修饰 super pollinators，从句谓语 fertilize 说明它们为近四分之三的粮食作物授粉。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 37,
+              "quote": "These small, yellow-and-black insects"
+            },
+            {
+              "start": 82,
+              "end": 111,
+              "quote": "are “super pollinators (传粉者)”"
+            },
+            {
+              "start": 39,
+              "end": 80,
+              "quote": "often mistaken for stinging bees or wasps"
+            }
+          ]
+        },
+        {
+          "sentenceId": "grammar-ls-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+          "sourceText": "__62__ is reported that the hoverflies’ ability to pollinate and control pests has drawn worldwide attention.",
+          "displayText": "It is reported that the hoverflies’ ability to pollinate and control pests has drawn worldwide attention.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:62"
+          ],
+          "translationZh": "据报道，食蚜蝇授粉和防治害虫的能力已引起全世界的关注。",
+          "analysisZh": "句首 It 是形式主语，真正的主语是 that 引导的从句，It is reported that … 即“据报道……”。从句的主干是“能力引起了关注”（ability … has drawn worldwide attention）；不定式 to pollinate and control pests 作后置定语修饰 ability，说明是什么能力，其中 pollinate 和 control pests 并列，pests 只是 control 的宾语。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 19,
+              "quote": "It is reported that"
+            },
+            {
+              "start": 20,
+              "end": 74,
+              "quote": "the hoverflies’ ability to pollinate and control pests"
+            },
+            {
+              "start": 75,
+              "end": 104,
+              "quote": "has drawn worldwide attention"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 102,
+              "quote": "食蚜蝇是促进全球粮食作物生长的秘密武器。这些黄黑相间的小昆虫常被误认作会蜇人的蜜蜂或黄蜂，它们是“超级传粉者”，为世界上近四分之三的粮食作物授粉。与蜜蜂不同，它们不怕下雨，还会飞行数千英里去传播植物物种。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2"
+              ],
+              "start": 103,
+              "end": 376,
+              "quote": "昆虫专家指出，在某些方面它们可能比蜜蜂或黄蜂更有用。食蚜蝇还能帮助防治害虫。它们幼小的时候以蚜虫为食——蚜虫是一种以植物为食、危害粮食作物的小昆虫。企业也在开发它们的潜力。西班牙公司 PolyFly 每年繁育十亿只食蚜蝇供应给农场，而引入更多这类昆虫对农作物和野生植物都有好处。据报道，食蚜蝇授粉和防治害虫的能力已引起全世界的关注。此外，它们易于大规模养殖，这使它们成为农业的理想帮手。去年，该公司向欧洲各地的农场运送了超过 5 亿只食蚜蝇。凭借独特的优势，食蚜蝇有望在未来的可持续农业中发挥更重要的作用。这反过来又将逐步推动全球粮食问题的解决。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-1",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+            "text": "Hoverflies are a secret weapon for boosting global food crops. These small, yellow-and-black insects, often mistaken for stinging bees or wasps, are “super pollinators (传粉者)” that/which fertilize nearly three-quarters of the world’s food plants. Unlike bees, they tolerate rain and travel thousands of miles to spread plant species."
+          },
+          {
+            "textId": "done-2",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+            "text": "Insect specialists note they may be more useful than bees or wasps in some respects. Hoverflies also help to control pests. When/While they are young they eat aphids – little insects that feed on plants and damage food crops. Businesses are also tapping into their potential. Spanish firm PolyFly breeds a billion hoverflies yearly to supply farms, and introducing more of these insects could benefit both crops and wild plants. It is reported that the hoverflies’ ability to pollinate and control pests has drawn worldwide attention. What’s more, they are easy to raise on a large scale, making them ideal helpers for agriculture. Last year, the company sent over 500 million hoverflies to farms across Europe. With their unique advantages, hoverflies are expected to play a more important role in sustainable farming in the future. This, in turn, will contribute to solving the global food problem gradually."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 125,
+                "end": 151,
+                "quote": "for stinging bees or wasps"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 35,
+                "end": 44,
+                "quote": "会蜇人的蜜蜂或黄蜂"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:56"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:56",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 108,
+                "end": 116,
+                "quote": "mistaken"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 31,
+                "end": 35,
+                "quote": "被误认作"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 158,
+                "end": 175,
+                "quote": "super pollinators"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 49,
+                "end": 54,
+                "quote": "超级传粉者"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:57"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:57",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 175,
+                "end": 185,
+                "quote": "that/which"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 56,
+                "end": 72,
+                "quote": "为世界上近四分之三的粮食作物授粉"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 286,
+                "end": 311,
+                "quote": "travel thousands of miles"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 88,
+                "end": 94,
+                "quote": "飞行数千英里"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:58"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:58",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 308,
+                "end": 317,
+                "quote": "to spread"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 94,
+                "end": 97,
+                "quote": "去传播"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 131,
+                "end": 145,
+                "quote": "they are young"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 38,
+                "end": 45,
+                "quote": "它们幼小的时候"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:59"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:59",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 124,
+                "end": 134,
+                "quote": "When/While"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 42,
+                "end": 45,
+                "quote": "的时候"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 240,
+                "end": 261,
+                "quote": "are also tapping into"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 76,
+                "end": 80,
+                "quote": "也在开发"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:60"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:60",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 226,
+                "end": 236,
+                "quote": "Businesses"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 74,
+                "end": 76,
+                "quote": "企业"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 300,
+                "end": 327,
+                "quote": "breeds a billion hoverflies"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 102,
+                "end": 110,
+                "quote": "繁育十亿只食蚜蝇"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:61"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:61",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 325,
+                "end": 331,
+                "quote": "yearly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 100,
+                "end": 102,
+                "quote": "每年"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 446,
+                "end": 462,
+                "quote": "is reported that"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 139,
+                "end": 142,
+                "quote": "据报道"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:62"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:62",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 429,
+                "end": 431,
+                "quote": "It"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 139,
+                "end": 142,
+                "quote": "据报道"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 562,
+                "end": 601,
+                "quote": "they are easy to raise on a large scale"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 169,
+                "end": 178,
+                "quote": "它们易于大规模养殖"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:63"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:63",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 589,
+                "end": 595,
+                "quote": "making"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 179,
+                "end": 181,
+                "quote": "这使"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 653,
+                "end": 662,
+                "quote": "Last year"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 193,
+                "end": 195,
+                "quote": "去年"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:64"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:64",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 655,
+                "end": 659,
+                "quote": "sent"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 207,
+                "end": 210,
+                "quote": "运送了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 877,
+                "end": 901,
+                "quote": "turn, will contribute to"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 254,
+                "end": 263,
+                "quote": "反过来又将逐步推动"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:65"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:65",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 840,
+                "end": 842,
+                "quote": "in"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 254,
+                "end": 257,
+                "quote": "反过来"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:56",
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:57"
+            ],
+            "selectedSentenceId": "grammar-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 63,
+                "end": 100,
+                "quote": "These small, yellow-and-black insects"
+              },
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 145,
+                "end": 174,
+                "quote": "are “super pollinators (传粉者)”"
+              },
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 102,
+                "end": 143,
+                "quote": "often mistaken for stinging bees or wasps"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:1",
+                "start": 20,
+                "end": 73,
+                "quote": "这些黄黑相间的小昆虫常被误认作会蜇人的蜜蜂或黄蜂，它们是“超级传粉者”，为世界上近四分之三的粮食作物授粉。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:62"
+            ],
+            "selectedSentenceId": "grammar-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 429,
+                "end": 448,
+                "quote": "It is reported that"
+              },
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 449,
+                "end": 503,
+                "quote": "the hoverflies’ ability to pollinate and control pests"
+              },
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 504,
+                "end": 533,
+                "quote": "has drawn worldwide attention"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:grammar-fill:2",
+                "start": 139,
+                "end": 166,
+                "quote": "据报道，食蚜蝇授粉和防治害虫的能力已引起全世界的关注。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:56": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "mistake",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "mistaken",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "空格所在的短语插在主语（These small, yellow-and-black insects）和谓语（are）之间，补充说明这些昆虫，可改写成定语从句（which are often mistaken for …），作后置定语。昆虫是被人误认作蜜蜂或黄蜂的，与 mistake 是被动关系，用过去分词；mistake 的过去分词是不规则的（mistaken）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "These small, yellow-and-black insects",
+          "signalSide": "passage",
+          "relation": "分词短语修饰的是这些昆虫，昆虫是“被误认”的一方。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "for stinging bees or wasps",
+          "signalSide": "passage",
+          "relation": "介词 for 引出误认成的对象，构成“把……误认作……”。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:57": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:57",
+      "blankNo": 57,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "that/which",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-subject",
+        "features": [
+          "thing",
+          "restrictive"
+        ]
+      },
+      "reason": "空格引导定语从句，修饰先行词“超级传粉者”（super pollinators），从句里 fertilize 是谓语，缺的是主语。先行词指这些昆虫，是物，所以用关系代词（that 或 which）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "super pollinators",
+          "signalSide": "passage",
+          "relation": "先行词指昆虫，是物，关系代词在从句中作主语。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "fertilize nearly three-quarters of the world’s food plants",
+          "signalSide": "passage",
+          "relation": "从句有谓语和宾语，只缺主语。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:58": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "spread",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to spread",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-purpose",
+        "features": []
+      },
+      "reason": "谓语（travel thousands of miles）已经完整，空格说明它们长途飞行是为了做什么，作目的状语，用不定式（to spread）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "travel thousands of miles",
+          "signalSide": "passage",
+          "relation": "谓语之后补充飞行的目的，用不定式表目的。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:59": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:59",
+      "blankNo": 59,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.adverbial-clause",
+      "answer": "When/While",
+      "role": null,
+      "similarityProfile": {
+        "route": "time",
+        "features": []
+      },
+      "reason": "空格连接两个完整的分句（they are young 和 they eat aphids），前一个说明后一个发生的时间，需要表示“在……的时候”的从属连词（When 或 While）；放在句首要大写。",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "they are young",
+          "signalSide": "passage",
+          "relation": "从句主谓完整，只缺连接词，用来交代时间。"
+        },
+        {
+          "type": "connector",
+          "signalText": "they eat aphids",
+          "signalSide": "passage",
+          "relation": "主句说明它们这时吃蚜虫，前面的从句是时间状语。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:60": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "business",
+      "facetKey": "grammar-fill.given.noun.number",
+      "answer": "Businesses",
+      "role": null,
+      "similarityProfile": {
+        "route": "sentence-number-agreement",
+        "features": []
+      },
+      "reason": "空格作句子的主语，谓语是复数形式（are also tapping into）。business 在这里指企业，是可数名词，与复数谓语一致要用复数，句首大写（Businesses）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "are also tapping into",
+          "signalSide": "passage",
+          "relation": "谓语用 are，主语必须是复数。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:61": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "year",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "answer": "yearly",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格修饰谓语（breeds a billion hoverflies），说明繁育的频率，需要副词。名词 year 加后缀 -ly 构成 yearly，这个词既能作形容词也能作副词，这里作副词，意为“每年”。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "breeds a billion hoverflies",
+          "signalSide": "passage",
+          "relation": "空格修饰繁育这个动作，说明多久一次。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:62": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:62",
+      "blankNo": 62,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.pronoun",
+      "answer": "It",
+      "role": null,
+      "similarityProfile": {
+        "route": "formal-subject-it",
+        "features": []
+      },
+      "reason": "空格作句子的形式主语，真正的主语是后面的 that 从句（that the hoverflies’ ability … has drawn worldwide attention），句型 It is reported that … 表示“据报道”；放在句首要大写（It）。",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "is reported that",
+          "signalSide": "passage",
+          "relation": "谓语后接 that 从句，从句是真正的主语，句首需要形式主语。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:63": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:63",
+      "blankNo": 63,
+      "blankType": "given",
+      "hint": "make",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "making",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-active",
+        "features": []
+      },
+      "reason": "逗号前的分句（they are easy to raise on a large scale）已经完整，空格所在短语说明由此带来的结果，作结果状语。易于大规模养殖这件事使它们成为理想帮手，是主动关系，用现在分词（making）。",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "they are easy to raise on a large scale",
+          "signalSide": "passage",
+          "relation": "前面的分句完整，后面不能再接谓语，用分词短语表结果。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "them ideal helpers",
+          "signalSide": "passage",
+          "relation": "make 后接宾语和补足语，“使它们成为理想帮手”。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:64": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "send",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "sent",
+      "role": null,
+      "similarityProfile": {
+        "route": "past-explicit-time",
+        "features": []
+      },
+      "reason": "空格是句子的谓语，主语是该公司（the company）。时间状语（Last year）表明是过去发生的事，用一般过去时；send 的过去式不规则（sent）。",
+      "evidence": [
+        {
+          "type": "time-marker",
+          "signalText": "Last year",
+          "signalSide": "passage",
+          "relation": "明确的过去时间，谓语用一般过去时。"
+        },
+        {
+          "type": "subject",
+          "signalText": "the company",
+          "signalSide": "passage",
+          "relation": "主语是公司，由它主动运送食蚜蝇。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:65": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:65",
+      "blankNo": 65,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "in",
+      "role": null,
+      "similarityProfile": {
+        "route": "fixed-collocation",
+        "features": []
+      },
+      "reason": "空格和 turn 组成插入语，夹在主语（This）和谓语（will contribute）之间，说明上一句的作用会接着带来下一步的结果。表示“反过来、进而”用介词短语（in turn）。",
+      "evidence": [
+        {
+          "type": "collocation",
+          "signalText": "turn, will contribute to",
+          "signalSide": "passage",
+          "relation": "与 turn 组成插入语 in turn，表示由此进一步带来结果。"
+        }
+      ]
+    }
+  }
+}

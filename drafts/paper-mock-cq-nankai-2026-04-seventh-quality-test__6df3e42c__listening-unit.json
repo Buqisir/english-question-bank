@@ -1,0 +1,1175 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "M: You enjoy reading detective novels so much, so why don’t you try writing an original one by yourself?\nW: I’ve tried, but crime authors need to be good at creating complicated plots. That’s not really my strength as a writer. (1) My talent is in writing characters and relationships.",
+      "translationZh": "男：你那么喜欢读侦探小说，为什么不自己试着写一部原创的呢？\n女：我试过，可是犯罪小说作家得擅长编织复杂的情节。那其实不是我写作的强项。我的天赋在于刻画人物和人物关系。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "小说"
+      },
+      "summaryZh": "男士建议爱读侦探小说的女士自己写一部，女士说起自己写作上擅长和不擅长的地方。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "你那么喜欢读侦探小说，为什么不自己试着写一部原创的呢？"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "我试过，可是犯罪小说作家得擅长编织复杂的情节。"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "那其实不是我写作的强项。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "我的天赋在于刻画人物和人物关系。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "M: Have you heard that the local government has decided to turn the old golf course into a nature reserve? (2) Great news for wildlife!\nW: Yeah, I heard about it at the meeting yesterday! They’re also planning to add some cycle paths.\nM: Oh, fantastic!",
+      "translationZh": "男：你听说了吗？当地政府决定把那座旧高尔夫球场改成自然保护区。对野生动物来说真是好消息！\n女：是啊，我昨天开会时听说了！他们还打算修几条自行车道。\n男：哦，太棒了！",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "环境保护",
+        "subtopic": "人与环境"
+      },
+      "summaryZh": "男士和女士谈起当地政府对旧高尔夫球场作出的新决定，女士说她昨天在会上也听说了。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "你听说了吗？当地政府决定把那座旧高尔夫球场改成自然保护区。"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "对野生动物来说真是好消息！"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "是啊，我昨天开会时听说了！"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "他们还打算修几条自行车道。"
+        },
+        {
+          "id": "listening-text-2:5",
+          "zh": "哦，太棒了！"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "M: Hi, Olivia. All the equipment is set up in the music studio, so we’re ready to start recording as soon as you arrive!\nW: Great! Can you give me 10 minutes to finish my tea and warm up my voice? (3)\nM: No problem.",
+      "translationZh": "男：嗨，奥利维娅。音乐录音室里的设备都装好了，你一到我们就可以开始录了！\n女：太好了！能给我十分钟喝完茶、开开嗓吗？\n男：没问题。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "音乐领域的概况及其发展"
+      },
+      "summaryZh": "男士告诉奥利维娅录音室的设备已经装好，女士请他稍等一会儿再开始。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "嗨，奥利维娅。"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "音乐录音室里的设备都装好了，你一到我们就可以开始录了！"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "太好了！"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "能给我十分钟喝完茶、开开嗓吗？"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "没问题。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "W: Joanna suggested a place right near the subway station for dinner. Oh look, there it is! She said it’s popular with the crowd who are going to the theater, because they serve you quickly.\nM: Okay, good. We just have an hour until the show starts! (4)",
+      "translationZh": "女：乔安娜推荐了地铁站旁边的一家餐馆吃晚饭。哦，看，就在那儿！她说要去剧院看戏的人很喜欢这家，因为上菜快。\n男：好，那就好。离演出开始只剩一个小时了！",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "两人在地铁站附近找到乔安娜推荐的一家餐馆，又说起之后要去看演出。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "乔安娜推荐了地铁站旁边的一家餐馆吃晚饭。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "哦，看，就在那儿！"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "她说要去剧院看戏的人很喜欢这家，因为上菜快。"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "好，那就好。"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "离演出开始只剩一个小时了！"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: When you come to collect your certificate tomorrow, you need to prove your identity.\nM: Okay. What kind of proof do you accept?\nW: Something with your photo and address on it, like your ID card or driver’s license. (5)",
+      "translationZh": "女：你明天来领证书时，需要证明你的身份。\n男：好的。你们接受哪种证明？\n女：上面有你的照片和地址的证件，比如身份证或驾照。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士告诉男士明天来领证书时的要求，男士询问对方接受哪些证明。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "你明天来领证书时，需要证明你的身份。"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "你们接受哪种证明？"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "上面有你的照片和地址的证件，比如身份证或驾照。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "M: A round-the-world trip. That sounds so exciting!\nW: Yes, I can’t wait! I’ve always wanted to travel, but never had time. Now I’m retired and free to do it. I will fly to Sydney on the 26th of April. I’m going to spend three weeks in Australia. Then I’ll spare a couple of weeks touring Japan by train.\nM: Wonderful!\nW: I’ve booked a boat trip. It will leave from Osaka, Japan on the 1st of June and the destination is Shanghai, China. (7)\nM: A boat?!\nW: Yeah! It takes two days, (7) but I think it would be fun! I’m going to stay in China until the 1st of July. There’s just so much to see!",
+      "translationZh": "男：环球旅行。听起来太令人兴奋了！\n女：是啊，我都等不及了！我一直想去旅行，可总是没时间。现在我退休了，可以自由地去了。我 4 月 26 日飞往悉尼，打算在澳大利亚待三周。然后我会抽出几周时间坐火车游览日本。\n男：太好了！\n女：我订了一趟船票。船 6 月 1 日从日本大阪出发，目的地是中国上海。\n男：坐船？！\n女：是啊！要走两天，不过我觉得会很有意思！我打算在中国一直待到 7 月 1 日。那里值得看的东西太多了！",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "退休的女士向男士介绍自己的环球旅行计划，说了各段行程的时间和交通方式。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "环球旅行。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "听起来太令人兴奋了！"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "是啊，我都等不及了！"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "我一直想去旅行，可总是没时间。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "现在我退休了，可以自由地去了。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "我 4 月 26 日飞往悉尼。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "我打算在澳大利亚待三周。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "然后我会抽出几周时间坐火车游览日本。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "太好了！"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "我订了一趟船票。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "船 6 月 1 日从日本大阪出发，目的地是中国上海。"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "坐船？！"
+        },
+        {
+          "id": "listening-text-6:13",
+          "zh": "是啊！"
+        },
+        {
+          "id": "listening-text-6:14",
+          "zh": "要走两天，不过我觉得会很有意思！"
+        },
+        {
+          "id": "listening-text-6:15",
+          "zh": "我打算在中国一直待到 7 月 1 日。"
+        },
+        {
+          "id": "listening-text-6:16",
+          "zh": "那里值得看的东西太多了！"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9"
+      ],
+      "transcript": "W: It’s a shame that you didn’t get the project.\nM: Thanks. I was quite annoyed at first. I’ve been working late recently. Meanwhile, Alan is off work as usual but still got the task. (8) (9)\nW: Yes, I’ve noticed how hard you’ve been working.\nM: Well, honestly, that may have been my mistake.\nW: What do you mean?\nM: Well, when I spoke to the boss about her decision, she mentioned how efficient and productive Alan is. So, I watched him at work for a few days, and I found it’s true. (8)\nW: Really?\nM: Yeah. When he’s working, he’s really focused. And he doesn’t get tired or make silly mistakes because he is always energetic and smart.\nW: Right...\nM: So, I’ve decided to follow his example in the future. I need to learn to work wisely! (9)\nW: Great attitude!",
+      "translationZh": "女：你没拿到那个项目，真遗憾。\n男：谢谢。我一开始挺恼火的。我最近一直加班到很晚。可艾伦照常按时下班，却还是拿到了这项任务。\n女：是啊，我注意到你一直很拼。\n男：嗯，说实话，这可能正是我的错。\n女：什么意思？\n男：嗯，我找老板谈她的决定时，她提到艾伦效率多高、成果多丰富。于是我观察了他几天工作，发现确实如此。\n女：真的吗？\n男：是啊。他工作时非常专注。而且他总是精力充沛、头脑灵活，所以不会累，也不犯低级错误。\n女：这样啊……\n男：所以我决定以后向他学习。我得学会聪明地工作！\n女：这个态度很好！",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "正确的人生态度"
+      },
+      "summaryZh": "男士没有拿到项目，和女士谈起同事艾伦得到这项任务的事，以及自己之后的想法。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "你没拿到那个项目，真遗憾。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "谢谢。"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "我一开始挺恼火的。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "我最近一直加班到很晚。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "可艾伦照常按时下班，却还是拿到了这项任务。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "是啊，我注意到你一直很拼。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "嗯，说实话，这可能正是我的错。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "什么意思？"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "嗯，我找老板谈她的决定时，她提到艾伦效率多高、成果多丰富。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "于是我观察了他几天工作，发现确实如此。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "真的吗？"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "是啊。"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "他工作时非常专注。"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "而且他总是精力充沛、头脑灵活，所以不会累，也不犯低级错误。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "这样啊……"
+        },
+        {
+          "id": "listening-text-7:16",
+          "zh": "所以我决定以后向他学习。"
+        },
+        {
+          "id": "listening-text-7:17",
+          "zh": "我得学会聪明地工作！"
+        },
+        {
+          "id": "listening-text-7:18",
+          "zh": "这个态度很好！"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:10",
+        "question:listening:11",
+        "question:listening:12"
+      ],
+      "transcript": "W: Hey, look what Mom found! It’s full of pictures from when we were little. (11)\nM: Oh, no! What did we look like? (11)\nW: Look, here’s one of us in our Christmas play costumes... Look! It’s Gordon! (11)\nM: Oh, he was just a baby! He was a great dog, wasn’t he?\nW: Absolutely! Humans’ best friend.\nM: I miss him. When I finally move out of Mom and Dad’s place, I’d love to get a dog.\nW: I’ve definitely thought about it too.\nM: Well, why don’t you keep one?\nW: It’s not as easy as that.\nM: Why? Your apartment building allows keeping pets. I’ve seen some of your neighbors with dogs. And you don’t need to buy an expensive dog. You could get one free from a shelter.\nW: I know. But keeping dogs needs a lot of time and attention, and I’m always busy working. (12) The dog would get lonely.\nM: I guess so...\nW: Besides, I love traveling overseas, and it’s not easy to go abroad with a dog. But maybe I’ll get one in a few years, when I settle down and get married. (12)",
+      "translationZh": "女：嘿，看看妈妈找到了什么！里面全是我们小时候的照片。\n男：哦，不会吧！我们那时候长什么样？\n女：看，这张是我们穿着圣诞剧演出服的……看！是戈登！\n男：哦，那时它还只是只小狗崽！它是条好狗，对吧？\n女：当然！人类最好的朋友。\n男：我想它了。等我终于从爸妈家搬出去，我很想养条狗。\n女：我也确实想过。\n男：那你为什么不养一条呢？\n女：没那么简单。\n男：为什么？你住的公寓楼允许养宠物。我见过你的一些邻居养狗。而且你不用买很贵的狗，可以从收容所免费领养一条。\n女：我知道。可是养狗需要很多时间和精力，而我总是忙着工作。狗会孤单的。\n男：也是……\n女：再说，我喜欢出国旅行，带着狗出国可不容易。不过也许过几年等我安定下来、结了婚，我会养一条。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "两人看着妈妈翻出的旧物回忆童年和家里的老狗，又聊到各自以后养狗的打算。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "嘿，看看妈妈找到了什么！"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "里面全是我们小时候的照片。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "哦，不会吧！"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "我们那时候长什么样？"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "看，这张是我们穿着圣诞剧演出服的……"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "看！"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "是戈登！"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "哦，那时它还只是只小狗崽！"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "它是条好狗，对吧？"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "当然！"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "人类最好的朋友。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "我想它了。"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "等我终于从爸妈家搬出去，我很想养条狗。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "我也确实想过。"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "那你为什么不养一条呢？"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "没那么简单。"
+        },
+        {
+          "id": "listening-text-8:17",
+          "zh": "为什么？"
+        },
+        {
+          "id": "listening-text-8:18",
+          "zh": "你住的公寓楼允许养宠物。"
+        },
+        {
+          "id": "listening-text-8:19",
+          "zh": "我见过你的一些邻居养狗。"
+        },
+        {
+          "id": "listening-text-8:20",
+          "zh": "而且你不用买很贵的狗。"
+        },
+        {
+          "id": "listening-text-8:21",
+          "zh": "你可以从收容所免费领养一条。"
+        },
+        {
+          "id": "listening-text-8:22",
+          "zh": "我知道。"
+        },
+        {
+          "id": "listening-text-8:23",
+          "zh": "可是养狗需要很多时间和精力，而我总是忙着工作。"
+        },
+        {
+          "id": "listening-text-8:24",
+          "zh": "狗会孤单的。"
+        },
+        {
+          "id": "listening-text-8:25",
+          "zh": "也是……"
+        },
+        {
+          "id": "listening-text-8:26",
+          "zh": "再说，我喜欢出国旅行，带着狗出国可不容易。"
+        },
+        {
+          "id": "listening-text-8:27",
+          "zh": "不过也许过几年等我安定下来、结了婚，我会养一条。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:13",
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: Hi, Jack. I’ve finished the report you need. I’ve just emailed it over to you.\nM: Seriously? How have you managed that? It’s only 9:30 a.m.!\nW: I was awake half the night to take care of my son. He had a bad cough. (13)\nM: Oh dear. I’m sorry to hear that.\nW: He fell asleep again at around 5:00 a.m., but I woke up soon later. I thought I might as well get some work done. (14)\nM: Well, that’s really helpful, thanks. It gives me plenty of time to look at the figures before my presentation. (16)\nW: No problem! I’m not sure how much more work I’ll be able to do today. I expect my son will stay home from school.\nM: It’s fine. The report is your big task today, right?\nW: Yes. I have a phone call with the Japanese customer, but I can probably move that to next week.\nM: Oh, no worries... I’ll ask David to cover for you. (15)\nW: Really? Oh, that would be great. Thanks.\nM: No problem. I’ll text him now and let him know. (15) You try to get some rest, okay?\nW: Okay. Good luck for tomorrow’s presentation! (16)\nM: Thanks. Do you think you'll be back for the meeting with the boss on Wednesday?\nW: Yes. I expect so.",
+      "translationZh": "女：嗨，杰克。你要的报告我写完了，刚用邮件发给你。\n男：真的吗？你怎么做到的？现在才上午九点半！\n女：我半夜没睡，照顾我儿子。他咳得很厉害。\n男：哎呀，真遗憾。\n女：他凌晨五点左右又睡着了，可我没多久就醒了。我想干脆做点工作吧。\n男：嗯，这真帮了大忙，谢谢。这样我在做展示之前就有充足的时间看看那些数据了。\n女：不客气！我不确定今天还能做多少工作。我估计儿子得在家休息，不去上学了。\n男：没关系。报告就是你今天的大任务，对吧？\n女：是的。我还要和那位日本客户通个电话，不过大概可以挪到下周。\n男：哦，别担心……我让大卫替你打。\n女：真的吗？哦，那太好了。谢谢。\n男：不客气。我现在就给他发短信告诉他。你好好休息一下，好吗？\n女：好的。祝你明天的展示顺利！\n男：谢谢。你觉得周三和老板开会时你能回来吗？\n女：能，我想可以。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "合作"
+      },
+      "summaryZh": "女士一早把报告发给同事杰克，两人谈起她家里的情况和接下来的工作安排。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "嗨，杰克。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "你要的报告我写完了。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "我刚用邮件发给你了。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "真的吗？"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "你怎么做到的？"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "现在才上午九点半！"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "我半夜没睡，照顾我儿子。"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "他咳得很厉害。"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "哎呀。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "真遗憾。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "他凌晨五点左右又睡着了，可我没多久就醒了。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "我想干脆做点工作吧。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "嗯，这真帮了大忙，谢谢。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "这样我在做展示之前就有充足的时间看看那些数据了。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "不客气！"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "我不确定今天还能做多少工作。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "我估计儿子得在家休息，不去上学了。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "没关系。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "报告就是你今天的大任务，对吧？"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "是的。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "我还要和那位日本客户通个电话，不过大概可以挪到下周。"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "哦，别担心……"
+        },
+        {
+          "id": "listening-text-9:23",
+          "zh": "我让大卫替你打。"
+        },
+        {
+          "id": "listening-text-9:24",
+          "zh": "真的吗？"
+        },
+        {
+          "id": "listening-text-9:25",
+          "zh": "哦，那太好了。"
+        },
+        {
+          "id": "listening-text-9:26",
+          "zh": "谢谢。"
+        },
+        {
+          "id": "listening-text-9:27",
+          "zh": "不客气。"
+        },
+        {
+          "id": "listening-text-9:28",
+          "zh": "我现在就给他发短信告诉他。"
+        },
+        {
+          "id": "listening-text-9:29",
+          "zh": "你好好休息一下，好吗？"
+        },
+        {
+          "id": "listening-text-9:30",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-9:31",
+          "zh": "祝你明天的展示顺利！"
+        },
+        {
+          "id": "listening-text-9:32",
+          "zh": "谢谢。"
+        },
+        {
+          "id": "listening-text-9:33",
+          "zh": "你觉得周三和老板开会时你能回来吗？"
+        },
+        {
+          "id": "listening-text-9:34",
+          "zh": "能。"
+        },
+        {
+          "id": "listening-text-9:35",
+          "zh": "我想可以。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "I saw my first wuxia film eight years ago, at the age of 12. (17) Since then, this form of traditional Chinese stories has had a huge impact on me. I was a pretty nervous person as a child, (18) but wuxia heroes encouraged me to be brave and to do what’s right. I particularly love the novels, although I enjoy the movies too. I love the stories that are inspired by real historical people and events. During China’s Warring States period, many skilled warriors (战士) traveled around the country, seeking adventures, employment or honorable causes. They were the real bases of today’s wuxia heroes. Those people came from many different backgrounds. Historical documents and stories described them as being anyone from wealthy princes and government officials to simple farmers and poets. Most of the heroes also seem to have come from northern China, (19) where the culture focused on freedom and military principles. While this kind of culture died out after the Warring States period, they remained a popular subject in literature, particularly during the Ming and Qing dynasties. Though their stories have no doubt been changed over the years, the idea of wuxia has left a lasting impact on Chinese culture and stories.",
+      "translationZh": "八年前，12 岁的我看了人生第一部武侠电影。从那以后，这种中国传统故事形式就对我产生了巨大的影响。我小时候是个很容易紧张的人，但武侠英雄鼓励我勇敢起来，去做正确的事。我特别喜欢武侠小说，不过也爱看武侠电影。我喜欢那些取材于真实历史人物和事件的故事。中国战国时期，许多武艺高强的战士游走四方，寻求冒险、谋求差事或追求光荣的事业。他们就是今天武侠英雄的真实原型。这些人出身各不相同。史书和故事中，他们有的是富有的王公贵族和朝廷官员，有的是普通的农夫和诗人。大多数英雄似乎还来自中国北方，那里的文化崇尚自由和军事准则。虽然这种文化在战国之后消失了，他们却一直是文学中受欢迎的题材，在明清两代尤其如此。尽管多年来他们的故事无疑被改动过，武侠的理念却给中国文化和中国故事留下了持久的影响。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "历史、社会与文化",
+        "subtopic": "文化渊源"
+      },
+      "summaryZh": "说话人讲自己接触武侠作品的经历，并介绍武侠英雄的历史来源和它在文学中的流传。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "八年前，12 岁的我看了人生第一部武侠电影。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "从那以后，这种中国传统故事形式就对我产生了巨大的影响。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "我小时候是个很容易紧张的人，但武侠英雄鼓励我勇敢起来，去做正确的事。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "我特别喜欢武侠小说，不过也爱看武侠电影。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "我喜欢那些取材于真实历史人物和事件的故事。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "中国战国时期，许多武艺高强的战士游走四方，寻求冒险、谋求差事或追求光荣的事业。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "他们就是今天武侠英雄的真实原型。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "这些人出身各不相同。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "史书和故事中，他们有的是富有的王公贵族和朝廷官员，有的是普通的农夫和诗人。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "大多数英雄似乎还来自中国北方，那里的文化崇尚自由和军事准则。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "虽然这种文化在战国之后消失了，他们却一直是文学中受欢迎的题材，在明清两代尤其如此。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "尽管多年来他们的故事无疑被改动过，武侠的理念却给中国文化和中国故事留下了持久的影响。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "女士不擅长什么？",
+      "optionTranslationsZh": {
+        "A": "塑造真实的人物关系。",
+        "B": "编造典型的人物。",
+        "C": "构思复杂的故事。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’ve tried, but crime authors need to be good at creating complicated plots."
+      },
+      "reasonZh": "女士说犯罪小说作家要擅长编复杂情节（creating complicated plots），紧接着说那不是她的强项（not really my strength），“构思复杂的故事”就是编复杂情节，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "人物关系（relationships）是女士说的天赋所在（My talent is in），是她擅长的，不是弱项。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "刻画人物（writing characters）同样是她自称的长处，和人物关系放在同一句里说。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "当地政府将做什么来保护自然？",
+      "optionTranslationsZh": {
+        "A": "饲养更多野生动物。",
+        "B": "改造一处运动场地。",
+        "C": "增加自行车的使用。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Have you heard that the local government has decided to turn the old golf course into a nature reserve?"
+      },
+      "reasonZh": "政府决定把旧高尔夫球场改成自然保护区（turn the old golf course into a nature reserve），高尔夫球场是一种运动场地，选项把它概括成“改造一处运动场地”，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "男士说这对野生动物是好消息（Great news for wildlife），说的是建保护区带来的好处，没说要饲养野生动物。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "女士说政府还打算修几条自行车道（add some cycle paths），这是另加的安排，没说要增加自行车的使用。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "女士最可能是做什么的？",
+      "optionTranslationsZh": {
+        "A": "她是歌手。",
+        "B": "她是设计师。",
+        "C": "她是销售员。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Can you give me 10 minutes to finish my tea and warm up my voice?"
+      },
+      "reasonZh": "男士说音乐录音室已准备好、她一到就开始录（start recording），女士要先开开嗓（warm up my voice），在录音室开嗓录音的是歌手，选 A。"
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "说话人首先要做什么？",
+      "optionTranslationsZh": {
+        "A": "吃点东西。",
+        "B": "看一场戏剧演出。",
+        "C": "乘地铁。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Joanna suggested a place right near the subway station for dinner."
+      },
+      "reasonZh": "乔安娜推荐的是吃晚饭的地方（a place … for dinner），两人已经找到它；男士说离演出开始还有一小时（an hour until the show starts），所以先吃饭，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "男士说演出（the show）一小时后才开始，看戏排在吃饭之后，不是先做的事。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "地铁站（subway station）只用来说明餐馆的位置，两人没有说要去乘地铁。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "男士明天必须做什么？",
+      "optionTranslationsZh": {
+        "A": "交一笔执照费。",
+        "B": "更换他的身份证。",
+        "C": "带上他的身份证件。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "When you come to collect your certificate tomorrow, you need to prove your identity."
+      },
+      "reasonZh": "女士说明天来领证书时要证明身份（prove your identity），又说可以用身份证或驾照（ID card or driver’s license），所以他得带上身份证件，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "身份证（ID card）是女士举的一种可用证件，只要拿来证明身份，没有人说要换新证。"
+        },
+        {
+          "label": "A",
+          "explanationZh": "驾照（driver’s license）同样是可用证件的例子，对话里没有提到交费。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "说话人主要在谈论什么？",
+      "optionTranslationsZh": {
+        "A": "旅行的最佳时间。",
+        "B": "一次令人兴奋的旅行安排。",
+        "C": "旅行中的交通工具。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "That sounds so exciting!"
+      },
+      "reasonZh": "男士一开口说起环球旅行，说听起来很令人兴奋（so exciting），女士接着按日期介绍悉尼、日本、上海各段行程，谈的是这次旅行的安排，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "女士说的时间（time）是以前一直没时间旅行（never had time），不是讨论什么时候旅行最好。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "飞机、火车、轮船（fly … by train … a boat trip）都提到了，但只是各段行程里的细节，不是整段对话的中心。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士将在什么时候到达上海？",
+      "optionTranslationsZh": {
+        "A": "5 月 26 日。",
+        "B": "6 月 3 日。",
+        "C": "7 月 1 日。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "It will leave from Osaka, Japan on the 1st of June and the destination is Shanghai, China."
+      },
+      "reasonZh": "船 6 月 1 日（the 1st of June）从大阪开往上海，男士惊讶后女士又说航程要两天（It takes two days），6 月 1 日 + 2 天 = 6 月 3 日到上海，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "26 日是 4 月 26 日（the 26th of April）飞往悉尼的日子，月份不对，也与上海无关。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "7 月 1 日（the 1st of July）是她在中国待到的日子，是离开中国的时间，不是到上海的时间。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "是什么帮艾伦拿到了这个项目？",
+      "optionTranslationsZh": {
+        "A": "他的高效。",
+        "B": "他的聪明。",
+        "C": "他的态度。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Well, when I spoke to the boss about her decision, she mentioned how efficient and productive Alan is."
+      },
+      "reasonZh": "男士找老板谈她的决定时，老板提到艾伦效率高、成果多（efficient and productive），男士观察几天后也发现属实，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "态度（attitude）是女士最后夸男士要学艾伦的想法（Great attitude），说的是男士，不是艾伦得到项目的原因。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "男士说艾伦头脑灵活（smart），是在解释他为什么不累、不犯低级错误；老板解释决定时提的是效率。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士打算做什么？",
+      "optionTranslationsZh": {
+        "A": "加班工作。",
+        "B": "向艾伦学习。",
+        "C": "向老板抱怨。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "So, I’ve decided to follow his example in the future."
+      },
+      "reasonZh": "男士决定以后以艾伦为榜样（follow his example），也就是向艾伦学习，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "加班（working late）是男士以前的做法，他说这可能正是自己的错（may have been my mistake），以后要学会聪明地工作（work wisely）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "找老板谈（spoke to the boss）是已经发生的事，谈的是老板的决定，他接下来的打算是学艾伦，没有说要去抱怨。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "说话人之间最可能是什么关系？",
+      "optionTranslationsZh": {
+        "A": "老朋友。",
+        "B": "父亲和女儿。",
+        "C": "兄妹（或姐弟）。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "It’s full of pictures from when we were little."
+      },
+      "reasonZh": "女士说妈妈（Mom）找到的是“我们小时候”（when we were little）的照片，男士后来又说要从爸妈家（Mom and Dad’s place）搬出去，两人同一对父母、一起长大，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "朋友（best friend）出现在“人类最好的朋友”这句里，说的是他们家的狗戈登，不是两人的关系。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "说话人正在做什么？",
+      "optionTranslationsZh": {
+        "A": "看家庭照片。",
+        "B": "选购新宠物。",
+        "C": "计划出国旅行。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Look, here’s one of us in our Christmas play costumes..."
+      },
+      "reasonZh": "女士先说妈妈找到的东西里全是小时候的照片（full of pictures），又指着一张说这是他们穿圣诞剧演出服的样子（one of us），两人正在翻看家里的照片，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "宠物（pets）是男士说她的公寓允许养宠物，在劝她养狗，两人并没有在买宠物。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "出国旅行（traveling overseas）是女士说的不养狗的理由之一，不是两人正在计划的事。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士说了自己的什么情况？",
+      "optionTranslationsZh": {
+        "A": "她总是忙着出国旅行。",
+        "B": "她成家后也许会养狗。",
+        "C": "她独自生活，常感到孤单。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "But maybe I’ll get one in a few years, when I settle down and get married."
+      },
+      "reasonZh": "女士说也许过几年等安定下来、结了婚（settle down and get married）就养一条，“成家后也许会养狗”是同一个意思，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "她说的是总忙着工作（always busy working）；喜欢出国旅行（love traveling overseas）是另一句里的理由，没说总忙着出国。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "孤单（lonely）说的是狗没人陪会孤单（The dog would get lonely），不是她自己。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "是什么让女士昨晚没睡？",
+      "optionTranslationsZh": {
+        "A": "她咳得厉害。",
+        "B": "她工作忙。",
+        "C": "她的孩子生病了。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I was awake half the night to take care of my son."
+      },
+      "reasonZh": "女士说半夜没睡是为了照顾儿子（take care of my son），下一句又说儿子咳得厉害（He had a bad cough），让她熬夜的是生病的孩子，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "咳得厉害（bad cough）的是她儿子（He），不是她自己。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "做工作（get some work done）是儿子睡着、她醒来以后才做的事，不是让她熬夜的原因。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士什么时候开始工作的？",
+      "optionTranslationsZh": {
+        "A": "清晨。",
+        "B": "中午。",
+        "C": "傍晚。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "He fell asleep again at around 5:00 a.m., but I woke up soon later."
+      },
+      "reasonZh": "儿子凌晨五点左右（around 5:00 a.m.）又睡了，她不久就醒来，想干脆做点工作（get some work done），可见她是清晨开始工作的，选 A。"
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士接下来要做什么？",
+      "optionTranslationsZh": {
+        "A": "给一位同事发短信。",
+        "B": "给一位客户打电话。",
+        "C": "安排一次会议。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I’ll text him now and let him know."
+      },
+      "reasonZh": "男士说让大卫替她（ask David to cover for you），接着说现在就给他发短信（text him now），大卫是他们的同事，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "给日本客户打电话（a phone call with the Japanese customer）是女士原定的工作，男士安排大卫去打，自己并不打。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "会议（meeting）是男士问她周三能否回来参加和老板的会，他接下来要做的是给大卫发短信，不是安排会议。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士为什么祝男士好运？",
+      "optionTranslationsZh": {
+        "A": "因为他即将做展示。",
+        "B": "因为他要去开发日本客户。",
+        "C": "因为他要参加和老板的一次重要会议。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Good luck for tomorrow’s presentation!"
+      },
+      "reasonZh": "女士祝他明天的展示顺利（tomorrow’s presentation），前面男士也说要趁展示前看数据（before my presentation），他马上要做展示，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "日本客户（the Japanese customer）是女士要通电话的客户，男士只是安排大卫替她联系，没说要开发客户。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "和老板的会（the meeting with the boss）在周三，男士只是问她能否回来参加；女士祝福的是明天的展示。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人多大了？",
+      "optionTranslationsZh": {
+        "A": "12 岁。",
+        "B": "18 岁。",
+        "C": "20 岁。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I saw my first wuxia film eight years ago, at the age of 12."
+      },
+      "reasonZh": "他八年前（eight years ago）12 岁时看了第一部武侠电影，12 + 8 = 20，所以他现在 20 岁，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "12 岁（at the age of 12）是八年前看第一部武侠电影时的年龄，不是现在的年龄。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "说话人没有说过 18 岁；12 岁再过八年（eight years ago）是 20 岁，不是 18 岁。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人如何描述小时候的自己？",
+      "optionTranslationsZh": {
+        "A": "勇敢的。",
+        "B": "紧张的。",
+        "C": "知识渊博的。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I was a pretty nervous person as a child, (18) but wuxia heroes encouraged me to be brave and to do what’s right."
+      },
+      "reasonZh": "他说自己小时候是个很容易紧张的人（a pretty nervous person as a child），选项沿用了 nervous，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "勇敢（brave）是 but 后面武侠英雄鼓励他做到的样子，是后来的变化，不是小时候的他。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "关于大多数武侠人物，我们可以知道什么？",
+      "optionTranslationsZh": {
+        "A": "他们生活富裕。",
+        "B": "他们有军人背景。",
+        "C": "他们可能来自中国北方。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Most of the heroes also seem to have come from northern China, (19) where the culture focused on freedom and military principles."
+      },
+      "reasonZh": "说话人说大多数英雄似乎来自中国北方（seem to have come from northern China），seem 带推测语气，选项用“可能”（might）保留了这层意思，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "军事准则（military principles）说的是北方文化崇尚什么；说到出身时，原话是这些人出身各不相同（many different backgrounds），没说他们是军人。"
+        },
+        {
+          "label": "A",
+          "explanationZh": "富有的王公（wealthy princes）只是各种出身中的一种，从王公官员到农夫诗人都有，不能说他们都生活富裕。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "这段讲话的主要目的是什么？",
+      "optionTranslationsZh": {
+        "A": "介绍一种特别的中国故事形式。",
+        "B": "说明武侠英雄的巨大影响。",
+        "C": "介绍中国历史上一个特殊的时期。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Since then, this form of traditional Chinese stories has had a huge impact on me."
+      },
+      "reasonZh": "说话人把武侠称作一种中国传统故事形式（this form of traditional Chinese stories），随后讲它的历史原型、人物出身和在明清文学中的流传，整段都在介绍这种故事形式，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "武侠英雄对他的影响（encouraged me to be brave）只是开头讲的个人经历，后面大部分在讲武侠的来源和流传。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "战国时期（Warring States period）是讲武侠人物原型时提到的时代背景，不是整段要介绍的对象。"
+        }
+      ]
+    }
+  }
+}

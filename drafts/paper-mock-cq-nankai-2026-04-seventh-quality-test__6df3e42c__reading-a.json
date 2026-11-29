@@ -1,0 +1,687 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a": {
+      "overview": "文章介绍世界上四家独特的书店：威尼斯一家把书放进贡多拉船防备洪水，布宜诺斯艾利斯一家由老剧院改成，波尔图一家以“天堂阶梯”闻名，巴黎一家曾是文学名家的聚会点。",
+      "fullTranslationZh": "世界上最独特的书店\n书店不只是买书的地方。在世界各地，有几家书店已经成为读者和旅行者都必去的地方。\nLibreria Acqua Alta，意大利威尼斯\n这家书店的特色是把美国和意大利的经典书籍装进传统的威尼斯贡多拉船里。它的后门通向美丽的运河，店里还收藏着大量艺术品和明信片，营造出独一无二的阅读氛围。古怪的店主把书放在船里、浴缸里和一艘废弃的贡多拉里，好在定期发生的洪水中保护它们。\nEl Ateneo Grand Splendid，阿根廷布宜诺斯艾利斯\n这家书店设在市中心一座 20 世纪 20 年代的剧院里，保留了原有的陈设——楼座、彩绘天花板、闪亮的雕刻和深红色的舞台幕布。昔日的剧院包厢变成了阅览室，顾客可以坐在里面舒舒服服地翻书。\nLivraria Lello，葡萄牙波尔图\n这家华丽的书店 1906 年首次开业，以令人惊叹的建筑和“天堂阶梯”而闻名。舒缓盘旋的红色楼梯是这家奇妙书店的核心，像一朵花一样蜿蜒通向二楼。这个新艺术风格的空间里有饰以植物图案的彩色玻璃窗，还有一扇天窗，上面是书店创始人姓名首字母组成的图案。\nShakespeare & Company，法国巴黎\n这家集书店与阅览室于一体的店最初创立于 1919 年，专营英语文学。20 世纪 20 年代，这里是欧内斯特·海明威、詹姆斯·乔伊斯等文学名家的聚会地点；如今它是一个温馨的去处，可以欣赏塞得满满的书架和富有诗意的海报。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-a-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:4",
+          "sourceText": "With its back door opening to the beautiful canal and a rich collection of artworks and postcards, it offers a one-of-a-kind reading atmosphere.",
+          "displayText": "With its back door opening to the beautiful canal and a rich collection of artworks and postcards, it offers a one-of-a-kind reading atmosphere.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:23"
+          ],
+          "translationZh": "它的后门通向美丽的运河，店里还收藏着大量艺术品和明信片，营造出独一无二的阅读氛围。",
+          "analysisZh": "主干在逗号后：it offers a one-of-a-kind reading atmosphere（这家店营造出独一无二的阅读氛围），it 指 Libreria Acqua Alta。句首 With 带两个并列宾语：一个是 its back door，后面的 opening to the beautiful canal 是现在分词作宾语补足语，说后门朝着运河开；另一个是 a rich collection of artworks and postcards（大量艺术品和明信片）。整个 With 结构交代这种氛围从哪里来。",
+          "underlineRanges": [
+            {
+              "start": 5,
+              "end": 18,
+              "quote": "its back door"
+            },
+            {
+              "start": 54,
+              "end": 71,
+              "quote": "a rich collection"
+            },
+            {
+              "start": 99,
+              "end": 108,
+              "quote": "it offers"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-a-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:10",
+          "sourceText": "Originally established in 1919, this combination of bookstore and reading library specializes in English language literature.",
+          "displayText": "Originally established in 1919, this combination of bookstore and reading library specializes in English language literature.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:22"
+          ],
+          "translationZh": "这家集书店与阅览室于一体的店最初创立于 1919 年，专营英语文学。",
+          "analysisZh": "主干是 this combination ... specializes in English language literature（这家店专营英语文学），of bookstore and reading library 说明它是书店和阅览室的结合体。句首 Originally established in 1919 是过去分词短语作状语，它的逻辑主语就是句子主语：书店是“被创办”的，所以用过去分词。第 22 题要用的 1919 正在这个状语里。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 30,
+              "quote": "Originally established in 1919"
+            },
+            {
+              "start": 82,
+              "end": 96,
+              "quote": "specializes in"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:1"
+              ],
+              "start": 0,
+              "end": 9,
+              "quote": "世界上最独特的书店"
+            },
+            {
+              "paragraphId": "zh-reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:2"
+              ],
+              "start": 10,
+              "end": 49,
+              "quote": "书店不只是买书的地方。在世界各地，有几家书店已经成为读者和旅行者都必去的地方。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:3"
+              ],
+              "start": 50,
+              "end": 76,
+              "quote": "Libreria Acqua Alta，意大利威尼斯"
+            },
+            {
+              "paragraphId": "zh-reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:4"
+              ],
+              "start": 77,
+              "end": 193,
+              "quote": "这家书店的特色是把美国和意大利的经典书籍装进传统的威尼斯贡多拉船里。它的后门通向美丽的运河，店里还收藏着大量艺术品和明信片，营造出独一无二的阅读氛围。古怪的店主把书放在船里、浴缸里和一艘废弃的贡多拉里，好在定期发生的洪水中保护它们。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:5"
+              ],
+              "start": 194,
+              "end": 229,
+              "quote": "El Ateneo Grand Splendid，阿根廷布宜诺斯艾利斯"
+            },
+            {
+              "paragraphId": "zh-reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:6"
+              ],
+              "start": 230,
+              "end": 322,
+              "quote": "这家书店设在市中心一座 20 世纪 20 年代的剧院里，保留了原有的陈设——楼座、彩绘天花板、闪亮的雕刻和深红色的舞台幕布。昔日的剧院包厢变成了阅览室，顾客可以坐在里面舒舒服服地翻书。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:7"
+              ],
+              "start": 323,
+              "end": 344,
+              "quote": "Livraria Lello，葡萄牙波尔图"
+            },
+            {
+              "paragraphId": "zh-reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:8"
+              ],
+              "start": 345,
+              "end": 467,
+              "quote": "这家华丽的书店 1906 年首次开业，以令人惊叹的建筑和“天堂阶梯”而闻名。舒缓盘旋的红色楼梯是这家奇妙书店的核心，像一朵花一样蜿蜒通向二楼。这个新艺术风格的空间里有饰以植物图案的彩色玻璃窗，还有一扇天窗，上面是书店创始人姓名首字母组成的图案。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:9"
+              ],
+              "start": 468,
+              "end": 494,
+              "quote": "Shakespeare & Company，法国巴黎"
+            },
+            {
+              "paragraphId": "zh-reading-a-p10",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:10"
+              ],
+              "start": 495,
+              "end": 603,
+              "quote": "这家集书店与阅览室于一体的店最初创立于 1919 年，专营英语文学。20 世纪 20 年代，这里是欧内斯特·海明威、詹姆斯·乔伊斯等文学名家的聚会地点；如今它是一个温馨的去处，可以欣赏塞得满满的书架和富有诗意的海报。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:4",
+                "start": 263,
+                "end": 381,
+                "quote": "The eccentric owner keeps his books in boats, bathtubs, and a disused gondola to protect them during regular flooding."
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:3",
+                "start": 0,
+                "end": 34,
+                "quote": "Libreria Acqua Alta, Venice, Italy"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "zh-reading-a-p4",
+                "start": 75,
+                "end": 116,
+                "quote": "古怪的店主把书放在船里、浴缸里和一艘废弃的贡多拉里，好在定期发生的洪水中保护它们。"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "zh-reading-a-p3",
+                "start": 0,
+                "end": 26,
+                "quote": "Libreria Acqua Alta，意大利威尼斯"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:10",
+                "start": 0,
+                "end": 30,
+                "quote": "Originally established in 1919"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "zh-reading-a-p10",
+                "start": 14,
+                "end": 26,
+                "quote": "最初创立于 1919 年"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:1",
+                "start": 0,
+                "end": 30,
+                "quote": "World’s Most Unique Bookstores"
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:2",
+                "start": 0,
+                "end": 50,
+                "quote": "Bookstores are more than just places to buy books."
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:4",
+                "start": 217,
+                "end": 261,
+                "quote": "it offers a one-of-a-kind reading atmosphere"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "zh-reading-a-p1",
+                "start": 0,
+                "end": 9,
+                "quote": "世界上最独特的书店"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "zh-reading-a-p2",
+                "start": 0,
+                "end": 11,
+                "quote": "书店不只是买书的地方。"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "zh-reading-a-p4",
+                "start": 65,
+                "end": 74,
+                "quote": "独一无二的阅读氛围"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:23"
+            ],
+            "selectedSentenceId": "sentence-reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:4",
+                "start": 118,
+                "end": 262,
+                "quote": "With its back door opening to the beautiful canal and a rich collection of artworks and postcards, it offers a one-of-a-kind reading atmosphere."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "zh-reading-a-p4",
+                "start": 34,
+                "end": 75,
+                "quote": "它的后门通向美丽的运河，店里还收藏着大量艺术品和明信片，营造出独一无二的阅读氛围。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:22"
+            ],
+            "selectedSentenceId": "sentence-reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:10",
+                "start": 0,
+                "end": 125,
+                "quote": "Originally established in 1919, this combination of bookstore and reading library specializes in English language literature."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+                "paragraphId": "zh-reading-a-p10",
+                "start": 0,
+                "end": 34,
+                "quote": "这家集书店与阅览室于一体的店最初创立于 1919 年，专营英语文学。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "标题点出“最独特的书店”，引言说书店不只是买书的地方；随后四个小标题下各介绍一家书店：Libreria Acqua Alta、El Ateneo Grand Splendid、Livraria Lello 和 Shakespeare & Company，每家各写一个与众不同的特色。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:2",
+            "summary": "书店不只是买书的地方，世界各地有几家书店已成为读者和旅行者必去的地方。",
+            "function": "引出话题，统领下面四家书店的介绍。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:4",
+            "summary": "Libreria Acqua Alta 把书装进贡多拉船，后门对着运河；店主把书放在船、浴缸和旧贡多拉里，防备定期的洪水。",
+            "function": "介绍第一家书店，特色是与水城相适应的藏书方式。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:6",
+            "summary": "El Ateneo Grand Splendid 设在一座 20 世纪 20 年代的剧院里，保留原有陈设，旧包厢成了阅览室。",
+            "function": "介绍第二家书店，特色是剧院改建。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:8",
+            "summary": "Livraria Lello 1906 年开业，以华丽建筑和“天堂阶梯”闻名，有新艺术风格的彩色玻璃和天窗。",
+            "function": "介绍第三家书店，特色是建筑和楼梯。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:10",
+            "summary": "Shakespeare & Company 1919 年创立，专营英语文学，20 世纪 20 年代是海明威等文学名家的聚会点。",
+            "function": "介绍第四家书店，特色是文学渊源。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据“防洪设计”这一特点，找出是哪一家书店。",
+      "stemTranslationZh": "哪家书店以适应洪水的设计而与众不同？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "Livraria Lello，葡萄牙波尔图。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The eccentric owner keeps his books in boats, bathtubs, and a disused gondola to protect them during regular flooding.",
+            "sourceEntity": "The eccentric owner",
+            "optionText": "Livraria Lello, Porto, Portugal.",
+            "optionEntity": "Livraria Lello",
+            "explanation": "Livraria Lello 一节写的是建筑和“天堂阶梯”，没提洪水；防洪的是 Libreria Acqua Alta 的店主。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:8",
+              "quote": "this gorgeous bookstore is known for its stunning architecture and “stairway to heaven”",
+              "anchor": "Lello 以建筑和楼梯闻名"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "Libreria Acqua Alta，意大利威尼斯。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:4",
+              "quote": "The eccentric owner keeps his books in boats, bathtubs, and a disused gondola to protect them during regular flooding.",
+              "anchor": "店主用船和浴缸放书防洪"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:3",
+              "quote": "Libreria Acqua Alta, Venice, Italy",
+              "anchor": "这一节的店名"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "Shakespeare & Company，法国巴黎。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The eccentric owner keeps his books in boats, bathtubs, and a disused gondola to protect them during regular flooding.",
+            "sourceEntity": "The eccentric owner",
+            "optionText": "Shakespeare & Company, Paris, France.",
+            "optionEntity": "Shakespeare & Company",
+            "explanation": "Shakespeare & Company 一节写的是它专营英语文学、曾是文学名家的聚会点（meeting point），和防洪无关。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:10",
+              "quote": "In the 1920s, it was a meeting point for literary icons like Ernest Hemingway and James Joyce",
+              "anchor": "巴黎书店的文学渊源"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "El Ateneo Grand Splendid，阿根廷布宜诺斯艾利斯。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The eccentric owner keeps his books in boats, bathtubs, and a disused gondola to protect them during regular flooding.",
+            "sourceEntity": "The eccentric owner",
+            "optionText": "El Ateneo Grand Splendid, Buenos Aires, Argentina.",
+            "optionEntity": "El Ateneo Grand Splendid",
+            "explanation": "El Ateneo Grand Splendid 的特色是开在老剧院里、包厢改成了阅览室（reading rooms），没有写防水防洪。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:6",
+              "quote": "The former theatre boxes have become reading rooms",
+              "anchor": "剧院包厢改成阅览室"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "flood-adaptive",
+          "sourceRole": "stem",
+          "targetText": "The eccentric owner keeps his books in boats, bathtubs, and a disused gondola to protect them during regular flooding.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:4",
+          "relationType": "locationCue",
+          "targetCue": "flooding",
+          "sourceZh": "适应洪水的",
+          "targetCueZh": "洪水泛滥",
+          "answerText": "keeps his books in boats, bathtubs, and a disused gondola to protect them during regular flooding",
+          "note": "题干 flood-adaptive 对应原文 regular flooding。"
+        },
+        {
+          "sourceText": "Libreria Acqua Alta, Venice, Italy.",
+          "sourceRole": "correctOption",
+          "targetText": "The eccentric owner keeps his books in boats, bathtubs, and a disused gondola to protect them during regular flooding.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:4",
+          "relationType": "paraphrase",
+          "note": "题干的“防洪设计”就是店主把书放进船、浴缸和旧贡多拉里，躲开定期的洪水（protect them during regular flooding）；这段写在 Libreria Acqua Alta 的小标题下，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "回到 Shakespeare & Company 一节逐项核对，其中正确项要用创立年份算出历史长短。",
+      "stemTranslationZh": "关于法国巴黎的 Shakespeare & Company，我们知道什么？",
+      "locateBy": "options",
+      "locateFindZh": "回巴黎这家店的介绍，核对年份、所卖的书和名人角色",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它已有 100 多年的历史。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:10",
+              "quote": "Originally established in 1919",
+              "anchor": "1919 年创立"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它以“天堂阶梯”而闻名。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "“stairway to heaven”",
+            "optionText": "“stairway to heaven”",
+            "matchType": "exact",
+            "relationNote": "“天堂阶梯”（stairway to heaven）是 Livraria Lello 那家店的招牌，选项把别家的原词搬到了巴黎这家店头上。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:8",
+              "quote": "this gorgeous bookstore is known for its stunning architecture and “stairway to heaven”",
+              "anchor": "Lello 的“天堂阶梯”"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它主要出售关于法国文学的书。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "this combination of bookstore and reading library specializes in English language literature",
+            "sourceEntity": "English language literature",
+            "optionText": "It mainly sells books about French literature.",
+            "optionEntity": "French literature",
+            "explanation": "店在巴黎，选项顺着地名猜它卖法国文学；原文说它专营英语文学（English language literature）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:10",
+              "quote": "this combination of bookstore and reading library specializes in English language literature",
+              "anchor": "专营英语文学"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它是由欧内斯特·海明威和詹姆斯·乔伊斯开办的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Ernest Hemingway and James Joyce",
+            "optionText": "Ernest Hemingway and James Joyce",
+            "matchType": "exact",
+            "relationNote": "两个人名照搬原文，但原文只说 20 世纪 20 年代这里是他们这些文学名家的聚会点（a meeting point），没说店是他们开的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:10",
+              "quote": "In the 1920s, it was a meeting point for literary icons like Ernest Hemingway and James Joyce",
+              "anchor": "名家在此聚会"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "It has a history of more than 100 years.",
+          "sourceRole": "correctOption",
+          "targetText": "Originally established in 1919",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:10",
+          "relationType": "calculation",
+          "note": "原文没写“100 多年”，只给了创立年份 1919（established in 1919）；按本卷考试的 2026 年算，2026 − 1919 = 107 年，超过 100 年，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "比较四家书店，找出它们共有的特点。",
+      "stemTranslationZh": "这几家书店有什么共同点？",
+      "locateBy": "options",
+      "locateFindZh": "四家店各取一个特色，看选项说的是否四家都有",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它们都有独特的理念和特色。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:1",
+              "quote": "World’s Most Unique Bookstores",
+              "anchor": "标题点出“最独特”"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:2",
+              "quote": "Bookstores are more than just places to buy books.",
+              "anchor": "书店不只是买书的地方"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:4",
+              "quote": "it offers a one-of-a-kind reading atmosphere",
+              "anchor": "独一无二的阅读氛围"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它们都建在古老的建筑里。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "Occupying a 1920s theatre in the city’s downtown",
+            "sourceHighlight": "a 1920s theatre",
+            "optionText": "They are built in ancient buildings.",
+            "optionHighlight": "built in ancient buildings",
+            "explanation": "只有 El Ateneo Grand Splendid 写了开在旧建筑里，而且是 20 世纪 20 年代的剧院（a 1920s theatre），谈不上古老；另外三家没写建在什么楼里。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它们都有令人惊叹的新艺术风格。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "The Art Nouveau (新艺术) space features stained glass windows with plant motifs and a skylight showing the monogram of the store’s founder.",
+            "sourceHighlight": "The Art Nouveau (新艺术) space",
+            "optionText": "They boast stunning Art Nouveau style.",
+            "optionHighlight": "stunning Art Nouveau style",
+            "explanation": "新艺术风格（Art Nouveau）和 stunning 都只出现在 Livraria Lello 一节，选项把一家店的建筑风格安到了四家头上。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它们都是名人聚会的地方。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "In the 1920s, it was a meeting point for literary icons like Ernest Hemingway and James Joyce",
+            "sourceHighlight": "a meeting point for literary icons",
+            "optionText": "They are meeting places for celebrities.",
+            "optionHighlight": "meeting places for celebrities",
+            "explanation": "只有 Shakespeare & Company 写到名家聚会（a meeting point），而且说的是 20 世纪 20 年代的事；另外三家都没提名人。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "They feature distinctive concepts.",
+          "sourceRole": "correctOption",
+          "targetText": "World’s Most Unique Bookstores",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:1",
+          "relationType": "paraphrase",
+          "note": "四家店各有一样别家没有的东西：Libreria Acqua Alta 把书装进贡多拉船，El Ateneo Grand Splendid 把剧院包厢改成阅览室，Livraria Lello 有“天堂阶梯”，Shakespeare & Company 曾是文学名家的聚会点。标题说它们是“最独特的书店”（Most Unique），选项的“独特理念”（distinctive concepts）正好把这四样都包进去，选 A。"
+        }
+      ]
+    }
+  }
+}

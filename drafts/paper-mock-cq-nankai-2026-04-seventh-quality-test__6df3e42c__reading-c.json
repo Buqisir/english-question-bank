@@ -1,0 +1,757 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c": {
+      "overview": "这是一篇书评，介绍 Kristin Hannah 2024 年出版的小说 The Women：护理学生 Frankie 越战时参加陆军护士队，经历战地医院的残酷，回国后又遭冷遇和创伤；作者称赞它向被遗忘的女英雄致敬。",
+      "fullTranslationZh": "Kristin Hannah 的《女人们》（The Women）是一部灼痛人心、饱含深切同情的小说，主人公是 Frances “Frankie” McGrath——一个涉世未深的 20 岁护理专业学生，越南战争期间加入了陆军护士队。这部小说 2024 年出版，很快成为近年来最受赞誉的历史小说之一，因坚定的诚实和生动的叙事而备受称赞。\nFrankie 在南加州一个保守而安逸的家庭长大，起初对牺牲和苦难知之甚少。但当她的兄弟被派往越南时，她怀着“女性也能成为英雄”的信念报名参军。接下来是一段真实而令人身临其境的旅程，深入战争的混乱：人满为患的野战医院里没完没了的轮班、匮乏的物资，以及无时不在的暴力威胁。Hannah 以朴实的写实手法，既写出了战地医疗在身体层面的恐怖，也写出了服役护士们承受的深重情感创伤。\n这部小说的力量不仅在于战争场景，还在于 Frankie 痛苦的归乡。和无数真实的女性退伍老兵一样，她回到了一个分裂的美国，这个国家拒绝承认她的付出——她面对的是冷漠、怀疑甚至敌意，而这个社会坚称“越南根本没有女人”。她与创伤后应激障碍（PTSD）苦苦抗争，与家人和过去的生活日渐疏远，这清楚地提醒人们：战争留下的伤疤长久而看不见。\n《女人们》令人难忘之处，在于它向越南战争中那些无名的女英雄致敬。这些女性不只是护理者；她们坚韧、勇敢、不可或缺。Hannah 的文笔温暖而直白，带领读者见证 Frankie 从一个天真的女孩成长为身经百战的医护者。它不只是一个战争故事，更是对勇气的见证，见证了那些曾经服役、却常常被遗忘的女性身上静默的力量。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-c-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:1",
+          "sourceText": "Kristin Hannah’s The Women is a searing, deeply compassionate novel that centers on Frances “Frankie” McGrath, a sheltered 20-year-old nursing student who joins the Army Nurse Corps during the Vietnam War.",
+          "displayText": "Kristin Hannah’s The Women is a searing, deeply compassionate novel that centers on Frances “Frankie” McGrath, a sheltered 20-year-old nursing student who joins the Army Nurse Corps during the Vietnam War.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:28"
+          ],
+          "translationZh": "Kristin Hannah 的《女人们》（The Women）是一部灼痛人心、饱含深切同情的小说，主人公是 Frances “Frankie” McGrath——一个涉世未深的 20 岁护理专业学生，越南战争期间加入了陆军护士队。",
+          "analysisZh": "主干是 Kristin Hannah’s The Women is a ... novel（《女人们》是一部小说），The Women 是书名。searing 和 deeply compassionate 是两个并列的形容词，修饰 novel，也是作者对这本书的评价，第 28 题要用。that centers on Frances “Frankie” McGrath 是定语从句，修饰 novel，说小说以谁为中心；逗号后的 a sheltered 20-year-old nursing student 是 Frankie 的同位语，who joins the Army Nurse Corps during the Vietnam War 又是修饰 student 的定语从句。",
+          "underlineRanges": [
+            {
+              "start": 27,
+              "end": 67,
+              "quote": "is a searing, deeply compassionate novel"
+            },
+            {
+              "start": 68,
+              "end": 83,
+              "quote": "that centers on"
+            },
+            {
+              "start": 151,
+              "end": 181,
+              "quote": "who joins the Army Nurse Corps"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-c-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3",
+          "sourceText": "Like countless real female veterans (退伍老兵), she returns to a divided America that refuses to honor her service – facing indifference, skepticism, and even hostility from a society that insists “there were no women in Vietnam”.",
+          "displayText": "Like countless real female veterans (退伍老兵), she returns to a divided America that refuses to honor her service – facing indifference, skepticism, and even hostility from a society that insists “there were no women in Vietnam”.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:30"
+          ],
+          "translationZh": "和无数真实的女性退伍老兵一样，她回到了一个分裂的美国，这个国家拒绝承认她的付出——她面对的是冷漠、怀疑甚至敌意，而这个社会坚称“越南根本没有女人”。",
+          "analysisZh": "主干是 she returns to a divided America（她回到一个分裂的美国）。句首 Like countless real female veterans 是介词短语，说她和许多真实的女老兵遭遇一样。that refuses to honor her service 是定语从句，修饰 America。破折号后 facing ... 是现在分词短语作伴随状语，facing 带三个并列宾语 indifference, skepticism, and even hostility（冷漠、怀疑甚至敌意），from a society 说明这些态度来自谁，后面的 that insists ... 又是修饰 society 的定语从句。",
+          "underlineRanges": [
+            {
+              "start": 44,
+              "end": 76,
+              "quote": "she returns to a divided America"
+            },
+            {
+              "start": 77,
+              "end": 110,
+              "quote": "that refuses to honor her service"
+            },
+            {
+              "start": 113,
+              "end": 164,
+              "quote": "facing indifference, skepticism, and even hostility"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:1"
+              ],
+              "start": 0,
+              "end": 167,
+              "quote": "Kristin Hannah 的《女人们》（The Women）是一部灼痛人心、饱含深切同情的小说，主人公是 Frances “Frankie” McGrath——一个涉世未深的 20 岁护理专业学生，越南战争期间加入了陆军护士队。这部小说 2024 年出版，很快成为近年来最受赞誉的历史小说之一，因坚定的诚实和生动的叙事而备受称赞。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2"
+              ],
+              "start": 168,
+              "end": 355,
+              "quote": "Frankie 在南加州一个保守而安逸的家庭长大，起初对牺牲和苦难知之甚少。但当她的兄弟被派往越南时，她怀着“女性也能成为英雄”的信念报名参军。接下来是一段真实而令人身临其境的旅程，深入战争的混乱：人满为患的野战医院里没完没了的轮班、匮乏的物资，以及无时不在的暴力威胁。Hannah 以朴实的写实手法，既写出了战地医疗在身体层面的恐怖，也写出了服役护士们承受的深重情感创伤。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3"
+              ],
+              "start": 356,
+              "end": 521,
+              "quote": "这部小说的力量不仅在于战争场景，还在于 Frankie 痛苦的归乡。和无数真实的女性退伍老兵一样，她回到了一个分裂的美国，这个国家拒绝承认她的付出——她面对的是冷漠、怀疑甚至敌意，而这个社会坚称“越南根本没有女人”。她与创伤后应激障碍（PTSD）苦苦抗争，与家人和过去的生活日渐疏远，这清楚地提醒人们：战争留下的伤疤长久而看不见。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4"
+              ],
+              "start": 522,
+              "end": 676,
+              "quote": "《女人们》令人难忘之处，在于它向越南战争中那些无名的女英雄致敬。这些女性不只是护理者；她们坚韧、勇敢、不可或缺。Hannah 的文笔温暖而直白，带领读者见证 Frankie 从一个天真的女孩成长为身经百战的医护者。它不只是一个战争故事，更是对勇气的见证，见证了那些曾经服役、却常常被遗忘的女性身上静默的力量。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:1",
+                "start": 30,
+                "end": 67,
+                "quote": "a searing, deeply compassionate novel"
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+                "start": 174,
+                "end": 216,
+                "quote": "Hannah’s prose is warm yet straightforward"
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+                "start": 0,
+                "end": 34,
+                "quote": "What makes The Women unforgettable"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "zh-reading-c-p1",
+                "start": 35,
+                "end": 49,
+                "quote": "灼痛人心、饱含深切同情的小说"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 56,
+                "end": 71,
+                "quote": "Hannah 的文笔温暖而直白"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 0,
+                "end": 11,
+                "quote": "《女人们》令人难忘之处"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2",
+                "start": 118,
+                "end": 220,
+                "quote": "But when her brother deploys to Vietnam, she enlists, driven by the belief that “women can be heroes”."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 38,
+                "end": 72,
+                "quote": "但当她的兄弟被派往越南时，她怀着“女性也能成为英雄”的信念报名参军。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3",
+                "start": 314,
+                "end": 437,
+                "quote": "Her struggle with PTSD and alienation from her family and old life is a stark reminder of the long, invisible scars of war."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 108,
+                "end": 165,
+                "quote": "她与创伤后应激障碍（PTSD）苦苦抗争，与家人和过去的生活日渐疏远，这清楚地提醒人们：战争留下的伤疤长久而看不见。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+                "start": 311,
+                "end": 437,
+                "quote": "More than a war story, it is a testament to courage and the quiet strength of women who served – and were too often forgotten."
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+                "start": 93,
+                "end": 173,
+                "quote": "These women were not just caregivers; they were resilient, brave, and essential."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 107,
+                "end": 154,
+                "quote": "它不只是一个战争故事，更是对勇气的见证，见证了那些曾经服役、却常常被遗忘的女性身上静默的力量。"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 32,
+                "end": 56,
+                "quote": "这些女性不只是护理者；她们坚韧、勇敢、不可或缺。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:28"
+            ],
+            "selectedSentenceId": "sentence-reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:1",
+                "start": 0,
+                "end": 205,
+                "quote": "Kristin Hannah’s The Women is a searing, deeply compassionate novel that centers on Frances “Frankie” McGrath, a sheltered 20-year-old nursing student who joins the Army Nurse Corps during the Vietnam War."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "zh-reading-c-p1",
+                "start": 0,
+                "end": 116,
+                "quote": "Kristin Hannah 的《女人们》（The Women）是一部灼痛人心、饱含深切同情的小说，主人公是 Frances “Frankie” McGrath——一个涉世未深的 20 岁护理专业学生，越南战争期间加入了陆军护士队。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:30"
+            ],
+            "selectedSentenceId": "sentence-reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3",
+                "start": 87,
+                "end": 313,
+                "quote": "Like countless real female veterans (退伍老兵), she returns to a divided America that refuses to honor her service – facing indifference, skepticism, and even hostility from a society that insists “there were no women in Vietnam”."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 34,
+                "end": 108,
+                "quote": "和无数真实的女性退伍老兵一样，她回到了一个分裂的美国，这个国家拒绝承认她的付出——她面对的是冷漠、怀疑甚至敌意，而这个社会坚称“越南根本没有女人”。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "书评先介绍小说和它受到的好评，再依次写 Frankie 参军后的战地经历、回国后的痛苦处境，最后总评这本书向被遗忘的女英雄致敬。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:1",
+            "summary": "介绍 Kristin Hannah 2024 年出版的小说 The Women：主人公 Frankie 越战时加入陆军护士队，小说因诚实、生动广受好评。",
+            "function": "引出书评对象，给出总体评价。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2",
+            "summary": "Frankie 出身安逸，兄弟去越南后她怀着“女性也能成为英雄”的信念参军，经历了战地医院的混乱与恐怖。",
+            "function": "介绍情节的前半：参军和战地经历。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3",
+            "summary": "Frankie 回国后遭到社会的冷漠和敌意，与 PTSD 抗争、与家人疏远，体现战争留下的长久隐形创伤。",
+            "function": "介绍情节的后半：痛苦的归乡。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+            "summary": "小说向越战中无名的女英雄致敬，文笔温暖直白，不只是战争故事，更是对女性勇气和力量的见证。",
+            "function": "总评全书的意义和写法，收束全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:28": {
+      "skill": {
+        "primary": "attitude"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从书评里的评价词判断作者怎样看这部小说。",
+      "stemTranslationZh": "作者认为 Hannah 的这部小说怎么样？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:1]] 评价小说的形容词读起，再看 [[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4]] 怎样评价 Hannah 的文笔",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "乏味且带批判性。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "What makes The Women unforgettable is its tribute to the unsung heroines of the Vietnam War.",
+            "sourceHighlight": "unforgettable",
+            "optionText": "Boring and critical.",
+            "optionHighlight": "Boring",
+            "explanation": "作者说这本书令人难忘（unforgettable），又称赞它叙事生动，和“乏味”正相反；全文都在赞扬，找不到批评的话。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+              "quote": "What makes The Women unforgettable is its tribute to the unsung heroines of the Vietnam War.",
+              "anchor": "令人难忘"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "客观且幽默。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The novel is humorous.",
+            "explanation": "“客观”还能和写实（plain realism）沾边，“幽默”却没有依据：书写的是战地医疗的恐怖和老兵的创伤，作者用的是 searing、compassionate 这类词。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "感人且直率。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:1",
+              "quote": "a searing, deeply compassionate novel",
+              "anchor": "饱含同情的小说"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+              "quote": "Hannah’s prose is warm yet straightforward",
+              "anchor": "文笔温暖而直白"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+              "quote": "What makes The Women unforgettable",
+              "anchor": "令人难忘"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "严肃且令人费解。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Hannah’s prose is warm yet straightforward, drawing readers into Frankie’s transformation from a naive girl to a battle-hardened healer.",
+            "sourceHighlight": "straightforward",
+            "optionText": "Serious and puzzling.",
+            "optionHighlight": "puzzling",
+            "explanation": "题材沉重可以算“严肃”，但作者说文笔直白（straightforward），能把读者带进故事，不是“令人费解”。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+              "quote": "Hannah’s prose is warm yet straightforward",
+              "anchor": "文笔直白"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Moving and straight.",
+          "sourceRole": "correctOption",
+          "targetText": "Hannah’s prose is warm yet straightforward",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "选项是两个评价词，各有落点。“感人”落在 [[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:1|a searing, deeply compassionate novel]]（deeply compassionate），以及 [[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4|What makes The Women unforgettable]]（unforgettable）；“直率”落在 [[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4|Hannah’s prose is warm yet straightforward]]（straightforward），[[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2|Hannah writes with plain realism]]（plain realism）也是这个意思。选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:29": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出促使 Frankie 加入陆军护士队的动因。",
+      "stemTranslationZh": "是什么促使 Frankie 加入陆军护士队？",
+      "locateBy": "stem",
+      "locateFindZh": "when 只交代时机，动因在后半句",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "她想成为战斗英雄的愿望。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "heroes",
+            "optionText": "hero",
+            "matchType": "wordFamily",
+            "relationNote": "选项借了原文的 heroes，但原文说的是她相信“女性也能成为英雄”，是对女性能力的信念，不是她自己想当战斗英雄。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2",
+              "quote": "driven by the belief that “women can be heroes”",
+              "anchor": "相信女性能成为英雄"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "她兄弟在越南战争中服役。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "But when her brother deploys to Vietnam, she enlists, driven by the belief that “women can be heroes”.",
+            "sourceEntity": "her brother deploys to Vietnam",
+            "optionText": "Her brother’s service in the Vietnam War.",
+            "optionEntity": "Her brother’s service",
+            "explanation": "兄弟去越南写在 when 从句里，只交代她报名的时机；推动她的是 driven by 后面那个信念。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2",
+              "quote": "But when her brother deploys to Vietnam, she enlists",
+              "anchor": "兄弟去越南时她报名"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "她相信女性有能力成为英雄。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2",
+              "quote": "But when her brother deploys to Vietnam, she enlists, driven by the belief that “women can be heroes”.",
+              "anchor": "受信念驱使报名"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "家人期望她去服役。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Her family expected her to serve.",
+            "explanation": "原文只说她在一个保守、安逸的南加州家庭长大（conservative, idyllic），没提家人希望她参军。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "motivates",
+          "sourceRole": "stem",
+          "targetText": "But when her brother deploys to Vietnam, she enlists, driven by the belief that “women can be heroes”.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2",
+          "relationType": "locationCue",
+          "targetCue": "driven by",
+          "sourceZh": "促使",
+          "targetCueZh": "受……驱使",
+          "answerText": "driven by the belief that “women can be heroes”",
+          "note": "题干 motivates 对应原文 driven by，join the Army Nurse Corps 对应 enlists。"
+        },
+        {
+          "sourceText": "Her belief in women’s ability to be heroes.",
+          "sourceRole": "correctOption",
+          "targetText": "driven by the belief that “women can be heroes”",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "原文用的就是 belief，选项沿用；选项的“女性有能力成为英雄”（women’s ability to be heroes）就是引号里的“女性也能成为英雄”（women can be heroes），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:30": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "读写 Frankie 归乡的那一段，判断哪一项与内容相符。",
+      "stemTranslationZh": "从第 3 段中我们可以了解到什么？",
+      "locateBy": "passage",
+      "locateFindZh": "读 [[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3]]：先看社会怎样对待归来的她，再看她自己承受了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "美国人认可了这些女性在战争中的牺牲。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "she returns to a divided America that refuses to honor her service",
+            "sourceHighlight": "refuses to honor her service",
+            "optionText": "Americans acknowledge the sacrifice of the women in the war.",
+            "optionHighlight": "acknowledge the sacrifice",
+            "explanation": "原文说美国拒绝承认她的付出（refuses to honor her service），社会还坚称“越南没有女人”，和“认可”正相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3",
+              "quote": "she returns to a divided America that refuses to honor her service",
+              "anchor": "拒绝承认她的付出"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "战争给 Frankie 留下了长久的隐形创伤。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3",
+              "quote": "Her struggle with PTSD and alienation from her family and old life is a stark reminder of the long, invisible scars of war.",
+              "anchor": "长久而看不见的伤疤"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "Frankie 的家人帮她渡过了难关。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Her struggle with PTSD and alienation from her family and old life is a stark reminder of the long, invisible scars of war.",
+            "sourceHighlight": "alienation from her family",
+            "optionText": "Frankie’s family supports her through difficulties.",
+            "optionHighlight": "supports her",
+            "explanation": "原文写她和家人日渐疏远（alienation from her family），没有家人陪她渡过难关的描写。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3",
+              "quote": "alienation from her family and old life",
+              "anchor": "与家人疏远"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "这部小说忽略了老兵的战后生活。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "The novel’s power lies not only in its war scenes but in Frankie’s painful homecoming.",
+            "sourceHighlight": "Frankie’s painful homecoming",
+            "optionText": "The novel ignores the veterans’ post-war life.",
+            "optionHighlight": "ignores the veterans’ post-war life",
+            "explanation": "[[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3|The novel’s power lies]]就说小说的力量也在于 Frankie 痛苦的归乡（painful homecoming），整段写的正是她的战后生活。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3",
+              "quote": "The novel’s power lies not only in its war scenes but in Frankie’s painful homecoming.",
+              "anchor": "痛苦的归乡"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "The war leaves Frankie with long-lasting invisible wounds.",
+          "sourceRole": "correctOption",
+          "targetText": "Her struggle with PTSD and alienation from her family and old life is a stark reminder of the long, invisible scars of war.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3",
+          "relationType": "paraphrase",
+          "note": "选项的“长久的隐形创伤”（long-lasting invisible wounds）就是原文“战争留下的长久而看不见的伤疤”（the long, invisible scars of war）；原文用她与 PTSD 的抗争、和家人与旧生活的疏远来说明这种伤，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:31": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "sentence",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "理解书评收尾时 “More than a war story” 这句话的含义。",
+      "stemTranslationZh": "作者在最后一段说 “More than a war story” 是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "看后半句说它“更是”什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "这本书着重写女性老兵的内在品质。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+              "quote": "More than a war story, it is a testament to courage and the quiet strength of women who served – and were too often forgotten.",
+              "anchor": "对勇气和静默力量的见证"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+              "quote": "These women were not just caregivers; they were resilient, brave, and essential.",
+              "anchor": "坚韧、勇敢"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "这本书展现了女性不为人知的领导力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The book shows the women’s unseen leadership.",
+            "explanation": "放进去成了“这本书写女性不为人知的领导力”；原文说她们是无名的女英雄（unsung heroines），夸的是勇气和坚韧，没提领导力。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "这本书缺少对战争的生动描写。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "praised for its determined honesty and vivid storytelling",
+            "sourceHighlight": "vivid storytelling",
+            "optionText": "The book lacks vivid description of the war.",
+            "optionHighlight": "lacks vivid description",
+            "explanation": "More than 是“不只是”，不等于战争写得少；作者还称赞它叙事生动（vivid storytelling），写出了战地医疗的恐怖。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:1",
+              "quote": "praised for its determined honesty and vivid storytelling",
+              "anchor": "叙事生动"
+            },
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2",
+              "quote": "capturing both the physical horror of combat medicine",
+              "anchor": "写出战地医疗的恐怖"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "这本书记录了军事战略。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The book records the military strategies.",
+            "explanation": "放进去成了“这本书不只是战争故事，它记录了军事战略”，前后都在说战争，没有越过战争；原文写的是护士在野战医院的经历，没写战略。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "More than a war story",
+          "sourceRole": "stem",
+          "targetText": "More than a war story, it is a testament to courage and the quiet strength of women who served – and were too often forgotten.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+          "relationType": "locationCue",
+          "answerText": "it is a testament to courage and the quiet strength of women who served",
+          "note": "题干 More than a war story 原词出现在原文。"
+        },
+        {
+          "sourceText": "The book focuses on the female veterans’ inner qualities.",
+          "sourceRole": "correctOption",
+          "targetText": "it is a testament to courage and the quiet strength of women who served",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "More than 是“不只是”，所以这句要说的是战争之外更重要的东西：后半句写的是服役女性的勇气和静默的力量（courage and the quiet strength），[[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:4|These women were not just caregivers]]也说她们坚韧、勇敢。勇气、坚韧都是内在品质。放回去：这本书不只写战争，更着力写女老兵的勇气和坚韧，选 A。"
+        }
+      ]
+    }
+  }
+}

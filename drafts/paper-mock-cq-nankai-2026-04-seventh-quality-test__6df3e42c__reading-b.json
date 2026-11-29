@@ -1,0 +1,758 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b": {
+      "overview": "Andrew 为庆祝妻子 Jennifer 的 40 岁生日，替动物收容所的 40 只狗付了领养费；因怕消息走漏，他提前一天让孩子们把礼物送到，深爱狗的 Jennifer 感动落泪。",
+      "fullTranslationZh": "Andrew Duhe 想做点特别的事来庆祝妻子 Jennifer Duhe 的 40 岁生日，首饰或鲜花都不够好。\n夫妻俩每个周末都在切萨皮克动物服务中心做志愿者。正是在一次去那里时，Andrew 想到了一个绝妙的主意：这家动物收容所有 40 个狗舍，总是满的。要是他为这 40 只狗都付上 110 美元的领养费呢？虽然总共要花 4400 美元，但 Andrew 知道，这份礼物对妻子的意义会超过他在商店里能买到的任何东西。他们最近失去了三只心爱的狗中的一只——Sierra，他想，资助这些领养、帮这么多收容所的狗找到永远的家，会让 Jennifer 振作起来。“她最大的心愿就是所有的狗都能找到好人家，”Andrew 说，“收容所有个项目，任何人都可以资助一只狗的领养费。我们以前资助过一两只，那为什么不资助 40 只呢？”\nJennifer 的生日是 11 月 13 日，但 Andrew 说，他担心自己的惊喜会走漏风声，因为他已经提前去收容所付了费。于是，11 月 12 日，他让孩子们帮忙给妈妈送上一份提前的生日礼物。孩子们先送给她一个为纪念 Sierra 而定制的杯子，然后递上一张生日卡，里面夹着一封真挚的信。\n“我正读着这封满是爱意的美好信件，信的末尾他写着，他已经为 40 只狗付了领养费，”Jennifer 说，“我哭了又哭。”这是因为她知道这些狗受过多少苦。“如果收容所太挤，或者有需要特殊医疗照顾的动物，我们就把它们接回家，”她说，还提到过去一年里，他们家已经临时收养过十几只猫狗。\n“Andrew 知道什么对我最重要，还做了这么大规模的事，我感动极了，”Jennifer 说，“说真的，这是我收到过的最有心意、最完美的礼物。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-b-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+          "sourceText": "They had recently lost one of their three beloved dogs, Sierra, and he thought sponsoring the adoptions to help so many shelter dogs find forever homes would help cheer Jennifer up.",
+          "displayText": "They had recently lost one of their three beloved dogs, Sierra, and he thought sponsoring the adoptions to help so many shelter dogs find forever homes would help cheer Jennifer up.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:25"
+          ],
+          "translationZh": "他们最近失去了三只心爱的狗中的一只——Sierra，他想，资助这些领养、帮这么多收容所的狗找到永远的家，会让 Jennifer 振作起来。",
+          "analysisZh": "这是 and 连接的两个并列分句。前一句主干 They had recently lost one of their three beloved dogs，Sierra 是同位语，说明失去的是哪一只。后一句主干 he thought，后面省略 that 的宾语从句里，主语是动名词短语 sponsoring the adoptions（资助领养），to help so many shelter dogs find forever homes 说明资助是为了什么（help sb do），谓语是 would help cheer Jennifer up。两句合起来：狗刚去世，他想用这份礼物让妻子振作，第 25 题“她为狗的死难过”就从这里推出。",
+          "underlineRanges": [
+            {
+              "start": 5,
+              "end": 22,
+              "quote": "had recently lost"
+            },
+            {
+              "start": 79,
+              "end": 103,
+              "quote": "sponsoring the adoptions"
+            },
+            {
+              "start": 152,
+              "end": 180,
+              "quote": "would help cheer Jennifer up"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-b-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3",
+          "sourceText": "Jennifer’s birthday was Nov. 13, but Andrew said he was worried that word might get out about his surprise because he had gone to the shelter in advance to pay the fees.",
+          "displayText": "Jennifer’s birthday was Nov. 13, but Andrew said he was worried that word might get out about his surprise because he had gone to the shelter in advance to pay the fees.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:26"
+          ],
+          "translationZh": "Jennifer 的生日是 11 月 13 日，但 Andrew 说，他担心自己的惊喜会走漏风声，因为他已经提前去收容所付了费。",
+          "analysisZh": "but 连接两个分句。后一句主干 Andrew said，said 后省略 that 的宾语从句是 he was worried that ...，worried 后的 that 从句说担心什么：word might get out about his surprise，这里 word 是不可数名词，意为“消息、风声”，get out 是“传出去”。because 从句交代他为什么担心：他已提前（in advance）去收容所付了费；had gone 用过去完成时，表示付费发生在他担心之前。",
+          "underlineRanges": [
+            {
+              "start": 37,
+              "end": 48,
+              "quote": "Andrew said"
+            },
+            {
+              "start": 69,
+              "end": 87,
+              "quote": "word might get out"
+            },
+            {
+              "start": 107,
+              "end": 126,
+              "quote": "because he had gone"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:1"
+              ],
+              "start": 0,
+              "end": 58,
+              "quote": "Andrew Duhe 想做点特别的事来庆祝妻子 Jennifer Duhe 的 40 岁生日，首饰或鲜花都不够好。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2"
+              ],
+              "start": 59,
+              "end": 364,
+              "quote": "夫妻俩每个周末都在切萨皮克动物服务中心做志愿者。正是在一次去那里时，Andrew 想到了一个绝妙的主意：这家动物收容所有 40 个狗舍，总是满的。要是他为这 40 只狗都付上 110 美元的领养费呢？虽然总共要花 4400 美元，但 Andrew 知道，这份礼物对妻子的意义会超过他在商店里能买到的任何东西。他们最近失去了三只心爱的狗中的一只——Sierra，他想，资助这些领养、帮这么多收容所的狗找到永远的家，会让 Jennifer 振作起来。“她最大的心愿就是所有的狗都能找到好人家，”Andrew 说，“收容所有个项目，任何人都可以资助一只狗的领养费。我们以前资助过一两只，那为什么不资助 40 只呢？”"
+            },
+            {
+              "paragraphId": "zh-reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3"
+              ],
+              "start": 365,
+              "end": 512,
+              "quote": "Jennifer 的生日是 11 月 13 日，但 Andrew 说，他担心自己的惊喜会走漏风声，因为他已经提前去收容所付了费。于是，11 月 12 日，他让孩子们帮忙给妈妈送上一份提前的生日礼物。孩子们先送给她一个为纪念 Sierra 而定制的杯子，然后递上一张生日卡，里面夹着一封真挚的信。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:4"
+              ],
+              "start": 513,
+              "end": 653,
+              "quote": "“我正读着这封满是爱意的美好信件，信的末尾他写着，他已经为 40 只狗付了领养费，”Jennifer 说，“我哭了又哭。”这是因为她知道这些狗受过多少苦。“如果收容所太挤，或者有需要特殊医疗照顾的动物，我们就把它们接回家，”她说，还提到过去一年里，他们家已经临时收养过十几只猫狗。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:5"
+              ],
+              "start": 654,
+              "end": 726,
+              "quote": "“Andrew 知道什么对我最重要，还做了这么大规模的事，我感动极了，”Jennifer 说，“说真的，这是我收到过的最有心意、最完美的礼物。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:1",
+                "start": 0,
+                "end": 142,
+                "quote": "Andrew Duhe wanted to do something special to celebrate the 40th birthday of his wife, Jennifer Duhe, and jewelry or flowers would not cut it."
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+                "start": 290,
+                "end": 376,
+                "quote": "Andrew knew the gift would mean more to his wife than anything he could buy in a store"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "zh-reading-b-p1",
+                "start": 0,
+                "end": 58,
+                "quote": "Andrew Duhe 想做点特别的事来庆祝妻子 Jennifer Duhe 的 40 岁生日，首饰或鲜花都不够好。"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 127,
+                "end": 153,
+                "quote": "这份礼物对妻子的意义会超过他在商店里能买到的任何东西"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+                "start": 378,
+                "end": 559,
+                "quote": "They had recently lost one of their three beloved dogs, Sierra, and he thought sponsoring the adoptions to help so many shelter dogs find forever homes would help cheer Jennifer up."
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3",
+                "start": 267,
+                "end": 331,
+                "quote": "they presented her with a custom-designed cup in Sierra’s memory"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 154,
+                "end": 223,
+                "quote": "他们最近失去了三只心爱的狗中的一只——Sierra，他想，资助这些领养、帮这么多收容所的狗找到永远的家，会让 Jennifer 振作起来。"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 99,
+                "end": 125,
+                "quote": "孩子们先送给她一个为纪念 Sierra 而定制的杯子"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3",
+                "start": 37,
+                "end": 168,
+                "quote": "Andrew said he was worried that word might get out about his surprise because he had gone to the shelter in advance to pay the fees"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 26,
+                "end": 63,
+                "quote": "Andrew 说，他担心自己的惊喜会走漏风声，因为他已经提前去收容所付了费"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:1",
+                "start": 43,
+                "end": 85,
+                "quote": "to celebrate the 40th birthday of his wife"
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+                "start": 188,
+                "end": 250,
+                "quote": "What if he were to pay the $110 adoption fees for all 40 dogs?"
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:5",
+                "start": 132,
+                "end": 201,
+                "quote": "It’s honestly the most sentimental and perfect gift I’ve ever gotten."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "zh-reading-b-p1",
+                "start": 20,
+                "end": 47,
+                "quote": "庆祝妻子 Jennifer Duhe 的 40 岁生日"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 73,
+                "end": 100,
+                "quote": "要是他为这 40 只狗都付上 110 美元的领养费呢？"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "zh-reading-b-p5",
+                "start": 48,
+                "end": 71,
+                "quote": "说真的，这是我收到过的最有心意、最完美的礼物。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:25"
+            ],
+            "selectedSentenceId": "sentence-reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+                "start": 378,
+                "end": 559,
+                "quote": "They had recently lost one of their three beloved dogs, Sierra, and he thought sponsoring the adoptions to help so many shelter dogs find forever homes would help cheer Jennifer up."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 154,
+                "end": 223,
+                "quote": "他们最近失去了三只心爱的狗中的一只——Sierra，他想，资助这些领养、帮这么多收容所的狗找到永远的家，会让 Jennifer 振作起来。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:26"
+            ],
+            "selectedSentenceId": "sentence-reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3",
+                "start": 0,
+                "end": 169,
+                "quote": "Jennifer’s birthday was Nov. 13, but Andrew said he was worried that word might get out about his surprise because he had gone to the shelter in advance to pay the fees."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 0,
+                "end": 64,
+                "quote": "Jennifer 的生日是 11 月 13 日，但 Andrew 说，他担心自己的惊喜会走漏风声，因为他已经提前去收容所付了费。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "按事情发展的顺序写：Andrew 想送一份特别的生日礼物，想到替收容所 40 只狗付领养费；怕消息走漏，他提前一天让孩子们送礼；Jennifer 读信落泪，最后评价这是最完美的礼物。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:1",
+            "summary": "Andrew 想用特别的方式庆祝妻子 40 岁生日，觉得首饰鲜花不够好。",
+            "function": "交代起因，引出下文的礼物。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+            "summary": "Andrew 想到替收容所 40 只狗付领养费；他知道妻子爱狗，又刚失去爱犬 Sierra，想用这份礼物让她振作。",
+            "function": "写礼物是什么、为什么选它。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3",
+            "summary": "Andrew 担心惊喜提前走漏，于是在生日前一天让孩子们送上纪念杯和夹着信的生日卡。",
+            "function": "写送礼的时间和经过。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:4",
+            "summary": "Jennifer 读到信末写着已替 40 只狗付费，哭个不停；她一家常收养需要帮助的猫狗。",
+            "function": "写 Jennifer 的反应，并补充她为何如此感动。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:5",
+            "summary": "Jennifer 说这是她收到过的最有心意、最完美的礼物。",
+            "function": "用她的评价收尾，点出礼物的意义。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:24": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "phrase",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据同一句里“想做点特别的事”的语境，猜出 cut it 的意思。",
+      "stemTranslationZh": "第 1 段中画线短语 “cut it” 的意思可能是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "相形见绌。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "jewelry or flowers would not cut it",
+            "sourceHighlight": "would not cut it",
+            "optionText": "Pale by comparison.",
+            "optionHighlight": "Pale by comparison",
+            "explanation": "放进去就成了“首饰或鲜花不会相形见绌”，等于说它们够好了，和他要另找特别礼物的打算正相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:1",
+              "quote": "Andrew Duhe wanted to do something special to celebrate the 40th birthday of his wife",
+              "anchor": "他想做点特别的事"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "变得更受欢迎。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "jewelry or flowers would not become more popular",
+            "explanation": "放进去成了“首饰或鲜花不会更受欢迎”；这句比的是礼物够不够特别，没说什么东西受不受欢迎。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "碎成几块。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "jewelry or flowers would not break into pieces",
+            "explanation": "选项取的是 cut 的字面义“切开”；放进去成了“首饰或鲜花不会碎成几块”，和挑生日礼物毫无关系。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "足够好。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:1",
+              "quote": "Andrew Duhe wanted to do something special to celebrate the 40th birthday of his wife, Jennifer Duhe, and jewelry or flowers would not cut it.",
+              "anchor": "想做特别的事，首饰鲜花不够"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+              "quote": "Andrew knew the gift would mean more to his wife than anything he could buy in a store",
+              "anchor": "商店买的东西都比不上"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "cut it",
+          "sourceRole": "stem",
+          "targetText": "Andrew Duhe wanted to do something special to celebrate the 40th birthday of his wife, Jennifer Duhe, and jewelry or flowers would not cut it.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:1",
+          "relationType": "locationCue",
+          "answerText": "wanted to do something special",
+          "note": "题干 cut it 原词出现在原文。"
+        },
+        {
+          "sourceText": "Be good enough.",
+          "sourceRole": "correctOption",
+          "targetText": "wanted to do something special",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:1",
+          "relationType": "paraphrase",
+          "note": "同句前半说他想做点特别的事（something special），所以 would not cut it 必须是说首饰、鲜花“不够格”，cut it 本身就是“够好”。放回去：首饰或鲜花都不够好，他得另想办法。[[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2|Andrew knew the gift would mean more]]也说商店能买到的东西都比不上这份礼物，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:25": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "逐项核对关于 Jennifer 的说法，正确项要从爱犬去世和“让她振作”推出她很难过。",
+      "stemTranslationZh": "关于 Jennifer，我们了解到什么？",
+      "locateBy": "options",
+      "locateFindZh": "四项分别回原文，看事是谁做的、她因为什么而哭",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "她曾计划领养 40 只狗。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "What if he were to pay the $110 adoption fees for all 40 dogs?",
+            "sourceEntity": "he",
+            "optionText": "She had planned to adopt 40 dogs.",
+            "optionEntity": "She",
+            "explanation": "40 只狗是 Andrew 的主意，而且是替别人领养付费（pay the $110 adoption fees），不是 Jennifer 自己打算领养。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+              "quote": "What if he were to pay the $110 adoption fees for all 40 dogs?",
+              "anchor": "Andrew 的主意"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "她为自己的狗去世而难过。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+              "quote": "They had recently lost one of their three beloved dogs, Sierra, and he thought sponsoring the adoptions to help so many shelter dogs find forever homes would help cheer Jennifer up.",
+              "anchor": "失去爱犬，要让她振作"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3",
+              "quote": "they presented her with a custom-designed cup in Sierra’s memory",
+              "anchor": "纪念 Sierra 的杯子"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "她把一切都奉献给了救助被遗弃的狗。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "their family has fostered more than a dozen dogs and cats over the past year",
+            "sourceHighlight": "fostered more than a dozen dogs and cats",
+            "optionText": "She contributed all to helping abandoned dogs.",
+            "optionHighlight": "contributed all",
+            "explanation": "原文说她家一年里临时收养过十几只猫狗（fostered），周末也去做志愿者，但没说她把一切都献给了救狗。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "她看到定制的杯子感动得哭了。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "I’m reading this beautiful note with lots of love stuff, and at the bottom he had written that he’d paid the adoption fees for 40 dogs",
+            "sourceEntity": "this beautiful note",
+            "optionText": "She was moved to tears at the custom cup.",
+            "optionEntity": "the custom cup",
+            "explanation": "杯子只是先送上的礼物；她是读到信末写着替 40 只狗付了领养费，才哭个不停（cried and cried）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:4",
+              "quote": "I just cried and cried.",
+              "anchor": "读信后大哭"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "She was sad over the death of her dog.",
+          "sourceRole": "correctOption",
+          "targetText": "They had recently lost one of their three beloved dogs, Sierra, and he thought sponsoring the adoptions to help so many shelter dogs find forever homes would help cheer Jennifer up.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "“狗去世”就是原文的“失去了爱犬 Sierra”（lost one of their three beloved dogs）；“难过”是推出来的：Andrew 想用这份礼物让她振作起来（cheer Jennifer up），说明她正为此伤心。接着 [[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3|First, they presented her]] 送她纪念 Sierra 的杯子，也印证了这一点，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:26": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 Andrew 提前一天送礼的原因。",
+      "stemTranslationZh": "Andrew 为什么提前一天把生日礼物送给 Jennifer？",
+      "locateBy": "stem",
+      "locateFindZh": "So 表结果，往前一句找原因",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "因为动物收容所需要尽快拿到捐款。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The shelter needed the donation as soon as possible.",
+            "explanation": "原文没说收容所急等这笔钱；提前去付费（in advance）是 Andrew 自己的安排，正是这一步让他担心消息走漏。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "因为他迫不及待想看到妻子惊喜的表情。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "He could not wait to see his wife’s surprised look.",
+            "explanation": "“等不及看她惊喜”是按常理的猜测；原文写的是他担心（was worried）惊喜被提前说破。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "因为他担心资助领养这个惊喜会泄露出去。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3",
+              "quote": "Andrew said he was worried that word might get out about his surprise because he had gone to the shelter in advance to pay the fees",
+              "anchor": "担心惊喜走漏"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "因为他知道孩子们想提前庆祝生日。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "he asked the kids to help deliver an early birthday present to their mom",
+            "sourceEntity": "he",
+            "optionText": "Because he knew their kids wanted to celebrate the birthday in advance.",
+            "optionEntity": "their kids",
+            "explanation": "是 Andrew 请孩子们帮忙提前送礼（asked the kids to help），提前是他的主意，原文没说孩子们想提前过生日。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "a day early",
+          "sourceRole": "stem",
+          "targetText": "So, on Nov. 12, he asked the kids to help deliver an early birthday present to their mom.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3",
+          "relationType": "locationCue",
+          "targetCue": "on Nov. 12",
+          "sourceZh": "提前一天",
+          "targetCueZh": "在11月12日",
+          "answerText": "he was worried that word might get out about his surprise",
+          "bridgeZh": "So 说明提前送礼是结果，起因是他心里的那份担心",
+          "note": "题干 a day early 对应原文 on Nov. 12（生日是 11 月 13 日）。"
+        },
+        {
+          "sourceText": "Because he feared the surprise about the sponsorship would leak out.",
+          "sourceRole": "correctOption",
+          "targetText": "Andrew said he was worried that word might get out about his surprise because he had gone to the shelter in advance to pay the fees",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3",
+          "relationType": "paraphrase",
+          "note": "选项的“怕泄露”（feared … leak out）就是原文的“担心消息传出去”（worried that word might get out）。他担心，是因为已提前去收容所付了费（in advance），所以早一天送礼，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:27": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括全文内容，选出最合适的标题。",
+      "stemTranslationZh": "本文最好的标题是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:1]] 的 40th birthday 读起，再看他为几只狗付费、Jennifer 为什么感动",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "四十份温暖，献给四十岁",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:1",
+              "quote": "to celebrate the 40th birthday of his wife",
+              "anchor": "40 岁生日"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+              "quote": "What if he were to pay the $110 adoption fees for all 40 dogs?",
+              "anchor": "为 40 只狗付领养费"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:5",
+              "quote": "It’s honestly the most sentimental and perfect gift I’ve ever gotten.",
+              "anchor": "最有心意的礼物"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一个真挚的生日愿望",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "heartfelt",
+            "optionText": "Heartfelt",
+            "matchType": "exact",
+            "relationNote": "heartfelt 借自生日卡里那封真挚的信（a heartfelt letter），只是礼物的一部分；全文写的是送出的一份礼物，不是许下的愿望（wish）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:3",
+              "quote": "Then they gave her a birthday card with a heartfelt letter tucked inside.",
+              "anchor": "卡里的信"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一个充满温柔爱意的生日",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "What if he were to pay the $110 adoption fees for all 40 dogs?",
+            "sourceHighlight": "all 40 dogs",
+            "optionText": "A Birthday with Gentle Love",
+            "optionHighlight": "A Birthday with Gentle Love",
+            "explanation": "任何温馨的生日故事都能用这个标题；它丢了全文最特别的内容：替 40 只狗付领养费这份礼物。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "对无家可归的动物的爱",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "help so many shelter dogs find forever homes",
+            "sourceHighlight": "shelter dogs",
+            "optionText": "Love for Homeless Animals",
+            "optionHighlight": "Love for Homeless Animals",
+            "explanation": "收容所的狗只是这份礼物帮到的对象；选项丢了丈夫给妻子过 40 岁生日这条主线，只剩爱护流浪动物。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Forty Warmth for Forty Years",
+          "sourceRole": "correctOption",
+          "targetText": "What if he were to pay the $110 adoption fees for all 40 dogs?",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "全文写的是同一件事：Andrew 为妻子 40 岁生日（40th birthday）替收容所 40 只狗付了领养费（all 40 dogs），让它们有了家，妻子也被这份心意深深打动。标题的两个 Forty 正好扣住“40 岁”和“40 只狗”，Warmth 指这份让狗和人都感到温暖的礼物，选 A。"
+        }
+      ]
+    }
+  }
+}

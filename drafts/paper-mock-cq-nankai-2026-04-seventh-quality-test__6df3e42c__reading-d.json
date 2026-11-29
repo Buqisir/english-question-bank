@@ -1,0 +1,767 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d": {
+      "overview": "文章介绍科学界对怕痒的新认识：生理上，轻触激活两类神经纤维并传入大脑；进化上，它是一种保护性反射；自己挠自己不痒，是因为小脑提前预判并抑制；个人差异与神经密度和心理因素有关。",
+      "fullTranslationZh": "怕痒是一种普遍却令人费解的人类反应，表现为被轻轻触碰时发笑或扭动身体，长期以来一直引起科学家的好奇。最近的研究阐明了它的生理和进化基础，揭示出它不只是一种简单的反射或反应。\n从生理上看，怕痒源于感觉神经与大脑之间的相互作用。加州大学洛杉矶分校的研究表明，引起痒感的轻触会激活两类神经纤维：感受轻微压力的 A-β 纤维，以及与愉悦触感有关的 C 触觉纤维。这些信号被传送到负责处理触觉的体感皮层，以及调节情绪和笑的前扣带皮层，从而产生愉悦与不安交织的感觉。\n进化生物学提供了另一个重要视角。《自然·人类行为》2023 年的一项研究认为，怕痒是作为一种保护性反射进化而来的。在婴儿身上，它促进与照料者的嬉戏互动，增进彼此的感情，并教会婴儿躲开意外的、可能有害的触碰。成年人保留这种反射，用来察觉潜在的威胁，比如皮肤上的虫子。\n值得注意的是，自己挠自己很少能引起被别人挠时那样强烈的反应。脑成像显示，负责运动协调和运动预测的小脑在其中起着核心作用。当我们试图挠自己时，小脑会预判触碰的时间、位置和力度，并提前发出信号抑制痒的反射。这就减弱了传入体感皮层的感觉信号。\n为什么有些人不那么怕痒？主要原因包括感觉神经密度和大脑处理方式上的个体差异。A-β 纤维或 C 触觉纤维较少的人，可能对轻触不太敏感。此外，在一些人身上，小脑预判触碰的能力——即便是来自他人的触碰——也能抑制痒的反应。情绪、注意力等心理因素同样有影响；分心或平静可能会减轻痒感。\n总之，怕痒是感觉处理与进化适应之间复杂的相互作用。它兼具社交和保护功能，把身体感觉与情绪及生存行为联系在一起。尽管进一步的研究可能会详细阐明个体差异，但现有证据证实，它是人类一种重要的、进化而来的特征。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-d-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:2",
+          "sourceText": "These signals are relayed to the somatosensory cortex (体感皮层) for touch processing and the anterior cingulate cortex, which regulates emotion and laughter – producing a blend of pleasure and unease.",
+          "displayText": "These signals are relayed to the somatosensory cortex (体感皮层) for touch processing and the anterior cingulate cortex, which regulates emotion and laughter – producing a blend of pleasure and unease.",
+          "relatedQuestionIds": [],
+          "translationZh": "这些信号被传送到负责处理触觉的体感皮层，以及调节情绪和笑的前扣带皮层，从而产生愉悦与不安交织的感觉。",
+          "analysisZh": "主干是 These signals are relayed to ...（这些信号被传送到……），被动语态。to 后面是两个并列宾语：the somatosensory cortex，for touch processing 说它负责处理触觉；the anterior cingulate cortex，后面 which 引导的非限制性定语从句说它调节情绪和笑。破折号后 producing a blend of pleasure and unease 是现在分词短语作结果状语，说信号传到这两处以后产生了什么：愉悦与不安交织。这句解释了人被挠时为什么又笑又躲。",
+          "underlineRanges": [
+            {
+              "start": 14,
+              "end": 28,
+              "quote": "are relayed to"
+            },
+            {
+              "start": 117,
+              "end": 153,
+              "quote": "which regulates emotion and laughter"
+            },
+            {
+              "start": 156,
+              "end": 196,
+              "quote": "producing a blend of pleasure and unease"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-d-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4",
+          "sourceText": "When we try to tickle ourselves, it anticipates the timing, location, and pressure of the touch and sends advance signals to suppress the tickle reflex.",
+          "displayText": "When we try to tickle ourselves, it anticipates the timing, location, and pressure of the touch and sends advance signals to suppress the tickle reflex.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:34"
+          ],
+          "translationZh": "当我们试图挠自己时，小脑会预判触碰的时间、位置和力度，并提前发出信号抑制痒的反射。",
+          "analysisZh": "主语 it 指前一句的 the cerebellum（小脑），它带两个并列谓语：anticipates 和 sends。anticipates 的宾语是三个并列名词 the timing, location, and pressure，共用 of the touch（触碰的时间、位置和力度）；sends advance signals 后面的 to suppress the tickle reflex 是不定式作目的状语，说提前发信号是为了抑制痒的反射。句首 When we try to tickle ourselves 是时间状语从句。第 34 题的答案就由这两个谓语组成：先预判，再抑制。",
+          "underlineRanges": [
+            {
+              "start": 33,
+              "end": 47,
+              "quote": "it anticipates"
+            },
+            {
+              "start": 100,
+              "end": 121,
+              "quote": "sends advance signals"
+            },
+            {
+              "start": 122,
+              "end": 151,
+              "quote": "to suppress the tickle reflex"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:1"
+              ],
+              "start": 0,
+              "end": 86,
+              "quote": "怕痒是一种普遍却令人费解的人类反应，表现为被轻轻触碰时发笑或扭动身体，长期以来一直引起科学家的好奇。最近的研究阐明了它的生理和进化基础，揭示出它不只是一种简单的反射或反应。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:2"
+              ],
+              "start": 87,
+              "end": 227,
+              "quote": "从生理上看，怕痒源于感觉神经与大脑之间的相互作用。加州大学洛杉矶分校的研究表明，引起痒感的轻触会激活两类神经纤维：感受轻微压力的 A-β 纤维，以及与愉悦触感有关的 C 触觉纤维。这些信号被传送到负责处理触觉的体感皮层，以及调节情绪和笑的前扣带皮层，从而产生愉悦与不安交织的感觉。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:3"
+              ],
+              "start": 228,
+              "end": 360,
+              "quote": "进化生物学提供了另一个重要视角。《自然·人类行为》2023 年的一项研究认为，怕痒是作为一种保护性反射进化而来的。在婴儿身上，它促进与照料者的嬉戏互动，增进彼此的感情，并教会婴儿躲开意外的、可能有害的触碰。成年人保留这种反射，用来察觉潜在的威胁，比如皮肤上的虫子。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4"
+              ],
+              "start": 361,
+              "end": 479,
+              "quote": "值得注意的是，自己挠自己很少能引起被别人挠时那样强烈的反应。脑成像显示，负责运动协调和运动预测的小脑在其中起着核心作用。当我们试图挠自己时，小脑会预判触碰的时间、位置和力度，并提前发出信号抑制痒的反射。这就减弱了传入体感皮层的感觉信号。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:5"
+              ],
+              "start": 480,
+              "end": 619,
+              "quote": "为什么有些人不那么怕痒？主要原因包括感觉神经密度和大脑处理方式上的个体差异。A-β 纤维或 C 触觉纤维较少的人，可能对轻触不太敏感。此外，在一些人身上，小脑预判触碰的能力——即便是来自他人的触碰——也能抑制痒的反应。情绪、注意力等心理因素同样有影响；分心或平静可能会减轻痒感。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:6"
+              ],
+              "start": 620,
+              "end": 721,
+              "quote": "总之，怕痒是感觉处理与进化适应之间复杂的相互作用。它兼具社交和保护功能，把身体感觉与情绪及生存行为联系在一起。尽管进一步的研究可能会详细阐明个体差异，但现有证据证实，它是人类一种重要的、进化而来的特征。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:1",
+                "start": 147,
+                "end": 282,
+                "quote": "Recent studies have clarified its physiological and evolutionary foundations, revealing it to be more than a simple reflex or reaction."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "zh-reading-d-p1",
+                "start": 50,
+                "end": 86,
+                "quote": "最近的研究阐明了它的生理和进化基础，揭示出它不只是一种简单的反射或反应。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:3",
+                "start": 53,
+                "end": 145,
+                "quote": "A 2023 study in Nature Human Behaviour suggests ticklishness evolved as a protective reflex."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "zh-reading-d-p3",
+                "start": 16,
+                "end": 57,
+                "quote": "《自然·人类行为》2023 年的一项研究认为，怕痒是作为一种保护性反射进化而来的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4",
+                "start": 215,
+                "end": 367,
+                "quote": "When we try to tickle ourselves, it anticipates the timing, location, and pressure of the touch and sends advance signals to suppress the tickle reflex."
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4",
+                "start": 93,
+                "end": 129,
+                "quote": "Brain imaging reveals the cerebellum"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 60,
+                "end": 101,
+                "quote": "当我们试图挠自己时，小脑会预判触碰的时间、位置和力度，并提前发出信号抑制痒的反射。"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 30,
+                "end": 60,
+                "quote": "脑成像显示，负责运动协调和运动预测的小脑在其中起着核心作用。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:5",
+                "start": 125,
+                "end": 206,
+                "quote": "Those with fewer A-beta or C-tactile fibers may be less sensitive to light touch."
+              },
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:5",
+                "start": 35,
+                "end": 124,
+                "quote": "Key reasons include individual differences in sensory nerve density and brain processing."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 38,
+                "end": 67,
+                "quote": "A-β 纤维或 C 触觉纤维较少的人，可能对轻触不太敏感。"
+              },
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 12,
+                "end": 38,
+                "quote": "主要原因包括感觉神经密度和大脑处理方式上的个体差异。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:2",
+                "start": 316,
+                "end": 513,
+                "quote": "These signals are relayed to the somatosensory cortex (体感皮层) for touch processing and the anterior cingulate cortex, which regulates emotion and laughter – producing a blend of pleasure and unease."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "zh-reading-d-p2",
+                "start": 90,
+                "end": 140,
+                "quote": "这些信号被传送到负责处理触觉的体感皮层，以及调节情绪和笑的前扣带皮层，从而产生愉悦与不安交织的感觉。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:34"
+            ],
+            "selectedSentenceId": "sentence-reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4",
+                "start": 215,
+                "end": 367,
+                "quote": "When we try to tickle ourselves, it anticipates the timing, location, and pressure of the touch and sends advance signals to suppress the tickle reflex."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 60,
+                "end": 101,
+                "quote": "当我们试图挠自己时，小脑会预判触碰的时间、位置和力度，并提前发出信号抑制痒的反射。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "总分总结构：首段提出研究已阐明怕痒的生理和进化基础；中间依次讲生理机制、进化功能、自己挠自己为什么不痒、有些人为什么不怕痒；末段总结怕痒是重要的进化特征。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:1",
+            "summary": "怕痒是普遍又令人费解的反应，最近的研究阐明了它的生理和进化基础。",
+            "function": "引出话题，点明全文要讲的两方面。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:2",
+            "summary": "生理上，轻触激活两类神经纤维，信号传到体感皮层和前扣带皮层，产生愉悦与不安交织的感觉。",
+            "function": "讲生理机制。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:3",
+            "summary": "2023 年的研究认为怕痒是一种保护性反射：帮婴儿与照料者互动、学会躲开有害触碰，帮成人察觉威胁。",
+            "function": "讲进化功能。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4",
+            "summary": "自己挠自己不怎么痒，是因为小脑预判触碰并提前发信号抑制痒的反射。",
+            "function": "解释一个现象：自挠不痒。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:5",
+            "summary": "有些人不怕痒，原因是神经密度和大脑处理方式不同，心理因素也有影响。",
+            "function": "解释个体差异。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:6",
+            "summary": "怕痒是感觉处理与进化适应的复杂作用，兼具社交和保护功能，是重要的进化特征。",
+            "function": "总结全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出近期研究对怕痒有什么新发现。",
+      "stemTranslationZh": "关于怕痒，有什么新发现？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它只是一种简单的身体反射。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "revealing it to be more than a simple reflex or reaction",
+            "sourceHighlight": "more than a simple reflex",
+            "optionText": "It is merely a simple physical reflex.",
+            "optionHighlight": "merely a simple physical reflex",
+            "explanation": "原文说研究揭示它不只是（more than）简单的反射，选项照搬 a simple reflex，却把“不只是”改成了“只是”。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:1",
+              "quote": "revealing it to be more than a simple reflex or reaction",
+              "anchor": "不只是简单反射"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它主要由心理因素引起。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Psychological factors such as mood and attention also matter",
+            "sourceHighlight": "also matter",
+            "optionText": "It is mainly caused by psychological factors.",
+            "optionHighlight": "mainly caused by psychological factors",
+            "explanation": "心理因素只在讲有些人不怕痒时提了一句，用的是 also matter（也有影响）；原文主讲的是神经和大脑。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它有明确的生理和进化根源。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:1",
+              "quote": "Recent studies have clarified its physiological and evolutionary foundations, revealing it to be more than a simple reflex or reaction.",
+              "anchor": "研究阐明生理和进化基础"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它是人类婴幼儿独有的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Adults preserve this reflex to detect potential threats, such as insects on the skin.",
+            "sourceEntity": "Adults",
+            "optionText": "It is unique to human babies and young children.",
+            "optionEntity": "human babies and young children",
+            "explanation": "原文说怕痒是人类普遍的反应（universal），还写到成年人也保留这种反射（Adults preserve this reflex），并非婴幼儿独有。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:3",
+              "quote": "Adults preserve this reflex to detect potential threats, such as insects on the skin.",
+              "anchor": "成人也保留这种反射"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "new finding",
+          "sourceRole": "stem",
+          "targetText": "Recent studies have clarified its physiological and evolutionary foundations, revealing it to be more than a simple reflex or reaction.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:1",
+          "relationType": "locationCue",
+          "targetCue": "Recent studies",
+          "sourceZh": "新发现",
+          "targetCueZh": "最近的研究",
+          "answerText": "clarified its physiological and evolutionary foundations",
+          "note": "题干 new finding 对应原文 Recent studies have clarified。"
+        },
+        {
+          "sourceText": "It has clear physiological and evolutionary roots.",
+          "sourceRole": "correctOption",
+          "targetText": "clarified its physiological and evolutionary foundations",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:1",
+          "relationType": "paraphrase",
+          "note": "选项保留了原文的 physiological and evolutionary，“明确的”（clear）对“阐明了”（clarified），“根源”（roots）对“基础”（foundations），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:33": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据 2023 年的研究，找出怕痒在进化上的作用。",
+      "stemTranslationZh": "根据 2023 年的那项研究，怕痒在进化上的作用是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "充当一种保护性反射。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:3",
+              "quote": "A 2023 study in Nature Human Behaviour suggests ticklishness evolved as a protective reflex.",
+              "anchor": "进化为保护性反射"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "帮助成年人结交更多朋友。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "In babies, it encourages playful interaction with caregivers, strengthening bonds and teaching avoidance of unexpected, potentially harmful touches.",
+            "sourceEntity": "babies",
+            "optionText": "To help adults make more friends.",
+            "optionEntity": "adults",
+            "explanation": "增进感情（strengthening bonds）说的是婴儿和照料者之间；成年人保留这种反射是为了察觉威胁（detect potential threats），不是交朋友。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:3",
+              "quote": "Adults preserve this reflex to detect potential threats",
+              "anchor": "成人用来察觉威胁"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "提高婴儿的听觉。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Ticklishness improves babies’ sense of hearing.",
+            "explanation": "原文讲的是触觉：婴儿怕痒是为了和照料者互动、学会躲开意外的触碰，没提听觉。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "增强人的体力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Ticklishness enhances people’s physical strength.",
+            "explanation": "原文没提体力；研究说的作用是保护（protective），帮人躲开有害触碰、察觉皮肤上的虫子。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "2023 study",
+          "sourceRole": "stem",
+          "targetText": "A 2023 study in Nature Human Behaviour suggests ticklishness evolved as a protective reflex.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:3",
+          "relationType": "locationCue",
+          "answerText": "evolved as a protective reflex",
+          "note": "题干 2023 study 原词出现在原文。"
+        },
+        {
+          "sourceText": "To serve as a protective reflex.",
+          "sourceRole": "correctOption",
+          "targetText": "evolved as a protective reflex",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:3",
+          "relationType": "paraphrase",
+          "note": "原文用的就是 a protective reflex，选项沿用；题干的“进化上的作用”对应 evolved as（作为……进化而来），选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:34": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出自己挠自己不如别人挠那样痒的原因。",
+      "stemTranslationZh": "为什么自己挠痒很少像被别人挠那样有效？",
+      "locateBy": "stem",
+      "locateFindZh": "it 指什么，往前一句找",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "自己挠痒时体感皮层没有被激活。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "This dampens sensory input to the somatosensory cortex.",
+            "sourceHighlight": "dampens sensory input",
+            "optionText": "The somatosensory cortex is not activated during self-tickling.",
+            "optionHighlight": "is not activated",
+            "explanation": "原文说传到体感皮层的感觉信号被减弱（dampens），不是体感皮层完全没被激活。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "小脑预判了触碰并抑制了反射。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4",
+              "quote": "When we try to tickle ourselves, it anticipates the timing, location, and pressure of the touch and sends advance signals to suppress the tickle reflex.",
+              "anchor": "小脑预判并抑制"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4",
+              "quote": "Brain imaging reveals the cerebellum",
+              "anchor": "小脑起核心作用"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "自己挠痒无法激活 A-β 纤维和 C 触觉纤维。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "C-tactile fibers",
+            "optionText": "C-tactile fibers",
+            "matchType": "exact",
+            "relationNote": "两种纤维出自讲轻触怎样引起痒感的那段，原文没说自己挠痒激活不了它们；自挠不痒的原因在小脑提前抑制。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:2",
+              "quote": "tickle-inducing light touches activate two types of nerve fibers: A-beta fibers, which sense gentle pressure, and C-tactile fibers",
+              "anchor": "轻触激活两类纤维"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "人们挠自己时通常注意力不集中。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "distraction",
+            "optionText": "distracted",
+            "matchType": "wordFamily",
+            "relationNote": "distracted 和原文 distraction（分心）同词族，但那句讲的是有些人为什么不怕痒：分心可能减轻痒感；原文没说人挠自己时会分心。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:5",
+              "quote": "distraction or calmness may reduce ticklish sensations",
+              "anchor": "分心可能减轻痒感"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "self-tickling",
+          "sourceRole": "stem",
+          "targetText": "When we try to tickle ourselves, it anticipates the timing, location, and pressure of the touch and sends advance signals to suppress the tickle reflex.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4",
+          "relationType": "locationCue",
+          "targetCue": "tickle ourselves",
+          "sourceZh": "自己挠痒",
+          "targetCueZh": "挠自己",
+          "answerText": "it anticipates the timing, location, and pressure of the touch and sends advance signals to suppress the tickle reflex",
+          "note": "题干 self-tickling 对应原文 tickle ourselves。"
+        },
+        {
+          "sourceText": "The cerebellum predicts the touch and contains the reflex.",
+          "sourceRole": "correctOption",
+          "targetText": "When we try to tickle ourselves, it anticipates the timing, location, and pressure of the touch and sends advance signals to suppress the tickle reflex.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4",
+          "relationType": "paraphrase",
+          "note": "it 指 [[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:4|Brain imaging reveals the cerebellum]] 里的小脑（cerebellum）。选项的“预判触碰”（predicts the touch）对 anticipates … the touch，“抑制反射”（contains the reflex）对 suppress the tickle reflex，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:35": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出原文对不太怕痒的人的说明。",
+      "stemTranslationZh": "关于不太怕痒的人，我们知道什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "他们根本没有 A-β 纤维或 C 触觉纤维。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Those with fewer A-beta or C-tactile fibers may be less sensitive to light touch.",
+            "sourceHighlight": "fewer",
+            "optionText": "They have no A-beta or C-tactile fibers at all.",
+            "optionHighlight": "no A-beta or C-tactile fibers at all",
+            "explanation": "原文说这两种纤维较少（fewer），选项说成完全没有（no … at all）。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "他们在日常生活中更容易感到焦虑。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Less ticklish people are more likely to feel anxious.",
+            "explanation": "原文提到情绪和注意力会影响痒感，说的是平静或分心可能减轻痒感（calmness），没说不怕痒的人更容易焦虑。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "他们的小脑无法预判外来的触碰。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Additionally, in some individuals, the cerebellum’s ability to predict touch – even from others – can suppress the tickle response.",
+            "sourceHighlight": "the cerebellum’s ability to predict touch – even from others",
+            "optionText": "Their cerebellum is unable to predict external touches.",
+            "optionHighlight": "unable to predict external touches",
+            "explanation": "原文说有些人的小脑连别人的触碰也能预判（even from others），从而抑制痒感；选项说成预判不了外来的触碰，正好相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:5",
+              "quote": "the cerebellum’s ability to predict touch – even from others – can suppress the tickle response",
+              "anchor": "小脑连他人的触碰也能预判"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "他们与触觉相关的感觉神经纤维可能较少。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:5",
+              "quote": "Those with fewer A-beta or C-tactile fibers may be less sensitive to light touch.",
+              "anchor": "纤维较少的人对轻触不敏感"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:5",
+              "quote": "Key reasons include individual differences in sensory nerve density and brain processing.",
+              "anchor": "原因包括神经密度差异"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "less ticklish",
+          "sourceRole": "stem",
+          "targetText": "Those with fewer A-beta or C-tactile fibers may be less sensitive to light touch.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:5",
+          "relationType": "locationCue",
+          "targetCue": "less sensitive",
+          "sourceZh": "不太怕痒",
+          "targetCueZh": "不太敏感",
+          "answerText": "Those with fewer A-beta or C-tactile fibers may be less sensitive",
+          "note": "题干 less ticklish 对应原文 less sensitive to light touch。"
+        },
+        {
+          "sourceText": "They may have fewer sensory nerve fibers related to touch.",
+          "sourceRole": "correctOption",
+          "targetText": "Those with fewer A-beta or C-tactile fibers may be less sensitive to light touch.",
+          "targetParagraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:5",
+          "relationType": "paraphrase",
+          "note": "选项的“与触觉相关的感觉神经纤维”是对 A-beta、C-tactile 两种纤维的概括：[[block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:2|activate two types of nerve fibers]]介绍过，它们分别感受轻压和愉悦的触碰。“较少”沿用原文的 fewer，选项也保留了 may，选 D。"
+        }
+      ]
+    }
+  }
+}

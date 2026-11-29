@@ -1,0 +1,190 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: “Hello? Is anybody in?” It was Mrs. Wilson, my next-door neighbor. I jumped up and shouted back that I was trapped inside. She told me that she had come over to check on me because she knew my parents were away and had seen no footprints outside my house. Soon I heard the scrape of a shovel against the snow. Through the door, she asked me to push hard every time she cleared a layer. So she dug from the outside while I pushed from the inside. Little by little, the door began to move. My arms were sore, but her calm voice kept me going.\n\nParagraph 2: After twenty minutes of hard work, the door was finally opened. Cold air rushed in, and there stood Mrs. Wilson, her cheeks red and her gloves soaked. I wanted to thank her, but my stomach gave a loud growl first. She laughed and invited me to her house for breakfast. Before long, I was sitting at her kitchen table with hot milk, toast and two fried eggs in front of me. When I left, she handed me a bag of bread, milk and eggs. Looking at the snow piled up outside, I no longer felt afraid. The storm had locked my door, but it had also brought a kind neighbor to it.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写要动笔的是两个人：被大雪堵在家里、又饿又怕的“我”，和段首句里来敲门的隔壁邻居威尔逊太太。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "原文用第一人称“我”、一般过去时讲述，没有一句带引号的直接引语，靠动作和环境描写推进，还常用比喻写风雪。续写照样用“我”和过去时，人物的话以转述为主，最多留一两句短的直接引语；描写跟着动作走，不另堆景物。",
+          "evidence": [
+            "The wind howled like a wounded beast",
+            "I pushed and pulled again and again."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在有人敲门、打破寂静的一刻。要解决的是两件事：门被雪堵死，我出不去；家里没有吃的和日用品，我又联系不上任何人。",
+          "evidence": [
+            "there were no daily necessities left at home",
+            "I had no way to reach anyone for help"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "我（I）",
+          "role": "独自在家的叙述者，父母在外州工作",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "家里断了粮，急着出门买日用品。",
+              "evidence": "I knew I had to go out to buy some urgently"
+            },
+            {
+              "label": "表现",
+              "text": "一遍遍推门拉门，用尽力气也打不开。",
+              "evidence": "But all my efforts were in vain."
+            },
+            {
+              "label": "此刻",
+              "text": "电话不通、街上没人，绝望地坐倒在地上。",
+              "evidence": "Just as I sank to the floor, desperate and alone"
+            }
+          ]
+        },
+        {
+          "name": "Mrs. Wilson",
+          "role": "隔壁邻居，段首句里敲门的人",
+          "lines": [
+            {
+              "label": "此刻",
+              "text": "冒着暴风雪来到我门前，敲门时轻却坚定。",
+              "evidence": "a faint but firm knock on the door broke the terrible silence"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "Heavy snow had piled up tightly against the door all night",
+          "use": "第 1 段用：雪堵在门外，我一个人从里面推不开，所以要写威尔逊太太在门外铲雪、我在门内推门，二十分钟的“hard work”才有着落。"
+        },
+        {
+          "sourceQuote": "I woke up with a growling stomach",
+          "use": "第 2 段用：门一开，我正要道谢，肚子先叫了起来，自然引出她请我去吃早饭。"
+        },
+        {
+          "sourceQuote": "no milk for coffee, no bread for toast, not an even single egg left",
+          "use": "第 2 段用：早饭和她送的那袋东西就写牛奶、面包、鸡蛋，正好补上原文空了的冰箱，断粮的问题由此解决。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "威尔逊太太在门外铲雪、我在门里推门，两人合力把门打开；她再请我吃早饭、送我食物，解决了我被困和断粮的难处。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "接住威尔逊太太的问话，让她知道我被困在屋里；第二段首句说经过二十分钟的辛苦门才打开，所以第一段结束时开门的活必须已经干起来，但门还不能打开。",
+          "draft": "我回应说被困在里面；她说明自己为什么来看我，随即在门外铲雪，让我每铲一层就用力推门；两人一里一外配合，门开始一点点松动。",
+          "bridgeQuote": "After twenty minutes of hard work",
+          "bridge": "这二十分钟是谁在门外、谁在门里出力，第 1 段有没有写出来？"
+        },
+        {
+          "paragraph": 2,
+          "must": "以门打开开头，写开门后的情形，并收住原文留下的问题：我不再被困，也不再缺吃少用。",
+          "draft": "门开后我看见冻得脸红的威尔逊太太；我肚子一叫，她笑着请我去吃早饭，临走又给我一袋面包、牛奶和鸡蛋；我望着窗外的雪，不再害怕。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: “Hello? Is anybody in?” It was Mrs. Wilson, my next-door neighbor. I jumped up and shouted back that I was trapped inside. She told me that she had come over to check on me because she knew my parents were away and had seen no footprints outside my house. Soon I heard the scrape of a shovel against the snow. Through the door, she asked me to push hard every time she cleared a layer. So she dug from the outside while I pushed from the inside. Little by little, the door began to move. My arms were sore, but her calm voice kept me going.\n\nParagraph 2: After twenty minutes of hard work, the door was finally opened. Cold air rushed in, and there stood Mrs. Wilson, her cheeks red and her gloves soaked. I wanted to thank her, but my stomach gave a loud growl first. She laughed and invited me to her house for breakfast. Before long, I was sitting at her kitchen table with hot milk, toast and two fried eggs in front of me. When I left, she handed me a bag of bread, milk and eggs. Looking at the snow piled up outside, I no longer felt afraid. The storm had locked my door, but it had also brought a kind neighbor to it.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "接住敲门声，讲清她为什么来、两人怎样合力开门，为第二段的“二十分钟辛苦”打下基础。",
+          "items": [
+            {
+              "quote": "I jumped up and shouted back that I was trapped inside.",
+              "explain": "原文最后我“sank to the floor”，这里先让我跳起来，动作写出希望回来了；用 shouted back that 转述，不加引号，和原文的写法一致。"
+            },
+            {
+              "quote": "she had come over to check on me because she knew my parents were away and had seen no footprints outside my house",
+              "explain": "用转述交代她来的理由：知道我父母不在家，又看到门外没有脚印。这样她出现不是凭空的巧合，“check on me”就是来看看我是否安好。"
+            },
+            {
+              "quote": "So she dug from the outside while I pushed from the inside.",
+              "explain": "一里一外两个动作用 while 并在一句里，正好回答原文“我一个人推不开”的问题：雪在外面，必须有人在外面铲。"
+            },
+            {
+              "quote": "My arms were sore, but her calm voice kept me going.",
+              "explain": "呼应原文“My shoulders ached”，但这次累了还能坚持，原因是门外有人。段末门还没开，把开门留给第二段首句。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "写门开后的见面，再用一顿早饭和一袋食物解决断粮，最后落到我心里的变化。",
+          "items": [
+            {
+              "quote": "there stood Mrs. Wilson, her cheeks red and her gloves soaked",
+              "explain": "用 there stood 倒装让她出场，后面两个短语写脸冻红、手套湿透，不用说“她很辛苦”，读者也看得出来。"
+            },
+            {
+              "quote": "I wanted to thank her, but my stomach gave a loud growl first.",
+              "explain": "回收原文开头的 growling stomach，用一个有点好笑的小意外把情节从开门转到吃饭，比直接写“她请我吃饭”自然。"
+            },
+            {
+              "quote": "she handed me a bag of bread, milk and eggs",
+              "explain": "面包、牛奶、鸡蛋正是原文冰箱里缺的东西，原文担心的“stuck without basic supplies”由此解决。"
+            },
+            {
+              "quote": "The storm had locked my door, but it had also brought a kind neighbor to it.",
+              "explain": "结尾仍落在“门”上：雪把门堵住，也把邻居带到门前。意思点到为止，没有贴一句放在哪个故事后面都行的大道理。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "the scrape of a shovel against the snow",
+          "function": "用声音写门外的动作：我在屋里看不见，只能听见铲雪声，正好说明有人在帮我。"
+        },
+        {
+          "expression": "my stomach gave a loud growl",
+          "function": "把饥饿写成一个具体的声音，回扣原文的 growling stomach，并推动情节转向吃饭。"
+        },
+        {
+          "expression": "come over to check on someone",
+          "function": "邻居过来看看某人是否安好，交代威尔逊太太来访的目的，语气自然。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第 1 段就写门被打开，或第 1 段只写她在门外说话、没人动手清雪",
+          "why": "第二段首句是“经过二十分钟的辛苦，门终于打开了”，开门必须留到第二段，而这二十分钟的活要在第一段开始。"
+        },
+        {
+          "pitfall": "让一群新邻居、救援队或铲雪车突然赶来，还给他们起名字",
+          "why": "原文只给了我和段首句里的威尔逊太太；靠新人物解决问题，就成了天降的帮助，也抢走了她的戏。"
+        },
+        {
+          "pitfall": "门开后只写我感动流泪、拥抱，再加一段关于人间温暖的大道理",
+          "why": "原文还留着家里断粮的问题没解决；情绪要落在具体的事上，比如一顿早饭、一袋食物。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: “Hello? Is anybody in?” It was Mrs. Wilson, my next-door neighbor. I scrambled to my feet and pressed my face close to the door. “Yes! I’m stuck in here!” I shouted, my voice shaking. She told me that she had seen no footprints around my house all morning and, knowing my parents were away, had waded over to check on me. A moment later, I heard the steady scrape of her shovel. Since the snow was too heavy to move all at once, she asked me to push hard every time she cleared a layer. So we fell into a rhythm: she dug, I pushed, and the door crept open an inch, then another. My shoulders burned and my fingers went numb, yet each scrape outside told me I was no longer alone.\n\nParagraph 2: After twenty minutes of hard work, the door was finally opened. A blast of icy air rushed in, and there stood Mrs. Wilson, leaning on her shovel, her cheeks bright red and her scarf white with snow. Before I could say a word of thanks, my empty stomach let out a loud growl. She burst out laughing and waved me toward her house. Soon I was sitting in her warm kitchen, wrapping my hands around a mug of hot milk while eggs sizzled in the pan. When I told her about my empty fridge and the dead phone lines, she simply filled a paper bag with bread, eggs and a carton of milk, saying that neighbors should look out for each other in a storm. That afternoon, I picked up her shovel and cleared the path between our two doors. The blizzard was still howling, but it no longer frightened me.",
+      "beyondStandard": [
+        {
+          "quote": "So we fell into a rhythm: she dug, I pushed, and the door crept open an inch, then another.",
+          "explain": "标准版用 while 交代分工，这里用三个短句排出节奏，crept open an inch, then another 写出门一点点挪开的过程，也照应原文“It wouldn’t move even an inch”。"
+        },
+        {
+          "quote": "leaning on her shovel, her cheeks bright red and her scarf white with snow",
+          "explain": "比标准版多了靠着铲子这个动作和落满雪的围巾，二十分钟的辛苦更具体、更像眼前的画面。"
+        },
+        {
+          "quote": "That afternoon, I picked up her shovel and cleared the path between our two doors.",
+          "explain": "标准版用一句话点出心情，这里让我拿起她的铲子回报她，结尾落在一个动作上，两扇门之间的小路也把我们两家连在一起。"
+        }
+      ]
+    }
+  }
+}

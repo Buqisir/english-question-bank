@@ -1,0 +1,1863 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze": {
+      "overview": "作者回国后带科研团队，在经费、发表和终身职位压力下对学生急躁苛刻。一名学生申请换组让他警醒，他回想起博士后时自由探索的氛围，改变管理方式，明白科研是一场马拉松。",
+      "fullTranslationZh": "我坐在笔记本电脑前想工作，却怎么也做不下去。三天前，一名学生提出要换到别的课题组。这名学生一直在稳步推进研究，所以我很困惑。我做错了什么？反思之后，我意识到自己一直在把压力转嫁给学生——而这并不公平。\n回国后，争取经费、在期刊上发表论文、指导学生，这些压力让我喘不过气。经费制度不断改革，带来了种种不确定性，让我陷入不停写申请书、时间和耐心都不够用的循环。对终身职位的期待更让压力雪上加霜。我频繁安排会议，几乎不给学生留思考的时间，在进展缓慢时常常言辞尖刻，丝毫不体谅他们。\n那名学生的请求给我敲响了警钟。后来我读了一本关于领导力的书，书中建议领导者关注机会，而不是问题。我一直以来做的恰恰相反。学生的反馈也促使我回想自己当初为什么决定走学术道路。我想起了做博士后时感受到的那份兴奋，那时对我来说，好奇心至上。我曾在一个实验室里如鱼得水，那里的人们怀着探求新真理的真诚渴望，自由地交流想法。我希望自己的实验室也有那样的环境。\n于是我改变了自己带团队的管理方式。我减少了会议，提供培训课程，并给予大家更多自由。我仍然很忙，但更快乐了，在创造性的工作中也更投入。经费依然令人担忧，终身职位也仍悬而未决，然而我给实验室成员留出空间，让他们去追寻有趣的想法，不再急着冲向终点。我已经明白，科研是一场马拉松，我必须明智地经营它。",
+      "mainLine": {
+        "theme": {
+          "text": "带团队做科研不能急于求成，要给成员留出探索的空间，并明智地经营（I must manage it wisely）。",
+          "quote": "I must manage it wisely"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+            "text": "学生要求换组，作者反思后发现自己把压力转嫁给了学生。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+            "text": "回国后经费、发表、带学生的压力重重，作者对学生急躁、缺乏体谅。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+            "text": "学生的请求让作者警醒，他想起当年由好奇心驱动的实验室氛围。"
+          },
+          {
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+            "text": "作者改变带组方式，给成员留出空间，明白科研是一场马拉松。"
+          }
+        ],
+        "emotion": "困惑→自省→醒悟→从容"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "cloze-ls-1",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+          "sourceText": "My student’s feedback also __50__ me to think back to why I decided to pursue my career in academia.",
+          "displayText": "My student’s feedback also urged me to think back to why I decided to pursue my career in academia.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:50"
+          ],
+          "translationZh": "学生的反馈也促使我回想自己当初为什么决定走学术道路。",
+          "analysisZh": "主干是“学生的反馈促使我去回想”（feedback urged me to think back），urge sb to do 表示促使某人做某事。回想什么由介词 to 后面的从句交代：why I decided to pursue my career in academia 作介词宾语，说明回想的是当初为什么决定走学术道路；从句里 decided to pursue 是 decide to do。",
+          "underlineRanges": [
+            {
+              "start": 27,
+              "end": 52,
+              "quote": "urged me to think back to"
+            },
+            {
+              "start": 53,
+              "end": 98,
+              "quote": "why I decided to pursue my career in academia"
+            }
+          ]
+        },
+        {
+          "sentenceId": "cloze-ls-2",
+          "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+          "sourceText": "Funds remain a concern and tenure is still in the air, __54__ I leave space for my lab members to pursue interesting ideas, no longer trying to rush to the finish line.",
+          "displayText": "Funds remain a concern and tenure is still in the air, yet I leave space for my lab members to pursue interesting ideas, no longer trying to rush to the finish line.",
+          "relatedQuestionIds": [
+            "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:54"
+          ],
+          "translationZh": "经费依然令人担忧，终身职位也仍悬而未决，然而我给实验室成员留出空间，让他们去追寻有趣的想法，不再急着冲向终点。",
+          "analysisZh": "全句是三个并列分句：and 连接前两个，经费仍是难题（Funds remain a concern）、终身职位仍悬而未决（tenure is still in the air）；yet 引出第三个，也就是作者现在的做法“我给成员留出空间”（I leave space）。for my lab members to pursue interesting ideas 说明为谁留、留来做什么；句末 no longer trying to rush to the finish line 是现在分词短语作状语，逻辑主语是 I，补充说明作者不再急于求成。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 53,
+              "quote": "Funds remain a concern and tenure is still in the air"
+            },
+            {
+              "start": 55,
+              "end": 72,
+              "quote": "yet I leave space"
+            },
+            {
+              "start": 121,
+              "end": 164,
+              "quote": "no longer trying to rush to the finish line"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1"
+              ],
+              "start": 0,
+              "end": 100,
+              "quote": "我坐在笔记本电脑前想工作，却怎么也做不下去。三天前，一名学生提出要换到别的课题组。这名学生一直在稳步推进研究，所以我很困惑。我做错了什么？反思之后，我意识到自己一直在把压力转嫁给学生——而这并不公平。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2"
+              ],
+              "start": 101,
+              "end": 237,
+              "quote": "回国后，争取经费、在期刊上发表论文、指导学生，这些压力让我喘不过气。经费制度不断改革，带来了种种不确定性，让我陷入不停写申请书、时间和耐心都不够用的循环。对终身职位的期待更让压力雪上加霜。我频繁安排会议，几乎不给学生留思考的时间，在进展缓慢时常常言辞尖刻，丝毫不体谅他们。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3"
+              ],
+              "start": 238,
+              "end": 412,
+              "quote": "那名学生的请求给我敲响了警钟。后来我读了一本关于领导力的书，书中建议领导者关注机会，而不是问题。我一直以来做的恰恰相反。学生的反馈也促使我回想自己当初为什么决定走学术道路。我想起了做博士后时感受到的那份兴奋，那时对我来说，好奇心至上。我曾在一个实验室里如鱼得水，那里的人们怀着探求新真理的真诚渴望，自由地交流想法。我希望自己的实验室也有那样的环境。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4"
+              ],
+              "start": 413,
+              "end": 559,
+              "quote": "于是我改变了自己带团队的管理方式。我减少了会议，提供培训课程，并给予大家更多自由。我仍然很忙，但更快乐了，在创造性的工作中也更投入。经费依然令人担忧，终身职位也仍悬而未决，然而我给实验室成员留出空间，让他们去追寻有趣的想法，不再急着冲向终点。我已经明白，科研是一场马拉松，我必须明智地经营它。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-1",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+            "text": "I sat at my laptop intending to work, but I couldn’t. Three days earlier, one student had asked to switch research groups. The student was making steady progress, so I was confused. What did I do wrong? After reflecting, I realized I was passing my stress to my students – and that wasn’t fair."
+          },
+          {
+            "textId": "done-2",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+            "text": "When I returned to my home country, I was overwhelmed by pressure to secure funds, publish in journals, and tutor students. Constant reforms in the funding system created uncertainty, leaving me in a cycle of writing proposals and being short on time and patience. Tenure (终身职位) expectations added to the stress. I scheduled frequent meetings, left little time for them to think, and often responded sharply when progress was slow, showing no empathy."
+          },
+          {
+            "textId": "done-3",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+            "text": "The student’s request was a wake-up call. Then I read a book on leadership, which advises leaders to focus on opportunities rather than problems. I had been doing the opposite. My student’s feedback also urged me to think back to why I decided to pursue my career in academia. I recalled the excitement I had felt as a postdoc, when curiosity was king for me. I had thrived in a lab where people freely discussed ideas, driven by a genuine desire to uncover new truths. I wanted that environment in my own lab."
+          },
+          {
+            "textId": "done-4",
+            "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+            "text": "Then I changed how I managed. I reduced meetings, provided training sessions, and granted more freedom. I am still busy, but happier and more creatively engaged. Funds remain a concern and tenure is still in the air, yet I leave space for my lab members to pursue interesting ideas, no longer trying to rush to the finish line. I’ve learned that research is a marathon and I must manage it wisely."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 180,
+                "end": 200,
+                "quote": "What did I do wrong?"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 62,
+                "end": 69,
+                "quote": "我做错了什么？"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:41"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:41",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 99,
+                "end": 105,
+                "quote": "switch"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 33,
+                "end": 35,
+                "quote": "换到"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 139,
+                "end": 161,
+                "quote": "making steady progress"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 48,
+                "end": 54,
+                "quote": "稳步推进研究"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:42"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:42",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 172,
+                "end": 180,
+                "quote": "confused"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 59,
+                "end": 61,
+                "quote": "困惑"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 274,
+                "end": 290,
+                "quote": "that wasn’t fair"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 94,
+                "end": 99,
+                "quote": "这并不公平"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:43"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:43",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 238,
+                "end": 245,
+                "quote": "passing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:1",
+                "start": 86,
+                "end": 88,
+                "quote": "转嫁"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 76,
+                "end": 122,
+                "quote": "funds, publish in journals, and tutor students"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 6,
+                "end": 22,
+                "quote": "经费、在期刊上发表论文、指导学生"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:44"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:44",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 69,
+                "end": 75,
+                "quote": "secure"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 4,
+                "end": 6,
+                "quote": "争取"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 124,
+                "end": 140,
+                "quote": "Constant reforms"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 38,
+                "end": 42,
+                "quote": "不断改革"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:45"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:45",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 171,
+                "end": 182,
+                "quote": "uncertainty"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 48,
+                "end": 52,
+                "quote": "不确定性"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 239,
+                "end": 259,
+                "quote": "on time and patience"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 64,
+                "end": 69,
+                "quote": "时间和耐心"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:46"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:46",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 237,
+                "end": 242,
+                "quote": "short"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 70,
+                "end": 73,
+                "quote": "不够用"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 338,
+                "end": 372,
+                "quote": "left little time for them to think"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 29,
+                "end": 47,
+                "quote": "I reduced meetings"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 102,
+                "end": 114,
+                "quote": "几乎不给学生留思考的时间"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 17,
+                "end": 23,
+                "quote": "我减少了会议"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:47"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:47",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 325,
+                "end": 333,
+                "quote": "frequent"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 95,
+                "end": 97,
+                "quote": "频繁"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 384,
+                "end": 424,
+                "quote": "responded sharply when progress was slow"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 115,
+                "end": 127,
+                "quote": "在进展缓慢时常常言辞尖刻"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:48"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:48",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 443,
+                "end": 450,
+                "quote": "empathy"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:2",
+                "start": 131,
+                "end": 133,
+                "quote": "体谅"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 108,
+                "end": 142,
+                "quote": "opportunities rather than problems"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 144,
+                "end": 174,
+                "quote": "I had been doing the opposite."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 39,
+                "end": 47,
+                "quote": "机会，而不是问题"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 48,
+                "end": 60,
+                "quote": "我一直以来做的恰恰相反。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:49"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:49",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 101,
+                "end": 109,
+                "quote": "focus on"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 37,
+                "end": 39,
+                "quote": "关注"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 175,
+                "end": 196,
+                "quote": "My student’s feedback"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 60,
+                "end": 65,
+                "quote": "学生的反馈"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:50"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:50",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 204,
+                "end": 209,
+                "quote": "urged"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 66,
+                "end": 68,
+                "quote": "促使"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 426,
+                "end": 464,
+                "quote": "a genuine desire to uncover new truths"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 138,
+                "end": 148,
+                "quote": "探求新真理的真诚渴望"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:51"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:51",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 333,
+                "end": 342,
+                "quote": "curiosity"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 111,
+                "end": 114,
+                "quote": "好奇心"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 373,
+                "end": 414,
+                "quote": "a lab where people freely discussed ideas"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 149,
+                "end": 156,
+                "quote": "自由地交流想法"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:52"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:52",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 484,
+                "end": 495,
+                "quote": "environment"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 171,
+                "end": 173,
+                "quote": "环境"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 29,
+                "end": 102,
+                "quote": "I reduced meetings, provided training sessions, and granted more freedom."
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 380,
+                "end": 396,
+                "quote": "manage it wisely"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 17,
+                "end": 41,
+                "quote": "我减少了会议，提供培训课程，并给予大家更多自由。"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 139,
+                "end": 145,
+                "quote": "明智地经营它"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:53"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:53",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 21,
+                "end": 28,
+                "quote": "managed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 12,
+                "end": 16,
+                "quote": "管理方式"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 161,
+                "end": 214,
+                "quote": "Funds remain a concern and tenure is still in the air"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 66,
+                "end": 85,
+                "quote": "经费依然令人担忧，终身职位也仍悬而未决"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:54"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:54",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 217,
+                "end": 220,
+                "quote": "yet"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 86,
+                "end": 88,
+                "quote": "然而"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 285,
+                "end": 328,
+                "quote": "no longer trying to rush to the finish line"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 112,
+                "end": 120,
+                "quote": "不再急着冲向终点"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:55"
+            ],
+            "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:55",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 360,
+                "end": 368,
+                "quote": "marathon"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 132,
+                "end": 135,
+                "quote": "马拉松"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:50"
+            ],
+            "selectedSentenceId": "cloze-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 204,
+                "end": 229,
+                "quote": "urged me to think back to"
+              },
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 230,
+                "end": 275,
+                "quote": "why I decided to pursue my career in academia"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:3",
+                "start": 60,
+                "end": 86,
+                "quote": "学生的反馈也促使我回想自己当初为什么决定走学术道路。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:54"
+            ],
+            "selectedSentenceId": "cloze-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 162,
+                "end": 215,
+                "quote": "Funds remain a concern and tenure is still in the air"
+              },
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 217,
+                "end": 234,
+                "quote": "yet I leave space"
+              },
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 283,
+                "end": 326,
+                "quote": "no longer trying to rush to the finish line"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-cq-nankai-2026-04-seventh-quality-test:cloze:4",
+                "start": 66,
+                "end": 121,
+                "quote": "经费依然令人担忧，终身职位也仍悬而未决，然而我给实验室成员留出空间，让他们去追寻有趣的想法，不再急着冲向终点。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "困惑→自省→醒悟→从容"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:41": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "main",
+      "context": "学生提出的这个请求让作者自问哪里做错了，应是要离开他的课题组。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是复数的课题组（research groups），后文作者自问做错了什么（What did I do wrong），可见学生要从他组里换走。",
+        "quotes": [
+          "research groups",
+          "What did I do wrong"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "更换",
+        "meaning": "换到别的课题组",
+        "reason": "学生提出的这个请求让作者自问哪里做错了，应是要离开他的课题组。动词看搭配：宾语是复数的课题组（research groups），后文作者自问做错了什么（What did I do wrong），可见学生要从他组里换走。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "join",
+          "meaning": "加入；加入只说进新组，宾语用复数课题组（research groups）的是换组，即从一个组换到另一个组。",
+          "quote": "research groups"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "form",
+          "meaning": "组建；这名学生（one student）正在作者组里做研究，组建课题组不是学生会向导师提的请求。",
+          "quote": "one student"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "lead",
+          "meaning": "领导；作者随后反省自己哪里做错了（What did I do wrong），说明请求是在表达不满，不是学生想带组。",
+          "quote": "What did I do wrong"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "research groups",
+          "signalSide": "context-after",
+          "targetText": "switch research groups",
+          "relation": "动词接复数的课题组，表示从一个组换到另一个组。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "The student’s request was a wake-up call",
+          "signalSide": "context-after",
+          "relation": "后文把这件事称作学生的请求，并说它给作者敲响了警钟。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:42": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:42",
+      "blankNo": 42,
+      "pos": "adjective",
+      "role": "main",
+      "context": "学生进展顺利却要换组，作者想不通原因，要一个表示不解的词。",
+      "find": {
+        "check": "affect",
+        "text": "so 前面说学生进展顺利（making steady progress），本不该出问题；下一句作者自问做错了什么（What did I do wrong），这是不解。",
+        "quotes": [
+          "making steady progress",
+          "What did I do wrong"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "困惑的",
+        "reason": "学生进展顺利却要换组，作者想不通原因，要一个表示不解的词。形容词看情感：so 前面说学生进展顺利（making steady progress），本不该出问题；下一句作者自问做错了什么（What did I do wrong），这是不解。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "worried",
+          "meaning": "担心的；so 前面是学生进展顺利（making steady progress），由此推不出担心，推出的是想不通他为何要走。",
+          "quote": "making steady progress"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "relieved",
+          "meaning": "宽慰的；作者紧接着自问做错了什么（What did I do wrong），心里不是松了口气。",
+          "quote": "What did I do wrong"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "fulfilled",
+          "meaning": "满足的；学生要换组，作者随即自问做错了什么（What did I do wrong），谈不上有成就感。",
+          "quote": "What did I do wrong"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "I was",
+          "signalSide": "context-before",
+          "targetText": "so I was confused",
+          "relation": "系动词后接作者此刻的感受，so 表明它由学生进展顺利却要换组引起。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "What did I do wrong?",
+          "signalSide": "context-after",
+          "relation": "作者紧接着发问，说明他对学生的请求感到不解。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:43": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:43",
+      "blankNo": 43,
+      "pos": "verb",
+      "role": "main",
+      "context": "这是作者反思得出的结论：自己的压力落到了学生身上，而这不公平。",
+      "find": {
+        "check": "collocation",
+        "text": "空后是把压力给到学生（my stress to my students），破折号后又说这样不公平（that wasn’t fair），要能接 to 的传递动作。",
+        "quotes": [
+          "my stress to my students",
+          "that wasn’t fair"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "传递",
+        "meaning": "把压力转嫁给学生",
+        "reason": "这是作者反思得出的结论：自己的压力落到了学生身上，而这不公平。动词看搭配：空后是把压力给到学生（my stress to my students），破折号后又说这样不公平（that wasn’t fair），要能接 to 的传递动作。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "showing",
+          "meaning": "展示；后文写他对学生言辞尖刻（responded sharply），压力实实在在压到学生身上，不只是让学生看到。",
+          "quote": "responded sharply"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "emphasizing",
+          "meaning": "强调；只是向学生强调压力，谈不上对学生不公平（that wasn’t fair），作者是让学生替自己承受了压力。",
+          "quote": "that wasn’t fair"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "owing",
+          "meaning": "欠；欠债或归功于人都对不上，作者是把自己的压力（my stress）压到学生身上。",
+          "quote": "my stress"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "my stress to my students",
+          "signalSide": "context-after",
+          "targetText": "passing my stress to my students",
+          "relation": "把某物从自己传到别人身上，后面用 to 引出接受者学生。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "that wasn’t fair",
+          "signalSide": "context-after",
+          "relation": "作者认为这样做不公平，说明压力被转到了学生身上。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:44": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:44",
+      "blankNo": 44,
+      "pos": "verb",
+      "role": "detail",
+      "context": "这是回国后压力的来源之一，作者要为课题组弄到经费。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是经费（funds），和发表论文（publish in journals）、指导学生并列，都是导师自己要完成的任务。",
+        "quotes": [
+          "funds",
+          "publish in journals"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "获得",
+        "meaning": "争取到经费",
+        "reason": "这是回国后压力的来源之一，作者要为课题组弄到经费。动词看搭配：宾语是经费（funds），和发表论文（publish in journals）、指导学生并列，都是导师自己要完成的任务。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "provide",
+          "meaning": "提供；下一句他困在不停写申请（writing proposals）里，是去要钱的一方，不是给别人提供经费。",
+          "quote": "writing proposals"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "use",
+          "meaning": "使用；下一句他一直在写申请（writing proposals），压力在于拿到钱，不在于花钱。",
+          "quote": "writing proposals"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "donate",
+          "meaning": "捐赠；作者是写申请（writing proposals）争取经费的一方，不会有捐钱的压力。",
+          "quote": "writing proposals"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "funds",
+          "signalSide": "context-after",
+          "targetText": "secure funds",
+          "relation": "动词接经费，表示设法争取到经费。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:45": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:45",
+      "blankNo": 45,
+      "pos": "noun",
+      "role": "detail",
+      "context": "经费制度不断变动带来的后果，要一个负面的词，接后面困在写申请的循环里。",
+      "find": {
+        "check": "collocation",
+        "text": "主语是经费制度的不断改革（Constant reforms），结果是作者陷入反复写申请（a cycle of writing proposals）。",
+        "quotes": [
+          "Constant reforms",
+          "a cycle of writing proposals"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "不确定性",
+        "reason": "经费制度不断变动带来的后果，要一个负面的词，接后面困在写申请的循环里。名词看搭配：主语是经费制度的不断改革（Constant reforms），结果是作者陷入反复写申请（a cycle of writing proposals）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "opportunities",
+          "meaning": "机会；后文作者陷入反复写申请（a cycle of writing proposals），时间耐心都不够，是压力不是机会。",
+          "quote": "a cycle of writing proposals"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "stability",
+          "meaning": "稳定；不断的改革（Constant reforms）带来的是变动，不会是稳定。",
+          "quote": "Constant reforms"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "unfairness",
+          "meaning": "不公平；后文写的是反复写申请（a cycle of writing proposals），讲的是规则变来变去，不是待遇不公。",
+          "quote": "a cycle of writing proposals"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "Constant reforms",
+          "signalSide": "context-before",
+          "targetText": "Constant reforms … created uncertainty",
+          "relation": "不断的改革作主语，它造成的是不确定的局面。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:46": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:46",
+      "blankNo": 46,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "反复写申请让作者时间和耐心都不够用，要一个表示缺少的词。",
+      "find": {
+        "check": "collocation",
+        "text": "空后接介词短语（on time and patience），与它搭配表示缺少的只有这一项；后文他对学生回应尖刻（responded sharply）。",
+        "quotes": [
+          "on time and patience",
+          "responded sharply"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "缺乏的",
+        "reason": "反复写申请让作者时间和耐心都不够用，要一个表示缺少的词。形容词看搭配：空后接介词短语（on time and patience），与它搭配表示缺少的只有这一项；后文他对学生回应尖刻（responded sharply）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "keen",
+          "meaning": "热衷的；作者困在写申请的循环里（a cycle of writing proposals），时间和耐心被耗光，不是热衷它们。",
+          "quote": "a cycle of writing proposals"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "dependent",
+          "meaning": "依赖的；作者被反复写申请（a cycle of writing proposals）耗着，是时间和耐心不够，不是依赖它们。",
+          "quote": "a cycle of writing proposals"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "tough",
+          "meaning": "严厉的；对时间和耐心谈不上严厉，后文对学生回应尖刻（responded sharply）正是耐心不足。",
+          "quote": "responded sharply"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "on time and patience",
+          "signalSide": "context-after",
+          "targetText": "being short on time and patience",
+          "relation": "形容词接 on 引出缺的东西，表示时间和耐心都不够。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:47": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:47",
+      "blankNo": 47,
+      "pos": "adjective",
+      "role": "main",
+      "context": "这是作者给学生施压的做法之一，会议安排得多，学生没有时间思考。",
+      "find": {
+        "check": "echo",
+        "text": "本句说学生几乎没时间思考（left little time for them to think），作者后来改变时首先减少会议（I reduced meetings）。",
+        "quotes": [
+          "left little time for them to think",
+          "I reduced meetings"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "频繁的",
+        "reason": "这是作者给学生施压的做法之一，会议安排得多，学生没有时间思考。形容词看复现：本句说学生几乎没时间思考（left little time for them to think），作者后来改变时首先减少会议（I reduced meetings）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "emergency",
+          "meaning": "紧急的；后来的改进是减少会议的数量（I reduced meetings），说明问题在会多，不在会急。",
+          "quote": "I reduced meetings"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "private",
+          "meaning": "私下的；后来的改进是减少会议（I reduced meetings），问题在于会开得太多，与是否私下无关。",
+          "quote": "I reduced meetings"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "chance",
+          "meaning": "偶然的；偶尔开会挤不掉学生的思考时间（left little time for them to think），与后文减少会议也相反。",
+          "quote": "left little time for them to think"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "meetings",
+          "signalSide": "context-after",
+          "targetText": "scheduled frequent meetings",
+          "relation": "形容词修饰会议，说明会议安排得很密。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "I reduced meetings",
+          "signalSide": "context-after",
+          "relation": "作者后来减少会议，正好针对此处会议太多的问题。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:48": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:48",
+      "blankNo": 48,
+      "pos": "noun",
+      "role": "main",
+      "context": "作者在学生进展慢时回应尖刻，这里概括他对学生缺少什么。",
+      "find": {
+        "check": "affect",
+        "text": "前面是进展慢时回应尖刻（responded sharply when progress was slow），缺的是对学生处境的体谅。",
+        "quotes": [
+          "responded sharply when progress was slow"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "同理心",
+        "meaning": "对学生的体谅",
+        "reason": "作者在学生进展慢时回应尖刻，这里概括他对学生缺少什么。名词看情感：前面是进展慢时回应尖刻（responded sharply when progress was slow），缺的是对学生处境的体谅。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "humor",
+          "meaning": "幽默；回应尖刻（responded sharply）的问题是不体谅学生，作者反省的是对学生不公平，不是不够风趣。",
+          "quote": "responded sharply"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "enthusiasm",
+          "meaning": "热情；前面写的是对进展慢的学生回应尖刻（responded sharply），缺的是对人的体谅，不是做事的热情。",
+          "quote": "responded sharply"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "regret",
+          "meaning": "后悔；这里写的是当时进展慢就回应尖刻（responded sharply）的样子，反省是后来的事，不是当时的表现。",
+          "quote": "responded sharply"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "showing no",
+          "signalSide": "context-before",
+          "targetText": "showing no empathy",
+          "relation": "分词短语概括前面尖刻的回应，表示毫无体谅。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "responded sharply",
+          "signalSide": "context-before",
+          "relation": "言辞尖刻是负面的待人态度，说明作者不体谅学生。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:49": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:49",
+      "blankNo": 49,
+      "pos": "phrase",
+      "role": "main",
+      "context": "领导力书给出的建议，下一句作者说自己一直反着做，要“关注机会”。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "空后是机会而非问题（opportunities rather than problems），作者自称一直反着做（doing the opposite），即只盯着问题。",
+        "quotes": [
+          "opportunities rather than problems",
+          "doing the opposite"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "集中注意于",
+        "meaning": "关注",
+        "reason": "领导力书给出的建议，下一句作者说自己一直反着做，要“关注机会”。词组看语境义：空后是机会而非问题（opportunities rather than problems），作者自称一直反着做（doing the opposite），即只盯着问题。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "miss out on",
+          "meaning": "错过；书给的是正面建议，空后接“而不是问题”（rather than problems），错过机会不会是建议。",
+          "quote": "rather than problems"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "turn down",
+          "meaning": "拒绝；拒绝机会而非问题（rather than problems）不是领导力书会给的建议，作者也不会说自己一直反着做。",
+          "quote": "rather than problems"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "watch out for",
+          "meaning": "提防；提防机会而非问题（rather than problems）把好坏弄反了，要提防的应是问题。",
+          "quote": "rather than problems"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "opportunities rather than problems",
+          "signalSide": "context-after",
+          "targetText": "focus on opportunities rather than problems",
+          "relation": "词组的宾语是机会，rather than 把它与问题对照，说的是把注意力放在哪里。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "I had been doing the opposite.",
+          "signalSide": "context-after",
+          "relation": "作者一直反着做，即只盯着问题，反过来就是关注机会。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:50": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:50",
+      "blankNo": 50,
+      "pos": "verb",
+      "role": "detail",
+      "context": "学生的反馈推动作者回想当初为何做科研，要一个促使的意思。",
+      "find": {
+        "check": "collocation",
+        "text": "主语是学生的反馈（My student’s feedback），它不会下命令或提建议，只是推动作者回想（think back）。",
+        "quotes": [
+          "My student’s feedback",
+          "think back"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "催促",
+        "meaning": "促使",
+        "reason": "学生的反馈推动作者回想当初为何做科研，要一个促使的意思。动词看搭配：主语是学生的反馈（My student’s feedback），它不会下命令或提建议，只是推动作者回想（think back）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "ordered",
+          "meaning": "命令；学生的反馈（My student’s feedback）是一个换组请求，学生不能对导师下命令。",
+          "quote": "My student’s feedback"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "forbade",
+          "meaning": "禁止；后文作者真的回想起了当年的兴奋（I recalled the excitement），反馈不是禁止他回想。",
+          "quote": "I recalled the excitement"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "advised",
+          "meaning": "建议；学生的反馈（My student’s feedback）只是一个换组请求，没有给导师出主意，是作者自己受到触动。",
+          "quote": "My student’s feedback"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "me to think back",
+          "signalSide": "context-after",
+          "targetText": "urged me to think back",
+          "relation": "动词接人再接不定式，表示促使作者去回想。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:51": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:51",
+      "blankNo": 51,
+      "pos": "noun",
+      "role": "main",
+      "context": "作者回忆做博士后时最看重的东西，这正是他后来想找回的初心。",
+      "find": {
+        "check": "echo",
+        "text": "下一句说那时大家受探求新真理的真心渴望驱动（a genuine desire to uncover new truths），这就是好奇心。",
+        "quotes": [
+          "a genuine desire to uncover new truths"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "好奇心",
+        "reason": "作者回忆做博士后时最看重的东西，这正是他后来想找回的初心。名词看复现：下一句说那时大家受探求新真理的真心渴望驱动（a genuine desire to uncover new truths），这就是好奇心。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "leadership",
+          "meaning": "领导力；读领导力的书（a book on leadership）是现在的事，博士后时让他兴奋的是探求新知。",
+          "quote": "a book on leadership"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "authority",
+          "meaning": "权威；当年实验室里大家自由讨论想法（freely discussed ideas），不靠权威说了算。",
+          "quote": "freely discussed ideas"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "funding",
+          "meaning": "经费；经费是他回国后的压力，博士后时让他兴奋的是探求新知（uncover new truths）。",
+          "quote": "uncover new truths"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "was king for me",
+          "signalSide": "context-after",
+          "targetText": "curiosity was king for me",
+          "relation": "某物“为王”，指它在作者心中最重要。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "a genuine desire to uncover new truths",
+          "signalSide": "context-after",
+          "relation": "探求新真理的渴望就是好奇心的具体说法。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:52": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:52",
+      "blankNo": 52,
+      "pos": "noun",
+      "role": "main",
+      "context": "用一个名词概括前一句那种自由讨论、探求真理的实验室氛围，作者想在自己组里重建。",
+      "find": {
+        "check": "echo",
+        "text": "指示词（that）回指前一句的实验室（a lab where people freely discussed ideas），概括它的是环境。",
+        "quotes": [
+          "a lab where people freely discussed ideas"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "环境",
+        "meaning": "自由探索的氛围",
+        "reason": "用一个名词概括前一句那种自由讨论、探求真理的实验室氛围，作者想在自己组里重建。名词看复现：指示词（that）回指前一句的实验室（a lab where people freely discussed ideas），概括它的是环境。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "competition",
+          "meaning": "竞争；前一句是大家自由讨论想法（freely discussed ideas），说的是一起探索，不是相互竞争。",
+          "quote": "freely discussed ideas"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "reputation",
+          "meaning": "名声；前一句讲的是人们在实验室里怎样讨论（freely discussed ideas），作者想要的是那种氛围，不是名气。",
+          "quote": "freely discussed ideas"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "progress",
+          "meaning": "进展；作者此前正是在进展慢（progress was slow）时对学生尖刻，现在想要的是前一句那种氛围。",
+          "quote": "progress was slow"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "in my own lab",
+          "signalSide": "context-after",
+          "targetText": "that environment in my own lab",
+          "relation": "想在自己的实验室里拥有的，是一种实验室环境。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "a lab where people freely discussed ideas",
+          "signalSide": "context-before",
+          "relation": "前一句描写的实验室氛围，由这个名词概括。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:53": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:53",
+      "blankNo": 53,
+      "pos": "verb",
+      "role": "main",
+      "context": "作者醒悟后改变的是带团队的方式，后面列出了三项具体做法。",
+      "find": {
+        "check": "echo",
+        "text": "后面三件事都是带团队的做法，从减少会议（reduced meetings）到给予自由（granted more freedom），结尾也说要明智地管理（manage it wisely）。",
+        "quotes": [
+          "reduced meetings",
+          "granted more freedom",
+          "manage it wisely"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "管理",
+        "meaning": "带领团队",
+        "reason": "作者醒悟后改变的是带团队的方式，后面列出了三项具体做法。动词看复现：后面三件事都是带团队的做法，从减少会议（reduced meetings）到给予自由（granted more freedom），结尾也说要明智地管理（manage it wisely）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "lived",
+          "meaning": "生活；后面列的是减少会议、给予更多自由（granted more freedom），都是带组方式，不是生活方式。",
+          "quote": "granted more freedom"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "researched",
+          "meaning": "研究；后面改的是会议和培训（provided training sessions），针对的是带团队，不是做研究的方法。",
+          "quote": "provided training sessions"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "criticized",
+          "meaning": "批评；后面减少会议、提供培训（provided training sessions）都不是批评学生的方式，是整体的带组做法。",
+          "quote": "provided training sessions"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "changed how I",
+          "signalSide": "context-before",
+          "targetText": "changed how I managed",
+          "relation": "how 从句说明改变的是作者做事的方式，后文列出的是管理团队的做法。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "manage it wisely",
+          "signalSide": "context-after",
+          "relation": "结尾再次说到管理，与此处呼应。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:54": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:54",
+      "blankNo": 54,
+      "pos": "other",
+      "role": "main",
+      "context": "前面说经费和终身职位的压力仍在，后面却说给成员留空间，前后方向相反。",
+      "find": {
+        "check": "logic",
+        "posLabel": "连词",
+        "text": "压力仍在（remain a concern、still in the air），作者却给成员留出空间（I leave space），前后相反，要转折。",
+        "quotes": [
+          "remain a concern",
+          "still in the air",
+          "I leave space"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "然而",
+        "reason": "前面说经费和终身职位的压力仍在，后面却说给成员留空间，前后方向相反。连词看逻辑：压力仍在（remain a concern、still in the air），作者却给成员留出空间（I leave space），前后相反，要转折。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "or",
+          "meaning": "或者；前后不是二选一，压力还在（still in the air）与留出空间（I leave space）是对照。",
+          "quote": "still in the air"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "and",
+          "meaning": "而且；压力仍在（remain a concern）照理会让人更急，作者却留出空间，这是转折，不是顺接。",
+          "quote": "remain a concern"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "so",
+          "meaning": "所以；压力仍在（remain a concern）推不出给成员留出空间（I leave space），两者是相反的。",
+          "quote": "remain a concern"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "I leave space for my lab members",
+          "signalSide": "context-after",
+          "targetText": "yet I leave space for my lab members",
+          "relation": "连词后是作者的做法，与前面仍在的压力相对。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "still in the air",
+          "signalSide": "context-before",
+          "relation": "终身职位悬而未决，与后面从容留空间的做法构成转折。"
+        }
+      ]
+    },
+    "question:paper-mock-cq-nankai-2026-04-seventh-quality-test:55": {
+      "blankId": "blank:paper-mock-cq-nankai-2026-04-seventh-quality-test:55",
+      "blankNo": 55,
+      "pos": "noun",
+      "role": "main",
+      "context": "作者最后的感悟：科研要长期经营，与前面不再急着冲向终点相呼应。",
+      "find": {
+        "check": "echo",
+        "text": "前一句说不再急着冲向终点（rush to the finish line），终点线照应长跑；还要明智管理（manage it wisely）。",
+        "quotes": [
+          "rush to the finish line",
+          "manage it wisely"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "马拉松",
+        "meaning": "需长期坚持的事",
+        "reason": "作者最后的感悟：科研要长期经营，与前面不再急着冲向终点相呼应。名词看复现：前一句说不再急着冲向终点（rush to the finish line），终点线照应长跑；还要明智管理（manage it wisely）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "flash",
+          "meaning": "一闪而过的事；前面说不再急着冲向终点（rush to the finish line），科研要慢慢经营，不是一瞬间的事。",
+          "quote": "rush to the finish line"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "priority",
+          "meaning": "优先事项；这里与前面的终点线（the finish line）呼应，说的是科研要跑很久，不是事情的先后排序。",
+          "quote": "the finish line"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "battle",
+          "meaning": "战斗；作者不再急着冲刺（rush to the finish line），而是给成员留空间，科研被看作长跑，不是拼杀。",
+          "quote": "rush to the finish line"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "research is a",
+          "signalSide": "context-before",
+          "targetText": "research is a marathon",
+          "relation": "用一个比喻说明科研是什么样的事。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "rush to the finish line",
+          "signalSide": "context-before",
+          "relation": "终点线属于赛跑，和马拉松这个比喻相互照应。"
+        }
+      ]
+    }
+  }
+}

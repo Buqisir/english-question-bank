@@ -1,0 +1,148 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Rediscovering the Value of Liberal Arts in Our Studies\n\nHave you noticed how many of us treat history and literature as \"minor subjects\"? Quite a few students spend every free period on maths and physics problems, and some even do science homework during Chinese lessons.\n\nThis habit may bring higher scores, but it costs us more than we think. Without reading and reflecting, we lose the ability to express ideas clearly and to understand others. We may solve problems well but never ask why they matter.\n\nTherefore, I suggest that each of us read a few pages of a good book before bed and join the debate club or history society. Let's give liberal arts the place they deserve, because a well-rounded mind needs both science and the arts.",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "投给校英文报的短文，用题面给定的标题，正文分三段，不写称呼和署名",
+        "personTense": "用第一人称，多用 we、us 把自己放进同学中间；写现象和影响用一般现在时",
+        "readerTone": "读者是全校同学，语气真诚、平等，像同学之间互相提醒，不居高临下地说教",
+        "goal": "让同学看到忽视人文学科的问题和代价，并愿意从每天的小事做起重视人文学科"
+      },
+      "taskRequires": [
+        "描述身边同学忽视人文学科的现象",
+        "说明这种做法带来的影响",
+        "提出具体建议",
+        "发出呼吁"
+      ],
+      "thisEssayChooses": "现象用自习课只刷数理题、把文史当“副科”、语文课上做理科作业这几个校园场景来写；影响落在表达能力、理解他人和追问意义上；建议睡前读几页好书、参加辩论社或历史社，最后用 Let's 号召兼顾理科和人文。"
+    },
+    "standard": {
+      "essay": "Rediscovering the Value of Liberal Arts in Our Studies\n\nHave you noticed how many of us treat history and literature as \"minor subjects\"? Quite a few students spend every free period on maths and physics problems, and some even do science homework during Chinese lessons.\n\nThis habit may bring higher scores, but it costs us more than we think. Without reading and reflecting, we lose the ability to express ideas clearly and to understand others. We may solve problems well but never ask why they matter.\n\nTherefore, I suggest that each of us read a few pages of a good book before bed and join the debate club or history society. Let's give liberal arts the place they deserve, because a well-rounded mind needs both science and the arts.",
+      "pointMap": [
+        {
+          "point": "描述身边同学忽视人文学科的现象",
+          "quote": "Quite a few students spend every free period on maths and physics problems, and some even do science homework during Chinese lessons."
+        },
+        {
+          "point": "说明这种做法带来的影响",
+          "quote": "Without reading and reflecting, we lose the ability to express ideas clearly and to understand others."
+        },
+        {
+          "point": "提出具体建议",
+          "quote": "Therefore, I suggest that each of us read a few pages of a good book before bed and join the debate club or history society."
+        },
+        {
+          "point": "发出呼吁",
+          "quote": "Let's give liberal arts the place they deserve, because a well-rounded mind needs both science and the arts."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "用一个问句把读者拉进来，再写出校园里看得见的现象，完成要点一的“现象”。",
+          "items": [
+            {
+              "quote": "Have you noticed how many of us treat history and literature as \"minor subjects\"?",
+              "explain": "开头直接问同学“你注意到没有”，用 us 把作者也算进去，读者不会觉得被指责；给 minor subjects 加引号，表示这是同学口中的说法，不是作者的看法。"
+            },
+            {
+              "quote": "spend every free period on maths and physics problems",
+              "explain": "不说笼统的 ignore liberal arts，而是写自习课全花在数理题上，读者一看就知道说的是哪种情况。"
+            },
+            {
+              "quote": "some even do science homework during Chinese lessons",
+              "explain": "even 把现象推进一步：不只是课外不投入，连语文课上都在做理科作业，问题的严重程度就出来了。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "先承认偏科的“好处”，再讲代价，完成要点一的“影响”。",
+          "items": [
+            {
+              "quote": "This habit may bring higher scores, but it costs us more than we think.",
+              "explain": "先用 may 承认这样做可能提分，接住同学心里“这样更划算”的想法，再用 but 转到代价，读者更容易听进去。"
+            },
+            {
+              "quote": "lose the ability to express ideas clearly and to understand others",
+              "explain": "影响写成两种具体能力：表达和理解他人，都是文史阅读直接练到的，因果不跳步。"
+            },
+            {
+              "quote": "We may solve problems well but never ask why they matter.",
+              "explain": "用会解题和不追问意义作对比，把“缺少人文素养”说成学生能体会的样子，比 it is harmful 有分量。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "给出两条学生做得到的建议，再用一句号召收尾，完成要点二。",
+          "items": [
+            {
+              "quote": "I suggest that each of us read a few pages of a good book before bed",
+              "explain": "suggest that 后用动词原形 read（虚拟语气）；“睡前读几页”量小、具体，高三学生也挤得出时间。"
+            },
+            {
+              "quote": "join the debate club or history society",
+              "explain": "第二条建议落到校园里现成的社团，读者知道下一步去哪里。"
+            },
+            {
+              "quote": "Let's give liberal arts the place they deserve",
+              "explain": "Let's 把呼吁说成大家一起做；because 后面补一句理由，号召不是空喊。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "treat ... as \"minor subjects\"",
+          "function": "把……当作“副科”，一句话点出同学对人文学科的态度，写现象时很好用。"
+        },
+        {
+          "expression": "may ..., but it costs us more than we think",
+          "function": "先让一步再讲代价，适合议论偏科这类“看起来划算”的做法。"
+        },
+        {
+          "expression": "give ... the place they deserve",
+          "function": "给予……应有的位置，用来呼吁重视某样东西，语气积极，不说教。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Rediscovering the Value of Liberal Arts in Our Studies\n\nWalk into any classroom during a free period, and you will probably see students buried in maths and physics problems. History books lie untouched on their desks, and to many of us, literature has become something to \"deal with\" only before exams.\n\nThis one-sided way of learning may pay off in the short run, but the price is higher than we think. Liberal arts teach us to express ideas clearly, understand people from different backgrounds and judge what is right. Without them, we may solve every equation yet fail to explain why our work matters to others.\n\nSo here is my suggestion: spare twenty minutes a day for a good book, and take part in activities like the school debate club or the history society. Science shows us how the world works; liberal arts show us how to live in it. Let's make room for both.",
+      "pointMap": [
+        {
+          "point": "描述身边同学忽视人文学科的现象",
+          "quote": "Walk into any classroom during a free period, and you will probably see students buried in maths and physics problems."
+        },
+        {
+          "point": "说明这种做法带来的影响",
+          "quote": "Without them, we may solve every equation yet fail to explain why our work matters to others."
+        },
+        {
+          "point": "提出具体建议",
+          "quote": "So here is my suggestion: spare twenty minutes a day for a good book, and take part in activities like the school debate club or the history society."
+        },
+        {
+          "point": "发出呼吁",
+          "quote": "Let's make room for both."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "Walk into any classroom during a free period, and you will probably see students buried in maths and physics problems.",
+          "explain": "标准版用问句开头，这里用“祈使句 + and + 结果”带读者走进教室，buried in 写出埋头刷题的样子，场景比 spend every free period on 更有画面。"
+        },
+        {
+          "quote": "Liberal arts teach us to express ideas clearly, understand people from different backgrounds and judge what is right.",
+          "explain": "标准版只说失去两种能力，这里正面列出人文学科教给我们的三样东西，影响段先立后破，理由更完整。"
+        },
+        {
+          "quote": "Science shows us how the world works; liberal arts show us how to live in it.",
+          "explain": "两个半句结构相同、意思互补，把“两样都要”的理由压成一句好记的话，呼吁前先让读者心服。"
+        }
+      ]
+    }
+  }
+}
