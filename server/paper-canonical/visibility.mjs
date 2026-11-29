@@ -107,29 +107,32 @@ export function requireReadablePublication(id, version) {
   if (reader && !reader.resolveReadablePublication(id, version)) throw publicationNotFound()
 }
 
-export function committedAssetPaths(root, paperId, row) {
-  if (!row) return null
-  const version = resolvePaperAssetReadPaths(root, paperId, row.version_name)
-  if (existsSync(version.baseDir)) return version
-  const latest = resolvePaperAssetReadPaths(root, paperId)
-  if (latest.baseDir !== path.join(root, paperId, 'latest')) return null
+function matchesLatestPublication(latest, paperId, row) {
   try {
     if (row.legacy) {
       const { paper } = JSON.parse(readFileSync(latest.assetPath, 'utf8'))
       const meta = JSON.parse(readFileSync(path.join(latest.baseDir, 'import-meta.json'), 'utf8'))
-      if (paper?.paperId !== paperId || `v${paper.assetVersion}` !== row.version_name ||
-          meta.paperId !== paperId || !row.sourceHash || meta.sourceFileSha256 !== row.sourceHash) return null
-    } else {
-      const ref = JSON.parse(readFileSync(path.join(latest.baseDir, 'canonical-paper-publication-ref-v1.json'), 'utf8'))
-      if (ref.paperId !== paperId || ref.versionName !== row.version_name ||
-          ref.sourceAssetVersion !== row.source_asset_version || ref.publicationDigest !== row.publication_digest) return null
+      return paper?.paperId === paperId && `v${paper.assetVersion}` === row.version_name &&
+        meta.paperId === paperId && row.sourceHash && meta.sourceFileSha256 === row.sourceHash
     }
-    return latest
-  } catch { return null }
+    const ref = JSON.parse(readFileSync(path.join(latest.baseDir, 'canonical-paper-publication-ref-v1.json'), 'utf8'))
+    return ref.paperId === paperId && ref.versionName === row.version_name &&
+      ref.sourceAssetVersion === row.source_asset_version && ref.publicationDigest === row.publication_digest
+  } catch { return false }
+}
+
+export function committedAssetPaths(root, paperId, row, currentRequest) {
+  if (!row) return null
+  if (currentRequest && (row.visibility === 'public' || !Object.hasOwn(row, 'visibility'))) {
+    const latest = resolvePaperAssetReadPaths(root, paperId)
+    if (latest.baseDir === path.join(root, paperId, 'latest') && matchesLatestPublication(latest, paperId, row)) return latest
+  }
+  const version = resolvePaperAssetReadPaths(root, paperId, row.version_name)
+  return existsSync(version.baseDir) ? version : null
 }
 
 export function publishedAssetPaths(root, paperId) {
   const reader = requestPublicationReader()
   if (!reader) return resolvePaperAssetReadPaths(root, paperId)
-  return committedAssetPaths(root, paperId, reader.indexedPublication(paperId))
+  return committedAssetPaths(root, paperId, reader.indexedPublication(paperId), true)
 }

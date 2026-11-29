@@ -2,7 +2,7 @@ import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -11,6 +11,7 @@ import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape } 
 import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
 import { acquireReviewCompatibilityLeader } from '../server/import-review/reviewCompatibilityScheduling.mjs'
 import { createPublicationReader, withPublicationReader } from '../server/paper-canonical/visibility.mjs'
+import { persistWritingAnalysisGroup } from '../server/writing-analysis/writingAnalysisBackfillService.mjs'
 import { readCurrentListeningMaterialProjection } from '../server/search/listeningMaterialProjection.mjs'
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
 import { loadCanonicalImportRequest } from '../server/paper-canonical/importRequest.mjs'
@@ -246,8 +247,31 @@ try {
       assert.equal(current.paper.assetVersion, asset.asset_version)
       const group = Object.keys(current.content.groups)[0]
       assert.equal(JSON.parse(await check(member, `/api/question-groups/${group}`, 200)).questionGroup.paperId, id)
-      writeFileSync(path.join(latest, pub ? 'canonical-paper-publication-ref-v1.json' : 'import-meta.json'), '{}')
+      const marker = path.join(latest, pub ? 'canonical-paper-publication-ref-v1.json' : 'import-meta.json')
+      const originalMarker = readFileSync(marker)
+      writeFileSync(marker, '{}')
       await check(member, route, 404)
+      writeFileSync(marker, originalMarker)
+
+      const version = path.join(assets, id, 'versions', asset.version_name)
+      mkdirSync(version, { recursive: true })
+      const snapshot = JSON.stringify(current)
+      writeFileSync(path.join(version, 'paper-asset.json'), snapshot)
+      current.content.groups[group].title = 'Latest editorial correction'
+      const corrected = JSON.stringify(current)
+      writeFileSync(path.join(latest, 'paper-asset.json'), corrected)
+      const { filePath } = persistWritingAnalysisGroup({ paperAssetsDir: assets }, { paperId: id, groupId: group },
+        { taskType: 'application', modelAnswer: 'Latest backfill' })
+      const analysis = `analyses/writing-analysis-v1.json`
+      assert.equal(filePath, path.join(latest, analysis))
+      assert.equal(await check(member, `/paper-assets/${id}/latest/${analysis}`, 200), readFileSync(filePath, 'utf8'))
+      assert.equal(await check(member, route, 200), corrected)
+      assert.equal(JSON.parse(await check(member, `/api/question-groups/${group}`, 200)).questionGroup.passage.title, current.content.groups[group].title)
+      assert.equal(await check(member, `/paper-assets/${id}/versions/${asset.version_name}/paper-asset.json`, 200), snapshot)
+
+      writeFileSync(marker, '{}')
+      assert.equal(await check(member, route, 200), snapshot)
+      await check(member, `/paper-assets/${id}/latest/${analysis}`, 404)
     }
   } finally { shipped.close() }
 

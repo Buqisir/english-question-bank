@@ -8,7 +8,7 @@ export function resolveStaticPublicationPath(urlPath, reader, root) {
   const match = /^\/paper-assets\/([a-z0-9][a-z0-9._-]*)\/(?:latest|versions\/(v[1-9]\d*))\/(.+)$/.exec(decoded)
   if (!match || match[3].split('/').some(part => !part || part === '.' || part === '..' || part.includes('\\'))) return null
   const row = reader.assetPublication(match[1], match[2])
-  const paths = committedAssetPaths(root, match[1], row)
+  const paths = committedAssetPaths(root, match[1], row, !match[2])
   if (!paths) return null
   return {
     legacy: row.legacy,
@@ -31,6 +31,8 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
   if (!relativePath || relativePath.includes('..') || relativePath.includes('\\') || path.isAbsolute(relativePath)) {
     return fail(400, 'Invalid paper asset path')
   }
+  const assetRoot = /^([a-z0-9][a-z0-9._-]*\/(?:latest|versions\/v[1-9]\d*))\//.exec(relativePath)
+  if (!assetRoot) return fail(404, 'Paper asset file not found')
   // Frozen products are approval-bound private blobs, never mutable static
   // files or the highest directory left behind by a failed publication.
   if (/(?:^|\/)products(?:\/|$)/.test(relativePath)) return fail(404, 'Paper asset file not found')
@@ -40,7 +42,7 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
   }
   let filePath = path.resolve(paperAssetsDir, relativePath)
   if (!existsSync(filePath)) return fail(404, 'Paper asset file not found')
-  const root = path.resolve(realpathSync(paperAssetsDir), ...relativePath.split('/').slice(0, relativePath.split('/')[1] === 'latest' ? 2 : 3))
+  const root = path.resolve(realpathSync(paperAssetsDir), assetRoot[1])
   filePath = realpathSync(filePath)
   if (!filePath.startsWith(`${root}${path.sep}`) || !statSync(filePath).isFile()) return fail(404, 'Paper asset file not found')
   if (!audio) {
