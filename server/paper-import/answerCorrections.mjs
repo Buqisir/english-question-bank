@@ -36,7 +36,9 @@ export function validateAnswerCorrections(declaration, materialization, sourceDi
     const { questionId, officialAnswer, correctedAnswer } = entry
     if (seen.has(questionId)) reject(`${questionId} 重复声明`)
     if (answers.get(questionId)?.value !== officialAnswer) reject(`${questionId} 原答案与封存抄录不符`)
-    if (!options.get(questionId)?.some(option => option.label === correctedAnswer)) {
+    const questionOptions = options.get(questionId)
+    if (!options.has(questionId)
+      || (questionOptions?.length && !questionOptions.some(option => option.label === correctedAnswer))) {
       reject(`${questionId} 更正答案不属于本题选项`)
     }
     seen.add(questionId)

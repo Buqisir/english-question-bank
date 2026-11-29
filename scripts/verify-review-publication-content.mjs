@@ -22,6 +22,7 @@ import { manifestProductFiles } from '../server/paper-import/pdfProductSet.mjs'
 import { productInputDigest } from '../server/paper-import/frozenProducts.mjs'
 import { SOURCE_REFERENCES_FILE, sourceReferenceFigures } from '../server/paper-import/sourceReferences.mjs'
 import { syntheticReviewReferences } from './lib/syntheticReviewAnswerFixture.mjs'
+import { buildObjectiveTeachingFixture } from './lib/objective-teaching-fixture.mjs'
 import { productPdfBytes } from '../test-fixtures/paper-import/frozen-products-v1/fixture.mjs'
 import { scoringFiguresFixture, captureScoringReferences } from '../test-fixtures/paper-import/source-reference-scoring-v4/fixture.mjs'
 import { sourceReferenceFiguresFixture } from '../test-fixtures/paper-import/source-reference-figures-v3/fixture.mjs'
@@ -39,7 +40,7 @@ import { LISTENING_REVIEW_FILE } from '../server/paper-import/listeningReview.mj
 
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
-const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
+const { makeReviewRoot, objectiveFixtureGroup } = await import('./verify-universal-nck1-publish.mjs')
 if (previous === undefined) delete process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 else process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = previous
 const root = mkdtempSync(path.join(realpathSync(tmpdir()), 'eqb-review-publication-'))
@@ -146,11 +147,21 @@ try {
   }
   json(path.join(source, SOURCE_REFERENCES_FILE), references)
   const questionId = 'question:listening:20'
+  const grammarAnswer = projection.materialization.answers.find(answer => answer.canonicalNumber === 56)
+  const grammarCorrection = { questionId: grammarAnswer.questionId, officialAnswer: grammarAnswer.value,
+    correctedAnswer: 'had written', reason: '合成语法填空更正依据' }
   const correctionPath = path.join(source, ANSWER_CORRECTIONS_FILE)
   const uncorrectedInputs = productInputDigest(source, reviewBundleFilePaths(source))
   const declaration = {
     paperId: projection.paperId, sourceDigest: sha256(projection.sourceInput.materializationBytes),
-    corrections: [{ questionId, officialAnswer: 'A', correctedAnswer: 'B', reason: '合成听力证据 01:20' }],
+    corrections: [{ questionId, officialAnswer: 'A', correctedAnswer: 'B', reason: '合成听力证据 01:20' },
+      grammarCorrection],
+  }
+  for (const [change, message] of [[{ officialAnswer: 'wrong original' }, /封存抄录不符/u],
+    [{ correctedAnswer: ' ' }, /缺少题目、答案或依据/u],
+    [{ reason: ' ' }, /缺少题目、答案或依据/u]]) {
+    json(correctionPath, { ...declaration, corrections: [{ ...grammarCorrection, ...change }] })
+    assert.throws(() => buildNck1ReviewProjection(source), message)
   }
   for (const [change, message] of [[{ officialAnswer: 'C' }, /封存抄录不符/u],
     [{ correctedAnswer: 'D' }, /不属于本题选项/u]]) {
@@ -166,8 +177,18 @@ try {
   listening.questions[questionId].officialAnswer = 'B'
   listening.questions[questionId].reasonZh = '录音中的信息与选项 B 一致。'
   json(listeningPath, listening)
+  const grammarPath = path.join(source, 'analysis-grammar.json')
+  const grammar = readJson(grammarPath)
+  const grammarGroup = projection.materialization.groups.find(group => group.family === 'grammar-fill')
+  const effectiveAnswers = new Map(projection.materialization.answers.map(answer => [answer.questionId, answer.value]))
+  effectiveAnswers.set(grammarAnswer.questionId, grammarCorrection.correctedAnswer)
+  Object.assign(grammar.groups[grammarGroup.groupId],
+    buildObjectiveTeachingFixture(objectiveFixtureGroup(grammarGroup, effectiveAnswers)))
+  grammar.blanks[grammarAnswer.questionId].answer = grammarCorrection.correctedAnswer
+  json(grammarPath, grammar)
   projection = buildNck1ReviewProjection(source)
   assert.equal(projection.paperAsset.answerKey.answers[questionId].answer, 'B')
+  assert.equal(projection.paperAsset.answerKey.answers[grammarAnswer.questionId].answer, grammarCorrection.correctedAnswer)
   assert.equal(projection.compilation.artifacts.sourceCapture.assertions.find(item => item.questionId === questionId).answer, 'A')
   assert.notEqual(productInputDigest(source, reviewBundleFilePaths(source)), uncorrectedInputs)
   const withdrawalRoutes = createImportReviewRoutes({ getStore: () => ({
@@ -178,18 +199,30 @@ try {
     verifiedFileForRead: () => ({ filePath: correctionPath }),
     productPreviewForRevision: id => {
       assert.equal(id, 'r2')
-      return { preview: { paperAsset: { answerKey: { answers: { [questionId]: { answer: 'C' } } } } } }
+      return { preview: { paperAsset: { answerKey: { answers: {
+        [questionId]: { answer: 'C' },
+        [grammarAnswer.questionId]: { answer: grammarAnswer.value },
+      } } } } }
     },
   }) })
-  let withdrawal
-  await runRoutes(withdrawalRoutes, {
-    request: { method: 'GET' }, response: {},
-    url: new URL(`/api/import-reviews/papers/${projection.paperId}/revisions/r2/answer-corrections`, 'https://fixture.test'),
-    context: { session: { role: 'owner' }, sendJson: (_response, status, data) => { withdrawal = { status, data } } },
+  async function reviewCorrections(revisionId) {
+    let result
+    await runRoutes(withdrawalRoutes, {
+      request: { method: 'GET' }, response: {},
+      url: new URL(`/api/import-reviews/papers/${projection.paperId}/revisions/${revisionId}/answer-corrections`, 'https://fixture.test'),
+      context: { session: { role: 'owner' }, sendJson: (_response, status, data) => { result = { status, data } } },
+    })
+    assert.equal(result.status, 200)
+    return result.data.corrections
+  }
+  assert.deepEqual((await reviewCorrections('r1'))[1], {
+    questionId: grammarAnswer.questionId, label: grammarAnswer.questionId, from: grammarAnswer.value,
+    to: grammarCorrection.correctedAnswer, reason: grammarCorrection.reason, withdrawn: false,
   })
-  assert.equal(withdrawal.status, 200)
-  assert.deepEqual(withdrawal.data.corrections, [
+  assert.deepEqual(await reviewCorrections('r2'), [
     { questionId, label: '听力 20', from: 'B', to: 'C', reason: '合成听力证据 01:20', withdrawn: true },
+    { questionId: grammarAnswer.questionId, label: grammarAnswer.questionId, from: grammarCorrection.correctedAnswer,
+      to: grammarAnswer.value, reason: grammarCorrection.reason, withdrawn: true },
   ])
   const evidence = {
     groups: [], evidence: [],
@@ -558,6 +591,7 @@ try {
   })
   const officialKey = readJson(path.join(root, 'normal-envelope', projection.paperId, 'versions/v1/answer-key.json'))
   assert.equal(officialKey.answers[questionId].answer, 'A')
+  assert.equal(officialKey.answers[grammarAnswer.questionId].answer, grammarAnswer.value)
   const second = publish('normal-envelope-v2')
   assert.equal(second.ok, true)
   assert.equal(second.publish.assetVersion, 2)
@@ -575,7 +609,10 @@ try {
     assert(frozen.sourceReferencesBytes.equals(retained))
     const html = buildAnswerOnlyHtml(frozen)
     assert.match(html, /data-answer-number="20" aria-label="第20题 B">B</u)
+    assert.match(html, /data-answer-number="56">had written</u)
     assert.equal(publishedDb.prepare('SELECT answer FROM questions WHERE id = ?').get(questionId).answer, 'B')
+    assert.equal(publishedDb.prepare('SELECT answer FROM questions WHERE id = ?').get(grammarAnswer.questionId).answer,
+      grammarCorrection.correctedAnswer)
     const groupId = `group:${projection.paperId}:listening.long-form`
     const questions = projection.paperAsset.content.groups[groupId].questionIds.map(questionId => ({ questionId }))
     const assembled = buildAssembledAnswerOnlyHtml({ paperName: projection.paperName, questionNumberStart: 6, items: [{
@@ -729,10 +766,14 @@ try {
       assert.equal(read('paper-normalized-groups-v1.json').sourceAssetVersion, 7);
       const official = read('answer-key.json').answers;
       const effective = review.paperAsset.answerKey.answers;
-      const { ['question:listening:20']: official20, ...otherOfficial } = official;
-      const { ['question:listening:20']: effective20, ...otherEffective } = effective;
-      assert.equal(official20.answer, 'A');
-      assert.equal(effective20.answer, 'B');
+      const otherOfficial = { ...official };
+      const otherEffective = { ...effective };
+      for (const { questionId, officialAnswer, correctedAnswer } of ${JSON.stringify(declaration.corrections)}) {
+        assert.equal(official[questionId].answer, officialAnswer);
+        assert.equal(effective[questionId].answer, correctedAnswer);
+        delete otherOfficial[questionId];
+        delete otherEffective[questionId];
+      }
       assert.deepEqual(otherOfficial, otherEffective);
       for (const [file, expected] of Object.entries(review.analysisSidecars)) {
         const actual = read('analyses/' + file);
