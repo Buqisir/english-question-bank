@@ -232,7 +232,8 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     if (mode === 'scoped' && duplicate?.state === 'completed') {
       // The executor persists completion before the API ACK closes the slot.
       const slot = inspectPromotionReservation()
-      if (slot.state === 'reserved' && (slot.operationId === duplicate.id || slot.token === duplicate.host_slot_token)) {
+      if (slot.state !== 'missing'
+        && (slot.state !== 'reserved' || slot.operationId === duplicate.id || slot.token === duplicate.host_slot_token)) {
         throw promotionOperationError('UNKNOWN', duplicate.id)
       }
       // Only a receipt for the current publication can refresh API caches.

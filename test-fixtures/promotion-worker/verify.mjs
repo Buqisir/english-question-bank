@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { fork, spawn, spawnSync } from 'node:child_process'
-import { cpSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, statSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
@@ -8,6 +8,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { setTimeout as yieldFor } from 'node:timers/promises'
 import { matchingReviewProcess, reviewProcessIdentity, reviewProcessGroupMembers, killReviewProcessTree } from '../../server/import-review/reviewProcessTree.mjs'
 import { createPromotionOperationStore } from '../../server/import-review/promotionOperationStore.mjs'
+import { inspectPromotionReservation } from '../../server/import-review/reviewCompatibilityScheduling.mjs'
 import { writeFixtureJson } from './faults.mjs'
 
 const hook = new URL('./hook.mjs', import.meta.url).pathname
@@ -1279,12 +1280,49 @@ export async function verifyPromotionWorkerMatrix({ root, seedDb, ship, scoped, 
       const pendingReplay = await b.call(scopedMessage)
       assert.deepEqual(t.rows().find(row => row.id === original.id), original)
       assert.equal(t.slot(original), 'reserved')
+
+      const lockRootKey = 'EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT'
+      const reservation = path.join(t.env[lockRootKey], 'promotion/reservation.json')
+      const originalBytes = readFileSync(reservation)
+      const originalMode = statSync(reservation).mode & 0o777
+      const originalRows = t.rows()
+      const badReservations = [
+        { state: 'unknown', bytes: Buffer.from('{'), mode: originalMode },
+        { state: 'malformed', bytes: Buffer.from('{}'), mode: originalMode },
+        { state: 'unsafe', bytes: originalBytes, mode: originalMode | 0o040 },
+      ]
+      const ambiguousReplies = []
+      for (const { state, bytes, mode } of badReservations) {
+        try {
+          writeFileSync(reservation, bytes)
+          chmodSync(reservation, mode)
+          const previousRoot = process.env[lockRootKey]
+          process.env[lockRootKey] = t.env[lockRootKey]
+          try { assert.equal(inspectPromotionReservation().state, state) }
+          finally {
+            if (previousRoot === undefined) delete process.env[lockRootKey]
+            else process.env[lockRootKey] = previousRoot
+          }
+          const { code, operationId } = await b.call(scopedMessage)
+          ambiguousReplies.push({ state, code, operationId })
+          assert.deepEqual(t.rows(), originalRows, state)
+          assert.deepEqual(readFileSync(reservation), bytes, state)
+          assert.equal(statSync(reservation).mode & 0o777, mode, state)
+        } finally {
+          writeFileSync(reservation, originalBytes)
+          chmodSync(reservation, originalMode)
+        }
+      }
+      assert.equal(t.slot(original), 'reserved')
       writeFileSync(`${t.marker}.release`, '')
 
       const consumed = await running
       assert.equal(consumed.result?.status, 'published', JSON.stringify(consumed))
       assert.equal(consumed.result.operationId, original.id)
       assert.equal(t.slot(original), 'closed')
+      assert.deepEqual(ambiguousReplies, badReservations.map(({ state }) => ({
+        state, code: 'IMPORT_REVIEW_PROMOTION_UNKNOWN', operationId: original.id,
+      })))
       const consumedAgain = await b.call(scopedMessage)
       assert.equal(consumedAgain.result.operationId, consumed.result.operationId)
       assert.deepEqual(consumedAgain.result.promotion, consumed.result.promotion)
