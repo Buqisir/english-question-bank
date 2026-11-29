@@ -2826,7 +2826,7 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
         remap(derivedGroup.variant)
       }
       const observation = observationForLocator(`observation:source-emphasis:${targetId}`,
-        ['reading', 'seven-choices'].includes(derivedGroup.family) ? 'source_reading_emphasis' : 'source_writing_emphasis', locator,
+        ['reading', 'seven-choices', 'cloze'].includes(derivedGroup.family) ? 'source_reading_emphasis' : 'source_writing_emphasis', locator,
         { targetId, ranges: paragraph.sourceEmphasis, evidenceDigest: evidence.evidenceDigest,
           confirmationSha256: sha256(ocrSourceBytes.confirmationBytes) }, documentsById)
       observation.extraction.version = '4'
@@ -2836,28 +2836,29 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
       return inlines
     }
     for (const [groupIndex, group] of raw.groups.entries()) {
-      if (!['reading', 'seven-choices'].includes(group.family)
+      const hasBlankRefs = ['seven-choices', 'cloze'].includes(group.family)
+      if (group.family !== 'reading' && !hasBlankRefs
         && !(writingEmphasis && ['application-writing', 'continuation-writing'].includes(group.family))) continue
       const derivedGroup = source.groups.find(item => item.groupId === group.groupId)
       const derivedBlocks = new Map(sourceOrderedParagraphEntries(derivedGroup.content.blocks, '')
         .map(({ block }) => [block.nodeId, block]))
       for (const { block, path: blockPath } of sourceOrderedParagraphEntries(group.blocks, `/groups/${groupIndex}/blocks`)) {
-        if (block.content.some(item => item.kind !== 'text' && !(group.family === 'seven-choices' && item.kind === 'blank_ref'))) continue
+        if (block.content.some(item => item.kind !== 'text' && !(hasBlankRefs && item.kind === 'blank_ref'))) continue
         if (!marked.has(digestJson(block.source))) continue
         const pointer = blockPath.replace(/\[(\d+)\]/gu, '/$1').replaceAll('.', '/')
         const derived = derivedBlocks.get(block.blockId)
         if (!derived) throw new Error('OCR emphasis targets a source instruction without a rich-text paragraph')
         // A mapping failure on a body paragraph the input already consumes
         // stays blocking: dropping the underline could hide a referenced word.
-        const parts = group.family === 'seven-choices'
+        const parts = hasBlankRefs
           ? sourceEmphasisParagraphParts(block.content, marked.get(digestJson(block.source)).text) : block.content
         const inlines = apply(block.source, parts.map((item, index) => ({
           ...item, pointer: `${pointer}/content/${index}/text`,
         })), derived.inlines, block.blockId, derivedGroup)
         if (inlines) derived.inlines = inlines
       }
-      // Seven-choice questions share their body locator and have no stem.
-      if (group.family === 'seven-choices') continue
+      // Seven-choice and cloze questions have no printed stem to style.
+      if (hasBlankRefs) continue
       for (const [index, question] of group.questions.entries()) {
         const derived = derivedGroup.variant.questions[index]
         if (optionEmphasis && group.family === 'reading' && question.options.every(option => !option.figure)) {

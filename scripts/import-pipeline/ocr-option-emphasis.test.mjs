@@ -110,6 +110,43 @@ test('seven-choice source emphasis maps around blank refs without changing their
   assert(rejected.issues.some(issue => /exact materialized text/u.test(issue.message)), JSON.stringify(rejected.issues))
 })
 
+test('cloze source emphasis preserves the bold paragraph opening and blank identity', async () => {
+  const f = await makeSyntheticNck1OcrFixture()
+  const confirmation = structuredClone(f.confirmation)
+  confirmation.schemaVersion = 'nck1-ocr-source-confirmation-v2'
+  const opening = 'A learner'
+  const paragraph = confirmation.documents[0].pages.flatMap(page => page.orderedItems)
+    .find(item => item.text.startsWith('A learner finished the plan:'))
+  assert(paragraph)
+  paragraph.sourceEmphasis = [{ start: 0, end: opening.length, marks: ['bold'] }]
+  const produced = produceNck1OcrMaterialization({ paperId: f.paperId, documents: f.sourceDocuments,
+    evidence: f.evidence, confirmation })
+  assert.equal(produced.disposition, 'ready_for_verification', JSON.stringify(produced.issues))
+  const encode = value => Buffer.from(JSON.stringify(value))
+  const imported = importCanonicalCandidate({
+    kind: 'nck1-source-materialization', materializationBytes: encode(produced.materialization),
+    documents: f.sourceDocuments.map(({ documentId, bytes }) => ({ documentId, bytes })),
+    media: produced.mediaFiles || [], ocrSourceBytes: { evidenceBytes: encode(f.evidence), confirmationBytes: encode(confirmation) },
+  })
+  assert.deepEqual(imported.issues, [])
+  const preview = compileNck1MaterializationCandidatePreview(imported.candidate)
+  assert(preview.compilation, JSON.stringify(preview.unresolvedIssues))
+  const group = imported.candidate.interpretation.groups.find(group => group.family === 'cloze')
+  const inlines = group.content.blocks[0].inlines
+  assert.equal(inlines[0].text, opening)
+  assert.deepEqual(inlines[0].marks, ['bold'])
+  assert.deepEqual(inlines.find(node => node.kind === 'blank_ref'), {
+    kind: 'blank_ref', nodeId: `blank-ref:blank:${f.paperId}:41`, blankId: `blank:${f.paperId}:41`,
+  })
+  const consumption = buildNck1ReviewConsumption(imported.candidate, preview.compilation)
+  const screen = buildCanonicalConsumptionSurfaceData({ consumption, familyContractId: 'cloze', groupId: group.groupId })
+  const nodes = screen.surfaceData.semanticParagraphs[0].sentences.flatMap(sentence => sentence.nodes)
+  assert.deepEqual(nodes.filter(node => node.marks?.includes('bold')).map(node => node.text), [opening])
+  assert.equal(screen.surfaceData.questions[0].questionNo, '41')
+  const html = reviewPrintHtml({ consumption, paperId: f.paperId, paperName: 'Synthetic cloze', paperAsset: {} }, 'student', buildPrintHtml)
+  assert(html.includes(`data-source-marks="bold">${opening}</span>`))
+})
+
 test('OCR body and option splits use their authority typography version while preserving historical boundaries', async () => {
   const f = await makeSyntheticNck1OcrFixture()
   for (const [text, start, end, accepted] of [
