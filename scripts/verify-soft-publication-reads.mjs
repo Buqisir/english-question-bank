@@ -1,0 +1,161 @@
+import './lib/reviewTestLockRoot.mjs'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape } from '../server/auth/auth.mjs'
+import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
+import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
+import { loadCanonicalImportRequest } from '../server/paper-canonical/importRequest.mjs'
+import { publishUniversalNck1Import } from '../server/paper-import/publisher.mjs'
+import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
+import { finalizeReviewFixture, freezeReviewFixture, publicationFixtureInput } from './lib/reviewPublicationFixture.mjs'
+
+process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
+const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
+const root = path.resolve(import.meta.dirname, '..')
+const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-read-gate-')))
+const assets = path.join(directory, 'assets')
+const bankPath = path.join(directory, 'bank.sqlite')
+const usersPath = path.join(directory, 'users.sqlite')
+const db = new DatabaseSync(bankPath)
+const users = new DatabaseSync(usersPath)
+const paperId = 'paper-visibility-probe'
+let child
+const prompts = []
+const provider = createServer(async (req, res) => {
+  let body = ''
+  for await (const chunk of req) body += chunk
+  const { messages } = JSON.parse(body)
+  prompts.push(messages.at(-1).content)
+  const content = messages[0].content.includes('管家') ? { intent: 'search', rewrittenQuery: '阅读' } : { rankings: [] }
+  res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(content) } }] }))
+})
+try {
+  const publicPaper = seedConfirmedCanonicalDraftFixture({ repositoryRoot: root, bankDbPath: bankPath, paperAssetsDir: assets })
+  const fixture = makeReviewRoot(directory, paperId, undefined, { listening: true })
+  const projection = freezeReviewFixture(fixture.reviewRoot)
+  const output = path.join(directory, 'ops')
+  const store = createImportReviewStore({ dbPath: path.join(output, 'review.sqlite'), filesRoot: path.join(output, 'files'), rendererBuildId: 'fixture' })
+  await store.ready()
+  const reviewed = finalizeReviewFixture({ directory: fixture.reviewRoot, output, projection, store })
+  const result = publishUniversalNck1Import({
+    ...publicationFixtureInput(reviewed), reviewRootDir: fixture.reviewRoot, db, paperAssetsDir: assets,
+    canonicalRequest: loadCanonicalImportRequest(fixture.requestPath),
+  })
+  assert.equal(result.ok, true)
+  const setVisibility = db.prepare('UPDATE canonical_paper_publications SET visibility = ? WHERE paper_id = ?')
+  setVisibility.run('staff', paperId)
+  const ref = db.prepare('SELECT publication_digest FROM canonical_paper_publications WHERE paper_id = ?').get(paperId)
+  const reading = Object.values(projection.paperAsset.content.groups).find(group => group.groupType === 'reading')
+  const groupId = reading.groupId
+  db.prepare("INSERT INTO paper_sets(id, title) VALUES ('probe', 'Probe')").run()
+  db.prepare("INSERT INTO paper_items(id,paper_set_id,item_type,item_id) VALUES ('item','probe','question_group',?)").run(groupId)
+  ensureAuthDatabaseShape(users)
+  ensureAgentTokenShape(users)
+  function session(role) {
+    const user = createUser(users, { username: role, passwordHash: 'unused', role })
+    return { cookie: `${AUTH_COOKIE_NAME}=${createSession(users, user.id)}` }
+  }
+  const owner = session('owner'), member = session('member')
+  const bearer = { authorization: `Bearer ${createAgentToken(users, { name: 'probe' }).token}` }
+  await new Promise(resolve => provider.listen(0, '127.0.0.1', resolve))
+  const reservation = createServer()
+  await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve))
+  const port = reservation.address().port
+  await new Promise(resolve => reservation.close(resolve))
+  child = spawn(process.execPath, ['server/api.mjs'], { cwd: root, env: {
+    ...process.env, QUESTION_BANK_DB: bankPath, USER_DATA_DB: usersPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
+    QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
+    QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'api-ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'api.sqlite'),
+    QUESTION_BANK_BLOB_ROOT: path.join(directory, 'ops/blobs'), QUESTION_BANK_FILE_STORE: 'local',
+    DEEPSEEK_API_URL: `http://127.0.0.1:${provider.address().port}`, DEEPSEEK_API_KEY: 'fixture',
+  }, stdio: ['ignore', 'pipe', 'inherit'] })
+  let startup = ''
+  await Promise.race([new Promise(resolve => child.stdout.on('data', chunk => {
+    startup = (startup + chunk).slice(-500)
+    if (startup.includes('Question bank API listening')) resolve()
+  })), once(child, 'exit').then(() => { throw new Error('API exited during startup') })])
+
+  async function check(headers, route, status, { method = 'GET', body, range } = {}) {
+    const response = await fetch(`http://127.0.0.1:${port}${route}`, {
+      headers: { ...headers, ...(range && { range }), ...(body && { 'content-type': 'application/json' }) },
+      method: body ? 'POST' : method, body: body && JSON.stringify(body),
+    })
+    const text = await response.text()
+    assert.equal(response.status, status, `${route} ${text.slice(0, 250)}`)
+    if (headers === owner && status < 300 && db.prepare('SELECT 1 FROM canonical_paper_publications WHERE visibility = ?').get('staff')) {
+      assert.equal(response.headers.get('cache-control'), 'private, no-store', route)
+    }
+    return text
+  }
+  async function verify(headers, visible) {
+    const status = visible ? 200 : 404
+    const list = JSON.parse(await check(headers, '/api/question-groups', 200)).questionGroups
+    assert.equal(list.some(group => group.id === groupId), visible)
+    assert.ok(list.some(group => group.id === publicPaper.groupIds[0]))
+    await check(headers, `/api/question-groups/${groupId}`, status)
+    await check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, status)
+    await check(headers, `/api/papers/${paperId}/listening-materials`, status)
+    const facets = JSON.parse(await check(headers, '/api/teaching-facets', 200)).groups
+    assert.equal(Object.hasOwn(facets, groupId), visible)
+    await check(headers, '/api/similar-passages', status, { body: { groupId } })
+    await check(headers, '/api/similar-questions', status, { body: { seeds: [{ questionId: reading.questionIds[0] }] } })
+    for (const endpoint of ['semantic-search', 'question-bank-steward']) {
+      prompts.length = 0
+      await check(headers, `/api/ai/${endpoint}`, 200, { body: { query: '阅读' } })
+      assert.equal(prompts.some(prompt => prompt.includes(groupId)), visible, endpoint)
+    }
+    assert.equal(JSON.parse(await check(headers, '/api/paper-sets', 200)).paperSets.some(set => set.id === 'probe'), visible)
+    await check(headers, '/api/paper-sets/probe', status)
+    for (const edition of ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly']) {
+      await check(headers, `/api/exports/papers/${paperId}/pdf?edition=${edition}&publicationDigest=${ref.publication_digest}`, status)
+    }
+    await check(headers, `/paper-assets/${paperId}/latest/paper-asset.json`, status)
+    await check(headers, `/paper-assets/${paperId}/versions/v1/listening/playback.mp3`, status, { method: 'HEAD' })
+    await check(headers, `/paper-assets/${paperId}/versions/v1/listening/playback.mp3`, visible ? 206 : 404, { range: 'bytes=1-4' })
+    const add = await check(headers, '/api/draft-papers/current/items', visible ? 201 : 404, { body: { groupId } })
+    if (visible) return JSON.parse(add).draftPaper.id
+  }
+  const draft = await verify(owner, true)
+  await verify(member, false)
+  assert.ok(!(await check(bearer, '/api/agent/v1/papers', 200)).includes(paperId))
+  await check(bearer, `/api/agent/v1/papers/${paperId}`, 404)
+  await check(owner, `/api/draft-papers/${draft}/pdf-editions`, 200)
+  const preview = `/api/draft-papers/${draft}/print-html?edition=largeNoListening`
+  await check(owner, preview, 200)
+  setVisibility.run('withdrawn', paperId)
+  for (const actor of [member, owner]) await verify(actor, false)
+  for (const route of ['pagination', 'print-html?edition=largeNoListening']) {
+    await check(owner, `/api/draft-papers/${draft}/${route}`, 404)
+  }
+  setVisibility.run('public', paperId)
+  await verify(member, true)
+  await check(bearer, `/api/agent/v1/papers/${paperId}`, 200)
+  const archive = path.join(assets, paperId, 'versions/v2')
+  mkdirSync(archive)
+  writeFileSync(path.join(archive, 'archive.txt'), 'staff archive')
+  db.prepare(`INSERT INTO canonical_paper_publications
+    (paper_id, version_name, source_asset_version, publication_digest, visibility)
+    VALUES (?, 'v2', 2, 'archive', 'staff')`).run(paperId)
+  await check(member, `/paper-assets/${paperId}/latest/archive.txt`, 404)
+  await check(member, `/paper-assets/${paperId}/versions/v2/archive.txt`, 404)
+  await check(owner, `/paper-assets/${paperId}/versions/v2/archive.txt`, 200)
+  db.prepare("UPDATE canonical_paper_publications SET visibility = 'withdrawn' WHERE paper_id = ? AND version_name = 'v2'").run(paperId)
+  await check(owner, `/paper-assets/${paperId}/versions/v2/archive.txt`, 404)
+  console.log('PASS publication read gate across discovery, search, canonical, drafts, products, token catalog and audio')
+} finally {
+  if (child && child.exitCode === null && child.signalCode === null) {
+    const exited = once(child, 'exit')
+    child.kill()
+    await exited
+  }
+  provider.close()
+  users.close()
+  db.close()
+  rmSync(directory, { recursive: true, force: true })
+}
