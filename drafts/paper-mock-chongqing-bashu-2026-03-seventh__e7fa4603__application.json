@@ -1,0 +1,144 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Chris,\n\nI’m Li Hua, a student reporter for our school newspaper. We are writing a report on last Friday’s Open Day, and your English demonstration class is an important part of it.\n\nTo make our report accurate, could you tell me what the class mainly covered? I would also like to know what you see as its highlights, such as an activity that worked especially well.\n\nBesides, our photographer took some photos of you teaching. We would love to use one or two in the report, but only with your permission. If you agree, I will send them to you first so that you can choose the ones you like.\n\nThank you for your time. I look forward to hearing from you.\n\nYours,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "写给外教的邮件，沿用题面给出的称呼、首句和落款",
+        "personTense": "用第一人称提问和请求，以一般现在时为主，回顾上周五的示范课时用一般过去时",
+        "readerTone": "学生记者写给外教，语气礼貌、客气，提问和请求都用委婉问句",
+        "goal": "为准确报道开放日活动，请 Chris 介绍示范课的内容和亮点，并同意使用他出镜的照片"
+      },
+      "taskRequires": [
+        "询问示范课的内容与亮点",
+        "征求 Chris 对出镜照片使用的授权"
+      ],
+      "thisEssayChooses": "开头说明正在写上周五开放日的报道、示范课是其中的重要部分；主体分开问课的主要内容和亮点，并给“亮点”举一个可回答的方向；照片部分写明只在获准后使用，并主动提出先把照片发给他挑选。"
+    },
+    "standard": {
+      "essay": "Dear Chris,\n\nI’m Li Hua, a student reporter for our school newspaper. We are writing a report on last Friday’s Open Day, and your English demonstration class is an important part of it.\n\nTo make our report accurate, could you tell me what the class mainly covered? I would also like to know what you see as its highlights, such as an activity that worked especially well.\n\nBesides, our photographer took some photos of you teaching. We would love to use one or two in the report, but only with your permission. If you agree, I will send them to you first so that you can choose the ones you like.\n\nThank you for your time. I look forward to hearing from you.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "询问示范课的内容",
+          "quote": "could you tell me what the class mainly covered?"
+        },
+        {
+          "point": "询问示范课的亮点",
+          "quote": "I would also like to know what you see as its highlights, such as an activity that worked especially well."
+        },
+        {
+          "point": "征求出镜照片使用授权",
+          "quote": "We would love to use one or two in the report, but only with your permission."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "接着给定首句交代写信缘由：在写开放日的报道，需要了解他的示范课。",
+          "items": [
+            {
+              "quote": "We are writing a report on last Friday’s Open Day",
+              "explain": "首句只说了“我是谁”，这一句马上说“为什么找你”，时间和活动名称都和题面一致，Chris 一读就知道是哪件事。"
+            },
+            {
+              "quote": "your English demonstration class is an important part of it",
+              "explain": "先说他的课在报道里的分量，既点明要问的对象，也让对方愿意花时间回复。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "完成第一个要点：分开问课的内容和亮点。",
+          "items": [
+            {
+              "quote": "To make our report accurate",
+              "explain": "把题面“为准确报道”写成提问的理由，对方明白这些问题是报道真正需要的。"
+            },
+            {
+              "quote": "could you tell me what the class mainly covered?",
+              "explain": "用 could you 加 what 从句提问，比直接问 What did you teach? 客气，也适合学生对老师说话。"
+            },
+            {
+              "quote": "such as an activity that worked especially well",
+              "explain": "“亮点”很抽象，给出一个可以回答的方向，对方更容易想到具体内容。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "完成第二个要点：征求照片使用授权，并打消对方的顾虑。",
+          "items": [
+            {
+              "quote": "our photographer took some photos of you teaching",
+              "explain": "先交代照片从哪来、拍的是什么，对方才知道要授权的是哪些照片。"
+            },
+            {
+              "quote": "but only with your permission",
+              "explain": "明确把决定权交给对方，这是征求授权的核心一句。"
+            },
+            {
+              "quote": "I will send them to you first so that you can choose the ones you like",
+              "explain": "主动提出先给他挑，替对方想到了“照片好不好看”的顾虑，比只问 Can we use them? 更周到。"
+            }
+          ]
+        },
+        {
+          "paragraph": 4,
+          "role": "致谢并期待回复，收在对方下一步要做的事上。",
+          "items": [
+            {
+              "quote": "I look forward to hearing from you",
+              "explain": "提醒对方这封信需要回复，礼貌地收住全文。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "could you tell me what …?",
+          "function": "用间接问句向老师询问课程内容，礼貌又直接。"
+        },
+        {
+          "expression": "what you see as its highlights",
+          "function": "问的是对方自己眼中的亮点，适合记者采访时请当事人谈看法。"
+        },
+        {
+          "expression": "but only with your permission",
+          "function": "征求授权时把决定权交给对方，语气诚恳。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Chris,\n\nI’m Li Hua, a student reporter for our school newspaper. Our team is putting together a report on last Friday’s Open Day, and your English demonstration class deserves a proper place in it.\n\nSo that we can describe it accurately, could you briefly tell me what the class focused on and what you hoped students would take away from it? I would also love to know which moments you see as its highlights, perhaps an activity that got everyone talking. A line or two in your own words would let our readers hear directly from you.\n\nIn addition, our photographer took several shots of you working with students. We would love to include one or two in the report, but only with your permission. If you are happy with that, I can send them over first so you can pick your favourites.\n\nThanks so much, and I look forward to your reply.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "询问示范课的内容",
+          "quote": "could you briefly tell me what the class focused on and what you hoped students would take away from it?"
+        },
+        {
+          "point": "询问示范课的亮点",
+          "quote": "I would also love to know which moments you see as its highlights, perhaps an activity that got everyone talking."
+        },
+        {
+          "point": "征求出镜照片使用授权",
+          "quote": "We would love to include one or two in the report, but only with your permission."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "what you hoped students would take away from it",
+          "explain": "标准版只问课上讲了什么，这里还问老师希望学生带走什么，报道就能写出这节课的用意。take away from 是“从中收获”的地道说法。"
+        },
+        {
+          "quote": "perhaps an activity that got everyone talking",
+          "explain": "标准版说“效果特别好的活动”，这里具体到“让大家都开口说话的活动”，正合英语课的特点，也更像记者在引导采访对象回忆。"
+        },
+        {
+          "quote": "A line or two in your own words would let our readers hear directly from you",
+          "explain": "从读者角度说明请他亲口说几句的好处，理由站在对方和报道这边，而不只是“我想引用”。"
+        }
+      ]
+    }
+  }
+}

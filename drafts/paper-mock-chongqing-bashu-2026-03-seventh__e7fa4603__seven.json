@@ -1,0 +1,979 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices": {
+      "overview": "作者从小因不擅运动又好胜而躲着团队运动，近来的研究让作者改观：团队运动更能改善心理健康，和同伴一起练还能提高到场率、推迟疲劳、提升表现，作者也打算和好友并肩跑半马。",
+      "fullTranslationZh": "成长过程中，我千方百计地躲开团队运动。运动本来就不是我的强项。而且我还容易把输赢看得太重。两样加在一起，运动就成了让我受挫的事。但最近的一些研究让我重新思考这种态度。原来，集体锻炼，尤其是团队运动，可能比独自锻炼更有益于我们的健康。\n2023年的一项分析发现，参加体育运动与更好的心理健康有关。而且这种效果在团队运动中尤为明显。事实上，不论身体活动量多少，这类运动似乎都比其他形式的锻炼更能改善心理健康。\n社交这一面或许还能增强运动对身体的益处。首先，和别人一起锻炼会让人更可能按时去锻炼。在2024年的一项研究中，必须带一位朋友来的参与者，到场次数比可以独自前来的人多出约35%。这是因为锻炼伙伴增强了责任感，也让锻炼更有乐趣。这种乐趣甚至可能提高运动表现。一项关于集体跑步的研究发现，和亲友一起跑的人跑得更快。\n虽然我们还不清楚确切原因，但这很可能与我们如何处理疲劳有关。感到筋疲力尽会阻止身体突破自身极限。因此，和伙伴一起锻炼可能向我们发出身处安全环境的信号，让我们能把疲劳推迟一会儿。\n我觉得这让人宽慰。它还让我开始关注运动中合作的一面。我很快要和最好的朋友一起跑半程马拉松，她提议我们并肩跑。这也许正是帮我冲过终点线所需要的。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+          "sourceText": "In a 2024 study, participants who had to bring a friend turned up about 35 per cent more frequently than those who could arrive alone.",
+          "displayText": "In a 2024 study, participants who had to bring a friend turned up about 35 per cent more frequently than those who could arrive alone.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:38"
+          ],
+          "translationZh": "在2024年的一项研究中，必须带一位朋友来的参与者，到场次数比可以独自前来的人多出约35%。",
+          "analysisZh": "主干是 participants turned up more frequently（参与者到场更频繁）。who had to bring a friend 修饰 participants，说明是哪一组人；than those who could arrive alone 是比较的另一方，those 指另一组参与者，后面的 who 从句说明他们可以独自来。about 35 per cent 放在 more frequently 前，说明多出的幅度。比较的两边是“必须带朋友的人”和“可以独自来的人”。",
+          "underlineRanges": [
+            {
+              "start": 17,
+              "end": 55,
+              "quote": "participants who had to bring a friend"
+            },
+            {
+              "start": 56,
+              "end": 65,
+              "quote": "turned up"
+            },
+            {
+              "start": 100,
+              "end": 133,
+              "quote": "than those who could arrive alone"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4",
+          "sourceText": "So exercising with a buddy could signal that we are in a safe environment, allowing us to avoid fatigue for a bit longer.",
+          "displayText": "So exercising with a buddy could signal that we are in a safe environment, allowing us to avoid fatigue for a bit longer.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:39"
+          ],
+          "translationZh": "因此，和伙伴一起锻炼可能向我们发出身处安全环境的信号，让我们能把疲劳推迟一会儿。",
+          "analysisZh": "主干是 exercising with a buddy could signal that…，动名词短语 exercising with a buddy 作主语，signal 后接 that 引导的宾语从句，说明发出的是什么信号。逗号后的 allowing us to avoid fatigue for a bit longer 是现在分词短语，补充这个信号带来的结果，逻辑主语是前面整件事。句首 So 表示这是由上一句推出的结论。",
+          "underlineRanges": [
+            {
+              "start": 3,
+              "end": 26,
+              "quote": "exercising with a buddy"
+            },
+            {
+              "start": 27,
+              "end": 44,
+              "quote": "could signal that"
+            },
+            {
+              "start": 75,
+              "end": 103,
+              "quote": "allowing us to avoid fatigue"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "先写作者回避团队运动的原因和近来态度的转变，再按心理、身体两方面介绍研究发现，接着解释同伴为何能推迟疲劳，最后回到作者自己和好友跑半马的打算。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1"
+            ],
+            "summary": "作者因不擅运动又好胜而回避团队运动，研究让作者重新思考。"
+          },
+          {
+            "unitId": "unit-2",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2"
+            ],
+            "summary": "研究发现运动有益心理健康，团队运动效果尤其明显。"
+          },
+          {
+            "unitId": "unit-3",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+              "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4"
+            ],
+            "summary": "一起锻炼对身体也有好处：到场更多、更有乐趣、跑得更快，原因可能是同伴带来的安全感推迟了疲劳。"
+          },
+          {
+            "unitId": "unit-4",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5"
+            ],
+            "summary": "作者从研究中得到宽慰，开始看重合作，准备和好友并肩跑半马。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "B": {
+          "target": 36,
+          "secondary": null,
+          "kind": "shadow",
+          "shadowOf": "D",
+          "shared": [
+            "sports"
+          ],
+          "text": "选项的 Solo sports 和第 36 题空前 \"avoided team sports\" 一反一正，像在说作者改选单人运动。但空后 \"Pair the two together\" 要两样短处凑在一起，才让运动成了 \"a source of frustration\"；偏爱单人运动不是短处，也不会让运动整体变得受挫。",
+          "quotes": [
+            "Solo sports",
+            "avoided team sports",
+            "Pair the two together",
+            "a source of frustration"
+          ]
+        },
+        "C": {
+          "target": 38,
+          "secondary": null,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项的 exercising 复现第 38 题空后的 \"exercising with others\"，停练也和 \"showing up to work out\" 沾边，像在先摆问题。但空后 \"For one\" 是在列和别人一起锻炼的好处，选项只说人们会因无聊停练，没提出要证明的好处，也没提到和别人一起。",
+          "quotes": [
+            "exercising",
+            "exercising with others",
+            "showing up to work out",
+            "For one"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 116,
+              "quote": "成长过程中，我千方百计地躲开团队运动。运动本来就不是我的强项。而且我还容易把输赢看得太重。两样加在一起，运动就成了让我受挫的事。但最近的一些研究让我重新思考这种态度。原来，集体锻炼，尤其是团队运动，可能比独自锻炼更有益于我们的健康。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2"
+              ],
+              "start": 117,
+              "end": 202,
+              "quote": "2023年的一项分析发现，参加体育运动与更好的心理健康有关。而且这种效果在团队运动中尤为明显。事实上，不论身体活动量多少，这类运动似乎都比其他形式的锻炼更能改善心理健康。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3"
+              ],
+              "start": 203,
+              "end": 357,
+              "quote": "社交这一面或许还能增强运动对身体的益处。首先，和别人一起锻炼会让人更可能按时去锻炼。在2024年的一项研究中，必须带一位朋友来的参与者，到场次数比可以独自前来的人多出约35%。这是因为锻炼伙伴增强了责任感，也让锻炼更有乐趣。这种乐趣甚至可能提高运动表现。一项关于集体跑步的研究发现，和亲友一起跑的人跑得更快。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4"
+              ],
+              "start": 358,
+              "end": 446,
+              "quote": "虽然我们还不清楚确切原因，但这很可能与我们如何处理疲劳有关。感到筋疲力尽会阻止身体突破自身极限。因此，和伙伴一起锻炼可能向我们发出身处安全环境的信号，让我们能把疲劳推迟一会儿。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5"
+              ],
+              "start": 447,
+              "end": 518,
+              "quote": "我觉得这让人宽慰。它还让我开始关注运动中合作的一面。我很快要和最好的朋友一起跑半程马拉松，她提议我们并肩跑。这也许正是帮我冲过终点线所需要的。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:blank:paper-mock-chongqing-bashu-2026-03-seventh:36",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1",
+            "text": "Growing up, I avoided team sports at all costs. Athleticism just isn’t my strong suit. And I tend to take competition too far. Pair the two together and sports became a source of frustration. But recent studies are making me rethink that attitude. It turns out that group exercise, especially team sports, may be better for our health than working out alone."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-bashu-2026-03-seventh:37",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2",
+            "text": "A 2023 analysis found that participating in sports is linked with better mental health. And the effect is especially pronounced in team sports. In fact, such sports seem to improve mental well-being more than other forms of exercise, regardless of the amount of physical activity."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-bashu-2026-03-seventh:38",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+            "text": "The social aspect may also enhance sport’s physical benefits. For one, exercising with others increases the likelihood of showing up to work out. In a 2024 study, participants who had to bring a friend turned up about 35 per cent more frequently than those who could arrive alone. This was because a workout buddy increased accountability and made exercising more enjoyable. This enjoyment might even improve performance. One study on communal runs found that those running with friends and family were faster."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-bashu-2026-03-seventh:39",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4",
+            "text": "While we don’t know exactly why this is, it probably relates to how we process fatigue(疲劳). Feeling exhausted prevents the body from pushing past its limits. So exercising with a buddy could signal that we are in a safe environment, allowing us to avoid fatigue for a bit longer."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-bashu-2026-03-seventh:40",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5",
+            "text": "I find this comforting. It has also helped me focus on the cooperative aspect of sports. I am running a half-marathon with my best friend soon and she has suggested we run side by side. That may be just what I need to help me cross the finish line."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-03-seventh:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1",
+                "start": 95,
+                "end": 116,
+                "quote": "Pair the two together"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1",
+                "start": 45,
+                "end": 51,
+                "quote": "两样加在一起"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-03-seventh:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2",
+                "start": 104,
+                "end": 115,
+                "quote": "such sports"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2",
+                "start": 61,
+                "end": 65,
+                "quote": "这类运动"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-03-seventh:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+                "start": 16,
+                "end": 89,
+                "quote": "exercising with others increases the likelihood of showing up to work out"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+                "start": 23,
+                "end": 41,
+                "quote": "和别人一起锻炼会让人更可能按时去锻炼"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-03-seventh:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4",
+                "start": 99,
+                "end": 172,
+                "quote": "So exercising with a buddy could signal that we are in a safe environment"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4",
+                "start": 48,
+                "end": 74,
+                "quote": "因此，和伙伴一起锻炼可能向我们发出身处安全环境的信号"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-03-seventh:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5",
+                "start": 89,
+                "end": 126,
+                "quote": "she has suggested we run side by side"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5",
+                "start": 45,
+                "end": 53,
+                "quote": "她提议我们并肩跑"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-03-seventh:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-bashu-2026-03-seventh:36",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1",
+                "start": 48,
+                "end": 86,
+                "quote": "Athleticism just isn’t my strong suit."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1",
+                "start": 19,
+                "end": 31,
+                "quote": "运动本来就不是我的强项。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-03-seventh:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-bashu-2026-03-seventh:37",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2",
+                "start": 88,
+                "end": 143,
+                "quote": "And the effect is especially pronounced in team sports."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2",
+                "start": 30,
+                "end": 47,
+                "quote": "而且这种效果在团队运动中尤为明显。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-03-seventh:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-bashu-2026-03-seventh:38",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+                "start": 0,
+                "end": 61,
+                "quote": "The social aspect may also enhance sport’s physical benefits."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+                "start": 0,
+                "end": 20,
+                "quote": "社交这一面或许还能增强运动对身体的益处。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-03-seventh:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-bashu-2026-03-seventh:39",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4",
+                "start": 92,
+                "end": 157,
+                "quote": "Feeling exhausted prevents the body from pushing past its limits."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4",
+                "start": 30,
+                "end": 48,
+                "quote": "感到筋疲力尽会阻止身体突破自身极限。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-03-seventh:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-bashu-2026-03-seventh:40",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5",
+                "start": 24,
+                "end": 88,
+                "quote": "It has also helped me focus on the cooperative aspect of sports."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5",
+                "start": 9,
+                "end": 26,
+                "quote": "它还让我开始关注运动中合作的一面。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:38"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+                "start": 91,
+                "end": 225,
+                "quote": "In a 2024 study, participants who had to bring a friend turned up about 35 per cent more frequently than those who could arrive alone."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+                "start": 42,
+                "end": 88,
+                "quote": "在2024年的一项研究中，必须带一位朋友来的参与者，到场次数比可以独自前来的人多出约35%。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:39"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4",
+                "start": 99,
+                "end": 220,
+                "quote": "So exercising with a buddy could signal that we are in a safe environment, allowing us to avoid fatigue for a bit longer."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4",
+                "start": 48,
+                "end": 88,
+                "quote": "因此，和伙伴一起锻炼可能向我们发出身处安全环境的信号，让我们能把疲劳推迟一会儿。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:36": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "avoided team sports",
+        "take competition too far",
+        "Pair the two together",
+        "a source of frustration"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:1",
+        "beforeQuote": "Growing up, I avoided team sports at all costs.",
+        "afterQuote": "And I tend to take competition too far. Pair the two together and sports became a source of frustration."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "And",
+          "signalSide": "context-after",
+          "targetText": "Athleticism just isn’t my strong suit.",
+          "relation": "And 表示再补一条，空里得先有一条同类的个人短处。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "Pair the two together",
+          "signalSide": "context-after",
+          "targetText": "isn’t my strong suit / take competition too far",
+          "relation": "the two 指空里的不擅运动和空后的好胜心太强两样。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "isn’t my strong suit",
+          "signalSide": "option",
+          "targetText": "take competition too far",
+          "relation": "选项说自己的短处，和空后另一条短处并列。"
+        }
+      ],
+      "lock": [
+        "And",
+        "Pair the two together"
+      ],
+      "find": {
+        "text": "先看空后 \"Pair the two together\"：要凑够两样，空后 \"And\" 补的是好胜，空里得是另一个短处，只有 A 的 \"isn’t my strong suit\" 是。",
+        "quotes": [
+          "Pair the two together",
+          "And",
+          "isn’t my strong suit"
+        ]
+      },
+      "explain": "空前只说作者躲着团队运动，这句给出第一个原因，空后再补好胜心太强；两样合在一起，才推出运动成了受挫的来源，也为后文“研究让我改观”留下反差。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "And I tend to take competition too far",
+            "optionSide": "Athleticism just isn’t my strong suit",
+            "relation": "两句都说作者自己的毛病，And 把它们并列成两条。"
+          },
+          {
+            "contextSide": "Pair the two together",
+            "optionSide": "Athleticism just isn’t my strong suit",
+            "relation": "the two 要两样东西，选项提供了第一样。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "空前只说作者躲着团队运动，这句给出第一个原因，空后再补好胜心太强；两样合在一起，才推出运动成了受挫的来源，也为后文“研究让我改观”留下反差。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "B",
+          "reason": "选项的 Solo sports 和第 36 题空前 \"avoided team sports\" 一反一正，像在说作者改选单人运动。但空后 \"Pair the two together\" 要两样短处凑在一起，才让运动成了 \"a source of frustration\"；偏爱单人运动不是短处，也不会让运动整体变得受挫。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:37": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "participating in sports",
+        "better mental health",
+        "such sports",
+        "other forms of exercise"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:2",
+        "beforeQuote": "A 2023 analysis found that participating in sports is linked with better mental health.",
+        "afterQuote": "In fact, such sports seem to improve mental well-being more than other forms of exercise, regardless of the amount of physical activity."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "such sports",
+          "signalSide": "context-after",
+          "targetText": "team sports",
+          "relation": "such sports 要前面先点出某一类运动，选项的 team sports 正是这一类。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "the effect",
+          "signalSide": "option",
+          "targetText": "linked with better mental health",
+          "relation": "the effect 指空前说的运动对心理健康的好处。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "In fact",
+          "signalSide": "context-after",
+          "targetText": "especially pronounced",
+          "relation": "In fact 在选项“尤为明显”的基础上再推进一步：比别的锻炼都强。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "especially pronounced",
+          "signalSide": "option",
+          "targetText": "more than other forms of exercise",
+          "relation": "“尤为明显”被空后的比较坐实。"
+        }
+      ],
+      "lock": [
+        "such sports",
+        "team sports"
+      ],
+      "find": {
+        "text": "先看空后 \"such sports\"：前面得先点出某一类运动，空前只说泛泛的 \"participating in sports\"，只有 D 落到 \"team sports\"。",
+        "quotes": [
+          "such sports",
+          "participating in sports",
+          "team sports"
+        ]
+      },
+      "explain": "空前的研究结论是泛指所有运动，这句把范围缩到团队运动，空后 \"In fact\" 再进一步：它比其他锻炼更能改善心理，从而接上开头“团队运动可能更健康”的说法。",
+      "distractors": [
+        {
+          "label": "E",
+          "text": "E 的 \"also\" 似乎能接空前的好处，但它讲 \"physical benefits\"，空后讲心理，\"such sports\" 也找不到所指。",
+          "quotes": [
+            "also",
+            "physical benefits",
+            "such sports"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "such sports",
+            "optionSide": "team sports",
+            "relation": "空后的 such sports 回指选项里的团队运动。"
+          },
+          {
+            "contextSide": "linked with better mental health",
+            "optionSide": "the effect",
+            "relation": "选项用 the effect 接住空前的研究发现。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "空前的研究结论是泛指所有运动，这句把范围缩到团队运动，空后 \"In fact\" 再进一步：它比其他锻炼更能改善心理，从而接上开头“团队运动可能更健康”的说法。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "E",
+          "reason": "E 的 \"also\" 似乎能接空前的好处，但它讲 \"physical benefits\"，空后讲心理，\"such sports\" 也找不到所指。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:38": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:38",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "exercising with others",
+        "showing up to work out",
+        "a workout buddy",
+        "improve performance",
+        "running with friends and family"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:3",
+        "beforeQuote": "",
+        "afterQuote": "For one, exercising with others increases the likelihood of showing up to work out."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "also",
+          "signalSide": "option",
+          "targetText": "improve mental well-being",
+          "relation": "also 表示在上一段的心理好处之外再加一类好处。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "For one",
+          "signalSide": "context-after",
+          "targetText": "The social aspect may also enhance sport’s physical benefits.",
+          "relation": "For one 开始列第一条理由，前面得有一个要被证明的总说法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "exercising with others",
+          "signalSide": "context-after",
+          "targetText": "The social aspect",
+          "relation": "和别人一起锻炼就是选项说的社交这一面。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "physical benefits",
+          "signalSide": "option",
+          "targetText": "showing up / improve performance",
+          "relation": "按时到场、跑得更快都是身体上的好处。"
+        }
+      ],
+      "lock": [
+        "For one",
+        "exercising with others",
+        "also"
+      ],
+      "find": {
+        "text": "上一段讲团队运动对心理的好处，空后 \"For one, exercising with others\" 开始举一起锻炼的好处；只有 E 用 \"also\" 和 \"physical benefits\" 把好处推到身体上。",
+        "quotes": [
+          "For one, exercising with others",
+          "also",
+          "physical benefits"
+        ]
+      },
+      "explain": "这句开启新的一段，先亮出总说法：一起运动对身体也有好处。后面按“更常到场、更有乐趣、跑得更快”一条条证明它，“also”又把上一段的心理好处接过来。",
+      "distractors": [
+        {
+          "label": "F",
+          "text": "F 也有 \"also\" 和 \"aspect\"，但 \"It has also helped me\" 讲作者本人，空后讲研究里 \"exercising with others\" 的好处。",
+          "quotes": [
+            "also",
+            "aspect",
+            "It has also helped me",
+            "exercising with others"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "exercising with others / a workout buddy",
+            "optionSide": "The social aspect",
+            "relation": "空后一再说和别人一起练，选项用社交这一面概括。"
+          },
+          {
+            "contextSide": "showing up to work out / were faster",
+            "optionSide": "physical benefits",
+            "relation": "到场更多、跑得更快都是对身体的益处。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "这句开启新的一段，先亮出总说法：一起运动对身体也有好处。后面按“更常到场、更有乐趣、跑得更快”一条条证明它，“also”又把上一段的心理好处接过来。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "F",
+          "reason": "F 也有 \"also\" 和 \"aspect\"，但 \"It has also helped me\" 讲作者本人，空后讲研究里 \"exercising with others\" 的好处。"
+        },
+        {
+          "optionLabel": "C",
+          "reason": "选项的 exercising 复现第 38 题空后的 \"exercising with others\"，停练也和 \"showing up to work out\" 沾边，像在先摆问题。但空后 \"For one\" 是在列和别人一起锻炼的好处，选项只说人们会因无聊停练，没提出要证明的好处，也没提到和别人一起。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:39": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:39",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "how we process fatigue",
+        "a safe environment",
+        "avoid fatigue for a bit longer",
+        "exercising with a buddy"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:4",
+        "beforeQuote": "While we don’t know exactly why this is, it probably relates to how we process fatigue(疲劳).",
+        "afterQuote": "So exercising with a buddy could signal that we are in a safe environment, allowing us to avoid fatigue for a bit longer."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "So",
+          "signalSide": "context-after",
+          "targetText": "Feeling exhausted prevents the body from pushing past its limits.",
+          "relation": "So 引出结论，空里要给出它的前提：疲劳是怎样起作用的。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "how we process fatigue",
+          "signalSide": "context-before",
+          "targetText": "Feeling exhausted",
+          "relation": "空前提到疲劳，选项接着讲疲劳对身体的影响。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Feeling exhausted",
+          "signalSide": "option",
+          "targetText": "fatigue",
+          "relation": "exhausted 与 fatigue 同义复现。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "prevents the body from pushing past its limits",
+          "signalSide": "option",
+          "targetText": "avoid fatigue for a bit longer",
+          "relation": "疲劳会拦住身体，所以把疲劳推迟就能多坚持一会儿。"
+        }
+      ],
+      "lock": [
+        "how we process fatigue",
+        "So",
+        "avoid fatigue"
+      ],
+      "find": {
+        "text": "空前说原因和 \"how we process fatigue\" 有关，空后 \"So\" 推出伙伴能让人 \"avoid fatigue\"；中间要讲疲劳怎样起作用，只有 G 讲疲劳拦住身体。",
+        "quotes": [
+          "how we process fatigue",
+          "So",
+          "avoid fatigue"
+        ]
+      },
+      "explain": "空前只说跟处理疲劳有关，这句交代疲劳的作用：让身体停在极限之前。有了这一步，空后才能推出：伙伴让人觉得安全，疲劳就来得晚些，于是跑得更久、更快。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "how we process fatigue",
+            "optionSide": "Feeling exhausted",
+            "relation": "同说疲劳，选项把空前的笼统说法讲具体。"
+          },
+          {
+            "contextSide": "avoid fatigue for a bit longer",
+            "optionSide": "prevents the body from pushing past its limits",
+            "relation": "疲劳是限制，推迟疲劳就是放宽限制，So 的因果才成立。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "空前只说跟处理疲劳有关，这句交代疲劳的作用：让身体停在极限之前。有了这一步，空后才能推出：伙伴让人觉得安全，疲劳就来得晚些，于是跑得更久、更快。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:40": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion",
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "I find this comforting",
+        "with my best friend",
+        "run side by side",
+        "help me cross the finish line"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices:5",
+        "beforeQuote": "I find this comforting.",
+        "afterQuote": "I am running a half-marathon with my best friend soon and she has suggested we run side by side."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "also",
+          "signalSide": "option",
+          "targetText": "I find this comforting",
+          "relation": "also 在“让我宽慰”之外再加一层影响。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "It",
+          "signalSide": "option",
+          "targetText": "this",
+          "relation": "It 和空前的 this 指同一件事：上面说的研究发现。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "cooperative aspect",
+          "signalSide": "option",
+          "targetText": "run side by side",
+          "relation": "和好友并肩跑就是看重合作的具体做法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "run side by side",
+          "signalSide": "context-after",
+          "targetText": "cooperative aspect of sports",
+          "relation": "空后的计划落实了选项说的合作。"
+        }
+      ],
+      "lock": [
+        "comforting",
+        "run side by side"
+      ],
+      "find": {
+        "text": "空前 \"I find this comforting\" 说研究给作者的感受，F 的 \"It has also\" 再加一层影响；空后和好友 \"run side by side\" 正是合作。",
+        "quotes": [
+          "I find this comforting",
+          "It has also",
+          "run side by side"
+        ]
+      },
+      "explain": "空前只说心里踏实，这句把变化推进到对运动的看法；空后和好友约跑半马、并肩跑，是这种看法的第一次实践，也回应了开头那个躲着团队运动的作者。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "I find this comforting",
+            "optionSide": "It has also helped me",
+            "relation": "It 承接 this，also 表示研究带来的第二种影响。"
+          },
+          {
+            "contextSide": "run side by side",
+            "optionSide": "cooperative aspect of sports",
+            "relation": "并肩跑体现选项说的合作。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "空前只说心里踏实，这句把变化推进到对运动的看法；空后和好友约跑半马、并肩跑，是这种看法的第一次实践，也回应了开头那个躲着团队运动的作者。"
+      },
+      "keyDistractors": []
+    }
+  }
+}

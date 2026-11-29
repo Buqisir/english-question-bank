@@ -1,0 +1,1036 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill": {
+      "overview": "文章讨论 2026 年流行的“多吃纤维”饮食潮流：纤维能减少糖和脂肪吸收、降低多种疾病风险，但只靠单一食物凑够纤维会缺营养，作者建议混吃多种植物性食物，并循序渐进增加摄入。",
+      "fullTranslationZh": "多吃纤维，即所谓的“纤维最大化”，可能是 2026 年最热门的新饮食潮流。它值得追捧吗？\n纤维能阻止消化酶接触糖和脂肪等能被迅速分解的食物，防止它们被身体过多吸收。此外，一些水溶性纤维有助于吸附有害化合物，让更多有害物质最终随排泄物排出，而不是进入血液。研究表明，在每天 25 至 30 克以内，吃的纤维越多，患癌症、糖尿病和心脏病的风险就越低。至于摄入量更高时益处是否会继续增加，目前还不太清楚。\n不过，有一个风险是从不均衡的饮食中获取这 30 克。半条全麦面包就能让你接近每日推荐的纤维摄入量，但它缺少绿叶蔬菜中含有的许多维生素和矿物质，所含的可溶性纤维也较少。\n更明智的做法是混合食用各种植物性食物。一项研究综述发现，多吃水果和蔬菜带来的健康益处会随摄入量增加而增加，直到每天 800 克，到这时益处就趋于平稳了。这样的多样化饮食有助于在不牺牲必需营养素的前提下达到纤维摄入目标。\n如果你大半辈子每天摄入的纤维都不到 10 克，那就从少量开始。每隔几天把摄入量增加 3 至 5 克，先从已经部分分解的纤维吃起，身体会觉得这类纤维更容易消化。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "ls-grammar-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+          "sourceText": "Fibre can stop digestive enzymes(酶) from reaching rapidly broken down foods, such as sugar and fat, preventing too much from __57__ (absorb) by the body.",
+          "displayText": "Fibre can stop digestive enzymes(酶) from reaching rapidly broken down foods, such as sugar and fat, preventing too much from being absorbed by the body.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:57"
+          ],
+          "translationZh": "纤维能阻止消化酶接触糖和脂肪等能被迅速分解的食物，防止它们被身体过多吸收。",
+          "analysisZh": "主干是 Fibre can stop digestive enzymes from reaching rapidly broken down foods（纤维能阻止消化酶接触快速分解的食物），用的是 stop sb from doing 结构；such as sugar and fat 举例说明是哪些食物。逗号后的 preventing too much from being absorbed by the body 是现在分词短语作状语，逻辑主语是纤维，说明前一动作带来的结果，其中又套了 prevent … from doing 结构。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 32,
+              "quote": "Fibre can stop digestive enzymes"
+            },
+            {
+              "start": 36,
+              "end": 49,
+              "quote": "from reaching"
+            },
+            {
+              "start": 100,
+              "end": 139,
+              "quote": "preventing too much from being absorbed"
+            }
+          ]
+        },
+        {
+          "sentenceId": "ls-grammar-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+          "sourceText": "Increase intake __64__ 3-5g every few days, starting with fibre that has already been partially broken down, which the body finds __65__ (easy) to digest.",
+          "displayText": "Increase intake by 3-5g every few days, starting with fibre that has already been partially broken down, which the body finds easier to digest.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:64",
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:65"
+          ],
+          "translationZh": "每隔几天把摄入量增加 3 至 5 克，先从已经部分分解的纤维吃起，身体会觉得这类纤维更容易消化。",
+          "analysisZh": "这是祈使句，主干是 Increase intake by 3-5g（把摄入量增加 3 至 5 克），every few days 说明频率。starting with fibre 是现在分词短语作状语，说怎样开始增加；that has already been partially broken down 是限制性定语从句，修饰 fibre；which the body finds easier to digest 是非限制性定语从句，which 仍指这种纤维，在从句中作 finds 的宾语，easier 作宾语补足语。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 23,
+              "quote": "Increase intake by 3-5g"
+            },
+            {
+              "start": 40,
+              "end": 59,
+              "quote": "starting with fibre"
+            },
+            {
+              "start": 105,
+              "end": 142,
+              "quote": "which the body finds easier to digest"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 44,
+              "quote": "多吃纤维，即所谓的“纤维最大化”，可能是 2026 年最热门的新饮食潮流。它值得追捧吗？"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2"
+              ],
+              "start": 45,
+              "end": 199,
+              "quote": "纤维能阻止消化酶接触糖和脂肪等能被迅速分解的食物，防止它们被身体过多吸收。此外，一些水溶性纤维有助于吸附有害化合物，让更多有害物质最终随排泄物排出，而不是进入血液。研究表明，在每天 25 至 30 克以内，吃的纤维越多，患癌症、糖尿病和心脏病的风险就越低。至于摄入量更高时益处是否会继续增加，目前还不太清楚。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3"
+              ],
+              "start": 200,
+              "end": 283,
+              "quote": "不过，有一个风险是从不均衡的饮食中获取这 30 克。半条全麦面包就能让你接近每日推荐的纤维摄入量，但它缺少绿叶蔬菜中含有的许多维生素和矿物质，所含的可溶性纤维也较少。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4"
+              ],
+              "start": 284,
+              "end": 393,
+              "quote": "更明智的做法是混合食用各种植物性食物。一项研究综述发现，多吃水果和蔬菜带来的健康益处会随摄入量增加而增加，直到每天 800 克，到这时益处就趋于平稳了。这样的多样化饮食有助于在不牺牲必需营养素的前提下达到纤维摄入目标。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5"
+              ],
+              "start": 394,
+              "end": 473,
+              "quote": "如果你大半辈子每天摄入的纤维都不到 10 克，那就从少量开始。每隔几天把摄入量增加 3 至 5 克，先从已经部分分解的纤维吃起，身体会觉得这类纤维更容易消化。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:1",
+            "text": "Eating more fibre, or fibremaxxing, may be the hottest new dietary trend of 2026. Is it worth chasing?"
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+            "text": "Fibre can stop digestive enzymes(酶) from reaching rapidly broken down foods, such as sugar and fat, preventing too much from being absorbed by the body. What’s more, some water-soluble(水溶) fibre helps trap harmful compounds, ensuring more end up in the toilet than in your blood. Studies show that the more fibre you eat, up to 25-30g a day, the lower the risk of cancer, diabetes and heart disease. Whether benefits continue to increase at higher intakes is less clear."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+            "text": "One risk, though, is getting those 30g from an imbalanced diet. Half a loaf of wholemeal bread can get you close to the recommended daily amount of fibre, but it lacks many of the vitamins and minerals that are present in the greens, and also contains less of the soluble kinds of fibre."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+            "text": "A more sensible approach is to eat a mix of plant-based foods. A research review found that the health benefits from eating more fruit and vegetables increase up to 800g a day, at which point they level off. Such variety helps meet fibre goals without sacrificing essential nutrients."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+            "text": "If you’ve consumed below 10g per day most of your life, start slowly. Increase intake by 3-5g every few days, starting with fibre that has already been partially broken down, which the body finds easier to digest."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:1",
+                "start": 0,
+                "end": 17,
+                "quote": "Eating more fibre"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:1",
+                "start": 0,
+                "end": 4,
+                "quote": "多吃纤维"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:56",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:1",
+                "start": 19,
+                "end": 21,
+                "quote": "or"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:1",
+                "start": 5,
+                "end": 9,
+                "quote": "即所谓的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 100,
+                "end": 124,
+                "quote": "preventing too much from"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 141,
+                "end": 152,
+                "quote": "by the body"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 25,
+                "end": 29,
+                "quote": "防止它们"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 29,
+                "end": 32,
+                "quote": "被身体"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:57",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 125,
+                "end": 139,
+                "quote": "being absorbed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 29,
+                "end": 36,
+                "quote": "被身体过多吸收"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 296,
+                "end": 305,
+                "quote": "show that"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 84,
+                "end": 86,
+                "quote": "表明"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:58",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 280,
+                "end": 287,
+                "quote": "Studies"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 82,
+                "end": 84,
+                "quote": "研究"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 463,
+                "end": 476,
+                "quote": "is less clear"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 146,
+                "end": 153,
+                "quote": "目前还不太清楚"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:59",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 400,
+                "end": 407,
+                "quote": "Whether"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 138,
+                "end": 140,
+                "quote": "是否"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+                "start": 139,
+                "end": 160,
+                "quote": "daily amount of fibre"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+                "start": 43,
+                "end": 48,
+                "quote": "纤维摄入量"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:60",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+                "start": 120,
+                "end": 131,
+                "quote": "recommended"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+                "start": 40,
+                "end": 43,
+                "quote": "推荐的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+                "start": 183,
+                "end": 208,
+                "quote": "the vitamins and minerals"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+                "start": 63,
+                "end": 70,
+                "quote": "维生素和矿物质"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:61",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+                "start": 207,
+                "end": 210,
+                "quote": "are"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:3",
+                "start": 58,
+                "end": 61,
+                "quote": "含有的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+                "start": 22,
+                "end": 30,
+                "quote": "approach"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+                "start": 4,
+                "end": 6,
+                "quote": "做法"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:62",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+                "start": 7,
+                "end": 15,
+                "quote": "sensible"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+                "start": 0,
+                "end": 4,
+                "quote": "更明智的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+                "start": 193,
+                "end": 213,
+                "quote": "point they level off"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+                "start": 67,
+                "end": 75,
+                "quote": "益处就趋于平稳了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:63",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+                "start": 180,
+                "end": 185,
+                "quote": "which"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:4",
+                "start": 64,
+                "end": 67,
+                "quote": "到这时"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 70,
+                "end": 85,
+                "quote": "Increase intake"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 35,
+                "end": 41,
+                "quote": "把摄入量增加"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:64",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 86,
+                "end": 88,
+                "quote": "by"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 39,
+                "end": 49,
+                "quote": "增加 3 至 5 克"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 185,
+                "end": 199,
+                "quote": "the body finds"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 64,
+                "end": 69,
+                "quote": "身体会觉得"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:65",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 196,
+                "end": 202,
+                "quote": "easier"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 73,
+                "end": 76,
+                "quote": "更容易"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-grammar-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:57"
+            ],
+            "selectedSentenceId": "ls-grammar-1",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 0,
+                "end": 32,
+                "quote": "Fibre can stop digestive enzymes"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 36,
+                "end": 49,
+                "quote": "from reaching"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 100,
+                "end": 139,
+                "quote": "preventing too much from being absorbed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:2",
+                "start": 0,
+                "end": 37,
+                "quote": "纤维能阻止消化酶接触糖和脂肪等能被迅速分解的食物，防止它们被身体过多吸收。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-grammar-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:64",
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:65"
+            ],
+            "selectedSentenceId": "ls-grammar-2",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 70,
+                "end": 93,
+                "quote": "Increase intake by 3-5g"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 110,
+                "end": 129,
+                "quote": "starting with fibre"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 175,
+                "end": 212,
+                "quote": "which the body finds easier to digest"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:grammar-fill:5",
+                "start": 31,
+                "end": 79,
+                "quote": "每隔几天把摄入量增加 3 至 5 克，先从已经部分分解的纤维吃起，身体会觉得这类纤维更容易消化。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:56": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:56",
+      "blankNo": 56,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.coordinating",
+      "answer": "or",
+      "role": null,
+      "similarityProfile": {
+        "route": "restatement",
+        "features": []
+      },
+      "reason": "空格连接“多吃纤维”（Eating more fibre）和它的新叫法（fibremaxxing），两者指的是同一种饮食方式，后者是前者的新名称，用表示“即、也就是”的并列连词（or）。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "Eating more fibre",
+          "signalSide": "passage",
+          "relation": "空格前后是同一件事的两种叫法，用（or）表示“即、或者说”。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:57": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:57",
+      "blankNo": 57,
+      "blankType": "given",
+      "hint": "absorb",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "being absorbed",
+      "role": "object",
+      "similarityProfile": {
+        "route": "object-preposition",
+        "features": []
+      },
+      "reason": "空格作介词（from）的宾语：防止过多的糖和脂肪被身体吸收（preventing too much from … by the body），介词后用动名词；被吸收的是这些食物，又有（by the body）点出动作执行者，所以用动名词的被动式（being absorbed）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "preventing too much from",
+          "signalSide": "passage",
+          "relation": "“防止……做某事”（prevent … from）里的介词后接动名词。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "by the body",
+          "signalSide": "passage",
+          "relation": "（by the body）点出吸收的执行者是身体，过多的食物是被吸收的一方，要用被动。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:58": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "study",
+      "facetKey": "grammar-fill.given.noun.number",
+      "answer": "Studies",
+      "role": null,
+      "similarityProfile": {
+        "route": "sentence-number-agreement",
+        "features": []
+      },
+      "reason": "空格作主句的主语，谓语是后面接宾语从句的（show），提示词在这里是名词“研究”；谓语用原形，主语须是复数，又位于句首要大写，所以填（Studies）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "show that",
+          "signalSide": "passage",
+          "relation": "谓语（show）用的是原形，说明空格作主语时必须是复数名词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:59": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:59",
+      "blankNo": 59,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+      "answer": "Whether",
+      "role": null,
+      "similarityProfile": {
+        "route": "whether-if",
+        "features": [
+          "subject-clause"
+        ]
+      },
+      "reason": "空格引导主语从句，整句的谓语是（is less clear）。从句本身成分齐全（benefits continue to increase），意思是“益处是否还会继续增加”还不清楚，表示“是否”又位于句首作主语，只能用（Whether），不用（if）。",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "is less clear",
+          "signalSide": "passage",
+          "relation": "整句谓语是（is less clear），前面一整个从句作主语。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "benefits continue to increase at higher intakes",
+          "signalSide": "passage",
+          "relation": "从句主谓宾齐全，不缺成分，空格只表示“是否”。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:60": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "recommend",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "recommended",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "preposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "空格作定语，修饰名词“每日摄入量”（daily amount）；这个量是被专家推荐的，与提示词是被动关系，用过去分词（recommended）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "daily amount of fibre",
+          "signalSide": "passage",
+          "relation": "被修饰的“每日纤维摄入量”（daily amount）是被推荐的，用过去分词作前置定语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:61": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "be",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "are",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-stable-description",
+        "features": []
+      },
+      "reason": "空格作定语从句（that … present in the greens）的谓语，先行词是复数的（the vitamins and minerals）；从句说绿叶菜里含有这些营养，是客观事实，与主句（lacks）一样用一般现在时，填复数（are）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "the vitamins and minerals",
+          "signalSide": "passage",
+          "relation": "先行词是复数，定语从句的谓语要用复数形式。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "it lacks many of",
+          "signalSide": "passage",
+          "relation": "主句用一般现在时（lacks）陈述事实，从句同样用一般现在时。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:62": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "sense",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "answer": "sensible",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格受（more）修饰，又修饰名词“做法”（approach），要填形容词；名词（sense）的形容词“明智的”是（sensible）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "approach",
+          "signalSide": "passage",
+          "relation": "空格修饰名词（approach），要用形容词。"
+        },
+        {
+          "type": "determiner",
+          "signalText": "A more",
+          "signalSide": "passage",
+          "relation": "（more）修饰形容词构成比较级，空格是形容词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:63": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:63",
+      "blankNo": 63,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "which",
+      "role": null,
+      "similarityProfile": {
+        "route": "preposition-relative",
+        "features": [
+          "whole-event",
+          "non-restrictive"
+        ]
+      },
+      "reason": "空格引导非限制性定语从句（at … point they level off），从句主谓齐全（they level off），空格放在名词（point）前作限定词，指前面说的“每天 800 克”这个节点，表示“在这一点上”用（which）。",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "point they level off",
+          "signalSide": "passage",
+          "relation": "从句主谓齐全，空格只是修饰（point）的关系限定词。"
+        },
+        {
+          "type": "antecedent",
+          "signalText": "up to 800g a day",
+          "signalSide": "passage",
+          "relation": "（point）指的就是前文每天 800 克这个节点。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:64": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:64",
+      "blankNo": 64,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "by",
+      "role": null,
+      "similarityProfile": {
+        "route": "contextual-relation",
+        "features": []
+      },
+      "reason": "空格把增加的幅度（3-5g）接到动词“增加”（Increase intake）上，表示增加了多少要用介词（by）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "Increase intake",
+          "signalSide": "passage",
+          "relation": "“增加”后面要用（by）引出增加的数量。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:65": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "easy",
+      "facetKey": "grammar-fill.given.adjective.comparison",
+      "answer": "easier",
+      "role": null,
+      "similarityProfile": {
+        "route": "comparative",
+        "features": [
+          "semantic-comparison"
+        ]
+      },
+      "reason": "空格作宾语补足语：关系词（which）指前面已部分分解的纤维，在从句中作（finds）的宾语，从句可还原为身体觉得这种纤维消化起来怎样（the body finds it … to digest）。和没分解的纤维暗中相比，它更容易消化，用比较级（easier）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "the body finds",
+          "signalSide": "passage",
+          "relation": "（finds）后接宾语和形容词作补足语，空格要填形容词。"
+        },
+        {
+          "type": "comparison",
+          "signalText": "already been partially broken down",
+          "signalSide": "passage",
+          "relation": "已部分分解的纤维与未分解的相比更好消化，暗含比较，用比较级。"
+        }
+      ]
+    }
+  }
+}

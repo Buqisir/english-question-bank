@@ -1,0 +1,809 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b": {
+      "overview": "文章介绍斯普林赛德栗树山学院（SCH）的新闻培养体系：各学段学生都在办媒体、学报道，学生借创业项目让校报《校园灯笼》复刊，高中生接受实训并听记者讲真实案例，学校认为这些技能面向未来。",
+      "fullTranslationZh": "在斯普林赛德栗树山学院（SCH），新闻不只是读（或看）新闻——而是要制造新闻。从学前班到高中部，学生们一头扎进以事实为本的叙事世界，学习报道的核心原则，培养成为新闻主动创作者的本领。四年级学生在小学部的一间办公室里为《火花》做播报，初中生为网络刊物《火炬》撰稿，高中生则为纸质版和网络版兼有的《校园灯笼》供稿。着眼未来，SCH 的“新闻培养体系”还重视新媒体和新技术。\n秉承 SCH 的跨学科特色，《校园灯笼》的复刊最初是创业领导力中心（CEL）的一个项目。格里菲·惠特曼（2025 届）秋天将进入斯沃斯莫尔学院，他在着手重办这份刊物时，把自己对创业的兴趣和对写作的热情结合了起来；这份刊物现由高中部英语教师珍妮·盖尔霍恩指导。他们一起让这份报纸重获新生；如今它已是一份成功的刊物，纸质版和网络版刊登了 70 多位撰稿人的数百篇文章。\n作为这一培养体系的一部分，各个学段的学生都在练习新闻编辑室的本领。高中生要上排版工具速成课，甚至体验 24 小时新闻周期的节奏，报道校园内外的新闻。从事新闻工作的嘉宾曾走进 SCH 的课堂。一月份，《费城询问报》专题记者佐伊·格林伯格分享了她对专业新闻工作的宝贵见解，讲述了她报道过的三个真实故事。“每个好故事都有一个伦理上或新闻操作上的两难，”她解释道。随后，全班运用批判性思维分析这些两难处境，并探讨可能的解决办法。\n“如果我们想让学生为不确定的未来做好准备、为有意义的职业做好准备，同时也确保深思熟虑、有分寸的新闻报道在人工智能时代得以延续，那么通过这些课外活动和课程培养出来的技能就真的很重要，”CEL 执行主任埃德·格拉斯曼说。\n两年前惠特曼办报想法的那点微弱火光，如今燃得正旺。“《灯笼》，”他说，“已经太大、太亮，现在熄不掉了。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+          "sourceText": "Griffy Whitman ’25, bound for Swarthmore College in the fall, combined his interest in entrepreneurship (创业) with his passion for writing when he kickstarted the publication, now overseen by Upper School English teacher Jenny Gellhorn.",
+          "displayText": "Griffy Whitman ’25, bound for Swarthmore College in the fall, combined his interest in entrepreneurship (创业) with his passion for writing when he kickstarted the publication, now overseen by Upper School English teacher Jenny Gellhorn.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:24"
+          ],
+          "translationZh": "格里菲·惠特曼（2025 届）秋天将进入斯沃斯莫尔学院，他在着手重办这份刊物时，把自己对创业的兴趣和对写作的热情结合了起来；这份刊物现由高中部英语教师珍妮·盖尔霍恩指导。",
+          "analysisZh": "先找主干：Griffy Whitman combined his interest in entrepreneurship with his passion for writing（惠特曼把对创业的兴趣和对写作的热情结合起来），用的是 combine A with B。’25 表示 2025 届；两个逗号之间的 bound for Swarthmore College in the fall 是形容词短语作插入语，补充他秋天要去哪所大学。when he kickstarted the publication 是时间状语从句，交代结合发生在他重办刊物时；后面的 now overseen by … 是过去分词短语，修饰 the publication，说明刊物现在由谁指导。",
+          "underlineRanges": [
+            {
+              "start": 62,
+              "end": 83,
+              "quote": "combined his interest"
+            },
+            {
+              "start": 109,
+              "end": 137,
+              "quote": "with his passion for writing"
+            },
+            {
+              "start": 175,
+              "end": 190,
+              "quote": "now overseen by"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:4",
+          "sourceText": "“If we want to equip students for an uncertain future and prepare them for meaningful careers, while also ensuring the survival of thoughtful, measured journalism in the age of AI, then the skills developed through these extracurriculars and courses really matter,” says Ed Glassman, executive director of the CEL.",
+          "displayText": "“If we want to equip students for an uncertain future and prepare them for meaningful careers, while also ensuring the survival of thoughtful, measured journalism in the age of AI, then the skills developed through these extracurriculars and courses really matter,” says Ed Glassman, executive director of the CEL.",
+          "relatedQuestionIds": [],
+          "translationZh": "“如果我们想让学生为不确定的未来做好准备、为有意义的职业做好准备，同时也确保深思熟虑、有分寸的新闻报道在人工智能时代得以延续，那么通过这些课外活动和课程培养出来的技能就真的很重要，”CEL 执行主任埃德·格拉斯曼说。",
+          "analysisZh": "这是一句直接引语，末尾 says Ed Glassman 是倒装的说话人。引号里先看主句：then the skills … really matter（那么这些技能真的很重要），skills 后的 developed through these extracurriculars and courses 是过去分词作后置定语。前面的 If 从句是条件，里面 equip students for an uncertain future 和 prepare them for meaningful careers 两个谓语并列；while also ensuring the survival of … journalism 是 while 加现在分词，表示“同时还要做到”，补出第三个目标。",
+          "underlineRanges": [
+            {
+              "start": 1,
+              "end": 20,
+              "quote": "If we want to equip"
+            },
+            {
+              "start": 95,
+              "end": 114,
+              "quote": "while also ensuring"
+            },
+            {
+              "start": 186,
+              "end": 214,
+              "quote": "the skills developed through"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1"
+              ],
+              "start": 0,
+              "end": 184,
+              "quote": "在斯普林赛德栗树山学院（SCH），新闻不只是读（或看）新闻——而是要制造新闻。从学前班到高中部，学生们一头扎进以事实为本的叙事世界，学习报道的核心原则，培养成为新闻主动创作者的本领。四年级学生在小学部的一间办公室里为《火花》做播报，初中生为网络刊物《火炬》撰稿，高中生则为纸质版和网络版兼有的《校园灯笼》供稿。着眼未来，SCH 的“新闻培养体系”还重视新媒体和新技术。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2"
+              ],
+              "start": 185,
+              "end": 367,
+              "quote": "秉承 SCH 的跨学科特色，《校园灯笼》的复刊最初是创业领导力中心（CEL）的一个项目。格里菲·惠特曼（2025 届）秋天将进入斯沃斯莫尔学院，他在着手重办这份刊物时，把自己对创业的兴趣和对写作的热情结合了起来；这份刊物现由高中部英语教师珍妮·盖尔霍恩指导。他们一起让这份报纸重获新生；如今它已是一份成功的刊物，纸质版和网络版刊登了 70 多位撰稿人的数百篇文章。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3"
+              ],
+              "start": 368,
+              "end": 578,
+              "quote": "作为这一培养体系的一部分，各个学段的学生都在练习新闻编辑室的本领。高中生要上排版工具速成课，甚至体验 24 小时新闻周期的节奏，报道校园内外的新闻。从事新闻工作的嘉宾曾走进 SCH 的课堂。一月份，《费城询问报》专题记者佐伊·格林伯格分享了她对专业新闻工作的宝贵见解，讲述了她报道过的三个真实故事。“每个好故事都有一个伦理上或新闻操作上的两难，”她解释道。随后，全班运用批判性思维分析这些两难处境，并探讨可能的解决办法。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:4"
+              ],
+              "start": 579,
+              "end": 687,
+              "quote": "“如果我们想让学生为不确定的未来做好准备、为有意义的职业做好准备，同时也确保深思熟虑、有分寸的新闻报道在人工智能时代得以延续，那么通过这些课外活动和课程培养出来的技能就真的很重要，”CEL 执行主任埃德·格拉斯曼说。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:5"
+              ],
+              "start": 688,
+              "end": 740,
+              "quote": "两年前惠特曼办报想法的那点微弱火光，如今燃得正旺。“《灯笼》，”他说，“已经太大、太亮，现在熄不掉了。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:24"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+                "start": 130,
+                "end": 365,
+                "quote": "Griffy Whitman ’25, bound for Swarthmore College in the fall, combined his interest in entrepreneurship (创业) with his passion for writing when he kickstarted the publication, now overseen by Upper School English teacher Jenny Gellhorn."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p2",
+                "start": 44,
+                "end": 129,
+                "quote": "格里菲·惠特曼（2025 届）秋天将进入斯沃斯莫尔学院，他在着手重办这份刊物时，把自己对创业的兴趣和对写作的热情结合了起来；这份刊物现由高中部英语教师珍妮·盖尔霍恩指导。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:4",
+                "start": 0,
+                "end": 314,
+                "quote": "“If we want to equip students for an uncertain future and prepare them for meaningful careers, while also ensuring the survival of thoughtful, measured journalism in the age of AI, then the skills developed through these extracurriculars and courses really matter,” says Ed Glassman, executive director of the CEL."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p4",
+                "start": 0,
+                "end": 108,
+                "quote": "“如果我们想让学生为不确定的未来做好准备、为有意义的职业做好准备，同时也确保深思熟虑、有分寸的新闻报道在人工智能时代得以延续，那么通过这些课外活动和课程培养出来的技能就真的很重要，”CEL 执行主任埃德·格拉斯曼说。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-q24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+                "start": 32,
+                "end": 128,
+                "quote": "the revival of The Campus Lantern began as a Center for Entrepreneurial Leadership (CEL) project"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+                "start": 376,
+                "end": 411,
+                "quote": "they brought the paper back to life"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p2",
+                "start": 14,
+                "end": 43,
+                "quote": "《校园灯笼》的复刊最初是创业领导力中心（CEL）的一个项目"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p2",
+                "start": 129,
+                "end": 142,
+                "quote": "他们一起让这份报纸重获新生"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-q25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3",
+                "start": 421,
+                "end": 468,
+                "quote": "presenting three real-life stories she reported"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3",
+                "start": 544,
+                "end": 647,
+                "quote": "The class then used critical thinking skills to analyze these dilemmas and explore potential solutions."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p3",
+                "start": 134,
+                "end": 148,
+                "quote": "讲述了她报道过的三个真实故事"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p3",
+                "start": 178,
+                "end": 198,
+                "quote": "随后，全班运用批判性思维分析这些两难处境"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-q26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:5",
+                "start": 93,
+                "end": 158,
+                "quote": "“The Lantern,” he says, “is too big, too bright to turn off now.”"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+                "start": 413,
+                "end": 522,
+                "quote": "it’s now a successful publication featuring hundreds of stories in print and online from over 70 contributors"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p5",
+                "start": 25,
+                "end": 52,
+                "quote": "“《灯笼》，”他说，“已经太大、太亮，现在熄不掉了。”"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p2",
+                "start": 143,
+                "end": 181,
+                "quote": "如今它已是一份成功的刊物，纸质版和网络版刊登了 70 多位撰稿人的数百篇文章"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-q27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1",
+                "start": 43,
+                "end": 124,
+                "quote": "journalism isn’t just about reading (or watching) the news – it’s about making it"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1",
+                "start": 524,
+                "end": 621,
+                "quote": "With an eye toward the future, SCH’s “journalism track” also emphasizes new media and technology."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3",
+                "start": 0,
+                "end": 70,
+                "quote": "As part of the track, students at every level develop newsroom skills."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p1",
+                "start": 17,
+                "end": 38,
+                "quote": "新闻不只是读（或看）新闻——而是要制造新闻"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p1",
+                "start": 155,
+                "end": 184,
+                "quote": "着眼未来，SCH 的“新闻培养体系”还重视新媒体和新技术。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b-p3",
+                "start": 0,
+                "end": 33,
+                "quote": "作为这一培养体系的一部分，各个学段的学生都在练习新闻编辑室的本领。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先点出 SCH 的新闻教育重在“做新闻”，并列出各学段的校园媒体；接着讲校报《校园灯笼》借 CEL 创业项目复刊；然后写高中生的实训和记者进课堂；再引用 CEL 主任的话说明这些技能的意义；最后用惠特曼“灯笼已熄不掉”的话收尾。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1",
+            "summary": "SCH 的新闻教育重在让学生做新闻，各学段分别为《火花》《火炬》《校园灯笼》出力，还重视新媒体和技术。",
+            "function": "提出话题，概括学校的新闻培养体系。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+            "summary": "《校园灯笼》的复刊源于 CEL 项目，由学生惠特曼发起，如今已有 70 多位撰稿人、数百篇文章。",
+            "function": "举校报复刊的例子，说明体系的成果。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3",
+            "summary": "各学段学生练习新闻本领，高中生学排版、跟新闻周期，记者格林伯格用亲身报道的故事讲课。",
+            "function": "具体介绍课堂实训和嘉宾讲座。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:4",
+            "summary": "CEL 执行主任认为，这些课外活动和课程培养的技能对学生的未来和新闻业都很重要。",
+            "function": "引用负责人的话，说明意义。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:5",
+            "summary": "惠特曼两年前的想法如今已成气候，他说《灯笼》已大到亮到熄不掉。",
+            "function": "回到校报，以学生的话收尾。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出文中关于《校园灯笼》来历的事实。",
+      "stemTranslationZh": "关于《校园灯笼》，我们可以知道什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它是通过一个 CEL 项目重新办起来的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+              "quote": "the revival of The Campus Lantern began as a Center for Entrepreneurial Leadership (CEL) project",
+              "anchor": "复刊始于 CEL 项目"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+              "quote": "they brought the paper back to life",
+              "anchor": "让报纸重获新生"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它被设计成一门新闻课程。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Together, they brought the paper back to life; it’s now a successful publication featuring hundreds of stories in print and online from over 70 contributors.",
+            "sourceEntity": "a successful publication",
+            "optionText": "It was designed to be a journalism course.",
+            "optionEntity": "a journalism course",
+            "explanation": "原文说它是学生供稿的刊物（a successful publication），不是一门课；文中的课程指的是排版速成课之类的课堂内容。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+              "quote": "it’s now a successful publication",
+              "anchor": "是一份刊物"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它最初是作为初中部的项目创办的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Middle Schoolers write for the online The Torch, and Upper Schoolers contribute to The Campus Lantern, both in print and online.",
+            "sourceEntity": "Upper Schoolers",
+            "optionText": "It was launched as a Middle School project.",
+            "optionEntity": "Middle School",
+            "explanation": "初中生（Middle Schoolers）写的是《火炬》，给《校园灯笼》供稿的是高中生（Upper Schoolers）；它的复刊源自 CEL 项目。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1",
+              "quote": "Middle Schoolers write for the online The Torch, and Upper Schoolers contribute to The Campus Lantern",
+              "anchor": "各学段对应的媒体"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "创办它是为了取代《火花》和《火炬》。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It was set up to replace Spark and The Torch.",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1|Fourth graders broadcast]]把三份媒体并列，分属小学、初中、高中，原文没说《校园灯笼》要取代另外两份。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "The Campus Lantern",
+          "sourceRole": "stem",
+          "targetText": "SCH’s interdisciplinary nature, the revival of The Campus Lantern began as a Center for Entrepreneurial Leadership (CEL) project.",
+          "relationType": "locationCue",
+          "answerText": "the revival of The Campus Lantern began as a Center for Entrepreneurial Leadership (CEL) project",
+          "note": "题干 The Campus Lantern 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2"
+        },
+        {
+          "sourceText": "It was restarted through a CEL project.",
+          "sourceRole": "correctOption",
+          "targetText": "the revival of The Campus Lantern",
+          "relationType": "paraphrase",
+          "note": "选项的“重新办起来”（restarted）就是原文的“复刊”（the revival），“通过 CEL 项目”对应原文的“始于 CEL 项目”（began as a … project），选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:25": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据格林伯格讲课用的材料，概括这次讲座的特点。",
+      "stemTranslationZh": "哪个词最能描述格林伯格的嘉宾讲座？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "虚构的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "In January, Philadelphia Inquirer features reporter Zoe Greenberg shared valuable insights into professional journalism, presenting three real-life stories she reported.",
+            "sourceHighlight": "real-life stories",
+            "optionText": "Fictional.",
+            "optionHighlight": "Fictional",
+            "explanation": "她讲的是自己亲手报道过的真实故事（real-life stories），不是编出来的；“故事”一词容易让人联想到小说。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3",
+              "quote": "presenting three real-life stories she reported",
+              "anchor": "真实故事"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "以案例为基础的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3",
+              "quote": "presenting three real-life stories she reported",
+              "anchor": "讲三个亲身报道的真实故事"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3",
+              "quote": "The class then used critical thinking skills to analyze these dilemmas and explore potential solutions.",
+              "anchor": "全班分析故事里的两难"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "理论性的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Theoretical.",
+            "explanation": "她的见解（insights）是借三个亲身报道的故事讲出来的，原文没提她讲新闻理论。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "大量使用统计数据的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Statistics-heavy.",
+            "explanation": "原文只提到故事和其中的两难（dilemma），没提任何统计数据。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Greenberg",
+          "sourceRole": "stem",
+          "targetText": "In January, Philadelphia Inquirer features reporter Zoe Greenberg shared valuable insights into professional journalism, presenting three real-life stories she reported.",
+          "relationType": "locationCue",
+          "answerText": "presenting three real-life stories she reported",
+          "note": "题干 Greenberg 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3"
+        },
+        {
+          "sourceText": "Case-based.",
+          "sourceRole": "correctOption",
+          "targetText": "presenting three real-life stories she reported",
+          "relationType": "paraphrase",
+          "note": "“以案例为基础”是由原文推出的一步：她讲的是自己报道过的三个真实故事（real-life stories），接着全班分析故事里的两难（[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3|analyze these dilemmas]]），用真实案例来讲课，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:26": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "读懂惠特曼的比喻，判断他怎样描述《灯笼》现在的状况。",
+      "stemTranslationZh": "惠特曼如何描述《灯笼》现在的状况？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它已停止网络版出版。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Together, they brought the paper back to life; it’s now a successful publication featuring hundreds of stories in print and online from over 70 contributors.",
+            "sourceHighlight": "in print and online",
+            "optionText": "It has stopped publishing online.",
+            "optionHighlight": "stopped publishing online",
+            "explanation": "原文说它如今纸质版和网络版都在出（in print and online），并没有停掉网络版。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+              "quote": "it’s now a successful publication featuring hundreds of stories in print and online",
+              "anchor": "纸质和网络都在出"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它需要做适当调整。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It needs appropriate adjustments.",
+            "explanation": "惠特曼只说它已大到、亮到熄不掉，语气是自豪，原文没提它需要调整。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它面临扩张过快的风险。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "“The Lantern,” he says, “is too big, too bright to turn off now.”",
+            "sourceHighlight": "too big, too bright to turn off",
+            "optionText": "It runs the risk of expanding too fast.",
+            "optionHighlight": "runs the risk",
+            "explanation": "惠特曼说它大到、亮到熄不掉（too big, too bright to turn off），这是 too … to 结构，语气是自豪不是担忧；选项把“太大”当成了扩张过快的隐患。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:5",
+              "quote": "“The Lantern,” he says, “is too big, too bright to turn off now.”",
+              "anchor": "大到亮到熄不掉"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它已成为一份规模很大的刊物。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:5",
+              "quote": "“The Lantern,” he says, “is too big, too bright to turn off now.”",
+              "anchor": "太大太亮，熄不掉"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+              "quote": "it’s now a successful publication featuring hundreds of stories in print and online from over 70 contributors",
+              "anchor": "数百篇文章、70 多位撰稿人"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "The Lantern",
+          "sourceRole": "stem",
+          "targetText": "“The Lantern,” he says, “is too big, too bright to turn off now.”",
+          "relationType": "locationCue",
+          "answerText": "is too big, too bright to turn off now",
+          "note": "题干 The Lantern 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:5"
+        },
+        {
+          "sourceText": "It has become a large-scale publication.",
+          "sourceRole": "correctOption",
+          "targetText": "is too big, too bright to turn off now",
+          "relationType": "paraphrase",
+          "note": "选项的“规模很大”（large-scale）落在惠特曼说的“太大”（too big）上；[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2|hundreds of stories]]的数百篇文章、70 多位撰稿人也说明它确实做大了，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:5"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:27": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括全文各段的共同话题，选出能覆盖全文的标题。",
+      "stemTranslationZh": "下列哪项适合作本文的标题？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1]] 的 journalism track 读起，再看后面各段分别讲这个体系的哪一部分",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "信息时代的新闻制作",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "At Springside Chestnut Hill Academy (SCH), journalism isn’t just about reading (or watching) the news – it’s about making it.",
+            "sourceHighlight": "it’s about making it",
+            "optionText": "Making News in the Information Age",
+            "optionHighlight": "in the Information Age",
+            "explanation": "“做新闻”（making it）出自[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1]]，但全文写的是 SCH 这一所学校的新闻培养，选项没落到学校，泛化成了整个信息时代。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1",
+              "quote": "journalism isn’t just about reading (or watching) the news – it’s about making it",
+              "anchor": "做新闻"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一份学生自办报纸的复刊",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "SCH’s interdisciplinary nature, the revival of The Campus Lantern began as a Center for Entrepreneurial Leadership (CEL) project.",
+            "sourceHighlight": "the revival of The Campus Lantern",
+            "optionText": "The Revival of a Student-Run Newspaper",
+            "optionHighlight": "The Revival",
+            "explanation": "校报复刊只是[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2]]和[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:5]]的内容，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1]]各学段的媒体、[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3]]的课堂实训和记者讲座都装不进去。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+              "quote": "the revival of The Campus Lantern began as a Center for Entrepreneurial Leadership (CEL) project",
+              "anchor": "校报复刊"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "《校园灯笼》：文学上的里程碑",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Together, they brought the paper back to life; it’s now a successful publication featuring hundreds of stories in print and online from over 70 contributors.",
+            "sourceEntity": "a successful publication",
+            "optionText": "The Campus Lantern: A Literary Milestone",
+            "optionEntity": "A Literary Milestone",
+            "explanation": "《校园灯笼》是校园新闻报纸，原文讲的是以事实为本的新闻报道，没把它说成文学成就；而且它只占全文的一部分。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+              "quote": "it’s now a successful publication",
+              "anchor": "一份新闻刊物"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "超越头条：SCH 的新闻培养体系",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1",
+              "quote": "journalism isn’t just about reading (or watching) the news – it’s about making it",
+              "anchor": "不只读新闻，还要做新闻"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1",
+              "quote": "With an eye toward the future, SCH’s “journalism track” also emphasizes new media and technology.",
+              "anchor": "SCH 的新闻培养体系"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3",
+              "quote": "As part of the track, students at every level develop newsroom skills.",
+              "anchor": "体系中的实训"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "SCH’s Journalism Track",
+          "sourceRole": "correctOption",
+          "targetText": "SCH’s “journalism track”",
+          "relationType": "paraphrase",
+          "note": "几段写的都是 SCH 新闻培养体系（journalism track）里的事：[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1]]各学段都在办媒体，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2]]校报借 CEL 项目复刊，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:3]]学生实训、记者进课堂，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:4]]说这些技能的意义，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:5]]回到校报的成长。标题后半直接点出这个体系，前半“超越头条”呼应[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1|it’s about making it]]说的不只读新闻、还要做新闻，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:1"
+        }
+      ]
+    }
+  }
+}

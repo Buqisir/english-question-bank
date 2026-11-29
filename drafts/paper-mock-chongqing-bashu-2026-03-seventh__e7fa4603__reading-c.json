@@ -1,0 +1,814 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c": {
+      "overview": "文章讲人工智能聊天机器人如何改变购物：AI 公司押注聊天购物，零售商一面抵制一面自建购物助手；聊天机器人更适合规格清楚的商品，植入广告可能损害其客观性；实体店因此重获重视。",
+      "fullTranslationZh": "聊天机器人为每个人都配上了一位私人导购。它们能听用户说想要什么，列出一份商品候选清单，并帮忙作比较。消费者甚至越来越多地可以直接通过聊天机器人下单购买。\n人工智能公司押注，它们的技术将像互联网时代的电子商务那样颠覆购物方式。OpenAI 已与 Shopify 以及手工制品网上市场 Etsy 达成协议，允许商家通过它的聊天机器人销售商品，商家为此向它支付费用。谷歌也在盯着所谓“代理式商务”的市场。\n然而，零售商们并没有坐视不管。许多电商网站一想到人工智能代理要插在自己和顾客之间，就十分愤慨。全球最大的网上商城亚马逊一心想让购物者继续来自己的网站。它已禁止 OpenAI 收集其信息。与此同时，包括沃尔玛在内的一些零售商开发了自己的购物助手。研究表明，美国人购物时更喜欢这类机器人，而不是 ChatGPT 之类的第三方机器人。\nAI 时尚购物工具 Daydream 的创始人朱莉·伯恩斯坦指出，聊天机器人在搜索某些商品时比搜索另一些商品时更有用。如果商品有清晰、可比较的规格——比如吸尘器，零售商会列出它的重量和功率——它们就表现出色。但在时尚这类非常个人化的领域，大多数聊天机器人都力不从心。\n消费者在多大程度上热衷于借助人工智能购物，可能还取决于聊天机器人开发商在多大程度上靠广告赚钱。据报道，谷歌已告诉营销商，明年将在其 Gemini 聊天机器人中植入广告。这可能会削弱人们心目中这些工具的客观性，进而让购物者失去兴趣。\n随着人工智能颠覆网上购物，实体店重新变得重要。随着人们浏览商品不再去零售商和品牌自己的网站，拥有醒目陈列和热情店员的实体店将为企业提供另一种塑造自身形象的途径。许多购物者表示，他们购物时看重与人的交流。他们仍想亲手摸一摸、感受一下某些商品，比如衣服。而且每年这个时候，去商业街逛逛还能感受一下节日的欢乐气氛。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5",
+          "sourceText": "How enthusiastically consumers turn to AI for shopping may also depend on how much chatbot-makers embrace ads to make money.",
+          "displayText": "How enthusiastically consumers turn to AI for shopping may also depend on how much chatbot-makers embrace ads to make money.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:29"
+          ],
+          "translationZh": "消费者在多大程度上热衷于借助人工智能购物，可能还取决于聊天机器人开发商在多大程度上靠广告赚钱。",
+          "analysisZh": "主干是“主语从句 + may also depend on + 宾语从句”。How enthusiastically consumers turn to AI for shopping 整个是主语，意思是“消费者多热衷于用 AI 购物”；谓语 may also depend on（可能还取决于）；on 后的 how much chatbot-makers embrace ads 是介词宾语从句，说开发商多大程度上接受广告；to make money 是不定式表目的。两个 how 从句一前一后，构成“一方的程度取决于另一方的程度”。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 20,
+              "quote": "How enthusiastically"
+            },
+            {
+              "start": 55,
+              "end": 73,
+              "quote": "may also depend on"
+            },
+            {
+              "start": 74,
+              "end": 109,
+              "quote": "how much chatbot-makers embrace ads"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+          "sourceText": "With browsing shifting away from retailers’ and brands’ own websites, shops with striking displays and charming assistants will offer another way for companies to shape how they are perceived.",
+          "displayText": "With browsing shifting away from retailers’ and brands’ own websites, shops with striking displays and charming assistants will offer another way for companies to shape how they are perceived.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:30"
+          ],
+          "translationZh": "随着人们浏览商品不再去零售商和品牌自己的网站，拥有醒目陈列和热情店员的实体店将为企业提供另一种塑造自身形象的途径。",
+          "analysisZh": "先找主干：shops will offer another way（实体店将提供另一种途径）。shops 后的 with striking displays and charming assistants 是介词短语作定语，说明是什么样的店。句首 With browsing shifting away from … websites 是“with + 名词 + 现在分词”结构，交代背景：人们浏览商品已不再去零售商和品牌自己的网站。way 后的 for companies to shape how they are perceived 是不定式作定语，companies 是逻辑主语；how they are perceived 是 shape 的宾语从句，用被动，指企业在别人眼中的形象。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 27,
+              "quote": "With browsing shifting away"
+            },
+            {
+              "start": 123,
+              "end": 145,
+              "quote": "will offer another way"
+            },
+            {
+              "start": 160,
+              "end": 191,
+              "quote": "to shape how they are perceived"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:1"
+              ],
+              "start": 0,
+              "end": 76,
+              "quote": "聊天机器人为每个人都配上了一位私人导购。它们能听用户说想要什么，列出一份商品候选清单，并帮忙作比较。消费者甚至越来越多地可以直接通过聊天机器人下单购买。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:2"
+              ],
+              "start": 77,
+              "end": 199,
+              "quote": "人工智能公司押注，它们的技术将像互联网时代的电子商务那样颠覆购物方式。OpenAI 已与 Shopify 以及手工制品网上市场 Etsy 达成协议，允许商家通过它的聊天机器人销售商品，商家为此向它支付费用。谷歌也在盯着所谓“代理式商务”的市场。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3"
+              ],
+              "start": 200,
+              "end": 364,
+              "quote": "然而，零售商们并没有坐视不管。许多电商网站一想到人工智能代理要插在自己和顾客之间，就十分愤慨。全球最大的网上商城亚马逊一心想让购物者继续来自己的网站。它已禁止 OpenAI 收集其信息。与此同时，包括沃尔玛在内的一些零售商开发了自己的购物助手。研究表明，美国人购物时更喜欢这类机器人，而不是 ChatGPT 之类的第三方机器人。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:4"
+              ],
+              "start": 365,
+              "end": 498,
+              "quote": "AI 时尚购物工具 Daydream 的创始人朱莉·伯恩斯坦指出，聊天机器人在搜索某些商品时比搜索另一些商品时更有用。如果商品有清晰、可比较的规格——比如吸尘器，零售商会列出它的重量和功率——它们就表现出色。但在时尚这类非常个人化的领域，大多数聊天机器人都力不从心。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5"
+              ],
+              "start": 499,
+              "end": 614,
+              "quote": "消费者在多大程度上热衷于借助人工智能购物，可能还取决于聊天机器人开发商在多大程度上靠广告赚钱。据报道，谷歌已告诉营销商，明年将在其 Gemini 聊天机器人中植入广告。这可能会削弱人们心目中这些工具的客观性，进而让购物者失去兴趣。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6"
+              ],
+              "start": 615,
+              "end": 769,
+              "quote": "随着人工智能颠覆网上购物，实体店重新变得重要。随着人们浏览商品不再去零售商和品牌自己的网站，拥有醒目陈列和热情店员的实体店将为企业提供另一种塑造自身形象的途径。许多购物者表示，他们购物时看重与人的交流。他们仍想亲手摸一摸、感受一下某些商品，比如衣服。而且每年这个时候，去商业街逛逛还能感受一下节日的欢乐气氛。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:29"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5",
+                "start": 0,
+                "end": 124,
+                "quote": "How enthusiastically consumers turn to AI for shopping may also depend on how much chatbot-makers embrace ads to make money."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p5",
+                "start": 0,
+                "end": 47,
+                "quote": "消费者在多大程度上热衷于借助人工智能购物，可能还取决于聊天机器人开发商在多大程度上靠广告赚钱。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:30"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+                "start": 71,
+                "end": 263,
+                "quote": "With browsing shifting away from retailers’ and brands’ own websites, shops with striking displays and charming assistants will offer another way for companies to shape how they are perceived."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p6",
+                "start": 23,
+                "end": 80,
+                "quote": "随着人们浏览商品不再去零售商和品牌自己的网站，拥有醒目陈列和热情店员的实体店将为企业提供另一种塑造自身形象的途径。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-q28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3",
+                "start": 47,
+                "end": 154,
+                "quote": "Many e-commerce websites are indignant at the idea of an AI agent getting between them and their customers."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3",
+                "start": 245,
+                "end": 295,
+                "quote": "It has blocked OpenAI from collecting information."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p3",
+                "start": 15,
+                "end": 47,
+                "quote": "许多电商网站一想到人工智能代理要插在自己和顾客之间，就十分愤慨。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p3",
+                "start": 75,
+                "end": 93,
+                "quote": "它已禁止 OpenAI 收集其信息。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-q29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5",
+                "start": 224,
+                "end": 282,
+                "quote": "That could weaken the perceived objectivity of these tools"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5",
+                "start": 125,
+                "end": 223,
+                "quote": "Google has reportedly told marketers that it will integrate ads into its Gemini chatbot next year."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p5",
+                "start": 84,
+                "end": 103,
+                "quote": "这可能会削弱人们心目中这些工具的客观性"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p5",
+                "start": 47,
+                "end": 84,
+                "quote": "据报道，谷歌已告诉营销商，明年将在其 Gemini 聊天机器人中植入广告。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-q30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+                "start": 0,
+                "end": 70,
+                "quote": "As AI upends online shopping, physical stores gain renewed importance."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+                "start": 264,
+                "end": 336,
+                "quote": "Plenty of shoppers say that they value human interactions when shopping."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p6",
+                "start": 0,
+                "end": 23,
+                "quote": "随着人工智能颠覆网上购物，实体店重新变得重要。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p6",
+                "start": 80,
+                "end": 101,
+                "quote": "许多购物者表示，他们购物时看重与人的交流。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-q31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:2",
+                "start": 0,
+                "end": 108,
+                "quote": "AI firms are betting that their technology will disrupt shopping just as e-commerce did in the internet age."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+                "start": 0,
+                "end": 70,
+                "quote": "As AI upends online shopping, physical stores gain renewed importance."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p2",
+                "start": 0,
+                "end": 35,
+                "quote": "人工智能公司押注，它们的技术将像互联网时代的电子商务那样颠覆购物方式。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c-p6",
+                "start": 0,
+                "end": 23,
+                "quote": "随着人工智能颠覆网上购物，实体店重新变得重要。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先说聊天机器人能当私人导购，AI 公司押注它会颠覆购物；接着写零售商的抵制和自建助手；再分析聊天机器人适用的商品范围和植入广告的风险；最后指出在 AI 冲击下实体店重获重视。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:1",
+            "summary": "聊天机器人能听需求、列清单、帮比较，甚至直接下单，像人人都有的私人导购。",
+            "function": "引出话题：AI 聊天购物。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:2",
+            "summary": "AI 公司押注聊天购物，OpenAI 与电商平台合作，谷歌也在布局。",
+            "function": "写 AI 公司一方的行动。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3",
+            "summary": "零售商不愿 AI 插在自己和顾客之间：亚马逊封锁 OpenAI，沃尔玛等自建购物助手。",
+            "function": "写零售商一方的反应。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:4",
+            "summary": "聊天机器人适合规格清楚、便于比较的商品，在时尚等个人化领域表现不佳。",
+            "function": "分析聊天购物的适用范围。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5",
+            "summary": "消费者是否热衷 AI 购物还取决于广告，谷歌将在聊天机器人里植入广告，这可能削弱其客观性、赶走购物者。",
+            "function": "分析广告带来的风险。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+            "summary": "在 AI 冲击下实体店重获重视：能塑造企业形象，满足购物者与人交流、亲手试货和感受节日气氛的需要。",
+            "function": "收尾，写购物方式变化中实体店的新价值。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:28": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据电商网站对 AI 代理的态度和随后的做法，推断 indignant 的意思。",
+      "stemTranslationZh": "第 3 段中画线词 indignant 最可能是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "兴奋的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "It has blocked OpenAI from collecting information.",
+            "sourceHighlight": "blocked",
+            "optionText": "Excited.",
+            "optionHighlight": "Excited",
+            "explanation": "放进去成了“电商网站一想到 AI 插在中间就很兴奋”，可紧接着亚马逊就封锁了 OpenAI（blocked），这是抵制，不是欢迎。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3",
+              "quote": "It has blocked OpenAI from collecting information.",
+              "anchor": "封锁 OpenAI"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "惊讶的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Surprised.",
+            "explanation": "放进去成了“感到意外”，原文没写他们没料到，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3|are not sitting back]]说的是不肯坐视、要反击。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "生气的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3",
+              "quote": "Many e-commerce websites are indignant at the idea of an AI agent getting between them and their customers.",
+              "anchor": "对 AI 插在中间的态度"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3",
+              "quote": "It has blocked OpenAI from collecting information.",
+              "anchor": "封锁 OpenAI"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "困惑的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Confused.",
+            "explanation": "放进去成了“感到困惑”，可零售商很清楚 AI 会抢走顾客，还自建了购物助手（[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3|developed shopping assistants]]），并不糊涂。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "indignant",
+          "sourceRole": "stem",
+          "targetText": "Many e-commerce websites are indignant at the idea of an AI agent getting between them and their customers.",
+          "relationType": "locationCue",
+          "answerText": "an AI agent getting between them and their customers",
+          "note": "题干 indignant 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3"
+        },
+        {
+          "sourceText": "Angry.",
+          "sourceRole": "correctOption",
+          "targetText": "an AI agent getting between them and their customers",
+          "relationType": "paraphrase",
+          "note": "网站面对的是 AI 插在自己和顾客之间（getting between），等于被抢走客源；紧接着亚马逊就封锁 OpenAI（[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3|It has blocked OpenAI]]）。所以 indignant 必须是带抵触的负面情绪。放回去：许多电商网站一想到 AI 代理要插在自己和顾客之间就很生气，选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:29": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找到植入广告之后的影响，推出它对推荐结果意味着什么。",
+      "stemTranslationZh": "在聊天机器人里植入广告可能有什么坏处？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看 That 带来什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "聊天机器人的利润可能会减少。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "How enthusiastically consumers turn to AI for shopping may also depend on how much chatbot-makers embrace ads to make money.",
+            "sourceHighlight": "to make money",
+            "optionText": "Chatbots may become less profitable.",
+            "optionHighlight": "less profitable",
+            "explanation": "开发商加广告正是为了赚钱（to make money）；原文担心的是工具显得不客观、留不住购物者，没说聊天机器人会少赚钱。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5",
+              "quote": "how much chatbot-makers embrace ads to make money",
+              "anchor": "加广告是为了赚钱"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "推荐可能会带有偏向。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5",
+              "quote": "That could weaken the perceived objectivity of these tools",
+              "anchor": "削弱客观性"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5",
+              "quote": "Google has reportedly told marketers that it will integrate ads into its Gemini chatbot next year.",
+              "anchor": "谷歌将植入广告"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "零售商可能被迫降价。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Retailers may be forced to cut their prices.",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5]]讲广告损害的是工具的客观性和购物者的兴趣，没提零售商降价。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "购物者可能不再去实体店。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "That could weaken the perceived objectivity of these tools, and thus turn off shoppers.",
+            "sourceEntity": "these tools",
+            "optionText": "Shoppers may stop visiting physical stores.",
+            "optionEntity": "physical stores",
+            "explanation": "广告让购物者失去兴趣（turn off shoppers）的是聊天机器人（these tools），不是实体店；[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6]]反而说实体店更重要了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5",
+              "quote": "That could weaken the perceived objectivity of these tools, and thus turn off shoppers.",
+              "anchor": "失去兴趣的是这些工具"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "putting ads into",
+          "sourceRole": "stem",
+          "sourceZh": "植入广告",
+          "targetText": "Google has reportedly told marketers that it will integrate ads into its Gemini chatbot next year.",
+          "targetCue": "integrate ads into",
+          "targetCueZh": "把广告加进",
+          "relationType": "locationCue",
+          "answerText": "weaken the perceived objectivity of these tools",
+          "bridgeZh": "That 指谷歌往聊天机器人里加广告这件事",
+          "note": "题干 putting ads into 对应原文 integrate ads into。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5"
+        },
+        {
+          "sourceText": "Recommendations may become biased.",
+          "sourceRole": "correctOption",
+          "targetText": "weaken the perceived objectivity of these tools",
+          "relationType": "paraphrase",
+          "note": "“推荐有偏向”（biased）是从“客观性被削弱”（weaken the perceived objectivity）推出的一步：机器人的推荐里掺了广告，人们就会觉得它不再中立、可能偏向出钱的商家，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:30": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "paragraph-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括最后一段各句共同强调的内容。",
+      "stemTranslationZh": "最后一段强调了什么？",
+      "locateBy": "passage",
+      "locateFindZh": "读 [[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6]] 开头 physical stores 一句，再看后面几句列了哪些理由",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "线下购物的价值。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+              "quote": "As AI upends online shopping, physical stores gain renewed importance.",
+              "anchor": "实体店重获重视"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+              "quote": "Plenty of shoppers say that they value human interactions when shopping.",
+              "anchor": "购物者看重与人交流"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "商业街的消失。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "And at this time of year, heading to the high street offers a chance to soak up some festive cheer.",
+            "sourceHighlight": "heading to the high street",
+            "optionText": "The disappearance of high streets.",
+            "optionHighlight": "disappearance",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6]]提商业街（the high street），是说这个时节去逛还能感受节日气氛，讲的是它的吸引力，没说商业街在消失。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+              "quote": "heading to the high street offers a chance to soak up some festive cheer",
+              "anchor": "逛商业街感受节日气氛"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "由人工智能经营的实体店很受欢迎。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "With browsing shifting away from retailers’ and brands’ own websites, shops with striking displays and charming assistants will offer another way for companies to shape how they are perceived.",
+            "sourceEntity": "charming assistants",
+            "optionText": "The popularity of AI-run physical stores.",
+            "optionEntity": "AI-run physical stores",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6]]的实体店靠醒目陈列和热情店员（charming assistants）吸引人，购物者看重的是与人交流；原文没说有 AI 经营的门店。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+              "quote": "shops with striking displays and charming assistants",
+              "anchor": "陈列和店员"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "维护品牌形象的必要性。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "With browsing shifting away from retailers’ and brands’ own websites, shops with striking displays and charming assistants will offer another way for companies to shape how they are perceived.",
+            "sourceHighlight": "shape how they are perceived",
+            "optionText": "The necessity of maintaining brand image.",
+            "optionHighlight": "maintaining brand image",
+            "explanation": "塑造企业形象（shape how they are perceived）只是[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6|striking displays]]这一句说的实体店的一个用处，后面的与人交流、亲手试货、节日气氛都不在其中。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+              "quote": "will offer another way for companies to shape how they are perceived",
+              "anchor": "塑造形象"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "The value of offline shopping.",
+          "sourceRole": "correctOption",
+          "targetText": "physical stores gain renewed importance",
+          "relationType": "paraphrase",
+          "note": "[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6]]先说实体店重新变得重要（gain renewed importance），接着列出理由：能塑造企业形象，购物者看重与人交流，想亲手摸商品，还能感受节日气氛。这些都是去实体店购物的好处，“线下购物的价值”正好把它们都包进去，选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:31": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "passage-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括全文各段的共同话题。",
+      "stemTranslationZh": "本文主要讲了什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:1]] 的聊天机器人导购读起，看后面各段分别写了谁、出现了什么变化",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "人工智能如何重塑购物。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:2",
+              "quote": "AI firms are betting that their technology will disrupt shopping just as e-commerce did in the internet age.",
+              "anchor": "AI 将颠覆购物"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+              "quote": "As AI upends online shopping, physical stores gain renewed importance.",
+              "anchor": "AI 颠覆网上购物"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "实体店为何重新受欢迎。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "As AI upends online shopping, physical stores gain renewed importance.",
+            "sourceHighlight": "physical stores gain renewed importance",
+            "optionText": "Why physical stores regain popularity.",
+            "optionHighlight": "physical stores regain popularity",
+            "explanation": "实体店重获重视只是[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6]]的内容，前五段讲的聊天导购、零售商反应、商品类型和广告都装不进去。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6",
+              "quote": "As AI upends online shopping, physical stores gain renewed importance.",
+              "anchor": "实体店重获重视"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "零售商如何应对人工智能代理。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Retailers(零售商), however, are not sitting back.",
+            "sourceHighlight": "not sitting back",
+            "optionText": "How retailers are reacting to AI agents.",
+            "optionHighlight": "How retailers are reacting",
+            "explanation": "零售商的应对集中在[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3]]，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:4]]讲哪些商品适合用聊天机器人，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5]]讲广告，都不是零售商的反应。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3",
+              "quote": "Retailers(零售商), however, are not sitting back.",
+              "anchor": "零售商的反应"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "聊天机器人为何更适合某些商品。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Julie Bornstein, founder of Daydream, an AI fashion-shopping tool, notes that chatbots are more helpful when searching for some goods than others.",
+            "sourceHighlight": "more helpful when searching for some goods than others",
+            "optionText": "Why chatbots work better for some goods.",
+            "optionHighlight": "work better for some goods",
+            "explanation": "哪些商品适合用聊天机器人，只是[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:4]]引用伯恩斯坦的看法，是全文的一个侧面。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:4",
+              "quote": "chatbots are more helpful when searching for some goods than others",
+              "anchor": "适合某些商品"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "reshaping shopping",
+          "sourceRole": "correctOption",
+          "targetText": "disrupt shopping",
+          "relationType": "paraphrase",
+          "note": "几段写的都是 AI 给购物带来的变化：[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:1]]聊天机器人当导购，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:2]]AI 公司要颠覆购物（disrupt shopping），[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:3]]零售商反击，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:4]]适合与不适合的商品，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5]]广告的影响，[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:6]]实体店重获重视。“重塑购物”（reshaping shopping）把这些都包了进去，选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:2"
+        }
+      ]
+    }
+  }
+}

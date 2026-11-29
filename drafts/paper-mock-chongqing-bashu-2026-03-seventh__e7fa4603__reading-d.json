@@ -1,0 +1,783 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d": {
+      "overview": "文章介绍虚拟电厂（VPP）：面对电网压力，它把家庭和企业的太阳能、电池、恒温器、电动车等分散资源连成网络，按需向电网供电；用户可获电费抵扣；它已走出试点，但发展还需监管和立法支持。",
+      "fullTranslationZh": "电网正承受着越来越大的压力。能源需求猛增，用户的电费不断上涨，而极端天气事件——它们常常造成电网中断——发生得越来越频繁、越来越猛烈。\n一种新兴的解决方案或许能带来一些缓解。虚拟电厂（VPP）能在几秒钟内按需提供可靠、实惠的电力，在这方面发挥关键作用。虚拟电厂是由分布式能源资源（DER）组成的网络——这些能源设施包括安装在住宅和企业内部或附近的太阳能和电池系统、智能恒温器和电动汽车——能帮助平衡电力供需。\n在可以通过供电公司或第三方公司参加虚拟电厂项目的地方，在住宅或企业里安装了分布式能源设备的用户，可以把设备登记加入这些项目。这些用户允许自己的分布式能源设备在必要时向电网供电，作为回报会得到奖励——通常是电费账单上的抵扣额度。拥有电池的用户通常可以预留一部分电池容量专供自己使用，甚至可以完全不参加虚拟电厂的调度活动。\n为了把虚拟电厂的电送入电网，一个中央控制器会监控来自成百上千栋建筑的虚拟电厂资源，并在最需要的时候调度它们的电能。而传统电厂则是在一个地点大量发电，再把电注入输电网。\n虚拟电厂有助于保障“资源充足”，这是专家用来指电网在任何时候都能供应足够电力的术语。因此，在用电高峰期，虚拟电厂可以调度分布式能源的电力，补充大型电厂的供电，让供电公司能依靠更广地域内更多样的发电来源。它们还能在用电高峰期自动调节恒温器等设备，从而减少用电量。\n虚拟电厂已经走出试点阶段，不断增长的能源需求正使它成为保障电网可靠运行的更有吸引力的方案。然而，要让这些项目建立起来并发展壮大，还需要进一步的监管和立法努力。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+          "sourceText": "VPPs are a network of distributed energy resources (DERs) – energy solutions such as solar and battery systems, smart thermostats, and electric vehicles installed at or close to homes and businesses – that can help balance electricity demand and supply.",
+          "displayText": "VPPs are a network of distributed energy resources (DERs) – energy solutions such as solar and battery systems, smart thermostats, and electric vehicles installed at or close to homes and businesses – that can help balance electricity demand and supply.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:34"
+          ],
+          "translationZh": "虚拟电厂是由分布式能源资源（DER）组成的网络——这些能源设施包括安装在住宅和企业内部或附近的太阳能和电池系统、智能恒温器和电动汽车——能帮助平衡电力供需。",
+          "analysisZh": "先找主干：VPPs are a network of distributed energy resources (DERs)（虚拟电厂是由分布式能源资源组成的网络）。两个破折号之间是插入语，解释 DERs 指什么：energy solutions such as … 后列了三项并列的例子——solar and battery systems、smart thermostats、electric vehicles，后面的过去分词短语 installed at or close to homes and businesses 说明它们装在哪里。破折号后的 that can help balance electricity demand and supply 是定语从句，越过插入语修饰前面的 a network of distributed energy resources，说明这张网络的作用。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 50,
+              "quote": "VPPs are a network of distributed energy resources"
+            },
+            {
+              "start": 153,
+              "end": 177,
+              "quote": "installed at or close to"
+            },
+            {
+              "start": 201,
+              "end": 222,
+              "quote": "that can help balance"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3",
+          "sourceText": "These customers are then rewarded – usually in the form of a credit on their utility bill – in return for allowing their DER to provide energy to the grid when necessary.",
+          "displayText": "These customers are then rewarded – usually in the form of a credit on their utility bill – in return for allowing their DER to provide energy to the grid when necessary.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:32"
+          ],
+          "translationZh": "这些用户允许自己的分布式能源设备在必要时向电网供电，作为回报会得到奖励——通常是电费账单上的抵扣额度。",
+          "analysisZh": "主干是被动句 These customers are then rewarded（这些用户随后会得到奖励）。两个破折号之间的 usually in the form of a credit on their utility bill 是插入语，说明奖励的形式：电费账单上的抵扣额度。in return for allowing their DER to provide energy to the grid 说明“作为……的回报”，allow sth to do 表示允许设备向电网供电；when necessary 是省略形式，相当于 when it is necessary。",
+          "underlineRanges": [
+            {
+              "start": 16,
+              "end": 33,
+              "quote": "are then rewarded"
+            },
+            {
+              "start": 44,
+              "end": 89,
+              "quote": "in the form of a credit on their utility bill"
+            },
+            {
+              "start": 92,
+              "end": 114,
+              "quote": "in return for allowing"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:1"
+              ],
+              "start": 0,
+              "end": 67,
+              "quote": "电网正承受着越来越大的压力。能源需求猛增，用户的电费不断上涨，而极端天气事件——它们常常造成电网中断——发生得越来越频繁、越来越猛烈。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2"
+              ],
+              "start": 68,
+              "end": 204,
+              "quote": "一种新兴的解决方案或许能带来一些缓解。虚拟电厂（VPP）能在几秒钟内按需提供可靠、实惠的电力，在这方面发挥关键作用。虚拟电厂是由分布式能源资源（DER）组成的网络——这些能源设施包括安装在住宅和企业内部或附近的太阳能和电池系统、智能恒温器和电动汽车——能帮助平衡电力供需。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3"
+              ],
+              "start": 205,
+              "end": 364,
+              "quote": "在可以通过供电公司或第三方公司参加虚拟电厂项目的地方，在住宅或企业里安装了分布式能源设备的用户，可以把设备登记加入这些项目。这些用户允许自己的分布式能源设备在必要时向电网供电，作为回报会得到奖励——通常是电费账单上的抵扣额度。拥有电池的用户通常可以预留一部分电池容量专供自己使用，甚至可以完全不参加虚拟电厂的调度活动。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:4"
+              ],
+              "start": 365,
+              "end": 448,
+              "quote": "为了把虚拟电厂的电送入电网，一个中央控制器会监控来自成百上千栋建筑的虚拟电厂资源，并在最需要的时候调度它们的电能。而传统电厂则是在一个地点大量发电，再把电注入输电网。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:6"
+              ],
+              "start": 449,
+              "end": 579,
+              "quote": "虚拟电厂有助于保障“资源充足”，这是专家用来指电网在任何时候都能供应足够电力的术语。因此，在用电高峰期，虚拟电厂可以调度分布式能源的电力，补充大型电厂的供电，让供电公司能依靠更广地域内更多样的发电来源。它们还能在用电高峰期自动调节恒温器等设备，从而减少用电量。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:7"
+              ],
+              "start": 580,
+              "end": 659,
+              "quote": "虚拟电厂已经走出试点阶段，不断增长的能源需求正使它成为保障电网可靠运行的更有吸引力的方案。然而，要让这些项目建立起来并发展壮大，还需要进一步的监管和立法努力。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:34"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+                "start": 162,
+                "end": 415,
+                "quote": "VPPs are a network of distributed energy resources (DERs) – energy solutions such as solar and battery systems, smart thermostats, and electric vehicles installed at or close to homes and businesses – that can help balance electricity demand and supply."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p2",
+                "start": 58,
+                "end": 136,
+                "quote": "虚拟电厂是由分布式能源资源（DER）组成的网络——这些能源设施包括安装在住宅和企业内部或附近的太阳能和电池系统、智能恒温器和电动汽车——能帮助平衡电力供需。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:32"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3",
+                "start": 193,
+                "end": 363,
+                "quote": "These customers are then rewarded – usually in the form of a credit on their utility bill – in return for allowing their DER to provide energy to the grid when necessary."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p3",
+                "start": 62,
+                "end": 113,
+                "quote": "这些用户允许自己的分布式能源设备在必要时向电网供电，作为回报会得到奖励——通常是电费账单上的抵扣额度。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-q32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3",
+                "start": 229,
+                "end": 282,
+                "quote": "usually in the form of a credit on their utility bill"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p3",
+                "start": 99,
+                "end": 112,
+                "quote": "通常是电费账单上的抵扣额度"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-q33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:4",
+                "start": 0,
+                "end": 177,
+                "quote": "To send energy from a VPP to the grid, a central controller monitors VPP resources from hundreds or thousands of buildings and dispatches(调度) their energy when it’s needed most."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+                "start": 134,
+                "end": 160,
+                "quote": "power on demand in seconds"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p4",
+                "start": 41,
+                "end": 56,
+                "quote": "并在最需要的时候调度它们的电能"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p2",
+                "start": 19,
+                "end": 46,
+                "quote": "虚拟电厂（VPP）能在几秒钟内按需提供可靠、实惠的电力"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-q34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+                "start": 247,
+                "end": 360,
+                "quote": "solar and battery systems, smart thermostats, and electric vehicles installed at or close to homes and businesses"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3",
+                "start": 285,
+                "end": 362,
+                "quote": "in return for allowing their DER to provide energy to the grid when necessary"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:4",
+                "start": 127,
+                "end": 176,
+                "quote": "dispatches(调度) their energy when it’s needed most"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p2",
+                "start": 105,
+                "end": 113,
+                "quote": "太阳能和电池系统"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p3",
+                "start": 62,
+                "end": 87,
+                "quote": "这些用户允许自己的分布式能源设备在必要时向电网供电"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p4",
+                "start": 41,
+                "end": 56,
+                "quote": "并在最需要的时候调度它们的电能"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-q35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:7",
+                "start": 135,
+                "end": 247,
+                "quote": "However, further regulatory and lawmaking efforts are necessary to enable these programs to be created and grow."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d-p6",
+                "start": 45,
+                "end": 79,
+                "quote": "然而，要让这些项目建立起来并发展壮大，还需要进一步的监管和立法努力。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先写电网面临的压力，再引出虚拟电厂这一解决方案并给出定义；接着说明用户怎样参加并获得回报，比较虚拟电厂与传统电厂的供电方式，讲它在用电高峰期的作用；最后指出它已走出试点，但仍需监管和立法支持。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:1",
+            "summary": "能源需求猛增、电费上涨、极端天气增多，电网压力越来越大。",
+            "function": "提出问题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+            "summary": "虚拟电厂能按需快速提供可靠、实惠的电力，它由家庭和企业的分布式能源资源组成。",
+            "function": "引出解决方案并下定义。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3",
+            "summary": "用户把设备登记加入项目，允许设备必要时向电网供电，换取电费抵扣；电池用户可留电自用或退出。",
+            "function": "说明用户怎样参与、得到什么。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:4",
+            "summary": "中央控制器监控成百上千栋建筑的资源，在最需要时调度；传统电厂则在一个地点集中发电。",
+            "function": "说明运作方式，并与传统电厂对比。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:6",
+            "summary": "虚拟电厂有助于保障电力随时充足：高峰期补充供电，还能自动调节设备减少用电。",
+            "function": "说明它对电网的作用。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:7",
+            "summary": "虚拟电厂已走出试点、越来越有吸引力，但还需进一步的监管和立法努力。",
+            "function": "总结现状并指出发展条件。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出参加虚拟电厂项目的用户得到什么回报。",
+      "stemTranslationZh": "参加虚拟电厂项目的用户如何获得回报？",
+      "locateBy": "stem",
+      "locateFindZh": "看两个破折号中间的说明",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "通过优先供电。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Through priority power supply.",
+            "explanation": "原文的回报是电费抵扣，没提优先供电；[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3|reserve some battery capacity]]说的是电池用户可以给自己留一部分电。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "通过减少电费。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3",
+              "quote": "usually in the form of a credit on their utility bill",
+              "anchor": "电费账单上的抵扣额度"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "通过获得免费的电器设备。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "customers who install DERs at their homes or businesses can enroll their devices into these programs",
+            "sourceEntity": "their devices",
+            "optionText": "By getting free electrical devices.",
+            "optionEntity": "free electrical devices",
+            "explanation": "设备是用户自己装好后再登记加入项目的（enroll their devices），原文没说项目会送设备。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3",
+              "quote": "customers who install DERs at their homes or businesses can enroll their devices into these programs",
+              "anchor": "用户自己的设备"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "通过直接领取现金。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "usually in the form of a credit on their utility bill",
+            "sourceEntity": "a credit on their utility bill",
+            "optionText": "By receiving direct cash payments.",
+            "optionEntity": "direct cash payments",
+            "explanation": "奖励通常是记在电费账单上的抵扣额度（a credit on their utility bill），用来抵电费，不是直接发现金。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3",
+              "quote": "usually in the form of a credit on their utility bill",
+              "anchor": "账单抵扣"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "rewarded",
+          "sourceRole": "stem",
+          "targetText": "These customers are then rewarded – usually in the form of a credit on their utility bill – in return for allowing their DER to provide energy to the grid when necessary.",
+          "relationType": "locationCue",
+          "answerText": "usually in the form of a credit on their utility bill",
+          "note": "题干 rewarded 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3"
+        },
+        {
+          "sourceText": "Through reduced electricity bills.",
+          "sourceRole": "correctOption",
+          "targetText": "a credit on their utility bill",
+          "relationType": "paraphrase",
+          "note": "选项的“电费减少”（reduced electricity bills）就是原文的“电费账单上的抵扣额度”（a credit on their utility bill）：额度抵掉一部分电费，要交的钱就少了，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:33": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "比较虚拟电厂和传统电厂的供电方式，找出虚拟电厂的长处。",
+      "stemTranslationZh": "与传统电厂相比，虚拟电厂好在哪里？",
+      "locateBy": "stem",
+      "locateFindZh": "往前一句看 VPP 怎样送电",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "发出的能源更环保。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "A greener type of energy generated.",
+            "explanation": "虚拟电厂的资源里有太阳能（solar），但原文没拿它和传统电厂比谁更环保，比的是怎样供电。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "对电价的控制更稳定。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Virtual power plants (VPPs) can play a key role in providing reliable and affordable power on demand in seconds.",
+            "sourceEntity": "affordable power",
+            "optionText": "A steadier control of electricity prices.",
+            "optionEntity": "steadier control of electricity prices",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2]]说虚拟电厂提供实惠的电（affordable power），没说它能稳住电价，也没在这一点上和传统电厂比。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+              "quote": "Virtual power plants (VPPs) can play a key role in providing reliable and affordable power on demand in seconds.",
+              "anchor": "实惠的电"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "能按需灵活供电。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:4",
+              "quote": "To send energy from a VPP to the grid, a central controller monitors VPP resources from hundreds or thousands of buildings and dispatches(调度) their energy when it’s needed most.",
+              "anchor": "在最需要时调度"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+              "quote": "power on demand in seconds",
+              "anchor": "几秒内按需供电"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "确保永不断电。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "VPPs help ensure “resource adequacy,” a term experts use to refer to the ability of the grid to supply enough electricity at all times.",
+            "sourceHighlight": "help ensure",
+            "optionText": "A firm promise of uninterrupted power.",
+            "optionHighlight": "A firm promise of uninterrupted power",
+            "explanation": "原文说虚拟电厂帮助（help）保障电力充足，是出一份力；选项说成“保证永不断电”，把话说死了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:6",
+              "quote": "VPPs help ensure “resource adequacy,” a term experts use to refer to the ability of the grid to supply enough electricity at all times.",
+              "anchor": "帮助保障供电充足"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "traditional power plants",
+          "sourceRole": "stem",
+          "targetText": "Traditional power plants, on the other hand, generate a large amount of energy at one site and inject it onto the transmission grid.",
+          "relationType": "locationCue",
+          "answerText": "dispatches(调度) their energy when it’s needed most",
+          "bridgeZh": "on the other hand 表示对比，另一边是 VPP 的送电方式",
+          "note": "题干 traditional power plants 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:4"
+        },
+        {
+          "sourceText": "A flexible supply of power on demand.",
+          "sourceRole": "correctOption",
+          "targetText": "dispatches(调度) their energy when it’s needed most",
+          "relationType": "paraphrase",
+          "note": "比的是两种电厂怎样供电：传统电厂在一个地点集中发电（at one site），虚拟电厂调度成百上千栋楼的资源，哪里最需要就在那时送电（when it’s needed most）；[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2|power on demand in seconds]]也说它几秒内就能按需供电。“按需、灵活”正是它胜过传统电厂的地方，选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:4"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:34": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "用文中虚拟电厂的运作方式去判断哪个选项是它的实例。",
+      "stemTranslationZh": "下列哪一项是虚拟电厂运作方式的实例？",
+      "locateBy": "options",
+      "locateFindZh": "拿每个选项比对 VPP 的做法：谁的设备、往哪送电",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一座发电厂在炎热的日子增加发电量。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Traditional power plants, on the other hand, generate a large amount of energy at one site and inject it onto the transmission grid.",
+            "sourceEntity": "Traditional power plants",
+            "optionText": "A power plant increases output on a hot day.",
+            "optionEntity": "A power plant",
+            "explanation": "一座电厂自己多发电，是[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:4|Traditional power plants]]说的传统电厂在一个地点集中发电；虚拟电厂是把分散在许多楼里的设备连起来调度。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:4",
+              "quote": "Traditional power plants, on the other hand, generate a large amount of energy at one site and inject it onto the transmission grid.",
+              "anchor": "传统电厂的做法"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一家工厂建太阳能电站给自己供电。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "solar",
+            "optionText": "solar farm",
+            "matchType": "exact",
+            "relationNote": "选项沿用了[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2|solar and battery systems]]里的 solar（太阳能），可工厂建电站只供自己用，没有接入网络、在需要时向电网送电。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+              "quote": "energy solutions such as solar and battery systems",
+              "anchor": "太阳能是分布式能源"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "智能电表记录家庭的实时用电量。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "smart thermostats",
+            "optionText": "Smart meters",
+            "matchType": "exact",
+            "relationNote": "原文的“智能”（smart）用在智能恒温器（smart thermostats）上，虚拟电厂在高峰期自动调节它来省电；选项的智能电表只记录用电，既不供电也不调节。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+              "quote": "smart thermostats",
+              "anchor": "智能恒温器"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "家用电池在需要时向电网送电。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+              "quote": "solar and battery systems, smart thermostats, and electric vehicles installed at or close to homes and businesses",
+              "anchor": "装在家里的电池系统"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3",
+              "quote": "in return for allowing their DER to provide energy to the grid when necessary",
+              "anchor": "必要时向电网供电"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:4",
+              "quote": "dispatches(调度) their energy when it’s needed most",
+              "anchor": "最需要时调度"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Home batteries feed power to the grid when needed.",
+          "sourceRole": "correctOption",
+          "targetText": "provide energy to the grid when necessary",
+          "relationType": "paraphrase",
+          "note": "“家用电池”出自[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2|solar and battery systems]]，电池系统装在住宅里，属于分布式能源；“需要时向电网送电”出自[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3|provide energy to the grid when necessary]]。两样合起来正是虚拟电厂的运作方式，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:35": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出虚拟电厂进一步发展还需要什么。",
+      "stemTranslationZh": "虚拟电厂要进一步发展，还需要什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看 However 后还缺什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "政策支持。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:7",
+              "quote": "However, further regulatory and lawmaking efforts are necessary to enable these programs to be created and grow.",
+              "anchor": "还需监管和立法努力"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "更多试点项目。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "VPPs have scaled beyond the pilot stage and increasing energy demand is making it a more appealing solution to ensure a reliable grid.",
+            "sourceHighlight": "scaled beyond the pilot stage",
+            "optionText": "More pilot programs.",
+            "optionHighlight": "More pilot programs",
+            "explanation": "原文说虚拟电厂已经走出试点阶段（beyond the pilot stage），选项沿用“试点”（pilot）一词，却要它回头多搞试点，方向反了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:7",
+              "quote": "VPPs have scaled beyond the pilot stage",
+              "anchor": "已走出试点"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "技术改进。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Technical improvements.",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:7]]点名还缺的是监管和立法（regulatory and lawmaking），没说技术还要改进；[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2]]反而说它几秒内就能按需供电。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "更强的用户兴趣。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Stronger customer interest.",
+            "explanation": "原文说日益增长的能源需求让虚拟电厂更有吸引力（more appealing），没说还缺用户的兴趣。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "grow",
+          "sourceRole": "stem",
+          "targetText": "However, further regulatory and lawmaking efforts are necessary to enable these programs to be created and grow.",
+          "relationType": "locationCue",
+          "answerText": "further regulatory and lawmaking efforts are necessary",
+          "note": "题干 grow 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:7"
+        },
+        {
+          "sourceText": "Policy support.",
+          "sourceRole": "correctOption",
+          "targetText": "further regulatory and lawmaking efforts",
+          "relationType": "paraphrase",
+          "note": "选项的“政策支持”是对原文“监管和立法方面的努力”（regulatory and lawmaking efforts）的概括：定规则、立法律都属于政策层面，选 A。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:7"
+        }
+      ]
+    }
+  }
+}

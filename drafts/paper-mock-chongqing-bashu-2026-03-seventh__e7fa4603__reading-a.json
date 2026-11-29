@@ -1,0 +1,750 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a": {
+      "overview": "一则 Eagle Eyes® 太阳镜广告：先说开车迎着阳光容易被晃得暂时看不清，再介绍受鹰眼启发、能防紫外线和蓝光的镜片技术，最后列出买一送一、30 天退款和凭优惠码享特价等优惠。",
+      "fullTranslationZh": "紧急：夏季驾驶特别提醒\n对有些人来说，太阳镜是一种时尚配饰……\n但开车时，这副太阳镜或许能救你一命！\n许多司机迎着刺眼的阳光开车时，会发现自己暂时什么都看不见。致命事故因此屡屡发生。然而，司机们即便被阳光晃得看不清，仍在硬撑着往前开。\n太阳镜并非都一样好。保护眼睛是件严肃的事。市面上时髦的镜框五花八门，人们很容易忽视真正重要的东西——镜片。所以我们做了研究，把目光投向了最先进的技术。\n有时候还真得请 NASA 的火箭科学家出马。有些普通太阳镜会把有助于看清东西的光线也调暗。而现在，美国国家航空航天局（NASA）喷气推进实验室的科学家开展的独立研究带来了一项突破性技术，帮助保护视力免受太阳辐射光的伤害。这项卓越的镜片技术的灵感来自以视力敏锐著称的鹰眼。这一发现造就了如今人们熟知的 Eagle Eyes®。\n唯一获得太空基金会紫外线及蓝光护眼认证的太阳镜技术。Trilenium® 镜片技术采用三重过滤偏光，可阻挡 99.9% 的 UVA 和 UVB 紫外线，还额外提供蓝光护眼功能。\n顶级光学品质：而且买一送一！保证您百分之百满意。如果 Eagle Eyes® 技术没让您感到惊艳，只需在 30 天内退回其中一副，即可获得购买价的全额退款。另一副归您所有。\n您的内部优惠码：ENS245-01\n两副 Eagle Eyes® Navigator™ 太阳镜　119.90 美元　特价：49 美元 + 运费及手续费　立省 70.90 美元\n特价仅限使用优惠码的顾客，对比的是在 Stauer.com 上不使用优惠码时的价格。\n订购电话：1-800-333-2045",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7",
+          "sourceText": "But now, independent research conducted by scientists from NASA’s Jet Propulsion Laboratory brought forth ground-breaking technology to help protect eyesight from the harmful effects of solar radiation light.",
+          "displayText": "But now, independent research conducted by scientists from NASA’s Jet Propulsion Laboratory brought forth ground-breaking technology to help protect eyesight from the harmful effects of solar radiation light.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:21"
+          ],
+          "translationZh": "而现在，NASA 喷气推进实验室的科学家开展的独立研究带来了一项突破性技术，帮助保护视力免受太阳辐射光的伤害。",
+          "analysisZh": "先找主干：research brought forth ground-breaking technology（研究带来了突破性技术），brought forth 是“带来、推出”。research 后面的 conducted by scientists from NASA’s Jet Propulsion Laboratory 是过去分词短语作后置定语，说明研究由谁开展；technology 后面的 to help protect eyesight from … 是不定式作定语，说明这项技术用来做什么，其中 protect … from … 表示“保护……免受……”。开头的 But now 把普通太阳镜的缺点和这项新技术对照起来。",
+          "underlineRanges": [
+            {
+              "start": 9,
+              "end": 29,
+              "quote": "independent research"
+            },
+            {
+              "start": 92,
+              "end": 105,
+              "quote": "brought forth"
+            },
+            {
+              "start": 133,
+              "end": 162,
+              "quote": "to help protect eyesight from"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9",
+          "sourceText": "If you are not amazed by the Eagle Eyes® technology, simply return one pair within 30 days for a full refund of the purchase price.",
+          "displayText": "If you are not amazed by the Eagle Eyes® technology, simply return one pair within 30 days for a full refund of the purchase price.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:22"
+          ],
+          "translationZh": "如果 Eagle Eyes® 技术没让您感到惊艳，只需在 30 天内退回其中一副，即可获得购买价的全额退款。",
+          "analysisZh": "这是“条件状语从句 + 祈使句”的结构。If 从句给出条件：如果您对这项技术不满意；主句是祈使句 simply return one pair（只需退回一副），没有主语。within 30 days 限定退货期限，for a full refund of the purchase price 说明退货换来什么：按购买价全额退款。注意退回的是 one pair，下一句才说另一副留给顾客。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 21,
+              "quote": "If you are not amazed"
+            },
+            {
+              "start": 53,
+              "end": 75,
+              "quote": "simply return one pair"
+            },
+            {
+              "start": 91,
+              "end": 108,
+              "quote": "for a full refund"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:1"
+              ],
+              "start": 0,
+              "end": 11,
+              "quote": "紧急：夏季驾驶特别提醒"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:2"
+              ],
+              "start": 12,
+              "end": 31,
+              "quote": "对有些人来说，太阳镜是一种时尚配饰……"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:3"
+              ],
+              "start": 32,
+              "end": 50,
+              "quote": "但开车时，这副太阳镜或许能救你一命！"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:4"
+              ],
+              "start": 51,
+              "end": 117,
+              "quote": "许多司机迎着刺眼的阳光开车时，会发现自己暂时什么都看不见。致命事故因此屡屡发生。然而，司机们即便被阳光晃得看不清，仍在硬撑着往前开。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:6"
+              ],
+              "start": 118,
+              "end": 193,
+              "quote": "太阳镜并非都一样好。保护眼睛是件严肃的事。市面上时髦的镜框五花八门，人们很容易忽视真正重要的东西——镜片。所以我们做了研究，把目光投向了最先进的技术。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7"
+              ],
+              "start": 194,
+              "end": 356,
+              "quote": "有时候还真得请 NASA 的火箭科学家出马。有些普通太阳镜会把有助于看清东西的光线也调暗。而现在，美国国家航空航天局（NASA）喷气推进实验室的科学家开展的独立研究带来了一项突破性技术，帮助保护视力免受太阳辐射光的伤害。这项卓越的镜片技术的灵感来自以视力敏锐著称的鹰眼。这一发现造就了如今人们熟知的 Eagle Eyes®。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:8"
+              ],
+              "start": 357,
+              "end": 445,
+              "quote": "唯一获得太空基金会紫外线及蓝光护眼认证的太阳镜技术。Trilenium® 镜片技术采用三重过滤偏光，可阻挡 99.9% 的 UVA 和 UVB 紫外线，还额外提供蓝光护眼功能。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9"
+              ],
+              "start": 446,
+              "end": 532,
+              "quote": "顶级光学品质：而且买一送一！保证您百分之百满意。如果 Eagle Eyes® 技术没让您感到惊艳，只需在 30 天内退回其中一副，即可获得购买价的全额退款。另一副归您所有。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:10"
+              ],
+              "start": 533,
+              "end": 550,
+              "quote": "您的内部优惠码：ENS245-01"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:11"
+              ],
+              "start": 551,
+              "end": 620,
+              "quote": "两副 Eagle Eyes® Navigator™ 太阳镜　119.90 美元　特价：49 美元 + 运费及手续费　立省 70.90 美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p11",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:12"
+              ],
+              "start": 621,
+              "end": 663,
+              "quote": "特价仅限使用优惠码的顾客，对比的是在 Stauer.com 上不使用优惠码时的价格。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p12",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:13"
+              ],
+              "start": 664,
+              "end": 683,
+              "quote": "订购电话：1-800-333-2045"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-structure-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:21"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7",
+                "start": 115,
+                "end": 323,
+                "quote": "But now, independent research conducted by scientists from NASA’s Jet Propulsion Laboratory brought forth ground-breaking technology to help protect eyesight from the harmful effects of solar radiation light."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p6",
+                "start": 45,
+                "end": 110,
+                "quote": "而现在，美国国家航空航天局（NASA）喷气推进实验室的科学家开展的独立研究带来了一项突破性技术，帮助保护视力免受太阳辐射光的伤害。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-structure-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:22"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9",
+                "start": 84,
+                "end": 215,
+                "quote": "If you are not amazed by the Eagle Eyes® technology, simply return one pair within 30 days for a full refund of the purchase price."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p8",
+                "start": 24,
+                "end": 78,
+                "quote": "如果 Eagle Eyes® 技术没让您感到惊艳，只需在 30 天内退回其中一副，即可获得购买价的全额退款。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-q21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:4",
+                "start": 0,
+                "end": 98,
+                "quote": "Many drivers find themselves temporarily blinded while driving directly into the glare of the sun."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7",
+                "start": 48,
+                "end": 114,
+                "quote": "Some ordinary sunglasses can darken useful vision-enhancing light."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7",
+                "start": 324,
+                "end": 415,
+                "quote": "This superior lens technology was inspired by eagles’ eyes, known for their sharp eyesight."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p4",
+                "start": 0,
+                "end": 29,
+                "quote": "许多司机迎着刺眼的阳光开车时，会发现自己暂时什么都看不见。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p6",
+                "start": 22,
+                "end": 45,
+                "quote": "有些普通太阳镜会把有助于看清东西的光线也调暗。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p6",
+                "start": 110,
+                "end": 135,
+                "quote": "这项卓越的镜片技术的灵感来自以视力敏锐著称的鹰眼。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-q22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9",
+                "start": 84,
+                "end": 215,
+                "quote": "If you are not amazed by the Eagle Eyes® technology, simply return one pair within 30 days for a full refund of the purchase price."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p8",
+                "start": 24,
+                "end": 78,
+                "quote": "如果 Eagle Eyes® 技术没让您感到惊艳，只需在 30 天内退回其中一副，即可获得购买价的全额退款。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-q23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:12",
+                "start": 0,
+                "end": 53,
+                "quote": "Special price only for customers using the offer code"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:10",
+                "start": 0,
+                "end": 34,
+                "quote": "Your Insider Offer Code: ENS245-01"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p11",
+                "start": 0,
+                "end": 12,
+                "quote": "特价仅限使用优惠码的顾客"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+                "paragraphId": "zh-group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a-p9",
+                "start": 0,
+                "end": 17,
+                "quote": "您的内部优惠码：ENS245-01"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "广告先用标题和反问式开头点出“开车时太阳镜能救命”，接着讲迎着阳光开车的危险，再说明真正重要的是镜片，介绍 NASA 研究和鹰眼启发的镜片技术及其认证，最后给出买一送一、退款保证、优惠码特价和订购电话。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:1",
+            "summary": "这是一则夏季驾驶特别提醒。",
+            "function": "标题，点明广告面向开车的人。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:2",
+            "summary": "有人只把太阳镜当时尚配饰。",
+            "function": "先摆出常见看法，为下文转折铺垫。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:3",
+            "summary": "开车时这副太阳镜可能救你的命。",
+            "function": "副标题，用转折把重点从时尚引到行车安全。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:4",
+            "summary": "迎着阳光开车会被晃得暂时看不见，致命事故常因此发生，可司机仍硬撑着开。",
+            "function": "指出问题，说明产品要解决的需求。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:6",
+            "summary": "太阳镜好坏不一，真正重要的是镜片而不是时髦镜框，于是厂家寻找最先进的技术。",
+            "function": "把注意力引到镜片，引出技术介绍。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7",
+            "summary": "普通太阳镜会挡掉有助视物的光；NASA 的研究带来受鹰眼启发的镜片技术，造就了 Eagle Eyes®。",
+            "function": "介绍技术来源和卖点。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:8",
+            "summary": "该技术获太空基金会认证，镜片能阻挡 99.9% 的 UVA 和 UVB，还能防蓝光。",
+            "function": "用认证和数据加强可信度。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9",
+            "summary": "买一送一，不满意可在 30 天内退回一副全额退款，另一副留下。",
+            "function": "给出优惠和退款保证，打消顾虑。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:10",
+            "summary": "列出优惠码 ENS245-01。",
+            "function": "提供享受特价所需的优惠码。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:11",
+            "summary": "两副太阳镜特价 49 美元加运费，比 119.90 美元省 70.90 美元。",
+            "function": "列出价格对比。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:12",
+            "summary": "特价只给使用优惠码的顾客。",
+            "function": "说明特价的条件。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:13",
+            "summary": "给出订购电话。",
+            "function": "告诉读者怎样下单。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:21": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "把广告里反复强调的好处归纳成产品的主要卖点。",
+      "stemTranslationZh": "该产品的主要卖点是哪一项特点？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:4]] 司机遇到的麻烦读起，再看 [[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7]] 的镜片技术解决了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它的镜框很时髦。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "fancy fashion frames",
+            "optionText": "stylish frames",
+            "matchType": "exact",
+            "relationNote": "选项沿用了[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:6|fancy fashion frames]]里的 frames（镜框），可广告提时髦镜框是为了说它不重要，真正要紧的是镜片（the lenses）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:6",
+              "quote": "With all the fancy fashion frames out there, it can be easy to overlook what really matters – the lenses(镜片).",
+              "anchor": "时髦镜框不是重点"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它能让人看得更清楚。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:4",
+              "quote": "Many drivers find themselves temporarily blinded while driving directly into the glare of the sun.",
+              "anchor": "迎着阳光会暂时看不见"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7",
+              "quote": "Some ordinary sunglasses can darken useful vision-enhancing light.",
+              "anchor": "普通镜片会调暗有用的光"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7",
+              "quote": "This superior lens technology was inspired by eagles’ eyes, known for their sharp eyesight.",
+              "anchor": "仿照视力敏锐的鹰眼"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它采用了更轻的材料。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It employs lighter materials.",
+            "explanation": "广告讲的是镜片怎样防眩光、防紫外线和蓝光，没提镜架或镜片的重量和材料。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它有限量版款式。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Special price only for customers using the offer code versus the price on Stauer.com without your offer code.",
+            "sourceEntity": "Special price",
+            "optionText": "It has a limited-edition model.",
+            "optionEntity": "limited-edition model",
+            "explanation": "广告里“只限”的是价格：用优惠码的顾客才享受特价（Special price only），没说产品出了限量款。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:12",
+              "quote": "Special price only for customers using the offer code versus the price on Stauer.com without your offer code.",
+              "anchor": "只限的是特价"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "It ensures better visibility.",
+          "sourceRole": "correctOption",
+          "targetText": "This superior lens technology was inspired by eagles’ eyes, known for their sharp eyesight.",
+          "relationType": "paraphrase",
+          "note": "“看得更清楚”（better visibility）是把几处合起来的结论：先是[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:4|temporarily blinded]]说司机迎着阳光会暂时看不见，接着[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7|Some ordinary sunglasses can darken]]说普通镜片会挡掉有助视物的光，而这款镜片仿照视力敏锐的鹰眼（sharp eyesight）。广告卖的就是开车时看得清，选 B。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找到 30 天内的退货承诺，看清退几副、换来什么。",
+      "stemTranslationZh": "购买后 30 天内，商家向顾客承诺了什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "两副都可以换新。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "If you are not amazed by the Eagle Eyes® technology, simply return one pair within 30 days for a full refund of the purchase price.",
+            "sourceHighlight": "return one pair",
+            "optionText": "A replacement for both pairs.",
+            "optionHighlight": "both pairs",
+            "explanation": "原文只退回一副（one pair），另一副留给顾客；给的是退款，不是把两副都换新。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9",
+              "quote": "The other pair is yours to keep.",
+              "anchor": "另一副留给顾客"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "免费升级到新款。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "FREE",
+            "optionText": "free",
+            "matchType": "exact",
+            "relationNote": "选项借了[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9|get one FREE]]里的“免费”（FREE），那是买一副送一副，广告没提免费升级到新款。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9",
+              "quote": "The finest optics: And buy one, get one FREE!",
+              "anchor": "买一送一"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "退回的那一副全额退款。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9",
+              "quote": "If you are not amazed by the Eagle Eyes® technology, simply return one pair within 30 days for a full refund of the purchase price.",
+              "anchor": "退回一副全额退款"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "可用于以后购物的店内额度。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "If you are not amazed by the Eagle Eyes® technology, simply return one pair within 30 days for a full refund of the purchase price.",
+            "sourceEntity": "a full refund of the purchase price",
+            "optionText": "A store credit for future purchases.",
+            "optionEntity": "A store credit",
+            "explanation": "原文给的是按购买价全额退款（a full refund），钱直接退还，不是留着以后购物用的店内额度。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9",
+              "quote": "for a full refund of the purchase price",
+              "anchor": "全额退款"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "within 30 days",
+          "sourceRole": "stem",
+          "targetText": "If you are not amazed by the Eagle Eyes® technology, simply return one pair within 30 days for a full refund of the purchase price.",
+          "relationType": "locationCue",
+          "answerText": "return one pair within 30 days for a full refund of the purchase price",
+          "note": "题干 within 30 days 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9"
+        },
+        {
+          "sourceText": "A full refund for one returned pair.",
+          "sourceRole": "correctOption",
+          "targetText": "return one pair within 30 days for a full refund of the purchase price",
+          "relationType": "paraphrase",
+          "note": "选项把原文的两半合在一起：退回一副（return one pair），拿回全款（a full refund），选 C。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:9"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出享受特价的条件。",
+      "stemTranslationZh": "顾客必须怎样做才能享受“特价”？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "在实体店购买。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Buy at a physical store.",
+            "explanation": "广告留的购买途径是订购电话（[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:13]]）和网站 Stauer.com，没提实体店。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "订购两副以上。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Two Pairs of Eagle Eyes® Navigator™ Sunglasses $119.90 Special Price: $49+S&H Save $70.90",
+            "sourceHighlight": "Two Pairs",
+            "optionText": "Order over two pairs.",
+            "optionHighlight": "over two pairs",
+            "explanation": "49 美元的特价买的就是两副一套（Two Pairs），并没要求买两副以上；享受特价的条件是用优惠码。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:11",
+              "quote": "Two Pairs of Eagle Eyes® Navigator™ Sunglasses",
+              "anchor": "两副一套"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "拨打热线电话登记。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Call",
+            "optionText": "Call",
+            "matchType": "exact",
+            "relationNote": "选项沿用了[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:13]]的“拨打”（Call），那个电话是订购用的，广告没说要先打电话登记。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:13",
+              "quote": "Call 1-800-333-2045",
+              "anchor": "订购电话"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "提供规定的优惠码。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:12",
+              "quote": "Special price only for customers using the offer code",
+              "anchor": "用优惠码才享特价"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:10",
+              "quote": "Your Insider Offer Code: ENS245-01",
+              "anchor": "优惠码"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "special price",
+          "sourceRole": "stem",
+          "targetText": "Special price only for customers using the offer code versus the price on Stauer.com without your offer code.",
+          "relationType": "locationCue",
+          "answerText": "only for customers using the offer code",
+          "note": "题干 special price 原词出现在原文。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:12"
+        },
+        {
+          "sourceText": "Provide a required code.",
+          "sourceRole": "correctOption",
+          "targetText": "using the offer code",
+          "relationType": "paraphrase",
+          "note": "选项的“提供规定的码”就是原文的“使用优惠码”（using the offer code）：特价只给用码的顾客（only for customers），码就印在[[block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:10]]，选 D。",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:12"
+        }
+      ]
+    }
+  }
+}

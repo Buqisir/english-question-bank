@@ -1,0 +1,985 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: Excuse me, sir. We have a no-smoking policy here.\nM: Oh, sorry. I just came in to grab a coffee.",
+      "translationZh": "女：先生，打扰一下。我们这里禁止吸烟。\n男：哦，抱歉。我只是进来买杯咖啡。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "一位男士进店买咖啡，女工作人员上前提醒他店里的一项规定。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "先生，打扰一下。"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "我们这里禁止吸烟。"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "哦，抱歉。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "我只是进来买杯咖啡。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "W: Rose’s new song is so catchy! I’ve been playing it on repeat!\nM: I listened to it, but there’s nothing new or exciting about it. I was bored after one listen.",
+      "translationZh": "女：罗丝的新歌太抓耳了！我一直在单曲循环！\n男：我听了，但它没什么新意，也不让人兴奋。我听一遍就腻了。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "音乐领域的概况及其发展"
+      },
+      "summaryZh": "两人谈论歌手罗丝的新歌，男女双方各自说了听后的感受。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "罗丝的新歌太抓耳了！"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "我一直在单曲循环！"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "我听了，但它没什么新意，也不让人兴奋。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "我听一遍就腻了。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: The chocolate brownie is £4.50.\nM: Hmm? Aren’t all your items supposed to be 20% off?\nW: That was last week’s promotion, sir. Now everything is back to its original price.",
+      "translationZh": "女：巧克力布朗尼 4.50 英镑。\n男：嗯？你们所有商品不是都打八折吗？\n女：先生，那是上周的促销。现在所有商品都恢复原价了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "顾客在店里买巧克力布朗尼，对店员报出的价格提出了疑问。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "巧克力布朗尼 4.50 英镑。"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "嗯？"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "你们所有商品不是都打八折吗？"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "先生，那是上周的促销。"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "现在所有商品都恢复原价了。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "W: Sir, I heard you wanted to see me.\nM: Yes. I ordered the spicy fish hotpot. Come and try it! The fish must have been sitting there for days.",
+      "translationZh": "女：先生，听说您找我。\n男：是的。我点了麻辣鱼火锅。你过来尝尝！这鱼肯定放了好几天了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "餐厅里，一位顾客把服务员叫到桌前，对自己点的菜表示不满。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "先生，听说您找我。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "是的。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "我点了麻辣鱼火锅。"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "你过来尝尝！"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "这鱼肯定放了好几天了。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: Sam, could you give me a ride to Manchester this weekend?\nM: Sorry, Zoe – change of plans. My company is sending me to Birmingham on Friday, and I won’t be back in London until next Monday.",
+      "translationZh": "女：萨姆，这个周末你能开车送我去曼彻斯特吗？\n男：抱歉，佐伊，计划有变。公司周五派我去伯明翰，我要到下周一才能回伦敦。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "佐伊请萨姆周末开车送她出门，萨姆说明了自己近几天的出差安排。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "萨姆，这个周末你能开车送我去曼彻斯特吗？"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "抱歉，佐伊，计划有变。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "公司周五派我去伯明翰，我要到下周一才能回伦敦。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "M: Have you finished your breakfast, Emma?\nW: Yes.\nM: Good. Grab your backpack, and I’ll drive you to school.\nW: Okay.\nM: You’ve had this cold for days. Why does it seem like you’re not getting any better?\nW: Uh, I haven’t really taken much of the medicine. Whenever I take it, I start nodding off. It’s exam week, so I need to stay alert. But don’t worry – aside from a runny nose, I don’t have any other symptoms: no headache and no coughing.\nM: That’s not good. Give me your prescription. I'll talk to the doctor and see if he can suggest something else.",
+      "translationZh": "男：埃玛，早饭吃完了吗？\n女：吃完了。\n男：好。拿上书包，我开车送你去学校。\n女：好的。\n男：你感冒好几天了，怎么好像一点也没好转？\n女：呃，药我其实没怎么吃。每次一吃就开始打瞌睡。这周是考试周，我得保持清醒。不过别担心，除了流鼻涕，我没有别的症状：不头疼，也不咳嗽。\n男：那可不好。把你的处方给我。我去跟医生谈谈，看他能不能换种药。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "早上男士准备开车送埃玛上学，两人谈起她多日未好的感冒和吃药的情况。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "埃玛，早饭吃完了吗？"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "吃完了。"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "好。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "拿上书包，我开车送你去学校。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "你感冒好几天了。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "怎么好像一点也没好转？"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "呃，药我其实没怎么吃。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "每次一吃就开始打瞌睡。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "这周是考试周，我得保持清醒。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "不过别担心，除了流鼻涕，我没有别的症状：不头疼，也不咳嗽。"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "那可不好。"
+        },
+        {
+          "id": "listening-text-6:13",
+          "zh": "把你的处方给我。"
+        },
+        {
+          "id": "listening-text-6:14",
+          "zh": "我去跟医生谈谈，看他能不能换种药。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9",
+        "question:listening:10"
+      ],
+      "transcript": "M: Did you go to the final of the English speech contest today?\nW: Yes, I did. It was very good indeed.\nM: Which one did you like best?\nW: Well, the first lecturer told us an interesting story, and I remember there were always bursts of laughter during his lecture. The second one was pretty good as well because his pronunciation sounded perfect. But I liked the third one best – the one titled Tiny Start, Bumper Harvest. She began her speech with an old saying.\nM: Yeah, it was the old saying that really carried the audience.\nW: What’s more, she accompanied her speech with gestures, which really caught our attention.\nM: That’s true. So actually, same as you, I considered her lecture the best one.",
+      "translationZh": "男：你今天去看英语演讲比赛的决赛了吗？\n女：去了。确实很精彩。\n男：你最喜欢哪一位？\n女：嗯，第一位演讲者给我们讲了个有趣的故事，我记得他演讲时笑声不断。第二位也很不错，因为他的发音听起来很完美。不过我最喜欢第三位，就是题目叫《小开端，大丰收》的那位。她用一句古老的谚语开始了演讲。\n男：是啊，正是那句谚语真正打动了观众。\n女：而且，她演讲时还配上了手势，真的很吸引我们的注意。\n男：没错。所以其实我和你一样，也认为她的演讲最好。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "两人谈论当天英语演讲比赛的决赛，逐一点评了三位演讲者的表现。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "你今天去看英语演讲比赛的决赛了吗？"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "去了。"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "确实很精彩。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "你最喜欢哪一位？"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "嗯，第一位演讲者给我们讲了个有趣的故事，我记得他演讲时笑声不断。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "第二位也很不错，因为他的发音听起来很完美。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "不过我最喜欢第三位，就是题目叫《小开端，大丰收》的那位。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "她用一句古老的谚语开始了演讲。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "是啊，正是那句谚语真正打动了观众。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "而且，她演讲时还配上了手势，真的很吸引我们的注意。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "没错。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "所以其实我和你一样，也认为她的演讲最好。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:11",
+        "question:listening:12",
+        "question:listening:13"
+      ],
+      "transcript": "M: Are you free this Friday night, Ashley?\nW: My colleague Susan and I are going to the downtown department store after work to buy some new clothes.\nM: How about the weekend then? Do you want to see Zootopia with me at the Maple Theater? Josh said he’ll buy me two IMAX tickets.\nW: Josh always speaks with a forked tongue, promising things he’ll never follow through on. Don’t believe him.\nM: I’m afraid he’ll have to keep his promise this time. He’s counting on me to help with his paper.\nW: I see. Well, I don’t have much planned for Saturday afternoon.\nM: Great! Let me check the movie schedule on my phone. Hmm...how about the 4 : 00 p.m. showing?\nW: Sounds good to me.\nM: Nice. I’ll come to your place and pick you up an hour before that.\nW: Okay.",
+      "translationZh": "男：阿什莉，这周五晚上你有空吗？\n女：我和同事苏珊下班后要去市中心的百货商店买些新衣服。\n男：那周末呢？想和我去枫叶剧院看《疯狂动物城》吗？乔希说他会给我买两张 IMAX 电影票。\n女：乔希总是说一套做一套，许诺的事从来不兑现。别信他。\n男：恐怕这次他必须说话算数了。他还指望我帮他写论文呢。\n女：明白了。嗯，我周六下午没什么安排。\n男：太好了！我用手机查一下电影场次。嗯……下午 4 点那场怎么样？\n女：我觉得可以。\n男：好。我会提前一小时去你家接你。\n女：好的。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "男士约阿什莉看电影，两人谈到乔希答应买票的事，并商量了见面安排。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "阿什莉，这周五晚上你有空吗？"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "我和同事苏珊下班后要去市中心的百货商店买些新衣服。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "那周末呢？"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "想和我去枫叶剧院看《疯狂动物城》吗？"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "乔希说他会给我买两张 IMAX 电影票。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "乔希总是说一套做一套，许诺的事从来不兑现。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "别信他。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "恐怕这次他必须说话算数了。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "他还指望我帮他写论文呢。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "明白了。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "嗯，我周六下午没什么安排。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "太好了！"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "我用手机查一下电影场次。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "嗯……下午 4 点那场怎么样？"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "我觉得可以。"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "好。"
+        },
+        {
+          "id": "listening-text-8:17",
+          "zh": "我会提前一小时去你家接你。"
+        },
+        {
+          "id": "listening-text-8:18",
+          "zh": "好的。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: Tell me about the work you did at your last job, Mr. Black.\nM: Sure. Long story short, I prepared documents and arranged schedules for my boss.\nW: Why did you leave?\nM: Well, my boss treated me well, and the salary was quite good, actually. However, I just couldn’t see a future there.\nW: You mean, like a chance of promotion?\nM: Right.\nW: Okay. You studied engineering back in university, right?\nM: Yeah. I know it has nothing to do with the position I’m applying for, and I have no relevant work\nexperience, but I’m willing to learn. Gaining customers’ trust and convincing them to buy cars can be challenging, but it’s also something I find very fulfilling.\nW: Good. You speak fluent Chinese, right?\nM: Yes. I was born in Beijing. And I also speak Korean well.\nW: That’s very important since most of our clients are from East Asia. All right, Mr. Black – can you start next Monday?\nM: No problem! Thanks.",
+      "translationZh": "女：布莱克先生，说说你上一份工作做了什么吧。\n男：好的。简单来说，我为老板准备文件、安排日程。\n女：你为什么离职？\n男：嗯，老板待我很好，其实工资也相当不错。但我就是看不到在那里的前途。\n女：你是说，比如升职的机会？\n男：对。\n女：好的。你大学学的是工程，对吧？\n男：是的。我知道这和我申请的职位毫无关系，而且我也没有相关的工作经验，但我愿意学。赢得顾客的信任、说服他们买车可能很有挑战，但这也是我觉得很有成就感的事。\n女：很好。你中文说得很流利，对吧？\n男：是的。我在北京出生。我的韩语也说得很好。\n女：这一点非常重要，因为我们大多数客户来自东亚。好的，布莱克先生，你下周一能来上班吗？\n男：没问题！谢谢。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "个人职业倾向"
+      },
+      "summaryZh": "一位女士面试布莱克先生，问起他之前的工作、离职原因和个人背景。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "布莱克先生，说说你上一份工作做了什么吧。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "简单来说，我为老板准备文件、安排日程。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "你为什么离职？"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "嗯，老板待我很好，其实工资也相当不错。"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "但我就是看不到在那里的前途。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "你是说，比如升职的机会？"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "对。"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "你大学学的是工程，对吧？"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "是的。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "我知道这和我申请的职位毫无关系，而且我也没有相关的工作经验，"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "但我愿意学。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "赢得顾客的信任、说服他们买车可能很有挑战，但这也是我觉得很有成就感的事。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "很好。"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "你中文说得很流利，对吧？"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "是的。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "我在北京出生。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "我的韩语也说得很好。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "这一点非常重要，因为我们大多数客户来自东亚。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "好的，布莱克先生，你下周一能来上班吗？"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "没问题！"
+        },
+        {
+          "id": "listening-text-9:23",
+          "zh": "谢谢。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "When your doctor asks how often you exercise or what you’ve been eating lately, do you always give her an honest answer?\nAccording to a new study, three fifths to four fifths of the people surveyed have not been completely honest with their doctors about information that could be relevant to their health. What’s more, more than a third of them didn’t speak up when they disagreed with their doctor’s recommendation.\nWhen those people explained why they weren’t straightforward, they said that they didn’t want to be lectured about how bad certain behaviors were.\nThe study included two populations: the first group consisted of 2,011 participants who averaged 24 years old, and the second group was made up of 2,499 participants who averaged 61 years old.\nScientists from four American universities carried out the study, and their results have been published online. In the study, the first author expressed her concern. “It’s surprising. If patients are withholding information about what they’re eating, or whether they are taking their medication, it can have significant results for their health – especially if they have an illness,” she said.",
+      "translationZh": "当医生问你多久锻炼一次、最近吃了些什么时，你总是如实回答吗？\n一项新研究显示，受访者中有五分之三到五分之四的人，在可能与自身健康相关的信息上没有对医生完全坦诚。而且，其中超过三分之一的人在不同意医生的建议时没有说出来。\n这些人在解释自己为什么不坦率时说，他们不想被说教某些行为有多不好。\n这项研究涉及两个群体：第一组有 2011 名参与者，平均年龄 24 岁；第二组有 2499 名参与者，平均年龄 61 岁。\n来自美国四所大学的科学家开展了这项研究，研究结果已在网上发表。在研究中，第一作者表达了她的担忧。“这令人吃惊。如果病人隐瞒自己吃了什么、是否在服药等信息，就可能对他们的健康造成严重后果，尤其是在他们患病的时候。”她说。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "健康的生活方式"
+      },
+      "summaryZh": "一段独白，介绍一项关于病人看病时是否对医生说实话的新研究。"
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "女士想让男士做什么？",
+      "optionTranslationsZh": {
+        "A": "把烟熄灭。",
+        "B": "付咖啡钱。",
+        "C": "上火车。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "We have a no-smoking policy here."
+      },
+      "reasonZh": "女士提醒这里禁止吸烟（no-smoking policy），男士连声道歉，可见他正在抽烟，女士是要他把烟熄灭，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "咖啡是男士说自己进店的目的（grab a coffee），女士没有提付钱的事。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "女士认为这首新歌怎么样？",
+      "optionTranslationsZh": {
+        "A": "无聊的。",
+        "B": "令人困惑的。",
+        "C": "吸引人的。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Rose’s new song is so catchy!"
+      },
+      "reasonZh": "女士说新歌很抓耳（so catchy），还一直单曲循环（on repeat），“吸引人的”就是这个意思，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "觉得无聊的是男士，他说听一遍就腻了（bored after one listen），这一问问的是女士的看法。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "上周巧克力布朗尼的价格是多少？",
+      "optionTranslationsZh": {
+        "A": "3.00 英镑。",
+        "B": "3.60 英镑。",
+        "C": "4.50 英镑。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "That was last week’s promotion, sir."
+      },
+      "reasonZh": "男士提到的打八折（20% off）是上周的促销，现在恢复原价 4.50 英镑，所以上周价格为 4.50 × 80% = 3.60 英镑，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "4.50 英镑是店员报的现价，也就是恢复后的原价（original price），不是上周打折后的价格。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "男士为什么投诉这道菜？",
+      "optionTranslationsZh": {
+        "A": "菜不新鲜。",
+        "B": "菜太辣了。",
+        "C": "不是他点的菜。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "The fish must have been sitting there for days."
+      },
+      "reasonZh": "男士说这鱼肯定放了好几天了（sitting there for days），也就是不新鲜，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "麻辣（spicy）只是菜名里的口味，男士没有抱怨菜辣。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士自己说点的就是麻辣鱼火锅（I ordered the spicy fish hotpot），没说上错了菜。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "这个周末男士会待在哪座城市？",
+      "optionTranslationsZh": {
+        "A": "伦敦。",
+        "B": "曼彻斯特。",
+        "C": "伯明翰。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "My company is sending me to Birmingham on Friday, and I won’t be back in London until next Monday."
+      },
+      "reasonZh": "男士周五被公司派去伯明翰（Birmingham on Friday），下周一才回伦敦（until next Monday），中间的周末都在伯明翰，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "伦敦是男士下周一才回去的地方（back in London until next Monday），周末他不在伦敦。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "曼彻斯特是女士想让男士周末送她去的地方（a ride to Manchester），男士因出差去不了。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "两位说话人最可能是什么关系？",
+      "optionTranslationsZh": {
+        "A": "医生和病人。",
+        "B": "老师和学生。",
+        "C": "父亲和女儿。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Grab your backpack, and I’ll drive you to school."
+      },
+      "reasonZh": "男士问埃玛吃完早饭没有，要开车送她上学（drive you to school），还要拿她的处方替她去问医生，可见是父亲在照顾女儿，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "医生是男士打算拿着处方去请教的人（talk to the doctor），并不是对话中的任何一方。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "埃玛为什么不愿意吃药？",
+      "optionTranslationsZh": {
+        "A": "药让她头疼。",
+        "B": "药让她犯困。",
+        "C": "药影响她的食欲。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Whenever I take it, I start nodding off."
+      },
+      "reasonZh": "“犯困”就是埃玛说的一吃药就打瞌睡（nodding off），考试周她得保持清醒，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "埃玛特意说自己不头疼（no headache），头疼不是她不吃药的原因。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "第一位演讲者的什么给女士留下了深刻印象？",
+      "optionTranslationsZh": {
+        "A": "他的幽默。",
+        "B": "他的演讲题目。",
+        "C": "他的发音。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Well, the first lecturer told us an interesting story, and I remember there were always bursts of laughter during his lecture."
+      },
+      "reasonZh": "女士说第一位讲了有趣的故事（interesting story），演讲中笑声不断（bursts of laughter），概括起来就是他很幽默，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士提到演讲题目，说的是第三位的演讲（the one titled Tiny Start, Bumper Harvest），不是第一位。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "发音完美说的是第二位演讲者（The second one … pronunciation），不是第一位。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "第三位演讲者是怎样开始她的演讲的？",
+      "optionTranslationsZh": {
+        "A": "讲一个故事。",
+        "B": "用一句谚语。",
+        "C": "用一个手势。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "She began her speech with an old saying."
+      },
+      "reasonZh": "女士直接说第三位以一句古老的谚语开场（began her speech with an old saying），选项沿用 saying 这个词，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "讲有趣故事的是第一位演讲者（the first lecturer told us an interesting story）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "手势是第三位在演讲过程中配合使用的（accompanied her speech with gestures），不是开场方式。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士最喜欢哪位演讲者？",
+      "optionTranslationsZh": {
+        "A": "第一位。",
+        "B": "第二位。",
+        "C": "第三位。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "So actually, same as you, I considered her lecture the best one."
+      },
+      "reasonZh": "女士说最喜欢第三位（liked the third one best），男士说和她一样（same as you），也认为“她”的演讲最好，指的就是第三位，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "第一位只是女士夸讲故事有趣的那位（the first lecturer），男士赞同的是女士最喜欢的那位。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "第二位是女士夸发音好的那位（The second one），女士说最喜欢的是第三位。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "阿什莉这周五晚上打算做什么？",
+      "optionTranslationsZh": {
+        "A": "加班。",
+        "B": "看电影。",
+        "C": "去购物。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "My colleague Susan and I are going to the downtown department store after work to buy some new clothes."
+      },
+      "reasonZh": "阿什莉说下班后要和同事去百货商店买新衣服（department store … buy some new clothes），也就是去购物，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "下班后（after work）说的是去购物的时间，周五晚上她并不加班。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "看电影是男士接着约的周末安排（How about the weekend then），最后定在周六下午。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "阿什莉认为乔希怎么样？",
+      "optionTranslationsZh": {
+        "A": "有创造力的。",
+        "B": "不可信的。",
+        "C": "慷慨的。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Josh always speaks with a forked tongue, promising things he’ll never follow through on."
+      },
+      "reasonZh": "阿什莉说乔希总是说一套做一套，许诺的事从不兑现（never follow through on），还让男士别信他（Don’t believe him），可见她觉得乔希不可信，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "乔希说要买两张票是男士转述的（Josh said he’ll buy me two IMAX tickets），阿什莉认为他的许诺不能当真，并没有夸他大方。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "这周六男士会在什么时间去接阿什莉？",
+      "optionTranslationsZh": {
+        "A": "下午 3 点。",
+        "B": "下午 4 点。",
+        "C": "下午 5 点。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I’ll come to your place and pick you up an hour before that."
+      },
+      "reasonZh": "电影定在下午 4 点那场（the 4 : 00 p.m. showing），男士要提前一小时去接（an hour before that），4:00 − 1 小时 = 3:00，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "下午 4 点是电影开场的时间，男士接人要比这早一小时。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士为什么离开上一份工作？",
+      "optionTranslationsZh": {
+        "A": "工作没有前途。",
+        "B": "他的薪水不高。",
+        "C": "他的老板很严厉。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "However, I just couldn’t see a future there."
+      },
+      "reasonZh": "“没有前途”就是男士说的在那里看不到未来（couldn’t see a future），女士追问是不是指升职机会，他也认了，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "男士说工资其实相当不错（the salary was quite good），钱不是他离职的原因。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士说老板待他很好（my boss treated me well），没说老板严厉。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士最可能在应聘什么职位？",
+      "optionTranslationsZh": {
+        "A": "工程师。",
+        "B": "秘书。",
+        "C": "销售员。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Gaining customers’ trust and convincing them to buy cars can be challenging, but it’s also something I find very fulfilling."
+      },
+      "reasonZh": "男士说赢得顾客信任、说服他们买车（convincing them to buy cars）有挑战也有成就感，这是销售员的工作，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "工程是男士大学学的专业（studied engineering），他自己说这和应聘的职位毫无关系（nothing to do with the position）。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "准备文件、安排日程（prepared documents and arranged schedules）是他上一份工作的内容，不是这次应聘的职位。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士最看重男士的哪一点？",
+      "optionTranslationsZh": {
+        "A": "他的大学专业。",
+        "B": "他的语言能力。",
+        "C": "他的工作经验。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "That’s very important since most of our clients are from East Asia."
+      },
+      "reasonZh": "男士说自己中文流利、韩语也好，女士接着说这一点非常重要（very important），因为大多数客户来自东亚，看重的是语言能力，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "男士大学学的是工程，他自己说和这个职位毫无关系（nothing to do with the position）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士说自己没有相关工作经验（no relevant work experience），女士看重的不是这一点。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "有多少人对医生表达了不同意见？",
+      "optionTranslationsZh": {
+        "A": "超过三分之一。",
+        "B": "超过三分之二。",
+        "C": "超过五分之四。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "What’s more, more than a third of them didn’t speak up when they disagreed with their doctor’s recommendation."
+      },
+      "reasonZh": "录音里的超过三分之一（more than a third）指不同意医生建议却没说出口（didn’t speak up）的人；题干写成“表达了不同意见”，与录音相反，只能按这个数字选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "五分之四（four fifths）是没对医生完全坦诚的人所占比例的上限，说的不是不同意医生建议的人。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "那些人为什么不愿直言？",
+      "optionTranslationsZh": {
+        "A": "他们希望避免被批评。",
+        "B": "他们不想浪费医生的时间。",
+        "C": "他们担心这会影响自己的病历。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "When those people explained why they weren’t straightforward, they said that they didn’t want to be lectured about how bad certain behaviors were."
+      },
+      "reasonZh": "“避免被批评”就是他们说的不想被说教某些行为有多不好（didn’t want to be lectured），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "录音里“不想”（didn’t want）后面接的是被说教，医生的（doctor’s）出现在不同意医生建议那句，都与浪费医生时间无关。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "第一组由什么样的人组成？",
+      "optionTranslationsZh": {
+        "A": "儿童。",
+        "B": "年轻人。",
+        "C": "老年人。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "The study included two populations: the first group consisted of 2,011 participants who averaged 24 years old, and the second group was made up of 2,499 participants who averaged 61 years old."
+      },
+      "reasonZh": "第一组参与者平均 24 岁（averaged 24 years old），是年轻人，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "平均 61 岁的是第二组（the second group … averaged 61 years old），不是第一组。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "该研究的第一作者对研究结果有何感受？",
+      "optionTranslationsZh": {
+        "A": "生气的。",
+        "B": "不意外的。",
+        "C": "担忧的。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "In the study, the first author expressed her concern."
+      },
+      "reasonZh": "“担忧”就是录音说的第一作者表达了她的忧虑（expressed her concern），她还说病人隐瞒信息会严重影响健康，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "第一作者说的是这令人吃惊（It’s surprising），与“不意外”正好相反。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1871 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-03-seventh:cloze": {
+      "overview": "文章介绍英国摄影师伯尔拍摄古迹的经历和方法：她因古石的神秘感而入行，拍前先踩点，靠耐心反复重拍并少做后期，要求每幅画面讲故事，最后劝人用心与地方建立联系。",
+      "fullTranslationZh": "英国摄影师贝基·伯尔第一次对古迹产生兴趣，是在 2018 年去达特穆尔旅行的时候。“站在这些石头中间，我发现自己在想象它们几千年前的样子。那种神秘感一直激励着我。”她把拍摄古迹说成是自己的一种使命。\n伯尔总是事先去每个地点看一看。她会四处走走，从各个角度观察这个地方。“有些石头从一面看和从另一面看会很不一样。”在拍摄前的探访中，弄清怎样进入场地也很重要，尤其是因为许多古迹位于私人土地上。\n伯尔承认，运气和耐心都起着作用。有时条件并不理想。“我的许多照片都是多次重返的结果，直到我拍到一开始就设想好的那张照片为止。”伯尔选择把后期处理降到最低，力求让每张照片尽可能接近她眼中所见的景象。\n伯尔会寻找能把观者吸引进画面的元素——“引导线、形状或视角，让你觉得自己是这个地方的一部分”。她说，每一幅构图都必须讲述一个故事。“我对单纯记录一个地点不感兴趣。”\n她给别人的建议是：直接开始。“去一个召唤你的地方，在那里待上一段时间，”她极力劝说道。“你不需要很多装备。如果你与那个地方建立了联系，它就会在你的照片中显现出来。每块石头都有自己的个性，有自己的能量或‘记忆’。这正是我想在照片中捕捉的东西。”",
+      "mainLine": {
+        "theme": {
+          "text": "拍古迹要用心与地方相连，拍出每块石头独有的个性（Each stone has its own personality），而不只是记录。",
+          "quote": "Each stone has its own personality"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+            "text": "伯尔在达特穆尔被古石的神秘吸引，把拍古迹当作使命。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+            "text": "拍摄前她先踩点，从各个角度看石头，并弄清怎样进场。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+            "text": "条件常不理想，她靠耐心反复重拍，并尽量少做后期。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+            "text": "她寻找能把观者带进画面的元素，要求每幅构图讲故事。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+            "text": "她劝人直接开始，与地方建立联系，拍出石头的“记忆”。"
+          }
+        ],
+        "emotion": ""
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "ls-cloze-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+          "sourceText": "Many of my photographs are the __47__ of going back multiple times until I can get the shot I __48__ in the beginning.",
+          "displayText": "Many of my photographs are the result of going back multiple times until I can get the shot I visualised in the beginning.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:47",
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:48"
+          ],
+          "translationZh": "我的许多照片都是多次重返的结果，直到我拍到一开始就设想好的那张照片为止。",
+          "analysisZh": "主干是 Many of my photographs are the result（我的许多照片是结果），of going back multiple times 说明是什么的结果：多次重返。until 引导时间状语从句，说重返要持续到拍到照片为止；the shot 后面是省略了关系词的定语从句 I visualised in the beginning，限定是她一开始就设想好的那张照片。",
+          "underlineRanges": [
+            {
+              "start": 23,
+              "end": 51,
+              "quote": "are the result of going back"
+            },
+            {
+              "start": 67,
+              "end": 91,
+              "quote": "until I can get the shot"
+            },
+            {
+              "start": 92,
+              "end": 121,
+              "quote": "I visualised in the beginning"
+            }
+          ]
+        },
+        {
+          "sentenceId": "ls-cloze-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+          "sourceText": "Searching for elements that __50__ the viewer into the scene – “leading lines, shapes, or viewpoints that make you feel part of the site” – Burr says every __51__ must tell a story.",
+          "displayText": "Searching for elements that draw the viewer into the scene – “leading lines, shapes, or viewpoints that make you feel part of the site” – Burr says every composition must tell a story.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:50",
+            "question:paper-mock-chongqing-bashu-2026-03-seventh:51"
+          ],
+          "translationZh": "伯尔会寻找能把观者吸引进画面的元素，也就是“让你觉得自己是这个地方一部分的引导线、形状或视角”；她说，每一幅构图都必须讲述一个故事。",
+          "analysisZh": "主干是 Burr says（伯尔说），says 后面省略了 that 的宾语从句 every composition must tell a story 是她说的内容。句首 Searching for elements 是现在分词短语作状语，逻辑主语是伯尔，交代她在做什么；that draw the viewer into the scene 是定语从句，修饰 elements。两个破折号之间的引语具体列出这些元素：引导线、形状或视角，其中 that make you feel part of the site 又修饰这三样东西。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 22,
+              "quote": "Searching for elements"
+            },
+            {
+              "start": 138,
+              "end": 147,
+              "quote": "Burr says"
+            },
+            {
+              "start": 148,
+              "end": 183,
+              "quote": "every composition must tell a story"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1"
+              ],
+              "start": 0,
+              "end": 99,
+              "quote": "英国摄影师贝基·伯尔第一次对古迹产生兴趣，是在 2018 年去达特穆尔旅行的时候。“站在这些石头中间，我发现自己在想象它们几千年前的样子。那种神秘感一直激励着我。”她把拍摄古迹说成是自己的一种使命。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2"
+              ],
+              "start": 100,
+              "end": 195,
+              "quote": "伯尔总是事先去每个地点看一看。她会四处走走，从各个角度观察这个地方。“有些石头从一面看和从另一面看会很不一样。”在拍摄前的探访中，弄清怎样进入场地也很重要，尤其是因为许多古迹位于私人土地上。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3"
+              ],
+              "start": 196,
+              "end": 294,
+              "quote": "伯尔承认，运气和耐心都起着作用。有时条件并不理想。“我的许多照片都是多次重返的结果，直到我拍到一开始就设想好的那张照片为止。”伯尔选择把后期处理降到最低，力求让每张照片尽可能接近她眼中所见的景象。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4"
+              ],
+              "start": 295,
+              "end": 377,
+              "quote": "伯尔会寻找能把观者吸引进画面的元素——“引导线、形状或视角，让你觉得自己是这个地方的一部分”。她说，每一幅构图都必须讲述一个故事。“我对单纯记录一个地点不感兴趣。”"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5"
+              ],
+              "start": 378,
+              "end": 499,
+              "quote": "她给别人的建议是：直接开始。“去一个召唤你的地方，在那里待上一段时间，”她极力劝说道。“你不需要很多装备。如果你与那个地方建立了联系，它就会在你的照片中显现出来。每块石头都有自己的个性，有自己的能量或‘记忆’。这正是我想在照片中捕捉的东西。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+            "text": "British photographer Beckie Burr first became interested in ancient sites during a trip to Dartmoor in 2018. “Standing among the stones, I found myself imagining how they looked thousands of years ago. That sense of mystery endlessly inspires me.” She describes photographing ancient sites as something of a calling."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+            "text": "Burr always visits each location beforehand. She’ll walk around, looking at the site from all angles. “Some stones can look very different from one side to the other.” On a pre-shoot visit, it’s also important to work out access, not least because many sites are on private land."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+            "text": "Burr admits that luck and patience play a part. Sometimes conditions will not be favorable. “Many of my photographs are the result of going back multiple times until I can get the shot I visualised in the beginning.” Choosing to keep post-processing to a minimum, Burr tries to make each image as close to how she sees the scene as possible."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+            "text": "Searching for elements that draw the viewer into the scene – “leading lines, shapes, or viewpoints that make you feel part of the site” – Burr says every composition must tell a story. “I’m not interested in simply documenting a site.”"
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+            "text": "Her advice to others is to just start. “Go to a place that calls to you and spend time there,” she urges. “You don’t need lots of gear. If you connect with the place, it will show in your photos. Each stone has its own personality, its own energy or ‘memory’. This is what I try to capture in my photos.”"
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+                "start": 152,
+                "end": 200,
+                "quote": "imagining how they looked thousands of years ago"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+                "start": 57,
+                "end": 68,
+                "quote": "想象它们几千年前的样子"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:41",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+                "start": 216,
+                "end": 223,
+                "quote": "mystery"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+                "start": 71,
+                "end": 74,
+                "quote": "神秘感"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+                "start": 223,
+                "end": 244,
+                "quote": "endlessly inspires me"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+                "start": 74,
+                "end": 80,
+                "quote": "一直激励着我"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:42",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+                "start": 308,
+                "end": 315,
+                "quote": "calling"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:1",
+                "start": 96,
+                "end": 98,
+                "quote": "使命"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 167,
+                "end": 184,
+                "quote": "a pre-shoot visit"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 57,
+                "end": 63,
+                "quote": "拍摄前的探访"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:43",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 33,
+                "end": 43,
+                "quote": "beforehand"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 4,
+                "end": 6,
+                "quote": "事先"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 135,
+                "end": 161,
+                "quote": "from one side to the other"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 39,
+                "end": 49,
+                "quote": "从一面看和从另一面看"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:44",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 94,
+                "end": 100,
+                "quote": "angles"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 25,
+                "end": 27,
+                "quote": "角度"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 259,
+                "end": 274,
+                "quote": "on private land"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 87,
+                "end": 94,
+                "quote": "位于私人土地上"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:45",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 222,
+                "end": 228,
+                "quote": "access"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:2",
+                "start": 67,
+                "end": 73,
+                "quote": "怎样进入场地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 17,
+                "end": 46,
+                "quote": "luck and patience play a part"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 5,
+                "end": 15,
+                "quote": "运气和耐心都起着作用"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:46",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 81,
+                "end": 90,
+                "quote": "favorable"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 22,
+                "end": 24,
+                "quote": "理想"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 131,
+                "end": 156,
+                "quote": "going back multiple times"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 34,
+                "end": 38,
+                "quote": "多次重返"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:47",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 124,
+                "end": 130,
+                "quote": "result"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 39,
+                "end": 41,
+                "quote": "结果"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 297,
+                "end": 319,
+                "quote": "how she sees the scene"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 89,
+                "end": 97,
+                "quote": "她眼中所见的景象"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:48",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 187,
+                "end": 197,
+                "quote": "visualised"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 51,
+                "end": 53,
+                "quote": "设想"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 217,
+                "end": 253,
+                "quote": "to keep post-processing to a minimum"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 67,
+                "end": 76,
+                "quote": "把后期处理降到最低"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:49",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 217,
+                "end": 225,
+                "quote": "Choosing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 65,
+                "end": 67,
+                "quote": "选择"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 106,
+                "end": 136,
+                "quote": "make you feel part of the site"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 30,
+                "end": 45,
+                "quote": "让你觉得自己是这个地方的一部分"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:50",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 28,
+                "end": 32,
+                "quote": "draw"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 9,
+                "end": 11,
+                "quote": "吸引"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 64,
+                "end": 100,
+                "quote": "leading lines, shapes, or viewpoints"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 20,
+                "end": 29,
+                "quote": "引导线、形状或视角"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:51",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 154,
+                "end": 165,
+                "quote": "composition"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 53,
+                "end": 55,
+                "quote": "构图"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 168,
+                "end": 180,
+                "quote": "tell a story"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 58,
+                "end": 64,
+                "quote": "讲述一个故事"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:52",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 215,
+                "end": 226,
+                "quote": "documenting"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 70,
+                "end": 72,
+                "quote": "记录"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 0,
+                "end": 20,
+                "quote": "Her advice to others"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 0,
+                "end": 7,
+                "quote": "她给别人的建议"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:53",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 99,
+                "end": 104,
+                "quote": "urges"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 37,
+                "end": 41,
+                "quote": "极力劝说"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 76,
+                "end": 92,
+                "quote": "spend time there"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 25,
+                "end": 34,
+                "quote": "在那里待上一段时间"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:54",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 143,
+                "end": 150,
+                "quote": "connect"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 61,
+                "end": 66,
+                "quote": "建立了联系"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 196,
+                "end": 230,
+                "quote": "Each stone has its own personality"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 81,
+                "end": 92,
+                "quote": "每块石头都有自己的个性"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:55",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 282,
+                "end": 289,
+                "quote": "capture"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:5",
+                "start": 114,
+                "end": 116,
+                "quote": "捕捉"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-cloze-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:47",
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:48"
+            ],
+            "selectedSentenceId": "ls-cloze-1",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 116,
+                "end": 144,
+                "quote": "are the result of going back"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 160,
+                "end": 184,
+                "quote": "until I can get the shot"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 185,
+                "end": 214,
+                "quote": "I visualised in the beginning"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:3",
+                "start": 26,
+                "end": 62,
+                "quote": "我的许多照片都是多次重返的结果，直到我拍到一开始就设想好的那张照片为止。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-cloze-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:50",
+              "question:paper-mock-chongqing-bashu-2026-03-seventh:51"
+            ],
+            "selectedSentenceId": "ls-cloze-2",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 0,
+                "end": 22,
+                "quote": "Searching for elements"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 138,
+                "end": 147,
+                "quote": "Burr says"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 148,
+                "end": 183,
+                "quote": "every composition must tell a story"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-03-seventh:cloze:4",
+                "start": 0,
+                "end": 65,
+                "quote": "伯尔会寻找能把观者吸引进画面的元素——“引导线、形状或视角，让你觉得自己是这个地方的一部分”。她说，每一幅构图都必须讲述一个故事。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:41": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:41",
+      "blankNo": 41,
+      "pos": "noun",
+      "role": "main",
+      "context": "要一个名词，概括她站在古石间遐想千年往事时的感觉，正是这种感觉让她迷上了古迹。",
+      "find": {
+        "check": "echo",
+        "text": "前句写她想象石头几千年前的样子（imagining how they looked thousands of years ago），空前的“那种感觉”（That sense of）把这份遐想概括成一个词。",
+        "quotes": [
+          "imagining how they looked thousands of years ago",
+          "That sense of"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "神秘",
+        "meaning": "千年往事的神秘感",
+        "reason": "要一个名词，概括她站在古石间遐想千年往事时的感觉，正是这种感觉让她迷上了古迹。名词看复现：前句写她想象石头几千年前的样子（imagining how they looked thousands of years ago），空前的“那种感觉”（That sense of）把这份遐想概括成一个词。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "direction",
+          "meaning": "方向；她是在想象石头几千年前的样子（how they looked thousands of years ago），引起的是遐想，不是方向感。",
+          "quote": "how they looked thousands of years ago"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "belonging",
+          "meaning": "归属感；她面对的是几千年前的古石（thousands of years ago），未知的过往引人遐想，谈不上归属。",
+          "quote": "thousands of years ago"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "achievement",
+          "meaning": "成就感；此时她只是站在石头中间（Standing among the stones）想象，还没有做成什么事。",
+          "quote": "Standing among the stones"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "That sense of",
+          "signalSide": "context-before",
+          "targetText": "That sense of mystery",
+          "relation": "“那种……感觉”（That sense of）后接名词，说的是一种感觉，这里是古石带来的神秘感。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "imagining how they looked thousands of years ago",
+          "signalSide": "context-before",
+          "relation": "“那种”（That）回指前句对千年往事的想象，空格把这份想象概括成一个名词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:42": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:42",
+      "blankNo": 42,
+      "pos": "noun",
+      "role": "main",
+      "context": "要一个名词，说她怎样看待拍古迹：古石的神秘不断激励她，拍古迹已成了她心中的使命。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "前句说这种感觉无尽地激励她（endlessly inspires me），拍古迹对她就像内心的召唤，取“天职”之义。",
+        "quotes": [
+          "endlessly inspires me"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "天职",
+        "meaning": "心中认定的使命",
+        "reason": "要一个名词，说她怎样看待拍古迹：古石的神秘不断激励她，拍古迹已成了她心中的使命。名词看语境义：前句说这种感觉无尽地激励她（endlessly inspires me），拍古迹对她就像内心的召唤，取“天职”之义。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "challenge",
+          "meaning": "挑战；古石的神秘无尽地激励她（endlessly inspires me），她把拍古迹当作热爱的事，不是要克服的难关。",
+          "quote": "endlessly inspires me"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "competition",
+          "meaning": "竞赛；她是在古石间独自遐想（Standing among the stones）后爱上拍古迹的，这是个人追求，不是与人比高低。",
+          "quote": "Standing among the stones"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "trend",
+          "meaning": "潮流；她迷上古迹源于自己去达特穆尔的一次旅行（during a trip to Dartmoor），不是追赶潮流。",
+          "quote": "during a trip to Dartmoor"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "something of a",
+          "signalSide": "context-before",
+          "targetText": "something of a calling",
+          "relation": "“算得上是一种”（something of a）后接名词，这里说拍古迹对她算得上一种使命。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "endlessly inspires me",
+          "signalSide": "context-before",
+          "relation": "古石的神秘无尽地激励她，所以她把拍古迹看作自己的使命。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:43": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:43",
+      "blankNo": 43,
+      "pos": "adverb",
+      "role": "main",
+      "context": "要一个副词，说她什么时候去看每个地点：这一段讲的是正式拍摄前的准备。",
+      "find": {
+        "check": "echo",
+        "text": "同段后文的拍摄前探访（a pre-shoot visit）复现了“事先”的意思，可见她是提前去看地点。",
+        "quotes": [
+          "a pre-shoot visit"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "事先",
+        "reason": "要一个副词，说她什么时候去看每个地点：这一段讲的是正式拍摄前的准备。副词看复现：同段后文的拍摄前探访（a pre-shoot visit）复现了“事先”的意思，可见她是提前去看地点。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "secretly",
+          "meaning": "偷偷地；后文说踩点时要弄清进入的事（it’s also important to work out），她是正当地去看，不是偷偷去。",
+          "quote": "it’s also important to work out"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "soon",
+          "meaning": "很快；后文点明这是拍摄前的探访（a pre-shoot visit），强调在拍摄之前，不是说去得快。",
+          "quote": "a pre-shoot visit"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "hurriedly",
+          "meaning": "匆忙地；她会四处走动、从各个方向观察（walk around, looking at the site），看得从容细致。",
+          "quote": "walk around, looking at the site"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "visits each location",
+          "signalSide": "context-before",
+          "targetText": "visits each location beforehand",
+          "relation": "空格修饰“去每个地点”（visits each location），说明她什么时候去。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "a pre-shoot visit",
+          "signalSide": "context-after",
+          "relation": "拍摄前的探访与“事先去看”说的是同一件事。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:44": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:44",
+      "blankNo": 44,
+      "pos": "noun",
+      "role": "detail",
+      "context": "要一个名词，说她从哪些方面观察古迹，与后句石头换一面看就不同相接。",
+      "find": {
+        "check": "echo",
+        "text": "后句说有些石头从一面换到另一面看差别很大（from one side to the other），“从所有……”（from all）后要的就是“角度”。",
+        "quotes": [
+          "from one side to the other",
+          "from all"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "角度",
+        "reason": "要一个名词，说她从哪些方面观察古迹，与后句石头换一面看就不同相接。名词看复现：后句说有些石头从一面换到另一面看差别很大（from one side to the other），“从所有……”（from all）后要的就是“角度”。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "parties",
+          "meaning": "各方；她是在场地里四处走动（walk around）观察石头，不是去听取各方的意见。",
+          "quote": "walk around"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "sources",
+          "meaning": "来源；后句说的是石头换个侧面看起来很不一样（look very different），与信息来源无关。",
+          "quote": "look very different"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "accounts",
+          "meaning": "说法；她是亲眼观察场地（looking at the site），不是听不同的人讲述。",
+          "quote": "looking at the site"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "looking at the site from all",
+          "signalSide": "context-before",
+          "targetText": "from all angles",
+          "relation": "“从所有……”（from all）后接复数名词，说从哪些方向去看这个地点。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "from one side to the other",
+          "signalSide": "context-after",
+          "relation": "从一面到另一面就是换了角度看，复现了“角度”。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:45": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:45",
+      "blankNo": 45,
+      "pos": "noun",
+      "role": "detail",
+      "context": "要一个名词，说踩点时还必须弄清的一件事，后文用地点多在私人土地上说明原因。",
+      "find": {
+        "check": "collocation",
+        "text": "“弄清”（work out）后接要弄清的事，原因是许多地点在私人土地上（on private land），要弄清的就是能不能进去。",
+        "quotes": [
+          "work out",
+          "on private land"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "进入的权利",
+        "meaning": "能否进入场地",
+        "reason": "要一个名词，说踩点时还必须弄清的一件事，后文用地点多在私人土地上说明原因。名词看搭配：“弄清”（work out）后接要弄清的事，原因是许多地点在私人土地上（on private land），要弄清的就是能不能进去。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "weather",
+          "meaning": "天气；空后的原因是许多地点在私人土地上（on private land），这关系到能否进去，与天气无关。",
+          "quote": "on private land"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "equipment",
+          "meaning": "器材；空后讲的是地点归私人所有（many sites are on private land），要解决的是进场问题，不是器材。",
+          "quote": "many sites are on private land"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "lighting",
+          "meaning": "光线；私人土地（private land）决定的是能不能进去拍，与光线好坏无关。",
+          "quote": "private land"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "work out",
+          "signalSide": "context-before",
+          "targetText": "work out access",
+          "relation": "“弄清”（work out）后接要弄清的事，这里是弄清能否进入场地。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "not least because many sites are on private land",
+          "signalSide": "context-after",
+          "relation": "许多地点在私人土地上，所以踩点时要先弄清怎样进入。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:46": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:46",
+      "blankNo": 46,
+      "pos": "adjective",
+      "role": "main",
+      "context": "要一个褒义形容词，与前面的“不”（not）合起来说条件不理想，交代她为何要靠运气和耐心。",
+      "find": {
+        "check": "affect",
+        "text": "前句说运气和耐心起作用（luck and patience play a part），后句又要多次重返（going back multiple times），条件常不如意。",
+        "quotes": [
+          "luck and patience play a part",
+          "going back multiple times"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "有利的",
+        "meaning": "适合拍摄的",
+        "reason": "要一个褒义形容词，与前面的“不”（not）合起来说条件不理想，交代她为何要靠运气和耐心。形容词看情感：前句说运气和耐心起作用（luck and patience play a part），后句又要多次重返（going back multiple times），条件常不如意。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "bad",
+          "meaning": "糟糕的；条件不糟就是条件不错，那就不必多次重返（going back multiple times）去拍。",
+          "quote": "going back multiple times"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "dangerous",
+          "meaning": "危险的；条件不危险是说安全，接不上前句要靠运气和耐心（luck and patience）的难处。",
+          "quote": "luck and patience"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "crucial",
+          "meaning": "关键的；说条件不关键，与前句强调运气起作用（play a part）相反，条件恰恰很要紧。",
+          "quote": "play a part"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "conditions will not be",
+          "signalSide": "context-before",
+          "targetText": "conditions will not be favorable",
+          "relation": "空格作“条件”（conditions）的表语，与“不”（not）连用说条件不理想。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "luck and patience play a part",
+          "signalSide": "context-before",
+          "relation": "要靠运气和耐心，说明拍摄条件常常不好。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:47": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:47",
+      "blankNo": 47,
+      "pos": "noun",
+      "role": "detail",
+      "context": "要一个名词，说她的许多照片和多次重返拍摄之间是什么关系。",
+      "find": {
+        "check": "collocation",
+        "text": "空格后接“多次重返”（going back multiple times），照片（my photographs）是这样反复拍出来的，要“结果”。",
+        "quotes": [
+          "going back multiple times",
+          "my photographs"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "结果",
+        "reason": "要一个名词，说她的许多照片和多次重返拍摄之间是什么关系。名词看搭配：空格后接“多次重返”（going back multiple times），照片（my photographs）是这样反复拍出来的，要“结果”。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "drawback",
+          "meaning": "缺点；多次重返是为了拍到想要的照片（until I can get the shot），照片是成果，不是弊端。",
+          "quote": "until I can get the shot"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "reflection",
+          "meaning": "反映；照片是靠多次重返拍出来的（going back multiple times），不是在反映重返这件事。",
+          "quote": "going back multiple times"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "sacrifice",
+          "meaning": "牺牲品；她重返正是为了拍到（get the shot）想要的照片，照片是收获，不是被牺牲的东西。",
+          "quote": "get the shot"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "of going back multiple times",
+          "signalSide": "context-after",
+          "targetText": "the result of going back multiple times",
+          "relation": "“……的结果”（the result of）后接原因，照片是多次重返拍摄的结果。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:48": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:48",
+      "blankNo": 48,
+      "pos": "verb",
+      "role": "detail",
+      "context": "要一个动词，说那张照片一开始在她那里是什么状态：还没拍到，只在脑中想好了。",
+      "find": {
+        "check": "echo",
+        "text": "一开始（in the beginning）还没拍到，后文又说照片要贴近她眼中的景象（how she sees the scene），是先在脑中构想。",
+        "quotes": [
+          "in the beginning",
+          "how she sees the scene"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "设想",
+        "meaning": "在脑中构想出",
+        "reason": "要一个动词，说那张照片一开始在她那里是什么状态：还没拍到，只在脑中想好了。动词看复现：一开始（in the beginning）还没拍到，后文又说照片要贴近她眼中的景象（how she sees the scene），是先在脑中构想。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "earned",
+          "meaning": "赢得；照片要靠多次重返才拍得到（get the shot），一开始还没得到，谈不上赢得。",
+          "quote": "get the shot"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "took",
+          "meaning": "拍下；一开始若已经拍到，就不必多次重返（going back multiple times）了。",
+          "quote": "going back multiple times"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "removed",
+          "meaning": "删除；她反复重返就是为了拍到（get the shot）这张照片，说它一开始被删掉前后矛盾。",
+          "quote": "get the shot"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the shot I",
+          "signalSide": "context-before",
+          "targetText": "the shot I visualised in the beginning",
+          "relation": "空格是修饰“那张照片”（the shot）的定语从句谓语，说她当初对这张照片做了什么。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "how she sees the scene",
+          "signalSide": "context-after",
+          "relation": "后文说照片要贴近她眼中的景象，与“脑中设想的画面”相呼应。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:49": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:49",
+      "blankNo": 49,
+      "pos": "verb",
+      "role": "detail",
+      "context": "要一个动词，说她对少做后期的态度：这是她有意为之，与力求还原所见同向。",
+      "find": {
+        "check": "collocation",
+        "text": "空后接“把后期降到最低”（to keep post-processing to a minimum），主句写她力求贴近所见（how she sees the scene），少修图是她的主动选择。",
+        "quotes": [
+          "to keep post-processing to a minimum",
+          "how she sees the scene"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "选择",
+        "meaning": "主动决定",
+        "reason": "要一个动词，说她对少做后期的态度：这是她有意为之，与力求还原所见同向。动词看搭配：空后接“把后期降到最低”（to keep post-processing to a minimum），主句写她力求贴近所见（how she sees the scene），少修图是她的主动选择。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "Failing",
+          "meaning": "未能；没能少修图就会大改照片，与她力求贴近所见（how she sees the scene）相反。",
+          "quote": "how she sees the scene"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "Refusing",
+          "meaning": "拒绝；拒绝少修图就是大量后期，与主句她力求还原所见（tries to make each image）矛盾。",
+          "quote": "tries to make each image"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "Remembering",
+          "meaning": "记得；主句写她力求（tries to make）照片贴近所见，少修图是她的取舍原则，不是靠记性。",
+          "quote": "tries to make"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "to keep post-processing to a minimum",
+          "signalSide": "context-after",
+          "targetText": "Choosing to keep post-processing to a minimum",
+          "relation": "空格后接不定式（to keep），说她决定把后期处理降到最低。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "how she sees the scene",
+          "signalSide": "context-after",
+          "relation": "她要照片接近亲眼所见，所以主动少做后期。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:50": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:50",
+      "blankNo": 50,
+      "pos": "verb",
+      "role": "detail",
+      "context": "要一个动词，说这些元素对观者起什么作用：把人带进画面。",
+      "find": {
+        "check": "collocation",
+        "text": "空后接“观者……进画面”（the viewer into the scene），破折号里又说这些元素让你觉得身处其中（make you feel part of the site）。",
+        "quotes": [
+          "the viewer into the scene",
+          "make you feel part of the site"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "吸引",
+        "meaning": "把观者带入画面",
+        "reason": "要一个动词，说这些元素对观者起什么作用：把人带进画面。动词看搭配：空后接“观者……进画面”（the viewer into the scene），破折号里又说这些元素让你觉得身处其中（make you feel part of the site）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "trick",
+          "meaning": "欺骗；破折号里说这些元素让人觉得身处其中（make you feel part of the site），是引人入景，不是骗人。",
+          "quote": "make you feel part of the site"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "release",
+          "meaning": "释放；这些元素要让人感觉成了场地的一部分（feel part of the site），是把人往里带，不是放出去。",
+          "quote": "feel part of the site"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "transform",
+          "meaning": "改变；元素要做的是让观者进入画面（into the scene），观者本身并没有被改造。",
+          "quote": "into the scene"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the viewer into the scene",
+          "signalSide": "context-after",
+          "targetText": "draw the viewer into the scene",
+          "relation": "“吸引”后接人再接“进入”（into），把人吸引进某处，这里指把观者带进画面。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "make you feel part of the site",
+          "signalSide": "context-after",
+          "relation": "让你觉得自己是场地的一部分，就是被带进了画面。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:51": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:51",
+      "blankNo": 51,
+      "pos": "noun",
+      "role": "main",
+      "context": "要一个名词，指她拍出的每一幅画面，本段落在画面要讲故事这一点上。",
+      "find": {
+        "check": "topic",
+        "text": "破折号里的引导线、形状、视角（leading lines, shapes, or viewpoints）都是构图要素，“每一个”（every）后要的是摄影的画面构图。",
+        "quotes": [
+          "leading lines, shapes, or viewpoints"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "构图",
+        "meaning": "拍出的每一幅画面",
+        "reason": "要一个名词，指她拍出的每一幅画面，本段落在画面要讲故事这一点上。名词看话题：破折号里的引导线、形状、视角（leading lines, shapes, or viewpoints）都是构图要素，“每一个”（every）后要的是摄影的画面构图。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "exhibition",
+          "meaning": "展览；她说的是取景时找的线条和形状（leading lines, shapes），讲的是每一幅画面，不是办展览。",
+          "quote": "leading lines, shapes"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "viewer",
+          "meaning": "观众；这些元素是用来吸引观者（the viewer）的，要讲故事的是画面本身，不是观众。",
+          "quote": "the viewer"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "step",
+          "meaning": "步骤；要讲故事（tell a story）的是拍出来的画面，拍摄的某一步本身讲不了故事。",
+          "quote": "tell a story"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "must tell a story",
+          "signalSide": "context-after",
+          "targetText": "every composition must tell a story",
+          "relation": "空格作“必须讲述一个故事”（must tell a story）的主语，能讲故事的是一幅幅画面。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "leading lines, shapes, or viewpoints",
+          "signalSide": "context-before",
+          "relation": "引导线、形状、视角都是构图要素，指向摄影构图。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:52": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:52",
+      "blankNo": 52,
+      "pos": "verb",
+      "role": "main",
+      "context": "要一个动词，说她不满足于对古迹只做的那件事，与前句画面要讲故事形成对比。",
+      "find": {
+        "check": "echo",
+        "text": "前句要求每幅画面讲故事（tell a story），“仅仅”（simply）说明她不屑的是只把古迹原样拍下来。",
+        "quotes": [
+          "tell a story",
+          "simply"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "记录",
+        "meaning": "原样拍下",
+        "reason": "要一个动词，说她不满足于对古迹只做的那件事，与前句画面要讲故事形成对比。动词看复现：前句要求每幅画面讲故事（tell a story），“仅仅”（simply）说明她不屑的是只把古迹原样拍下来。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "building",
+          "meaning": "建造；古迹几千年前就在那里（thousands of years ago），她是拍古迹的人，谈不上建造。",
+          "quote": "thousands of years ago"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "visiting",
+          "meaning": "参观；她每次都会事先去探访（visits each location），说自己对参观不感兴趣与此矛盾。",
+          "quote": "visits each location"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "identifying",
+          "meaning": "辨认；与讲故事（tell a story）相对的是只做记录，辨认地点与拍照讲故事构不成对照。",
+          "quote": "tell a story"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "interested in simply",
+          "signalSide": "context-before",
+          "targetText": "interested in simply documenting a site",
+          "relation": "“对……感兴趣”（interested in）后接动名词，“仅仅”（simply）说明她不满足于单纯记录。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "tell a story",
+          "signalSide": "context-before",
+          "relation": "讲故事与单纯记录正好相对。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:53": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:53",
+      "blankNo": 53,
+      "pos": "verb",
+      "role": "detail",
+      "context": "要一个说话动词，带出她劝别人的话：去召唤你的地方多待些时间。",
+      "find": {
+        "check": "echo",
+        "text": "段首说这是她给别人的建议（Her advice to others），引语又是祈使句（Go to a place），说话方式是劝告。",
+        "quotes": [
+          "Her advice to others",
+          "Go to a place"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "力劝",
+        "reason": "要一个说话动词，带出她劝别人的话：去召唤你的地方多待些时间。动词看复现：段首说这是她给别人的建议（Her advice to others），引语又是祈使句（Go to a place），说话方式是劝告。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "recalls",
+          "meaning": "回忆；引语是祈使句（Go to a place），说的是给别人的建议，不是回忆往事。",
+          "quote": "Go to a place"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "sighs",
+          "meaning": "叹气；段首说这是她给别人的建议（Her advice to others），语气积极，并不消沉。",
+          "quote": "Her advice to others"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "admits",
+          "meaning": "承认；引语是劝人去做的事（spend time there），不是她不情愿说出的事实。",
+          "quote": "spend time there"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "Go to a place that calls to you",
+          "signalSide": "context-before",
+          "targetText": "she urges",
+          "relation": "引语是祈使句，引出它的说话动词要表示劝告。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "Her advice to others",
+          "signalSide": "context-before",
+          "relation": "段首的建议与“力劝”说的是同一件事。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:54": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:54",
+      "blankNo": 54,
+      "pos": "verb",
+      "role": "main",
+      "context": "要一个动词，说人和地方之间要建立的关系，这种关系会在照片里显现出来。",
+      "find": {
+        "check": "collocation",
+        "text": "空后接“与这个地方”（with the place），前句要你在召唤你的地方多待（spend time there），要的是与地方建立联系。",
+        "quotes": [
+          "with the place",
+          "spend time there"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "建立联系",
+        "meaning": "与地方心意相通",
+        "reason": "要一个动词，说人和地方之间要建立的关系，这种关系会在照片里显现出来。动词看搭配：空后接“与这个地方”（with the place），前句要你在召唤你的地方多待（spend time there），要的是与地方建立联系。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "part",
+          "meaning": "分离，舍弃；前句要你在那个地方多待些时间（spend time there），与舍弃它相反。",
+          "quote": "spend time there"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "help",
+          "meaning": "帮助；人帮不了一个地方，前句要你去召唤你的地方（a place that calls to you），是去感受它。",
+          "quote": "a place that calls to you"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "come",
+          "meaning": "来到；后文说这会在照片里显现出来（it will show in your photos），光是来到那里显现不出什么。",
+          "quote": "it will show in your photos"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "with the place",
+          "signalSide": "context-after",
+          "targetText": "connect with the place",
+          "relation": "“建立联系”要接“与”（with），这里指人与地方心意相通。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "spend time there",
+          "signalSide": "context-before",
+          "relation": "在那里多待些时间，才能和地方建立联系。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-03-seventh:55": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-03-seventh:55",
+      "blankNo": 55,
+      "pos": "verb",
+      "role": "main",
+      "context": "要一个动词，说她在照片里怎样对待石头的个性和“记忆”，这是全文的落点。",
+      "find": {
+        "check": "collocation",
+        "text": "“这”（This）指石头的个性、能量或“记忆”（its own personality），“在我的照片里”（in my photos）说要把它留在照片中。",
+        "quotes": [
+          "its own personality",
+          "in my photos"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "捕捉",
+        "meaning": "在照片中表现出来",
+        "reason": "要一个动词，说她在照片里怎样对待石头的个性和“记忆”，这是全文的落点。动词看搭配：“这”（This）指石头的个性、能量或“记忆”（its own personality），“在我的照片里”（in my photos）说要把它留在照片中。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "make",
+          "meaning": "制造；石头的个性和记忆是它本来就有的（its own personality），不是她造出来的。",
+          "quote": "its own personality"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "avoid",
+          "meaning": "避开；她正是要在照片里（in my photos）呈现石头的个性，避开与全文的追求相反。",
+          "quote": "in my photos"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "evaluate",
+          "meaning": "评价；她是用照片把石头的个性留下来（Each stone has its own personality），不是去评判石头。",
+          "quote": "Each stone has its own personality"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "in my photos",
+          "signalSide": "context-after",
+          "targetText": "capture in my photos",
+          "relation": "“在我的照片里”（in my photos）说明要把东西留在照片中，即捕捉。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "Each stone has its own personality",
+          "signalSide": "context-before",
+          "relation": "“这”（This）回指石头的个性和记忆，这正是她要在照片中捕捉的东西。"
+        }
+      ]
+    }
+  }
+}

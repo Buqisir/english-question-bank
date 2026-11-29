@@ -1,0 +1,201 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: What Skimmy had said made a lot of sense. I had been trying to play like the big kids, crashing into them as if I were as tall as my famous name. No wonder I kept ending up in her room. But Skimmy was right: I was small, and small meant quick. That week, I practiced every day after school. I ran sprints, dribbled the ball around cones in our driveway and learned to stop and turn in a flash. I had a new plan: stay away from the biggest kid and use my speed instead.\n\nParagraph 2: The next Saturday, I stepped onto the court with a different plan. This time, I didn’t rush at anyone. I waited near the sideline, and the moment the other team made a bad pass, I darted in and stole the ball. Before anyone could catch me, I had laid it in. My teammates cheered. Even Louis looked surprised and shouted, “Nice steal, Shaq!” I did it again and again, doing my part for the team at last. After the game, I went to the nurse’s room, not with a bloody nose but with a big smile. “You were a meteor!” Skimmy laughed. That evening, when Dad asked if I had fun, I didn’t have to lie.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写要动笔的是个子矮小、和篮球明星同名的“我”，指点“我”的护士 Skimmy，以及总嫌“我”太小的队长 Louis。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "“我”用第一人称、一般过去时回忆；句子不长，以叙述为主，只在关键处放短的直接引语（Louis 一句冷话、Skimmy 一段劝告）。续写照样用“我”讲、用过去时，只在转折处留一两句短对话。"
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在 Skimmy 的一连串问句上：“我”一直靠硬拼弥补个子小，结果总受伤、坐冷板凳，还对爸爸撒谎。续写要交代“我”怎样听进她的话、改用速度打球，真正为球队出力。",
+          "evidence": [
+            "Why don’t you take advantage of what you are?"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Shaquille O’Neal（“我”）",
+          "role": "9 到 11 岁组里个子矮小的男孩，叙述者",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "想为球队出力，而不是一直坐在场边看。",
+              "evidence": "my heart aching to do my part for the team"
+            },
+            {
+              "label": "表现",
+              "text": "想靠拼命防守弥补球技，结果总流鼻血。",
+              "evidence": "I tried to make up for my poor skills by being really aggressive."
+            },
+            {
+              "label": "此刻",
+              "text": "刚被 Skimmy 点出自己的长处是快。",
+              "evidence": "I watch you – you are fast."
+            }
+          ]
+        },
+        {
+          "name": "Skimmy",
+          "role": "俱乐部的越南裔护士，不懂篮球，却一直在看“我”打球",
+          "lines": [
+            {
+              "label": "性格",
+              "text": "和善，爱笑。",
+              "evidence": "she was nice and had a pretty smile"
+            },
+            {
+              "label": "表现",
+              "text": "细心观察，直接指出“我”打法的问题。",
+              "evidence": "I watch you play. You always get hurt."
+            }
+          ]
+        },
+        {
+          "name": "Louis",
+          "role": "挑人的队长",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "总嫌“我”个子小，说话冷冰冰。",
+              "evidence": "“He’s too small!” Louis, a team captain, would say coldly"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "You are speedier than a meteor.",
+          "use": "第 1 段“我”回想这句话，认定自己的长处是快，据此苦练速度；第 2 段结尾 Skimmy 用 meteor 夸“我”，前后呼应。"
+        },
+        {
+          "sourceQuote": "ended up with a bloody nose",
+          "use": "第 1 段用流鼻血反思硬拼的代价；第 2 段赛后“我”去护士室不是因为受伤，而是带着笑去报喜。"
+        },
+        {
+          "sourceQuote": "then lie to my dad about having fun",
+          "use": "第 2 段结尾爸爸问“我”玩得开不开心，“我”不必再撒谎，收住原文这条线。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "“我”明白硬拼行不通、自己的长处是快，一周苦练速度并定下新打法；周六比赛里靠抢断和快攻为球队得分，得到队友和 Louis 的认可，回家也不必再对爸爸撒谎。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "从 Skimmy 的话写起，写“我”想通了什么；第二段首句说“我”带着 a different plan 上场，所以第一段结束前新打法必须已经成形。比赛本身留给第二段。",
+          "draft": "“我”反思硬拼只换来流鼻血，认定小个子的长处是快；那一周每天放学练冲刺、运球和急停转身，并定下新计划：不再硬碰大个子，改用速度。",
+          "bridgeQuote": "with a different plan",
+          "bridge": "第一段结束时，“我”的新计划是什么，又是怎样练出来的？"
+        },
+        {
+          "paragraph": 2,
+          "must": "写下一个周六“我”按新计划打球的过程和结果，让原文“总受伤、只能在场边看”的问题有个交代。",
+          "draft": "开场“我”不再冲向别人，等对方传球失误时抢断、快攻上篮；队友欢呼，Louis 也夸“我”；赛后“我”笑着去护士室，Skimmy 叫“我”流星；晚上爸爸问起，“我”不用再撒谎。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: What Skimmy had said made a lot of sense. I had been trying to play like the big kids, crashing into them as if I were as tall as my famous name. No wonder I kept ending up in her room. But Skimmy was right: I was small, and small meant quick. That week, I practiced every day after school. I ran sprints, dribbled the ball around cones in our driveway and learned to stop and turn in a flash. I had a new plan: stay away from the biggest kid and use my speed instead.\n\nParagraph 2: The next Saturday, I stepped onto the court with a different plan. This time, I didn’t rush at anyone. I waited near the sideline, and the moment the other team made a bad pass, I darted in and stole the ball. Before anyone could catch me, I had laid it in. My teammates cheered. Even Louis looked surprised and shouted, “Nice steal, Shaq!” I did it again and again, doing my part for the team at last. After the game, I went to the nurse’s room, not with a bloody nose but with a big smile. “You were a meteor!” Skimmy laughed. That evening, when Dad asked if I had fun, I didn’t have to lie.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "把 Skimmy 的话变成“我”自己的认识，再写一周的练习，最后亮出第二段要用的新计划。",
+          "items": [
+            {
+              "quote": "crashing into them as if I were as tall as my famous name",
+              "explain": "先回头说清旧打法错在哪：把名字当成了身高去硬撞。as if 后用 were，表示“好像”而事实并非如此，也顺手接上原文名字的梗。"
+            },
+            {
+              "quote": "But Skimmy was right: I was small, and small meant quick.",
+              "explain": "把 Skimmy 的问句转成“我”的结论，“小”从短处变成长处，这是全篇的转折点。句子短，像孩子突然想通。"
+            },
+            {
+              "quote": "dribbled the ball around cones in our driveway",
+              "explain": "用看得见的练习动作写改变，而不是只说“我努力练习”；正好补原文里“运球都会掉球”的短板。"
+            },
+            {
+              "quote": "I had a new plan: stay away from the biggest kid and use my speed instead.",
+              "explain": "第一段收在计划上，第二段首句的 a different plan 才有着落；the biggest kid 回扣原文“我”总去防最大个子。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "让新计划在比赛里真正用上，再把原文的几条线（受伤、Louis、Skimmy、爸爸）一一收住。",
+          "items": [
+            {
+              "quote": "the moment the other team made a bad pass, I darted in and stole the ball",
+              "explain": "写出“等机会—冲上去—抢到球”的过程，速度这个长处落到了具体动作上，而不是一句“我打得很好”。"
+            },
+            {
+              "quote": "Even Louis looked surprised and shouted, “Nice steal, Shaq!”",
+              "explain": "让原文里嫌弃“我”的人来作反应，比写“大家都佩服我”更有分量；Even 点出变化有多大。"
+            },
+            {
+              "quote": "not with a bloody nose but with a big smile",
+              "explain": "用 not…but… 对比，同一个护士室，原因从受伤变成报喜，回收原文流鼻血的细节。"
+            },
+            {
+              "quote": "when Dad asked if I had fun, I didn’t have to lie",
+              "explain": "结尾落在一件具体的小事上，回应原文对爸爸撒谎，不用再讲大道理。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "darted in and stole the ball",
+          "function": "dart 写小个子突然、飞快地冲出去，比 ran 更准，正好体现“快”的打法。"
+        },
+        {
+          "expression": "the moment …",
+          "function": "表示“一……就……”，写出抓住对方失误的那一瞬间。"
+        },
+        {
+          "expression": "not with … but with …",
+          "function": "用对比写前后变化，一句话同时交代旧问题和新结果。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第一段就写比赛、抢断甚至赢球",
+          "why": "第二段首句 “The next Saturday, I stepped onto the court” 说明比赛在第二段才开始，第一段只能写想通和练习。"
+        },
+        {
+          "pitfall": "让“我”突然长高，或靠 Louis、新教练出手帮忙",
+          "why": "Skimmy 指出的办法是用速度，问题要靠“我”自己改变打法解决；让别人推动转折，就成了天降的帮助。"
+        },
+        {
+          "pitfall": "结尾写成“我们拿了冠军”“只要努力就能成功”这类口号",
+          "why": "原文的问题是“我”只能坐在场边、总受伤、对爸爸撒谎，结尾落在这些具体的事上才算收住。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: What Skimmy had said made a lot of sense. For years I had tried to play like the boy I was named after, throwing my small body at kids twice my size. All it had earned me was a seat on the bench and a dozen trips to her room. I couldn’t grow taller overnight, but I could get faster. So every afternoon that week, I ran sprints in the park until my legs burned. I set up old paint cans in our driveway and dribbled through them, low and quick, again and again. By Thursday, the ball stayed close to my hand even at full speed. Lying in bed on Friday night, I went over my plan one more time: forget the biggest kid, find the open space and beat everyone to it.\n\nParagraph 2: The next Saturday, I stepped onto the court with a different plan. Instead of charging at the tallest player, I hung back and watched the ball. Halfway through the first quarter, a lazy pass floated across the court. I shot forward, snatched it and was gone before anyone turned around. My layup rolled around the rim and dropped in. The bench went wild. After my third steal, Louis jogged over, gave me a high five and said, “Keep doing that.” I did, and for once I was doing my part instead of watching from the sidelines. After the final whistle, I only poked my head into the nurse’s room. “No blood today,” I announced. She gave me her pretty smile and said, “I told you. A meteor.” On the drive home, Dad asked whether I had enjoyed the game, and this time the answer was true.",
+      "beyondStandard": [
+        {
+          "quote": "All it had earned me was a seat on the bench and a dozen trips to her room.",
+          "explain": "把“硬拼没好处”写成两个具体结果，a dozen trips 呼应原文的第十二次流鼻血，比标准版更贴原文细节。"
+        },
+        {
+          "quote": "Lying in bed on Friday night, I went over my plan one more time",
+          "explain": "用睡前在心里过一遍计划写紧张和决心，不用直接说“我很紧张”，也自然交出第二段要用的计划。"
+        },
+        {
+          "quote": "this time the answer was true",
+          "explain": "不直说“我不再撒谎”，让读者自己对照原文的 lie to my dad，结尾更含蓄，口吻也更像原文的叙述者。"
+        }
+      ]
+    }
+  }
+}
