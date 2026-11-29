@@ -28,11 +28,13 @@ export async function reuseSealedOcrConfirmation({ paperId, paperDir, proofreadI
         || status.revisions.some(item => !item || item.paperId !== paperId
           || typeof item.id !== 'string' || !item.id || typeof item.state !== 'string'
           || !['ocr', 'candidate'].includes(item.reviewKind))) unknown()
-      const latest = status.revisions.find(item => item.id === status.latestRevisionId)
-      if (status.revisions.length
+      const revisions = status.revisions.filter(item => !(item.voidedUpload && item.state === 'superseded'
+        && item.finalizedAt === null && item.id !== status.latestRevisionId))
+      const latest = revisions.find(item => item.id === status.latestRevisionId)
+      if (revisions.length
         ? !latest || status.latest?.id !== latest.id || status.latest?.reviewKind !== latest.reviewKind
         : status.latestRevisionId !== null || status.latest !== null) unknown()
-      const ocr = status.revisions.find(item => item.reviewKind === 'ocr')
+      const ocr = revisions.find(item => item.reviewKind === 'ocr')
       if (ocr) {
         if (ocr.state === 'approved') stop('SEALED_OCR_PULL_REQUIRED',
           `远端已有 approved OCR ${ocr.id}，停止上传。先运行 node scripts/import-pipeline/review.mjs pull-ocr-confirmation ${paperId} --revision ${ocr.id}，再续跑。`)

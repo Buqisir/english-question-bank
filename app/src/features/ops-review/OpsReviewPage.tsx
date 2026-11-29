@@ -286,7 +286,8 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
     void request<ReviewDetail>(endpoint(latest), { signal: controller.signal }).then(detail => {
       if (controller.signal.aborted) return
       const revision = detail.paperId === route.paperId && detail.revisions.find(item =>
-        item.id === route.revisionId && item.reviewKind === 'candidate' && item.state !== 'uploading')
+        item.id === route.revisionId && item.reviewKind === 'candidate' && item.state !== 'uploading'
+        && item.finalizedAt && !item.voidedUpload)
       if (!revision) throw new Error('找不到链接中的审卷版本。')
       setPinned({
         ...latest, paperName: detail.paperName, latestRevisionId: revision.id, revisionNumber: revision.revisionNumber,
@@ -603,7 +604,7 @@ function ReviewHistory({ paper, answerChanges }: { paper: ReviewPaper; answerCha
     <AnswerCorrectionSummary changes={answerChanges} />
     <h3>版本历史</h3>
     {detail.revisions.length ? <ul>{detail.revisions.map(revision => <li key={revision.id}>
-      R{revision.revisionNumber} · {stateName(revision.state)} · <time dateTime={revision.createdAt}>
+      R{revision.revisionNumber} · {stateName(revision.voidedUpload ? 'voided' : revision.state)} · <time dateTime={revision.createdAt}>
         {new Date(revision.createdAt).toLocaleDateString('zh-CN')}
       </time>
     </li>)}</ul> : <p>暂无记录</p>}

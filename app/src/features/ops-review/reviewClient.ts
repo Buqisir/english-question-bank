@@ -41,13 +41,14 @@ export type ReviewDetail = {
   revisions: {
     id: string; revisionNumber: number; state: string; createdAt: string
     reviewKind: string; bundleDigest: string; rendererBuildId: string
+    finalizedAt: string | null; voidedUpload?: { reason: string; actor: string; at: string }
   }[]
 }
 
 export const stateLabels: Record<string, string> = {
   awaiting_review: '待审核', changes_requested: '待修改', approved: '已批准',
   publishing: '发布中', published: '已发布', failed: '发布失败',
-  uploading: '上传中', superseded: '已替换',
+  uploading: '上传中', superseded: '已替换', voided: '已作废',
 }
 export const issueLabels: Record<string, string> = {
   open: '待 Agent 修改', fixed_pending_review: 'Agent 已修改，请查看新版后确认',

@@ -257,6 +257,7 @@ try {
   const voidPaper = 'paper-void-upload'
   const abandoned = (await create(manifest('ocr', voidPaper))).revision
   await upload(abandoned)
+  assert.equal(store.listPapers().find(row => row.paperId === voidPaper).state, 'uploading')
   const voidRoute = `/api/import-agent-reviews/revisions/${abandoned.id}/void-upload`
   assert.equal((await call('GET', voidRoute)).body.bundleDigest, abandoned.bundleDigest)
   const voided = await call('POST', voidRoute, undefined, { reason: 'lost bundle' })
@@ -267,6 +268,7 @@ try {
   assert.deepEqual((await call('POST', voidRoute, undefined, { reason: 'retry' })).body, voided.body)
   assert.deepEqual(readFileSync(destination(abandoned, json)), jsonBytes)
   assert.throws(() => store.finalizeRevision(abandoned.id), { code: 'IMPORT_REVIEW_UPLOAD_VOIDED' })
+  assert.equal(store.listPapers().find(row => row.paperId === voidPaper).state, 'voided')
   const afterVoid = store.agentPaperStatus(voidPaper)
   assert.equal(afterVoid.revisions[0].state, 'superseded')
   assert.deepEqual(afterVoid.revisions[0].voidedUpload, receipt)
@@ -287,6 +289,16 @@ try {
   blocked.prepare("UPDATE import_review_revisions SET state = 'uploading' WHERE id = ?").run(fresh.id)
   rejectVoid(fresh.id) // published receipt alone prevents voiding
   blocked.close()
+  const oldDb = new DatabaseSync(dbPath)
+  oldDb.exec('ALTER TABLE import_review_revisions DROP COLUMN void_receipt_json')
+  let reserved = true
+  const deferred = createImportReviewStore({ dbPath, filesRoot, rendererBuildId: 'test',
+    initializeSchema: () => !reserved })
+  deferred.getRevision(fresh.id)
+  assert(!oldDb.prepare('PRAGMA table_info(import_review_revisions)').all().some(row => row.name === 'void_receipt_json'))
+  reserved = false
+  assert(deferred.createRevision(manifest()).created)
+  oldDb.close()
   const pendingInput = manifest()
   const pending = await create(pendingInput, {})
   const failedPut = await call('PUT', `/api/import-agent-reviews/revisions/${pending.revision.id}/files?path=${file.path}`,

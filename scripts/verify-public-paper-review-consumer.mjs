@@ -5,6 +5,7 @@ import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { publicPaperReviewDetail } from '../server/import-review/importReviewRoutes.mjs'
+import { createServer as createVite } from '../app/node_modules/vite/dist/node/index.js'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
 
 const sourceDigest = `sha256:${'1'.repeat(64)}`
@@ -33,7 +34,8 @@ const publicProjection = {
 const baseDetail = {
   paperId: 'public-paper', paperName: '公开卷审核 fixture', latestRevisionId: 'revision-public',
   latest: { id: 'revision-public', revisionNumber: 1, state: 'awaiting_review', bundleDigest: summaryDigest },
-  revisions: [], issues: [], issueMessages: [], files: [], visibleStructure: [], sourceVisuals: [],
+  revisions: [{ id: 'revision-void', revisionNumber: 2, reviewKind: 'candidate', state: 'superseded',
+    createdAt: '2026-11-29', finalizedAt: null, voidedUpload: { reason: 'lost' } }], issues: [], issueMessages: [], files: [], visibleStructure: [], sourceVisuals: [],
   mediaDerivations: [], mediaConfirmations: [], promotion: null, rendererStale: false, unresolvedCount: 0,
   compatibility: { result: 'equal', pending: false, reasonCode: 'CONTENT_EQUAL' },
 }
@@ -77,6 +79,7 @@ const server = createServer((request, response) => {
     rendererStale: false, unresolvedCount: 0, promotionState: null,
     compatibility: { result: 'equal', pending: false, reasonCode: 'CONTENT_EQUAL' },
   }] }))
+  if (url.pathname.endsWith('/answer-corrections')) return send(200, 'application/json', JSON.stringify({ corrections: [] }))
   if (url.pathname.startsWith('/api/import-reviews/papers/')) return send(200, 'application/json', JSON.stringify(mode === 'public' ? projected : oldDetail))
   if (url.pathname.includes('/pagination')) return send(200, 'application/json', JSON.stringify({ editions: [] }))
   if (url.searchParams.get('view') === 'paper-browse') return send(200, 'text/html', '<p tabindex="-1" data-canonical-block-id="paragraph:reading-a:1">A source paragraph visible beside its summary.</p>')
@@ -110,6 +113,27 @@ try {
   assert.equal(await page.locator('iframe, [role="tab"], .approval-check').count(), 0)
   assert.equal(await page.getByRole('link', { name: '前往发布' }).getAttribute('href'),
     '/?view=ops-review&paper=old-analyzed&rev=revision-public')
+  const vite = await createVite({ root: path.resolve(import.meta.dirname, '../app'),
+    server: { host: '127.0.0.1', port: 0, proxy: { '/api': origin } } })
+  try {
+    await vite.listen()
+    const review = `${vite.resolvedUrls.local[0]}?view=ops-review&paper=old-analyzed&rev=`
+    await page.goto(`${review}revision-void`)
+    await page.getByText('找不到链接中的审卷版本。').waitFor()
+    assert.equal(await page.getByRole('navigation', { name: '预览内容' }).count(), 0)
+    await page.goto(`${review}revision-public`)
+    await page.getByRole('button', { name: '改动摘要' }).click()
+    await page.getByRole('listitem').filter({ hasText: 'R2 · 已作废' }).waitFor()
+  } finally { await vite.close() }
+  await page.route('**/api/auth/me', route => route.fulfill({ json: { authRequired: true,
+    user: { username: 'fixture-import', role: 'member', accountKind: 'import_agent' } } }))
+  await page.route('**/api/import-agent-reviews**', async route => {
+    const response = await route.fetch({ url: route.request().url().replace('/import-agent-reviews', '/import-reviews') })
+    await route.fulfill({ response })
+  })
+  await page.goto(`${origin}/ops/`)
+  await page.getByText('版本记录', { exact: true }).click()
+  await page.locator('.revision-list').getByText('已作废', { exact: true }).waitFor()
 } finally {
   await browser.close()
   await new Promise((resolve) => server.close(resolve))

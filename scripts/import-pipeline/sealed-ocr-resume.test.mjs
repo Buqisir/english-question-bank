@@ -39,6 +39,11 @@ test('sealed OCR resumes an interrupted fast step using only exact approved remo
     status = { paperId, revisions: [], latest: null, latestRevisionId: null }
     assert.deepEqual(await run(), { reused: false }, 'fresh OCR retains the existing upload path')
     assert.equal(gets.length, 1, 'first upload requires an authoritative remote absence check')
+    const voided = { ...revision, id: 'voided', state: 'superseded', finalizedAt: null, voidedUpload: { reason: 'lost' } }
+    status.revisions.push(voided)
+    assert.deepEqual(await run(), { reused: false })
+    status = { paperId, revisions: [voided, revision], latest: revision, latestRevisionId: revision.id }
+    await assert.rejects(run, { code: 'SEALED_OCR_PULL_REQUIRED' })
     status = { revisions: [revision] }
     gets = []
     install()

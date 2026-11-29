@@ -869,15 +869,19 @@ export function createImportReviewStore({
 }) {
   if (!Number.isInteger(busyTimeoutMs) || busyTimeoutMs < 0 || busyTimeoutMs > 5000) throw new Error('Invalid Review busy timeout')
   assertPaperStorageMounted([filesRoot])
-  if (initializeSchema) {
+  let schemaInitialized = false
+  function initializeWhenAvailable() {
+    if (schemaInitialized || !(typeof initializeSchema === 'function' ? initializeSchema() : initializeSchema)) return
     mkdirSync(path.dirname(dbPath), { recursive: true })
     mkdirSync(filesRoot, { recursive: true })
     const initialize = new DatabaseSync(dbPath)
     try {
       initialize.exec(`PRAGMA busy_timeout=${busyTimeoutMs}`)
       ensureShape(initialize)
+      schemaInitialized = true
     } finally { initialize.close() }
   }
+  initializeWhenAvailable()
   const projectionCache = new Map()
   const paperListMetadataCache = new Map()
   const targetBuild = reviewBuildIdentityProvider()
@@ -955,6 +959,7 @@ export function createImportReviewStore({
 
   function withDb(write, callback) {
     if (write) assertPaperStorageMounted([filesRoot])
+    initializeWhenAvailable()
     const db = new DatabaseSync(dbPath, { readOnly: !write })
     db.exec('PRAGMA foreign_keys = ON')
     db.exec(`PRAGMA busy_timeout=${busyTimeoutMs}`)
@@ -1688,7 +1693,9 @@ export function createImportReviewStore({
     return withDb(false, (db) => {
       const rows = db.prepare(`
       SELECT p.paper_id, p.paper_name, p.latest_revision_id, p.updated_at,
-             r.revision_number, r.state, r.bundle_digest, r.manifest_json,
+             r.revision_number, COALESCE(r.state, CASE WHEN EXISTS (
+               SELECT 1 FROM import_review_revisions u WHERE u.paper_id = p.paper_id AND u.state = 'uploading'
+             ) THEN 'uploading' ELSE 'voided' END) AS state, r.bundle_digest, r.manifest_json,
              r.approval_receipt_json, r.renderer_build_id, v.sealed_publication_manifest_digest,
              ${includeMetadata ? `v.payload_digest AS preview_digest,
              EXISTS (SELECT 1 FROM import_review_promotions pr
@@ -1730,7 +1737,7 @@ export function createImportReviewStore({
         paperName: row.paper_name,
         latestRevisionId: row.latest_revision_id,
         revisionNumber: row.revision_number,
-        state: row.state || 'uploading',
+        state: row.state,
         reviewKind: kind,
         bundleDigest: row.bundle_digest,
         hasTeachingAnalyses: Boolean(manifest.analysisDigest),

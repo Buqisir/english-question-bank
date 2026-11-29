@@ -99,7 +99,7 @@ function getImportReviewStore() {
       busyTimeoutMs: 0,
       // An accepted executor can outlive this API. Its Review transaction must
       // not be blocked by re-running DDL during restart.
-      initializeSchema: inspectPromotionReservation().state === 'missing',
+      initializeSchema: () => inspectPromotionReservation().state === 'missing',
     })
   }
   return importReviewStore

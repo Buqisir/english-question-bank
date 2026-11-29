@@ -1451,7 +1451,7 @@ try {
   const evidence = { schemaVersion: 'preprocessing-handoff-evidence-v1',
     paperId: projection.paperId, sourceDigest: projection.sourceDigest, candidateDigest: projection.candidateDigest }
   const reviewStatus = { paperId: projection.paperId, revisions: [{ id: 'rev-current',
-    paperId: projection.paperId, reviewKind: 'candidate', state: 'awaiting_review',
+    paperId: projection.paperId, reviewKind: 'candidate', state: 'awaiting_review', finalizedAt: new Date().toISOString(),
     sourceDigest: projection.sourceDigest, candidateDigest: projection.candidateDigest }] }
   const render = (value, status = reviewStatus) => buildPreprocessingReport(projection, value, {
     baseDirectory: reportDir, reviewStatus: status,
@@ -1555,7 +1555,8 @@ try {
     'matching caller-supplied revision strings do not prove a current Candidate binding')
   assert.throws(() => render({ ...fourEvidence, screen }, null), /Screen revision/)
   for (const change of [{ sourceDigest: 'stale-source' }, { candidateDigest: 'stale-candidate' },
-    { paperId: 'paper-other' }, { reviewKind: 'ocr' }, { state: 'uploading' }]) {
+    { paperId: 'paper-other' }, { reviewKind: 'ocr' }, { state: 'uploading' },
+    { state: 'superseded', finalizedAt: null }, { state: 'superseded', voidedUpload: { reason: 'lost' } }]) {
     assert.throws(() => render({ ...fourEvidence, screen }, { ...reviewStatus,
       revisions: [{ ...reviewStatus.revisions[0], ...change }] }), /Screen revision/)
   }

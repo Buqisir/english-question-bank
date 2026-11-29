@@ -38,6 +38,7 @@ const stateLabels = {
   published: '已上线',
   failed: '上线失败',
   superseded: '旧版本',
+  voided: '已作废',
   open: '待处理',
   fixed_pending_review: '待验证',
   closed: '已关闭',
@@ -191,7 +192,7 @@ function revisionsHtml() {
     <li class="revision-item">
       <div class="revision-line">
         <strong>${revision.reviewKind === 'ocr' ? 'OCR ' : ''}R${escapeHtml(revision.revisionNumber)}</strong>
-        ${status(revision.state, revision.reviewKind === 'ocr' && revision.state === 'approved' ? 'OCR 已确认' : null)}
+        ${status(revision.voidedUpload ? 'voided' : revision.state, revision.reviewKind === 'ocr' && revision.state === 'approved' ? 'OCR 已确认' : null)}
         <span class="timestamp">${escapeHtml(formatTime(revision.finalizedAt || revision.createdAt))}</span>
       </div>
       <div class="digest" title="${escapeHtml(revision.bundleDigest)}">${escapeHtml(shortDigest(revision.bundleDigest))}</div>

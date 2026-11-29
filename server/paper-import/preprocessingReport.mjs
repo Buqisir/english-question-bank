@@ -133,7 +133,7 @@ export function buildPreprocessingReport(projection, evidence, { baseDirectory =
       const revisions = reviewStatus?.revisions?.filter(revision => revision.id === evidence.screen.revisionId) || []
       const revision = revisions[0]
       if (reviewStatus?.paperId !== projection.paperId || revisions.length !== 1
-        || revision.reviewKind !== 'candidate'
+        || revision.reviewKind !== 'candidate' || !revision.finalizedAt || revision.voidedUpload
         || !['awaiting_review', 'changes_requested', 'approved', 'superseded'].includes(revision.state)
         || ['paperId', 'sourceDigest', 'candidateDigest'].some(key => revision[key] !== projection[key])) {
         fail('Screen revision must resolve to the exact current paper/source/Candidate in Review')
