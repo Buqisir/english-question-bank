@@ -1173,6 +1173,27 @@ async function verifyDictationDownloads(page) {
   download = await downloadPromise
   assert.equal(download.suggestedFilename(), '固定生词组 15 词-全套资料.zip')
   pass('下载菜单可导出四类单份资料与完整 ZIP；练字纸默认按原序选前10词并以实际题数命名')
+
+  await page.evaluate(() => {
+    window.__savedMaterials = []
+    window.showSaveFilePicker = async ({ suggestedName }) => ({
+      createWritable: async () => ({
+        write: async (blob) => window.__savedMaterials.push({ suggestedName, size: blob.size, type: blob.type }),
+        close: async () => {},
+      }),
+    })
+  })
+  for (const kind of ['answer', 'bundle']) {
+    await page.getByRole('button', { name: '下载资料', exact: true }).click()
+    await page.getByLabel('下载内容').selectOption(kind)
+    await page.getByRole('button', { name: '另存为…', exact: true }).click()
+    const extension = kind === 'bundle' ? '.zip' : '.pdf'
+    await page.waitForFunction((suffix) => window.__savedMaterials.some((item) => item.suggestedName.endsWith(suffix)), extension)
+  }
+  const saved = await page.evaluate(() => window.__savedMaterials)
+  assert.deepEqual(saved.map((item) => item.type), ['application/pdf', 'application/zip'])
+  assert.ok(saved.every((item) => item.size > 0))
+  pass('生词组按选中的资料另存为，原生保存目标分别收到教师答案 PDF 和全套 ZIP')
 }
 
 async function verifyHandwritingPrint(page, count, expectedPages, mode = 'standard') {
