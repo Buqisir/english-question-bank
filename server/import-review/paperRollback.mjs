@@ -29,7 +29,7 @@ function recordedVersion(db, paperId, versionName) {
     version_name AS versionName FROM canonical_paper_publications WHERE paper_id = ? AND version_name = ?`).get(paperId, versionName)
 }
 
-function evidence(db, config, { paperId, expectedVersion, targetVersion }) {
+function evidence(db, config, { paperId, expectedVersion, targetVersion }, { admission = false } = {}) {
   const dir = path.join(config.paperAssetsDir, paperId)
   const json = file => JSON.parse(readFileSync(path.join(dir, file), 'utf8'))
   let current, latest, journal
@@ -40,11 +40,12 @@ function evidence(db, config, { paperId, expectedVersion, targetVersion }) {
       return { status: 'unknown', journal, reason: 'AMBIGUOUS_CURRENT_PUBLICATION' }
     }
     current = getCurrentCanonicalPublication(db, paperId)
-    if (current?.visibility !== 'public') return { status: 'unknown', reason: 'ROLLBACK_CURRENT_NOT_PUBLIC' }
     const target = db.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id = ? AND version_name = ?')
       .get(paperId, targetVersion)
-    if (target && Object.hasOwn(target, 'visibility') && target.visibility !== 'public') {
-      return { status: 'unknown', reason: 'ROLLBACK_TARGET_NOT_PUBLIC' }
+    const nonPublicRole = current?.visibility !== 'public' ? 'CURRENT'
+      : target && Object.hasOwn(target, 'visibility') && target.visibility !== 'public' ? 'TARGET' : null
+    if (nonPublicRole && !admission) {
+      return { status: 'unknown', reason: `ROLLBACK_${nonPublicRole}_NOT_PUBLIC` }
     }
     latest = json('latest/canonical-paper-publication-ref-v1.json')
     const asset = json('latest/paper-asset.json')
@@ -52,9 +53,10 @@ function evidence(db, config, { paperId, expectedVersion, targetVersion }) {
       && current.publicationDigest === latest.publicationDigest && current.sourceAssetVersion === latest.sourceAssetVersion
       && Number(asset.paper?.assetVersion) === current.sourceAssetVersion) {
       if (current.versionName === expectedVersion && journal === undefined) {
-        return { status: 'not_committed', current, latest, journal: null }
+        return { status: 'not_committed', current, latest, journal: null,
+          ...(nonPublicRole && { reason: `CANONICAL_PUBLICATION_ROLLBACK_${nonPublicRole}_NOT_PUBLIC` }) }
       }
-      if (current.versionName === targetVersion && (journal === undefined ||
+      if (!nonPublicRole && current.versionName === targetVersion && (journal === undefined ||
         (journal?.schemaVersion === 'paper-import-latest-swap-v1' && journal.operation === 'rollback'
           && journal.phase === 'latest_prepared' && journal.targetVersion === targetVersion && journal.hadLatest === true
           && isRollbackBackupName(journal.previousLatest)
@@ -97,16 +99,20 @@ export function createPaperRollbackService(config, { canStart, afterPublish }) {
         if (reviewCompatibilityBusy() || !canStart()) throw busy()
         db = openPromotionBank(config, { readOnly: false })
         const request = { paperId, expectedVersion, targetVersion }
-        const before = evidence(db, config, request)
+        const before = evidence(db, config, request, { admission: true })
         if (before.status !== 'not_committed') throw Object.assign(new Error('Rollback precondition failed: check current, latest and journal'), { status: 409 })
         const slot = reservePromotionSlot(leader.lease, { operationId, dbIdentity: config.reviewDbPath,
           releaseIdentity: config.releaseIdentity, rollback: request })
         if (!slot) throw busy()
-        let failure
-        try {
-          rollbackPaperImportPublication({ db, paperId, paperAssetsDir: config.paperAssetsDir, versionName: targetVersion, expectedVersion })
-        } catch (error) { failure = error }
-        const result = { ...request, operationId, ...evidence(db, config, request),
+        let observed = before, failure
+        // Record a proven admission refusal without starting the publisher.
+        if (!before.reason) {
+          try {
+            rollbackPaperImportPublication({ db, paperId, paperAssetsDir: config.paperAssetsDir, versionName: targetVersion, expectedVersion })
+          } catch (error) { failure = error }
+          observed = evidence(db, config, request)
+        }
+        const result = { ...request, operationId, ...observed,
           ...(failure ? { reason: failure.code || failure.message } : {}) }
         // An exception can follow COMMIT. Invalidate even on ambiguous evidence.
         if (result.status !== 'not_committed') afterPublish()
