@@ -241,6 +241,7 @@ export function saveMySpaceArtifact(db, userId, {
   draftPaper,
   pdfBody,
   sourcePublications,
+  session,
   folderId = null,
   fileName,
   sourcePdfPath = '',
@@ -255,9 +256,9 @@ export function saveMySpaceArtifact(db, userId, {
     if (!folder) throw new Error('文件夹不存在')
   }
   if (!validSourcePublications(sourcePublications)) throw new Error('缺少 PDF 来源版本')
-  // Rendering can await Chromium. Recheck the exact result against fresh
-  // visibility before committing the bytes and their source bindings together.
-  const reader = requestPublicationReader({ refresh: true })
+  // Recheck the exact result against fresh visibility and the session
+  // revalidated after rendering, before committing the bytes and bindings.
+  const reader = requestPublicationReader({ refresh: true, session })
   if (reader && !sourcePublications.every(source => matchesReadablePublication(reader, source))) {
     throw publicationNotFound()
   }

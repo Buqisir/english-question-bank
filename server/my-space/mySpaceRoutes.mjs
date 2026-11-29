@@ -7,6 +7,7 @@ import {
   resolveMySpaceArtifactForDownload,
   saveMySpaceArtifact,
 } from './mySpace.mjs'
+import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
 
@@ -170,6 +171,23 @@ export function createMySpaceRoutes() {
         }
         const edition = requirePaperPdfEdition(input.edition)
         const result = await context.draftPaperStore.exportDraftPaperPdf(userId, draftPaperId, { edition })
+        let session
+        if (context.authMode === 'enforced') {
+          const readDb = context.openUserDatabase({ readOnly: true })
+          try {
+            session = readSession(readDb, readSessionTokenFromRequest(request))
+          } finally {
+            readDb.close()
+          }
+          if (!session || session.userId !== userId) {
+            context.sendJson(response, 401, { error: 'not_authenticated' })
+            return
+          }
+          if (session.accountKind === 'import_agent') {
+            context.sendJson(response, 403, { error: 'agent_account_scope_forbidden' })
+            return
+          }
+        }
         const db = context.openUserDatabase({ readOnly: false })
         try {
           const artifact = saveMySpaceArtifact(db, userId, {
@@ -177,6 +195,7 @@ export function createMySpaceRoutes() {
             draftPaper: result.draftPaper,
             pdfBody: result.body,
             sourcePublications: result.sourcePublications,
+            session,
             sourcePdfPath: result.outputPath,
             folderId: input.folderId,
             fileName: input.fileName || result.fileName,

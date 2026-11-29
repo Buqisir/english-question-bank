@@ -83,13 +83,16 @@ export function createPublicationReader(db, actor, onStaffRead = () => {}) {
   }
 }
 
-export function requestPublicationReader({ refresh = false } = {}) {
+export function requestPublicationReader({ refresh = false, session } = {}) {
   const request = publicationRequest.getStore()
   if (!request) return null
-  if (!request.reader || refresh) {
+  if (!request.reader || refresh || session !== undefined) {
     request.db ??= request.openDatabase()
-    request.reader = createPublicationReader(request.db, request.actor,
+    const actor = session === undefined ? request.actor : { ...request.actor, session }
+    const reader = createPublicationReader(request.db, actor,
       () => request.response.setHeader('cache-control', 'private, no-store'))
+    if (session === undefined) request.reader = reader
+    return reader
   }
   return request.reader
 }

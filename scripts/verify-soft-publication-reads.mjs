@@ -2,7 +2,7 @@ import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -26,6 +26,8 @@ const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-read-gate-')
 const assets = path.join(directory, 'assets')
 const bankPath = path.join(directory, 'bank.sqlite')
 const usersPath = path.join(directory, 'users.sqlite')
+const space = path.join(directory, 'space')
+const demotionMarker = path.join(directory, 'demote-during-render')
 const db = new DatabaseSync(bankPath)
 const users = new DatabaseSync(usersPath)
 const paperId = 'paper-visibility-probe'
@@ -79,10 +81,35 @@ try {
   await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve))
   const port = reservation.address().port
   await new Promise(resolve => reservation.close(resolve))
+  // Arm one demotion at the PDF step of a real Chromium render.
+  const preload = `
+    import assert from 'node:assert/strict'
+    import { existsSync, readFileSync, unlinkSync } from 'node:fs'
+    import { registerHooks } from 'node:module'
+    import { DatabaseSync } from 'node:sqlite'
+    const marker = ${JSON.stringify(demotionMarker)}
+    globalThis.demoteFixtureOwner = () => {
+      if (!existsSync(marker)) return
+      const db = new DatabaseSync(${JSON.stringify(usersPath)})
+      try {
+        assert.equal(db.prepare("UPDATE users SET role = 'member' WHERE id = ? AND role = 'owner'")
+          .run(readFileSync(marker, 'utf8')).changes, 1)
+        unlinkSync(marker)
+      } finally { db.close() }
+    }
+    registerHooks({ load(url, context, next) {
+      const loaded = next(url, context)
+      if (url !== ${JSON.stringify(new URL('../server/draft-paper/paginationRenderer.mjs', import.meta.url).href)}) return loaded
+      const source = String(loaded.source)
+      const pdfCall = 'pdfBytes = await page.pdf('
+      assert.ok(source.includes(pdfCall), 'missing Chromium PDF step')
+      return { ...loaded, source: source.replace(pdfCall, 'globalThis.demoteFixtureOwner()\\n      ' + pdfCall) }
+    } })
+  `
   async function startApi() {
-    child = spawn(process.execPath, ['server/api.mjs'], { cwd: root, env: {
+    child = spawn(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(preload)}`, 'server/api.mjs'], { cwd: root, env: {
       ...process.env, QUESTION_BANK_VERIFY_AUDIT_LOG: traceLog, QUESTION_BANK_DB: bankPath, USER_DATA_DB: usersPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
-      QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_USER_SPACE_ROOT: path.join(directory, 'space'),
+      QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_USER_SPACE_ROOT: space,
       QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'api-ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'api.sqlite'),
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'ops/blobs'), QUESTION_BANK_FILE_STORE: 'local',
       DEEPSEEK_API_URL: `http://127.0.0.1:${provider.address().port}`, DEEPSEEK_API_KEY: 'fixture',
@@ -199,7 +226,7 @@ try {
   assert.equal(mixed.id, draft)
   const folder = JSON.parse(await check({ ...owner }, '/api/my-space/folders', 201,
     { body: { name: 'Saved PDFs' } })).folder
-  const save = () => check(owner, '/api/my-space/artifacts', 201, {
+  const save = (headers = owner, status = 201) => check(headers, '/api/my-space/artifacts', status, {
     body: { draftPaperId: draft, edition: 'largeNoListening', folderId: folder.id },
   }).then(JSON.parse)
   const first = await save()
@@ -215,7 +242,19 @@ try {
   assert.match(await check(owner, saved.artifact.fileUrl, 200), /^%PDF-/)
   await check(member, saved.artifact.fileUrl, 404, { cacheControl: 'private, no-store' })
 
-  const legacyPdfPath = path.join(directory, 'space', 'artifact-legacy.pdf')
+  // The printed title changes the render signature while preserving the same sources.
+  await check({ ...owner }, `/api/draft-papers/${draft}`, 200, { method: 'PATCH', body: { title: 'Demotion during PDF render' } })
+  const countArtifacts = users.prepare('SELECT COUNT(*) AS count FROM my_space_artifacts')
+  const artifactsBefore = countArtifacts.get().count
+  const filesBefore = readdirSync(space).sort()
+  writeFileSync(demotionMarker, savedRow.user_id)
+  assert.deepEqual(await save(owner, 404), { error: 'Publication not found' })
+  assert.equal(existsSync(demotionMarker), false, 'the real render must reach the demotion step')
+  assert.equal(countArtifacts.get().count, artifactsBefore)
+  assert.deepEqual(readdirSync(space).sort(), filesBefore)
+  users.prepare("UPDATE users SET role = 'owner' WHERE id = ?").run(savedRow.user_id)
+
+  const legacyPdfPath = path.join(space, 'artifact-legacy.pdf')
   writeFileSync(legacyPdfPath, '%PDF-1.4\n%%EOF')
   users.prepare(`INSERT INTO my_space_artifacts (id, user_id, folder_id, title, file_name, file_path, source_draft_paper_id)
     VALUES ('artifact-legacy', ?, ?, 'Legacy PDF', 'legacy.pdf', ?, ?)`)
@@ -244,6 +283,10 @@ try {
   await verifySavedPdf(true)
   users.prepare("UPDATE users SET role = 'member' WHERE id = ?").run(savedRow.user_id)
   await verifySavedPdf(false)
+  const savedPublic = await save({ ...owner })
+  assert.deepEqual(JSON.parse(artifactRow.get(savedPublic.artifact.id).source_publications_json), [publicationRef(publicPaper.paperId)])
+  assert.match(await check({ ...owner }, savedPublic.artifact.fileUrl, 200), /^%PDF-/)
+  await check({ ...owner }, `/api/my-space/artifacts/${savedPublic.artifact.id}`, 200, { method: 'DELETE' })
   users.prepare("UPDATE users SET role = 'owner' WHERE id = ?").run(savedRow.user_id)
   db.prepare("DELETE FROM canonical_paper_publications WHERE paper_id = ? AND version_name = 'v99'").run(paperId)
   db.prepare('UPDATE canonical_paper_publications SET is_current = 1 WHERE paper_id = ?').run(paperId)
@@ -361,7 +404,7 @@ try {
   } finally { lease.release() }
   console.log('PASS migration under compatibility lock, legacy and pending assets, point query plans and dictionary examples')
   console.log('PASS publication read gate across discovery, search, canonical, drafts, products, token catalog and audio')
-  console.log('PASS saved PDF binds cached multi-source render and rechecks archive visibility, digest and account role')
+  console.log('PASS saved PDF binds cold and cached renders, rejects in-flight demotion without writing, and retains public and legacy access')
 } finally {
   if (child && child.exitCode === null && child.signalCode === null) {
     const exited = once(child, 'exit')
