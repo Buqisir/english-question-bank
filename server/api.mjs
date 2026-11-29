@@ -15,7 +15,7 @@ import { createDraftPaperRoutes } from './draft-paper/draftPaperRoutes.mjs'
 import { createDraftPaperStore } from './draft-paper/draftPaperStore.mjs'
 import { createExportImplementation } from './exports/exportImplementation.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
-import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound } from './paper-canonical/visibility.mjs'
+import { boundPublicationPaths, committedAssetPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
@@ -245,13 +245,30 @@ function readQuestionGroupPaperAsset(assetPath) {
   }).asset
 }
 
-function findPaperAssetGroup(groupId) {
+function questionGroupAssetPaths(db) {
+  const publishedPaths = (paperId) => publishedAssetPaths(paperAssetsDir, paperId)
+  if (requestPublicationReader()
+    || !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'canonical_paper_publications'").get()) {
+    return publishedPaths
+  }
+  // Direct reads use the supplied bank's committed public reference. Only
+  // papers without a Canonical record retain the legacy latest/flat lookup.
+  const reader = createPublicationReader(db)
+  return (paperId) => {
+    const row = reader.resolveReadablePublication(paperId)
+    if (row) return committedAssetPaths(paperAssetsDir, paperId, row, true)
+    return reader.paperHidden(paperId) ? null : publishedPaths(paperId)
+  }
+}
+
+function findPaperAssetGroup(db, groupId) {
   if (!existsSync(paperAssetsDir)) return null
+  const assetPaths = questionGroupAssetPaths(db)
   let validMatch = null
   let identityConflict = null
   for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    const paths = publishedAssetPaths(paperAssetsDir, entry.name)
+    const paths = assetPaths(entry.name)
     if (!paths) continue
     const { assetPath } = paths
     if (!existsSync(assetPath)) continue
@@ -391,7 +408,7 @@ export function isGroupPrintReady(db, groupId) {
       `${PRINT_READY_AGGREGATE_SQL} WHERE qg.id = ? GROUP BY qg.id, qg.group_type, qg.instruction, p.material_text, p.summary`,
     )
     .get(groupId)
-  const paperAssetMatch = findPaperAssetGroup(groupId)
+  const paperAssetMatch = findPaperAssetGroup(db, groupId)
   return computePrintReadyJudgment(group, paperAssetMatch)
 }
 
@@ -412,12 +429,13 @@ function selectPrintReadyAggregateRows(db, groupIds) {
   return new Map(rows.map((row) => [row.id, row]))
 }
 
-function buildPaperAssetGroupIndex() {
+function buildPaperAssetGroupIndex(db) {
   const index = new Map()
   if (!existsSync(paperAssetsDir)) return index
+  const assetPaths = questionGroupAssetPaths(db)
   for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    const paths = publishedAssetPaths(paperAssetsDir, entry.name)
+    const paths = assetPaths(entry.name)
     if (!paths) continue
     const { assetPath } = paths
     if (!existsSync(assetPath)) continue
@@ -453,7 +471,7 @@ function buildPaperAssetGroupIndex() {
 export function getPrintReadyByGroupId(db, groupIds) {
   const ids = Array.from(new Set(groupIds))
   const aggregateById = selectPrintReadyAggregateRows(db, ids)
-  const paperAssetIndex = buildPaperAssetGroupIndex()
+  const paperAssetIndex = buildPaperAssetGroupIndex(db)
   const result = new Map()
   for (const id of ids) {
     result.set(id, computePrintReadyJudgment(aggregateById.get(id), paperAssetIndex.get(id)))
@@ -1794,7 +1812,7 @@ export function getQuestionGroupDetail(id, boundSource = null) {
       // PA-only id the listing surfaces as a browse card opens with real material
       // instead of a load-error. This branch does not touch the DB-backed path
       // below, so the listing's PA cards stay un-addable by design.
-      const paperAssetMatch = findPaperAssetGroup(id)
+      const paperAssetMatch = findPaperAssetGroup(db, id)
       if (paperAssetMatch?.identityConflict) return null
       if (paperAssetMatch) return attachCanonicalPaperAvailability(db, [
         buildPaperAssetOnlyQuestionGroupDetail(paperAssetMatch.asset, paperAssetMatch.group),
@@ -1897,7 +1915,7 @@ export function getQuestionGroupDetail(id, boundSource = null) {
       grammarParseResult,
       sevenChoicesParseResult,
     }
-    const paperAssetMatch = findPaperAssetGroup(id)
+    const paperAssetMatch = findPaperAssetGroup(db, id)
     if (paperAssetMatch?.identityConflict) return null
     if (paperAssetMatch) {
       return attachCanonicalPaperAvailability(db, [

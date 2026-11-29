@@ -2133,6 +2133,21 @@ function createCorruptPublicationRoot(sourceRoot, targetRoot, reference) {
   writeFileSync(groupsPath, `${readFileSync(groupsPath, 'utf8')} `)
 }
 
+if (process.argv.includes('--ticket35-asset-identity-only')) {
+  const rootDir = mkdtempSync(path.join(tmpdir(), 'eqb-canonical-asset-identity-'))
+  try {
+    await assertTicket35BatchAssetIdentity({
+      rootDir,
+      paperAsset: ticket35V4Source().paperAsset,
+      canonicalReference: ticket35V4Reference(),
+    })
+    console.log('PASS Ticket 35 immutable asset identity in single, batch and public draft admission')
+  } finally {
+    rmSync(rootDir, { recursive: true, force: true })
+  }
+  process.exit(0)
+}
+
 const rootDir = mkdtempSync(path.join(tmpdir(), 'eqb-canonical-consumption-'))
 const db = new DatabaseSync(path.join(rootDir, 'publication.sqlite'))
 
