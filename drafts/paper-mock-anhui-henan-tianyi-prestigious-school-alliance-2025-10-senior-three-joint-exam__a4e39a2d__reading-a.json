@@ -1,0 +1,602 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a": {
+      "overview": "这是英国文化教育协会周六开放日的宣传：参加者可了解教学方法和课程、见到教学团队，还能享受免费试听课和多项学费减免，并被提醒尽早为孩子报名试听课。",
+      "fullTranslationZh": "如果你渴望进一步了解英国文化教育协会的常规课程，那就不要错过周六开放日。在开放日上，你可以亲身了解协会的教学方法和课程设置。这也是一个与协会平易近人的教学团队见面的机会。\n参加开放日，你可以享受以下专属优惠：\n● 面向学前至中学阶段学员的免费试听课\n● 面向儿童和青少年的特别折扣和补贴，包括：\n○ 新学期报名英语课程，课程费最高减免175美元（适用相关条款和条件），注册费减免60美元\n○ 新报名10小时一对一或小班私教课程套餐，减免100美元\n○ 现场报名英语课程（价值超过1000美元）可享五折优惠\n面向幼儿园小班至中学三年级学生的试听课时长45分钟到1小时，请尽快报名。免费试听课名额有限，先到先得。\n有兴趣参加英国文化教育协会的开放日吗？请为您的孩子报名，预留心仪的试听课时间。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-1",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:1",
+          "sourceText": "If you are eager to learn more about the British Council’s regular programs, you won’t want to miss the Saturday Open House, where you can learn first-hand about the British Council’s teaching methods and curriculum.",
+          "displayText": "If you are eager to learn more about the British Council’s regular programs, you won’t want to miss the Saturday Open House, where you can learn first-hand about the British Council’s teaching methods and curriculum.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:21"
+          ],
+          "translationZh": "如果你渴望进一步了解英国文化教育协会的常规课程，那就不要错过周六开放日，在那里你可以亲身了解协会的教学方法和课程设置。",
+          "analysisZh": "主干是 you won’t want to miss the Saturday Open House（你不会想错过周六开放日），这是委婉的劝说，意思是“一定要来”。句首 If 引导条件状语从句，说明这条建议是给想多了解常规课程的人。逗号后 where 引导非限制性定语从句，修饰 the Saturday Open House，where 在从句里相当于 at the Open House，说明在开放日上能做什么：learn first-hand about（亲身了解）后面接两个并列宾语 teaching methods 和 curriculum，都受 the British Council’s 修饰。第 21 题的答案就出自这个 where 从句。",
+          "underlineRanges": [
+            {
+              "start": 77,
+              "end": 123,
+              "quote": "you won’t want to miss the Saturday Open House"
+            },
+            {
+              "start": 125,
+              "end": 161,
+              "quote": "where you can learn first-hand about"
+            },
+            {
+              "start": 184,
+              "end": 215,
+              "quote": "teaching methods and curriculum"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:1"
+              ],
+              "start": 0,
+              "end": 85,
+              "quote": "如果你渴望进一步了解英国文化教育协会的常规课程，那就不要错过周六开放日。在开放日上，你可以亲身了解协会的教学方法和课程设置。这也是一个与协会平易近人的教学团队见面的机会。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:2"
+              ],
+              "start": 86,
+              "end": 104,
+              "quote": "参加开放日，你可以享受以下专属优惠："
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:3"
+              ],
+              "start": 105,
+              "end": 124,
+              "quote": "● 面向学前至中学阶段学员的免费试听课"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:4"
+              ],
+              "start": 125,
+              "end": 147,
+              "quote": "● 面向儿童和青少年的特别折扣和补贴，包括："
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:5"
+              ],
+              "start": 148,
+              "end": 193,
+              "quote": "○ 新学期报名英语课程，课程费最高减免175美元（适用相关条款和条件），注册费减免60美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:6"
+              ],
+              "start": 194,
+              "end": 223,
+              "quote": "○ 新报名10小时一对一或小班私教课程套餐，减免100美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:7"
+              ],
+              "start": 224,
+              "end": 252,
+              "quote": "○ 现场报名英语课程（价值超过1000美元）可享五折优惠"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:8"
+              ],
+              "start": 253,
+              "end": 304,
+              "quote": "面向幼儿园小班至中学三年级学生的试听课时长45分钟到1小时，请尽快报名。免费试听课名额有限，先到先得。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:9"
+              ],
+              "start": 305,
+              "end": 344,
+              "quote": "有兴趣参加英国文化教育协会的开放日吗？请为您的孩子报名，预留心仪的试听课时间。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-a-sentence-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:21"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:1",
+                "start": 0,
+                "end": 216,
+                "quote": "If you are eager to learn more about the British Council’s regular programs, you won’t want to miss the Saturday Open House, where you can learn first-hand about the British Council’s teaching methods and curriculum."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p1",
+                "start": 0,
+                "end": 62,
+                "quote": "如果你渴望进一步了解英国文化教育协会的常规课程，那就不要错过周六开放日。在开放日上，你可以亲身了解协会的教学方法和课程设置。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-a-q21-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:1",
+                "start": 125,
+                "end": 215,
+                "quote": "where you can learn first-hand about the British Council’s teaching methods and curriculum"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p1",
+                "start": 42,
+                "end": 61,
+                "quote": "你可以亲身了解协会的教学方法和课程设置"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-a-q22-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:7",
+                "start": 2,
+                "end": 81,
+                "quote": "A 50% discount on English courses (worth over $1,000) with on-the-spot sign-ups"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:5",
+                "start": 2,
+                "end": 99,
+                "quote": "Up to $175 off course fees ( terms and conditions apply) and a $60 reduction in registration fees"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:6",
+                "start": 2,
+                "end": 45,
+                "quote": "$100 off new sign-ups for a 10-hour package"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p7",
+                "start": 2,
+                "end": 28,
+                "quote": "现场报名英语课程（价值超过1000美元）可享五折优惠"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p5",
+                "start": 12,
+                "end": 24,
+                "quote": "课程费最高减免175美元"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p5",
+                "start": 36,
+                "end": 45,
+                "quote": "注册费减免60美元"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p6",
+                "start": 22,
+                "end": 29,
+                "quote": "减免100美元"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-a-q23-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:8",
+                "start": 0,
+                "end": 104,
+                "quote": "Don’t wait to sign up for the 45-minute to one-hour trial lessons for Nursery 1 to Secondary 3 students."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a-p8",
+                "start": 0,
+                "end": 19,
+                "quote": "面向幼儿园小班至中学三年级学生的试听课"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先介绍周六开放日能了解教学、见到团队，再列出参加开放日可享的专属优惠，接着提醒试听课名额有限、适合哪些学生，最后号召读者为孩子报名。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:1",
+            "summary": "周六开放日可让人亲身了解协会的教学方法和课程，并与教学团队见面。",
+            "function": "开篇点明活动名称和参加者能做的事。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:2",
+            "summary": "参加开放日可享受以下专属优惠。",
+            "function": "引出下面的优惠清单。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:3",
+            "summary": "学前到中学阶段的学员可参加免费试听课。",
+            "function": "优惠清单第一项。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:4",
+            "summary": "儿童和青少年可享特别折扣和补贴，具体分三条。",
+            "function": "优惠清单第二项，引出三条具体减免。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:5",
+            "summary": "新学期报名英语课程，课程费最高减175美元，注册费减60美元。",
+            "function": "列出第一种费用减免。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:6",
+            "summary": "新报名10小时私教课程套餐减100美元。",
+            "function": "列出第二种费用减免。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:7",
+            "summary": "现场报名价值超1000美元的英语课程享五折。",
+            "function": "列出第三种减免，也是金额最大的一种。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:8",
+            "summary": "试听课面向幼儿园小班至中学三年级学生，名额有限，先到先得。",
+            "function": "说明试听课的对象、时长和名额，催促尽早报名。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:9",
+            "summary": "邀请感兴趣的家长为孩子报名，预留试听时间。",
+            "function": "结尾发出报名号召。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据开放日的介绍，找出参加者在开放日上能做的事。",
+      "stemTranslationZh": "参加者在周六开放日上可以做什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 where 后面的内容",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "看看一个教学团队取得的成就。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "academic team",
+            "optionText": "academic team",
+            "matchType": "exact",
+            "relationNote": "选项借用原文的 academic team，但原文只说开放日能见到这支平易近人的团队（meet … approachable academic team），没说要展示他们的成就。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:1",
+              "quote": "It is also a chance to meet the British Council’s approachable academic team.",
+              "anchor": "见到教学团队"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "参与起草未来的扩张计划。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Participate in the drafting of the future expansion plan.",
+            "explanation": "原文介绍开放日能了解教学、见团队、拿优惠、上试听课，没提让参加者参与制订什么扩张计划。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "进一步了解英国文化教育协会的教学信息。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:1",
+              "quote": "where you can learn first-hand about the British Council’s teaching methods and curriculum",
+              "anchor": "亲身了解教学方法和课程"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "参加由英国文化教育协会教学团队讲授的私教课。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "private lessons",
+            "optionText": "private lesson",
+            "matchType": "exact",
+            "relationNote": "原文的 private lessons 出现在优惠清单里，说的是新报名 10 小时私教课程套餐可减 100 美元，并不是开放日当天由团队上一节私教课；开放日能上的是免费试听课。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:6",
+              "quote": "$100 off new sign-ups for a 10-hour package of one-to-one or small group private lessons",
+              "anchor": "私教课套餐减免"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Saturday Open House",
+          "sourceRole": "stem",
+          "targetText": "If you are eager to learn more about the British Council’s regular programs, you won’t want to miss the Saturday Open House, where you can learn first-hand about the British Council’s teaching methods and curriculum.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:1",
+          "relationType": "locationCue",
+          "answerText": "learn first-hand about the British Council’s teaching methods and curriculum",
+          "note": "题干 Saturday Open House 原词出现在原文。"
+        },
+        {
+          "sourceText": "Learn more about the British Council’s teaching information",
+          "sourceRole": "correctOption",
+          "targetText": "learn first-hand about the British Council’s teaching methods and curriculum",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:1",
+          "relationType": "paraphrase",
+          "note": "选项的“教学信息”（teaching information）把原文的教学方法和课程设置（teaching methods and curriculum）合成一个说法，“进一步了解”对应亲身了解（learn first-hand），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把优惠清单里几项减免折成钱数比较，找出省钱最多的那项要怎样报名。",
+      "stemTranslationZh": "参加者很可能通过什么方式获得最大的折扣？",
+      "locateBy": "options",
+      "locateFindZh": "三项减免各折成钱数比大小，再看最大那项怎么报名",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "至少带一位朋友来。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "By bringing at least one friend.",
+            "explanation": "原文的几项减免都和报哪种课、什么时候报名挂钩，没有一条和带朋友同来有关。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "申请10小时课程套餐。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "10-hour package",
+            "optionText": "10-hour package",
+            "matchType": "exact",
+            "relationNote": "选项照搬原文的 10-hour package，这项优惠确实存在，但只减 100 美元，比现场报名五折至少省下的 500 美元少得多。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:6",
+              "quote": "$100 off new sign-ups for a 10-hour package of one-to-one or small group private lessons",
+              "anchor": "10 小时套餐减 100 美元"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "先联系英国文化教育协会。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "By contacting the British Council first.",
+            "explanation": "原文没说先联系协会能多拿优惠；最大的五折恰恰要求在开放日现场报名。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "在开放日当天报名。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:7",
+              "quote": "A 50% discount on English courses (worth over $1,000) with on-the-spot sign-ups",
+              "anchor": "现场报名享五折"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:5",
+              "quote": "Up to $175 off course fees ( terms and conditions apply) and a $60 reduction in registration fees",
+              "anchor": "课程费和注册费减免"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:6",
+              "quote": "$100 off new sign-ups for a 10-hour package",
+              "anchor": "私教课套餐减免"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "By signing up on the Open House day",
+          "sourceRole": "correctOption",
+          "targetText": "A 50% discount on English courses (worth over $1,000) with on-the-spot sign-ups",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:7",
+          "relationType": "calculation",
+          "note": "选项的“开放日当天报名”就是原文的现场报名（on-the-spot sign-ups）。再比钱数：新学期课程费最多减 175 美元，加注册费减 60 美元，合计至多 235 美元；10 小时私教课套餐减 100 美元；现场报名价值超过 1000 美元的英语课打五折，1000 × 50% = 500，至少省 500 美元，最多，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出免费试听课面向的学生范围。",
+      "stemTranslationZh": "哪一群体有资格参加免费试听课？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 for 后面的对象",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "比幼儿园小班还小的学龄前儿童。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Don’t wait to sign up for the 45-minute to one-hour trial lessons for Nursery 1 to Secondary 3 students.",
+            "sourceEntity": "Nursery 1",
+            "optionText": "Preschoolers below Nursery 1.",
+            "optionEntity": "Preschoolers below Nursery 1",
+            "explanation": "试听课从幼儿园小班（Nursery 1）算起，选项借这个班名说的是比它更小的孩子，正好落在范围之外。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "幼儿园小班至中学三年级的学生。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:8",
+              "quote": "Don’t wait to sign up for the 45-minute to one-hour trial lessons for Nursery 1 to Secondary 3 students.",
+              "anchor": "试听课面向的学生"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "大学本科生。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "University undergraduates.",
+            "explanation": "试听课最高只到中学三年级（Secondary 3），原文没有面向大学生的安排。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "18岁及以上的成人学习者。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Adult learners aged 18 and above.",
+            "explanation": "原文的优惠写明给儿童和青少年（kids and teens），试听课也只到中学生，没提 18 岁以上的成人。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "trial lessons",
+          "sourceRole": "stem",
+          "targetText": "Don’t wait to sign up for the 45-minute to one-hour trial lessons for Nursery 1 to Secondary 3 students.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:8",
+          "relationType": "locationCue",
+          "answerText": "for Nursery 1 to Secondary 3 students",
+          "note": "题干 trial lessons 原词出现在原文。"
+        },
+        {
+          "sourceText": "Nursery 1 to Secondary 3 students",
+          "sourceRole": "correctOption",
+          "targetText": "for Nursery 1 to Secondary 3 students",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a:8",
+          "relationType": "locationCue",
+          "note": "选项原样沿用原文写的试听对象（Nursery 1 to Secondary 3），即幼儿园小班到中学三年级的学生，选 B。"
+        }
+      ]
+    }
+  }
+}

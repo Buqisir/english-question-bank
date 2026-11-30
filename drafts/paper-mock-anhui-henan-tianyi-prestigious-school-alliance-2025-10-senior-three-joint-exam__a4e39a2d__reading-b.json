@@ -1,0 +1,740 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b": {
+      "overview": "作者在火车上一听到有人说爱尔兰语就忍不住留意，并为学生们自然地用爱尔兰语道别而高兴；进城后她常去爱尔兰语会话圈练口语，作为新来者总能受到热情接纳。",
+      "fullTranslationZh": "在火车上，我会戴上耳机听播客，或者拿出一本书来读。可一听到爱尔兰语在座位上方飘荡，这两件事我都没法专心做下去。它在呼唤我，它找到了我。我会试着从座位间的缝隙瞥一眼是谁在说话——也许我认识他们，也许不认识。无论怎样，它都会吸引我的注意，让我开心。我听到穿着校服的青少年下车，和朋友们道别。“Slán，”他们说，语气再自然不过。这让我想起十年前多彩的校园生活，尽管当年我处在他们的位置时，那样跟同学道别在我看来并不自然。这种变化同样让我开心。\n一到都柏林城里，我就被人流裹挟着前行，人们有的去上班，有的去博物馆、商店、公园，有的根本没有特定的去处。我每次的目的地都不一样，但多半与练习爱尔兰语有关。\n有时我会去参加会话圈，这是人们聚在咖啡馆、公园或大学里一起练习、说爱尔兰语的活动。第一次去某个会话圈时我常常很紧张，不过一到那里，紧张很快就消散了。每个圈子在规模、地点以及说话者的年龄和背景上都各不相同。\n但我总能受到所有人的热情欢迎。有些小组也许多年、甚至几十年来每周都在同一时间、同一地点相聚，他们让我觉得自己是受重视的一员。我很快就聊起自己的生活，也问起他们的生活。这些人一小时前还是陌生人，他们对我表现出的兴趣、好奇和支持让我感动。我听取他们对世界上正在发生的事的看法，也分享一些自己的观点。我们一起学习。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-1",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+          "sourceText": "It reminded me of my colorful school life a decade ago, though saying goodbye to my school friends like that didn’t seem natural to me when I was in their position.",
+          "displayText": "It reminded me of my colorful school life a decade ago, though saying goodbye to my school friends like that didn’t seem natural to me when I was in their position.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:25"
+          ],
+          "translationZh": "这让我想起十年前多彩的校园生活，尽管当年我处在他们的位置时，那样跟同学道别在我看来并不自然。",
+          "analysisZh": "主干是 It reminded me of my colorful school life a decade ago，remind sb of sth 意为“让某人想起某事”，It 指学生们自然地用爱尔兰语说 Slán 这件事。逗号后 though 引导让步状语从句，从句的主语是动名词短语 saying goodbye to my school friends like that（像那样跟同学道别），like that 指像这些学生一样用爱尔兰语道别；谓语是 didn’t seem natural to me。when I was in their position 是从句里的时间状语，their 指这些学生，意思是“当年我和他们一样大、也在上学时”。主句和从句一对比，就是下一句 This change 所指的变化：从前觉得别扭，现在学生说得很自然。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 17,
+              "quote": "It reminded me of"
+            },
+            {
+              "start": 56,
+              "end": 62,
+              "quote": "though"
+            },
+            {
+              "start": 63,
+              "end": 108,
+              "quote": "saying goodbye to my school friends like that"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-2",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4",
+          "sourceText": "Groups who may have been coming together weekly at the same time and place for years, if not decades, make me feel like a valued member.",
+          "displayText": "Groups who may have been coming together weekly at the same time and place for years, if not decades, make me feel like a valued member.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:27"
+          ],
+          "translationZh": "有些小组也许多年、甚至几十年来每周都在同一时间、同一地点相聚，他们让我觉得自己是受重视的一员。",
+          "analysisZh": "主干是 Groups … make me feel like a valued member（这些小组让我觉得自己是受重视的一员），主语 Groups 和谓语 make 之间隔着一个很长的 who 定语从句。从句里 may have been coming together 是“可能一直在相聚”，表示对过去持续情况的推测；weekly、at the same time and place、for years, if not decades 分别交代频率、时间地点和时长，if not decades 意为“如果不说几十年的话”，即“甚至几十年”。读这句要先跳过定语从句，把 Groups 和 make 接上；它和后面几句一起说明，老成员对作者这个新来者很接纳。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 6,
+              "quote": "Groups"
+            },
+            {
+              "start": 7,
+              "end": 40,
+              "quote": "who may have been coming together"
+            },
+            {
+              "start": 102,
+              "end": 135,
+              "quote": "make me feel like a valued member"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1"
+              ],
+              "start": 0,
+              "end": 219,
+              "quote": "在火车上，我会戴上耳机听播客，或者拿出一本书来读。可一听到爱尔兰语在座位上方飘荡，这两件事我都没法专心做下去。它在呼唤我，它找到了我。我会试着从座位间的缝隙瞥一眼是谁在说话——也许我认识他们，也许不认识。无论怎样，它都会吸引我的注意，让我开心。我听到穿着校服的青少年下车，和朋友们道别。“Slán，”他们说，语气再自然不过。这让我想起十年前多彩的校园生活，尽管当年我处在他们的位置时，那样跟同学道别在我看来并不自然。这种变化同样让我开心。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:2"
+              ],
+              "start": 220,
+              "end": 297,
+              "quote": "一到都柏林城里，我就被人流裹挟着前行，人们有的去上班，有的去博物馆、商店、公园，有的根本没有特定的去处。我每次的目的地都不一样，但多半与练习爱尔兰语有关。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:3"
+              ],
+              "start": 298,
+              "end": 400,
+              "quote": "有时我会去参加会话圈，这是人们聚在咖啡馆、公园或大学里一起练习、说爱尔兰语的活动。第一次去某个会话圈时我常常很紧张，不过一到那里，紧张很快就消散了。每个圈子在规模、地点以及说话者的年龄和背景上都各不相同。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4"
+              ],
+              "start": 401,
+              "end": 555,
+              "quote": "但我总能受到所有人的热情欢迎。有些小组也许多年、甚至几十年来每周都在同一时间、同一地点相聚，他们让我觉得自己是受重视的一员。我很快就聊起自己的生活，也问起他们的生活。这些人一小时前还是陌生人，他们对我表现出的兴趣、好奇和支持让我感动。我听取他们对世界上正在发生的事的看法，也分享一些自己的观点。我们一起学习。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-b-sentence-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:25"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+                "start": 527,
+                "end": 691,
+                "quote": "It reminded me of my colorful school life a decade ago, though saying goodbye to my school friends like that didn’t seem natural to me when I was in their position."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p1",
+                "start": 162,
+                "end": 208,
+                "quote": "这让我想起十年前多彩的校园生活，尽管当年我处在他们的位置时，那样跟同学道别在我看来并不自然。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-sentence-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:27"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4",
+                "start": 52,
+                "end": 188,
+                "quote": "Groups who may have been coming together weekly at the same time and place for years, if not decades, make me feel like a valued member."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p4",
+                "start": 15,
+                "end": 62,
+                "quote": "有些小组也许多年、甚至几十年来每周都在同一时间、同一地点相聚，他们让我觉得自己是受重视的一员。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-q24-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+                "start": 339,
+                "end": 394,
+                "quote": "Either way, it catches my attention and makes me happy."
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+                "start": 95,
+                "end": 194,
+                "quote": "It’s impossible to concentrate on either of these tasks when I hear Irish floating above the seats."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p1",
+                "start": 102,
+                "end": 121,
+                "quote": "无论怎样，它都会吸引我的注意，让我开心"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p1",
+                "start": 25,
+                "end": 54,
+                "quote": "可一听到爱尔兰语在座位上方飘荡，这两件事我都没法专心做下去"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-q25-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+                "start": 692,
+                "end": 725,
+                "quote": "This change, too, makes me happy."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p1",
+                "start": 208,
+                "end": 218,
+                "quote": "这种变化同样让我开心"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-q26-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:2",
+                "start": 143,
+                "end": 248,
+                "quote": "My destination looks different every time, but it is most often related to practicing the Irish language."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p2",
+                "start": 64,
+                "end": 76,
+                "quote": "但多半与练习爱尔兰语有关"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-q27-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4",
+                "start": 0,
+                "end": 51,
+                "quote": "But I am always greeted with a warm welcome by all."
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4",
+                "start": 154,
+                "end": 187,
+                "quote": "make me feel like a valued member"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4",
+                "start": 318,
+                "end": 377,
+                "quote": "these people – strangers as of an hour ago – show toward me"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p4",
+                "start": 0,
+                "end": 14,
+                "quote": "但我总能受到所有人的热情欢迎"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p4",
+                "start": 46,
+                "end": 61,
+                "quote": "他们让我觉得自己是受重视的一员"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b-p4",
+                "start": 83,
+                "end": 95,
+                "quote": "这些人一小时前还是陌生人"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "作者先写在火车上听到爱尔兰语时的心情，再写进城后的去处大多和练习爱尔兰语有关，接着介绍会话圈，最后写自己作为新人在会话圈里受到的热情接纳。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+            "summary": "火车上听到爱尔兰语，作者无法专心做别的事，听到学生自然地用爱尔兰语道别更感到高兴。",
+            "function": "从日常场景引出作者对爱尔兰语的热爱。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:2",
+            "summary": "进城后作者每次去的地方不同，但多半与练习爱尔兰语有关。",
+            "function": "过渡，把话题从火车转到城里练语言。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:3",
+            "summary": "会话圈是人们聚在一起练说爱尔兰语的活动，作者初去时会紧张，各个圈子也各不相同。",
+            "function": "介绍会话圈并交代作者初到时的紧张。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4",
+            "summary": "作者在会话圈里总被热情欢迎，和陌生人互相交流、一起学习。",
+            "function": "用 But 回应上段的紧张，写作者作为新人被接纳的感受。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:24": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "sentence",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据画线句前后的描写，判断 It finds me 在这里表达的意思。",
+      "stemTranslationZh": "第1段画线部分“It finds me”指的是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后两句看 it 对我做了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "我被噪音困扰。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Either way, it catches my attention and makes me happy.",
+            "sourceHighlight": "makes me happy",
+            "optionText": "I am troubled by the noise.",
+            "optionHighlight": "troubled by the noise",
+            "explanation": "放进去就成了“我被噪音烦扰”，可作者说爱尔兰语吸引她的注意、让她高兴（makes me happy），并不嫌吵。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+              "quote": "Either way, it catches my attention and makes me happy.",
+              "anchor": "让我高兴"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "我坐在座位上觉得很舒服。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "seats",
+            "optionText": "seat",
+            "matchType": "exact",
+            "relationNote": "选项借用原文的 seats，原文的座位只是爱尔兰语飘过的地方（floating above the seats）；放进去成了“我坐得很舒服”，和爱尔兰语找上门毫无关系。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+              "quote": "It’s impossible to concentrate on either of these tasks when I hear Irish floating above the seats.",
+              "anchor": "座位上方的爱尔兰语"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "我沉浸在音乐中。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "I put on my headphones and listen to a podcast (播客) or take out a book while I’m on the train.",
+            "sourceEntity": "a podcast",
+            "optionText": "I am absorbed in the music.",
+            "optionEntity": "the music",
+            "explanation": "作者戴耳机听的是播客（podcast），不是音乐，而且一听到爱尔兰语就没法专心听；放进去成了“我沉浸在音乐里”，和她被爱尔兰语吸走注意正相反。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "我会不由自主地留意爱尔兰语。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+              "quote": "Either way, it catches my attention and makes me happy.",
+              "anchor": "吸引我的注意"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+              "quote": "It’s impossible to concentrate on either of these tasks when I hear Irish floating above the seats.",
+              "anchor": "一听到爱尔兰语就无法专心"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "It finds me",
+          "sourceRole": "stem",
+          "targetText": "It finds me.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+          "relationType": "locationCue",
+          "answerText": "it catches my attention",
+          "bridgeZh": "It 指车厢里的爱尔兰语，它一响起我就忍不住去听",
+          "note": "画线句 It finds me 就是原文这一句。"
+        },
+        {
+          "sourceText": "I pay attention to Irish automatically",
+          "sourceRole": "correctOption",
+          "targetText": "Either way, it catches my attention and makes me happy.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+          "relationType": "paraphrase",
+          "note": "It 指车厢里飘来的爱尔兰语（Irish），所以 It finds me 必须是说这种语言自己找上门来，不用作者去找。放回去：一听到爱尔兰语，作者就没法专心听播客、看书（impossible to concentrate），注意力被它抓走（catches my attention），这就是选项说的“不由自主地留意爱尔兰语”，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:25": {
+      "skill": {
+        "primary": "attitude"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "找出作者在火车上听到学生用爱尔兰语道别时的心情。",
+      "stemTranslationZh": "作者在火车上听到“Slán”时有什么感受？",
+      "locateBy": "stem",
+      "locateFindZh": "往后两句找作者自己的感受",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "高兴的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+              "quote": "This change, too, makes me happy.",
+              "anchor": "这种变化让我开心"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "奇怪的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "“Slán,” they say, in the most natural way imaginable.",
+            "sourceHighlight": "the most natural way imaginable",
+            "optionText": "Strange.",
+            "optionHighlight": "Strange",
+            "explanation": "原文说学生们说 Slán 自然得不能再自然（the most natural way imaginable），作者并不觉得怪；觉得不自然的是十年前上学时的自己。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+              "quote": "“Slán,” they say, in the most natural way imaginable.",
+              "anchor": "说得极其自然"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "紧张的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "nervous",
+            "optionText": "Nervous",
+            "matchType": "exact",
+            "relationNote": "原文的 nervous 写的是作者第一次去会话圈时的心情（[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:3|I’m often nervous when]]），不是在火车上听到学生道别的时候。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:3",
+              "quote": "I’m often nervous when I’m going to a circle for the first time",
+              "anchor": "初去会话圈时紧张"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "困惑的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Confused.",
+            "explanation": "原文没写作者听到 Slán 时有什么困惑；她听得懂这句道别，还由此想起了十年前的校园生活。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Slán",
+          "sourceRole": "stem",
+          "targetText": "“Slán,” they say, in the most natural way imaginable.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+          "relationType": "locationCue",
+          "answerText": "This change, too, makes me happy",
+          "bridgeZh": "This change 指学生如今能自然地用爱尔兰语道别",
+          "note": "题干 Slán 原词出现在原文。"
+        },
+        {
+          "sourceText": "Pleased",
+          "sourceRole": "correctOption",
+          "targetText": "This change, too, makes me happy.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+          "relationType": "paraphrase",
+          "note": "选项的“高兴”（Pleased）就是原文的“让我开心”（makes me happy）；too 说明这份开心和前面听到爱尔兰语时一样，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:26": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出作者在城里每次去的地方虽然不同、却有什么共同目的。",
+      "stemTranslationZh": "作者在城里为什么经常更换目的地？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 but 后",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了寻找更多工作机会。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "I’m pulled along in the stream of people heading to work, museums, shops, parks, or no specific destination at all.",
+            "sourceEntity": "people heading to work",
+            "optionText": "To seek more job opportunities.",
+            "optionEntity": "job opportunities",
+            "explanation": "原文的 work 说的是人流里别人赶去上班（people heading to work），作者只是被人流带着走；她自己去的地方多和练爱尔兰语有关，不是找工作。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了跟着那些青少年学生。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "teenagers",
+            "optionText": "teenage",
+            "matchType": "wordFamily",
+            "relationNote": "选项的 teenage 和原文的 teenagers 同源，这些学生是在火车上下车和朋友道别，作者只是听到；进城后她并没有跟着他们走。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:1",
+              "quote": "I hear teenagers in school uniforms get off, saying goodbye to their friends.",
+              "anchor": "学生下车道别"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了掌握一门语言。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:2",
+              "quote": "My destination looks different every time, but it is most often related to practicing the Irish language.",
+              "anchor": "去处多与练爱尔兰语有关"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了回忆童年往事。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "It reminded me of my colorful school life a decade ago",
+            "sourceEntity": "my colorful school life",
+            "optionText": "To recall her childhood memories.",
+            "optionEntity": "her childhood memories",
+            "explanation": "想起十年前的校园生活，是在火车上听学生道别时偶然勾起的回忆，不是她进城后换不同去处的原因。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "change her destinations",
+          "sourceRole": "stem",
+          "targetText": "My destination looks different every time, but it is most often related to practicing the Irish language.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:2",
+          "relationType": "locationCue",
+          "sourceZh": "更换目的地",
+          "targetCue": "destination looks different",
+          "targetCueZh": "目的地每次不同",
+          "answerText": "practicing the Irish language",
+          "note": "题干 change her destinations 对应原文 destination looks different。"
+        },
+        {
+          "sourceText": "To have a good command of a language",
+          "sourceRole": "correctOption",
+          "targetText": "it is most often related to practicing the Irish language",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "原文说去的地方多半和练爱尔兰语有关（practicing the Irish language），练习是为了把这门语言学好，选项的“掌握一门语言”（have a good command of a language）正是这个目的，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:27": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "读完最后一段，推断作者作为新人在会话圈里的遭遇说明了什么。",
+      "stemTranslationZh": "从最后一段我们可以了解到什么？",
+      "locateBy": "passage",
+      "locateFindZh": "先看 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:3]] 作者初去会话圈时的紧张，再读 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4]] But 之后她受到的对待",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "会话圈里的新来者能受到热情接待。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4",
+              "quote": "But I am always greeted with a warm welcome by all.",
+              "anchor": "总受到热情欢迎"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4",
+              "quote": "make me feel like a valued member",
+              "anchor": "觉得受重视"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4",
+              "quote": "these people – strangers as of an hour ago – show toward me",
+              "anchor": "一小时前还是陌生人"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "通过密切交流，代沟得以消除。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The generation gap is bridged through close interactions.",
+            "explanation": "[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:3]] 只说各圈子成员的年龄和背景不同（ages and backgrounds），本段写的是作者被接纳、彼此交流看法，没提代沟被消除。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "都柏林市民有很高的学习热情。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "I am touched by the interest, curiosity, and support that these people",
+            "sourceHighlight": "these people",
+            "optionText": "The citizens of Dublin have great enthusiasm for learning.",
+            "optionHighlight": "The citizens of Dublin",
+            "explanation": "让作者感动的是会话圈里这些人对她的兴趣和关心（interest, curiosity），选项把人扩大成全体都柏林市民，又把对她的关心改成了热爱学习。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "爱尔兰语会话圈能促进职业发展。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The Irish conversation circles promote professional growth.",
+            "explanation": "本段写的是大家聊生活、交流对时事的看法、一起学习（We learn together），没提对工作或职业有什么帮助。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "The newcomers in the circles can be well received",
+          "sourceRole": "correctOption",
+          "targetText": "But I am always greeted with a warm welcome by all.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "选项的“新来者”就是作者这样的人：她第一次去会话圈，在场的人一小时前还是陌生人（strangers as of an hour ago）。“受到欢迎”先落在 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4|always greeted with a warm welcome]]（a warm welcome），接着落在 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-b:4|make me feel like a valued member]]（a valued member），后面她和大家聊生活、交流看法也都是被接纳的样子，选 A。"
+        }
+      ]
+    }
+  }
+}

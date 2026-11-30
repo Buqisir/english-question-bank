@@ -1,0 +1,2077 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze": {
+      "overview": "作者读博时被“研究生内疚感”压得濒临崩溃，在导师劝说、医生建议下开始攀岩，学会专注当下、照顾自己，最终通过答辩，明白失败不能定义自己，重要的是继续前行的勇气。",
+      "fullTranslationZh": "我开始读研究生，满心兴奋，想成为自己一直想当的那种科学家。然而一路走来，“研究生内疚感”让我无法去处理自己面临的挑战。我把自己的研究课题看作只属于我一个人的，认为它的问题就是我的问题。每当实验失败，我都会感到内疚。\n读博第四年，我到了崩溃的边缘。我想放弃，但导师说服我去看医生。医生建议我别再困在自己的思绪里。那一刻，我突然意识到，唯一的出路是改变行动。我告诉医生我喜欢攀岩，作为一个焦虑的研究生，我想要的一切攀岩都有——体力活动、解决问题，还有不断进步的感觉。攀岩时，我感到平静。很明显，那个不停的负面内心声音被压了下去。手指和脚趾紧扣岩壁，调动每一块肌肉保证安全，我只是专注于那一刻正在做的事，而不是多年的压力、失败或抑郁。\n我也有过这样的时期，觉得再多的乐趣也无济于事。但我明白了，我可以采取一些措施让那种感觉消失——锻炼、为乐趣而阅读或与人交往。我应该允许自己做一个人，而不是一台只会产出科研成果的机器。\n如今，我已经成功通过博士答辩，我明白研究需要失败。但失败不能定义我。真正重要的是继续攀登的勇气——无论是在岩壁上还是在生活中。",
+      "mainLine": {
+        "theme": {
+          "text": "失败不能定义一个人，真正重要的是继续攀登的勇气（the courage to keep climbing）。",
+          "quote": "the courage to keep climbing"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+            "text": "作者读研后被内疚感困住，把课题的问题全揽在自己身上。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+            "text": "读博第四年濒临崩溃，听医生建议去攀岩，找回平静。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:3",
+            "text": "低落时也有办法走出来，他学会把自己当人而非机器。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:4",
+            "text": "成功通过答辩，明白失败不定义自己，勇气才最重要。"
+          }
+        ],
+        "emotion": "兴奋→内疚→崩溃→平静→释然"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "ls-1",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+          "sourceText": "I told my doctor I __48__ rock climbing, which had everything I could want as a(n) __49__ graduate student – physical activity, problem solving, and a sense of progression.",
+          "displayText": "I told my doctor I enjoyed rock climbing, which had everything I could want as a(n) anxious graduate student – physical activity, problem solving, and a sense of progression.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:48",
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:49"
+          ],
+          "translationZh": "我告诉医生我喜欢攀岩，作为一个焦虑的研究生，我想要的一切攀岩都有——体力活动、解决问题，还有不断进步的感觉。",
+          "analysisZh": "主干是“我告诉医生我喜欢攀岩”（I told my doctor I enjoyed rock climbing），告诉（told）后面先接人（my doctor），再接省略了 that 的宾语从句。which 引导非限制性定语从句，修饰攀岩（rock climbing），说它“有我想要的一切”（had everything）；everything 后面又接一个省略关系词的定语从句（I could want as a(n) anxious graduate student）。破折号后的三个并列名词短语（physical activity, problem solving, and a sense of progression）具体说明这“一切”是什么。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 40,
+              "quote": "I told my doctor I enjoyed rock climbing"
+            },
+            {
+              "start": 42,
+              "end": 62,
+              "quote": "which had everything"
+            },
+            {
+              "start": 111,
+              "end": 173,
+              "quote": "physical activity, problem solving, and a sense of progression"
+            }
+          ]
+        },
+        {
+          "sentenceId": "ls-2",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+          "sourceText": "Holding onto the climbing wall by my fingers and toes, using every muscle to stay safe, I was merely __51__ what I was doing in that moment rather than years of stress, failure, or depression.",
+          "displayText": "Holding onto the climbing wall by my fingers and toes, using every muscle to stay safe, I was merely focusing on what I was doing in that moment rather than years of stress, failure, or depression.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:51"
+          ],
+          "translationZh": "手指和脚趾紧扣岩壁，调动每一块肌肉保证安全，我只是专注于那一刻正在做的事，而不是多年的压力、失败或抑郁。",
+          "analysisZh": "主干是“我只是专注于……”（I was merely focusing on …）。句首两个现在分词短语（Holding onto the climbing wall … 和 using every muscle to stay safe）并列作状语，写攀岩时手脚和肌肉在做什么，逻辑主语都是“我”。专注于（focusing on）的宾语有两部分，用而不是（rather than）连接：一边是 what 引导的宾语从句（what I was doing in that moment），一边是名词短语（years of stress, failure, or depression），对比出他只关注当下。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 30,
+              "quote": "Holding onto the climbing wall"
+            },
+            {
+              "start": 88,
+              "end": 112,
+              "quote": "I was merely focusing on"
+            },
+            {
+              "start": 145,
+              "end": 156,
+              "quote": "rather than"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1"
+              ],
+              "start": 0,
+              "end": 107,
+              "quote": "我开始读研究生，满心兴奋，想成为自己一直想当的那种科学家。然而一路走来，“研究生内疚感”让我无法去处理自己面临的挑战。我把自己的研究课题看作只属于我一个人的，认为它的问题就是我的问题。每当实验失败，我都会感到内疚。"
+            },
+            {
+              "paragraphId": "tr-2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2"
+              ],
+              "start": 108,
+              "end": 314,
+              "quote": "读博第四年，我到了崩溃的边缘。我想放弃，但导师说服我去看医生。医生建议我别再困在自己的思绪里。那一刻，我突然意识到，唯一的出路是改变行动。我告诉医生我喜欢攀岩，作为一个焦虑的研究生，我想要的一切攀岩都有——体力活动、解决问题，还有不断进步的感觉。攀岩时，我感到平静。很明显，那个不停的负面内心声音被压了下去。手指和脚趾紧扣岩壁，调动每一块肌肉保证安全，我只是专注于那一刻正在做的事，而不是多年的压力、失败或抑郁。"
+            },
+            {
+              "paragraphId": "tr-3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:3"
+              ],
+              "start": 315,
+              "end": 406,
+              "quote": "我也有过这样的时期，觉得再多的乐趣也无济于事。但我明白了，我可以采取一些措施让那种感觉消失——锻炼、为乐趣而阅读或与人交往。我应该允许自己做一个人，而不是一台只会产出科研成果的机器。"
+            },
+            {
+              "paragraphId": "tr-4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:4"
+              ],
+              "start": 407,
+              "end": 470,
+              "quote": "如今，我已经成功通过博士答辩，我明白研究需要失败。但失败不能定义我。真正重要的是继续攀登的勇气——无论是在岩壁上还是在生活中。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-1",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+            "text": "I started graduate school, excited to become the scientist I had wanted to be. However, along the way, Graduate Student Guilt kept me from addressing the challenges I was facing. I viewed my research project as mine alone, believing that its problems were my problems. Any time an experiment failed, I felt guilty."
+          },
+          {
+            "textId": "done-2",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+            "text": "Four years into my Ph. D., I hit my breaking point. I wanted to quit, but my adviser persuaded me to turn to a doctor. My doctor suggested I get out of my head. At that moment, I suddenly realized the only way was to change actions. I told my doctor I enjoyed rock climbing, which had everything I could want as a(n) anxious graduate student – physical activity, problem solving, and a sense of progression. When I did rock climbing, I felt calm. It was clear that the constant, negative inner voice was silenced. Holding onto the climbing wall by my fingers and toes, using every muscle to stay safe, I was merely focusing on what I was doing in that moment rather than years of stress, failure, or depression."
+          },
+          {
+            "textId": "done-3",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:3",
+            "text": "I had periods when it felt that no amount of enjoyment would help. But I learned there are steps I could take to make that feeling disappear — exercising, reading for enjoyment or socializing. I should allow myself to be a person, rather than a robot that produces science."
+          },
+          {
+            "textId": "done-4",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:4",
+            "text": "Now, having successfully defended my Ph. D., I understand that research needs failure. But failure doesn’t define me. It’s the courage to keep climbing – both on rocks and in life – that truly matters."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+                "start": 126,
+                "end": 138,
+                "quote": "kept me from"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+                "start": 146,
+                "end": 173,
+                "quote": "the challenges I was facing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 44,
+                "end": 49,
+                "quote": "让我无法去"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 51,
+                "end": 58,
+                "quote": "自己面临的挑战"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:41"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:41",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+                "start": 139,
+                "end": 149,
+                "quote": "addressing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 49,
+                "end": 51,
+                "quote": "处理"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+                "start": 207,
+                "end": 217,
+                "quote": "mine alone"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+                "start": 231,
+                "end": 260,
+                "quote": "its problems were my problems"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 70,
+                "end": 78,
+                "quote": "只属于我一个人的"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 81,
+                "end": 91,
+                "quote": "它的问题就是我的问题"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:42"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:42",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+                "start": 223,
+                "end": 232,
+                "quote": "believing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 79,
+                "end": 81,
+                "quote": "认为"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+                "start": 103,
+                "end": 125,
+                "quote": "Graduate Student Guilt"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+                "start": 262,
+                "end": 291,
+                "quote": "Any time an experiment failed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 37,
+                "end": 43,
+                "quote": "研究生内疚感"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 92,
+                "end": 98,
+                "quote": "每当实验失败"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:43"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:43",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+                "start": 307,
+                "end": 313,
+                "quote": "guilty"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 104,
+                "end": 106,
+                "quote": "内疚"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 36,
+                "end": 53,
+                "quote": "my breaking point"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 55,
+                "end": 71,
+                "quote": "I wanted to quit"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 9,
+                "end": 14,
+                "quote": "崩溃的边缘"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 15,
+                "end": 19,
+                "quote": "我想放弃"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:44"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:44",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 29,
+                "end": 32,
+                "quote": "hit"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 7,
+                "end": 9,
+                "quote": "到了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 55,
+                "end": 76,
+                "quote": "I wanted to quit, but"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 95,
+                "end": 117,
+                "quote": "me to turn to a doctor"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 15,
+                "end": 21,
+                "quote": "我想放弃，但"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 26,
+                "end": 30,
+                "quote": "去看医生"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:45"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:45",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 85,
+                "end": 94,
+                "quote": "persuaded"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 23,
+                "end": 25,
+                "quote": "说服"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 141,
+                "end": 154,
+                "quote": "get out of my"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 477,
+                "end": 497,
+                "quote": "negative inner voice"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 38,
+                "end": 40,
+                "quote": "困在"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 142,
+                "end": 148,
+                "quote": "负面内心声音"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:46"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:46",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 155,
+                "end": 159,
+                "quote": "head"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 40,
+                "end": 45,
+                "quote": "自己的思绪"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 163,
+                "end": 177,
+                "quote": "At that moment"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 181,
+                "end": 189,
+                "quote": "suddenly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 47,
+                "end": 50,
+                "quote": "那一刻"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 52,
+                "end": 54,
+                "quote": "突然"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:47"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:47",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 188,
+                "end": 196,
+                "quote": "realized"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 54,
+                "end": 57,
+                "quote": "意识到"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 280,
+                "end": 307,
+                "quote": "had everything I could want"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 432,
+                "end": 443,
+                "quote": "I felt calm"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 91,
+                "end": 101,
+                "quote": "我想要的一切攀岩都有"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 127,
+                "end": 132,
+                "quote": "我感到平静"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:48"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:48",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 252,
+                "end": 259,
+                "quote": "enjoyed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 75,
+                "end": 77,
+                "quote": "喜欢"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 39,
+                "end": 53,
+                "quote": "breaking point"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 662,
+                "end": 701,
+                "quote": "years of stress, failure, or depression"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 9,
+                "end": 14,
+                "quote": "崩溃的边缘"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 194,
+                "end": 205,
+                "quote": "多年的压力、失败或抑郁"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:49"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:49",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 317,
+                "end": 324,
+                "quote": "anxious"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 84,
+                "end": 87,
+                "quote": "焦虑的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 432,
+                "end": 443,
+                "quote": "I felt calm"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 463,
+                "end": 497,
+                "quote": "the constant, negative inner voice"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 127,
+                "end": 132,
+                "quote": "我感到平静"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 137,
+                "end": 148,
+                "quote": "那个不停的负面内心声音"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:50"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:50",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 504,
+                "end": 512,
+                "quote": "silenced"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 149,
+                "end": 153,
+                "quote": "压了下去"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 604,
+                "end": 610,
+                "quote": "merely"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 635,
+                "end": 677,
+                "quote": "in that moment rather than years of stress"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 177,
+                "end": 179,
+                "quote": "只是"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 191,
+                "end": 199,
+                "quote": "而不是多年的压力"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:51"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:51",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 615,
+                "end": 626,
+                "quote": "focusing on"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 179,
+                "end": 182,
+                "quote": "专注于"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:3",
+                "start": 67,
+                "end": 80,
+                "quote": "But I learned"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:3",
+                "start": 140,
+                "end": 188,
+                "quote": "exercising, reading for enjoyment or socializing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 23,
+                "end": 28,
+                "quote": "但我明白了"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 47,
+                "end": 61,
+                "quote": "锻炼、为乐趣而阅读或与人交往"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:52"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:52",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:3",
+                "start": 131,
+                "end": 140,
+                "quote": "disappear"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 43,
+                "end": 45,
+                "quote": "消失"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:3",
+                "start": 240,
+                "end": 261,
+                "quote": "a robot that produces"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:1",
+                "start": 187,
+                "end": 203,
+                "quote": "research project"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 77,
+                "end": 83,
+                "quote": "一台只会产出"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-1",
+                "start": 64,
+                "end": 68,
+                "quote": "研究课题"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:53"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:53",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:3",
+                "start": 265,
+                "end": 272,
+                "quote": "science"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-3",
+                "start": 83,
+                "end": 87,
+                "quote": "科研成果"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:4",
+                "start": 19,
+                "end": 37,
+                "quote": "defended my Ph. D."
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:4",
+                "start": 57,
+                "end": 79,
+                "quote": "research needs failure"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 8,
+                "end": 14,
+                "quote": "通过博士答辩"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 18,
+                "end": 24,
+                "quote": "研究需要失败"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:54"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:54",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:4",
+                "start": 12,
+                "end": 24,
+                "quote": "successfully"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 6,
+                "end": 8,
+                "quote": "成功"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:4",
+                "start": 81,
+                "end": 100,
+                "quote": "But failure doesn’t"
+              },
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:4",
+                "start": 117,
+                "end": 145,
+                "quote": "the courage to keep climbing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 25,
+                "end": 30,
+                "quote": "但失败不能"
+              },
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 40,
+                "end": 47,
+                "quote": "继续攀登的勇气"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:55"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:55",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:4",
+                "start": 107,
+                "end": 113,
+                "quote": "define"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-4",
+                "start": 30,
+                "end": 32,
+                "quote": "定义"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:48",
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:49"
+            ],
+            "selectedSentenceId": "ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 233,
+                "end": 273,
+                "quote": "I told my doctor I enjoyed rock climbing"
+              },
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 275,
+                "end": 295,
+                "quote": "which had everything"
+              },
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 344,
+                "end": 406,
+                "quote": "physical activity, problem solving, and a sense of progression"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 69,
+                "end": 123,
+                "quote": "我告诉医生我喜欢攀岩，作为一个焦虑的研究生，我想要的一切攀岩都有——体力活动、解决问题，还有不断进步的感觉。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:51"
+            ],
+            "selectedSentenceId": "ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 514,
+                "end": 544,
+                "quote": "Holding onto the climbing wall"
+              },
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 602,
+                "end": 626,
+                "quote": "I was merely focusing on"
+              },
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:cloze:2",
+                "start": 659,
+                "end": 670,
+                "quote": "rather than"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-2",
+                "start": 154,
+                "end": 206,
+                "quote": "手指和脚趾紧扣岩壁，调动每一块肌肉保证安全，我只是专注于那一刻正在做的事，而不是多年的压力、失败或抑郁。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "兴奋→内疚→崩溃→平静→释然"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:41": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "main",
+      "context": "内疚感挡住了作者，他没能去对付眼前的困难，要一个处理问题的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "空后宾语是他面临的挑战（the challenges I was facing），被内疚拦住（kept me from）的是去处理它们。",
+        "quotes": [
+          "the challenges I was facing",
+          "kept me from"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "处理",
+        "reason": "内疚感挡住了作者，他没能去对付眼前的困难，要一个处理问题的动作。动词看搭配：空后宾语是他面临的挑战（the challenges I was facing），被内疚拦住（kept me from）的是去处理它们。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "avoiding",
+          "meaning": "逃避；内疚若拦着他逃避困难（kept me from），反倒成了好事，与开头的转折（However）相反。",
+          "quote": "However"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "presenting",
+          "meaning": "展示；全段写他把问题都揽在身上、失败就自责（I felt），症结是没能应对困难，不是没把困难拿给人看。",
+          "quote": "I felt"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "questioning",
+          "meaning": "质疑；这些挑战是他正在面对的（I was facing）现实，谈不上质疑，内疚妨碍的是去解决。",
+          "quote": "I was facing"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "kept me from",
+          "signalSide": "context-before",
+          "targetText": "kept me from addressing",
+          "relation": "被某事拦住、没能去做某个动作，后接动名词，拦住的是处理困难这件事。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "the challenges I was facing",
+          "signalSide": "context-after",
+          "targetText": "addressing the challenges",
+          "relation": "宾语是作者面临的挑战，与处理搭配。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:42": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:42",
+      "blankNo": 42,
+      "pos": "verb",
+      "role": "main",
+      "context": "接着前半句把课题看作他一人的，要说出他认定的看法：问题全归自己。",
+      "find": {
+        "check": "echo",
+        "text": "前面把课题看作只属于自己（mine alone），后面的从句（its problems were my problems）把这个看法又说了一遍。",
+        "quotes": [
+          "mine alone",
+          "its problems were my problems"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "认为",
+        "reason": "接着前半句把课题看作他一人的，要说出他认定的看法：问题全归自己。动词看复现：前面把课题看作只属于自己（mine alone），后面的从句（its problems were my problems）把这个看法又说了一遍。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "denying",
+          "meaning": "否认；他刚把课题看作只属于自己（mine alone），不会否认问题都归自己。",
+          "quote": "mine alone"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "pretending",
+          "meaning": "假装；下句实验一失败他就内疚（I felt），说明问题都归自己是他真心这样想，不是装的。",
+          "quote": "I felt"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "hoping",
+          "meaning": "希望；问题都归自己（its problems were my problems）是压在他身上的负担，不是他盼望的事。",
+          "quote": "its problems were my problems"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "that its problems were my problems",
+          "signalSide": "context-after",
+          "targetText": "believing that its problems were my problems",
+          "relation": "后接从句说明他心里的看法，与认为搭配。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "mine alone",
+          "signalSide": "context-before",
+          "relation": "课题只属于我一个人，和问题都是我的问题意思一致。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:43": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:43",
+      "blankNo": 43,
+      "pos": "adjective",
+      "role": "main",
+      "context": "实验一失败作者就产生的情绪，要和开头说的研究生内疚感一致。",
+      "find": {
+        "check": "echo",
+        "text": "开头的研究生内疚感（Graduate Student Guilt）在这里复现，问题都算自己的（my problems），失败就觉得是自己的错。",
+        "quotes": [
+          "Graduate Student Guilt",
+          "my problems"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "内疚的",
+        "reason": "实验一失败作者就产生的情绪，要和开头说的研究生内疚感一致。形容词看复现：开头的研究生内疚感（Graduate Student Guilt）在这里复现，问题都算自己的（my problems），失败就觉得是自己的错。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "frightened",
+          "meaning": "害怕的；他把问题都算在自己头上（my problems），失败带来的是自责，开头点明的是内疚。",
+          "quote": "my problems"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "unfair",
+          "meaning": "不公平的；他认定问题都是自己的（its problems were my problems），不会觉得失败对自己不公平。",
+          "quote": "its problems were my problems"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "impatient",
+          "meaning": "不耐烦的；开头点明困扰他的是内疚感（Graduate Student Guilt），失败后不是急躁。",
+          "quote": "Graduate Student Guilt"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "Graduate Student Guilt",
+          "signalSide": "context-before",
+          "relation": "开头的内疚感在这里落到具体情境：实验失败时感到内疚。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "I felt",
+          "signalSide": "context-before",
+          "targetText": "felt guilty",
+          "relation": "感到后接形容词，写他当时的情绪。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:44": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:44",
+      "blankNo": 44,
+      "pos": "verb",
+      "role": "main",
+      "context": "读博第四年作者撑不住了，这是全文的低谷，要“到了”崩溃点的意思。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是崩溃点（my breaking point），下句他想放弃（I wanted to quit），说明真的到了这一步。",
+        "quotes": [
+          "my breaking point",
+          "I wanted to quit"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "达到",
+        "meaning": "到了崩溃边缘",
+        "reason": "读博第四年作者撑不住了，这是全文的低谷，要“到了”崩溃点的意思。动词看搭配：宾语是崩溃点（my breaking point），下句他想放弃（I wanted to quit），说明真的到了这一步。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "missed",
+          "meaning": "错过；下句他想放弃（I wanted to quit），说明崩溃点已经到了，不是错过。",
+          "quote": "I wanted to quit"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "passed",
+          "meaning": "越过；他接着想放弃（I wanted to quit），正处在崩溃点上，还没熬过去。",
+          "quote": "I wanted to quit"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "predicted",
+          "meaning": "预料；下句写他已经想放弃（I wanted to quit），是真的崩溃了，不是事先料到。",
+          "quote": "I wanted to quit"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "my breaking point",
+          "signalSide": "context-after",
+          "targetText": "hit my breaking point",
+          "relation": "到达崩溃点，指人撑到了极限。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "I wanted to quit",
+          "signalSide": "context-after",
+          "relation": "想放弃说明他已经撑不下去。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:45": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:45",
+      "blankNo": 45,
+      "pos": "verb",
+      "role": "main",
+      "context": "作者想放弃，导师出面让他转而去看医生，要“劝说”的意思。",
+      "find": {
+        "check": "collocation",
+        "text": "空后是让作者去看医生（me to turn to a doctor），前有转折（but），导师是在劝想放弃（wanted to quit）的作者。",
+        "quotes": [
+          "me to turn to a doctor",
+          "but",
+          "wanted to quit"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "说服",
+        "reason": "作者想放弃，导师出面让他转而去看医生，要“劝说”的意思。动词看搭配：空后是让作者去看医生（me to turn to a doctor），前有转折（but），导师是在劝想放弃（wanted to quit）的作者。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "permitted",
+          "meaning": "允许；作者自己想的是放弃（I wanted to quit），并没提出要看医生，谈不上导师允许。",
+          "quote": "I wanted to quit"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "promised",
+          "meaning": "答应；答应的事要由导师自己去做，这里去看医生的是作者（me to turn to a doctor）。",
+          "quote": "me to turn to a doctor"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "appointed",
+          "meaning": "任命；导师是给想放弃（wanted to quit）的作者出主意，不是委派他担任职务。",
+          "quote": "wanted to quit"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "me to turn to a doctor",
+          "signalSide": "context-after",
+          "targetText": "persuaded me to turn to a doctor",
+          "relation": "说服某人做某事，作者是被劝去看医生的人。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "I wanted to quit, but",
+          "signalSide": "context-before",
+          "relation": "转折说明导师没顺着他放弃，而是劝他另找出路。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:46": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:46",
+      "blankNo": 46,
+      "pos": "noun",
+      "role": "main",
+      "context": "医生给的建议，要让作者从反复自责的念头里走出来。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "后文攀岩时那个不停的负面内心声音（negative inner voice）安静了，医生要他走出的是自己的头脑。",
+        "quotes": [
+          "negative inner voice"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "头脑",
+        "meaning": "自己的思绪",
+        "reason": "医生给的建议，要让作者从反复自责的念头里走出来。名词看语境义：后文攀岩时那个不停的负面内心声音（negative inner voice）安静了，医生要他走出的是自己的头脑。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "life",
+          "meaning": "生活；医生的办法是改变行动（change actions）去攀岩，不是叫他离开自己的生活。",
+          "quote": "change actions"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "way",
+          "meaning": "道路；放进去成了叫人别挡路，可这里是医生建议（suggested）他怎样调整自己。",
+          "quote": "suggested"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "business",
+          "meaning": "事务；医生要他摆脱的是负面内心声音（negative inner voice），不是让他退出什么事务。",
+          "quote": "negative inner voice"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "get out of my",
+          "signalSide": "context-before",
+          "targetText": "get out of my head",
+          "relation": "走出自己的头脑，指别再困在自己的念头里。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "negative inner voice",
+          "signalSide": "context-after",
+          "relation": "后文负面的内心声音，正是困住他的那些念头。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:47": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:47",
+      "blankNo": 47,
+      "pos": "verb",
+      "role": "main",
+      "context": "听完医生的话，作者忽然想通出路，这是他转变的起点。",
+      "find": {
+        "check": "collocation",
+        "text": "那一刻（At that moment）加突然（suddenly），后接从句（the only way was to change actions），是猛然醒悟。",
+        "quotes": [
+          "At that moment",
+          "suddenly",
+          "the only way was to change actions"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "意识到",
+        "reason": "听完医生的话，作者忽然想通出路，这是他转变的起点。动词看搭配：那一刻（At that moment）加突然（suddenly），后接从句（the only way was to change actions），是猛然醒悟。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "explained",
+          "meaning": "解释；突然（suddenly）说明是他自己忽然想通，不是向别人解释。",
+          "quote": "suddenly"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "proved",
+          "meaning": "证明；那一刻（At that moment）他刚听完建议，还没行动，谈不上证明。",
+          "quote": "At that moment"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "recalled",
+          "meaning": "回忆起；改变行动（change actions）是听了建议后的新想法，不是想起旧事。",
+          "quote": "change actions"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the only way was to change actions",
+          "signalSide": "context-after",
+          "targetText": "realized the only way was to change actions",
+          "relation": "意识到后接宾语从句，写他想明白的内容。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "suddenly",
+          "signalSide": "context-before",
+          "relation": "突然修饰忽然醒悟的心理动作。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:48": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:48",
+      "blankNo": 48,
+      "pos": "verb",
+      "role": "main",
+      "context": "作者向医生说起攀岩，要一个他喜欢攀岩的意思，引出后面的转机。",
+      "find": {
+        "check": "affect",
+        "text": "后面说攀岩有他想要的一切（had everything I could want），攀岩时他感到平静（I felt calm）。",
+        "quotes": [
+          "had everything I could want",
+          "I felt calm"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "喜爱",
+        "reason": "作者向医生说起攀岩，要一个他喜欢攀岩的意思，引出后面的转机。动词看情感：后面说攀岩有他想要的一切（had everything I could want），攀岩时他感到平静（I felt calm）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "recommended",
+          "meaning": "推荐；这里是作者向医生讲自己的情况（I told my doctor），不是向医生推荐活动。",
+          "quote": "I told my doctor"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "quit",
+          "meaning": "放弃；后文他还在攀岩（When I did rock climbing），而且感到平静。",
+          "quote": "When I did rock climbing"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "doubted",
+          "meaning": "怀疑；攀岩有他想要的一切（had everything I could want），他并不怀疑它。",
+          "quote": "had everything I could want"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "rock climbing",
+          "signalSide": "context-after",
+          "targetText": "enjoyed rock climbing",
+          "relation": "喜爱的对象是攀岩。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "had everything I could want",
+          "signalSide": "context-after",
+          "relation": "攀岩有他想要的一切，说明他喜欢。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:49": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:49",
+      "blankNo": 49,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "修饰作者当时的身份，要符合他压力大、刚到崩溃点的状态。",
+      "find": {
+        "check": "affect",
+        "text": "前文他已到崩溃点（breaking point），后文他要摆脱的是多年的压力和抑郁（years of stress, failure, or depression）。",
+        "quotes": [
+          "breaking point",
+          "years of stress, failure, or depression"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "焦虑的",
+        "reason": "修饰作者当时的身份，要符合他压力大、刚到崩溃点的状态。形容词看情感：前文他已到崩溃点（breaking point），后文他要摆脱的是多年的压力和抑郁（years of stress, failure, or depression）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "independent",
+          "meaning": "独立的；攀岩给他的是平静（I felt calm），说明他当时缺的是放松，要写他的焦虑。",
+          "quote": "I felt calm"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "productive",
+          "meaning": "多产的；他实验常常失败（an experiment failed），正处在崩溃点，谈不上多产。",
+          "quote": "an experiment failed"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "selfish",
+          "meaning": "自私的；他把问题全揽在自己身上（its problems were my problems），这是自责，不是自私。",
+          "quote": "its problems were my problems"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "graduate student",
+          "signalSide": "context-after",
+          "targetText": "anxious graduate student",
+          "relation": "形容词修饰研究生，说明作者当时的状态。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "years of stress, failure, or depression",
+          "signalSide": "context-after",
+          "relation": "多年的压力和抑郁，与焦虑一致。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:50": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:50",
+      "blankNo": 50,
+      "pos": "verb",
+      "role": "main",
+      "context": "攀岩让作者平静下来，那个不停的负面声音此时要“停了”。",
+      "find": {
+        "check": "collocation",
+        "text": "主语是不停的负面内心声音（the constant, negative inner voice），前句他感到平静（I felt calm），声音只能被压下去。",
+        "quotes": [
+          "the constant, negative inner voice",
+          "I felt calm"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "使安静",
+        "meaning": "不再响起",
+        "reason": "攀岩让作者平静下来，那个不停的负面声音此时要“停了”。动词看搭配：主语是不停的负面内心声音（the constant, negative inner voice），前句他感到平静（I felt calm），声音只能被压下去。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "analyzed",
+          "meaning": "分析；前句写他感到平静（I felt calm），说的是负面声音停了，不是被拿来分析。",
+          "quote": "I felt calm"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "confirmed",
+          "meaning": "证实；负面声音（negative inner voice）被证实就是站住了脚，与他感到平静相反。",
+          "quote": "negative inner voice"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "chosen",
+          "meaning": "选择；负面声音（negative inner voice）不是他挑来的东西，平静来自声音停下。",
+          "quote": "negative inner voice"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the constant, negative inner voice",
+          "signalSide": "context-before",
+          "targetText": "negative inner voice was silenced",
+          "relation": "被压下去的是这个不停的负面声音。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "I felt calm",
+          "signalSide": "context-before",
+          "relation": "平静说明脑中的负面声音停了。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:51": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:51",
+      "blankNo": 51,
+      "pos": "phrase",
+      "role": "main",
+      "context": "攀岩时作者只顾眼前的动作，不再想多年的压力，这是他找到的出路。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "有仅仅（merely）和那一刻（in that moment），后面用而不是（rather than）排开多年的压力，只能是专注于此刻。",
+        "quotes": [
+          "merely",
+          "in that moment",
+          "rather than"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "专注于",
+        "reason": "攀岩时作者只顾眼前的动作，不再想多年的压力，这是他找到的出路。词组看语境义：有仅仅（merely）和那一刻（in that moment），后面用而不是（rather than）排开多年的压力，只能是专注于此刻。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "worrying about",
+          "meaning": "担心；句子用而不是（rather than）把当下和多年压力分开，他此刻感到平静，不是在担忧。",
+          "quote": "rather than"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "dreaming of",
+          "meaning": "梦想；他在用每块肌肉保持安全（using every muscle to stay safe），是在实做，不是空想。",
+          "quote": "using every muscle to stay safe"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "setting aside",
+          "meaning": "把……放在一边；该放下的是多年的压力（rather than years of stress），与后面的对比方向相反。",
+          "quote": "rather than years of stress"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "what I was doing in that moment",
+          "signalSide": "context-after",
+          "targetText": "focusing on what I was doing",
+          "relation": "专注的对象是那一刻正在做的事。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "focusing",
+          "signalSide": "option",
+          "targetText": "focusing on",
+          "relation": "专注（focusing）表示把注意力集中起来。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "rather than",
+          "signalSide": "context-after",
+          "relation": "用而不是排开多年的压力，突出只关注当下。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:52": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:52",
+      "blankNo": 52,
+      "pos": "verb",
+      "role": "main",
+      "context": "作者学到的办法，要让“怎么开心都没用”的那种低落感消失。",
+      "find": {
+        "check": "collocation",
+        "text": "转折（But I learned）后列出锻炼、阅读、社交（exercising, reading for enjoyment or socializing），这些步骤是用来赶走那种感觉的。",
+        "quotes": [
+          "But I learned",
+          "exercising, reading for enjoyment or socializing"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "消失",
+        "reason": "作者学到的办法，要让“怎么开心都没用”的那种低落感消失。动词看搭配：转折（But I learned）后列出锻炼、阅读、社交（exercising, reading for enjoyment or socializing），这些步骤是用来赶走那种感觉的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "spread",
+          "meaning": "蔓延；锻炼、阅读、社交（exercising, reading for enjoyment or socializing）是帮他走出低落的办法。",
+          "quote": "exercising, reading for enjoyment or socializing"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "follow",
+          "meaning": "跟随；让那种感觉跟着来不成意思，转折（But I learned）后讲的是摆脱它的办法。",
+          "quote": "But I learned"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "last",
+          "meaning": "持续；转折（But I learned）后说的是应对办法，不会让低落感持续。",
+          "quote": "But I learned"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "make that feeling",
+          "signalSide": "context-before",
+          "targetText": "make that feeling disappear",
+          "relation": "让（make）后接宾语和动词原形，让那种感觉消失。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "But I learned",
+          "signalSide": "context-before",
+          "relation": "转折引出走出低谷的办法。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:53": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:53",
+      "blankNo": 53,
+      "pos": "noun",
+      "role": "detail",
+      "context": "作者不愿做的那种机器，产出的应是他工作里的东西：科研成果。",
+      "find": {
+        "check": "topic",
+        "text": "全文讲读博做科研，有研究课题（research project）和实验（experiment），机器人产出的是科研。",
+        "quotes": [
+          "research project",
+          "experiment"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "科学",
+        "meaning": "科研成果",
+        "reason": "作者不愿做的那种机器，产出的应是他工作里的东西：科研成果。名词看话题：全文讲读博做科研，有研究课题（research project）和实验（experiment），机器人产出的是科研。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "response",
+          "meaning": "回应；作者的工作是做研究课题（research project），机器人比喻只顾出成果的研究者，产出的是科研。",
+          "quote": "research project"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "profit",
+          "meaning": "利润；作者是读博做研究（research project），不是在经营赚钱。",
+          "quote": "research project"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "conflict",
+          "meaning": "冲突；与做一个人（be a person）相对的是只会干活的机器，它产出的是研究，不是矛盾。",
+          "quote": "be a person"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "a robot that produces",
+          "signalSide": "context-before",
+          "targetText": "a robot that produces science",
+          "relation": "机器人产出的东西，要落到作者的科研工作上。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "research project",
+          "signalSide": "context-before",
+          "relation": "研究课题点明全文是科研话题。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:54": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:54",
+      "blankNo": 54,
+      "pos": "adverb",
+      "role": "main",
+      "context": "交代读博的结局，答辩要是顺利通过的。",
+      "find": {
+        "check": "direction",
+        "text": "现在（Now）回头总结，明白研究需要失败（research needs failure），可见博士答辩已经通过。",
+        "quotes": [
+          "Now",
+          "research needs failure"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "成功地",
+        "reason": "交代读博的结局，答辩要是顺利通过的。副词看走向：现在（Now）回头总结，明白研究需要失败（research needs failure），可见博士答辩已经通过。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "secretly",
+          "meaning": "秘密地；现在（Now）作者回顾读博经历，交代的是答辩的结果，答辩是否保密与此无关。",
+          "quote": "Now"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "eagerly",
+          "meaning": "急切地；他在答辩完成后（Now, having）回顾，接着总结收获，这里要写答辩的结果。",
+          "quote": "Now, having"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "effortlessly",
+          "meaning": "毫不费力地；他读博经历过崩溃点（breaking point）和失败，答辩谈不上毫不费力。",
+          "quote": "breaking point"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "defended my Ph. D.",
+          "signalSide": "context-after",
+          "targetText": "successfully defended my Ph. D.",
+          "relation": "副词修饰通过博士答辩，说明答辩的结果。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "Now, having",
+          "signalSide": "context-before",
+          "relation": "完成式表示答辩已经结束，现在回顾。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adverb.affective-consistency"
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:55": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:55",
+      "blankNo": 55,
+      "pos": "verb",
+      "role": "main",
+      "context": "点题：失败不能代表作者是谁，真正要紧的是继续攀登的勇气。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "转折（But）后说失败不能决定“我”是谁，下句强调真正重要的是继续攀登的勇气（the courage to keep climbing）。",
+        "quotes": [
+          "But",
+          "the courage to keep climbing"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "界定",
+        "meaning": "决定我是怎样的人",
+        "reason": "点题：失败不能代表作者是谁，真正要紧的是继续攀登的勇气。动词看语境义：转折（But）后说失败不能决定“我”是谁，下句强调真正重要的是继续攀登的勇气（the courage to keep climbing）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "suit",
+          "meaning": "适合；说失败不适合我，与前句研究需要失败（research needs failure）相冲突。",
+          "quote": "research needs failure"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "recognize",
+          "meaning": "认出；失败发不出认人的动作，下句说的是什么才真正重要（that truly matters）。",
+          "quote": "that truly matters"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "power",
+          "meaning": "给……提供动力；下句说决定他的是勇气（the courage to keep climbing），讲的是什么代表他，不是动力。",
+          "quote": "the courage to keep climbing"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "But failure doesn’t",
+          "signalSide": "context-before",
+          "targetText": "failure doesn’t define me",
+          "relation": "主语是失败，说失败不能界定我。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "the courage to keep climbing",
+          "signalSide": "context-after",
+          "relation": "下句点出真正决定他的是勇气，与失败形成对照。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,967 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices": {
+      "overview": "本文写给教师，谈怎样帮学生克服当众演讲的焦虑：演讲前让学生自选话题、积极暗示、关注听众、休息充足，当天与听众互动，结束后反思并收集反馈，在练习中逐步建立自信。",
+      "fullTranslationZh": "公开演讲是学生需要培养的一项重要技能。到了某个时候，他们会被要求当众发表演讲或做展示。然而，许多人在面对听众时可能会感到明显的焦虑。作为教师，我们可以引入几种策略，帮助学生克服这种恐惧，成为更自信的演讲者。\n\n允许学生选择自己热衷的话题会带来很大的不同。如果熟悉主题，他们会感到自在得多。积极的思维是另一个有力的工具。学生可以提醒自己已经做好了充分准备。听到同学的鼓励能进一步增强他们的信心，帮助他们专注于自己的长处。\n\n教学生把注意力放在听众身上而不是自己身上，也会有帮助。通过思考自己要与听众分享的知识或见解，他们可以减轻对自身表现的压力，把这次演讲看作帮助他人的机会。此外，充分的身体准备也很重要。演讲前休息充足能帮助学生感觉更有精力、更放松。\n\n在演讲当天，学生应该通过提问或邀请参与来吸引听众。这种互动能让这次经历更像一场交谈，而不是一场表演。在感到紧张时，在听众中找几张友善的面孔来关注，也会有所帮助。友善的面孔能给人安心，有助于减轻压力感。\n\n演讲结束后，学生回顾自己的经历是很有价值的。他们可以想一想哪些策略效果好，下次哪些地方可以改进。收集听众的反馈很有用。坦诚的评价能突出长处，并指出有待提高的方面。\n\n通过练习，学生可以逐步建立信心，掌握在公开演讲中取得成功所需的技能。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+          "sourceText": "Allowing students to choose topics they are passionate about can make a big difference.",
+          "displayText": "Allowing students to choose topics they are passionate about can make a big difference.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:37"
+          ],
+          "translationZh": "允许学生选择自己热衷的话题会带来很大的不同。",
+          "analysisZh": "主干是 Allowing students ... can make a big difference，动名词短语 Allowing students to choose topics 作主语，谓语是 can make。allow sb. to do 表示允许某人做某事；they are passionate about 是省略了关系词 that/which 的定语从句，修饰 topics，about 的宾语就是 topics。空后要补的正是这一招为什么能“带来很大的不同”。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 34,
+              "quote": "Allowing students to choose topics"
+            },
+            {
+              "start": 61,
+              "end": 69,
+              "quote": "can make"
+            },
+            {
+              "start": 35,
+              "end": 60,
+              "quote": "they are passionate about"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+          "sourceText": "By thinking about the knowledge or insights they are sharing with the audience, they can take the pressure off their own performance and see the talk as an opportunity to help others.",
+          "displayText": "By thinking about the knowledge or insights they are sharing with the audience, they can take the pressure off their own performance and see the talk as an opportunity to help others.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:38"
+          ],
+          "translationZh": "通过思考自己要与听众分享的知识或见解，他们可以减轻对自身表现的压力，把这次演讲看作帮助他人的机会。",
+          "analysisZh": "主干是 they can take ... and see ...，主语 they 指学生，can 后接 take 和 see 两个并列谓语。句首 By thinking about ... 是介词短语作方式状语，说明怎样做到；they are sharing with the audience 是省略关系词的定语从句，修饰 the knowledge or insights。take the pressure off sth. 意为减轻某事带来的压力，see A as B 意为把 A 看作 B，to help others 作定语修饰 an opportunity。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 43,
+              "quote": "By thinking about the knowledge or insights"
+            },
+            {
+              "start": 80,
+              "end": 110,
+              "quote": "they can take the pressure off"
+            },
+            {
+              "start": 137,
+              "end": 167,
+              "quote": "see the talk as an opportunity"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "总—分—总结构：开头指出学生面对听众容易焦虑，教师可以用策略帮忙；中间按演讲前、演讲当天、演讲之后的顺序给出具体做法；结尾说多加练习就能建立自信。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "paragraphIds": [
+              "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1"
+            ],
+            "summary": "公开演讲很重要，但很多学生面对听众会焦虑，教师可以用几种策略帮他们克服。"
+          },
+          {
+            "unitId": "unit-2",
+            "paragraphIds": [
+              "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+              "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3"
+            ],
+            "summary": "演讲前：自选熟悉的话题、积极暗示、把注意力放在听众身上、休息充足。"
+          },
+          {
+            "unitId": "unit-3",
+            "paragraphIds": [
+              "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4"
+            ],
+            "summary": "演讲当天：通过提问和邀请参与与听众互动，紧张时看向友善的面孔。"
+          },
+          {
+            "unitId": "unit-4",
+            "paragraphIds": [
+              "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5"
+            ],
+            "summary": "演讲之后：反思得失，收集听众的坦诚反馈。"
+          },
+          {
+            "unitId": "unit-5",
+            "paragraphIds": [
+              "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:6"
+            ],
+            "summary": "总结：通过练习逐步建立信心、掌握演讲技能。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "A": {
+          "target": 40,
+          "secondary": 37,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项的 \"positive feedback\" 复现第 40 题空前的 \"Collecting feedback\"。但前一句要学生想 \"where they can improve\"，只要好评找不出改进之处，给反馈的人也从 \"the audience\" 换成了同学。放进第 37 题也接不上：空前讲自选话题，同学好评与话题无关。",
+          "quotes": [
+            "positive feedback",
+            "Collecting feedback",
+            "where they can improve",
+            "the audience"
+          ]
+        },
+        "E": {
+          "target": 38,
+          "secondary": 39,
+          "kind": "shadow",
+          "shadowOf": "F",
+          "shared": [
+            "focus"
+          ],
+          "text": "选项的 \"stay focused\" 和 \"before a presentation\" 像第 38 题所在段讲的减压与 \"Getting enough rest before a presentation\"。但空后要学生想着 \"sharing with the audience\"，选项却叫人别和别人说话，方向相反。放进第 39 题也接不上：空前刚要学生 \"engage the audience\"。",
+          "quotes": [
+            "stay focused",
+            "before a presentation",
+            "Getting enough rest before a presentation",
+            "sharing with the audience",
+            "engage the audience"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 103,
+              "quote": "公开演讲是学生需要培养的一项重要技能。到了某个时候，他们会被要求当众发表演讲或做展示。然而，许多人在面对听众时可能会感到明显的焦虑。作为教师，我们可以引入几种策略，帮助学生克服这种恐惧，成为更自信的演讲者。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2"
+              ],
+              "start": 105,
+              "end": 209,
+              "quote": "允许学生选择自己热衷的话题会带来很大的不同。如果熟悉主题，他们会感到自在得多。积极的思维是另一个有力的工具。学生可以提醒自己已经做好了充分准备。听到同学的鼓励能进一步增强他们的信心，帮助他们专注于自己的长处。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3"
+              ],
+              "start": 211,
+              "end": 325,
+              "quote": "教学生把注意力放在听众身上而不是自己身上，也会有帮助。通过思考自己要与听众分享的知识或见解，他们可以减轻对自身表现的压力，把这次演讲看作帮助他人的机会。此外，充分的身体准备也很重要。演讲前休息充足能帮助学生感觉更有精力、更放松。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4"
+              ],
+              "start": 327,
+              "end": 427,
+              "quote": "在演讲当天，学生应该通过提问或邀请参与来吸引听众。这种互动能让这次经历更像一场交谈，而不是一场表演。在感到紧张时，在听众中找几张友善的面孔来关注，也会有所帮助。友善的面孔能给人安心，有助于减轻压力感。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5"
+              ],
+              "start": 429,
+              "end": 510,
+              "quote": "演讲结束后，学生回顾自己的经历是很有价值的。他们可以想一想哪些策略效果好，下次哪些地方可以改进。收集听众的反馈很有用。坦诚的评价能突出长处，并指出有待提高的方面。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:6"
+              ],
+              "start": 512,
+              "end": 546,
+              "quote": "通过练习，学生可以逐步建立信心，掌握在公开演讲中取得成功所需的技能。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+            "text": "Public speaking is an important skill that students need to develop. At some point, they will be asked to deliver a speech or a presentation in front of others. However, many may experience significant anxiety when facing audiences. As teachers, we can introduce several strategies to help students overcome this fear and become more confident speakers."
+          },
+          {
+            "textId": "completed:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+            "text": "Allowing students to choose topics they are passionate about can make a big difference. If familiar with the subject, they will feel much more comfortable. Positive thinking is another powerful tool. Students can remind themselves that they are well-prepared. Hearing encouragement from classmates can further boost their confidence and help them focus on their strengths."
+          },
+          {
+            "textId": "completed:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+            "text": "Teaching students to focus on the audience rather than on themselves also helps. By thinking about the knowledge or insights they are sharing with the audience, they can take the pressure off their own performance and see the talk as an opportunity to help others. In addition, good physical preparation matters too. Getting enough rest before a presentation can help students feel more energetic and relaxed."
+          },
+          {
+            "textId": "completed:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4",
+            "text": "On the day of the presentation, students should engage the audience by asking questions or inviting participation. This interaction can make the experience more like a conversation than a performance. It is also helpful for students to find friendly faces in the audience to focus on when they feel nervous. Friendly faces provide reassurance and help reduce feelings of stress."
+          },
+          {
+            "textId": "completed:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5",
+            "text": "After the presentation, it is valuable for students to reflect on their experience. They can think about what strategies worked well and where they can improve next time. Collecting feedback (反馈) from the audience is useful. Honest comments can highlight strengths and suggest areas for growth."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+                "start": 234,
+                "end": 252,
+                "quote": "overcome this fear"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+                "start": 86,
+                "end": 92,
+                "quote": "克服这种恐惧"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+                "start": 21,
+                "end": 60,
+                "quote": "choose topics they are passionate about"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+                "start": 4,
+                "end": 13,
+                "quote": "选择自己热衷的话题"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+                "start": 60,
+                "end": 85,
+                "quote": "sharing with the audience"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+                "start": 118,
+                "end": 139,
+                "quote": "their own performance"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+                "start": 31,
+                "end": 45,
+                "quote": "自己要与听众分享的知识或见解"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4",
+                "start": 71,
+                "end": 113,
+                "quote": "asking questions or inviting participation"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4",
+                "start": 12,
+                "end": 19,
+                "quote": "提问或邀请参与"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5",
+                "start": 171,
+                "end": 224,
+                "quote": "Collecting feedback (反馈) from the audience is useful."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5",
+                "start": 48,
+                "end": 59,
+                "quote": "收集听众的反馈很有用。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:36"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+                "start": 161,
+                "end": 232,
+                "quote": "However, many may experience significant anxiety when facing audiences."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+                "start": 43,
+                "end": 66,
+                "quote": "然而，许多人在面对听众时可能会感到明显的焦虑。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:37"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+                "start": 88,
+                "end": 155,
+                "quote": "If familiar with the subject, they will feel much more comfortable."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+                "start": 22,
+                "end": 39,
+                "quote": "如果熟悉主题，他们会感到自在得多。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:38"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+                "start": 0,
+                "end": 80,
+                "quote": "Teaching students to focus on the audience rather than on themselves also helps."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+                "start": 0,
+                "end": 27,
+                "quote": "教学生把注意力放在听众身上而不是自己身上，也会有帮助。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:39"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4",
+                "start": 115,
+                "end": 200,
+                "quote": "This interaction can make the experience more like a conversation than a performance."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4",
+                "start": 25,
+                "end": 50,
+                "quote": "这种互动能让这次经历更像一场交谈，而不是一场表演。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:40"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5",
+                "start": 225,
+                "end": 294,
+                "quote": "Honest comments can highlight strengths and suggest areas for growth."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5",
+                "start": 59,
+                "end": 81,
+                "quote": "坦诚的评价能突出长处，并指出有待提高的方面。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:37"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+                "start": 0,
+                "end": 87,
+                "quote": "Allowing students to choose topics they are passionate about can make a big difference."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+                "start": 0,
+                "end": 22,
+                "quote": "允许学生选择自己热衷的话题会带来很大的不同。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:38"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+                "start": 7,
+                "end": 190,
+                "quote": "By thinking about the knowledge or insights they are sharing with the audience, they can take the pressure off their own performance and see the talk as an opportunity to help others."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+                "start": 27,
+                "end": 76,
+                "quote": "通过思考自己要与听众分享的知识或见解，他们可以减轻对自身表现的压力，把这次演讲看作帮助他人的机会。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:36": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion",
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "deliver a speech or a presentation",
+        "in front of others",
+        "overcome this fear",
+        "more confident speakers"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:1",
+        "beforeQuote": "they will be asked to deliver a speech or a presentation in front of others.",
+        "afterQuote": "As teachers, we can introduce several strategies to help students overcome this fear"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "However",
+          "signalSide": "option",
+          "targetText": "they will be asked to deliver a speech or a presentation in front of others",
+          "relation": "空前说学生迟早要当众讲话，However 转到很多人一面对听众就紧张，前后是转折。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "this fear",
+          "signalSide": "context-after",
+          "targetText": "significant anxiety",
+          "relation": "this fear 回指选项里的 significant anxiety，前面必须先出现一种害怕。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "when facing audiences",
+          "signalSide": "option",
+          "targetText": "in front of others",
+          "relation": "when facing audiences 对应空前的 in front of others，说的是同一个当众场景。"
+        }
+      ],
+      "lock": [
+        "this fear",
+        "significant anxiety"
+      ],
+      "find": {
+        "text": "先看空后 \"this fear\"：前面得先有一种害怕，七个选项里只有 D 的 \"significant anxiety\" 能给它当先行词。",
+        "quotes": [
+          "this fear",
+          "significant anxiety"
+        ]
+      },
+      "explain": "空前说当众讲话是躲不开的任务，这句用 However 转到学生的难处；有了这个难处，空后老师“帮学生克服”才有对象，下面几段的策略都从这里展开。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "overcome this fear",
+            "optionSide": "significant anxiety",
+            "relation": "空后要克服的“这种恐惧”就是选项说的明显焦虑。"
+          },
+          {
+            "contextSide": "in front of others",
+            "optionSide": "when facing audiences",
+            "relation": "两处都指当着别人讲话的场合。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "空前说当众讲话是躲不开的任务，这句用 However 转到学生的难处；有了这个难处，空后老师“帮学生克服”才有对象，下面几段的策略都从这里展开。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:37": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "choose topics",
+        "passionate about",
+        "make a big difference",
+        "another powerful tool"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:2",
+        "beforeQuote": "Allowing students to choose topics they are passionate about can make a big difference.",
+        "afterQuote": "Positive thinking is another powerful tool."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "choose topics",
+          "signalSide": "context-before",
+          "targetText": "familiar with the subject",
+          "relation": "空前让学生自选话题，选项的 the subject 就是这个话题，说的是同一件事。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "familiar with the subject",
+          "signalSide": "option",
+          "targetText": "topics they are passionate about",
+          "relation": "自己热衷的话题通常也是自己熟悉的内容，选项把好处落到“熟悉”上。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "make a big difference",
+          "signalSide": "context-before",
+          "targetText": "much more comfortable",
+          "relation": "空前只说“作用大”，选项的 much more comfortable 说出大在哪里。"
+        }
+      ],
+      "lock": [
+        "choose topics",
+        "familiar with the subject"
+      ],
+      "find": {
+        "text": "先看空前：自选 \"topics they are passionate about\" 为什么 \"can make a big difference\"？只有 B 的 \"familiar with the subject\" 接着谈话题。",
+        "quotes": [
+          "topics they are passionate about",
+          "can make a big difference",
+          "familiar with the subject"
+        ]
+      },
+      "explain": "空前抛出自选话题这一招，却没说它为什么管用，这句补上理由，把话题和讲话时心里踏不踏实连起来；空后用 \"another powerful tool\" 把它算作第一招，转讲积极心态。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "choose topics they are passionate about",
+            "optionSide": "familiar with the subject",
+            "relation": "自选的话题就是选项里熟悉的主题。"
+          },
+          {
+            "contextSide": "make a big difference",
+            "optionSide": "they will feel much more comfortable",
+            "relation": "选项说明这一招带来的具体变化。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "空前抛出自选话题这一招，却没说它为什么管用，这句补上理由，把话题和讲话时心里踏不踏实连起来；空后用 \"another powerful tool\" 把它算作第一招，转讲积极心态。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:38": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:38",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.logical-connector"
+      ],
+      "topicClues": [
+        "sharing with the audience",
+        "take the pressure off",
+        "their own performance",
+        "help others"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
+        "beforeQuote": "",
+        "afterQuote": "By thinking about the knowledge or insights they are sharing with the audience, they can take the pressure off their own performance"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "focus on the audience",
+          "signalSide": "option",
+          "targetText": "sharing with the audience",
+          "relation": "选项要学生把心思放在听众身上，空后具体说想着要和听众分享什么。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "rather than on themselves",
+          "signalSide": "option",
+          "targetText": "their own performance",
+          "relation": "选项说不盯着自己，空后说因此能卸下对自身表现的压力。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "their own performance",
+          "signalSide": "context-after",
+          "targetText": "themselves",
+          "relation": "空后的 their own performance 正是选项里 themselves 那一头。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "also helps",
+          "signalSide": "option",
+          "targetText": "上一段的自选话题、积极心态",
+          "relation": "also 表示在前面几招之外再加一招，接上一段的策略。"
+        }
+      ],
+      "lock": [
+        "the audience",
+        "their own performance"
+      ],
+      "find": {
+        "text": "先看空后 \"sharing with the audience\" 和 \"their own performance\"：一头是听众一头是自己，只有 F 的 \"focus on the audience rather than on themselves\" 正好对上。",
+        "quotes": [
+          "sharing with the audience",
+          "their own performance",
+          "focus on the audience rather than on themselves"
+        ]
+      },
+      "explain": "段首先亮出新一招，用 also helps 接在自选话题、积极心态之后；空后说具体怎么想、为什么能减压，后半段再用 In addition 转到身体准备。",
+      "distractors": [
+        {
+          "label": "G",
+          "text": "G 的 \"performance\" 与空后 \"their own performance\" 撞词，但段首的 \"This interaction\" 前面没有互动可指。",
+          "quotes": [
+            "performance",
+            "their own performance",
+            "This interaction"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "sharing with the audience",
+            "optionSide": "focus on the audience",
+            "relation": "空后的做法正是把注意力放在听众身上。"
+          },
+          {
+            "contextSide": "take the pressure off their own performance",
+            "optionSide": "rather than on themselves",
+            "relation": "不盯着自己，压力才卸得下来。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "段首先亮出新一招，用 also helps 接在自选话题、积极心态之后；空后说具体怎么想、为什么能减压，后半段再用 In addition 转到身体准备。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "G",
+          "reason": "G 的 \"performance\" 与空后 \"their own performance\" 撞词，但段首的 \"This interaction\" 前面没有互动可指。"
+        },
+        {
+          "optionLabel": "E",
+          "reason": "选项的 \"stay focused\" 和 \"before a presentation\" 像第 38 题所在段讲的减压与 \"Getting enough rest before a presentation\"。但空后要学生想着 \"sharing with the audience\"，选项却叫人别和别人说话，方向相反。放进第 39 题也接不上：空前刚要学生 \"engage the audience\"。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:39": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:39",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "engage the audience",
+        "asking questions",
+        "inviting participation",
+        "friendly faces in the audience"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:4",
+        "beforeQuote": "students should engage the audience by asking questions or inviting participation.",
+        "afterQuote": "It is also helpful for students to find friendly faces in the audience"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "This interaction",
+          "signalSide": "option",
+          "targetText": "asking questions or inviting participation",
+          "relation": "This interaction 回指空前的提问和邀请参与，这两件事就是台上台下的互动。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "asking questions or inviting participation",
+          "signalSide": "context-before",
+          "targetText": "This interaction",
+          "relation": "空前给出两种具体做法，为选项的 This interaction 提供所指。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "engage the audience",
+          "signalSide": "context-before",
+          "targetText": "more like a conversation",
+          "relation": "让听众参与进来，演讲就像双方在交谈。"
+        }
+      ],
+      "lock": [
+        "This interaction",
+        "asking questions or inviting participation"
+      ],
+      "find": {
+        "text": "先看空前 \"asking questions or inviting participation\"：提问、请人参与就是互动，G 的 \"This interaction\" 正好回指这两种做法。",
+        "quotes": [
+          "asking questions or inviting participation",
+          "This interaction"
+        ]
+      },
+      "explain": "空前只给出当天的做法，这句接着说这些做法让演讲变成什么样，学生就不必把它当成被人打分的表演；空后用 \"It is also helpful\" 另起一招。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "asking questions or inviting participation",
+            "optionSide": "This interaction",
+            "relation": "选项用一个名词概括空前的两种做法。"
+          },
+          {
+            "contextSide": "engage the audience",
+            "optionSide": "more like a conversation than a performance",
+            "relation": "听众参与后，单向表演变成双向交流。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "空前只给出当天的做法，这句接着说这些做法让演讲变成什么样，学生就不必把它当成被人打分的表演；空后用 \"It is also helpful\" 另起一招。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:40": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:40",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [],
+      "topicClues": [
+        "reflect on their experience",
+        "worked well",
+        "where they can improve next time",
+        "Collecting feedback"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:seven-choices:5",
+        "beforeQuote": "They can think about what strategies worked well and where they can improve next time. Collecting feedback (反馈) from the audience is useful.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Collecting feedback",
+          "signalSide": "context-before",
+          "targetText": "Honest comments",
+          "relation": "空前说收集反馈，选项的 Honest comments 就是听众给的反馈。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Honest comments",
+          "signalSide": "option",
+          "targetText": "feedback",
+          "relation": "选项换一个说法接住 feedback，并说它有什么用。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "areas for growth",
+          "signalSide": "option",
+          "targetText": "where they can improve next time",
+          "relation": "areas for growth 对应空前的下次可改进之处。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "worked well",
+          "signalSide": "context-before",
+          "targetText": "highlight strengths",
+          "relation": "做得好的策略对应选项里点出的长处。"
+        }
+      ],
+      "lock": [
+        "feedback",
+        "where they can improve"
+      ],
+      "find": {
+        "text": "先看空前 \"Collecting feedback\"：要说反馈有什么用。C 的 \"Honest comments\" 就是反馈，\"areas for growth\" 又呼应 \"where they can improve\"。",
+        "quotes": [
+          "Collecting feedback",
+          "Honest comments",
+          "areas for growth",
+          "where they can improve"
+        ]
+      },
+      "explain": "空前只说收集反馈有用，这句讲清用在哪，\"strengths\" 和 \"growth\" 两头分别对回前一句的做得好和要改进；课后反思这一段到此收住。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Collecting feedback (反馈) from the audience",
+            "optionSide": "Honest comments",
+            "relation": "听众的反馈就是坦诚的评价。"
+          },
+          {
+            "contextSide": "what strategies worked well and where they can improve next time",
+            "optionSide": "highlight strengths and suggest areas for growth",
+            "relation": "一个对做得好的，一个对要改进的，两头都对上。"
+          }
+        ],
+        "correctOptionLabel": "C",
+        "fitSummary": "空前只说收集反馈有用，这句讲清用在哪，\"strengths\" 和 \"growth\" 两头分别对回前一句的做得好和要改进；课后反思这一段到此收住。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "A",
+          "reason": "选项的 \"positive feedback\" 复现第 40 题空前的 \"Collecting feedback\"。但前一句要学生想 \"where they can improve\"，只要好评找不出改进之处，给反馈的人也从 \"the audience\" 换成了同学。放进第 37 题也接不上：空前讲自选话题，同学好评与话题无关。"
+        }
+      ]
+    }
+  }
+}

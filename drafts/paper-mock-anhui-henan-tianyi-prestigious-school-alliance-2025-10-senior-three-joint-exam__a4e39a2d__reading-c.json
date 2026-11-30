@@ -1,0 +1,785 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c": {
+      "overview": "作家 Jack 的书遭盗版后被拿去训练 Meta 的 AI，引出作家们与科技公司之争：作家要求认可、报酬和透明度，作家协会呼吁保护，英国的新政策也被批评把负担推给创作者。",
+      "fullTranslationZh": "杰克·斯特兰奇是一位充满热情的作家，多年来一直梦想拿到出版合同。这一天终于到来时，他欣喜若狂。然而，他的兴奋没有持续多久：他发现自己自费出版的一些书遭到盗版，出现在 LibGen 上。LibGen 是一个“影子图书馆”，存有数百万未经许可获取的书籍和论文。他的作品和许多其他作者的作品一起，被用来训练 Meta 公司的 Llama 等人工智能系统，这引发了人们对版权和补偿问题的严重担忧。\nLlama 是一个大型语言模型，它和 ChatGPT 等其他人工智能系统一样，利用海量数据来预测和生成文本。科技公司认为这些数据对改进人工智能必不可少，而包括杰克在内的许多作者则认为，自己的知识产权被使用，就应该得到报酬。Meta 声称，对受版权保护材料的“合理使用”对创新至关重要，而且生成式人工智能的积极影响能惠及社会各个领域。但作家们觉得，自己的作品正被利用，却既得不到认可也拿不到报酬，尤其是在人工智能威胁要在各行各业取代人类创造力的情况下。\n这一问题在全球作家和创意从业者中掀起了一场日益壮大的运动。作家协会等组织呼吁，对作品被用于训练人工智能系统的创作者给予更有力的保护和公平的补偿。作家协会代表阿比·朗斯塔夫认为，人工智能不仅在拿走创意内容，还在未经许可的情况下模仿作者独特的风格，进一步降低了他们作品的价值。“这关乎认可，”阿比说，“我们要的是补偿和透明度。”\n各国政府如今也加入了这场争论。例如，英国政府正在研究一些政策：除非创作者选择退出，否则科技公司将自动获得创意作品的使用权。然而，许多人，比如阿比，认为这种做法把负担压在了创作者而不是公司身上。对杰克和许多其他人来说，人工智能的兴起对他们的生计和创意产业的未来构成了真正的威胁。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-1",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+          "sourceText": "However, his excitement was short-lived when he discovered that some of his self-published books had been pirated (盗版) and appeared on LibGen, a shadow library that hosts millions of books and papers taken without permission.",
+          "displayText": "However, his excitement was short-lived when he discovered that some of his self-published books had been pirated (盗版) and appeared on LibGen, a shadow library that hosts millions of books and papers taken without permission.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:28"
+          ],
+          "translationZh": "然而，他的兴奋没有持续多久：他发现自己自费出版的一些书遭到盗版，出现在 LibGen 上，LibGen 是一个存有数百万未经许可获取的书籍和论文的“影子图书馆”。",
+          "analysisZh": "主干很短：his excitement was short-lived（他的兴奋很短暂）。when 引导时间状语从句，交代兴奋在什么时候消失：he discovered that …。that 宾语从句的主语是 some of his self-published books，后面有两个并列谓语 had been pirated 和 (had) appeared on LibGen，and 后省略了 had，过去完成时说明盗版和上网都发生在他发现之前。逗号后 a shadow library 是 LibGen 的同位语，解释它是什么；that hosts … 是定语从句修饰 library，taken without permission 是过去分词短语，修饰 books and papers，表示“未经许可拿来的”。第 28 题问兴奋为何消退，答案就在 when 从句里。",
+          "underlineRanges": [
+            {
+              "start": 9,
+              "end": 39,
+              "quote": "his excitement was short-lived"
+            },
+            {
+              "start": 97,
+              "end": 141,
+              "quote": "had been pirated (盗版) and appeared on LibGen"
+            },
+            {
+              "start": 200,
+              "end": 224,
+              "quote": "taken without permission"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-2",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+          "sourceText": "Meta claims that the “fair use” of copyrighted materials is crucial for innovation and that the positive impact of generative AI can be felt by all fields of society.",
+          "displayText": "Meta claims that the “fair use” of copyrighted materials is crucial for innovation and that the positive impact of generative AI can be felt by all fields of society.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:29"
+          ],
+          "translationZh": "Meta 声称，对受版权保护材料的“合理使用”对创新至关重要，而且生成式人工智能的积极影响能惠及社会各个领域。",
+          "analysisZh": "主干是 Meta claims（Meta 声称），claims 后面带两个由 and 连接的 that 宾语从句，第二个 that 不能省，省了就分不清后半句是不是 Meta 说的话。第一个从句：the “fair use” of copyrighted materials is crucial for innovation，主语是“合理使用”，of 短语说明用的是受版权保护的材料。第二个从句：the positive impact of generative AI can be felt by all fields of society，被动语态，字面是“积极影响能被社会各领域感受到”，即人人受益。Meta 正是拿这两点为自己使用版权材料辩护，第 29 题的答案落在第二个从句。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 11,
+              "quote": "Meta claims"
+            },
+            {
+              "start": 83,
+              "end": 91,
+              "quote": "and that"
+            },
+            {
+              "start": 129,
+              "end": 165,
+              "quote": "can be felt by all fields of society"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1"
+              ],
+              "start": 0,
+              "end": 194,
+              "quote": "杰克·斯特兰奇是一位充满热情的作家，多年来一直梦想拿到出版合同。这一天终于到来时，他欣喜若狂。然而，他的兴奋没有持续多久：他发现自己自费出版的一些书遭到盗版，出现在 LibGen 上。LibGen 是一个“影子图书馆”，存有数百万未经许可获取的书籍和论文。他的作品和许多其他作者的作品一起，被用来训练 Meta 公司的 Llama 等人工智能系统，这引发了人们对版权和补偿问题的严重担忧。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2"
+              ],
+              "start": 195,
+              "end": 420,
+              "quote": "Llama 是一个大型语言模型，它和 ChatGPT 等其他人工智能系统一样，利用海量数据来预测和生成文本。科技公司认为这些数据对改进人工智能必不可少，而包括杰克在内的许多作者则认为，自己的知识产权被使用，就应该得到报酬。Meta 声称，对受版权保护材料的“合理使用”对创新至关重要，而且生成式人工智能的积极影响能惠及社会各个领域。但作家们觉得，自己的作品正被利用，却既得不到认可也拿不到报酬，尤其是在人工智能威胁要在各行各业取代人类创造力的情况下。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:3"
+              ],
+              "start": 421,
+              "end": 583,
+              "quote": "这一问题在全球作家和创意从业者中掀起了一场日益壮大的运动。作家协会等组织呼吁，对作品被用于训练人工智能系统的创作者给予更有力的保护和公平的补偿。作家协会代表阿比·朗斯塔夫认为，人工智能不仅在拿走创意内容，还在未经许可的情况下模仿作者独特的风格，进一步降低了他们作品的价值。“这关乎认可，”阿比说，“我们要的是补偿和透明度。”"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4"
+              ],
+              "start": 584,
+              "end": 722,
+              "quote": "各国政府如今也加入了这场争论。例如，英国政府正在研究一些政策：除非创作者选择退出，否则科技公司将自动获得创意作品的使用权。然而，许多人，比如阿比，认为这种做法把负担压在了创作者而不是公司身上。对杰克和许多其他人来说，人工智能的兴起对他们的生计和创意产业的未来构成了真正的威胁。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-c-sentence-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:28"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+                "start": 131,
+                "end": 356,
+                "quote": "However, his excitement was short-lived when he discovered that some of his self-published books had been pirated (盗版) and appeared on LibGen, a shadow library that hosts millions of books and papers taken without permission."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p1",
+                "start": 47,
+                "end": 128,
+                "quote": "然而，他的兴奋没有持续多久：他发现自己自费出版的一些书遭到盗版，出现在 LibGen 上。LibGen 是一个“影子图书馆”，存有数百万未经许可获取的书籍和论文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-sentence-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:29"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+                "start": 308,
+                "end": 474,
+                "quote": "Meta claims that the “fair use” of copyrighted materials is crucial for innovation and that the positive impact of generative AI can be felt by all fields of society."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p2",
+                "start": 111,
+                "end": 166,
+                "quote": "Meta 声称，对受版权保护材料的“合理使用”对创新至关重要，而且生成式人工智能的积极影响能惠及社会各个领域。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-q28-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+                "start": 176,
+                "end": 272,
+                "quote": "he discovered that some of his self-published books had been pirated (盗版) and appeared on LibGen"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+                "start": 357,
+                "end": 443,
+                "quote": "His works, along with those of many other authors, were being used to train AI systems"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p1",
+                "start": 61,
+                "end": 91,
+                "quote": "他发现自己自费出版的一些书遭到盗版，出现在 LibGen 上"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p1",
+                "start": 145,
+                "end": 173,
+                "quote": "被用来训练 Meta 公司的 Llama 等人工智能系统"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-q29-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+                "start": 395,
+                "end": 473,
+                "quote": "that the positive impact of generative AI can be felt by all fields of society"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p2",
+                "start": 144,
+                "end": 165,
+                "quote": "生成式人工智能的积极影响能惠及社会各个领域"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-q30-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+                "start": 189,
+                "end": 290,
+                "quote": "However, many, like Abie, argue that this approach puts the burden on creators rather than companies."
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+                "start": 109,
+                "end": 187,
+                "quote": "give tech companies automatic access to creative works unless creators opt out"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p4",
+                "start": 64,
+                "end": 95,
+                "quote": "许多人，比如阿比，认为这种做法把负担压在了创作者而不是公司身上"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p4",
+                "start": 31,
+                "end": 60,
+                "quote": "除非创作者选择退出，否则科技公司将自动获得创意作品的使用权"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-q31-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:3",
+                "start": 0,
+                "end": 92,
+                "quote": "The issue has sparked a growing movement among authors and creative professionals worldwide."
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+                "start": 206,
+                "end": 306,
+                "quote": "many authors, including Jack, believe they should be paid for the use of their intellectual property"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+                "start": 189,
+                "end": 290,
+                "quote": "However, many, like Abie, argue that this approach puts the burden on creators rather than companies."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p3",
+                "start": 0,
+                "end": 28,
+                "quote": "这一问题在全球作家和创意从业者中掀起了一场日益壮大的运动"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p2",
+                "start": 92,
+                "end": 110,
+                "quote": "自己的知识产权被使用，就应该得到报酬"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c-p4",
+                "start": 64,
+                "end": 95,
+                "quote": "许多人，比如阿比，认为这种做法把负担压在了创作者而不是公司身上"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先用作家 Jack 的书被盗版并拿去训练 AI 的经历引出话题，再对比科技公司和作家的立场，接着写作家群体发起运动、作家协会呼吁保护，最后写政府介入以及作家对英国新政策的反对。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+            "summary": "Jack 刚签下出版合同就发现自己的书被盗版，还被拿去训练 Meta 的 AI。",
+            "function": "以个人经历引出 AI 使用作品引发的版权和补偿问题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+            "summary": "Meta 以“合理使用”、惠及社会为由辩护，作家们则认为作品被利用却得不到认可和报酬。",
+            "function": "摆出科技公司与作家两方的对立观点。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:3",
+            "summary": "作家们发起运动，作家协会呼吁保护和补偿，Abie 指出 AI 还在模仿作者风格。",
+            "function": "写作家群体的抗争和诉求。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+            "summary": "英国政府拟让科技公司自动获得作品使用权，作家们认为这把负担推给了创作者。",
+            "function": "写政府介入后作家的回应，并以 AI 对生计的威胁收尾。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:28": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 Jack 签约后的兴奋很快消失的原因。",
+      "stemTranslationZh": "是什么导致 Jack 拿到出版合同后的兴奋很快消失？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 when 后他发现了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "他的作品被非法使用。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+              "quote": "he discovered that some of his self-published books had been pirated (盗版) and appeared on LibGen",
+              "anchor": "书被盗版"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+              "quote": "His works, along with those of many other authors, were being used to train AI systems",
+              "anchor": "作品被拿去训练 AI"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "负面评论给他带来了困扰。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Negative reviews brought him disturbance.",
+            "explanation": "原文没提任何书评；让他扫兴的是发现自己的书被盗版。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "其他作家从他的作品中汲取了灵感。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "His works, along with those of many other authors, were being used to train AI systems",
+            "sourceEntity": "AI systems",
+            "optionText": "Other writers drew inspiration from his works.",
+            "optionEntity": "Other writers",
+            "explanation": "原文提到其他作者，是说他们的作品和 Jack 的一样被拿去训练 AI；用这些作品的是 AI 系统，不是别的作家从中找灵感。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "作家协会拒绝保护他的版权。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Organizations like the Society of Authors are calling for stronger protection and fair compensation for creators",
+            "sourceHighlight": "calling for stronger protection",
+            "optionText": "The Society of Authors rejected protecting his copyright.",
+            "optionHighlight": "rejected protecting his copyright",
+            "explanation": "作家协会是在呼吁给创作者更多保护（calling for stronger protection），选项说成拒绝保护；而且协会在 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:3]] 才出场，和他签约后的扫兴无关。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:3",
+              "quote": "Organizations like the Society of Authors are calling for stronger protection and fair compensation for creators",
+              "anchor": "呼吁加强保护"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "fading quickly",
+          "sourceRole": "stem",
+          "targetText": "However, his excitement was short-lived when he discovered that some of his self-published books had been pirated (盗版) and appeared on LibGen, a shadow library that hosts millions of books and papers taken without permission.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+          "relationType": "locationCue",
+          "sourceZh": "很快消退",
+          "targetCue": "short-lived",
+          "targetCueZh": "短暂的",
+          "answerText": "some of his self-published books had been pirated (盗版) and appeared on LibGen",
+          "note": "题干 fading quickly 对应原文 short-lived。"
+        },
+        {
+          "sourceText": "His works were illegally used",
+          "sourceRole": "correctOption",
+          "targetText": "some of his self-published books had been pirated (盗版) and appeared on LibGen",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+          "relationType": "paraphrase",
+          "note": "选项的“被非法使用”把两件事合在一起：先是他的书被盗版、挂到 LibGen 上（pirated），接着被拿去训练 AI（used to train AI systems），两件事都没经过他同意，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:29": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 Meta 为使用版权材料给出的理由。",
+      "stemTranslationZh": "Meta 用什么理由为自己使用受版权保护的材料辩护？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句第二个 that 后",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它一直严格遵守版权法。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "copyrighted",
+            "optionText": "copyright",
+            "matchType": "wordFamily",
+            "relationNote": "选项借用和原文 copyrighted 同源的 copyright，但 Meta 只说“合理使用”版权材料对创新很重要，没说自己严格守了版权法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+              "quote": "Meta claims that the “fair use” of copyrighted materials is crucial for innovation",
+              "anchor": "合理使用版权材料"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它将惠及更广泛的公众。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+              "quote": "that the positive impact of generative AI can be felt by all fields of society",
+              "anchor": "社会各领域都受益"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它已获得作者的许可。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "a shadow library that hosts millions of books and papers taken without permission",
+            "sourceHighlight": "without permission",
+            "optionText": "It has obtained permission from authors.",
+            "optionHighlight": "obtained permission from authors",
+            "explanation": "原文说这些书是未经许可拿来的（taken without permission），Meta 的辩护里也只字未提征得作者同意。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+              "quote": "a shadow library that hosts millions of books and papers taken without permission",
+              "anchor": "未经许可"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它将提供新书的免费阅读。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "access",
+            "optionText": "access",
+            "matchType": "exact",
+            "relationNote": "access 出现在英国政府的政策里，指科技公司自动获得作品使用权（automatic access to creative works），不是 Meta 承诺让读者免费看新书。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+              "quote": "give tech companies automatic access to creative works",
+              "anchor": "科技公司自动获得使用权"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "copyrighted materials",
+          "sourceRole": "stem",
+          "targetText": "Meta claims that the “fair use” of copyrighted materials is crucial for innovation and that the positive impact of generative AI can be felt by all fields of society.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+          "relationType": "locationCue",
+          "answerText": "the positive impact of generative AI can be felt by all fields of society",
+          "note": "题干 copyrighted materials 原词出现在原文。"
+        },
+        {
+          "sourceText": "It will benefit the wider public",
+          "sourceRole": "correctOption",
+          "targetText": "the positive impact of generative AI can be felt by all fields of society",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "选项的“惠及更广泛的公众”（benefit the wider public）就是原文的“社会各个领域都能感受到积极影响”（felt by all fields of society），选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:30": {
+      "skill": {
+        "primary": "attitude",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据作家们对英国新政策的批评，推断他们怎样评价这项政策。",
+      "stemTranslationZh": "许多作家可能怎样看待英国政府的政策？",
+      "locateBy": "stem",
+      "locateFindZh": "this approach 指什么，往前找",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "不成体系的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Unsystematic.",
+            "explanation": "作家们批评的是负担放错了对象，落在作者而不是公司身上，没说政策杂乱、不成体系。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "无效的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+              "quote": "However, many, like Abie, argue that this approach puts the burden on creators rather than companies.",
+              "anchor": "负担落在创作者身上"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+              "quote": "give tech companies automatic access to creative works unless creators opt out",
+              "anchor": "除非作者选择退出"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "透明的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "transparency",
+            "optionText": "Transparent",
+            "matchType": "wordFamily",
+            "relationNote": "选项的 Transparent 和原文 transparency 同源，可那是 Abie 在 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:3]] 提出的诉求（We want … transparency），说明作家们嫌现状不透明，并不是夸这项政策透明。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:3",
+              "quote": "“We want compensation and transparency (透明度).”",
+              "anchor": "要求透明度"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "进步的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "However, many, like Abie, argue that this approach puts the burden on creators rather than companies.",
+            "sourceHighlight": "puts the burden on creators",
+            "optionText": "Progressive.",
+            "optionHighlight": "Progressive",
+            "explanation": "作家们用 However 表示反对，批评政策把负担推给作者（puts the burden on creators）；选项的“进步”是称赞，态度正好反了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+              "quote": "However, many, like Abie, argue that this approach puts the burden on creators rather than companies.",
+              "anchor": "批评政策"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "many writers",
+          "sourceRole": "stem",
+          "targetText": "However, many, like Abie, argue that this approach puts the burden on creators rather than companies.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+          "relationType": "locationCue",
+          "sourceZh": "许多作家",
+          "targetCue": "many, like Abie",
+          "targetCueZh": "像阿比这样的许多人",
+          "answerText": "this approach puts the burden on creators rather than companies",
+          "note": "题干 many writers 对应原文 many, like Abie。"
+        },
+        {
+          "sourceText": "Ineffective",
+          "sourceRole": "correctOption",
+          "targetText": "this approach puts the burden on creators rather than companies",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "选项的“无效”是推出来的：this approach 指政府让科技公司自动用作品、除非作者自己申请退出（unless creators opt out），作家们说它把负担压在作者而不是公司身上（puts the burden on creators），他们要的保护落不到实处，所以在他们看来这项政策起不了作用，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:31": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "passage-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括全文主要讲的内容。",
+      "stemTranslationZh": "这篇文章主要讲了什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1]] Jack 的书被拿去训练 AI 读起，再看后几段作家们怎样要报酬、求保护、反对新政策",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "盗版书在全球范围内出现。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "some of his self-published books had been pirated",
+            "sourceHighlight": "pirated",
+            "optionText": "The emergence of pirated books worldwide.",
+            "optionHighlight": "pirated books worldwide",
+            "explanation": "太窄：盗版只在 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1]] 作为 Jack 遭遇的起因出现，后文讲的是作家们为作品被 AI 使用争取报酬和保护；worldwide 也是选项自己加的。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "AI 对创意产业日益加剧的威胁。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "creative industries",
+            "optionText": "creative industries",
+            "matchType": "exact",
+            "relationNote": "选项照搬 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4|the rise of AI poses]] 里的 threat 和 creative industries，那只是作家们担心的后果；全文的主线是作家们为报酬和保护发声、抗争。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+              "quote": "the rise of AI poses a real threat to their livelihoods and the future of creative industries",
+              "anchor": "AI 对创意产业的威胁"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "LibGen 对现代出版业的影响。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "LibGen",
+            "optionText": "LibGen",
+            "matchType": "exact",
+            "relationNote": "LibGen 只在 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1]] 作为盗版书的去处出现过，全文没讲它对出版业有什么影响。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+              "quote": "appeared on LibGen, a shadow library",
+              "anchor": "盗版书出现在 LibGen"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "作家们对抗 AI 不公平做法的斗争。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:3",
+              "quote": "The issue has sparked a growing movement among authors and creative professionals worldwide.",
+              "anchor": "作家掀起运动"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+              "quote": "many authors, including Jack, believe they should be paid for the use of their intellectual property",
+              "anchor": "作家要求报酬"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4",
+              "quote": "However, many, like Abie, argue that this approach puts the burden on creators rather than companies.",
+              "anchor": "作家反对新政策"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "The fight of writers against AI’s unfair practice",
+          "sourceRole": "correctOption",
+          "targetText": "The issue has sparked a growing movement among authors and creative professionals worldwide.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:3",
+          "relationType": "paraphrase",
+          "note": "几段写的都是作家这一方对 AI 不公做法的抗争：[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1]] 写 Jack 的书未经许可被拿去训练 AI；[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2]] 写作家们认为应得报酬（should be paid）；[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:3]] 写作家们掀起运动（a growing movement）、作家协会呼吁保护和补偿；[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:4]] 写作家们反对把负担推给作者的新政策。选项的“作家反对 AI 的不公做法”正好把这几段都包进去，选 D。"
+        }
+      ]
+    }
+  }
+}

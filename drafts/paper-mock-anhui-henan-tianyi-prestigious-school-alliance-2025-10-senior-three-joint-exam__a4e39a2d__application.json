@@ -1,0 +1,126 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Jenny,\n\nAs an editor of our school English newspaper, I’m writing to tell you about a new column we are going to start, Teacher Spotlight, and to ask for your advice.\n\nStarting next month, each issue will introduce one teacher. We will share his or her teaching stories, classroom ideas and even hobbies outside school. We hope the column will help students see their teachers in a new light and feel closer to them.\n\nAs an experienced English teacher, could you give us some suggestions? For example, would an interview be more attractive than a short article? How can we keep the language lively but easy to read? Any ideas would be a great help.\n\nYours,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "电子邮件，沿用题面给出的称呼 Dear Jenny 和落款 Yours, Li Hua",
+        "personTense": "以校英文报编辑李华的身份用第一人称写；介绍专栏用一般将来时，征求意见用一般现在时的问句",
+        "readerTone": "写给学校外教，礼貌、真诚，请教时用委婉的问句",
+        "goal": "让 Jenny 知道《教师风采》专栏要做什么，并请她就怎么办好专栏提出建议"
+      },
+      "taskRequires": [
+        "简要介绍《教师风采》专栏",
+        "向 Jenny 征求建议"
+      ],
+      "thisEssayChooses": "专栏介绍选了三个具体点：每月一期、每期介绍一位老师、写教学故事和课外爱好，目的是让学生更了解、更亲近老师；征求建议时不笼统地说“请提建议”，而是问两件具体的事：用采访还是短文，语言怎样既生动又好读。"
+    },
+    "standard": {
+      "essay": "Dear Jenny,\n\nAs an editor of our school English newspaper, I’m writing to tell you about a new column we are going to start, Teacher Spotlight, and to ask for your advice.\n\nStarting next month, each issue will introduce one teacher. We will share his or her teaching stories, classroom ideas and even hobbies outside school. We hope the column will help students see their teachers in a new light and feel closer to them.\n\nAs an experienced English teacher, could you give us some suggestions? For example, would an interview be more attractive than a short article? How can we keep the language lively but easy to read? Any ideas would be a great help.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "简要介绍《教师风采》专栏",
+          "quote": "Starting next month, each issue will introduce one teacher."
+        },
+        {
+          "point": "向 Jenny 征求建议",
+          "quote": "As an experienced English teacher, could you give us some suggestions?"
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "自我介绍并点明写信目的：介绍新专栏、请教建议",
+          "items": [
+            {
+              "quote": "As an editor of our school English newspaper",
+              "explain": "开头先交代写信人的身份，Jenny 才明白为什么由我来介绍专栏、向她请教；名字已在落款里，正文不必再报。"
+            },
+            {
+              "quote": "I’m writing to tell you about a new column we are going to start, Teacher Spotlight, and to ask for your advice",
+              "explain": "一句话交代两件事，正好对应题目的两个要点，读者一开头就知道这封信要她做什么。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "完成要点一：说清专栏多久一期、写谁、写什么、为什么办",
+          "items": [
+            {
+              "quote": "Starting next month, each issue will introduce one teacher.",
+              "explain": "先给出时间和形式，“每期一位老师”让专栏一下子具体起来，比只说“介绍优秀教师”好想象。"
+            },
+            {
+              "quote": "his or her teaching stories, classroom ideas and even hobbies outside school",
+              "explain": "三个并列名词短语列出写什么，even 把课外爱好单独点出来，暗示专栏要写学生平时看不到的一面。"
+            },
+            {
+              "quote": "see their teachers in a new light and feel closer to them",
+              "explain": "交代办专栏的目的。see sb. in a new light 意为对某人有新的认识，是地道搭配，比 know them better 更具体。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "完成要点二：说明为什么请教她，并提出两个具体问题",
+          "items": [
+            {
+              "quote": "As an experienced English teacher, could you give us some suggestions?",
+              "explain": "As ... 先说请教她的理由，再用 could you 委婉提出请求，符合学生对外教的分寸。"
+            },
+            {
+              "quote": "would an interview be more attractive than a short article?",
+              "explain": "把“征求建议”落到一个可以直接回答的选择题上，Jenny 读完就知道该从哪里谈起。"
+            },
+            {
+              "quote": "Any ideas would be a great help.",
+              "explain": "收在对方回复的价值上，不另写一句与内容无关的套话结尾。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "I’m writing to tell you about ... and to ask for your advice.",
+          "function": "开头一句同时交代“介绍”和“请教”两件事，适合本题这类先说明情况、再征求意见的邮件。"
+        },
+        {
+          "expression": "see sb. in a new light",
+          "function": "说明专栏的意义：让学生换个角度认识老师，比空泛的“很有意义”具体。"
+        },
+        {
+          "expression": "Would A be more attractive than B?",
+          "function": "用二选一的问句请教，给对方一个具体的回答起点，比只说 please give me some advice 更容易得到有用的建议。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Jenny,\n\nAs an editor of our school English newspaper, I’m writing to share some news with you: our team is launching a new column called Teacher Spotlight, and we would love your advice on it.\n\nStarting next month, each issue will feature one teacher. Besides teaching stories and classroom tips, we’d like to show the side students rarely see, such as a teacher’s hobbies or a book that once changed his or her life. In this way, we hope readers will see their teachers in a new light and feel more comfortable talking to them.\n\nYour experience in teaching English writing would really help us here. Would a question-and-answer interview work better than a short profile? And how can we keep the language lively without making it too hard for younger readers? Any suggestions would mean a lot to us, and I’m looking forward to hearing from you.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "简要介绍《教师风采》专栏",
+          "quote": "Starting next month, each issue will feature one teacher."
+        },
+        {
+          "point": "向 Jenny 征求建议",
+          "quote": "Would a question-and-answer interview work better than a short profile?"
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "we’d like to show the side students rarely see",
+          "explain": "标准版只列了写哪些内容，这里点明专栏真正想做的事：写出老师不为人知的一面，介绍更有立意。"
+        },
+        {
+          "quote": "Your experience in teaching English writing would really help us here.",
+          "explain": "标准版用 As an experienced English teacher 一笔带过，这里单独一句说她的经验为什么用得上，请教的理由更真诚，也更贴近师生关系。"
+        },
+        {
+          "quote": "without making it too hard for younger readers",
+          "explain": "标准版只说 lively but easy to read，这里把顾虑落到具体读者身上，问题提得更准，Jenny 也更好回答。"
+        }
+      ]
+    }
+  }
+}

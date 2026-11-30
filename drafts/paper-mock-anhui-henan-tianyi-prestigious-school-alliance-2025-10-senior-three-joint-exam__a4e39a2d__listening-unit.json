@@ -1,0 +1,999 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: Have you heard the weather forecast for tomorrow? Is it going to be windy?\nM: No. There will be high clouds in the morning and heavy showers in the evening.",
+      "translationZh": "你听天气预报了吗，明天天气怎么样？会刮风吗？\n不会。明天上午有高云，傍晚有大阵雨。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "自然生态",
+        "subtopic": "自然环境"
+      },
+      "summaryZh": "女士向男士打听明天的天气预报，男士分别说了明天上午和傍晚的天气情况。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "你听明天的天气预报了吗？"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "会刮风吗？"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "不会。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "明天上午有高云，傍晚有大阵雨。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "W: Good, it’s done finally. I can submit it to the manager on time tomorrow. Oh, it’s too late. I’m afraid of the dark.\nM: Don’t worry. I can give you a ride home.\nW: Thank you, Tom.",
+      "translationZh": "女：好了，终于做完了。明天我可以按时交给经理了。哎呀，太晚了。我怕黑。\n男：别担心，我可以开车送你回家。\n女：谢谢你，汤姆。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "良好的人际关系"
+      },
+      "summaryZh": "女士深夜终于做完要交给经理的工作，说自己怕黑，同事汤姆主动提出开车送她回家。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "好了，终于做完了。"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "明天我可以按时交给经理了。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "哎呀，太晚了。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "我怕黑。"
+        },
+        {
+          "id": "listening-text-2:5",
+          "zh": "别担心。"
+        },
+        {
+          "id": "listening-text-2:6",
+          "zh": "我可以开车送你回家。"
+        },
+        {
+          "id": "listening-text-2:7",
+          "zh": "谢谢你，汤姆。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "M: I want to read the newspaper.\nW: But I’ve heard some people call it false news.\nM: I can’t agree with that. In fact, I think it’s one of the most reliable papers in the country.",
+      "translationZh": "男：我想看看这份报纸。\n女：可我听说有人说它登的是假新闻。\n男：我不同意。事实上，我认为它是全国最可靠的报纸之一。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "男士想读一份报纸，女士转述别人对这份报纸的说法，男士随即表明了自己的看法。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "我想看看这份报纸。"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "可我听说有人说它登的是假新闻。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "我不同意。"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "事实上，我认为它是全国最可靠的报纸之一。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "W: How upsetting! Barry has been away for a week!\nM: I don’t know if anything terrible has happened to him.\nW: I have reported it to the police.",
+      "translationZh": "女：真让人揪心！巴里已经离开一个星期了！\n男：不知道他是不是出了什么可怕的事。\n女：我已经报警了。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "灾害防范",
+        "subtopic": "安全常识"
+      },
+      "summaryZh": "两人为巴里的情况感到担心，男士怕他遭遇不测，女士说自己已经向警方报了案。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "真让人揪心！"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "巴里已经离开一个星期了！"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "不知道他是不是出了什么可怕的事。"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "我已经报警了。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: I heard the film was based on the novel The Godfather.\nM: Then, do you know who produced and directed it?\nW: I’m always interested in how, but I seldom pay much attention to who.",
+      "translationZh": "女：我听说这部电影是根据小说《教父》改编的。\n男：那你知道它是谁制片、谁导演的吗？\n女：我一向对电影是怎么拍的感兴趣，但很少留意是谁拍的。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "影视领域的概况及其发展"
+      },
+      "summaryZh": "两人谈论一部由小说《教父》改编的电影，男士问女士知不知道这部电影的制片和导演是谁。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "我听说这部电影是根据小说《教父》改编的。"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "那你知道它是谁制片、谁导演的吗？"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "我一向对电影是怎么拍的感兴趣，但很少留意是谁拍的。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "M: Wow, you’re all dressed up. Where are you going?\nW: My friend invited me to his house for dinner. I just need one more thing and I’ll be all set.\nM: What’s that? Can I help you?\nW: Well, I want to buy some flowers. It’s the first time I’ve been to his house.\nM: That’s a great idea! Let’s go to the shop around the corner. They have a wide selection, plus they offer candy and fruit too. You’re sure to find the perfect thing there.",
+      "translationZh": "男：哇，你打扮得这么漂亮，要去哪儿？\n女：我朋友请我去他家吃晚饭。我只差一样东西，就全准备好了。\n男：什么东西？我能帮你吗？\n女：嗯，我想买些花。这是我第一次去他家。\n男：好主意！我们去街角那家店吧。那里品种很多，还卖糖果和水果。你肯定能在那儿找到最合适的东西。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "女士盛装打扮准备出门，男士问她去哪里、还缺什么，并提议陪她去街角的商店看看。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "哇，你打扮得这么漂亮。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "要去哪儿？"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "我朋友请我去他家吃晚饭。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "我只差一样东西，就全准备好了。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "什么东西？"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "我能帮你吗？"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "嗯，我想买些花。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "这是我第一次去他家。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "好主意！"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "我们去街角那家店吧。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "那里品种很多，还卖糖果和水果。"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "你肯定能在那儿找到最合适的东西。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9"
+      ],
+      "transcript": "W: Sam, you’ve got to forgive me.\nM: Forgive you for what?\nW: I’m afraid I deleted your personal files in your computer by mistake.\nM: No! Are you kidding me?\nW: No, I wish I were. This is terrible. I’m really sorry.\nM: I can’t believe it! I have all my important personal documents stored in that computer. This is a disaster!\nW: What can I do to make it up for you?\nM: Sorry isn’t enough! There’s nothing you can do. It’s too late! Clear off now!",
+      "translationZh": "女：萨姆，你一定要原谅我。\n男：原谅你什么？\n女：恐怕我不小心把你电脑里的个人文件删了。\n男：不会吧！你在跟我开玩笑吧？\n女：没有，我倒希望是开玩笑。这太糟糕了。真的很对不起。\n男：真不敢相信！我所有重要的个人文件都存在那台电脑里。这简直是场灾难！\n女：我能做点什么来弥补你吗？\n男：光道歉可不够！你什么也做不了。已经太晚了！马上走开！",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "良好的人际关系"
+      },
+      "summaryZh": "女士请求萨姆原谅，说出自己在他电脑上闯的祸，萨姆听后作出回应，女士想办法弥补。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "萨姆，你一定要原谅我。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "原谅你什么？"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "恐怕我不小心把你电脑里的个人文件删了。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "不会吧！"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "你在跟我开玩笑吧？"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "没有，我倒希望是开玩笑。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "这太糟糕了。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "真的很对不起。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "真不敢相信！"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "我所有重要的个人文件都存在那台电脑里。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "这简直是场灾难！"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "我能做点什么来弥补你吗？"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "光道歉可不够！"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "你什么也做不了。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "已经太晚了！"
+        },
+        {
+          "id": "listening-text-7:16",
+          "zh": "马上走开！"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:10",
+        "question:listening:11",
+        "question:listening:12"
+      ],
+      "transcript": "W: I can see that you did not work from March 2023 to January 2024. Can you tell me why there was a gap in your employment?\nM: Sure. In March 2023, I left my job as an advisor for XYZ Company. I decided to take a career break to achieve my goal of traveling and experiencing different cultures. So, I spent the next 7 months backpacking and traveling across Europe and Asia.\nW: That sounds amazing. And what did you do when you got back?\nM: When I got back in October 2023, I immediately began my job search. I received an offer in November, but the start date was scheduled for January 2024, which explains the gap until then.\nW: Do you think you will want to take a similar trip again?\nM: No, I don’t think so. While I truly value the experience, I am focusing on my career now.\nW: That is good to hear. We’ll inform you about the result in one week.",
+      "translationZh": "女：我看到你从2023年3月到2024年1月没有工作。能说说你的工作经历为什么有这段空白吗？\n男：当然。2023年3月，我辞去了在XYZ公司担任顾问的工作。我决定暂停职业生涯，去实现旅行、体验不同文化的目标。于是接下来的7个月，我背着背包走遍了欧洲和亚洲。\n女：听起来很棒。那你回来以后做了什么？\n男：2023年10月回来后，我马上开始找工作。11月我收到了一份录用通知，但入职日期定在2024年1月，所以空白期一直持续到那时。\n女：你觉得以后还会想再来一次类似的旅行吗？\n男：不，我想不会了。虽然我非常珍惜那段经历，但我现在专注于自己的事业。\n女：听你这么说很好。我们会在一周内通知你结果。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "个人职业倾向"
+      },
+      "summaryZh": "女士就男士工作经历中的一段空白期提问，男士讲述辞职后的经历、求职过程和今后的打算。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "我看到你从2023年3月到2024年1月没有工作。"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "能说说你的工作经历为什么有这段空白吗？"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "当然。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "2023年3月，我辞去了在XYZ公司担任顾问的工作。"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "我决定暂停职业生涯，去实现旅行、体验不同文化的目标。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "于是接下来的7个月，我背着背包走遍了欧洲和亚洲。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "听起来很棒。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "那你回来以后做了什么？"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "2023年10月回来后，我马上开始找工作。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "11月我收到了一份录用通知，但入职日期定在2024年1月，所以空白期一直持续到那时。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "你觉得以后还会想再来一次类似的旅行吗？"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "不，我想不会了。"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "虽然我非常珍惜那段经历，但我现在专注于自己的事业。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "听你这么说很好。"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "我们会在一周内通知你结果。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:13",
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: Thomas, your English is so good. How did you learn it?\nM: Well, in my country, everyone has to learn English starting in the first grade. I’ve been taking English courses for 12 years now.\nW: Wow, that’s interesting. I remember when I visited your family last year, it seemed like there weren’t many people who could speak English with me.\nM: Oh, that’s because they don’t speak English much.\nW: But they speak it in school, right? Maybe they just didn’t like me so they didn’t want to talk to me.\nM: No, actually they liked you a lot. They told me they thought you were very nice. They are just shy. They’re not used to talking with foreigners. When I first came to the US from Japan, I was really nervous about speaking with people.\nW: I see. I had the impression that there were lots of Americans teaching English in your country.\nM: Yes, that’s true. In Japan, there are probably twice as many now as there were five years ago. There are also many teachers from other English-speaking countries, like the UK.\nW: Really? I hope I can work in your country in the future.",
+      "translationZh": "女：托马斯，你的英语真好。你是怎么学的？\n男：嗯，在我们国家，每个人从一年级起就必须学英语。到现在我已经上了12年英语课了。\n女：哇，真有意思。我记得去年我去拜访你家人的时候，好像没几个人能和我说英语。\n男：哦，那是因为他们平时不怎么说英语。\n女：可他们在学校里说英语，对吧？也许他们只是不喜欢我，所以不想跟我说话。\n男：不，其实他们很喜欢你。他们跟我说觉得你人很好。他们只是害羞。他们不习惯和外国人交谈。我刚从日本来美国的时候，和别人说话也非常紧张。\n女：我明白了。我的印象是，你们国家有很多美国人在教英语。\n男：是的，没错。在日本，现在这样的老师大概是五年前的两倍。也有很多来自其他英语国家的老师，比如英国。\n女：真的吗？我希望将来能去你们国家工作。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "跨文化沟通"
+      },
+      "summaryZh": "女士夸托马斯英语好，两人聊起他学英语的经历、他家人说英语的情况和他们国家的英语教学。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "托马斯，你的英语真好。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "你是怎么学的？"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "嗯，在我们国家，每个人从一年级起就必须学英语。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "到现在我已经上了12年英语课了。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "哇，真有意思。"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "我记得去年我去拜访你家人的时候，好像没几个人能和我说英语。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "哦，那是因为他们平时不怎么说英语。"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "可他们在学校里说英语，对吧？"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "也许他们只是不喜欢我，所以不想跟我说话。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "不，其实他们很喜欢你。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "他们跟我说觉得你人很好。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "他们只是害羞。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "他们不习惯和外国人交谈。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "我刚从日本来美国的时候，和别人说话也非常紧张。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "我明白了。"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "我的印象是，你们国家有很多美国人在教英语。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "是的，没错。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "在日本，现在这样的老师大概是五年前的两倍。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "也有很多来自其他英语国家的老师，比如英国。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "真的吗？"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "我希望将来能去你们国家工作。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "M: Hello, everyone. Today, I would like to talk about a topic that concerns every single one of us – environmental protection and waste recycling. As we all know, our planet is facing serious challenges in preserving our natural resources. It is our responsibility to take action and create a sustainable future for generations to come.\nFirst, it is crucial to understand the importance of recycling. By recycling, we can reduce the amount of garbage that needs to be buried in the ground, conserve natural resources, and lower pollution levels.\nMoreover, proper waste treatment is essential for protecting our ecosystems. When waste is not handled correctly, it can pollute soil and water bodies, posing a threat to the health of both humans and wildlife. By reducing, reusing and recycling waste, we can help preserve our delicate ecosystems and ensure a healthier planet for all.\nIn conclusion, environmental protection and waste recycling are issues that we cannot afford to ignore. Each one of us has a role to play in creating a more sustainable future. Let us work together to reduce our carbon footprint, recycle our waste, and leave a positive impact on our planet. Thank you.",
+      "translationZh": "男：大家好。今天我想谈一个关系到我们每一个人的话题——环境保护和垃圾回收。众所周知，我们的星球在保护自然资源方面正面临严峻挑战。我们有责任采取行动，为子孙后代创造一个可持续的未来。\n首先，认识到回收的重要性至关重要。通过回收，我们可以减少需要填埋的垃圾量，节约自然资源，并降低污染水平。\n此外，妥善处理垃圾对保护我们的生态系统必不可少。垃圾处理不当会污染土壤和水体，威胁人类和野生动物的健康。通过减少、再利用和回收垃圾，我们可以帮助保护脆弱的生态系统，确保所有人拥有一个更健康的星球。\n总之，环境保护和垃圾回收是我们不能忽视的问题。我们每个人都可以为创造更可持续的未来出一份力。让我们一起努力，减少碳足迹，回收垃圾，为我们的星球留下积极的影响。谢谢大家。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "环境保护",
+        "subtopic": "人与环境"
+      },
+      "summaryZh": "一位男士面向听众发表演讲，谈地球面临的环境挑战和每个人能做的事，最后号召大家共同行动。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "大家好。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "今天我想谈一个关系到我们每一个人的话题——环境保护和垃圾回收。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "众所周知，我们的星球在保护自然资源方面正面临严峻挑战。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "我们有责任采取行动，为子孙后代创造一个可持续的未来。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "首先，认识到回收的重要性至关重要。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "通过回收，我们可以减少需要填埋的垃圾量，节约自然资源，并降低污染水平。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "此外，妥善处理垃圾对保护我们的生态系统必不可少。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "垃圾处理不当会污染土壤和水体，威胁人类和野生动物的健康。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "通过减少、再利用和回收垃圾，我们可以帮助保护脆弱的生态系统，确保所有人拥有一个更健康的星球。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "总之，环境保护和垃圾回收是我们不能忽视的问题。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "我们每个人都可以为创造更可持续的未来出一份力。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "让我们一起努力，减少碳足迹，回收垃圾，为我们的星球留下积极的影响。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "谢谢大家。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "明天傍晚天气怎么样？",
+      "optionTranslationsZh": {
+        "A": "多云。",
+        "B": "下雨。",
+        "C": "刮风。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "There will be high clouds in the morning and heavy showers in the evening."
+      },
+      "reasonZh": "“下雨”就是男士说的傍晚有大阵雨（heavy showers in the evening），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "有高云（high clouds）说的是明天上午（in the morning），傍晚是有大阵雨。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "刮风（windy）是女士问的，男士一开口就否定了（No）。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "这段对话最可能发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在车里。",
+        "B": "在女士家里。",
+        "C": "在办公室里。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I can submit it to the manager on time tomorrow."
+      },
+      "reasonZh": "女士刚做完要交给经理（submit it to the manager）的工作，又说天太晚了，男士提出送她回家，可见两人还在办公室，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "男士说的是要送她回家（give you a ride home），说明她此刻还不在家里。"
+        },
+        {
+          "label": "A",
+          "explanationZh": "开车送她（a ride）是男士接下来要做的事，说话时两人还没上车。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "男士认为这份报纸怎么样？",
+      "optionTranslationsZh": {
+        "A": "可靠。",
+        "B": "信息量大。",
+        "C": "有教育意义。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "In fact, I think it’s one of the most reliable papers in the country."
+      },
+      "reasonZh": "男士不同意假新闻的说法，直接说它是全国最可靠的报纸之一（most reliable），选项沿用，选 A。"
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "两人为什么担心巴里？",
+      "optionTranslationsZh": {
+        "A": "他被警察逮捕了。",
+        "B": "他离开很久了。",
+        "C": "他遭遇了交通事故。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Barry has been away for a week!"
+      },
+      "reasonZh": "“离开很久”就是女士说的巴里已经离开一个星期了（has been away for a week），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "警察（police）是女士报案的对象（reported it to the police），不是警察抓走了巴里。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "女士是什么意思？",
+      "optionTranslationsZh": {
+        "A": "她一点也不喜欢这部电影。",
+        "B": "她对电影不感兴趣。",
+        "C": "她不知道这部电影的制片人是谁。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’m always interested in how, but I seldom pay much attention to who."
+      },
+      "reasonZh": "男士问是谁制片、执导的（who produced and directed it），女士说自己很少留意“谁”（who），等于说她不知道制片人，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士说她一向对电影怎么拍感兴趣（always interested in how），并不是对电影没兴趣。"
+        },
+        {
+          "label": "A",
+          "explanationZh": "女士只说电影改编自小说（based on the novel），没有表示不喜欢这部电影。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士要去做什么？",
+      "optionTranslationsZh": {
+        "A": "准备晚饭。",
+        "B": "举办聚会。",
+        "C": "赴约。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "My friend invited me to his house for dinner."
+      },
+      "reasonZh": "朋友请她去家里吃晚饭（invited me … for dinner），她打扮好是去赴约，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "晚饭（dinner）是朋友请她去他家吃的，不是她自己要做饭。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士还需要什么？",
+      "optionTranslationsZh": {
+        "A": "一些花。",
+        "B": "一些水果。",
+        "C": "一些糖果。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Well, I want to buy some flowers."
+      },
+      "reasonZh": "女士先说只差一样东西（one more thing），男士问是什么，她答想买些花（some flowers），选项沿用，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "水果（fruit）是男士介绍街角那家店时说它也卖的东西，不是女士要买的。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "糖果（candy）同样是男士说那家店也卖的，女士说要买的是花。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士为什么道歉？",
+      "optionTranslationsZh": {
+        "A": "她弄丢了男士的电脑。",
+        "B": "她不小心删了男士的文件。",
+        "C": "她未经允许用了男士的电脑。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I’m afraid I deleted your personal files in your computer by mistake."
+      },
+      "reasonZh": "“不小心删了文件”就是女士说的误删了男士电脑里的个人文件（deleted your personal files … by mistake），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "电脑（computer）没有丢，男士说文件都存在那台电脑里（stored in that computer）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "电脑是存文件的地方，女士道歉是因为误删了文件，没有说自己擅自用了电脑。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士对这件事有什么反应？",
+      "optionTranslationsZh": {
+        "A": "他非常生气。",
+        "B": "他用幽默来回应。",
+        "C": "他认为这是无法避免的。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Sorry isn’t enough!"
+      },
+      "reasonZh": "男士说这简直是场灾难（a disaster），不接受道歉，最后让女士马上走开（Clear off now），可见他非常生气，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "男士说你什么也做不了、已经太晚了（nothing you can do … too late），是在发火拒绝弥补，不是认为这事难以避免。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "男士以前在哪里工作？",
+      "optionTranslationsZh": {
+        "A": "在一家公司。",
+        "B": "在一所学校。",
+        "C": "在一家工厂。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "In March 2023, I left my job as an advisor for XYZ Company."
+      },
+      "reasonZh": "男士说他辞去的是在一家公司当顾问的工作（advisor for XYZ Company），选项沿用“公司”，选 A。"
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "男士现在主要关注什么？",
+      "optionTranslationsZh": {
+        "A": "环游世界。",
+        "B": "长期休息。",
+        "C": "发展事业。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "While I truly value the experience, I am focusing on my career now."
+      },
+      "reasonZh": "“发展事业”就是男士说的现在专注于自己的事业（focusing on my career now），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "旅行（traveling）是他 2023 年辞职后做的事，问他还会不会再去，他说不会（No, I don’t think so）。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "暂停工作（career break）是他辞职后那段时间的安排，后来他已经找到新工作。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "两人最可能是什么关系？",
+      "optionTranslationsZh": {
+        "A": "老师和学生。",
+        "B": "同事。",
+        "C": "面试官和应聘者。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Can you tell me why there was a gap in your employment?"
+      },
+      "reasonZh": "女士问他工作经历为什么有空白（a gap in your employment），最后说一周内通知结果（inform you about the result），可见是面试官在面试应聘者，选 C。"
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "托马斯是什么时候开始学英语的？",
+      "optionTranslationsZh": {
+        "A": "一年级。",
+        "B": "三年级。",
+        "C": "十二年级。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Well, in my country, everyone has to learn English starting in the first grade."
+      },
+      "reasonZh": "托马斯说在他们国家人人从一年级开始学英语（starting in the first grade），选项沿用，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "录音里“年级”（grade）只出现在一年级（the first grade）这一处，三年级没有说到。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "12 是他上英语课的年数（for 12 years），不是从十二年级才开始学。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士去年做了什么？",
+      "optionTranslationsZh": {
+        "A": "她去了美国。",
+        "B": "她拜访了男士的家人。",
+        "C": "她在日本教英语。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I remember when I visited your family last year, it seemed like there weren’t many people who could speak English with me."
+      },
+      "reasonZh": "女士说她记得去年拜访过托马斯的家人（visited your family last year），选项沿用，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "在日本教英语的是女士印象中的许多美国人（Americans teaching English），女士只是希望将来能去那里工作（in the future）。"
+        },
+        {
+          "label": "A",
+          "explanationZh": "来美国的是托马斯（came to the US from Japan），不是女士去年做的事。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "托马斯的家人为什么不和女士说英语？",
+      "optionTranslationsZh": {
+        "A": "他们不喜欢她。",
+        "B": "他们英语很差。",
+        "C": "他们在外国人面前害羞。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "They’re not used to talking with foreigners."
+      },
+      "reasonZh": "托马斯说家人只是害羞（just shy），又不习惯和外国人交谈，合起来就是在外国人面前害羞，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "“不喜欢她”是女士自己的猜测（Maybe they just didn’t like me），托马斯马上否认，说他们很喜欢她（liked you a lot）。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "托马斯说家人平时不常说英语（don’t speak English much），接着解释不开口是因为害羞，没有说他们英语差。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "托马斯可能来自哪个国家？",
+      "optionTranslationsZh": {
+        "A": "美国。",
+        "B": "日本。",
+        "C": "英国。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "When I first came to the US from Japan, I was really nervous about speaking with people."
+      },
+      "reasonZh": "托马斯说自己刚从日本来到美国时（came to the US from Japan）很紧张，可见他来自日本，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "美国（the US）是托马斯后来去的地方，不是他的祖国。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "英国（the UK）是托马斯举例说日本也有来自其他英语国家的老师时提到的。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人主要在谈论什么？",
+      "optionTranslationsZh": {
+        "A": "垃圾管理。",
+        "B": "污染检测。",
+        "C": "能源消耗。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Today, I would like to talk about a topic that concerns every single one of us – environmental protection and waste recycling."
+      },
+      "reasonZh": "说话人开头点出话题是环境保护和垃圾回收（waste recycling），后面讲回收的好处、垃圾的妥善处理，都归到“垃圾管理”，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "污染（pollution）只在讲回收能降低污染、处理不当会污染土壤和水时提到，没有讲怎样检测污染。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "根据说话人，回收垃圾有什么好处？",
+      "optionTranslationsZh": {
+        "A": "省钱。",
+        "B": "促进经济发展。",
+        "C": "节约自然资源。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "By recycling, we can reduce the amount of garbage that needs to be buried in the ground, conserve natural resources, and lower pollution levels."
+      },
+      "reasonZh": "说话人列出的回收好处中有节约自然资源（conserve natural resources），选项沿用，选 C。"
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "关于垃圾处理不当的后果，说话人提到了什么？",
+      "optionTranslationsZh": {
+        "A": "能源损失。",
+        "B": "生态系统遭到破坏。",
+        "C": "食物有限。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "When waste is not handled correctly, it can pollute soil and water bodies, posing a threat to the health of both humans and wildlife."
+      },
+      "reasonZh": "说话人先说妥善处理垃圾对保护生态系统必不可少（protecting our ecosystems），接着说处理不当会污染土壤和水体（pollute soil and water bodies），合起来就是生态系统遭到破坏，选 B。"
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人想传达什么信息？",
+      "optionTranslationsZh": {
+        "A": "乘坐公共交通工具。",
+        "B": "减少、再利用和回收。",
+        "C": "避免使用一次性产品。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "By reducing, reusing and recycling waste, we can help preserve our delicate ecosystems and ensure a healthier planet for all."
+      },
+      "reasonZh": "说话人说减少、再利用和回收垃圾（reducing, reusing and recycling waste）能保护生态，结尾又号召大家一起回收垃圾，选项沿用这三个词，选 B。"
+    }
+  }
+}

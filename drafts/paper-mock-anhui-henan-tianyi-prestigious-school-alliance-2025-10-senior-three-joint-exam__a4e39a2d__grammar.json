@@ -1,0 +1,1084 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill": {
+      "overview": "文章介绍中国传统益智游戏七巧板：它的玩法和目标，起源于宋代、19世纪初传入欧美的历史，以及它锻炼空间、逻辑思维和记忆力的益处，并说明它简单易得，适合随时游玩。",
+      "fullTranslationZh": "七巧板是一种古老的中国益智游戏，它要求玩家用一套七块被称为“tans”的几何图形拼出特定的形状。游戏的目标是拼成一个特定的轮廓，确保这些板块完美地拼合在一起——既不重叠，也不留下任何空隙。\n七巧板起源于中国宋代（公元960—1279年），在18和19世纪广受欢迎。19世纪初，七巧板被传入欧洲和美洲，在那里很快流行起来，催生了相关书籍、改编作品和新的玩法。如今，七巧板仍是一款深受喜爱的益智游戏，因其娱乐和教育用途而备受珍视。\n玩七巧板不只是一项有趣的活动，它还能有力地锻炼大脑！这个游戏需要空间意识、逻辑推理和解决问题的能力。玩七巧板可以激活并强化大脑的重要区域。研究表明，参与七巧板这类视觉空间任务可以提高认知灵活性，使人更容易处理和记住信息。此外，经常玩七巧板可以增强记忆力和注意力持续时间，这些在日常解决问题的情境中都很重要。\n无论你是在寻找一项有趣的挑战，还是一种提高认知功能的方法，七巧板都是一款值得一玩的绝佳游戏。另外，七巧板有电子版和实物版，是一款简单易得、随时都能享受的游戏。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "ls-1",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+          "sourceText": "Tangram puzzles __59__ (introduce) to Europe and America in the early 1800s, where they quickly became popular, inspiring books, adaptations, and new variations.",
+          "displayText": "Tangram puzzles were introduced to Europe and America in the early 1800s, where they quickly became popular, inspiring books, adaptations, and new variations.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:59"
+          ],
+          "translationZh": "19世纪初，七巧板被传入欧洲和美洲，在那里很快流行起来，催生了相关书籍、改编作品和新的玩法。",
+          "analysisZh": "主干是“七巧板被传入欧洲和美洲”（Tangram puzzles were introduced to Europe and America），时间状语是19世纪初（in the early 1800s）。逗号后 where 引导非限制性定语从句，先行词是欧洲和美洲（Europe and America），说七巧板在那里很快流行起来。从句后的现在分词短语（inspiring books, adaptations, and new variations）作结果状语，说明流行起来以后催生了什么，它带三个并列宾语。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 53,
+              "quote": "Tangram puzzles were introduced to Europe and America"
+            },
+            {
+              "start": 74,
+              "end": 107,
+              "quote": "where they quickly became popular"
+            },
+            {
+              "start": 109,
+              "end": 157,
+              "quote": "inspiring books, adaptations, and new variations"
+            }
+          ]
+        },
+        {
+          "sentenceId": "ls-2",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+          "sourceText": "Studies suggest that engaging in visual-spatial tasks like Tangram can improve cognitive（认知的）flexibility, making __62__ easier to process and remember information.",
+          "displayText": "Studies suggest that engaging in visual-spatial tasks like Tangram can improve cognitive（认知的）flexibility, making it easier to process and remember information.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:62"
+          ],
+          "translationZh": "研究表明，参与七巧板这类视觉空间任务可以提高认知灵活性，使人更容易处理和记住信息。",
+          "analysisZh": "主干是“研究表明……”（Studies suggest that …），that 引导宾语从句。从句的主语是动名词短语（engaging in visual-spatial tasks like Tangram），谓语是可以提高（can improve），宾语是认知灵活性（cognitive flexibility）。逗号后的现在分词短语（making it easier to process and remember information）作结果状语，说明提高认知灵活性带来的结果；其中 it 是形式宾语，真正的宾语是后面的不定式（to process and remember information）。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 20,
+              "quote": "Studies suggest that"
+            },
+            {
+              "start": 21,
+              "end": 66,
+              "quote": "engaging in visual-spatial tasks like Tangram"
+            },
+            {
+              "start": 106,
+              "end": 158,
+              "quote": "making it easier to process and remember information"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 94,
+              "quote": "七巧板是一种古老的中国益智游戏，它要求玩家用一套七块被称为“tans”的几何图形拼出特定的形状。游戏的目标是拼成一个特定的轮廓，确保这些板块完美地拼合在一起——既不重叠，也不留下任何空隙。"
+            },
+            {
+              "paragraphId": "tr-2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2"
+              ],
+              "start": 95,
+              "end": 213,
+              "quote": "七巧板起源于中国宋代（公元960—1279年），在18和19世纪广受欢迎。19世纪初，七巧板被传入欧洲和美洲，在那里很快流行起来，催生了相关书籍、改编作品和新的玩法。如今，七巧板仍是一款深受喜爱的益智游戏，因其娱乐和教育用途而备受珍视。"
+            },
+            {
+              "paragraphId": "tr-3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3"
+              ],
+              "start": 214,
+              "end": 367,
+              "quote": "玩七巧板不只是一项有趣的活动，它还能有力地锻炼大脑！这个游戏需要空间意识、逻辑推理和解决问题的能力。玩七巧板可以激活并强化大脑的重要区域。研究表明，参与七巧板这类视觉空间任务可以提高认知灵活性，使人更容易处理和记住信息。此外，经常玩七巧板可以增强记忆力和注意力持续时间，这些在日常解决问题的情境中都很重要。"
+            },
+            {
+              "paragraphId": "tr-4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:4"
+              ],
+              "start": 368,
+              "end": 447,
+              "quote": "无论你是在寻找一项有趣的挑战，还是一种提高认知功能的方法，七巧板都是一款值得一玩的绝佳游戏。另外，七巧板有电子版和实物版，是一款简单易得、随时都能享受的游戏。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-1",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:1",
+            "text": "Tangram（七巧板）is an ancient Chinese puzzle game that challenges players to create specific shapes using a set of seven geometric pieces, called “tans”. The goal of the game is to form a specific outline, ensuring they fit together perfectly – without overlapping（重叠）or leaving any empty spaces."
+          },
+          {
+            "textId": "done-2",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+            "text": "Originating in China during the Song Dynasty (960-1279 AD), it gained widespread popularity in the 18th and 19th centuries. Tangram puzzles were introduced to Europe and America in the early 1800s, where they quickly became popular, inspiring books, adaptations, and new variations. Today, Tangram remains a beloved puzzle game treasured for entertainment as well as educational purposes."
+          },
+          {
+            "textId": "done-3",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+            "text": "Playing Tangram is more than just a fun activity, it’s also an influential brain booster! The puzzle requires spatial awareness, logical reasoning, and problem-solving abilities. Playing it can activate and strengthen important areas of the brain. Studies suggest that engaging in visual-spatial tasks like Tangram can improve cognitive（认知的）flexibility, making it easier to process and remember information. Additionally, regularly playing Tangram can enhance memory and attention span, which are important in everyday problem-solving situations."
+          },
+          {
+            "textId": "done-4",
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:4",
+            "text": "Whether you’re looking for a fun challenge or a way to improve cognitive function, Tangram is an excellent game to play. Plus, with digital and physical versions available, it’s an easy and accessible game to enjoy at any time."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:1",
+                "start": 51,
+                "end": 95,
+                "quote": "challenges players to create specific shapes"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:1",
+                "start": 109,
+                "end": 140,
+                "quote": "a set of seven geometric pieces"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-1",
+                "start": 17,
+                "end": 21,
+                "quote": "要求玩家"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-1",
+                "start": 22,
+                "end": 26,
+                "quote": "一套七块"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:56"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:56",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:1",
+                "start": 96,
+                "end": 101,
+                "quote": "using"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-1",
+                "start": 21,
+                "end": 22,
+                "quote": "用"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:1",
+                "start": 223,
+                "end": 235,
+                "quote": "fit together"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-1",
+                "start": 73,
+                "end": 78,
+                "quote": "拼合在一起"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:57"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:57",
+            "sourceRanges": [
+              {
+                "textId": "done-1",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:1",
+                "start": 229,
+                "end": 238,
+                "quote": "perfectly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-1",
+                "start": 70,
+                "end": 73,
+                "quote": "完美地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 63,
+                "end": 80,
+                "quote": "gained widespread"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 32,
+                "end": 34,
+                "quote": "广受"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:58"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:58",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 81,
+                "end": 91,
+                "quote": "popularity"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 34,
+                "end": 36,
+                "quote": "欢迎"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 130,
+                "end": 145,
+                "quote": "Tangram puzzles"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 187,
+                "end": 205,
+                "quote": "in the early 1800s"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 37,
+                "end": 42,
+                "quote": "19世纪初"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:59"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:59",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 140,
+                "end": 155,
+                "quote": "were introduced"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 46,
+                "end": 49,
+                "quote": "被传入"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 315,
+                "end": 336,
+                "quote": "a beloved puzzle game"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 355,
+                "end": 404,
+                "quote": "for entertainment as well as educational purposes"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 91,
+                "end": 102,
+                "quote": "一款深受喜爱的益智游戏"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 103,
+                "end": 112,
+                "quote": "因其娱乐和教育用途"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:60"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:60",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 328,
+                "end": 337,
+                "quote": "treasured"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 115,
+                "end": 117,
+                "quote": "珍视"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 110,
+                "end": 147,
+                "quote": "spatial awareness, logical reasoning,"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 32,
+                "end": 41,
+                "quote": "空间意识、逻辑推理"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:61"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:61",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 148,
+                "end": 151,
+                "quote": "and"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 41,
+                "end": 42,
+                "quote": "和"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 357,
+                "end": 363,
+                "quote": "making"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 371,
+                "end": 413,
+                "quote": "easier to process and remember information"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 102,
+                "end": 109,
+                "quote": "处理和记住信息"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:62"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:62",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 361,
+                "end": 363,
+                "quote": "it"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 97,
+                "end": 102,
+                "quote": "使人更容易"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 467,
+                "end": 493,
+                "quote": "memory and attention span,"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 501,
+                "end": 514,
+                "quote": "are important"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 123,
+                "end": 134,
+                "quote": "记忆力和注意力持续时间"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 148,
+                "end": 152,
+                "quote": "都很重要"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:63"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:63",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 487,
+                "end": 492,
+                "quote": "which"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 135,
+                "end": 137,
+                "quote": "这些"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:4",
+                "start": 46,
+                "end": 51,
+                "quote": "a way"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 17,
+                "end": 28,
+                "quote": "一种提高认知功能的方法"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:64"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:64",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:4",
+                "start": 52,
+                "end": 62,
+                "quote": "to improve"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 19,
+                "end": 21,
+                "quote": "提高"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:4",
+                "start": 184,
+                "end": 195,
+                "quote": "an easy and"
+              },
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:4",
+                "start": 133,
+                "end": 177,
+                "quote": "with digital and physical versions available"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 64,
+                "end": 66,
+                "quote": "简单"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 52,
+                "end": 60,
+                "quote": "有电子版和实物版"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:65"
+            ],
+            "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:65",
+            "sourceRanges": [
+              {
+                "textId": "done-4",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:4",
+                "start": 190,
+                "end": 200,
+                "quote": "accessible"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-4",
+                "start": 66,
+                "end": 68,
+                "quote": "易得"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:59"
+            ],
+            "selectedSentenceId": "ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 124,
+                "end": 177,
+                "quote": "Tangram puzzles were introduced to Europe and America"
+              },
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 198,
+                "end": 231,
+                "quote": "where they quickly became popular"
+              },
+              {
+                "textId": "done-2",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:2",
+                "start": 233,
+                "end": 281,
+                "quote": "inspiring books, adaptations, and new variations"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-2",
+                "start": 37,
+                "end": 83,
+                "quote": "19世纪初，七巧板被传入欧洲和美洲，在那里很快流行起来，催生了相关书籍、改编作品和新的玩法。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:62"
+            ],
+            "selectedSentenceId": "ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 248,
+                "end": 268,
+                "quote": "Studies suggest that"
+              },
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 269,
+                "end": 314,
+                "quote": "engaging in visual-spatial tasks like Tangram"
+              },
+              {
+                "textId": "done-3",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:grammar-fill:3",
+                "start": 354,
+                "end": 406,
+                "quote": "making it easier to process and remember information"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-3",
+                "start": 69,
+                "end": 110,
+                "quote": "研究表明，参与七巧板这类视觉空间任务可以提高认知灵活性，使人更容易处理和记住信息。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:56": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "use",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "using",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-active",
+        "features": []
+      },
+      "reason": "空格引出的短语作方式状语，说明玩家用什么拼出图形（create specific shapes）。“使用”的发出者就是玩家（players），是主动关系，所以用现在分词（using）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "to create specific shapes",
+          "signalSide": "passage",
+          "relation": "空格短语说明用什么方式拼出特定形状。"
+        },
+        {
+          "type": "subject",
+          "signalText": "challenges players",
+          "signalSide": "passage",
+          "relation": "玩家是“使用”这一动作的发出者，主动关系用现在分词。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:57": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:57",
+      "blankNo": 57,
+      "blankType": "given",
+      "hint": "perfect",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+      "answer": "perfectly",
+      "role": null,
+      "similarityProfile": {
+        "route": "modify-predicate",
+        "features": []
+      },
+      "reason": "空格修饰动词“拼合”（fit together），说明拼得怎么样，要用副词，所以形容词“完美的”（perfect）加 -ly 变为（perfectly）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "fit together",
+          "signalSide": "passage",
+          "relation": "副词修饰拼合这个动作，说明拼合的程度。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:58": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "popular",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-noun",
+      "answer": "popularity",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格作“获得”（gained）的宾语，前面又有形容词“广泛的”（widespread）修饰，要用名词，所以“受欢迎的”（popular）变为名词（popularity）。这里指抽象的受欢迎程度，不用复数。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "gained",
+          "signalSide": "passage",
+          "relation": "获得后面缺宾语，要用名词。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "widespread",
+          "signalSide": "passage",
+          "relation": "形容词广泛的修饰空格，空格应是名词。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:59": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:59",
+      "blankNo": 59,
+      "blankType": "given",
+      "hint": "introduce",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "were introduced",
+      "role": null,
+      "similarityProfile": {
+        "route": "past-explicit-time",
+        "features": []
+      },
+      "reason": "空格作句子的谓语，主语“七巧板”（Tangram puzzles）是被人传入欧美的，要用被动语态；时间是19世纪初（in the early 1800s），用一般过去时，主语是复数，所以填（were introduced）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "Tangram puzzles",
+          "signalSide": "passage",
+          "relation": "主语是复数，又是被传入的对象，用复数的被动形式。"
+        },
+        {
+          "type": "time-marker",
+          "signalText": "in the early 1800s",
+          "signalSide": "passage",
+          "relation": "19世纪初是过去的时间，谓语用一般过去时。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:60": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "treasure",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "treasured",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "句子已有谓语“仍是”（remains），空格作后置定语，修饰前面的“益智游戏”（a beloved puzzle game）。游戏是被人们珍视的，是被动关系，所以用过去分词（treasured）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "a beloved puzzle game",
+          "signalSide": "passage",
+          "relation": "空格修饰这个游戏，游戏是被珍视的。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "for entertainment as well as educational purposes",
+          "signalSide": "passage",
+          "relation": "说明游戏因娱乐和教育用途而被珍视。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:61": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:61",
+      "blankNo": 61,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.coordinating",
+      "answer": "and",
+      "role": null,
+      "similarityProfile": {
+        "route": "addition-sequence",
+        "features": []
+      },
+      "reason": "空格连接“需要”（requires）后面的三个并列宾语：空间意识、逻辑推理和解决问题的能力。三项并列时在最后两项之间加并列连词，表示并列用（and）。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "spatial awareness, logical reasoning,",
+          "signalSide": "passage",
+          "relation": "前两项已用逗号隔开，最后一项前要用并列连词。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "The puzzle requires",
+          "signalSide": "passage",
+          "relation": "三项都是需要的宾语。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:62": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:62",
+      "blankNo": 62,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.pronoun",
+      "answer": "it",
+      "role": null,
+      "similarityProfile": {
+        "route": "formal-object-it",
+        "features": []
+      },
+      "reason": "空格作“使得”（making）的宾语，真正的宾语是后面的不定式（to process and remember information），太长就放到后面，前面用形式宾语（it），后接宾补“更容易”（easier）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "making",
+          "signalSide": "passage",
+          "relation": "使得后面要接宾语和宾补。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "easier to process and remember information",
+          "signalSide": "passage",
+          "relation": "宾补后面的不定式才是真正的宾语，前面用形式宾语。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:63": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:63",
+      "blankNo": 63,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "which",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-subject",
+        "features": [
+          "thing",
+          "non-restrictive"
+        ]
+      },
+      "reason": "空格引导非限制性定语从句，先行词是“记忆力和注意力持续时间”（memory and attention span），关系词在从句里作主语（are important 缺主语），指物，所以用（which）。逗号后的非限制性定语从句不用（that）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "memory and attention span",
+          "signalSide": "passage",
+          "relation": "先行词指物，是从句谈论的对象。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "are important",
+          "signalSide": "passage",
+          "relation": "从句缺主语，关系词要作主语。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:64": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "improve",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to improve",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-abstract-content",
+        "features": []
+      },
+      "reason": "空格作后置定语，修饰名词“方法”（a way），说明是做什么的方法；“方法”后用不定式表示方法的内容，所以填（to improve）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "a way",
+          "signalSide": "passage",
+          "relation": "不定式修饰方法，说明是提高认知功能的方法。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:65": {
+      "blankId": "blank:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "access",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "answer": "accessible",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格和“简单的”（easy）由并列连词（and）连接，一起修饰“游戏”（game），要用形容词，所以名词“使用的机会”（access）变为形容词（accessible），意为容易获得的。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "an easy and",
+          "signalSide": "passage",
+          "relation": "与形容词简单的并列，空格也应是形容词。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "with digital and physical versions available",
+          "signalSide": "passage",
+          "relation": "有电子版和实物版，说明这个游戏容易获得。"
+        }
+      ]
+    }
+  }
+}

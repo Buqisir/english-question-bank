@@ -1,0 +1,189 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: Just then, Grace appeared. She marched over from her corner grocery, picked up a bar of soap and held it to her nose. Everyone went quiet, waiting for her sharp tongue. “I’ve sold those leading brands for years,” she said loudly. “I can’t even read half the names on their labels. This is just roses and oil, isn’t it?” The woman nodded quickly. Grace put a handful of coins on the stand. “Ten bars. And one for the little girl’s grandma.” She pressed a bar into the girl’s hand. The girl’s mother blushed, then stepped forward to buy two herself. Seeing that, the onlookers began reaching for their wallets.\n\nParagraph 2: Soon, the soap tower was sold out. The father counted the coins with shaking hands, and the mother kept saying thank you in her broken English. Grace only waved her hand. “Don’t thank me. Good soap sells itself.” But before she left, she pulled off her own scarf and wrapped it around the boy’s neck, muttering that the wind was too cold for a thin coat. The boy looked up at her and broke into a shy smile. From then on, bars of rose soap sat on the shelf of the corner grocery. Kids still said Grace was tough, but they no longer crossed the street when they saw her.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写要动笔的是 Grace 和卖肥皂一家里的母亲；小女孩和她的妈妈、围观的人只做反应。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "叙述者是镇上的一员（our town），但从头到尾讲的是别人，续写用第三人称、一般过去时接着讲。原文长短句交错，女孩、母亲和女孩妈妈的话都直接引出，续写可以让人物说几句短的直接引语，不必全改成转述。",
+          "evidence": [
+            "Grace was our town’s unspoken legend"
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在女孩妈妈以“不是大牌”为由拒绝、卖肥皂的母亲当众脸红这一刻；这家人的肥皂一整周卖不出去，而 Grace 一直在杂货店里看着。续写要回答：Grace 出现后怎样让局面翻过来。",
+          "evidence": [
+            "The woman’s face immediately turned red with embarrassment."
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Grace",
+          "role": "街角杂货店的店主，镇上人人认识却没几个人敢接近",
+          "lines": [
+            {
+              "label": "性格",
+              "text": "嘴上厉害、眼光很尖，可传闻里她追完狗又偷偷喂它肉丸，心其实是软的。",
+              "evidence": "she’d slipped the dog a meatball later"
+            },
+            {
+              "label": "表现",
+              "text": "镇上的孩子都怕她，见了就绕开走。",
+              "evidence": "Kids crossed the street to avoid her."
+            },
+            {
+              "label": "此刻",
+              "text": "这一整周她都在杂货店里留意这一家人。",
+              "evidence": "Grace kept an eye on this family."
+            }
+          ]
+        },
+        {
+          "name": "卖肥皂的母亲",
+          "role": "新来的一家人中的母亲，在节日集市摆摊卖玫瑰肥皂",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "把肥皂卖出去，可到了周中肥皂还堆得很高，日子明显不好过。",
+              "evidence": "their piles of unsold soaps were still high"
+            },
+            {
+              "label": "表现",
+              "text": "英语说不流利，但把肥皂说成母亲传下来的手艺，心地善良，肯送女孩一块。",
+              "evidence": "it’s mama’s magic"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "Grace kept an eye on this family.",
+          "use": "第 1 段：Grace 不是碰巧路过，她看了一整周，所以一出场就敢当众替这家的肥皂说话。"
+        },
+        {
+          "sourceQuote": "we don’t use things that aren’t the leading brand",
+          "use": "第 1 段：Grace 开了多年杂货店，正好拿“大牌”说事，回应女孩妈妈对过敏和品牌的顾虑。"
+        },
+        {
+          "sourceQuote": "the boy’s winter coat looked thin against the wind",
+          "use": "第 2 段：Grace 把自己的围巾给男孩，嘴上嘟囔天冷，像传闻里偷偷喂狗肉丸那样，用行动露出软心肠。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "Grace 用开杂货店的经验当众替肥皂说话并带头买，围观的人跟着买；肥皂卖光后她不领谢，却把围巾给了男孩，还把肥皂摆进自己店里，孩子们从此不再躲她。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "以 Grace 出现开头，接住女孩妈妈拒绝、母亲脸红这一刻；第二段一开头肥皂堆就很快卖光，所以第一段结束时必须已经有很多人开始买。",
+          "draft": "Grace 走来闻了闻肥皂，拿自己卖“大牌”多年的经验回应女孩妈妈，问清是玫瑰和油做的，买下十块，又送女孩一块给奶奶；女孩妈妈也买了两块，围观的人开始掏钱。",
+          "bridgeQuote": "the soap tower was sold out",
+          "bridge": "第一段结束时，买的人是不是已经多到能让肥皂很快卖光？"
+        },
+        {
+          "paragraph": 2,
+          "must": "以肥皂卖光开头。卖光之后写什么由作者选，但原文开头整段写人人怕 Grace，结尾最好回到镇上人怎么看她。",
+          "draft": "一家人道谢，Grace 摆手说好肥皂自己会卖，却把围巾给了穿薄外套的男孩；此后杂货店的货架上摆起了玫瑰肥皂，孩子们见了她不再绕开走。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: Just then, Grace appeared. She marched over from her corner grocery, picked up a bar of soap and held it to her nose. Everyone went quiet, waiting for her sharp tongue. “I’ve sold those leading brands for years,” she said loudly. “I can’t even read half the names on their labels. This is just roses and oil, isn’t it?” The woman nodded quickly. Grace put a handful of coins on the stand. “Ten bars. And one for the little girl’s grandma.” She pressed a bar into the girl’s hand. The girl’s mother blushed, then stepped forward to buy two herself. Seeing that, the onlookers began reaching for their wallets.\n\nParagraph 2: Soon, the soap tower was sold out. The father counted the coins with shaking hands, and the mother kept saying thank you in her broken English. Grace only waved her hand. “Don’t thank me. Good soap sells itself.” But before she left, she pulled off her own scarf and wrapped it around the boy’s neck, muttering that the wind was too cold for a thin coat. The boy looked up at her and broke into a shy smile. From then on, bars of rose soap sat on the shelf of the corner grocery. Kids still said Grace was tough, but they no longer crossed the street when they saw her.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "Grace 出场，用一番话替肥皂解围，并带动众人开始买",
+          "items": [
+            {
+              "quote": "Everyone went quiet, waiting for her sharp tongue.",
+              "explain": "借原文 sharp tongue 写众人以为她要挖苦这家人，先让读者往坏处想，后面她替肥皂说话才是真正的转折。"
+            },
+            {
+              "quote": "“I’ve sold those leading brands for years,”",
+              "explain": "Grace 开杂货店，正好接住女孩妈妈说的 leading brand：她的话有分量，是因为她真卖过这些货，不是突然变成好人。"
+            },
+            {
+              "quote": "And one for the little girl’s grandma.",
+              "explain": "顺手收住原文女孩想给住院奶奶闻“魔法”的愿望，话短、口气仍硬，符合 Grace 的性子。"
+            },
+            {
+              "quote": "Seeing that, the onlookers began reaching for their wallets.",
+              "explain": "第一段停在大家开始掏钱，第二段首句的“很快卖光”就有了来由。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "写肥皂卖光后的结果，露出 Grace 的软心肠，收回到镇上人怎么看她",
+          "items": [
+            {
+              "quote": "“Don’t thank me. Good soap sells itself.”",
+              "explain": "嘴上不领情，把功劳推给肥皂，还是那个嘴硬的 Grace，人物前后一致。"
+            },
+            {
+              "quote": "muttering that the wind was too cold for a thin coat",
+              "explain": "用回原文男孩外套单薄的细节；“嘟囔”着送围巾，和传闻里偷偷喂狗肉丸是一个路子：好心不明说。"
+            },
+            {
+              "quote": "they no longer crossed the street when they saw her",
+              "explain": "呼应原文开头 Kids crossed the street to avoid her，结尾落在一个看得见的动作变化上，不另贴一句大道理。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "waiting for her sharp tongue",
+          "function": "借原文的词写众人的预期，制造“以为要骂、结果是帮”的反差。"
+        },
+        {
+          "expression": "began reaching for their wallets",
+          "function": "用一个动作写出围观的人开始买，比 many people bought soap 更有画面，也正好接上第二段首句。"
+        },
+        {
+          "expression": "muttering that ...",
+          "function": "用转述写 Grace 不好意思明说的关心，比让她直接说 I care about you 更贴她的性格。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "让 Grace 一出场就温柔地安慰、拥抱母亲。",
+          "why": "原文的 Grace 以 sharp tongue 出名，她的善意只在传闻里偷偷喂狗的肉丸上露过一次；当众变得温柔，就不像同一个人了。"
+        },
+        {
+          "pitfall": "第一段只写 Grace 自己买了几块就结束。",
+          "why": "第二段首句一开头就是 the soap tower was sold out，第一段结束时必须已经有很多人跟着买，否则“很快卖光”接不上。"
+        },
+        {
+          "pitfall": "让 Grace 当众训斥女孩妈妈，把她骂走。",
+          "why": "女孩妈妈担心孩子过敏，顾虑本身合理；Grace 要用卖货多年的经验回应这个顾虑，旁人才会放心跟着买，吵一架解决不了肥皂卖不出去的问题。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: Just then, Grace appeared. She came striding across the market from her corner grocery, and the crowd stepped aside for her the way kids always did. Without a word, she picked up a bar of rose soap, turned it over and held it to her nose. People waited for her sharp tongue to cut the family down. “Leading brands,” Grace snorted. “I’ve had them on my shelves for years, and I can’t even read half the names on their labels.” She turned to the woman. “Roses and oil, nothing else?” The woman nodded, her eyes wide. Grace dropped a handful of coins on the stand. “Ten bars. And one for this young lady’s grandma.” She bent down and placed a bar in the girl’s hands. The girl’s mother hesitated, then asked for two. One by one, the onlookers stepped forward, coins ready.\n\nParagraph 2: Soon, the soap tower was sold out. The father counted the money twice, his hands shaking now for a different reason, while the mother kept repeating thank you in her broken English. Grace only waved them off. “Don’t thank me. Good soap sells itself. Bring me twenty bars on Monday, and I’ll put them by my door.” Then, as if it were nothing, she unwound the thick scarf from her neck and wrapped it around the boy, muttering that the wind had no business being so cold. The boy looked up at her with those dark-stone eyes and gave her a shy smile. By the next week, a basket of rose soap stood by the door of the corner grocery, and its sweet smell drifted out onto Main Street. The kids still called Grace tough as old leather, but now they crossed the street toward her, not away.",
+      "beyondStandard": [
+        {
+          "quote": "the crowd stepped aside for her the way kids always did",
+          "explain": "标准版只写大家安静下来；这里把原文孩子绕着她走的习惯用到人群身上，一个动作就写出镇上人对她的畏惧。"
+        },
+        {
+          "quote": "his hands shaking now for a different reason",
+          "explain": "原文写父亲讲解时手在抖，这里让手再抖一次，原因从紧张换成激动，不用写“他很感动”，读者自己能体会。"
+        },
+        {
+          "quote": "the wind had no business being so cold",
+          "explain": "have no business doing 是母语里常用的口语说法，带点埋怨，比标准版的 too cold 更像 Grace 这种嘴硬的人嘟囔出来的话。"
+        }
+      ]
+    }
+  }
+}

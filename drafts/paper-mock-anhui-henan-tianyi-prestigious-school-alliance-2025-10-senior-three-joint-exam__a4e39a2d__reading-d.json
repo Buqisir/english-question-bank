@@ -1,0 +1,724 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d": {
+      "overview": "一项新研究用鸟类监测数据和鸟鸣录音重现了过去 25 年的春天声音，发现鸟类减少让春天变得更安静、更单调；研究者和生态学家提醒，鸣禽减少正在改变人们对自然的体验。",
+      "fullTranslationZh": "据近期发表在《自然·通讯》期刊上的一项新研究，鸟类数量的减少导致了春天自然声音的变化。\n东英吉利大学的研究人员利用年度鸟类监测调查，获取了 20 万个地点的鸟类数量数据。随后，他们用这些数据确定每个选定地点一年中每种鸟的总数，并从全球最大的鸟鸣数据库 Xeno-Canto 下载了每种鸟的叫声和鸣唱。通过在每个地点按相应数量叠加所有鸟种的声音文件，科学家们得以重现过去 25 年里每个研究地点的春天原本会是什么声音。\n结果显示，春天不仅变得更安静，也变得更单调——鸟鸣的多样性和强度都随着时间推移而下降。“我们可以把鸟类看作大自然的管弦乐队，”该研究的第一作者西蒙·巴特勒说，“而我们发现的是，这支乐队正在失去关键的乐手和乐器，所以它们奏出的音乐越来越贫乏。”巴特勒认为，这种变化的原因是鸟类群落在数量和种类上都在迅速减少。\n这一趋势与美国国家奥杜邦学会的一份气候报告相吻合。该报告警告说，由于全球气温上升，北美三分之二的鸟类物种面临灭绝风险。“我们正走向蕾切尔·卡森在 1962 年预言的那种‘寂静的春天’。我希望我们能阻止这种减少，为鸟类也为我们自己做件大好事。”巴特勒说。\n“由于没能保护好鸣禽物种，我们正在改变自己对周围世界的体验，”美国国家公园管理局的生态学家亚伦·韦德说，“保护自然声音是保护国家公园的重要一环。国家公园独特的价值不只在于土地，还在于那里的水、哺乳动物以及为我们而存在的其他物种。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-1",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2",
+          "sourceText": "By layering (叠加) the appropriate number of sound files for all species at each location, the scientists were then able to recreate what spring would have sounded like in each of the studied sites over the last 25 years.",
+          "displayText": "By layering (叠加) the appropriate number of sound files for all species at each location, the scientists were then able to recreate what spring would have sounded like in each of the studied sites over the last 25 years.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:32"
+          ],
+          "translationZh": "通过在每个地点按相应数量叠加所有鸟种的声音文件，科学家们得以重现过去 25 年里每个研究地点的春天原本会是什么声音。",
+          "analysisZh": "主干是 the scientists were then able to recreate …（科学家们得以重现……）。句首 By layering … 是方式状语，说明靠什么做到：把每个地点所有鸟种、按相应数量的声音文件叠在一起。recreate 的宾语是 what 引导的宾语从句 what spring would have sounded like，what 在从句里作 like 的宾语，sound like 意为“听起来像”，would have sounded 表示推想过去当时的情形，即“春天当年听起来会是什么样”。in each of the studied sites 和 over the last 25 years 分别是地点、时间状语。这句把研究方法的最后一步讲完：数据加录音，合成出过去的春天。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 11,
+              "quote": "By layering"
+            },
+            {
+              "start": 89,
+              "end": 130,
+              "quote": "the scientists were then able to recreate"
+            },
+            {
+              "start": 131,
+              "end": 166,
+              "quote": "what spring would have sounded like"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-2",
+          "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:3",
+          "sourceText": "And what we’re finding is that we’re losing key players and instruments from the orchestra, so the music that they’re generating is becoming poorer.",
+          "displayText": "And what we’re finding is that we’re losing key players and instruments from the orchestra, so the music that they’re generating is becoming poorer.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:33"
+          ],
+          "translationZh": "而我们发现的是，这支乐队正在失去关键的乐手和乐器，所以它们奏出的音乐越来越贫乏。",
+          "analysisZh": "这句的骨架是“主语从句 + is + 表语从句”：what we’re finding 作主语（我们发现的东西），is 后 that 引导表语从句说明发现了什么：we’re losing key players and instruments from the orchestra。so 引出结果 the music … is becoming poorer，这个结果也是他们的发现；that they’re generating 是定语从句修饰 the music，they 指鸟。Butler 把鸟群比作管弦乐队，失去乐手和乐器就是鸟的种类、数量在减少，音乐变贫乏就是鸟鸣变单调，正好印证第 33 题 monotonous 的意思。",
+          "underlineRanges": [
+            {
+              "start": 4,
+              "end": 30,
+              "quote": "what we’re finding is that"
+            },
+            {
+              "start": 31,
+              "end": 71,
+              "quote": "we’re losing key players and instruments"
+            },
+            {
+              "start": 92,
+              "end": 147,
+              "quote": "so the music that they’re generating is becoming poorer"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:1"
+              ],
+              "start": 0,
+              "end": 43,
+              "quote": "据近期发表在《自然·通讯》期刊上的一项新研究，鸟类数量的减少导致了春天自然声音的变化。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2"
+              ],
+              "start": 44,
+              "end": 208,
+              "quote": "东英吉利大学的研究人员利用年度鸟类监测调查，获取了 20 万个地点的鸟类数量数据。随后，他们用这些数据确定每个选定地点一年中每种鸟的总数，并从全球最大的鸟鸣数据库 Xeno-Canto 下载了每种鸟的叫声和鸣唱。通过在每个地点按相应数量叠加所有鸟种的声音文件，科学家们得以重现过去 25 年里每个研究地点的春天原本会是什么声音。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:3"
+              ],
+              "start": 209,
+              "end": 362,
+              "quote": "结果显示，春天不仅变得更安静，也变得更单调——鸟鸣的多样性和强度都随着时间推移而下降。“我们可以把鸟类看作大自然的管弦乐队，”该研究的第一作者西蒙·巴特勒说，“而我们发现的是，这支乐队正在失去关键的乐手和乐器，所以它们奏出的音乐越来越贫乏。”巴特勒认为，这种变化的原因是鸟类群落在数量和种类上都在迅速减少。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:4"
+              ],
+              "start": 363,
+              "end": 489,
+              "quote": "这一趋势与美国国家奥杜邦学会的一份气候报告相吻合。该报告警告说，由于全球气温上升，北美三分之二的鸟类物种面临灭绝风险。“我们正走向蕾切尔·卡森在 1962 年预言的那种‘寂静的春天’。我希望我们能阻止这种减少，为鸟类也为我们自己做件大好事。”巴特勒说。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5"
+              ],
+              "start": 490,
+              "end": 605,
+              "quote": "“由于没能保护好鸣禽物种，我们正在改变自己对周围世界的体验，”美国国家公园管理局的生态学家亚伦·韦德说，“保护自然声音是保护国家公园的重要一环。国家公园独特的价值不只在于土地，还在于那里的水、哺乳动物以及为我们而存在的其他物种。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-d-sentence-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:32"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2",
+                "start": 372,
+                "end": 591,
+                "quote": "By layering (叠加) the appropriate number of sound files for all species at each location, the scientists were then able to recreate what spring would have sounded like in each of the studied sites over the last 25 years."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p2",
+                "start": 106,
+                "end": 164,
+                "quote": "通过在每个地点按相应数量叠加所有鸟种的声音文件，科学家们得以重现过去 25 年里每个研究地点的春天原本会是什么声音。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-sentence-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:33"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:3",
+                "start": 253,
+                "end": 401,
+                "quote": "And what we’re finding is that we’re losing key players and instruments from the orchestra, so the music that they’re generating is becoming poorer."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p3",
+                "start": 80,
+                "end": 120,
+                "quote": "而我们发现的是，这支乐队正在失去关键的乐手和乐器，所以它们奏出的音乐越来越贫乏。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-q32-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2",
+                "start": 252,
+                "end": 370,
+                "quote": "downloaded the calls and songs of each of the bird species from Xeno-Canto, the world’s largest database of bird calls"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p2",
+                "start": 70,
+                "end": 105,
+                "quote": "从全球最大的鸟鸣数据库 Xeno-Canto 下载了每种鸟的叫声和鸣唱"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-q33-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:3",
+                "start": 0,
+                "end": 152,
+                "quote": "The results show that springtime has become not only quieter but also more monotonous — the diversity and intensity of birdsong have declined over time."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p3",
+                "start": 23,
+                "end": 42,
+                "quote": "鸟鸣的多样性和强度都随着时间推移而下降"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-q34-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+                "start": 165,
+                "end": 250,
+                "quote": "The preservation of natural sounds is an important part of protecting national parks."
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+                "start": 251,
+                "end": 373,
+                "quote": "The unique value is in not just the land but the water that’s there or the mammals or other species that are there for us."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p5",
+                "start": 53,
+                "end": 71,
+                "quote": "保护自然声音是保护国家公园的重要一环"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p5",
+                "start": 72,
+                "end": 113,
+                "quote": "国家公园独特的价值不只在于土地，还在于那里的水、哺乳动物以及为我们而存在的其他物种"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-q35-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+                "start": 1,
+                "end": 101,
+                "quote": "In our failure to conserve songbird species, we are changing our experience of the surrounding world"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:1",
+                "start": 0,
+                "end": 91,
+                "quote": "A decline in bird populations is responsible for the change in the natural sounds of spring"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p1",
+                "start": 23,
+                "end": 42,
+                "quote": "鸟类数量的减少导致了春天自然声音的变化"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d-p5",
+                "start": 1,
+                "end": 29,
+                "quote": "由于没能保护好鸣禽物种，我们正在改变自己对周围世界的体验"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先给出研究结论：鸟类减少改变了春天的声音；再介绍研究方法和结果，并用乐队作比解释原因；接着引用气候报告说明这一趋势；最后借生态学家的话指出鸣禽减少正在改变我们对自然的体验。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:1",
+            "summary": "一项新研究发现，鸟类数量减少导致春天的自然声音发生变化。",
+            "function": "开门见山给出研究结论，引出话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2",
+            "summary": "研究者利用监测数据和数据库里的鸟鸣录音，重现了过去 25 年各地春天的声音。",
+            "function": "介绍研究方法。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:3",
+            "summary": "结果显示春天变得更安静、更单调，Butler 用乐队失去乐手作比，指出原因是鸟类减少。",
+            "function": "交代研究结果及其原因。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:4",
+            "summary": "气候报告也显示北美鸟类面临灭绝风险，Butler 担心“寂静的春天”到来，希望阻止鸟类减少。",
+            "function": "用其他报告印证趋势，表达担忧和希望。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+            "summary": "生态学家 Weed 指出未能保护鸣禽正改变人们对周围世界的体验，保护自然声音是保护国家公园的重要部分。",
+            "function": "借专家之口点明保护自然声音的意义，收束全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "核对研究过程，找出研究者确实用过的一种做法。",
+      "stemTranslationZh": "下列哪一项是研究人员采用的方法之一？",
+      "locateBy": "options",
+      "locateFindZh": "按选项回 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2]] 看每一步数据和录音从哪来",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "利用一个数据库。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2",
+              "quote": "downloaded the calls and songs of each of the bird species from Xeno-Canto, the world’s largest database of bird calls",
+              "anchor": "从数据库下载鸟鸣"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "在现场采集一些鸟叫声。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "downloaded the calls and songs of each of the bird species from Xeno-Canto",
+            "sourceEntity": "from Xeno-Canto",
+            "optionText": "Collecting some bird calls on site.",
+            "optionEntity": "on site",
+            "explanation": "鸟叫录音是从数据库 Xeno-Canto 下载来的（downloaded … from Xeno-Canto），研究者并没有到现场去录。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "开展一些网上调查。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "surveys",
+            "optionText": "surveys",
+            "matchType": "exact",
+            "relationNote": "选项照搬原文的 surveys，但研究者用的是已有的年度鸟类监测调查来取数据（used annual bird monitoring surveys），不是自己在网上发起调查。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2",
+              "quote": "Researchers from the University of East Anglia used annual bird monitoring surveys to access data on bird populations in 200,000 sites.",
+              "anchor": "利用年度鸟类监测调查"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "确定各种鸟的栖息地。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "identify",
+            "optionText": "Identifying",
+            "matchType": "wordFamily",
+            "relationNote": "原文的 identify 是确定每个选定地点每种鸟一年有多少只（the total number of birds per species），地点是现成的监测点，不是去查鸟住在哪里。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2",
+              "quote": "used this data to identify the total number of birds per species in every selected site during a year",
+              "anchor": "确定每种鸟的数量"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Taking advantage of a database",
+          "sourceRole": "correctOption",
+          "targetText": "downloaded the calls and songs of each of the bird species from Xeno-Canto, the world’s largest database of bird calls",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2",
+          "relationType": "paraphrase",
+          "note": "选项的“利用数据库”就是研究者从全球最大的鸟鸣数据库 Xeno-Canto 下载各种鸟的叫声（downloaded … from Xeno-Canto），选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:33": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据破折号后的解释，猜出画线词 monotonous 的意思。",
+      "stemTranslationZh": "第3段画线词“monotonous”是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句破折号后的解释",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "充满活力的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "the diversity and intensity of birdsong have declined over time",
+            "sourceHighlight": "have declined",
+            "optionText": "Dynamic.",
+            "optionHighlight": "Dynamic",
+            "explanation": "放进去就成了“春天变得更有活力”，可破折号后说鸟鸣的多样性和强度都在下降（have declined），方向正相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:3",
+              "quote": "the diversity and intensity of birdsong have declined over time",
+              "anchor": "多样性和强度下降"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "单调乏味的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:3",
+              "quote": "The results show that springtime has become not only quieter but also more monotonous — the diversity and intensity of birdsong have declined over time.",
+              "anchor": "破折号后的解释"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "特别的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Special.",
+            "explanation": "放进去成了“春天变得更特别”，可 Butler 接着说乐队丢了关键乐手、音乐越来越贫乏（becoming poorer），说的是变单一，不是变独特。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "受欢迎的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Popular.",
+            "explanation": "放进去成了“春天变得更受欢迎”，本段讲的是鸟鸣变少、变单一，没有谈人们喜不喜欢春天。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "monotonous",
+          "sourceRole": "stem",
+          "targetText": "The results show that springtime has become not only quieter but also more monotonous — the diversity and intensity of birdsong have declined over time.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:3",
+          "relationType": "locationCue",
+          "answerText": "the diversity and intensity of birdsong have declined over time",
+          "note": "画线词 monotonous 原词出现在原文。"
+        },
+        {
+          "sourceText": "Boring",
+          "sourceRole": "correctOption",
+          "targetText": "the diversity and intensity of birdsong have declined over time",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:3",
+          "relationType": "paraphrase",
+          "note": "破折号后解释说鸟鸣的多样性和强度都在下降（diversity … declined），所以 monotonous 必须是“缺少变化”的意思，而且和 quieter 一样是往差里变。放回去：春天不仅更安静，也更单调乏味了，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:34": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "读 Weed 的话，找出他想说明的观点。",
+      "stemTranslationZh": "在最后一段中，Aaron Weed 想要说明什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后读 Weed 接下来的话",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "需要共同努力来维持生物多样性。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Joint efforts are needed to maintain biodiversity.",
+            "explanation": "Weed 说的是没保护好鸣禽正在改变我们对周围世界的体验，以及保护自然声音的意义，没提需要各方联手。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "国家公园应专注于保护土地。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "The unique value is in not just the land but the water that’s there or the mammals or other species that are there for us.",
+            "sourceHighlight": "not just the land",
+            "optionText": "National parks should focus on protecting the land.",
+            "optionHighlight": "focus on protecting the land",
+            "explanation": "Weed 说国家公园的价值不只在土地（not just the land），还在水和各种生物；选项让公园只盯着土地，把 not just 的意思弄反了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+              "quote": "The unique value is in not just the land but the water that’s there or the mammals or other species that are there for us.",
+              "anchor": "不只在土地"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "保护自然声音是保护生态系统的关键。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+              "quote": "The preservation of natural sounds is an important part of protecting national parks.",
+              "anchor": "保护自然声音的重要性"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+              "quote": "The unique value is in not just the land but the water that’s there or the mammals or other species that are there for us.",
+              "anchor": "国家公园的价值所在"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "提供优质服务对国家公园很重要。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Service",
+            "optionText": "service",
+            "matchType": "exact",
+            "relationNote": "选项的 service 来自 Weed 的单位名 National Park Service（国家公园管理局），不是说公园要提供优质服务；他讲的是保护自然声音。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+              "quote": "said Aaron Weed, an ecologist at the National Park Service",
+              "anchor": "Weed 的工作单位"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Aaron Weed",
+          "sourceRole": "stem",
+          "targetText": "“In our failure to conserve songbird species, we are changing our experience of the surrounding world,” said Aaron Weed, an ecologist at the National Park Service.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+          "relationType": "locationCue",
+          "answerText": "The preservation of natural sounds is an important part of protecting national parks",
+          "bridgeZh": "这仍是 Weed 的话，他点明保护自然声音的分量",
+          "note": "题干 Aaron Weed 原词出现在原文。"
+        },
+        {
+          "sourceText": "Protecting natural sounds is key to preserving ecosystems",
+          "sourceRole": "correctOption",
+          "targetText": "The preservation of natural sounds is an important part of protecting national parks.",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+          "relationType": "paraphrase",
+          "note": "选项的“保护自然声音”就是 preservation of natural sounds，“关键”对应 an important part；“生态系统”概括了 Weed 接着列出的国家公园的价值：土地、水、哺乳动物和其他物种（the land … the water … other species），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:35": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "选出能概括全文研究发现和意义的标题。",
+      "stemTranslationZh": "下列哪项最适合作本文标题？",
+      "locateBy": "passage",
+      "locateFindZh": "[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:1]] 先说鸟类减少改变春天的声音，[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5]] 落到我们对周围世界的体验在变；标题要兼顾这一因一果",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "鸟鸣会是春天的信号吗？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Could Birdsong Be a Sign of Spring?",
+            "explanation": "全文没讨论鸟鸣是不是春天到来的信号；春天只是研究重现鸟鸣的季节，重点是鸟鸣在变少、变单调。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "鸟类如何适应变化的气候？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "climate",
+            "optionText": "Climate",
+            "matchType": "exact",
+            "relationNote": "climate 只出现在 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:4]] 的气候报告里，说气温上升让北美三分之二的鸟类面临灭绝风险；全文没讲鸟怎样适应气候。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:4",
+              "quote": "This trend is consistent with a climate report from the National Audubon Society",
+              "anchor": "气候报告"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "国家公园保护濒危鸣禽的努力",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "The preservation of natural sounds is an important part of protecting national parks.",
+            "sourceHighlight": "protecting national parks",
+            "optionText": "National Parks’ Efforts to Protect Endangered Songbirds",
+            "optionHighlight": "National Parks’ Efforts",
+            "explanation": "太窄：国家公园只在 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5]] Weed 的话里出现，他也没讲公园做了哪些保护行动；拿它作标题，丢了全文的研究和春天声音的变化。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "鸣禽减少正在改变人们对自然的体验",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+              "quote": "In our failure to conserve songbird species, we are changing our experience of the surrounding world",
+              "anchor": "体验在改变"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:1",
+              "quote": "A decline in bird populations is responsible for the change in the natural sounds of spring",
+              "anchor": "鸟类减少改变春天的声音"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Loss of Songbirds Is Shifting People’s Experience of Nature",
+          "sourceRole": "correctOption",
+          "targetText": "In our failure to conserve songbird species, we are changing our experience of the surrounding world",
+          "targetParagraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5",
+          "relationType": "paraphrase",
+          "note": "全文从鸟类减少讲起：[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:1]] 说它改变了春天的自然声音；[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:2]] 和 [[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:3]] 用研究重现过去的春天，发现鸟鸣越来越单调；[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:4]] 担心“寂静的春天”；[[block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-d:5]] 直说没保护好鸣禽，我们对周围世界的体验正在改变（changing our experience）。标题的“鸣禽减少”是原因，“改变人们对自然的体验”是结果，两头都盖住了，选 D。"
+        }
+      ]
+    }
+  }
+}
