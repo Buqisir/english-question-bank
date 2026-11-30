@@ -162,12 +162,14 @@ export function cloneJson(value) {
 
 export async function makeSyntheticNck1OcrFixture({
   paperId = 'paper-synthetic-ocr-evidence',
+  answerBodyHtml,
   crossPageParagraph = false,
   crossPageBlanks = false,
   crossPageSevenAndContinuation = false,
   listening = false,
 } = {}) {
   const textFixture = await makeSyntheticNck1PdfFixture({
+    answerBodyHtml,
     includeTable: false,
     includeExtractionCases: false,
     crossPageParagraph,

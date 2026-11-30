@@ -1,3 +1,4 @@
+import manifestV85 from '../../standards/paper-canonical/manifest-v85.json' with { type: 'json' }
 import manifestV84 from '../../standards/paper-canonical/manifest-v84.json' with { type: 'json' }
 import zhejiangLegacyV17 from '../../standards/paper-canonical/profiles/zhejiang-legacy-v17.json' with { type: 'json' }
 import manifestV83 from '../../standards/paper-canonical/manifest-v83.json' with { type: 'json' }
@@ -184,6 +185,13 @@ const manifestV50Profiles = new Map([
   },
 ]))
 const registeredManifestProfiles = new Map([
+  [
+    `${manifestV85.manifestId}@${manifestV85.version}@${digestJson(manifestV85)}`,
+    new Map([nck1V18, nationalLegacyV5, zhejiangLegacyV15].map((profile) => [
+      profile.profileId,
+      { profileId: profile.profileId, profileVersion: profile.version, profileDigest: digestJson(profile) },
+    ])),
+  ],
   [`${manifestV84.manifestId}@${manifestV84.version}@${digestJson(manifestV84)}`,
     new Map([nck1V18, nationalLegacyV5, zhejiangLegacyV17].map(profile => [profile.profileId,
       { profileId: profile.profileId, profileVersion: profile.version, profileDigest: digestJson(profile) }]))],
@@ -553,7 +561,7 @@ function sourceInstructionOverrides(consumption) {
   for (const selection of consumption.selections) {
     const occurrences = selection?.projectedOccurrences || []
     const continuationV49 =
-      ['49', '50', '51', '52', '54', '55', '57', '58', '59', '61', '62', '64', '66', '67', '68', '69', '71', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84'].includes(consumption.authorityRef?.manifestVersion)
+      ['49', '50', '51', '52', '54', '55', '57', '58', '59', '61', '62', '64', '66', '67', '68', '69', '71', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84', '85'].includes(consumption.authorityRef?.manifestVersion)
       && selection?.mode === 'canonical'
       && selection?.familyContractId === 'continuation-writing'
     const digestByGroupId = new Map(
@@ -566,7 +574,7 @@ function sourceInstructionOverrides(consumption) {
       if (occurrence.sourcePresentation !== undefined) {
         const presentation = occurrence.sourcePresentation
         const instruction = presentation?.instruction
-        if (!['62', '64', '66', '67', '68', '69', '71', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84'].includes(consumption.authorityRef?.manifestVersion) || selection.mode !== 'canonical'
+        if (!['62', '64', '66', '67', '68', '69', '71', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84', '85'].includes(consumption.authorityRef?.manifestVersion) || selection.mode !== 'canonical'
           || !validCanonicalSourcePresentation(presentation)
           || digestByGroupId.get(occurrence.groupId) !== digestJson(occurrence)) {
           reject('source-backed presentation proof is invalid')

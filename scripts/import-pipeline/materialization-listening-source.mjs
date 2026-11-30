@@ -1,6 +1,6 @@
 import { digestJson, exactKeys, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { validateNck1SourceMaterialization } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
-import { LISTENING_SOURCE_DECISION_VERSION } from '../../shared/paper-canonical/listeningSourceDecision.mjs'
+import { LISTENING_SOURCE_DECISION_VERSION, LISTENING_SOURCE_DECISION_VERSION_V2 } from '../../shared/paper-canonical/listeningSourceDecision.mjs'
 import { resolveConfirmedNck1OcrEvidence } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { resolveListeningSourceDecision } from '../../server/paper-import/listeningSourceDecision.mjs'
 import { produceNck1MaterializationFromStructures } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
@@ -60,7 +60,9 @@ function makePlan(ctx, options) {
     return { itemId: id, text: item.text }
   }
   const decision = {
-    schemaVersion: LISTENING_SOURCE_DECISION_VERSION, documentId,
+    schemaVersion: roles.some(role => role.role === 'vocabulary_note')
+      ? LISTENING_SOURCE_DECISION_VERSION_V2 : LISTENING_SOURCE_DECISION_VERSION,
+    documentId,
     sourceSetDigest: ctx.evidence.sourceSetDigest, evidenceDigest: ctx.evidence.evidenceDigest,
     confirmationSha256: ctx.binding.confirmationSha256,
     heading: address(headingItemId), start: address(startItemId), end: address(endItemId),
@@ -69,6 +71,10 @@ function makePlan(ctx, options) {
       questionNumbers: role.questionNumbers ?? [], fragments: role.fragments.map(fragment => {
         const item = items.get(fragment.itemId)
         if (!item) fail(`missing item ${fragment.itemId}`)
+        if (role.role === 'vocabulary_note') {
+          const { itemId, page, start, end, text } = fragment
+          return { itemId, page, start, end, text }
+        }
         const start = fragment.start ?? 0, end = fragment.end ?? item.text.length
         return { itemId: fragment.itemId, start, end, text: item.text.slice(start, end) }
       }) })),
@@ -101,7 +107,9 @@ export function applyMaterializationListeningSourcePlan(input, receiptBytes, pla
     ...(Object.hasOwn(d ?? {}, 'markers') ? { markers: d.markers } : {}) })
   if (!same(plan, regenerated)) fail('plan differs from the bound original source')
   const materialization = structuredClone(ctx.materialization)
-  if (!['nck1-source-materialization-v11', 'nck1-source-materialization-v12'].includes(materialization.schemaVersion)) {
+  if (d.schemaVersion === LISTENING_SOURCE_DECISION_VERSION_V2) {
+    materialization.schemaVersion = 'nck1-source-materialization-v16'
+  } else if (!['nck1-source-materialization-v11', 'nck1-source-materialization-v12'].includes(materialization.schemaVersion)) {
     materialization.schemaVersion = 'nck1-source-materialization-v10'
   }
   materialization.listeningSourceDecision = structuredClone(d)

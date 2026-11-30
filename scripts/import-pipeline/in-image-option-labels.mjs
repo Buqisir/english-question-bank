@@ -17,7 +17,7 @@ function context(input) {
   const raw = parse(input.materializationBytes)
   const evidence = parse(input.ocrSourceBytes?.evidenceBytes)
   const confirmation = parse(input.ocrSourceBytes?.confirmationBytes)
-  if (!/^nck1-source-materialization-v(?:[3-9]|1[0123])$/u.test(raw.schemaVersion)
+  if (!/^nck1-source-materialization-v(?:[3-9]|1[01236])$/u.test(raw.schemaVersion)
     || confirmation.schemaVersion !== 'nck1-ocr-source-confirmation-v3' || confirmation.confirmed !== true
     || raw.paperId !== evidence.paperId || raw.paperId !== confirmation.paperId
     || confirmation.evidenceDigest !== evidence.evidenceDigest || confirmation.sourceSetDigest !== evidence.sourceSetDigest
@@ -39,6 +39,7 @@ function context(input) {
 export function planInImageOptionLabels(input, selection) {
   const { raw, evidence, confirmation, binding } = context(input)
   const v2 = selection?.schemaVersion === 'reading-in-image-option-labels-selection-v2'
+  if (v2 && raw.schemaVersion === 'nck1-source-materialization-v16') fail('Image-option v2 requires its own Materialization envelope')
   if (v2) {
     binding.media = input.media.map(media => ({ mediaId: media.mediaId, sha256: sha256(media.bytes) }))
     if (raw.media.some(media => {
@@ -68,7 +69,7 @@ export function planInImageOptionLabels(input, selection) {
   if (v2 && selection.sourceReview?.reason !== selection.reason) fail('Selection and source review reason must agree')
   const schemaVersion = v2 || raw.schemaVersion === 'nck1-source-materialization-v13'
     ? 'nck1-source-materialization-v13'
-    : ['nck1-source-materialization-v10', 'nck1-source-materialization-v11', 'nck1-source-materialization-v12'].includes(raw.schemaVersion)
+    : ['nck1-source-materialization-v10', 'nck1-source-materialization-v11', 'nck1-source-materialization-v12', 'nck1-source-materialization-v16'].includes(raw.schemaVersion)
       ? raw.schemaVersion : 'nck1-source-materialization-v9'
   resolveInImageOptionLabels({ ...raw, schemaVersion,
     inImageOptionLabels: [...(raw.inImageOptionLabels || []), decision] })
@@ -96,7 +97,7 @@ export function applyInImageOptionLabelsPlan(input, plan, { confirmed = false } 
   if (!same(plan, regenerated)) fail('In-image label plan differs from its exact source-bound selection')
   const materialization = { ...raw, schemaVersion: v2 || raw.schemaVersion === 'nck1-source-materialization-v13'
     ? 'nck1-source-materialization-v13' :
-    ['nck1-source-materialization-v10', 'nck1-source-materialization-v11', 'nck1-source-materialization-v12'].includes(raw.schemaVersion)
+    ['nck1-source-materialization-v10', 'nck1-source-materialization-v11', 'nck1-source-materialization-v12', 'nck1-source-materialization-v16'].includes(raw.schemaVersion)
       ? raw.schemaVersion : 'nck1-source-materialization-v9',
     inImageOptionLabels: [...(raw.inImageOptionLabels || []), structuredClone(d)] }
   const materializationBytes = encode(materialization)

@@ -278,6 +278,46 @@ test('an explicit writing given resolves a replay ambiguity outside the joined f
   assert.throws(() => verifyCrossPageParagraphJoinEvidence(confirmed, f.proof), blocked)
 })
 
+test('a numbered grammar explanation proves the exact adjudicated key and its source', () => {
+  const f = fixture()
+  f.proof.authorityRef = nck1CrossPageProducerIssueAuthorityRef
+  const src = { documentId: 'answers', page: 2, region: { x: 0.1, y: 0.2, width: 0.6, height: 0.1 } }
+  for (const stream of [f.proof.evidence, f.proof.confirmation]) {
+    stream.documents.push({ documentId: src.documentId, pages: [{ page: src.page }] })
+  }
+  const item = { kind: 'paragraph', text: '65. to slow 考查非谓语动词。', sourceIndex: { kind: 'page_region', ...src } }
+  f.proof.resolved.structures.set(src.documentId, { body: [item] })
+  f.proof.expected.issues = [{ code: 'NCK1_ANSWER_VALUE_BOUNDARY_AMBIGUOUS', path: 'answers.65', message: 'ambiguous', source: src }]
+  const key = f.result.answers.find(answer => answer.canonicalNumber === 65)
+  key.value = 'to slow'
+  key.authority = item.sourceIndex
+  f.proof.expected.answers = f.proof.expected.answers.filter(answer => answer.canonicalNumber !== 65)
+  assert.equal(verifyCrossPageParagraphJoinEvidence(f.result, f.proof).length, 1)
+  const blocked = { code: 'MATERIALIZATION_PARAGRAPH_JOIN_PRODUCER_ISSUE' }
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, {
+    ...f.proof, listeningProof: { beforeListening: [], partition: { segments: [] } },
+  }), blocked)
+  assert.equal(verifyCrossPageParagraphJoinEvidence(f.result, {
+    ...f.proof, listeningProof: { beforeListening: [item], partition: { segments: [] } },
+  }).length, 1)
+  for (const text of ['64. to slow 考查非谓语动词。', '65. slow 考查非谓语动词。', '65. to slow / go 考查动词。',
+    '65. to slow 文中出现考查一词。', '65. to slow\n考查非谓语动词。',
+    '65. to slow 考查非谓语动词。\n65. 【答案】should have been made, although earlier editions say otherwise.']) {
+    assert.throws(() => {
+      f.proof.resolved.structures.get('answers').body = [{ ...item, text }]
+      verifyCrossPageParagraphJoinEvidence(f.result, f.proof)
+    }, blocked)
+  }
+  f.proof.resolved.structures.get('answers').body = [item, item]
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
+  f.proof.resolved.structures.get('answers').body = [item]
+  key.authority = { ...item.sourceIndex, page: 1 }
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
+  key.authority = item.sourceIndex
+  f.proof.expected.answers.push({ ...key, value: 'go' })
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
+})
+
 test('a printed cue ambiguity requires the complete separately bound recording transcript', () => {
   const f = fixture(undefined, makeFixture({ listening: true }))
   f.proof.authorityRef = nck1CrossPageProducerIssueAuthorityRef
@@ -299,6 +339,75 @@ test('a printed cue ambiguity requires the complete separately bound recording t
   }
   assert.equal(verifyCrossPageParagraphJoinEvidence(f.result, f.proof).length, 1)
   f.result.listening.transcript[0].source = { kind: 'page_region', ...src }
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
+})
+
+test('an ambiguous grammar number needs a separate replayed key and a whole declared speech item', () => {
+  const f = fixture()
+  f.proof.authorityRef = nck1CrossPageProducerIssueAuthorityRef
+  const region = { x: 0.1, y: 0.2, width: 0.6, height: 0.1 }
+  const src = { documentId: 'answers', page: 2, region }
+  const source = { kind: 'page_region', ...src }
+  const text = 'Response speed holds steady until 60. Later it declines.'
+  for (const stream of [f.proof.evidence, f.proof.confirmation]) {
+    stream.documents.push({ documentId: src.documentId, pages: [{ page: src.page }] })
+  }
+  f.proof.resolved.structures.set(src.documentId, { body: [{ kind: 'paragraph', text, sourceIndex: source }] })
+  const key = f.result.answers.find(answer => answer.canonicalNumber === 60)
+  key.authority = { ...source, page: 1 }
+  f.proof.expected.answers = structuredClone(f.result.answers)
+  f.proof.expected.issues = [{ code: 'NCK1_ANSWER_VALUE_BOUNDARY_AMBIGUOUS', path: 'answers.60', message: 'ambiguous', source: src }]
+  const beforeListening = [{ kind: 'paragraph', sourceIndex: key.authority, text: `60. ${key.value}` }]
+  const speech = { disposition: 'retained_question_bearing_speech', source, text }
+  const blocked = { code: 'MATERIALIZATION_PARAGRAPH_JOIN_PRODUCER_ISSUE' }
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
+  for (const item of [{ ...speech, text: 'different' }, { ...speech, sourceFragment: {} },
+    { ...speech, disposition: 'excluded_exam_broadcast' }, { ...speech, source: key.authority }]) {
+    f.proof.listeningProof = { beforeListening, partition: { segments: [{ bodyItems: [item] }] } }
+    assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
+  }
+  f.proof.listeningProof = { beforeListening, partition: { segments: [{ bodyItems: [speech] }] } }
+  assert.equal(verifyCrossPageParagraphJoinEvidence(f.result, f.proof).length, 1)
+  assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result,
+    { ...f.proof, authorityRef: nck1CrossPageJoinV2AuthorityRef }), /complete verified OCR stream/)
+  const cases = [
+    ...[undefined, null, 0, 1.5, NaN, 2, 3].map(page =>
+      [`key page ${page}`, ({ replayKey, claim, proof }) => {
+        for (const source of [replayKey.authority, claim.authority, proof.listeningProof.beforeListening[0].sourceIndex]) source.page = page
+      }]),
+    ...['answers.55', 'answers.66', 'answers.56-65', 'answers.grid'].map(path =>
+      [path, ({ proof }) => { proof.expected.issues[0].path = path }]),
+    ['wrong document', ({ claim, replayKey }) => { claim.authority.documentId = replayKey.authority.documentId = 'paper' }],
+    ['wrong locator kind', ({ claim, replayKey }) => { claim.authority.kind = replayKey.authority.kind = 'docx_part' }],
+    ['missing replay key', ({ proof }) => { proof.expected.answers = proof.expected.answers.filter(a => a.canonicalNumber !== 60) }],
+    ['duplicate replay key', ({ proof, replayKey }) => proof.expected.answers.push(replayKey)],
+    ['duplicate claim', ({ result, claim }) => result.answers.push(claim)],
+    ['duplicate locator', ({ body }) => body.push(body[0])],
+    ['speech contains media', ({ body }) => { body[0].materializedMedia = {} }],
+    ['key contains media', ({ proof }) => { proof.listeningProof.beforeListening[0].materializedMedia = {} }],
+    ['missing speech text', ({ body }) => { delete body[0].text }],
+    ['missing replay answers', ({ proof }) => { delete proof.expected.answers }],
+    ['missing claimed answers', ({ result }) => { delete result.answers }],
+    ['missing prefix items', ({ proof }) => { delete proof.listeningProof.beforeListening }],
+    ['missing segments', ({ proof }) => { proof.listeningProof.partition = {} }],
+    ['missing bodyItems after valid segment', ({ proof }) => proof.listeningProof.partition.segments.push({})],
+  ]
+  for (const [label, mutate] of cases) {
+    const { result, proof } = structuredClone({ result: f.result, proof: f.proof })
+    mutate({ result, proof, replayKey: proof.expected.answers.find(a => a.canonicalNumber === 60),
+      claim: result.answers.find(a => a.canonicalNumber === 60), body: proof.resolved.structures.get(src.documentId).body })
+    assert.throws(() => verifyCrossPageParagraphJoinEvidence(result, proof), blocked, label)
+  }
+  const original = f.proof.resolved.structures.get(src.documentId).body[0]
+  for (const unsafe of ['60. This is the answer.', 'The answer: until 60. The rest is commentary.',
+    'They waited until 60. A second reference says until 60. Both need review.']) {
+    original.text = unsafe
+    speech.text = unsafe
+    assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
+  }
+  original.text = text
+  speech.text = text
+  key.value = 'different'
   assert.throws(() => verifyCrossPageParagraphJoinEvidence(f.result, f.proof), blocked)
 })
 

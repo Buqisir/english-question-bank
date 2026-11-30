@@ -8,16 +8,127 @@ import { resolveConfirmedNck1OcrEvidence } from '../../server/paper-import/nck1O
 import { resolveListeningSourceDecision } from '../../server/paper-import/listeningSourceDecision.mjs'
 import { listeningTextMarkerNumber } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
 import { importCanonicalCandidate, compileNck1MaterializationCandidatePreview } from '../../shared/paper-canonical/compiler.mjs'
-import { nck1ParagraphJoinAuthorityRef } from '../../shared/paper-canonical/authority.mjs'
+import { nck1ParagraphJoinAuthorityRef, nck1ListeningSourceDecisionAuthorityRef,
+  nck1PrintedVocabularyNotesAuthorityRef, resolveCanonicalAuthority, validateJsonSchema } from '../../shared/paper-canonical/authority.mjs'
+import { deriveNck1MaterializationBundle } from '../../server/paper-canonical/nck1MaterializationAdapter.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { validateNck1SourceMaterialization } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
 import { planMaterializationListeningSource, applyMaterializationListeningSourcePlan } from './materialization-listening-source.mjs'
 import { authorListeningSource } from './listening-source.mjs'
+import { projectListeningSpokenText } from './lib-listening-segment-rule.mjs'
+import { listeningSentenceTargets } from './listening-sentence-align.mjs'
 import { materializeNck1CanonicalRequest, admitLiveConfirmedNck1MaterializationImport,
   isLiveConfirmedNck1MaterializationAdmission } from '../../server/paper-canonical/nck1MaterializationCanonicalRequest.mjs'
 import { buildNck1ReviewConsumption } from '../../server/import-review/revisionProjection.mjs'
 
 const encode = value => Buffer.from(JSON.stringify(value))
+test('explicit vocabulary notes preserve print and dialogue and reject forged source spans', async () => {
+  const f = await makeSyntheticNck1OcrFixture({ listening: 'vocabulary_notes' })
+  const confirmation = { ...f.confirmation, schemaVersion: 'nck1-ocr-source-confirmation-v3' }
+  const produced = produceNck1OcrMaterialization({ paperId: f.paperId, documents: f.sourceDocuments,
+    evidence: f.evidence, confirmation })
+  const answer = confirmation.documents[1]
+  const items = answer.pages.flatMap(({ page, orderedItems }) => orderedItems.map(item => ({ ...item, page })))
+  const find = text => {
+    const matches = items.filter(item => item.text.includes(text))
+    assert.equal(matches.length, 1, text)
+    return matches[0]
+  }
+  const fragment = ({ itemId, page, text }) => ({ itemId, page, start: 0, end: text.length, text })
+  const heading = find('高三听力录音原文')
+  const mixed = find('Keep every word')
+  const cut = mixed.text.indexOf('第一节')
+  const notes = items.filter(item => item.text.startsWith('◆')).map(fragment)
+  assert.equal(notes.length, 2)
+  const options = { documentId: answer.documentId, headingItemId: heading.itemId,
+    startItemId: items[items.indexOf(heading) + 1].itemId, endItemId: find('应用文评分标准').itemId,
+    reason: 'Synthetic original has two standalone printed vocabulary notes after Text 6 speech.',
+    roles: [
+      { role: 'example', fragments: [find('例如'), find('example only')].map(({ itemId }) => ({ itemId })) },
+      { role: 'speech', fragments: [{ itemId: mixed.itemId, end: cut }] },
+      { role: 'cue', nextTextNumber: 6, fragments: [{ itemId: mixed.itemId, start: cut }] },
+      { role: 'vocabulary_note', nextTextNumber: 7, fragments: notes },
+      { role: 'cue', fragments: [{ itemId: find('请从').itemId }] },
+    ] }
+  const input = { kind: 'nck1-source-materialization', materializationBytes: encode(produced.materialization),
+    documents: f.sourceDocuments.map(({ documentId, bytes }) => ({ documentId, bytes })), media: [],
+    ocrSourceBytes: { evidenceBytes: encode(f.evidence), confirmationBytes: encode(confirmation) } }
+  const receiptBytes = encode({ paperId: f.paperId, revisionId: 'ocr-revision', confirmationId: 'ocr-confirmation',
+    reviewerKind: 'import_agent', sourceSetDigest: confirmation.sourceSetDigest,
+    evidenceDigest: confirmation.evidenceDigest, confirmation })
+  const plan = planMaterializationListeningSource(input, receiptBytes, options)
+  const applied = applyMaterializationListeningSourcePlan(input, receiptBytes, plan, { confirmed: true })
+  assert.equal(plan.decision.schemaVersion, 'listening-source-decision-v2')
+  assert.equal(applied.materialization.schemaVersion, 'nck1-source-materialization-v16')
+  assert.deepEqual(applied.publicReplay.issues, [])
+  assert(applied.publicReplay.admitted && applied.publicReplay.compiled)
+  const { candidate } = importCanonicalCandidate({ ...input, materializationBytes: applied.materializationBytes })
+  const { compilation } = compileNck1MaterializationCandidatePreview(candidate)
+  const consumption = buildNck1ReviewConsumption(candidate, compilation)
+  assert.equal(consumption.authorityRef.manifestVersion, '85')
+  const withoutNotes = structuredClone(options)
+  withoutNotes.roles.splice(3, 1)
+  const baseline = planMaterializationListeningSource(input, receiptBytes, withoutNotes)
+  assert.equal(baseline.decision.schemaVersion, 'listening-source-decision-v1')
+  const old = applyMaterializationListeningSourcePlan(input, receiptBytes, baseline, { confirmed: true })
+  assert.equal(old.materialization.schemaVersion, 'nck1-source-materialization-v10')
+  assert(old.publicReplay.admitted && old.publicReplay.compiled)
+  const historical = resolveCanonicalAuthority(nck1ListeningSourceDecisionAuthorityRef).closure
+  assert.deepEqual(validateJsonSchema(old.materialization, historical.schemas[old.materialization.schemaVersion]), [])
+  const successor = resolveCanonicalAuthority(nck1PrintedVocabularyNotesAuthorityRef).closure
+  assert.deepEqual(validateJsonSchema(applied.materialization, successor.schemas[applied.materialization.schemaVersion]), [])
+  for (const [materializationBytes, authority] of [
+    [applied.materializationBytes, nck1ListeningSourceDecisionAuthorityRef],
+    [old.materializationBytes, nck1PrintedVocabularyNotesAuthorityRef],
+  ]) {
+    assert(deriveNck1MaterializationBundle({ ...input, materializationBytes }, authority).issues
+      .some(({ code }) => code === 'MATERIALIZATION_AUTHORITY_UNSUPPORTED'))
+  }
+  const downgraded = { ...applied.materialization, schemaVersion: old.materialization.schemaVersion }
+  assert(validateJsonSchema(downgraded, historical.schemas[downgraded.schemaVersion]).length)
+  assert(validateNck1SourceMaterialization(downgraded).length)
+  const transcript = applied.materialization.listening.transcript
+  const segment = transcript[5]
+  const { printedVocabularyNotes, ...print } = segment
+  assert.deepEqual(print, baseline.transcriptAfter[5])
+  assert.deepEqual(printedVocabularyNotes, notes)
+  const spoken = projectListeningSpokenText(segment, transcript)
+  assert.equal(spoken.sourceText, print.text)
+  assert.match(spoken.text, /I am out of sorts\. The plan may go up in smoke\./u)
+  assert.deepEqual(spoken.exclusions.filter(({ reason }) => reason === 'printed_vocabulary_note')
+    .map(({ start, end, evidence }) => [spoken.text.slice(start, end), evidence]),
+  notes.map(note => [' '.repeat(note.text.length), note]))
+  assert.match(projectListeningSpokenText(print).text, /◆\s*out of sorts/u)
+  const sentenceTarget = listeningSentenceTargets(applied.materialization)[5]
+  assert.equal(sentenceTarget.sentences.at(-1).en, 'The plan may go up in smoke.')
+  const shifted = { ...segment, text: segment.text.replace('I am', 'I have been') }
+  assert.match(projectListeningSpokenText(shifted).text, /I have been out of sorts/u)
+
+  for (const [mutate, message] of [
+    [role => { role.fragments[0].page++ }, /confirmed page/u],
+    [role => { const last = role.fragments.at(-1); last.end--; last.text = last.text.slice(0, -1) }, /complete item/u],
+    [role => { role.fragments[0].start++; role.fragments[0].text = role.fragments[0].text.slice(1) }, /vocabulary note fragment/u],
+    [role => { role.fragments[0].text = role.fragments[0].text.replace('烦', '惱') }, /exact text/u],
+    [role => { role.fragments = [fragment(find('I am out of sorts'))] }, /vocabulary note fragment/u],
+    [role => { role.nextTextNumber = 8 }, /tail of their declared Text/u],
+  ]) {
+    const request = structuredClone(options)
+    mutate(request.roles[3])
+    assert.throws(() => planMaterializationListeningSource(input, receiptBytes, request), message)
+    const forged = structuredClone(applied.materialization)
+    forged.listeningSourceDecision.roles[3] = request.roles[3]
+    forged.listening.transcript[5].printedVocabularyNotes = request.roles[3].fragments
+    const rejected = importCanonicalCandidate({ ...input, materializationBytes: encode(forged) })
+    assert(rejected.issues.length, `public replay must reject ${message}`)
+  }
+  const forged = structuredClone(applied.materialization)
+  forged.listening.transcript[5].text += '\nM: This is a spoken line.'
+  assert(validateNck1SourceMaterialization(forged).some(({ code }) => code === 'MATERIALIZATION_LISTENING_SOURCE_DECISION_INVALID'))
+  const unbound = { ...input, materializationBytes: applied.materializationBytes }
+  delete unbound.ocrSourceBytes
+  assert(importCanonicalCandidate(unbound).issues.length)
+})
+
 test('bounded author decisions replay through public OCR import/compile and reject dropped or misaddressed source', async t => {
   const f = await makeSyntheticNck1OcrFixture({ listening: true })
   const confirmation = { ...f.confirmation, schemaVersion: 'nck1-ocr-source-confirmation-v3' }

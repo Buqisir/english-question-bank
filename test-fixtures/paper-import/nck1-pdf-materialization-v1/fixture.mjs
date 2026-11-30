@@ -194,6 +194,11 @@ function answerHtml({
         paragraph(`Text ${index + 1}`),
         paragraph(index === 4 ? 'M: Keep every word 。第一节到此结束。' : `M: Synthetic speech ${index + 1}.`),
         ...(index === 5 ? [paragraph('W: OK, the underground, and then a short walk. Thanks a lot.')] : []),
+        ...(index === 5 && listening === 'vocabulary_notes' ? [
+          paragraph('M: I am out of sorts. The plan may go up in smoke.'),
+          paragraph('◆out of sorts 身体不适；心情烦恼'),
+          paragraph('◆go up in smoke 告吹；成泡影；破灭'),
+        ] : []),
       ]).flat(),
       paragraph('请从A、B、C中选择。'),
       paragraph('应用文评分标准'), paragraph('Scoring appendix must remain in the source.'),
@@ -270,6 +275,7 @@ function record(documentId, role, bytes, fileName) {
 
 export async function makeSyntheticNck1PdfFixture({
   includeAnswerShapes = false,
+  answerBodyHtml,
   includeTable = true,
   includeExtractionCases = true,
   crossPageParagraph = false,
@@ -280,7 +286,7 @@ export async function makeSyntheticNck1PdfFixture({
   const browser = await playwright.chromium.launch({ headless: true, channel: 'chromium' })
   try {
     const questionBytes = await renderPdf(browser, documentHtml(questionHtml({ includeTable, crossPageParagraph, crossPageBlanks, crossPageSevenAndContinuation, listening })))
-    const answerBytes = await renderPdf(browser, documentHtml(answerHtml({ listening })))
+    const answerBytes = await renderPdf(browser, documentHtml(answerBodyHtml ?? answerHtml({ listening })))
     const answerShapeBytes = includeAnswerShapes ? {
       keyOnly: await renderPdf(browser, documentHtml(answerHtml({ answerShape: 'key_only' }))),
       ambiguous: await renderPdf(browser, documentHtml(answerHtml({

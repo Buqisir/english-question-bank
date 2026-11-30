@@ -1,3 +1,5 @@
+import { printedVocabularyNoteStart } from '../../shared/paper-canonical/listeningSourceDecision.mjs'
+
 // Pure, platform-independent navigation rule. ASR is evidence, never a source-text editor.
 export const LISTENING_SEGMENT_RULE = Object.freeze({
   version: 'listening-segment-rule-v8',
@@ -368,6 +370,16 @@ export function projectListeningSpokenText(group, corpus = [group]) {
       source: group.source ?? null, segmentId: group.segmentId ?? null, evidence })
   }
   const groupNumber = Number(group.segmentId?.match(/(\d+)$/u)?.[1])
+  const notes = group.printedVocabularyNotes
+  if (notes?.length) {
+    let start = printedVocabularyNoteStart(sourceText, notes)
+    if (start < 0) throw new Error('Printed vocabulary notes differ from the declared transcript suffix')
+    for (const note of notes) {
+      const end = start + note.text.length
+      exclude(start, end, 'printed_vocabulary_note', note)
+      start = end + 1
+    }
+  }
   // Recognize complete furniture lines, never arbitrary text before a speaker.
   let prefix = true
   for (const line of sourceText.matchAll(/[^\n]+/gu)) {

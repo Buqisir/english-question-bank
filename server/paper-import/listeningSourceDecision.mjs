@@ -90,6 +90,7 @@ export function resolveListeningSourceDecision(context) {
     || heading >= 0 && (heading + 1 !== start || heading >= first)) fail('heading/start/end cross the ordered Text run')
   if (end < body.length && /^(?:M|W|Man|Woman|Boy|Girl)\s*[:：]/u.test(body[end].text || '')) fail('end boundary would discard a speech turn')
   const coverage = new Map(), assignments = new Map()
+  let hasVocabularyNotes = false
   let previous = [-1, -1]
   for (const role of decision.roles) {
     let previousFragment = null
@@ -113,10 +114,19 @@ export function resolveListeningSourceDecision(context) {
       return { ...found, fragment }
     })
     const from = located[0].index, to = located.at(-1).index
-    const next = markers.find(marker => marker.index > to)?.number ?? null
+    const following = markers.find(marker => marker.index > to)
+    const next = following?.number ?? null
     const text = located.map(value => value.fragment.text).join('')
     if (role.role === 'example' && to >= first) fail('example must close before Text 1')
     if (role.role === 'speech' && from <= first) fail('speech must belong to a Text segment')
+    if (role.role === 'vocabulary_note') {
+      if (from <= first || role.nextTextNumber !== next || to + 1 !== (following?.index ?? end)) {
+        fail('printed vocabulary notes must form the tail of their declared Text segment')
+      }
+      if (located.some(({ fragment, item, source }) => fragment.page !== source.page
+        || fragment.end !== item.text.length)) fail('printed vocabulary note must match its confirmed page and complete item')
+      hasVocabularyNotes = true
+    }
     if (role.role === 'cue') {
       if (role.nextTextNumber !== next) fail('cue does not match the next Text boundary')
       if (located.some(({ fragment, index }) => !permitsExclusionLetters(fragment.text, fragment.start, body[index].text))) {
@@ -184,5 +194,6 @@ export function resolveListeningSourceDecision(context) {
   positions.set(body.length, projected.length)
   return { body: projected, heading: heading < 0 ? -1 : positions.get(heading),
     ...(decision.markers ? { markers: markers.map(marker => ({ ...marker, index: positions.get(marker.index) })) } : {}),
+    ...(hasVocabularyNotes ? { vocabularyNoteDecision: decision } : {}),
     start: positions.get(start), end: positions.get(end) }
 }

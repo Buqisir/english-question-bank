@@ -79,7 +79,7 @@ export function loadSpellingSourceEmphasis(paperDir, request) {
     }
     if (hasBlankRefs) continue
     for (const [index, question] of group.questions.entries()) {
-      if (['nck1-source-materialization-v11', 'nck1-source-materialization-v12'].includes(raw.schemaVersion) && group.family === 'reading'
+      if (['nck1-source-materialization-v11', 'nck1-source-materialization-v12', 'nck1-source-materialization-v16'].includes(raw.schemaVersion) && group.family === 'reading'
         && question.options.every(option => !option.figure)) {
         const mapped = resolveOcrQuestionTextEmphasis(question, ocrStructures?.get(question.source.documentId))
         for (const target of mapped.targets) {

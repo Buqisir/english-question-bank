@@ -4,7 +4,7 @@ import zhejiangV16 from '../../standards/paper-canonical/profiles/zhejiang-legac
 import { validFigureTextRegions, validDisplayVariant, validTableColumnWidths, validTableMarks } from './richContent.mjs'
 import { resolveInImageOptionLabels } from './inImageOptionLabels.mjs'
 import { resolveCrossPageParagraphJoins } from './crossPageParagraphJoin.mjs'
-import { validateListeningSourceDecision } from './listeningSourceDecision.mjs'
+import { LISTENING_SOURCE_DECISION_VERSION_V2, printedVocabularyNoteStart, validateListeningSourceDecision } from './listeningSourceDecision.mjs'
 import {
   digestJson,
   exactKeys,
@@ -847,12 +847,14 @@ function validateGroups(groups, documents, mediaReferences, issues, allowFigureO
 
 // Replay the producer's group checks without suppressing or modifying its issues.
 export function validateNck1ProducerGroups(value) {
+  const printedVocabularyNotes = value?.schemaVersion === 'nck1-source-materialization-v16'
   if (!Array.isArray(value?.documents) || ![
-    NCK1_SOURCE_MATERIALIZATION_SCHEMA_VERSION, NCK1_SOURCE_MATERIALIZATION_SCHEMA_VERSION_V2, NCK1_SOURCE_MATERIALIZATION_SCHEMA_VERSION_V3,
+    NCK1_SOURCE_MATERIALIZATION_SCHEMA_VERSION, NCK1_SOURCE_MATERIALIZATION_SCHEMA_VERSION_V2, NCK1_SOURCE_MATERIALIZATION_SCHEMA_VERSION_V3, 'nck1-source-materialization-v16',
   ].includes(value?.schemaVersion)) return [issue('MATERIALIZATION_GROUPS_INCOMPLETE', '$.groups', 'Producer documents and known producer schema are required')]
   const documents = new Map(value.documents.map(document => [document.documentId, document]))
   const issues = []
-  validateGroups(value.groups, documents, [], issues, value.schemaVersion === NCK1_SOURCE_MATERIALIZATION_SCHEMA_VERSION_V3)
+  validateGroups(value.groups, documents, [], issues,
+    printedVocabularyNotes || value.schemaVersion === NCK1_SOURCE_MATERIALIZATION_SCHEMA_VERSION_V3)
   return issues
 }
 
@@ -1457,16 +1459,48 @@ function validateMaterialization(value, { allowMultipleApplicationNotices = fals
           ? 'nck1-source-materialization-v8' : 'nck1-source-materialization-v7' }
     return validateMaterialization(legacy, { allowMultipleApplicationNotices, profileId, slotSpecs }, inImageQuestionIds)
   }
-  if (value?.schemaVersion === 'nck1-source-materialization-v10') {
+  if (['nck1-source-materialization-v10', 'nck1-source-materialization-v16'].includes(value?.schemaVersion)) {
     const { listeningSourceDecision, ...legacy } = value
+    const notesEnabled = value.schemaVersion === 'nck1-source-materialization-v16'
+    const issues = []
+    if (notesEnabled && Object.hasOwn(value, 'paragraphJoins')) {
+      try { resolveCrossPageParagraphJoins(value) }
+      catch (error) { issues.push(issue('MATERIALIZATION_PARAGRAPH_JOIN_INVALID', '$.paragraphJoins', error.message)) }
+      delete legacy.paragraphJoins
+    }
     legacy.schemaVersion = Object.hasOwn(legacy, 'inImageOptionLabels')
       ? 'nck1-source-materialization-v9'
       : Object.hasOwn(legacy, 'paragraphJoins')
         ? 'nck1-source-materialization-v8' : 'nck1-source-materialization-v7'
-    const issues = validateMaterialization(legacy, { allowMultipleApplicationNotices, profileId, slotSpecs }, inImageQuestionIds)
-    try { validateListeningSourceDecision(listeningSourceDecision) }
+    try {
+      validateListeningSourceDecision(listeningSourceDecision)
+      if (notesEnabled !== (listeningSourceDecision.schemaVersion === LISTENING_SOURCE_DECISION_VERSION_V2)) {
+        throw new Error('Printed vocabulary note decisions require the v16 Materialization envelope')
+      }
+      const noteRoles = listeningSourceDecision.roles.filter(role => role.role === 'vocabulary_note')
+      const notesBySegment = new Map(noteRoles.map(role => [`listening-text-${(role.nextTextNumber ?? 11) - 1}`, role.fragments]))
+      if (notesBySegment.size !== noteRoles.length) throw new Error('One printed vocabulary note run is allowed per Text segment')
+      if (notesBySegment.size) {
+        const transcript = legacy.listening?.transcript
+        if (!Array.isArray(transcript)) throw new Error('Printed vocabulary notes require a captured transcript')
+        const seen = new Set()
+        legacy.listening = { ...legacy.listening, transcript: transcript.map(segment => {
+          const notes = notesBySegment.get(segment?.segmentId)
+          if (!notes) return segment
+          if (seen.has(segment.segmentId) || segment.source?.documentId !== listeningSourceDecision.documentId
+            || digestJson(segment.printedVocabularyNotes ?? null) !== digestJson(notes)
+            || typeof segment.text !== 'string' || printedVocabularyNoteStart(segment.text, notes) < 0) {
+            throw new Error('Printed vocabulary notes must match the exact declared transcript suffix')
+          }
+          seen.add(segment.segmentId)
+          const { printedVocabularyNotes, ...fields } = segment
+          return fields
+        }) }
+        if (seen.size !== notesBySegment.size) throw new Error('Printed vocabulary note has no matching Text segment')
+      }
+    }
     catch (error) { issues.push(issue('MATERIALIZATION_LISTENING_SOURCE_DECISION_INVALID', '$.listeningSourceDecision', error.message)) }
-    return issues
+    return [...issues, ...validateMaterialization(legacy, { allowMultipleApplicationNotices, profileId, slotSpecs }, inImageQuestionIds)]
   }
   const issues = []
   if (

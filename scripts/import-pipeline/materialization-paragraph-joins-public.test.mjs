@@ -7,7 +7,7 @@ import { planMaterializationListeningSource, applyMaterializationListeningSource
 import { restoreOcrSourcePresentation } from './materialization-presentation.mjs'
 import { deriveNck1MaterializationBundle } from '../../server/paper-canonical/nck1MaterializationAdapter.mjs'
 import { importCanonicalCandidate, compileNck1MaterializationCandidatePreview } from '../../shared/paper-canonical/compiler.mjs'
-import { nck1WritingGivenRefsAuthorityRef, nck1ParagraphJoinAuthorityRef, nck1OcrOptionEmphasisAuthorityRef, nck1CrossPageJoinV2AuthorityRef, nck1CrossPageProducerIssueAuthorityRef, nck1MultipleWritingNoticesAuthorityRef } from '../../shared/paper-canonical/authority.mjs'
+import { nck1WritingGivenRefsAuthorityRef, nck1ParagraphJoinAuthorityRef, nck1OcrOptionEmphasisAuthorityRef, nck1CrossPageJoinV2AuthorityRef, nck1CrossPageProducerIssueAuthorityRef, nck1MultipleWritingNoticesAuthorityRef, nck1PrintedVocabularyNotesAuthorityRef } from '../../shared/paper-canonical/authority.mjs'
 import { verifyCrossPageParagraphJoinEvidence } from '../../server/paper-import/crossPageParagraphJoinEvidence.mjs'
 import { resolveConfirmedNck1OcrEvidence, retainedParagraphJoinBaseline, withRetainedNck1OcrEvidence } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
@@ -385,6 +385,41 @@ test('seven-choice and writing joins preserve inline order, prompts and response
   }
 })
 
+function joinListeningFixtureReading(fixture, confirmation, receipt, input, raw) {
+  const questionDocument = confirmation.documents[0]
+  const questionItems = questionDocument.pages.flatMap(page => {
+    const observations = fixture.evidence.documents.find(d => d.documentId === questionDocument.documentId)
+      .pages.find(p => p.page === page.page).observations
+    return page.orderedItems.map(item => ({ item, source: paragraphJoinSourceLocator(questionDocument.documentId, page.page, item, observations) }))
+  })
+  const direction = (slotId, text) => {
+    const found = questionItems.filter(entry => entry.item.text.replace(/\s/gu, '').includes(text.replace(/\s/gu, '')))
+    assert.equal(found.length, 1, text)
+    return { slotId, text: found[0].item.text, source: found[0].source }
+  }
+  raw.sourcePresentation = {
+    instructions: [
+      direction('listening.short-dialogue', '每段对话仅读一遍'),
+      direction('listening.long-form', '听第6段材料'),
+      direction('seven-choices', '从短文后的选项中选出'),
+      direction('cloze', '阅读下面短文，从每题所给的四个选项中选出'),
+    ],
+    listeningExample: { state: 'not_supplied', source: { kind: 'page_region', documentId: questionDocument.documentId,
+      page: 1, region: { x: 0, y: 0, width: 1, height: 1 } } },
+  }
+  raw = restoreOcrSourcePresentation({ materialization: raw, evidence: fixture.evidence, confirmation })
+  input = { ...input, materializationBytes: encode(raw) }
+  const reading = raw.groups.find(group => group.slotId === 'reading.a')
+  const itemIds = reading.blocks.map(block => {
+    const match = questionItems.find(entry => digestJson(entry.source) === digestJson(block.source))
+    assert(match)
+    return match.item.itemId
+  })
+  const plan = planMaterializationParagraphJoin(input, receipt,
+    { groupId: reading.groupId, itemIds, reason: 'Synthetic original pages show one continued paragraph.' })
+  return applyMaterializationParagraphJoinPlan(input, receipt, plan, { confirmed: true })
+}
+
 test('v12 cross-page join admits a bound listening-count correction and rejects digest drift', async () => {
   const fixture = await makeSyntheticNck1OcrFixture({ listening: true, crossPageParagraph: true })
   const confirmation = { ...fixture.confirmation, schemaVersion: 'nck1-ocr-source-confirmation-v3' }
@@ -421,39 +456,7 @@ test('v12 cross-page join admits a bound listening-count correction and rejects 
     ],
   })
   const listening = applyMaterializationListeningSourcePlan(input, receipt, listeningPlan, { confirmed: true })
-  let raw = listening.materialization
-  const questionDocument = confirmation.documents[0]
-  const questionItems = questionDocument.pages.flatMap(page => {
-    const observations = fixture.evidence.documents.find(d => d.documentId === questionDocument.documentId)
-      .pages.find(p => p.page === page.page).observations
-    return page.orderedItems.map(item => ({ item, source: paragraphJoinSourceLocator(questionDocument.documentId, page.page, item, observations) }))
-  })
-  const direction = (slotId, text) => {
-    const found = questionItems.filter(entry => entry.item.text.replace(/\s/gu, '').includes(text.replace(/\s/gu, '')))
-    assert.equal(found.length, 1, text)
-    return { slotId, text: found[0].item.text, source: found[0].source }
-  }
-  raw.sourcePresentation = {
-    instructions: [
-      direction('listening.short-dialogue', '每段对话仅读一遍'),
-      direction('listening.long-form', '听第6段材料'),
-      direction('seven-choices', '从短文后的选项中选出'),
-      direction('cloze', '阅读下面短文，从每题所给的四个选项中选出'),
-    ],
-    listeningExample: { state: 'not_supplied', source: { kind: 'page_region', documentId: questionDocument.documentId,
-      page: 1, region: { x: 0, y: 0, width: 1, height: 1 } } },
-  }
-  raw = restoreOcrSourcePresentation({ materialization: raw, evidence: fixture.evidence, confirmation })
-  input = { ...input, materializationBytes: encode(raw) }
-  const reading = raw.groups.find(group => group.slotId === 'reading.a')
-  const itemIds = reading.blocks.map(block => {
-    const match = questionItems.find(entry => digestJson(entry.source) === digestJson(block.source))
-    assert(match)
-    return match.item.itemId
-  })
-  const plan = planMaterializationParagraphJoin(input, receipt,
-    { groupId: reading.groupId, itemIds, reason: 'Synthetic original pages show one continued paragraph.' })
-  const joined = applyMaterializationParagraphJoinPlan(input, receipt, plan, { confirmed: true })
+  const joined = joinListeningFixtureReading(fixture, confirmation, receipt, input, listening.materialization)
   assert.equal(joined.materialization.schemaVersion, 'nck1-source-materialization-v12')
   assert.equal(joined.materialization.paragraphJoins[0].schemaVersion, 'cross-page-paragraph-join-v2')
   const audio = new TextEncoder().encode('fixture audio')
@@ -514,3 +517,133 @@ test('v12 cross-page join admits a bound listening-count correction and rejects 
     assert(rejected.issues.some(issue => issue.code === 'LISTENING_INSTRUCTION_CORRECTION_INVALID'), field)
   }
 })
+
+const q65Explanations = new Map([
+  ['Q65 printed construction', ''],
+  ['Q65 English correction', ' Answer: slowing (corrected).'],
+  ['Q65 Chinese alternative', ' 也可填 slowing。'],
+])
+for (const scenario of ['independent key', 'independent key with printed note', 'key inside speech', 'answer line inside speech', 'mixed speech and cue', ...q65Explanations.keys()]) {
+  test(`public grammar replay: ${scenario}`, async () => {
+    const adjudicate65 = q65Explanations.has(scenario)
+    const withNote = scenario === 'independent key with printed note'
+    const missingKey = scenario === 'key inside speech'
+    const answerLine = scenario === 'answer line inside speech'
+    const mixed = scenario === 'mixed speech and cue'
+    const lastSpeech = 'Processing speed remains high until 60. Researchers measured this in several studies.'
+    const extra = '60. 【答案】should have been made, although earlier editions say otherwise.'
+    const answerBodyHtml = [
+      '<p>1-5ABCAB6-10BCABC11-15ABCAB16-20BCABC</p>',
+      '<p>21-23ABC24-27DABC28-31BCDA32-35CDAB</p><p>36-40ABCDE</p><p>41-45ABCDA46-50BCDAB51-55CDABC</p>',
+      `<p>56.walked 57.quickly 58.on 59.the ${missingKey ? '' : '60.made '}61.and 62.shared 63.a 64.kind ${adjudicate65 ? '' : '65.note'}</p>`,
+      ...(adjudicate65 ? [`<p>65. to slow 考查非谓语动词。allow sb. to do sth.${q65Explanations.get(scenario)}</p>`] : []),
+      '<p style="break-before:page">Text 1</p>',
+      `<p>${missingKey ? 'M: I just turned 60. Thanks.' : 'M: Good morning.'}</p>`,
+      ...Array.from({ length: 8 }, (_, index) => `<p>Text ${index + 2}</p><p>M: Have a good day.</p>`),
+      '<p style="break-before:page">Text 10</p>', `<p>${lastSpeech}${mixed ? '听力部分到此结束。' : ''}</p>`,
+      ...(answerLine ? [`<p>${extra}</p>`] : []),
+      ...(withNote ? ['<p>◆later 后来</p>'] : []),
+    ].join('')
+    const fixture = await makeSyntheticNck1OcrFixture({ listening: true, crossPageParagraph: true, answerBodyHtml })
+    const confirmation = { ...fixture.confirmation, schemaVersion: 'nck1-ocr-source-confirmation-v3' }
+    const answerDoc = confirmation.documents[1]
+    if (answerLine) {
+      // One confirmed OCR paragraph can cover several physical lines.
+      const items = answerDoc.pages.at(-1).orderedItems
+      const line = items.pop()
+      assert.match(line.text, /earlier editions/)
+      items.at(-1).observationIds.push(...line.observationIds)
+      items.at(-1).text += `\n${line.text}`
+    }
+    const produced = produceNck1OcrMaterialization({ paperId: fixture.paperId,
+      documents: fixture.sourceDocuments, evidence: fixture.evidence, confirmation })
+    const m = produced.materialization
+    const ambiguity = m.issues.filter(issue => issue.code === 'NCK1_ANSWER_VALUE_BOUNDARY_AMBIGUOUS')
+    const ageIssues = ambiguity.filter(issue => issue.path === 'answers.60')
+    assert.equal(ageIssues.length, answerLine ? 2 : 1, JSON.stringify(m.issues))
+    assert(ageIssues.every(issue => issue.source.page === 3))
+    if (adjudicate65) {
+      const q65 = ambiguity.filter(issue => issue.path === 'answers.65')
+      assert.equal(q65.length, 1, JSON.stringify(m.issues))
+      const question = m.groups.find(group => group.family === 'grammar-fill').questions.find(q => q.canonicalNumber === 65)
+      m.answers.push({ questionId: question.questionId, canonicalNumber: 65, value: 'to slow', authority: { kind: 'page_region', ...q65[0].source } })
+      m.issues = m.issues.filter(issue => !(issue.code === 'NCK1_OCR_ANSWER_MISSING' && issue.path === 'answers.65'))
+    }
+    const key = m.answers.find(entry => entry.canonicalNumber === 60)
+    assert.equal(key.value, missingKey ? 'Thanks' : 'made')
+    assert.equal(key.authority.page, missingKey ? 2 : 1)
+
+    // Model the reviewed source proposal; admission must independently replay
+    // the original diagnostics even when the proposed issues list is clear.
+    m.issues = m.issues.filter(issue => !ambiguity.includes(issue))
+    const receipt = encode({ paperId: m.paperId, revisionId: 'review', confirmationId: 'confirmation',
+      reviewerKind: 'import_agent', sourceSetDigest: confirmation.sourceSetDigest, evidenceDigest: confirmation.evidenceDigest, confirmation })
+    const input = { kind: 'nck1-source-materialization', materializationBytes: encode(m),
+      documents: fixture.sourceDocuments.map(({ documentId, bytes }) => ({ documentId, bytes })), media: produced.mediaFiles,
+      ocrSourceBytes: { evidenceBytes: encode(fixture.evidence), confirmationBytes: encode(confirmation) } }
+    const roles = []
+    if (withNote) {
+      const page = answerDoc.pages.at(-1)
+      const item = page.orderedItems.at(-1)
+      roles.push({ role: 'vocabulary_note', nextTextNumber: null,
+        fragments: [{ itemId: item.itemId, page: page.page, start: 0, end: item.text.length, text: item.text }] })
+    }
+    if (mixed) {
+      const item = answerDoc.pages.at(-1).orderedItems.at(-1)
+      const cut = item.text.indexOf('听')
+      assert(cut > 0)
+      roles.push({ role: 'speech', fragments: [{ itemId: item.itemId, start: 0, end: cut }] },
+        { role: 'cue', nextTextNumber: null, fragments: [{ itemId: item.itemId, start: cut, end: item.text.length }] })
+    }
+    const plan = planMaterializationListeningSource(input, receipt, { documentId: answerDoc.documentId,
+      startItemId: answerDoc.pages[1].orderedItems[0].itemId, roles, reason: 'Reviewed all ten printed Text segments.' })
+    const listening = applyMaterializationListeningSourcePlan(input, receipt, plan, { confirmed: true })
+    const joined = joinListeningFixtureReading(fixture, confirmation, receipt, input, listening.materialization)
+    const audio = new TextEncoder().encode('fixture playback')
+    const joinedInput = { ...input, materializationBytes: joined.materializationBytes,
+      listeningAudio: { relativePath: 'listening/playback.mp3', sha256: sha256(audio),
+        byteLength: audio.length, durationSeconds: 300, mediaType: 'audio/mpeg' } }
+    const assertBlocked = (imported, reason) => {
+      assert(reason(imported.issues), JSON.stringify(imported.issues))
+      assert(!compileNck1MaterializationCandidatePreview(imported.candidate).compilation)
+    }
+    const blockedJoin = issues => issues.some(issue => issue.code === 'MATERIALIZATION_PARAGRAPH_JOIN_PRODUCER_ISSUE')
+    if (adjudicate65) {
+      const imported = importCanonicalCandidate(joinedInput)
+      if (!q65Explanations.get(scenario)) assert.deepEqual(imported.issues, [])
+      else assertBlocked(imported, issues => blockedJoin(issues) && issues.some(issue => issue.message.includes('answers.65')))
+      return
+    }
+    if (scenario !== 'independent key' && !withNote) {
+      assertBlocked(importCanonicalCandidate(joinedInput), blockedJoin)
+      return
+    }
+    for (const authority of withNote ? [nck1PrintedVocabularyNotesAuthorityRef] : [nck1CrossPageProducerIssueAuthorityRef, nck1MultipleWritingNoticesAuthorityRef]) {
+      const imported = importCanonicalCandidate(joinedInput, undefined, { materializationAuthorityRef: authority })
+      assert.deepEqual(imported.issues, [])
+      const preview = compileNck1MaterializationCandidatePreview(imported.candidate)
+      assert(preview.compilation, JSON.stringify(preview.unresolvedIssues))
+      const request = materializeNck1CanonicalRequest(joinedInput, { schemaVersion: 'teacher-confirmation-v1', confirmed: true,
+        sourceDigest: imported.candidate.source.sha256, candidateDigest: imported.candidate.candidateDigest })
+      const admitted = admitLiveConfirmedNck1MaterializationImport(request.request)
+      assert.equal(admitted.compilation.disposition, 'ready')
+      const sealed = sealCanonicalPublication({ compilation: admitted.compilation, sourceAsset: admitted.sourceAsset,
+        sourceAssetVersion: 1, listeningAudioBytes: audio, nck1MaterializationConfirmationProof: admitted.proof })
+      const published = validateCanonicalPublicationBundle({ manifest: sealed.manifest, sourceAsset: sealed.sourceAsset,
+        readArtifact: path => sealed.artifacts[path] ?? sealed.sourceEvidence[path] })
+      assert.equal(published.manifest.authority.manifestVersion, authority.manifestVersion)
+    }
+    assertBlocked(importCanonicalCandidate(joinedInput, undefined, { materializationAuthorityRef: nck1CrossPageJoinV2AuthorityRef }),
+      issues => issues.some(issue => withNote ? issue.code === 'MATERIALIZATION_AUTHORITY_UNSUPPORTED'
+        : issue.message.includes('complete verified OCR stream')))
+    if (withNote) return // Removing a declared note is tested by the listening-source suite.
+    for (const mutate of [
+      value => { value.answers.find(answer => answer.canonicalNumber === 60).value = 'wrong' },
+      value => { delete value.listeningSourceDecision },
+    ]) {
+      const bad = structuredClone(joined.materialization)
+      mutate(bad)
+      assertBlocked(importCanonicalCandidate({ ...joinedInput, materializationBytes: encode(bad) }), blockedJoin)
+    }
+  })
+}

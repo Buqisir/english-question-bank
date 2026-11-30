@@ -1639,7 +1639,7 @@ function listeningMaterialization({ paperId, questionBody, readingStart, answerB
     }
   }
   const cueFor = item => item?.listeningSourceRole
-    ? item.listeningSourceRole.role === 'speech' ? null
+    ? ['speech', 'vocabulary_note'].includes(item.listeningSourceRole.role) ? null
       : { disposition: 'excluded_exam_broadcast', reason: `agent_reviewed_${item.listeningSourceRole.role}`,
           kind: item.listeningSourceRole.role === 'example' ? 'source_example' : 'source_direction',
           ...(item.listeningSourceRole.role === 'cue' ? {
@@ -1922,7 +1922,8 @@ function listeningMaterialization({ paperId, questionBody, readingStart, answerB
       return { record, text: null }
     }
     const text = typeof item.text === 'string'
-      ? item.listeningSourceRole?.role === 'speech' ? item.text : trimEdgeSpaces(item.text) : ''
+      ? ['speech', 'vocabulary_note'].includes(item.listeningSourceRole?.role)
+        ? item.text : trimEdgeSpaces(item.text) : ''
     if (timingSourceIndexes.has(item.sourceIndex)) {
       const record = listeningItemRecord(item, index, answerDocumentId,
         'unresolved_source_timing', 'timing_requires_exact_agent_transcription')
@@ -1975,8 +1976,11 @@ function listeningMaterialization({ paperId, questionBody, readingStart, answerB
         'A transcript source item has no exact source locator',
         sourceRef(answerDocumentId, item.sourceIndex))
     }
-    const record = listeningItemRecord(item, index, answerDocumentId,
-      'retained_question_bearing_speech', 'not_an_anchored_standalone_exam_cue', 'dialogue_or_monologue')
+    const record = item.listeningSourceRole?.role === 'vocabulary_note'
+      ? listeningItemRecord(item, index, answerDocumentId,
+        'retained_printed_vocabulary_note', 'agent_reviewed_vocabulary_note', 'vocabulary_note')
+      : listeningItemRecord(item, index, answerDocumentId,
+        'retained_question_bearing_speech', 'not_an_anchored_standalone_exam_cue', 'dialogue_or_monologue')
     return { record, text }
   }
   if (runIsOrdered && markers.every((marker) => marker.index < transcriptEnd)
@@ -1986,9 +1990,14 @@ function listeningMaterialization({ paperId, questionBody, readingStart, answerB
       const boundary = nextMarker?.index ?? transcriptEnd
       const bodyTexts = []
       const bodyRecords = []
+      const printedVocabularyNotes = []
       let broadcastStarted = false
       for (let index = marker.index + 1; index < boundary; index += 1) {
         const inspected = inspectItem(answerBody[index], index, nextMarker)
+        if (inspected.record.disposition === 'retained_printed_vocabulary_note') {
+          printedVocabularyNotes.push({ ...answerBody[index].listeningSourceFragment,
+            page: inspected.record.source.page, text: inspected.text })
+        }
         bodyRecords.push(inspected.record)
         if (inspected.record.disposition === 'excluded_exam_broadcast') {
           if (bodyTexts.length === 0) {
@@ -2034,6 +2043,7 @@ function listeningMaterialization({ paperId, questionBody, readingStart, answerB
         text,
         questionNumbers,
         ...(firstBodyItem ? { source: sourceLocator(answerDocumentId, firstBodyItem.sourceIndex) } : {}),
+        ...(printedVocabularyNotes.length ? { printedVocabularyNotes } : {}),
       })
       segmentRecords.push({
         textNumber: marker.number,
@@ -2672,6 +2682,10 @@ export function produceNck1MaterializationFromStructures({
     sourceCoverage,
     listening,
     issues: carrierIssues(issues, codePrefix),
+  }
+  if (!legacy && listeningSource?.vocabularyNoteDecision) {
+    materialization.schemaVersion = 'nck1-source-materialization-v16'
+    materialization.listeningSourceDecision = listeningSource.vocabularyNoteDecision
   }
   if (legacy && groups.length) {
     materialization.sourcePresentation = legacySourcePresentation({ body, positions: { readingStart, languageStart, writingStart,
