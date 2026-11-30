@@ -2,9 +2,7 @@
 
 This legacy path remains to avoid breaking links.
 
-The complete new top-level task handoff format, attachment rules, durable route
-requirements, and blocked-state behavior live only in
-`docs/archive/agents/dispatch-protocols.md`.
+新任务按根 `AGENTS.md` 和当前工单交接。
 
 Owner QA uses the separate canonical format in
 `docs/agents/owner-qa-handoff-template.md`.

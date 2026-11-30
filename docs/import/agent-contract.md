@@ -361,14 +361,10 @@ claim a complete or clean report when evidence is missing. Existing login,
 immutable Review records and Owner-only approval/publication gates remain;
 changing the preview entrypoint does not approve or publish the paper.
 
-Imports and their summary/metadata workers run locally, one writer per paper
-worktree. Continue an existing local thread; do not default to the dedicated
-Import Project or start/resume an Orb. A necessary independent worker explicitly
-uses `executor: runner`, a live local `runner_id` and an allowed `working_directory`,
-without `project` or `orb_size`. An unavailable runner blocks dispatch; it does
-not authorize a cloud fallback. Follow `importing-nck1-papers` for local intake
-and exact preview handoff after explicit Amp permission to submit for review. Owner publication
-now uses the authenticated list above. Plain chat is not server-authenticated
+Imports and their summary/metadata workers run locally, with one writer per paper.
+Owner 在 Droid 明确发起的扫描 PDF＋听力导入使用 `importing-nck1-papers-droid`；已有卷按本合同从实际状态恢复。
+生产送审须在本批授权范围内，升卷和发布须另获明确授权。
+Owner publication uses the authenticated list above. Plain chat is not server-authenticated
 publication authorization. For retained legacy scoped publication, see
 `docs/cuts/orb-import-single-paper-promotion/spec.md` for activation and recovery
 boundaries. Normal paper publication is a data operation; code/standard changes
@@ -405,17 +401,17 @@ These local changes have not been deployed or activated in the live controller.
 > CLI 对不合格的 metadata 发出告警并剔除，送审照常。无 profile 的历史工作区和
 > external `analyzed_package` 继续原九份分析合同，恢复时不得迁移身份。
 
-本地 Amp 导一卷 NCK1 的**唯一进场文档**。先读完本文件再动手。
-Owner 在 Amp 提供题源并明确发起导题；Amp 是唯一沟通与启动入口，不再由网站提交或
-webhook 自动接卷。新卷按下文 off-ledger 本地文件流程初始化，不伪造台账记录。
+本地导入 NCK1 前先读完本合同。Owner 在 Droid 明确发起的扫描 PDF＋听力导入使用
+`importing-nck1-papers-droid`；已有卷按本合同从实际状态恢复。
+生产送审须在本批授权范围内，升卷和发布须另获明确授权。
+新卷由 Owner 明确发起，按下文 off-ledger 本地文件流程初始化，不伪造台账记录。
 预览确认与上线是两步：提供真实 Screen 和四款 PDF，确认后仍须 Owner 明确要求
 上线才可执行单卷 promotion。改标准或程序时，按
 [AGENTS.md](../../AGENTS.md#ship-to-main) 的交付范围执行，仅 CI 或部署工具链改动走 PR。
 正式私有文件存储及网站年月／产品访问已有本地候选，尚未部署；私有R2未配置，
 本地源副本仍保留。按[四产品存储合同](../product/paper-pdf-products-v1.md)执行，
 不把普通导题授权当成生产配置、R2写入或上线授权。
-项目级 `importing-nck1-papers` skill 会在导题、继续某卷、审核返工、状态查询和
-认可后上线准备任务中自动触发；Owner 不需要记命令。台账 submission 先运行只读
+恢复已有卷时按实际状态选择入口。台账 submission 先运行只读
 `node scripts/import-pipeline/source-intake.mjs status <submissionId>`，无需 paperId。
 已有 off-ledger 卷或 handoff 后运行 `review.mjs preflight <paperId>`，
 再从返回的唯一状态恢复。

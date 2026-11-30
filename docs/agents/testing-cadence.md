@@ -7,7 +7,7 @@
 红灯期间只推修复或撤销。
 
 - 前端 / UI 跑 `node scripts/verify-ci.mjs --pack ui`。工作台组件再跑 `node scripts/verify-similar-workbench-swap.mjs`。
-- 其他改动用 `node scripts/verify-ci.mjs --changed --base-ref origin/main --plan-json` 选检查，显式传基线。若选出 `all`，本地只跑直接受影响的脚本。
+- 其他改动先用 `node scripts/verify-ci.mjs --changed --base-ref origin/main --plan-json` 看档位；非 `all` 时去掉 `--plan-json` 执行，`all` 时只跑直接受影响的脚本。
 - 跑 `git diff --check origin/main...HEAD`，实际操作受影响行为。检查改动和直接调用方，改共享 token 时按实际使用页面选检查。
 - 可见改动在目标页面和准确状态实点，部署后交 Owner QA。句子解析、讲评交互的 CSS 或颜色变量可用 `node scripts/verify-sentence-analysis-browser.mjs`。
 - 已知形态加卷沿用现有适配器、schema、发布和渲染路径。严格校验输入、不可变来源和 Candidate 身份、同 Candidate 的 Teacher Confirmation、确定性数据、原子发布和重载，并做轻量 canary。单纯加卷无需叠加独立代码审查、Full、提权或逐卷深查三面产物，新增题型或改共享行为时重新评估。

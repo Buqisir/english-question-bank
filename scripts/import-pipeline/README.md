@@ -7,11 +7,9 @@
 ## Agent 执行入口
 
 任何 agent 要导一套新卷,先读 `docs/import/agent-contract.md`（唯一进场）。
-项目级 `importing-nck1-papers` skill 会自动匹配导题、继续某卷、审核返工、状态查询
-和认可后的上线准备。新卷只由 Owner 在 Amp 明确发起，使用专用 Import Project 的
-本地源文件入口；Owner给源材料与考试年月，Agent读取题卷正式题头并处理其余字段。
-专用环境使用 `.agents/import-pre-setup` 选择 `.agents/setup --import`，不初始化开发库、
-CI用户、服务或ASR模型。代码和skill须到达默认分支才作用于后续项目Orb。
+Owner 在 Droid 明确发起的扫描 PDF＋听力导入使用 `importing-nck1-papers-droid`；已有卷按本合同从实际状态恢复。
+生产送审须在本批授权范围内，升卷和发布须另获明确授权。
+Owner 给源材料与考试年月，Agent 读取题卷正式题头并处理其余字段。
 已有卷或历史 source-intake handoff 后运行：
 
 ```bash

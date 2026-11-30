@@ -29,6 +29,4 @@ QA task stays open for the owner response. Provision and open the exact page,
 then use the canonical owner-QA handoff in
 `docs/agents/owner-qa-handoff-template.md`. Do not duplicate that format here.
 
-After `QA 完成`, follow the ticket's `Next on PASS`. On failure, record the
-observed checklist item before choosing the deterministic exit in
-`docs/archive/agents/dispatch-protocols.md`. The task never creates a successor.
+记录 Owner 实际验收结果；失败时记明清单项与实测现象，按当前工单处理。
