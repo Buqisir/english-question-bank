@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { appendTiming } from './lib-timing.mjs'
 
+const FILE_PART_BYTES = 1024 * 1024
+
 // Only immutable, digest-checked PUTs are replayed. Manifest/finalize remain single-shot.
 function retryable(error) {
   return [408, 429, 500, 502, 503, 504].includes(error.status)
@@ -24,6 +26,22 @@ function aggregatePutMetrics(timing, metrics) {
     aggregate.durationsMs[phase] = (aggregate.durationsMs[phase] || 0) + duration
     aggregate.maxDurationsMs[phase] = Math.max(aggregate.maxDurationsMs[phase] || 0, duration)
   }
+}
+
+function nextFileOffset(result, file, end, revisionId) {
+  if (result?.filePart !== undefined) {
+    const next = result.filePart?.nextOffset
+    if (!Number.isSafeInteger(next) || next < end || next >= file.byteLength || next % FILE_PART_BYTES !== 0) {
+      throw new Error(`Invalid Review file part offset for ${file.path}: ${next}`)
+    }
+    return next
+  }
+  if (result?.revision?.id !== revisionId || !Array.isArray(result?.files)
+    || !result.files.some(item => item?.path === file.path && item.uploadedAt)
+    || !Array.isArray(result.missingFiles) || result.missingFiles.includes(file.path)) {
+    throw new Error(`Missing completed Review upload status for ${file.path}`)
+  }
+  return null
 }
 
 export function readUploadReceipt(file) {
@@ -121,39 +139,60 @@ export async function uploadReviewBundle({
     timing.reusedBytes = manifest.files.reduce((sum, file) => sum + file.byteLength, 0)
       - missing.reduce((sum, file) => sum + file.byteLength, 0)
     const revisionPath = `/api/import-agent-reviews/revisions/${encodeURIComponent(created.revision.id)}`
+    const put = async (pathname, headers, body, metricsTarget, firstPart) => {
+      for (let attempt = 0; ; attempt++) {
+        if (observe && firstPart) await check()
+        const started = performance.now()
+        // Count one initial attempt per file plus any retransmissions.
+        if (firstPart || attempt > 0) timing.putAttempts++
+        try {
+          const result = await api(pathname, { method: 'PUT', headers, body })
+          aggregatePutMetrics(metricsTarget, result?.metrics)
+          return result
+        } catch (error) {
+          aggregatePutMetrics(metricsTarget, error.metrics)
+          if (observe || attempt >= 2 || !retryable(error)) throw error
+          timing.putRetries++
+        } finally {
+          // Include all requests in the sum; wall time is tracked separately.
+          timing.putSeconds += (performance.now() - started) / 1000
+        }
+        await delay(250 * 2 ** attempt)
+      }
+    }
     let next = 0
     let failure = null
     const worker = async () => {
       while (!failure && next < missing.length) {
         const file = missing[next++]
+        const segmented = created.filePartBytes === FILE_PART_BYTES && file.byteLength > FILE_PART_BYTES
+        const metricsTarget = segmented ? {} : timing
         try {
           const bytes = readFileSync(resolveReviewFile(paperDir, file.path))
-          for (let attempt = 0; ; attempt++) {
-            if (observe) await check()
-            const started = performance.now()
-            timing.putAttempts++
-            try {
-              const result = await api(`${revisionPath}/files?path=${encodeURIComponent(file.path)}`, {
-                method: 'PUT',
-                headers: { 'content-length': String(file.byteLength), 'content-type': file.mediaType },
-                body: bytes,
-              })
-              aggregatePutMetrics(timing, result?.metrics)
-              timing.uploadedFiles++
-              timing.uploadedBytes += file.byteLength
-              break
-            } catch (error) {
-              aggregatePutMetrics(timing, error.metrics)
-              if (observe || attempt >= 2 || !retryable(error)) throw error
-              timing.putRetries++
-            } finally {
-              // Keep the existing sum-of-request-time metric; wall time is separate.
-              timing.putSeconds += (performance.now() - started) / 1000
+          const pathname = `${revisionPath}/files?path=${encodeURIComponent(file.path)}`
+          const headers = { 'content-type': file.mediaType }
+          if (segmented) {
+            if (bytes.byteLength !== file.byteLength) {
+              throw new Error(`Review file length does not match the manifest: ${file.path}`)
             }
-            await delay(250 * 2 ** attempt)
+            for (let start = 0; start !== null;) {
+              const end = Math.min(start + FILE_PART_BYTES, file.byteLength)
+              const result = await put(pathname, {
+                ...headers,
+                'content-length': String(end - start),
+                'content-range': `bytes ${start}-${end - 1}/${file.byteLength}`,
+              }, bytes.subarray(start, end), metricsTarget, start === 0)
+              start = nextFileOffset(result, file, end, created.revision.id)
+            }
+          } else {
+            await put(pathname, { ...headers, 'content-length': String(file.byteLength) }, bytes, metricsTarget, true)
           }
+          timing.uploadedFiles++
+          timing.uploadedBytes += file.byteLength
         } catch (error) {
           failure ||= error
+        } finally {
+          if (segmented) aggregatePutMetrics(timing, metricsTarget.putMetrics)
         }
       }
     }

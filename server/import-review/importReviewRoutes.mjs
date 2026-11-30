@@ -12,6 +12,7 @@ import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { buildCompanionAnalysisHtml } from '../exports/companionAnalysisRenderer.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
+import { FILE_PART_BYTES, receiveReviewFilePart } from '../import-ops/reviewFileParts.mjs'
 import { reviewUploadMetrics } from './reviewUploadMetrics.mjs'
 import { rasterPdfRegion } from '../paper-canonical/pdfRegionRaster.mjs'
 import { cropNck1SourceImage } from '../paper-import/nck1ImageSourceBundle.mjs'
@@ -609,7 +610,8 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     const input = await context.readJsonBody(request, { maxBytes: 2_000_000 })
-    context.sendJson(response, 201, await store.createRevisionUpload(input, { blobStore: getBlobStore?.(), actor }))
+    const result = await store.createRevisionUpload(input, { blobStore: getBlobStore?.(), actor })
+    context.sendJson(response, 201, { ...result, filePartBytes: FILE_PART_BYTES })
   })))
 
   for (const method of ['GET', 'POST']) {
@@ -655,15 +657,20 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       const reusable = /^(audio\/|image\/|application\/(?:pdf|json)$)/.test(upload.file.mediaType)
       const blobStore = reusable ? getBlobStore?.() : null
       timer.phase('receive')
-      const received = await receiveVerifiedUpload(request, upload.destination, upload.file, {
-        validateTemporaryFile: async (temporary, expected) => {
-          if (blobStore?.adoptLocalFile) {
-            timer.phase('adoption')
-            await blobStore.adoptLocalFile(temporary, expected)
-          }
-          timer.phase('installationAndMark')
-        },
-      })
+      async function validateTemporaryFile(temporary, expected) {
+        if (blobStore?.adoptLocalFile) {
+          timer.phase('adoption')
+          await blobStore.adoptLocalFile(temporary, expected)
+        }
+        timer.phase('installationAndMark')
+      }
+      const received = request.headers['content-range'] !== undefined
+        ? await receiveReviewFilePart(request, upload, { validateTemporaryFile })
+        : await receiveVerifiedUpload(request, upload.destination, upload.file, { validateTemporaryFile })
+      if (received.filePart) {
+        context.sendJson(response, 200, { ...received, metrics: timer.finish() })
+        return
+      }
       const status = store.completeFileUpload(revisionId, relativePath, received)
       const metrics = timer.finish()
       context.sendJson(response, 200, { ...status, metrics })

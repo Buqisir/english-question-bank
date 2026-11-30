@@ -24,6 +24,7 @@ import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { nck1OcrSourceSetDigest } from '../paper-import/nck1OcrSourceEvidence.mjs'
 import { assertPaperStorageMounted } from '../paper-import/paperStorageMount.mjs'
 import { reviewUploadMetrics } from './reviewUploadMetrics.mjs'
+import { discardFileParts, discardRevisionParts } from '../import-ops/reviewFileParts.mjs'
 import { acquireRevisionUpload, tryRevisionFinalization } from './reviewUploadLocks.mjs'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection, ocrConfirmationComputation,
   validateOcrConfirmationRevision, deriveOcrConfirmationRevision, assertOcrConfirmationRevision } from './finalizeComputation.mjs'
@@ -1170,7 +1171,7 @@ export function createImportReviewStore({
     const directory = revisionDirectory(revisionId)
     const release = tryRevisionFinalization(directory)
     try {
-      return withDb(true, db => {
+      const voided = withDb(true, db => {
         if (!existsSync(path.join(directory, 'sealed-publication')) && db.prepare(`
           UPDATE import_review_revisions SET state = 'superseded', void_receipt_json = ?, updated_at = ?
           WHERE id = ? AND state = 'uploading' AND finalized_at IS NULL AND approval_receipt_json IS NULL
@@ -1183,6 +1184,8 @@ export function createImportReviewStore({
         if (row.void_receipt_json) return parseJson(row.void_receipt_json)
         throw storeError('IMPORT_REVIEW_UPLOAD_NOT_VOIDABLE', 'Only an unsealed, non-current upload can be voided')
       })
+      discardRevisionParts(directory)
+      return voided
     } finally { release() }
   }
 
@@ -1266,6 +1269,8 @@ export function createImportReviewStore({
     if (expected.file.sha256 !== sha256 || expected.file.byteLength !== byteLength) {
       throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Uploaded file does not match manifest', 400)
     }
+    // Covers segmented completion, legacy whole PUT and verified blob reuse.
+    discardFileParts(expected.directory, expected.file)
     withDb(true, (db) => db.prepare(`
       UPDATE import_review_files SET uploaded_at = ?
       WHERE revision_id = ? AND path = ? AND uploaded_at IS NULL

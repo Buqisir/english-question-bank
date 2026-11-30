@@ -86,6 +86,11 @@ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 REMOTE_PREFIX="$R2_REMOTE/$STAMP"
 FILES_PREFIX="$R2_REMOTE/files"
 
+# Only the staging tree at the root is transient. Nested paths with the same
+# name may belong to a revision and are still covered.
+IMPORT_OPS_BACKUP_EXCLUDE='/.review-upload-parts/**'
+import_ops_copy=(rclone copy "$IMPORT_OPS_ROOT" "$FILES_PREFIX/import-ops/files" --exclude "$IMPORT_OPS_BACKUP_EXCLUDE")
+
 # ── Snapshot dir (VA6 seam) ──────────────────────────────────────────────
 CLEANUP_SNAPSHOT_DIR=1
 if [[ -n "${EQB_SNAPSHOT_DIR:-}" ]]; then
@@ -140,7 +145,7 @@ echo "    $SNAPSHOT_DIR/user-data.sqlite"
 echo "    $SNAPSHOT_DIR/import-ops.sqlite"
 [[ -d "$PAPER_ASSET_ROOT" ]] && echo "    $PAPER_ASSET_ROOT/ (paper-assets, incl. versions/)"
 [[ -d "$USER_SPACE_ROOT" ]] && echo "    $USER_SPACE_ROOT/ (user-space files)"
-[[ -d "$IMPORT_OPS_ROOT" ]] && echo "    $IMPORT_OPS_ROOT/ (import-review files) -> $FILES_PREFIX/import-ops/files"
+[[ -d "$IMPORT_OPS_ROOT" ]] && echo "    $IMPORT_OPS_ROOT/ (import-review files) -> $FILES_PREFIX/import-ops/files (excludes $IMPORT_OPS_BACKUP_EXCLUDE)"
 [[ -d "$BLOB_ROOT" ]] && echo "    $BLOB_ROOT/ (private immutable blobs) -> $FILES_PREFIX/published-blobs"
 
 HAVE_RCLONE=1
@@ -153,7 +158,11 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   if [[ "$HAVE_RCLONE" -eq 0 ]]; then
     echo "NOTE: rclone is not installed on this machine — real push is unavailable."
     echo "Plan (would run when rclone is present):"
-    [[ -d "$IMPORT_OPS_ROOT" ]] && echo "  rclone copy \"$IMPORT_OPS_ROOT\" \"$FILES_PREFIX/import-ops/files\""
+    if [[ -d "$IMPORT_OPS_ROOT" ]]; then
+      printf '  '
+      printf '%q ' "${import_ops_copy[@]}"
+      printf '\n'
+    fi
     [[ -d "$BLOB_ROOT" ]] && echo "  rclone copy \"$BLOB_ROOT\" \"$FILES_PREFIX/published-blobs\""
     echo "  rclone copy \"$SNAPSHOT_DIR/question-bank.sqlite\" \"$REMOTE_PREFIX/\""
     echo "  rclone copy \"$SNAPSHOT_DIR/user-data.sqlite\" \"$REMOTE_PREFIX/\""
@@ -165,7 +174,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   fi
 
   echo "==> Dry run: invoking rclone copy --dry-run"
-  [[ -d "$IMPORT_OPS_ROOT" ]] && rclone copy "$IMPORT_OPS_ROOT" "$FILES_PREFIX/import-ops/files" --dry-run
+  [[ -d "$IMPORT_OPS_ROOT" ]] && "${import_ops_copy[@]}" --dry-run
   [[ -d "$BLOB_ROOT" ]] && rclone copy "$BLOB_ROOT" "$FILES_PREFIX/published-blobs" --dry-run
   rclone copy "$SNAPSHOT_DIR/question-bank.sqlite" "$REMOTE_PREFIX/" --dry-run
   rclone copy "$SNAPSHOT_DIR/user-data.sqlite" "$REMOTE_PREFIX/" --dry-run
@@ -184,7 +193,7 @@ fi
 
 # Copy the files referenced by the snapshots before exposing the dated prefix.
 echo "==> Copying immutable files to $FILES_PREFIX"
-[[ -d "$IMPORT_OPS_ROOT" ]] && rclone copy "$IMPORT_OPS_ROOT" "$FILES_PREFIX/import-ops/files" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
+[[ -d "$IMPORT_OPS_ROOT" ]] && "${import_ops_copy[@]}" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
 [[ -d "$BLOB_ROOT" ]] && rclone copy "$BLOB_ROOT" "$FILES_PREFIX/published-blobs" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
 
 echo "==> Copying snapshots and mutable files to $REMOTE_PREFIX"

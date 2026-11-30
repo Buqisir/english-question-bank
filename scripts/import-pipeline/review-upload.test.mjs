@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { hostname, tmpdir } from 'node:os'
 import path from 'node:path'
+import { buffer } from 'node:stream/consumers'
 import { test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
+import { promisify } from 'node:util'
 import { receiveVerifiedUpload } from '../../server/import-ops/receiveVerifiedUpload.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { assertSubmissionPaper, boundOcrReceipt, matchingOcr, strandedUploads } from './review.mjs'
@@ -16,6 +18,255 @@ import { withReviewPaperLock } from './review-target.mjs'
 import { readUploadReceipt, reconcileRevision, uploadReviewBundle, writeUploadReceipt } from './lib-review-upload.mjs'
 
 const digest = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`
+const PART_BYTES = 1024 * 1024
+
+test('push-ocr CLI reconciles a lost part reply before resuming over HTTP', { timeout: 20_000 }, async t => {
+  const root = mkdtempSync(path.join(tmpdir(), 'eqb-review-cli-put-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const pipeline = path.join(root, 'scripts/import-pipeline')
+  mkdirSync(path.join(pipeline, 'papers'), { recursive: true })
+  mkdirSync(path.join(root, '.amp'))
+  for (const dir of ['server', 'shared', 'import-ops']) {
+    symlinkSync(path.resolve(import.meta.dirname, '../..', dir), path.join(root, dir))
+  }
+  for (const file of readdirSync(import.meta.dirname).filter(name => name.endsWith('.mjs'))) {
+    symlinkSync(path.join(import.meta.dirname, file), path.join(pipeline, file))
+  }
+  const previous = process.env.EQB_OCR_REVIEW_FIXTURE_ONLY
+  process.env.EQB_OCR_REVIEW_FIXTURE_ONLY = '1'
+  let writeSyntheticSource
+  try {
+    ({ writeSyntheticSource } = await import('../verify-import-review-ocr-confirmation.mjs'))
+  } finally {
+    if (previous === undefined) delete process.env.EQB_OCR_REVIEW_FIXTURE_ONLY
+    else process.env.EQB_OCR_REVIEW_FIXTURE_ONLY = previous
+  }
+  const staging = path.join(root, 'source')
+  const { manifest: { paperId } } = writeSyntheticSource(staging)
+  const filePath = 'config.json'
+  const config = path.join(staging, filePath)
+  const original = readFileSync(config)
+  const total = 3 * PART_BYTES + 47
+  const expected = Buffer.concat([original, Buffer.alloc(total - original.length, 32)])
+  writeFileSync(config, expected)
+  renameSync(staging, path.join(pipeline, 'papers', paperId))
+
+  const base = '/api/import-agent-reviews/revisions'
+  const revisionId = 'rev-file-parts'
+  const credential = 'synthetic-import-token'
+  const operations = [], errors = [], parts = []
+  let revision
+  let stored = 0
+  const server = createServer(async (req, res) => {
+    const json = (status, body) => {
+      res.writeHead(status, { 'content-type': 'application/json' })
+      res.end(JSON.stringify(body))
+    }
+    try {
+      operations.push(req.method)
+      assert.equal(req.headers.authorization, `Bearer ${credential}`)
+      if (req.method === 'GET') {
+        assert.equal(req.url, `/api/import-agent-reviews/papers/${paperId}`)
+        const latest = revision?.finalizedAt ? revision : null
+        return json(200, { paperId, revisions: revision ? [revision] : [],
+          latest, latestRevisionId: latest?.id ?? null })
+      }
+      if (req.method === 'POST' && req.url === base) {
+        const manifest = JSON.parse(await buffer(req))
+        const created = !revision
+        assert.equal(manifest.paperId, paperId)
+        if (created) revision = { id: revisionId, paperId, reviewKind: 'ocr', state: 'uploading',
+          bundleDigest: manifest.bundleDigest, finalizedAt: null, manifest }
+        else assert.deepEqual(manifest, revision.manifest)
+        return json(created ? 201 : 200, { revision, created, missingFiles: [filePath], filePartBytes: PART_BYTES })
+      }
+      if (req.method === 'PUT') {
+        assert.equal(req.url, `${base}/${revisionId}/files?path=${encodeURIComponent(filePath)}`)
+        const file = revision.manifest.files.find(item => item.path === filePath)
+        assert.equal(file.byteLength, total)
+        assert.equal(req.headers['content-type'], file.mediaType)
+        const match = /^bytes (\d+)-(\d+)\/(\d+)$/u.exec(req.headers['content-range'])
+        assert(match)
+        const [start, end, declaredTotal] = match.slice(1).map(Number)
+        assert.equal(declaredTotal, total)
+        assert.equal(end, Math.min(start + PART_BYTES, total) - 1)
+        assert.equal(req.headers['content-length'], String(end - start + 1))
+        assert(start <= stored)
+        const bytes = await buffer(req)
+        assert.deepEqual(bytes, expected.subarray(start, end + 1))
+        operations.push(start)
+        if (start === stored) {
+          parts.push(bytes)
+          stored = end + 1
+          if (start === PART_BYTES) return req.socket.destroy()
+        }
+        if (stored < total) return json(200, { filePart: { nextOffset: stored } })
+        assert.equal(digest(Buffer.concat(parts)), file.sha256)
+        return json(200, { revision, files: [{ ...file, uploadedAt: 'uploaded' }], missingFiles: [] })
+      }
+      assert.equal(req.method, 'POST')
+      assert.equal(req.url, `${base}/${revisionId}/finalize`)
+      assert.equal(stored, total)
+      Object.assign(revision, { state: 'awaiting_review', finalizedAt: new Date().toISOString() })
+      return json(200, { revision })
+    } catch (error) {
+      errors.push(error)
+      json(500, { error: error.message })
+    }
+  })
+  // IPv6 loopback exercises reconciliation with the remote single-attempt policy.
+  server.listen(0, '::1')
+  await once(server, 'listening')
+  t.after(() => {
+    server.closeAllConnections()
+    return new Promise(resolve => server.close(resolve))
+  })
+  const origin = `http://[::1]:${server.address().port}`
+  writeFileSync(path.join(root, '.amp/import-review-origin'), origin)
+  const run = () => promisify(execFile)(process.execPath, [
+    '--preserve-symlinks-main', path.join(pipeline, 'review.mjs'), 'push-ocr', paperId,
+  ], {
+    cwd: root,
+    env: { ...process.env, QUESTION_BANK_BUILD_ID: 'synthetic',
+      QUESTION_BANK_IMPORT_OPS_ORIGIN: origin, QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: credential },
+    timeout: 8000,
+  })
+  await assert.rejects(run(), { code: 1, stderr: /UNKNOWN:/u })
+  assert.deepEqual(operations.splice(0), ['GET', 'POST', 'GET', 'PUT', 0, 'PUT', PART_BYTES])
+  assert.equal(stored, 2 * PART_BYTES)
+  const { stdout } = await run()
+  assert.equal(JSON.parse(stdout).revisionId, revisionId)
+  assert.deepEqual(operations, ['GET', 'POST', 'GET', 'PUT', 0, 'PUT', 2 * PART_BYTES,
+    'PUT', 3 * PART_BYTES, 'GET', 'POST', 'GET'])
+  assert.deepEqual(errors, [])
+})
+
+function partFixture(t, { registration = { filePartBytes: PART_BYTES },
+  byteLength = 2 * PART_BYTES + 5, reply } = {}) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eqb-upload-parts-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const bytes = Buffer.alloc(byteLength, 7)
+  const file = { path: 'large file.bin', byteLength, mediaType: 'application/octet-stream', sha256: digest(bytes) }
+  const revision = { id: 'rev-file-parts' }
+  const status = { revision, files: [{ ...file, uploadedAt: 'uploaded' }], missingFiles: [] }
+  writeFileSync(path.join(dir, file.path), bytes)
+  const timelinePath = path.join(dir, 'timing.jsonl')
+  const requests = []
+  let finalized = 0
+  const run = () => uploadReviewBundle({
+    paperDir: dir, manifest: { paperId: 'paper-test', files: [file] },
+    resolveReviewFile: path.join, timelinePath, concurrency: 1,
+    api: async (pathname, init) => {
+      if (pathname.endsWith('/revisions')) {
+        return { revision, missingFiles: [file.path], ...registration }
+      }
+      if (pathname.endsWith('/finalize')) {
+        finalized++
+        return { revision }
+      }
+      assert.equal(pathname, `/api/import-agent-reviews/revisions/${revision.id}/files?path=${encodeURIComponent(file.path)}`)
+      assert.equal(init.method, 'PUT')
+      assert.equal(init.headers['content-type'], file.mediaType)
+      assert.equal(init.headers['content-length'], String(init.body.byteLength))
+      requests.push(init.headers['content-range'])
+      return reply(requests.length, status)
+    },
+  })
+  const timing = () => JSON.parse(readFileSync(timelinePath, 'utf8').trim())
+  return { run, requests, timing, finalized: () => finalized }
+}
+
+test('only the announced numeric 1 MiB limit enables splitting files larger than 1 MiB', async t => {
+  const modes = [
+    ['no capability', {}, PART_BYTES + 1],
+    ['string capability', { filePartBytes: String(PART_BYTES) }, PART_BYTES + 1],
+    ['different capability', { filePartBytes: PART_BYTES * 2 }, PART_BYTES + 1],
+    ['exact size', { filePartBytes: PART_BYTES }, PART_BYTES],
+  ]
+  for (const [name, registration, byteLength] of modes) {
+    await t.test(name, async t => {
+      const f = partFixture(t, { registration, byteLength, reply: () => ({}) })
+      await f.run()
+      assert.deepEqual(f.requests, [undefined])
+      assert.equal(f.finalized(), 1)
+      assert.equal(f.timing().uploadedBytes, byteLength)
+    })
+  }
+})
+
+test('a complete upload status can close a large file before the last part', async t => {
+  const byteLength = PART_BYTES + 5
+  const f = partFixture(t, { byteLength, reply: (_, status) => status })
+  await f.run()
+  assert.deepEqual(f.requests, [`bytes 0-${PART_BYTES - 1}/${byteLength}`])
+  assert.equal(f.finalized(), 1)
+  assert.equal(f.timing().uploadedFiles, 1)
+  assert.equal(f.timing().uploadedBytes, byteLength)
+})
+
+test('local part retry repeats only the lost part and reports file-level metrics', async t => {
+  const byteLength = 2 * PART_BYTES + 5
+  const f = partFixture(t, { byteLength, reply: (attempt, status) => {
+    const metrics = { totalMs: attempt, durationsMs: { receive: attempt } }
+    if (attempt === 1) return { filePart: { nextOffset: PART_BYTES }, metrics }
+    if (attempt === 2) throw Object.assign(new TypeError('lost response'), { metrics })
+    if (attempt === 3) return { filePart: { nextOffset: 2 * PART_BYTES }, metrics }
+    return { ...status, metrics }
+  } })
+  await f.run()
+  assert.deepEqual(f.requests, [
+    `bytes 0-${PART_BYTES - 1}/${byteLength}`,
+    `bytes ${PART_BYTES}-${2 * PART_BYTES - 1}/${byteLength}`,
+    `bytes ${PART_BYTES}-${2 * PART_BYTES - 1}/${byteLength}`,
+    `bytes ${2 * PART_BYTES}-${byteLength - 1}/${byteLength}`,
+  ])
+  assert.equal(f.finalized(), 1)
+  const timing = f.timing()
+  assert.equal(timing.uploadedFiles, 1)
+  assert.equal(timing.uploadedBytes, byteLength)
+  assert.equal(timing.putAttempts, 2)
+  assert.equal(timing.putRetries, 1)
+  assert.deepEqual(timing.putMetrics, {
+    count: 1, totalMs: 10, maxTotalMs: 10,
+    durationsMs: { receive: 10 }, maxDurationsMs: { receive: 10 },
+  })
+})
+
+test('invalid part offsets and incomplete upload statuses stop before finalize', async t => {
+  const byteLength = 2 * PART_BYTES + 5
+  for (const nextOffset of [0, PART_BYTES - 1, PART_BYTES + 1, '1048576', 1.5, byteLength, 3 * PART_BYTES]) {
+    await t.test(`offset ${JSON.stringify(nextOffset)}`, async t => {
+      const f = partFixture(t, { byteLength, reply: () => ({ filePart: { nextOffset } }) })
+      await assert.rejects(f.run(), /Invalid Review file part offset/u)
+      assert.equal(f.requests.length, 1)
+      assert.equal(f.finalized(), 0)
+      assert.equal(f.timing().uploadedFiles, 0)
+    })
+  }
+  await t.test('aligned EOF', async t => {
+    const byteLength = 2 * PART_BYTES
+    const f = partFixture(t, { byteLength, reply: () => ({ filePart: { nextOffset: byteLength } }) })
+    await assert.rejects(f.run(), /Invalid Review file part offset/u)
+    assert.equal(f.requests.length, 1)
+    assert.equal(f.finalized(), 0)
+  })
+  const invalidStatuses = [
+    ['empty', () => ({})],
+    ['wrong revision', status => ({ ...status, revision: { id: 'rev-other' } })],
+    ['missing file row', status => ({ ...status, files: [] })],
+    ['still missing', status => ({ ...status, missingFiles: [status.files[0].path] })],
+  ]
+  for (const [name, invalid] of invalidStatuses) {
+    await t.test(`final status ${name}`, async t => {
+      const f = partFixture(t, { byteLength, reply: (attempt, status) => attempt < 3
+        ? { filePart: { nextOffset: attempt * PART_BYTES } } : invalid(status) })
+      await assert.rejects(f.run(), /Missing completed Review upload status/u)
+      assert.equal(f.requests.length, 3)
+      assert.equal(f.finalized(), 0)
+      assert.equal(f.timing().uploadedBytes, 0)
+    })
+  }
+})
 
 async function fixture(t, { status = 503, failures = 0, lostResponse = false,
   missingPaths = null, unknownPath = false, requestDelay = 60, failPhase = null,
