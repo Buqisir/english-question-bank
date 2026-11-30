@@ -92,9 +92,10 @@ export function verificationSchedulingPolicy(script, source) {
   ])
   return {
     script,
-    // Intake writes source-intake-inbox under the executing release identity.
-    // Drain readers and hold the existing queue barrier through its cleanup.
-    exclusive: script === 'scripts/verify-source-intake.mjs',
+    // Intake mutates release-identity inputs. The OCR verifier measures
+    // wall-clock responsiveness and runs its own concurrent HTTP requests.
+    exclusive: script === 'scripts/verify-source-intake.mjs'
+      || script === 'scripts/verify-import-review-ocr-worker.mjs',
     resourceKeys: [
       ...new Set([
         ...declaredResources,
