@@ -195,7 +195,7 @@ for (const name of workerNames) {
   const worker = jobs[name]
   assert(!/needs:|^    if:/m.test(worker), 'workers run independently on every natural event')
   for (const setup of ['actions/checkout@v4', 'actions/setup-node@v4',
-    "fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}",
+    "fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}",
     'persist-credentials: false', 'pnpm -C app install --frozen-lockfile', 'npm --prefix server ci',
     'pnpm -C app exec playwright install --with-deps --no-shell chromium']) assert(worker.includes(setup), setup)
 }
