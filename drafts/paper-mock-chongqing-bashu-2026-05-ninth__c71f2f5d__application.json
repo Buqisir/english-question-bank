@@ -1,0 +1,144 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Adding Chinese Elegance to the Corridor\n\nHi everyone! For our new culture corridor, I'd like to recommend two elements: Chinese calligraphy and the Twenty-Four Solar Terms.\n\nCalligraphy could greet visitors right at the entrance. We could hang scrolls of famous poems with English translations beside them. Next to the scrolls, a small table with brushes and water-writing cloths would let our British guests try writing their Chinese names.\n\nAlong the walls, we could put up 24 panels, one for each solar term. Each panel would show a picture, a short English introduction and a QR code linking to a one-minute video made by students.\n\nThis way, visitors can take part, not just look. Like these ideas? Reply below and let's make the panels together!",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "校英文论坛跟帖，第一行用题面给出的标题，正文分段写，不需要称呼和落款",
+        "personTense": "用第一人称提建议，布置设想多用 could、would，以一般现在时为主",
+        "readerTone": "读者是论坛上的中外同学，包括即将到来的英国交换生，语气友好、热情",
+        "goal": "推荐长廊里的中国文化元素并讲清怎么布置，让征集方拿去就能用"
+      },
+      "taskRequires": [
+        "推荐的文化元素",
+        "这些元素的具体呈现方式"
+      ],
+      "thisEssayChooses": "推荐书法和二十四节气：书法放在入口，挂配英文译文的诗句条幅，再摆一张用水写布练字的体验桌；节气做成 24 块配图展板沿墙排开，每块附英文简介和学生拍的短视频二维码；结尾请同学跟帖一起做展板。"
+    },
+    "standard": {
+      "essay": "Adding Chinese Elegance to the Corridor\n\nHi everyone! For our new culture corridor, I'd like to recommend two elements: Chinese calligraphy and the Twenty-Four Solar Terms.\n\nCalligraphy could greet visitors right at the entrance. We could hang scrolls of famous poems with English translations beside them. Next to the scrolls, a small table with brushes and water-writing cloths would let our British guests try writing their Chinese names.\n\nAlong the walls, we could put up 24 panels, one for each solar term. Each panel would show a picture, a short English introduction and a QR code linking to a one-minute video made by students.\n\nThis way, visitors can take part, not just look. Like these ideas? Reply below and let's make the panels together!",
+      "pointMap": [
+        {
+          "point": "推荐的文化元素",
+          "quote": "I'd like to recommend two elements: Chinese calligraphy and the Twenty-Four Solar Terms."
+        },
+        {
+          "point": "具体呈现方式（书法）",
+          "quote": "We could hang scrolls of famous poems with English translations beside them."
+        },
+        {
+          "point": "具体呈现方式（节气）",
+          "quote": "Along the walls, we could put up 24 panels, one for each solar term."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "打招呼、亮身份，一句话交代推荐哪两样，完成第一个要点。",
+          "items": [
+            {
+              "quote": "Hi everyone!",
+              "explain": "跟帖面对的是论坛上所有同学，用 Hi everyone 打个招呼就进入正题，比写信式的称呼更像真实的论坛留言。"
+            },
+            {
+              "quote": "I'd like to recommend two elements: Chinese calligraphy and the Twenty-Four Solar Terms.",
+              "explain": "开头就用冒号把两个元素列出来，读者第一句就知道你推荐什么，后面两段按这个顺序展开。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "讲书法放在哪、怎么展示、怎么让交换生参与，完成第二个要点的前一半。",
+          "items": [
+            {
+              "quote": "Calligraphy could greet visitors right at the entrance.",
+              "explain": "先说位置。greet visitors 把入口的书法写成“迎客”，比 put calligraphy at the entrance 多了一层用意。"
+            },
+            {
+              "quote": "with English translations beside them",
+              "explain": "照顾英国交换生看不懂汉字的实际情况，这一处细节让方案真正可行。"
+            },
+            {
+              "quote": "would let our British guests try writing their Chinese names",
+              "explain": "从“看”推进到“动手写”，let sb do 说清这张桌子给客人带来什么，也点明读者是英国交换生。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "讲二十四节气怎样做成展板，完成第二个要点的后一半。",
+          "items": [
+            {
+              "quote": "one for each solar term",
+              "explain": "补在句末的同位短语交代 24 块展板和 24 个节气一一对应，数字就有了来由。"
+            },
+            {
+              "quote": "a picture, a short English introduction and a QR code",
+              "explain": "三样东西并列，把一块展板上有什么说具体；二维码链接学生拍的短视频，是高中生做得到的办法。"
+            }
+          ]
+        },
+        {
+          "paragraph": 4,
+          "role": "收束方案的好处，邀请同学跟帖参与。",
+          "items": [
+            {
+              "quote": "visitors can take part, not just look",
+              "explain": "用 not just 把前面的写名字、扫码看视频归成一个特点：能参与，而不只是看。"
+            },
+            {
+              "quote": "Reply below and let's make the panels together!",
+              "explain": "结尾落在读者下一步能做的事上：跟帖、一起做展板。Like these ideas? 这样的短问句也符合论坛留言的口吻。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "I'd like to recommend ...: A and B",
+          "function": "在跟帖开头直接亮出推荐的元素，冒号后列出具体内容。"
+        },
+        {
+          "expression": "We could ... / ... would let sb do ...",
+          "function": "用 could、would 提出布置设想，语气是建议而不是命令，适合向征集方提方案。"
+        },
+        {
+          "expression": "a QR code linking to a video",
+          "function": "现在分词短语作后置定语，一口气交代二维码通向什么，写展示方式时很好用。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Adding Chinese Elegance to the Corridor\n\nHi everyone! I'm Li Hua from Senior Two. Since our corridor will welcome friends from Britain, I believe two things can tell them a lot about China: calligraphy and the Twenty-Four Solar Terms.\n\nCalligraphy deserves the spot at the entrance. Scrolls of well-known poems, each paired with an English translation, would set an elegant tone at first glance. Better still, a corner with brushes and water-writing cloths would invite our guests to write their own Chinese names. The characters fade within minutes, so nobody has to worry about mistakes.\n\nFurther along, 24 illustrated panels could walk visitors through the Chinese year, from the first signs of spring to the coldest days of winter. A QR code on each panel would lead to a one-minute video filmed by our classmates.\n\nIf this sounds good to you, reply below. I'd be glad to help design the panels!",
+      "pointMap": [
+        {
+          "point": "推荐的文化元素",
+          "quote": "I believe two things can tell them a lot about China: calligraphy and the Twenty-Four Solar Terms."
+        },
+        {
+          "point": "具体呈现方式（书法）",
+          "quote": "Scrolls of well-known poems, each paired with an English translation, would set an elegant tone at first glance."
+        },
+        {
+          "point": "具体呈现方式（节气）",
+          "quote": "Further along, 24 illustrated panels could walk visitors through the Chinese year, from the first signs of spring to the coldest days of winter."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "Since our corridor will welcome friends from Britain, I believe two things can tell them a lot about China",
+          "explain": "标准版直接说推荐什么；提高版先说为什么选这两样，理由从英国客人的角度出发。"
+        },
+        {
+          "quote": "The characters fade within minutes, so nobody has to worry about mistakes.",
+          "explain": "提前接住交换生怕写错的顾虑，水写布写的字一会儿就干掉，这个理由具体又真实。"
+        },
+        {
+          "quote": "walk visitors through the Chinese year, from the first signs of spring to the coldest days of winter",
+          "explain": "walk sb through 是“带人一步步走一遍”的地道搭配，再用 from ... to ... 写出一年的跨度，比“24 块展板”更有画面。"
+        }
+      ]
+    }
+  }
+}

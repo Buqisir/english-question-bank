@@ -1,0 +1,471 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a": {
+      "overview": "本文是入门级 STEM 机器人套件 Junior 的使用说明：介绍套件可组装、可编程的特点，提醒先下载配套应用，并用表格介绍控制、编程、工作坊三种模式。",
+      "fullTranslationZh": "认识你的机器人朋友！\nThames & Kosmos 机器人系列：智能机器——Junior 是一款入门级 STEM 套件，让你亲手搭建一个 9 英寸高的机器人伙伴并为它编程。套件含 150 个零件，你可以组装一个机器人，并通过一款免费应用或机身自带的按键面板学习基础编程。\n要充分利用这个机器人提供的全部功能，你必须先把 T&K Junior 应用下载到智能手机或平板电脑上。下表介绍了该应用的三种主要模式。\n提示：要了解如何使用机身自带的按键来控制机器人或给它编程，请见第 27 页。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:2",
+          "sourceText": "Featuring 150 pieces, it allows you to assemble (组装) a robot and learn basic programming through a free app or a built-in keypad.",
+          "displayText": "Featuring 150 pieces, it allows you to assemble (组装) a robot and learn basic programming through a free app or a built-in keypad.",
+          "relatedQuestionIds": [],
+          "translationZh": "套件含 150 个零件，你可以组装一个机器人，并通过一款免费应用或机身自带的按键面板学习基础编程。",
+          "analysisZh": "主干是 it allows you to assemble a robot and learn basic programming，it 指这套 Junior 套件。allow sb to do 后面有两个并列的动作：assemble a robot 和 learn basic programming，learn 前省去了 to。句首 Featuring 150 pieces 是现在分词短语，补充说明套件含有 150 个零件；句末 through a free app or a built-in keypad 说明学编程靠什么：免费应用或自带按键。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 20,
+              "quote": "Featuring 150 pieces"
+            },
+            {
+              "start": 22,
+              "end": 47,
+              "quote": "it allows you to assemble"
+            },
+            {
+              "start": 65,
+              "end": 88,
+              "quote": "learn basic programming"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:4",
+          "sourceText": "To take advantage of all of the functionality this robot has to offer, you must first download the T&K Junior app to a smartphone or tablet.",
+          "displayText": "To take advantage of all of the functionality this robot has to offer, you must first download the T&K Junior app to a smartphone or tablet.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:23"
+          ],
+          "translationZh": "要充分利用这个机器人提供的全部功能，你必须先把 T&K Junior 应用下载到智能手机或平板电脑上。",
+          "analysisZh": "主干是 you must first download the T&K Junior app，to a smartphone or tablet 说明下载到哪里。句首 To take advantage of … 是不定式短语，表示目的：为了用上全部功能。functionality 后面省略了关系代词 that，this robot has to offer 修饰 functionality，functionality 正是 offer 的宾语，意思是“这个机器人能提供的功能”。must first 这种对读者下指令的口气，也是判断文章出处的线索。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 20,
+              "quote": "To take advantage of"
+            },
+            {
+              "start": 46,
+              "end": 69,
+              "quote": "this robot has to offer"
+            },
+            {
+              "start": 71,
+              "end": 94,
+              "quote": "you must first download"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:1"
+              ],
+              "start": 0,
+              "end": 10,
+              "quote": "认识你的机器人朋友！"
+            },
+            {
+              "paragraphId": "zh-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:2"
+              ],
+              "start": 11,
+              "end": 136,
+              "quote": "Thames & Kosmos 机器人系列：智能机器——Junior 是一款入门级 STEM 套件，让你亲手搭建一个 9 英寸高的机器人伙伴并为它编程。套件含 150 个零件，你可以组装一个机器人，并通过一款免费应用或机身自带的按键面板学习基础编程。"
+            },
+            {
+              "paragraphId": "zh-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:4"
+              ],
+              "start": 137,
+              "end": 204,
+              "quote": "要充分利用这个机器人提供的全部功能，你必须先把 T&K Junior 应用下载到智能手机或平板电脑上。下表介绍了该应用的三种主要模式。"
+            },
+            {
+              "paragraphId": "zh-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:6"
+              ],
+              "start": 205,
+              "end": 243,
+              "quote": "提示：要了解如何使用机身自带的按键来控制机器人或给它编程，请见第 27 页。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a-q23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:4",
+                "start": 71,
+                "end": 139,
+                "quote": "you must first download the T&K Junior app to a smartphone or tablet"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:6",
+                "start": 5,
+                "end": 99,
+                "quote": "To learn how to use the built-in keypad buttons to control or program your robot, see page 27."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+                "paragraphId": "zh-a-p4",
+                "start": 18,
+                "end": 50,
+                "quote": "你必须先把 T&K Junior 应用下载到智能手机或平板电脑上"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+                "paragraphId": "zh-a-p6",
+                "start": 3,
+                "end": 38,
+                "quote": "要了解如何使用机身自带的按键来控制机器人或给它编程，请见第 27 页。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a-1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:2",
+                "start": 141,
+                "end": 270,
+                "quote": "Featuring 150 pieces, it allows you to assemble (组装) a robot and learn basic programming through a free app or a built-in keypad."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+                "paragraphId": "zh-a-p2",
+                "start": 76,
+                "end": 125,
+                "quote": "套件含 150 个零件，你可以组装一个机器人，并通过一款免费应用或机身自带的按键面板学习基础编程。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:23"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:4",
+                "start": 0,
+                "end": 140,
+                "quote": "To take advantage of all of the functionality this robot has to offer, you must first download the T&K Junior app to a smartphone or tablet."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+                "paragraphId": "zh-a-p4",
+                "start": 0,
+                "end": 51,
+                "quote": "要充分利用这个机器人提供的全部功能，你必须先把 T&K Junior 应用下载到智能手机或平板电脑上。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "全文按“产品是什么 → 先做什么 → 各模式怎么用 → 去哪查更多”展开，正文文字很少，具体按键和模式说明都放在表格里。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:1",
+            "summary": "标题“认识你的机器人朋友！”直接向读者介绍这个机器人。",
+            "function": "点明说明对象，拉近与使用者的距离。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:2",
+            "summary": "介绍 Junior 套件：入门级 STEM 套件，150 个零件，可组装机器人，并通过免费应用或自带按键学编程。",
+            "function": "交代产品是什么、能做什么。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:4",
+            "summary": "要求先下载 T&K Junior 应用才能用上全部功能，并引出下方介绍三种模式的表格。",
+            "function": "给出第一步操作，过渡到表格。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:6",
+            "summary": "提示读者到第 27 页学习用自带按键控制和编程。",
+            "function": "补充按键用法的查阅位置，显示这是成册的说明书。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "对照表格里速度按钮的文字标注，认出让 Junior 加速的图标。",
+      "stemTranslationZh": "要让 Junior 走得更快，你应该按哪个按钮？",
+      "locateBy": "options",
+      "locateFindZh": "拿四个图标去表格里找标着 speed 的那组按钮",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "指针竖直朝上的仪表图标",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceEntity": "Normal speed",
+            "optionEntity": "指针朝上的仪表图标",
+            "explanation": "表格 Program 栏里，指针朝上的这个图标标的是正常速度（Normal speed），按它只是回到常速，不会更快。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "指针偏向左侧的仪表图标",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceEntity": "Decrease speed",
+            "optionEntity": "指针偏左的仪表图标",
+            "explanation": "指针偏左的图标在表格里标的是减速（Decrease speed），按了 Junior 反而变慢。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "波浪线图标",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceEntity": "Maintain speed",
+            "optionEntity": "波浪线图标",
+            "explanation": "波浪线图标在表格里标的是保持速度（Maintain speed），只让速度维持不变。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "指针转向右侧的仪表图标",
+          "status": "correct",
+          "evidence": []
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Increase speed",
+          "sourceRole": "correctOption",
+          "relationType": "locationCue",
+          "note": "D 项图标的指针转到了刻度最右端，表格 Program 栏把这个图标标为加速（Increase speed），按它 Junior 就会走得更快，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "读表格里 Workshop 模式的说明，找出升级后能得到什么。",
+      "stemTranslationZh": "在工作坊模式中升级后，用户能得到什么？",
+      "locateBy": "options",
+      "locateFindZh": "带四个选项回表格 Workshop 栏，核对升级后能得到什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "额外的错误文件夹",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceEntity": "error folder icon",
+            "optionEntity": "Extra error folders",
+            "explanation": "error folder 出自表格 Workshop 栏，是点开来修理错误的图标（Tap the error folder icon to fix it），不是升级换来的奖励。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "新角色",
+          "status": "correct",
+          "evidence": []
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "免费的 STEM 课程",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "STEM",
+            "optionText": "STEM",
+            "matchType": "exact",
+            "relationNote": "STEM 和 free 都借自 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:2]]：STEM 说的是这套入门套件的类别（STEM kit），free 修饰的是免费应用（a free app）；表格里升级换来的不是课程。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:2",
+              "quote": "an entry-level STEM kit",
+              "anchor": "入门级 STEM 套件"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "内置按键",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "built-in keypad buttons",
+            "optionText": "Built-in buttons",
+            "matchType": "exact",
+            "relationNote": "built-in 和 buttons 借自 Tip 提示里的 built-in keypad buttons，那是机器人本来就带的按键，只是说明去哪里学怎么用，不是升级得到的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:6",
+              "quote": "the built-in keypad buttons",
+              "anchor": "机身自带的按键"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "New characters",
+          "sourceRole": "correctOption",
+          "relationType": "locationCue",
+          "note": "选项沿用了表格 Workshop 栏的原词 new characters：修好 Junior 显示的各类错误就能升级，从而解锁新角色（gain levels to unlock new characters），比如把它变成外星人或赛车手，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:23": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "source",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据文中对读者的操作指令和页码提示，判断文章的出处。",
+      "stemTranslationZh": "这篇文章最可能选自哪里？",
+      "locateBy": "passage",
+      "locateFindZh": "看 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:4]] 要求读者先做什么，再看结尾 Tip 让人翻到哪里",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一份用户指南",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:4",
+              "quote": "you must first download the T&K Junior app to a smartphone or tablet",
+              "anchor": "必须先下载应用"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:6",
+              "quote": "To learn how to use the built-in keypad buttons to control or program your robot, see page 27.",
+              "anchor": "按键用法见第 27 页"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一本 STEM 教科书",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "STEM",
+            "optionText": "STEM",
+            "matchType": "exact",
+            "relationNote": "STEM 出自 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:2]] 的 STEM kit，交代的是这款套件的类别；全文讲怎样组装、下载应用、使用三种模式，没有讲授学科知识。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:2",
+              "quote": "an entry-level STEM kit",
+              "anchor": "入门级 STEM 套件"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一本玩具杂志",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The text is from a toy magazine.",
+            "explanation": "Junior 确实像个玩具，但原文直接指挥读者“必须先下载应用”、按键用法“请见第 27 页”，这是随产品附带的说明，原文没有杂志文章那样的介绍或评价。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "一份工作坊宣传册",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceEntity": "Workshop mode",
+            "optionEntity": "workshop brochure",
+            "explanation": "Workshop 是表格里应用的一种模式（修理错误、解锁新角色），不是培训活动；原文没有活动时间、地点或报名信息。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "A user guide",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "see page 27",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:6",
+          "note": "选项的“用户指南”是对全文写法的概括：[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:2]] 介绍套件能做什么，[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:4]] 要求先下载应用（you must first download）并用表格介绍三种模式，Tip 提示又让人翻到第 27 页学按键（see page 27）；这种“先做什么、详见某页”的写法正是产品说明书，选 A。"
+        }
+      ]
+    }
+  }
+}

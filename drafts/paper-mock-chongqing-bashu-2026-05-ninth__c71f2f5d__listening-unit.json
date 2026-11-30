@@ -1,0 +1,1017 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "M: Vivian, why did your car suddenly stop?\nW: Hmm, it wasn’t a flat tire. It must have run out of gas.",
+      "translationZh": "男：维维安，你的车怎么突然停了？\n女：嗯，不是爆胎。一定是没油了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "维维安的车在路上突然停下，男士询问原因，女士排查车的故障。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "维维安，你的车怎么突然停了？"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "嗯，不是爆胎。"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "一定是没油了。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "M: I haven’t seen the service staff for ages. The steak wasn’t juicy today, and the vegetables were overcooked.\nW: I think we need to try somewhere else next time.",
+      "translationZh": "男：我好久都没见到服务员了。今天的牛排不多汁，蔬菜也煮过头了。\n女：我觉得下次我们得换个地方试试。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "一对男女在餐厅用餐，男士抱怨服务和饭菜，女士提议下次换家店。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "我好久都没见到服务员了。"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "今天的牛排不多汁，蔬菜也煮过头了。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "我觉得下次我们得换个地方试试。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "M: After high school, I’d like to study bioscience in college. What about you, Marie?\nW: I’m more interested in designing green spaces along city streets and creating gardens in tourist areas.",
+      "translationZh": "男：高中毕业后，我想上大学学生物科学。你呢，玛丽？\n女：我更感兴趣的是设计城市街道两旁的绿地，以及在旅游景区打造花园。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "未来规划"
+      },
+      "summaryZh": "男士和玛丽聊高中毕业后各自想在大学学什么。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "高中毕业后，我想上大学学生物科学。"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "你呢，玛丽？"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "我更感兴趣的是设计城市街道两旁的绿地，以及在旅游景区打造花园。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "M: I know you were expecting to interview Mr. Carter today, but his flight was delayed.\nW: Oh no. Why?\nM: There was a terrible rainstorm. The interview has been moved to tomorrow morning.",
+      "translationZh": "男：我知道你原本打算今天采访卡特先生，但他的航班延误了。\n女：哦，不会吧。为什么？\n男：下了一场特大暴雨。采访已经改到明天上午了。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "男士告诉女士，卡特先生的航班因暴雨延误，原定今天的采访有了变动。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "我知道你原本打算今天采访卡特先生，但他的航班延误了。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "哦，不会吧。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "为什么？"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "下了一场特大暴雨。"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "采访已经改到明天上午了。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: I heard Mrs. Carter was honored for her work in the neighborhood last week.\nM: That’s right. She doesn’t just organize monthly book exchange activities at the library. She also fixes old bikes for kids for free.\nW: No wonder everyone says she’s the most helpful person here.",
+      "translationZh": "女：我听说卡特太太上周因为在社区里做的事受到了表彰。\n男：没错。她不仅在图书馆组织每月一次的换书活动，还免费为孩子们修旧自行车。\n女：难怪大家都说她是这里最乐于助人的人。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "志愿服务"
+      },
+      "summaryZh": "两位邻居谈起上周受表彰的卡特太太，说她平时为社区做的好事。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "我听说卡特太太上周因为在社区里做的事受到了表彰。"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "没错。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "她不仅在图书馆组织每月一次的换书活动。"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "她还免费为孩子们修旧自行车。"
+        },
+        {
+          "id": "listening-text-5:5",
+          "zh": "难怪大家都说她是这里最乐于助人的人。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "W: Hi, I’m calling to see whether your restaurant can accommodate sixty people. My company holds an annual awards dinner, and I’m in charge of this year’s event.\nM: I’m not sure whether we can handle a group that large. Let me check with our chef first.\nW: All right. Here’s my phone number, 501-245-8792. Could you call me back after lunch? I’ll be in meetings all morning.\nM: Sure. I'll talk to the chef and get back to you right after lunch.",
+      "translationZh": "女：你好，我打电话是想问问你们餐厅能不能容纳六十个人。我们公司每年都办一场颁奖晚宴，今年的活动由我负责。\n男：我不确定我们能不能接待这么多人。我先跟我们的厨师确认一下。\n女：好的。这是我的电话号码，501-245-8792。你能午饭后给我回电话吗？我整个上午都要开会。\n男：没问题。我跟厨师谈过之后，午饭后马上给你回话。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "女士打电话问餐厅能否接待六十人的公司活动，店员答应确认后回电。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "你好，我打电话是想问问你们餐厅能不能容纳六十个人。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "我们公司每年都办一场颁奖晚宴，今年的活动由我负责。"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "我不确定我们能不能接待这么多人。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "我先跟我们的厨师确认一下。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "这是我的电话号码，501-245-8792。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "你能午饭后给我回电话吗？"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "我整个上午都要开会。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "没问题。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "我跟厨师谈过之后，午饭后马上给你回话。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9"
+      ],
+      "transcript": "W: When are you moving out of your apartment, Jim?\nM: This Saturday. Do you know anyone who might be interested in taking it?\nW: Actually, I am. I’ve just changed jobs, and your apartment is close to my new office.\nM: Really? That'd be great. You’d like it. The balcony is big enough for a couple of chairs, so you can sit out and enjoy the view. And there are lots of trees around the community. That’s actually why I chose it in the first place.\nW: Sounds nice. How about the rent? I’m trying to stay within a $300 budget.\nM: It used to be $320 a month, but the landlady recently raised it by $30. Would that be okay?\nW: That’s a bit high, but it still sounds worth it.",
+      "translationZh": "女：吉姆，你什么时候搬出公寓？\n男：这周六。你知道有谁可能想接手吗？\n女：其实我就想。我刚换了工作，你的公寓离我的新办公室很近。\n男：真的吗？那太好了。你会喜欢的。阳台够大，能放下几把椅子，你可以坐在外面欣赏风景。而且小区周围有很多树。其实这正是我当初选它的原因。\n女：听起来不错。房租怎么样？我想把预算控制在300美元以内。\n男：以前是每月320美元，但房东最近涨了30美元。这样可以吗？\n女：有点贵，不过听起来还是值得的。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "吉姆这周六要搬走，刚换工作的女士想接手他的公寓，两人谈房子和房租。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "吉姆，你什么时候搬出公寓？"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "这周六。"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "你知道有谁可能想接手吗？"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "其实我就想。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "我刚换了工作，你的公寓离我的新办公室很近。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "真的吗？"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "那太好了。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "你会喜欢的。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "阳台够大，能放下几把椅子，你可以坐在外面欣赏风景。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "而且小区周围有很多树。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "其实这正是我当初选它的原因。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "听起来不错。"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "房租怎么样？"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "我想把预算控制在300美元以内。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "以前是每月320美元，但房东最近涨了30美元。"
+        },
+        {
+          "id": "listening-text-7:16",
+          "zh": "这样可以吗？"
+        },
+        {
+          "id": "listening-text-7:17",
+          "zh": "有点贵，不过听起来还是值得的。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:10",
+        "question:listening:11",
+        "question:listening:12"
+      ],
+      "transcript": "W: Thanks for coming to see me off.\nM: My pleasure, Anna. I know you must be excited to go home after such a long business trip. You'll keep in touch, won’t you?\nW: Of course. I’ll miss you, the tasty food, and the friendly coworkers who helped me pick up so much Chinese. It would all have been perfect, except for the continuous rain in Shanghai. By the way, please let me know if your daughter ever needs any help in London.\nM: I will, thanks a lot. Oh, I’ve got something for you to take home.\nW: This Chinese paper-cutting is beautiful. What do these characters mean?\nM: They mean “all the best.” And the Chinese knot is for your parents.\nW: Thank you. Oh, it sounds like they’re boarding now. I have to go.\nM: Have a good trip. Bye, Anna.",
+      "translationZh": "女：谢谢你来送我。\n男：不客气，安娜。我知道这么长的出差之后能回家，你一定很兴奋。你会保持联系的，对吧？\n女：当然。我会想念你、想念这里的美食，还有帮我学会了这么多中文的友好同事们。要不是上海一直下雨，一切本来都会很完美。对了，如果你女儿在伦敦需要帮忙，请告诉我。\n男：我会的，非常感谢。哦，我有样东西让你带回家。\n女：这幅中国剪纸真漂亮。这些字是什么意思？\n男：意思是“万事如意”。这个中国结是送给你父母的。\n女：谢谢。哦，好像开始登机了。我得走了。\n男：一路顺风。再见，安娜。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "跨文化沟通"
+      },
+      "summaryZh": "男士为即将回家的安娜送行，两人聊她在上海的日子，男士送上礼物道别。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "谢谢你来送我。"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "不客气，安娜。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "我知道这么长的出差之后能回家，你一定很兴奋。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "你会保持联系的，对吧？"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "当然。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "我会想念你、想念这里的美食，还有帮我学会了这么多中文的友好同事们。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "要不是上海一直下雨，一切本来都会很完美。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "对了，如果你女儿在伦敦需要帮忙，请告诉我。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "我会的，非常感谢。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "哦，我有样东西让你带回家。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "这幅中国剪纸真漂亮。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "这些字是什么意思？"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "意思是“万事如意”。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "这个中国结是送给你父母的。"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "谢谢。"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "哦，好像开始登机了。"
+        },
+        {
+          "id": "listening-text-8:17",
+          "zh": "我得走了。"
+        },
+        {
+          "id": "listening-text-8:18",
+          "zh": "一路顺风。"
+        },
+        {
+          "id": "listening-text-8:19",
+          "zh": "再见，安娜。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:13",
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "M: This evening, we’re joined by author Amber Quintin. Amber, always a pleasure.\nW: Likewise, John.\nM: Your new book isn’t what people would expect from a best-selling novelist.\nW: No, it takes a serious look at the world we live in and the science behind climate change.\nM: It’s very insightful. I read it last week, and it clears up a lot about climate change in language I\ncan understand. To be honest, I usually get bored reading science books, but I couldn’t put this one down.\nW: Thanks. I wanted to avoid scientific terms. I wanted everyone to be able to read and understand\nit.\nM: So what inspired you to write non-fiction?\nW: My readers. I go to book signings and fan events, and it’s a topic that always comes up.\nM: Did you like science at school?\nW: No, I was terrible at science and math. English was my best subject.\nM: What message would you like to leave our listeners with?\nW: Save the planet and buy my book!",
+      "translationZh": "男：今晚，我们请到了作家安伯·昆廷。安伯，每次见到你都很高兴。\n女：我也是，约翰。\n男：你的新书和人们对一位畅销小说家的期待不太一样。\n女：是的，它认真审视了我们生活的世界和气候变化背后的科学。\n男：这本书很有见地。我上周读了，它用我能看懂的语言讲清了气候变化的很多问题。说实话，我平时读科学书容易犯困，但这本我却手不释卷。\n女：谢谢。我想避开科学术语，希望每个人都能读懂它。\n男：那是什么启发你写非虚构作品的呢？\n女：我的读者。我去参加签售会和书迷活动，这个话题总会被提起。\n男：你上学时喜欢科学吗？\n女：不喜欢，我的科学和数学都很差。英语是我最拿手的科目。\n男：你想给我们的听众留下什么话？\n女：拯救地球，买我的书！",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "环境保护",
+        "subtopic": "人与环境"
+      },
+      "summaryZh": "男士约翰请来作家安伯·昆廷，聊她的新书、写这本书的缘由和她的求学经历。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "今晚，我们请到了作家安伯·昆廷。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "安伯，每次见到你都很高兴。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "我也是，约翰。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "你的新书和人们对一位畅销小说家的期待不太一样。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "是的，它认真审视了我们生活的世界和气候变化背后的科学。"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "这本书很有见地。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "我上周读了，它用我能"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "看懂的语言讲清了气候变化的很多问题。"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "说实话，我平时读科学书容易犯困，但这本我却手不释卷。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "谢谢。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "我想避开科学术语。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "我希望每个人都能读懂"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "它。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "那是什么启发你写非虚构作品的呢？"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "我的读者。"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "我去参加签售会和书迷活动，这个话题总会被提起。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "你上学时喜欢科学吗？"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "不喜欢，我的科学和数学都很差。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "英语是我最拿手的科目。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "你想给我们的听众留下什么话？"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "拯救地球，买我的书！"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "Many people have heard about the goal of walking 10,000 steps a day. This idea dates back to a 1960s marketing campaign in Japan. But experts note that it is only a guideline. Shmied said the average American walks about 3, 000 to 4, 000 steps a day, and that working toward 10,000 can be a good goal. Setting a time goal can also be useful. Shmied suggests dividing the recommended 150 minutes per week into 30 minutes a day, or 10 minutes three times a day, for five days. During rainy or snowy weather, people can walk in malls or on treadmills. As people become more experienced walkers, they can speed up or walk up hills while still keeping the exercise at a moderate level. “If you can talk but not sing,” Eby said, “that’s what we consider moderate-intensity exercise.”\nWalking has also become a social activity for many people. Walking clubs have appeared across the nation. In 2022, 31-year-old personal trainer Brianna Joye Kohn started City Girls Who Walk. “We had 250 girls show up,” she said. Since then, the group has walked every Sunday for around 40 minutes, with some meeting afterwards for a meal or coffee.",
+      "translationZh": "很多人都听说过每天走一万步的目标。这个说法可以追溯到20世纪60年代日本的一场营销宣传。但专家指出，这只是一个参考标准。施米德说，美国人平均每天走大约3000到4000步，朝一万步努力可以是一个不错的目标。设定时间目标也很有用。施米德建议把每周推荐的150分钟分成每天30分钟，或者每天三次、每次10分钟，每周坚持五天。遇到雨雪天气，人们可以在商场里或跑步机上走。随着走路经验越来越丰富，人们可以加快速度或走上坡路，同时仍把运动保持在中等强度。“如果你能说话但唱不了歌，”伊比说，“那就是我们所说的中等强度运动。”\n对许多人来说，走路也成了一项社交活动。全国各地都出现了健走俱乐部。2022年，31岁的私人教练布丽安娜·乔伊·科恩创办了“城市女孩健走团”。“当时来了250个女孩，”她说。从那以后，这个团体每周日都会走大约40分钟，有些人走完后还会一起吃饭或喝咖啡。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "健康的生活方式"
+      },
+      "summaryZh": "一段关于健走的介绍：谈每天一万步的说法、走路锻炼的建议和兴起的健走团体。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "很多人都听说过每天走一万步的目标。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "这个说法可以追溯到20世纪60年代日本的一场营销宣传。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "但专家指出，这只是一个参考标准。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "施米德说，美国人平均每天走大约3000到4000步，朝一万步努力可以是一个不错的目标。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "设定时间目标也很有用。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "施米德建议把每周推荐的150分钟分成每天30分钟，或者每天三次、每次10分钟，每周坚持五天。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "遇到雨雪天气，人们可以在商场里或跑步机上走。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "随着走路经验越来越丰富，人们可以加快速度或走上坡路，同时仍把运动保持在中等强度。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "“如果你能说话但唱不了歌，”伊比说，“那就是我们所说的中等强度运动。”"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "对许多人来说，走路也成了一项社交活动。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "全国各地都出现了健走俱乐部。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "2022年，31岁的私人教练布丽安娜·乔伊·科恩创办了“城市女孩健走团”。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "“当时来了250个女孩，”她说。"
+        },
+        {
+          "id": "listening-text-10:14",
+          "zh": "从那以后，这个团体每周日都会走大约40分钟，有些人走完后还会一起吃饭或喝咖啡。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "汽车为什么不能开了？",
+      "optionTranslationsZh": {
+        "A": "没油了。",
+        "B": "爆胎了。",
+        "C": "电池没电了。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "It must have run out of gas."
+      },
+      "reasonZh": "“没油”就是女士说的油用光了（run out of gas），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士先说了不是爆胎（it wasn’t a flat tire），爆胎是她排除掉的原因。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "用光（run out）的是油（gas），不是电池。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "牛排有什么问题？",
+      "optionTranslationsZh": {
+        "A": "很干。",
+        "B": "是凉的。",
+        "C": "太咸了。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "The steak wasn’t juicy today, and the vegetables were overcooked."
+      },
+      "reasonZh": "“干”就是男士说的牛排不多汁（wasn’t juicy），选 A。"
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "玛丽最有可能主修什么？",
+      "optionTranslationsZh": {
+        "A": "生物科学。",
+        "B": "旅游管理。",
+        "C": "景观设计。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’m more interested in designing green spaces along city streets and creating gardens in tourist areas."
+      },
+      "reasonZh": "玛丽想设计街边绿地、在景区建花园（designing green spaces … creating gardens），这正是景观设计做的事，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "想学生物科学（study bioscience）的是男士，问的是玛丽。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "景区（tourist areas）只是玛丽想建花园的地方，她感兴趣的是设计，不是旅游管理。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "采访怎么了？",
+      "optionTranslationsZh": {
+        "A": "被取消了。",
+        "B": "被推迟了。",
+        "C": "改到线上了。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "The interview has been moved to tomorrow morning."
+      },
+      "reasonZh": "“推迟”就是男士说的采访改到了明天上午（moved to tomorrow morning），选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "男士说的 moved 是把时间挪到明天上午，没有说改成线上。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "卡特太太为社区做什么？",
+      "optionTranslationsZh": {
+        "A": "教孩子修自行车。",
+        "B": "开一家社区自行车店。",
+        "C": "举办每月一次的换书活动。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "She doesn’t just organize monthly book exchange activities at the library."
+      },
+      "reasonZh": "男士说她在图书馆组织每月一次的换书活动（monthly book exchange），选项沿用，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "男士说的是她亲自给孩子修旧自行车（fixes old bikes for kids），不是教孩子修。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "她修车是免费的（for free），录音里没有开车铺这回事。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士负责什么？",
+      "optionTranslationsZh": {
+        "A": "联系员工。",
+        "B": "主持会议。",
+        "C": "筹办晚宴。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "My company holds an annual awards dinner, and I’m in charge of this year’s event."
+      },
+      "reasonZh": "女士负责的今年活动（this year’s event）就是前半句的公司年度颁奖晚宴，她打电话问餐厅能否接待，正是在筹办晚宴，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士说上午要开会（in meetings all morning），是在解释为什么请对方午饭后回电，不是她负责的事。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "男士首先会做什么？",
+      "optionTranslationsZh": {
+        "A": "和厨师谈谈。",
+        "B": "给那家公司打电话。",
+        "C": "准备午餐。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Let me check with our chef first."
+      },
+      "reasonZh": "“和厨师谈”就是男士说的先跟厨师确认（check with our chef first），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "回电话是跟厨师谈完、午饭后才做的事，而且是打给女士本人（get back to you）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "午饭（lunch）只是回电话的时间点（right after lunch），男士没说要准备午餐。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "吉姆最看重这套公寓的哪一点？",
+      "optionTranslationsZh": {
+        "A": "面积。",
+        "B": "周边环境。",
+        "C": "位置。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "That’s actually why I chose it in the first place."
+      },
+      "reasonZh": "吉姆先说小区周围有很多树（lots of trees around the community），接着说这正是他当初选这里的原因，看重的是周边环境，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "阳台够大（big enough）是吉姆顺带介绍的优点，他说当初选这里是因为树多。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "离新办公室近（close to my new office）是女士想租的理由，不是吉姆看重的。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士每月要付多少房租？",
+      "optionTranslationsZh": {
+        "A": "300美元。",
+        "B": "320美元。",
+        "C": "350美元。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "It used to be $320 a month, but the landlady recently raised it by $30."
+      },
+      "reasonZh": "房租原来每月 320 美元，房东最近涨了 30 美元（raised it by $30），320 + 30 = 350，女士嫌贵但仍觉得值，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "300 美元是女士自己的预算（a $300 budget），实际房租超出了预算。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "320 美元是涨价前的房租（used to be），不是现在要付的。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "安娜为什么来上海？",
+      "optionTranslationsZh": {
+        "A": "为了学中文。",
+        "B": "为了观光。",
+        "C": "为了出差工作。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I know you must be excited to go home after such a long business trip."
+      },
+      "reasonZh": "男士说安娜结束了这么长的出差要回家（long business trip），可见她来上海是为工作，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "中文是友好的同事帮她学会的（helped me pick up so much Chinese），是出差中的收获，不是她来的目的。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "在上海，什么让安娜有点遗憾？",
+      "optionTranslationsZh": {
+        "A": "天气。",
+        "B": "食物。",
+        "C": "语言障碍。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "It would all have been perfect, except for the continuous rain in Shanghai."
+      },
+      "reasonZh": "安娜说一切本来都很完美，只除了上海连绵不断的雨（continuous rain），遗憾的是天气，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "美食（the tasty food）是安娜说自己会想念的东西，不是遗憾。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "对话发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在男士家里。",
+        "B": "在机场。",
+        "C": "在办公室。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Oh, it sounds like they’re boarding now."
+      },
+      "reasonZh": "男士来为安娜送行（see me off），最后她说好像开始登机了（boarding），可见两人在机场，选 B。"
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "两位说话人是什么关系？",
+      "optionTranslationsZh": {
+        "A": "作家和书迷。",
+        "B": "电台主持人和嘉宾。",
+        "C": "老师和学生。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "What message would you like to leave our listeners with?"
+      },
+      "reasonZh": "男士开场说请到了作家安伯（we’re joined by author），最后又请她给听众（our listeners）留句话，可见他是电台主持人、她是嘉宾，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "书迷（fan）出现在女士说自己参加书迷活动（fan events）时，说的是她和读者见面；男士读过她的书，但在节目里是采访她的人。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "两人在讨论什么书？",
+      "optionTranslationsZh": {
+        "A": "一本小说。",
+        "B": "一本教科书。",
+        "C": "一本科学类书。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "No, it takes a serious look at the world we live in and the science behind climate change."
+      },
+      "reasonZh": "女士说新书认真探讨气候变化背后的科学（the science behind climate change），男士也拿它和平时读的科学书（science books）比，所以是科学类书，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "男士说这本书不像畅销小说家（best-selling novelist）会写的，后面又问她为何写非虚构作品（non-fiction），所以不是小说。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士如何描述她书中的语言？",
+      "optionTranslationsZh": {
+        "A": "对读者友好。",
+        "B": "有大量科学术语。",
+        "C": "幽默风趣。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I wanted to avoid scientific terms."
+      },
+      "reasonZh": "女士说想避开科学术语（avoid scientific terms），接着又说希望每个人都能读懂（everyone to be able to read and understand it），这就是对读者友好，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "科学术语（scientific terms）正是她说要避开的（avoid），和选项意思相反。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士上学时擅长哪门科目？",
+      "optionTranslationsZh": {
+        "A": "数学。",
+        "B": "科学。",
+        "C": "英语。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "English was my best subject."
+      },
+      "reasonZh": "女士直接说英语是她最拿手的科目（English … best subject），选项沿用，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "女士说自己数学很差（terrible at science and math），数学是她不擅长的科目。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "科学和数学一样是她说很差的科目（terrible at science），新书虽讲科学，但她上学时并不擅长。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "每天走一万步的说法最初源自哪里？",
+      "optionTranslationsZh": {
+        "A": "一次营销活动。",
+        "B": "一项医学研究。",
+        "C": "一条专家建议。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "This idea dates back to a 1960s marketing campaign in Japan."
+      },
+      "reasonZh": "这个说法源自 20 世纪 60 年代日本的一场营销宣传（marketing campaign），选项沿用 marketing，把 campaign 说成 activity，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "专家（experts）是后来才出场的，他们指出一万步只是参考标准（only a guideline），并不是这个说法的来源。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "大多数美国人平均每天走多少步？",
+      "optionTranslationsZh": {
+        "A": "约2000步。",
+        "B": "3000到4000步。",
+        "C": "超过10000步。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Shmied said the average American walks about 3, 000 to 4, 000 steps a day, and that working toward 10,000 can be a good goal."
+      },
+      "reasonZh": "施米德直接说美国人平均（the average American）每天大约走 3000 到 4000 步，选项沿用这组数字，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "录音给出的平均步数是 3000 到 4000 步，2000 步比这个范围还低。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "10000 步是施米德说可以努力达到的目标（a good goal），不是美国人实际走的步数。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "有经验的步行者可以怎样增加锻炼难度？",
+      "optionTranslationsZh": {
+        "A": "负重行走。",
+        "B": "选择更难走的路线。",
+        "C": "不停歇地走。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "As people become more experienced walkers, they can speed up or walk up hills while still keeping the exercise at a moderate level."
+      },
+      "reasonZh": "“选更难走的路线”指的就是走上坡路（walk up hills），选 B。"
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "关于“城市女孩健走团”，哪项是正确的？",
+      "optionTranslationsZh": {
+        "A": "它成立于2022年。",
+        "B": "它每周聚会两次。",
+        "C": "它是由一位老师创办的。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "In 2022, 31-year-old personal trainer Brianna Joye Kohn started City Girls Who Walk."
+      },
+      "reasonZh": "原文说这个团体 2022 年由布丽安娜创办（In 2022 … started），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "这个团体每周日走一次（every Sunday），有人走完再聚餐（meeting afterwards），不是一周两次。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "创办人是私人健身教练（personal trainer），不是老师。"
+        }
+      ]
+    }
+  }
+}

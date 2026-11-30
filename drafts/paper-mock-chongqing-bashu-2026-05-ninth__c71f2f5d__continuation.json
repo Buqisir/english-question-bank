@@ -1,0 +1,188 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: Soon, the auctioneer lifted the first bag of cookies, and the auction began. One by one, the beautiful cookies were sold. Mike never raised his hand. He just kept his eyes on the end of the table. My heart sank when the auctioneer finally picked up our bag. Under the bright lights, the melted icing and the scattered chips looked even worse. The room fell quiet, and nobody raised a hand. Just then, Mike jumped to his feet. “Eight dollars!” he shouted, waving all the money I had given him. No one bid against him, and the auctioneer brought down his hammer.\n\nParagraph 2: Mike handed over the eight dollars, smiling as if the cookies were treasure. He held the bag with both hands and walked back to me. I asked why he hadn’t chosen the pretty ones. He told me that the other cookies looked nice, but ours were the only ones we had made together. His words hit me hard. For months I had been too busy to spend a whole day with him, yet he remembered every minute of our baking. On the way home, we shared the lopsided cookies in the car. They were a little hard and far too sweet, but to me they tasted better than anything on that long table. Before we got home, we had already agreed on our next baking day.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写要动笔的是“我”（父亲）和九岁的儿子 Mike：父亲为丑饼干难堪，Mike 却一直为父子俩的作品高兴。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "父亲用第一人称、一般过去时回忆，句子多是中短句，动作和感受交替写；原文没有一句带引号的直接引语，人物的话都是转述，续写也以转述为主，最多在转折处留一句短的直接引语。",
+          "evidence": [
+            "I’d never baked cookies, so we followed the instructions carefully."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在父亲给了 Mike 八美元，让他去买喜欢的饼干、好弥补丢脸；续写要交代 Mike 怎么用这笔钱、自家那袋丑饼干的下场，以及父亲的难堪怎样化解。",
+          "evidence": [
+            "I gave Mike eight dollars"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "我",
+          "role": "讲述者，Mike 的父亲，平时工作很忙",
+          "lines": [
+            {
+              "label": "此刻",
+              "text": "看到满桌精致的饼干，为自家的作品脸红。",
+              "evidence": "I felt a flush coming to my face"
+            },
+            {
+              "label": "想要",
+              "text": "让 Mike 拍到好看的饼干，替他挽回面子。",
+              "evidence": "hoping he would get some nicely made ones"
+            }
+          ]
+        },
+        {
+          "name": "Mike",
+          "role": "九岁的儿子",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "在意的是难得和爸爸一起做事的机会，不是饼干好不好看。",
+              "evidence": "Mike, however, cherished this opportunity to work with me"
+            },
+            {
+              "label": "表现",
+              "text": "不觉得丢人，郑重地把自家饼干摆上桌。",
+              "evidence": "He solemnly placed our cookies at the end of the table."
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "He solemnly placed our cookies at the end of the table.",
+          "use": "第 1 段用它安排拍卖的先后：自家饼干在桌尾，最后才轮到，Mike 一直盯着那里不出价。"
+        },
+        {
+          "sourceQuote": "I gave Mike eight dollars",
+          "use": "第 1 段 Mike 把这八美元全出给自家那袋饼干，第 2 段首句交出的 the eight dollars 就是这笔钱。"
+        },
+        {
+          "sourceQuote": "cherished this opportunity to work with me",
+          "use": "第 2 段 Mike 解释为什么买自家饼干，父亲由此明白他珍惜的是一起烤饼干的时光。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "Mike 不去抢漂亮饼干，等自家那袋冷场时用八美元把它拍下，父亲从他的解释里明白他珍惜的是父子一起烤饼干的时光。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "接着拍卖开始往下写；第二段首句说 Mike 交出八美元，所以第 1 段结束时他必须已经用这笔钱拍下了一袋饼干，但交钱的动作留给第 2 段。",
+          "draft": "漂亮饼干一袋袋被抢走，Mike 一直不出价、盯着桌尾；轮到自家那袋时全场冷场，他站起来喊出八美元，没人跟价，成交。",
+          "bridgeQuote": "smiling as if the cookies were treasure",
+          "bridge": "别人眼里不起眼的饼干，为什么在 Mike 眼里像宝贝？"
+        },
+        {
+          "paragraph": 2,
+          "must": "从 Mike 笑着交钱写起，写出这袋饼干在他心里的分量，并回应原文里父亲的难堪。",
+          "draft": "Mike 捧着饼干回来，父亲问他为什么不买好看的，他说只有这袋是两人一起做的；父亲想到自己一直太忙，回家路上两人分吃饼干，约好下次再一起烤。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: Soon, the auctioneer lifted the first bag of cookies, and the auction began. One by one, the beautiful cookies were sold. Mike never raised his hand. He just kept his eyes on the end of the table. My heart sank when the auctioneer finally picked up our bag. Under the bright lights, the melted icing and the scattered chips looked even worse. The room fell quiet, and nobody raised a hand. Just then, Mike jumped to his feet. “Eight dollars!” he shouted, waving all the money I had given him. No one bid against him, and the auctioneer brought down his hammer.\n\nParagraph 2: Mike handed over the eight dollars, smiling as if the cookies were treasure. He held the bag with both hands and walked back to me. I asked why he hadn’t chosen the pretty ones. He told me that the other cookies looked nice, but ours were the only ones we had made together. His words hit me hard. For months I had been too busy to spend a whole day with him, yet he remembered every minute of our baking. On the way home, we shared the lopsided cookies in the car. They were a little hard and far too sweet, but to me they tasted better than anything on that long table. Before we got home, we had already agreed on our next baking day.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "写拍卖的经过，用别人饼干的热闹反衬自家那袋的冷场，结束时让 Mike 用八美元拍下自家饼干。",
+          "items": [
+            {
+              "quote": "One by one, the beautiful cookies were sold.",
+              "explain": "先写好看的饼干接连卖掉，既接住原文那张摆满精美饼干的长桌，也给后面自家饼干的冷场做对比。"
+            },
+            {
+              "quote": "kept his eyes on the end of the table",
+              "explain": "回收原文 Mike 把饼干放在桌尾的细节：他不出价，是在等自家那袋，读者到这里能猜到他的打算。"
+            },
+            {
+              "quote": "The room fell quiet, and nobody raised a hand.",
+              "explain": "短句写冷场，把父亲最怕的场面推到顶点，Mike 的出价才有分量。"
+            },
+            {
+              "quote": "“Eight dollars!” he shouted, waving all the money I had given him.",
+              "explain": "全段唯一一句直接引语放在转折点上；all the money I had given him 点明这正是父亲给的那八美元，为第二段首句交钱铺好路。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "用 Mike 的解释揭开他珍视饼干的原因，写父亲的醒悟，并落在一起吃饼干、约定再烤的动作上。",
+          "items": [
+            {
+              "quote": "He told me that the other cookies looked nice, but ours were the only ones we had made together.",
+              "explain": "用转述交代 Mike 的理由，和原文不用引号的写法一致；“一起做的”直接回应原文 Mike 珍惜和爸爸一起做事的机会。"
+            },
+            {
+              "quote": "For months I had been too busy to spend a whole day with him",
+              "explain": "父亲的醒悟落回原文开头“工作太忙”这条线，情绪有来由，不是突然感动。"
+            },
+            {
+              "quote": "but to me they tasted better than anything on that long table",
+              "explain": "借原文的 long table 作对比收尾：饼干还是又硬又甜，变的是父亲的看法。"
+            },
+            {
+              "quote": "we had already agreed on our next baking day",
+              "explain": "结尾落在一个具体约定上，回应父子相处太少的问题，不另贴一句大道理。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "My heart sank when ...",
+          "function": "写父亲看到自家饼干被举起时的担心，一句话交代情绪和触发它的事。"
+        },
+        {
+          "expression": "jumped to his feet",
+          "function": "写 Mike 猛地站起来出价，动作本身就显出他的坚决。"
+        },
+        {
+          "expression": "His words hit me hard.",
+          "function": "短句写父亲被儿子的话触动，接着用他的回想把情绪落到实处。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "写成父亲自己出钱把自家饼干买回来",
+          "why": "第二段首句写的是 Mike 交出八美元，出价的人只能是 Mike；父亲替他出头也丢掉了原文 Mike 不觉得丢人的这条线。"
+        },
+        {
+          "pitfall": "在第 1 段就写 Mike 交钱、捧着饼干笑",
+          "why": "这正是第二段首句的内容，第 1 段提前写掉，第二段开头就成了重复。第 1 段写到拍下为止。"
+        },
+        {
+          "pitfall": "让拍卖师或其他人突然夸自家饼干最受欢迎，或结尾喊“爱比完美更重要”",
+          "why": "第二段首句把转机交给 Mike 自己的选择，别人突然叫好是天降的帮助，也和自家饼干被嫌弃的处境对不上；口号式结尾放在哪个故事后面都成立，不推进任何事。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: Soon, the auctioneer lifted the first bag of cookies, and the auction began. Hands flew up for swirls of pink icing and neat little bears, and each bag was gone in seconds. I kept glancing at Mike, waiting for him to join in, but he sat perfectly still, the eight dollars folded tightly in his fist and his eyes fixed on the far end of the table. Bag after bag disappeared until only ours was left. When the auctioneer held it up, the room went quiet. Under the lights, our cookies looked even sadder, lumpy and sticky. Someone at the back giggled, and I wished I could sink into my chair. Then Mike shot to his feet. “Eight dollars!” he called out, as clearly as if he were answering a question in class. Nobody bid against him, and the auctioneer, smiling, declared the bag sold.\n\nParagraph 2: Mike handed over the eight dollars, smiling as if the cookies were treasure. He carried the bag back with both hands, the way he might carry a bird’s nest. When I whispered to ask why he hadn’t chosen a prettier bag, he looked at me as if the answer were obvious. The other cookies were nice, he explained, but only ours had been made by the two of us. My throat tightened. I had spent so many weekends at the office, and all he had wanted was one afternoon in the kitchen with his dad. On the drive home, we ate the cookies straight out of the bag. They were hard in places and much too sweet, yet not one cookie on that long table could have tasted better. By the time we pulled into the driveway, Mike had already decided what we would bake next Saturday, and I had already decided to keep that day free.",
+      "beyondStandard": [
+        {
+          "quote": "the eight dollars folded tightly in his fist and his eyes fixed on the far end of the table",
+          "explain": "标准版只说他不举手、盯着桌尾；提高版用两个独立主格短语同时写攥紧的钱和盯着的目光，Mike 早已打定主意的样子更具体。"
+        },
+        {
+          "quote": "as clearly as if he were answering a question in class",
+          "explain": "用孩子熟悉的课堂场景作比，写出九岁孩子出价时的认真，比 shouted 更贴近人物。"
+        },
+        {
+          "quote": "Mike had already decided what we would bake next Saturday, and I had already decided to keep that day free",
+          "explain": "两个 had already decided 并列，父子各做了一个决定；“把那天空出来”回应原文开头的忙碌，比标准版的约定更有分量。"
+        }
+      ]
+    }
+  }
+}

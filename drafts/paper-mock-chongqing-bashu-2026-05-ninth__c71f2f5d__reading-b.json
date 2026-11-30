@@ -1,0 +1,849 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b": {
+      "overview": "文章介绍加拿大华裔艺术家 Sougwen Chung 如何把人工智能用进艺术创作：她的装置让 AI 引导的机械臂现场作画，把机器的“错误”变成创作的一部分，挑战“AI 与人对立”的看法。",
+      "fullTranslationZh": "许多艺术家担心人工智能可能会干扰艺术创作。但加拿大华裔艺术家 Sougwen Chung 却把人工智能视为一个机会：让艺术家拥抱不确定性，并促使人们以出人意料的方式思考技术与创造力。\nChung 的艺术展览由技术驱动。她说，艺术作品不只体现在最终成品里，也出现在所有凌乱的中间过程中。“我的目标，”她解释道，“不是取代传统方法，而是加深和拓展它们，让艺术从人与机器视角的真正相遇中产生。”\n2025 年 1 月，这样一次相遇在瑞士发生。Chung 在那里展出了《Spectral》——一件表演性艺术装置，由机械臂作画，机械臂的动作由人工智能引导，而这一人工智能把早期作品的数据与脑电图的实时输入结合起来。“我的阿尔法脑波状态驱动着机器人的行为，把一种内在体验转化为看得见、摸得着的动作，”Chung 说。\n目标很简单：艺术家画，机械臂跟着画。可事情并没有这样发展。机械臂做出了意想不到的动作，画出的草图和 Chung 的相似——却不完全相同。这些“错误”成了创作过程的一部分。“我学到的最具变革意义的一课，就是‘让错误变得富有诗意’，”Chung 说，“我相信失败本身也能孕育出新东西。”\n纽约城市学院的建筑师 Zihao Zhang 认为，Chung 的作品讲述了一个关于人机互动的不同故事。“我们仍然有点困在‘人工智能对抗人类、谁更胜一筹’的观念里，”他说。媒体常把人工智能描述成能够取代我们劳动者的东西。他认为，像 Chung 这样的作品挑战了这种非此即彼的观念。\nChung 认为，“人工”智能仍然依赖人类数据，受人类偏见塑造，反过来又影响人类的经验。她说：“这些技术并不是凭空出现的——背后有真实的人类努力。对我来说，艺术仍然是探索和确认人的能动性的空间。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+          "sourceText": "Such a meeting took place in January 2025 in Switzerland, where Chung presented Spectral, a performative art installation featuring painting by robotic arms whose motions are guided by AI that combines data from earlier works with real-time input from an electroencephalogram (脑电图).",
+          "displayText": "Such a meeting took place in January 2025 in Switzerland, where Chung presented Spectral, a performative art installation featuring painting by robotic arms whose motions are guided by AI that combines data from earlier works with real-time input from an electroencephalogram (脑电图).",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:25"
+          ],
+          "translationZh": "2025 年 1 月，这样一次相遇在瑞士发生。Chung 在那里展出了《Spectral》——一件表演性艺术装置，由机械臂作画，机械臂的动作由人工智能引导，而这一人工智能把早期作品的数据与脑电图的实时输入结合起来。",
+          "analysisZh": "主干很短：Such a meeting took place，后面跟时间 in January 2025 和地点 in Switzerland。where 引导非限制性定语从句修饰 Switzerland，从句主干是 Chung presented Spectral。a performative art installation 是 Spectral 的同位语，说明它是什么；featuring painting by robotic arms 是现在分词短语，修饰 installation。whose motions are guided by AI 修饰 robotic arms，that combines data … with real-time input … 再修饰 AI，用的是 combine A with B。一层套一层，读时按“装置 → 机械臂 → AI”往后接。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 25,
+              "quote": "Such a meeting took place"
+            },
+            {
+              "start": 58,
+              "end": 88,
+              "quote": "where Chung presented Spectral"
+            },
+            {
+              "start": 157,
+              "end": 187,
+              "quote": "whose motions are guided by AI"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:2",
+          "sourceText": "“My goal,” she explains, “isn’t to replace traditional methods but to deepen and expand them, allowing art to arise from a genuine meeting of human and machine perspectives.”",
+          "displayText": "“My goal,” she explains, “isn’t to replace traditional methods but to deepen and expand them, allowing art to arise from a genuine meeting of human and machine perspectives.”",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:24"
+          ],
+          "translationZh": "“我的目标，”她解释道，“不是取代传统方法，而是加深和拓展它们，让艺术从人与机器视角的真正相遇中产生。”",
+          "analysisZh": "去掉插入的 she explains，主干是 My goal isn’t to replace … but to deepen and expand them：not A but B 结构，两个不定式作表语，意思是“不是 A，而是 B”。B 里 deepen 和 expand 并列，共用宾语 them，them 指 traditional methods。allowing art to arise from … 是现在分词短语，表示这样做带来的结果：让艺术从人与机器视角的相遇中产生。这句说明她不排斥传统，而是让人和机器一起创作。",
+          "underlineRanges": [
+            {
+              "start": 26,
+              "end": 42,
+              "quote": "isn’t to replace"
+            },
+            {
+              "start": 63,
+              "end": 92,
+              "quote": "but to deepen and expand them"
+            },
+            {
+              "start": 94,
+              "end": 115,
+              "quote": "allowing art to arise"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1"
+              ],
+              "start": 0,
+              "end": 91,
+              "quote": "许多艺术家担心人工智能可能会干扰艺术创作。但加拿大华裔艺术家 Sougwen Chung 却把人工智能视为一个机会：让艺术家拥抱不确定性，并促使人们以出人意料的方式思考技术与创造力。"
+            },
+            {
+              "paragraphId": "zh-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:2"
+              ],
+              "start": 92,
+              "end": 194,
+              "quote": "Chung 的艺术展览由技术驱动。她说，艺术作品不只体现在最终成品里，也出现在所有凌乱的中间过程中。“我的目标，”她解释道，“不是取代传统方法，而是加深和拓展它们，让艺术从人与机器视角的真正相遇中产生。”"
+            },
+            {
+              "paragraphId": "zh-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3"
+              ],
+              "start": 195,
+              "end": 352,
+              "quote": "2025 年 1 月，这样一次相遇在瑞士发生。Chung 在那里展出了《Spectral》——一件表演性艺术装置，由机械臂作画，机械臂的动作由人工智能引导，而这一人工智能把早期作品的数据与脑电图的实时输入结合起来。“我的阿尔法脑波状态驱动着机器人的行为，把一种内在体验转化为看得见、摸得着的动作，”Chung 说。"
+            },
+            {
+              "paragraphId": "zh-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4"
+              ],
+              "start": 353,
+              "end": 494,
+              "quote": "目标很简单：艺术家画，机械臂跟着画。可事情并没有这样发展。机械臂做出了意想不到的动作，画出的草图和 Chung 的相似——却不完全相同。这些“错误”成了创作过程的一部分。“我学到的最具变革意义的一课，就是‘让错误变得富有诗意’，”Chung 说，“我相信失败本身也能孕育出新东西。”"
+            },
+            {
+              "paragraphId": "zh-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:5"
+              ],
+              "start": 495,
+              "end": 635,
+              "quote": "纽约城市学院的建筑师 Zihao Zhang 认为，Chung 的作品讲述了一个关于人机互动的不同故事。“我们仍然有点困在‘人工智能对抗人类、谁更胜一筹’的观念里，”他说。媒体常把人工智能描述成能够取代我们劳动者的东西。他认为，像 Chung 这样的作品挑战了这种非此即彼的观念。"
+            },
+            {
+              "paragraphId": "zh-b-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:6"
+              ],
+              "start": 636,
+              "end": 734,
+              "quote": "Chung 认为，“人工”智能仍然依赖人类数据，受人类偏见塑造，反过来又影响人类的经验。她说：“这些技术并不是凭空出现的——背后有真实的人类努力。对我来说，艺术仍然是探索和确认人的能动性的空间。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b-q24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1",
+                "start": 132,
+                "end": 200,
+                "quote": "instead sees AI as an opportunity for artists to embrace uncertainty"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4",
+                "start": 196,
+                "end": 249,
+                "quote": "These “mistakes” became part of the creative process."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4",
+                "start": 342,
+                "end": 397,
+                "quote": "I trust that the failures themselves can be generative."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p1",
+                "start": 46,
+                "end": 68,
+                "quote": "把人工智能视为一个机会：让艺术家拥抱不确定性"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p4",
+                "start": 68,
+                "end": 85,
+                "quote": "这些“错误”成了创作过程的一部分。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p4",
+                "start": 124,
+                "end": 140,
+                "quote": "我相信失败本身也能孕育出新东西。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b-q25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+                "start": 80,
+                "end": 156,
+                "quote": "Spectral, a performative art installation featuring painting by robotic arms"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4",
+                "start": 21,
+                "end": 56,
+                "quote": "As the artist drew, the arm copied."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p3",
+                "start": 35,
+                "end": 63,
+                "quote": "《Spectral》——一件表演性艺术装置，由机械臂作画"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p4",
+                "start": 6,
+                "end": 18,
+                "quote": "艺术家画，机械臂跟着画。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b-q26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:5",
+                "start": 173,
+                "end": 225,
+                "quote": "this idea of AI versus human, and which one’s better"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:5",
+                "start": 320,
+                "end": 383,
+                "quote": "He believes works like Chung’s challenge the idea of either-or."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p5",
+                "start": 61,
+                "end": 80,
+                "quote": "‘人工智能对抗人类、谁更胜一筹’的观念"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p5",
+                "start": 110,
+                "end": 140,
+                "quote": "他认为，像 Chung 这样的作品挑战了这种非此即彼的观念。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b-q27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1",
+                "start": 132,
+                "end": 200,
+                "quote": "instead sees AI as an opportunity for artists to embrace uncertainty"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+                "start": 58,
+                "end": 88,
+                "quote": "where Chung presented Spectral"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:6",
+                "start": 224,
+                "end": 287,
+                "quote": "For me, art remains a space to explore and affirm human agency."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p1",
+                "start": 46,
+                "end": 68,
+                "quote": "把人工智能视为一个机会：让艺术家拥抱不确定性"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p3",
+                "start": 23,
+                "end": 45,
+                "quote": "Chung 在那里展出了《Spectral》"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p6",
+                "start": 73,
+                "end": 97,
+                "quote": "对我来说，艺术仍然是探索和确认人的能动性的空间。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:25"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+                "start": 0,
+                "end": 282,
+                "quote": "Such a meeting took place in January 2025 in Switzerland, where Chung presented Spectral, a performative art installation featuring painting by robotic arms whose motions are guided by AI that combines data from earlier works with real-time input from an electroencephalogram (脑电图)."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p3",
+                "start": 0,
+                "end": 107,
+                "quote": "2025 年 1 月，这样一次相遇在瑞士发生。Chung 在那里展出了《Spectral》——一件表演性艺术装置，由机械臂作画，机械臂的动作由人工智能引导，而这一人工智能把早期作品的数据与脑电图的实时输入结合起来。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:24"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:2",
+                "start": 146,
+                "end": 320,
+                "quote": "“My goal,” she explains, “isn’t to replace traditional methods but to deepen and expand them, allowing art to arise from a genuine meeting of human and machine perspectives.”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+                "paragraphId": "zh-b-p2",
+                "start": 50,
+                "end": 102,
+                "quote": "“我的目标，”她解释道，“不是取代传统方法，而是加深和拓展它们，让艺术从人与机器视角的真正相遇中产生。”"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "全文先用多数艺术家的担忧引出 Chung 的不同看法，再以 Spectral 为例展示人机共创和“错误”的价值，然后借他人评价和她本人的话收束到人仍是创作的主体。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1",
+            "summary": "许多艺术家担心 AI 干扰创作，Chung 却把 AI 看作拥抱不确定性的机会。",
+            "function": "以对比引出人物和中心观点。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:2",
+            "summary": "Chung 的展览由技术驱动，作品也存在于创作过程中；她要用人机相遇来深化和拓展传统方法。",
+            "function": "用她的原话说明创作理念。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+            "summary": "2025 年 1 月她在瑞士展出 Spectral：AI 结合脑电信号引导机械臂作画。",
+            "function": "举出具体作品，说明人机相遇的方式。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4",
+            "summary": "机械臂没有完全照着画，意外的“错误”成了创作的一部分，她学会让错误变得富有诗意。",
+            "function": "用作品中的意外说明她如何接纳不确定性。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:5",
+            "summary": "建筑师 Zihao Zhang 认为她的作品挑战了“AI 对人、非此即彼”的观念。",
+            "function": "借他人评价说明作品的意义。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:6",
+            "summary": "Chung 认为 AI 仍依赖人类数据，艺术仍是确认人的能动性的空间。",
+            "function": "用她的观点收尾，落到人的主体地位。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:24": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把 Chung 对 AI、不确定性和“错误”的说法合起来，概括她的艺术理念。",
+      "stemTranslationZh": "下列哪一项体现了 Chung 的艺术理念？",
+      "locateBy": "options",
+      "locateFindZh": "四个选项逐个回 Chung 自己的看法和原话里核对",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "让艺术远离技术",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Chung’s art exhibitions are driven by technology.",
+            "sourceHighlight": "driven by technology",
+            "optionText": "Keeping art free from technology.",
+            "optionHighlight": "free from technology",
+            "explanation": "担心 AI 干扰创作的是 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1|Many artists worry]] 里的许多艺术家；Chung 的展览恰恰由技术推动（driven by technology）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:2",
+              "quote": "Chung’s art exhibitions are driven by technology.",
+              "anchor": "展览由技术驱动"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "让艺术从不可预测性中生长出来",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1",
+              "quote": "instead sees AI as an opportunity for artists to embrace uncertainty",
+              "anchor": "把 AI 看作拥抱不确定性的机会"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4",
+              "quote": "These “mistakes” became part of the creative process.",
+              "anchor": "“错误”成了创作的一部分"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4",
+              "quote": "I trust that the failures themselves can be generative.",
+              "anchor": "失败本身也能生出作品"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "追求完美的成品",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "The artwork, she says, emerges not just in the finished piece but in all the messy in-betweens.",
+            "sourceHighlight": "not just in the finished piece",
+            "optionText": "Aiming for perfectly finished artworks.",
+            "optionHighlight": "perfectly finished artworks",
+            "explanation": "她说作品不只在成品里（not just in the finished piece），也在凌乱的中间过程里，还把机械臂的“错误”留作创作，并不追求完美成品。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:2",
+              "quote": "The artwork, she says, emerges not just in the finished piece but in all the messy in-betweens.",
+              "anchor": "作品也在凌乱的过程里"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "依靠传统手艺",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "allowing art to arise from a genuine meeting of human and machine perspectives",
+            "sourceEntity": "human and machine perspectives",
+            "optionText": "Relying on conventional craftsmanship.",
+            "optionEntity": "conventional craftsmanship",
+            "explanation": "她提到传统方法（traditional methods），是说不取代它、而要借机器去加深和拓展它；作品产生于人和机器的相遇，不是只靠传统手艺。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:2",
+              "quote": "allowing art to arise from a genuine meeting of human and machine perspectives",
+              "anchor": "人与机器视角的相遇"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "unpredictability",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "embrace uncertainty",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1",
+          "note": "选项的“不可预测”合起来自两处：先是 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1|instead sees AI as an opportunity]] 说她把 AI 看作拥抱不确定性（embrace uncertainty）的机会，接着 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4|These “mistakes” became part]] 说机械臂的意外“错误”成了创作的一部分，失败本身也能生出作品；所以她是让艺术从意外里长出来，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:25": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "抓住 Spectral 后面的同位语和现场作画的描写，判断文中把它介绍成什么。",
+      "stemTranslationZh": "文中把 Spectral 介绍成什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一个受到严格控制的艺术项目",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "The arm made unexpected movements, creating sketches that were similar to Chung’s – but not identical.",
+            "sourceHighlight": "unexpected movements",
+            "optionText": "A tightly controlled art project.",
+            "optionHighlight": "tightly controlled",
+            "explanation": "原本设想机械臂照着画（the arm copied），实际它做出了意想不到的动作（unexpected movements），画得像却不一样，过程并不受严格控制。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4",
+              "quote": "The arm made unexpected movements",
+              "anchor": "机械臂做出意外动作"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "不同艺术形式的结合",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Such a meeting took place in January 2025 in Switzerland",
+            "sourceEntity": "Such a meeting",
+            "optionText": "A combination of different art forms.",
+            "optionEntity": "different art forms",
+            "explanation": "performative、installation、painting 几个词凑在一起，像是多种艺术形式；但 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3|Such a meeting took place]] 说 Spectral 是人和机器的一次相遇，结合的是人和机器，不是艺术门类。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+              "quote": "Such a meeting took place in January 2025 in Switzerland",
+              "anchor": "这样一次相遇"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一幅没有人参与创作的画",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "“My alpha state drives the robot’s behavior, translating an internal experience into tangible gestures,” says Chung.",
+            "sourceHighlight": "My alpha state drives the robot’s behavior",
+            "optionText": "A painting made without human input.",
+            "optionHighlight": "without human input",
+            "explanation": "画虽然由机械臂来画，动作却由 Chung 的脑电信号驱动（My alpha state drives the robot’s behavior），她本人也在旁边作画，人一直参与其中。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+              "quote": "My alpha state drives the robot’s behavior",
+              "anchor": "她的脑电状态驱动机器人"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "一件在表演中成形的现场艺术作品",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+              "quote": "Spectral, a performative art installation featuring painting by robotic arms",
+              "anchor": "Spectral 是表演性艺术装置"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4",
+              "quote": "As the artist drew, the arm copied.",
+              "anchor": "艺术家画，机械臂跟着画"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Spectral",
+          "sourceRole": "stem",
+          "targetText": "Such a meeting took place in January 2025 in Switzerland, where Chung presented Spectral, a performative art installation featuring painting by robotic arms whose motions are guided by AI that combines data from earlier works with real-time input from an electroencephalogram (脑电图).",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+          "relationType": "locationCue",
+          "answerText": "a performative art installation featuring painting by robotic arms",
+          "note": "题干 Spectral 原词出现在原文。"
+        },
+        {
+          "sourceText": "A live artwork taking shape in performance",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "a performative art installation featuring painting by robotic arms",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+          "note": "选项的“在表演中成形”对应同位语里的“表演性装置”（performative art installation）：机械臂当场作画，动作由 AI 结合实时（real-time）脑电信号引导；[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4|As the artist drew, the arm copied]] 又写艺术家边画、机械臂边跟，作品是在现场一步步生成的，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:26": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "借前后文里“AI 与人谁更强”“非此即彼”的说法，推出 supplant 的意思。",
+      "stemTranslationZh": "第五段中画线词 supplant 最可能是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "往前一句看人们怎样看 AI 和人",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "取代",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:5",
+              "quote": "this idea of AI versus human, and which one’s better",
+              "anchor": "AI 对人、谁更强"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:5",
+              "quote": "He believes works like Chung’s challenge the idea of either-or.",
+              "anchor": "非此即彼的观念"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "使气馁",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "supplant means discourage",
+            "explanation": "放进去就成了“AI 会让工人灰心”，只是在说情绪；前文比的是 AI 和人谁更强（which one’s better），说的是谁顶替谁。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "协助",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "“We’re still kind of trapped in this idea of AI versus human, and which one’s better,” he says.",
+            "sourceHighlight": "AI versus human",
+            "optionText": "Assist.",
+            "optionHighlight": "Assist",
+            "explanation": "放进去就成了“AI 能协助工人”，可这句写的是媒体把 AI 和人对立起来（AI versus human）；人机合作正是 Zhang 用来挑战这种说法的另一种故事。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:5",
+              "quote": "this idea of AI versus human, and which one’s better",
+              "anchor": "AI 对人"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "使满意",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "supplant means satisfy",
+            "explanation": "放进去就成了“AI 能让工人满意”，可媒体是把 AI 当成和人比高低的对手来写，这句话带着担忧，不是在说好处。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "supplant",
+          "sourceRole": "stem",
+          "targetText": "AI is often characterized in the media as something that can supplant our workers.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:5",
+          "relationType": "locationCue",
+          "answerText": "AI versus human, and which one’s better",
+          "bridgeZh": "supplant 承接 AI 和人比谁更强的对立想法",
+          "note": "题干 supplant 原词出现在原文。"
+        },
+        {
+          "sourceText": "Replace",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "supplant",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:5",
+          "note": "前后都在讲 AI 和人谁胜过谁、非此即彼（either-or），所以 supplant 必须是“顶替掉对方”一类的意思。放回去：媒体常把 AI 说成能取代我们劳动者的东西，正好对上“AI 对人”的对立想法，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:27": {
+      "skill": {
+        "primary": "authorPurpose"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "writing-purpose",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "看全文各段围绕谁、讲什么，判断作者写这篇文章的目的。",
+      "stemTranslationZh": "这篇文章的目的是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1]] 的 But 看 Chung 和多数艺术家有什么不同，再看后面各段围绕她讲了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "介绍机器人创作的艺术品",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "robotic arms",
+            "optionText": "robot-made",
+            "matchType": "wordFamily",
+            "relationNote": "robot-made 和 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3]] 的 robotic arms 同词根，但机械臂只在介绍 Spectral 时出现，而且受 Chung 的脑电信号驱动；全文讲的是她的创作理念，不是介绍机器人作品。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+              "quote": "featuring painting by robotic arms",
+              "anchor": "机械臂作画"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "审视人们对 AI 介入艺术的担忧",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "Many artists worry that artificial intelligence may interfere with artistic creation.",
+            "sourceHighlight": "Many artists worry",
+            "optionText": "To examine concerns about AI in art.",
+            "optionHighlight": "concerns about AI in art",
+            "explanation": "艺术家的担忧（Many artists worry）只是 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1]] 的引子，紧接着 But 就转到 Chung 把 AI 当作机会，全文没有展开分析这些担忧。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1",
+              "quote": "Many artists worry that artificial intelligence may interfere with artistic creation.",
+              "anchor": "许多艺术家担心"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "探讨一位艺术家对 AI 的创造性运用",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1",
+              "quote": "instead sees AI as an opportunity for artists to embrace uncertainty",
+              "anchor": "Chung 把 AI 看作机会"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3",
+              "quote": "where Chung presented Spectral",
+              "anchor": "Chung 展出 Spectral"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:6",
+              "quote": "For me, art remains a space to explore and affirm human agency.",
+              "anchor": "艺术仍是人的空间"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "宣传一位新锐艺术家的展览",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The text promotes an exhibition by a rising artist.",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3]] 提到 Spectral 在瑞士展出，是拿它说明人和机器怎样合作；文中没有邀请读者去看展，也没说 Chung 是新秀。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "To explore an artist’s creative use of AI",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "instead sees AI as an opportunity for artists to embrace uncertainty",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1",
+          "note": "几段都围着 Chung 怎样用 AI 创作：[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:1]] 说她把 AI 看作机会，[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:3]] 和 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4]] 写 Spectral 里 AI 引导的机械臂作画、意外成了创作，[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:5]] 借建筑师之口说她的作品打破“AI 对人”的想法，[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:6]] 落到艺术仍是人的空间；选项的“探讨艺术家对 AI 的创造性运用”把这些都包了进去，选 C。"
+        }
+      ]
+    }
+  }
+}

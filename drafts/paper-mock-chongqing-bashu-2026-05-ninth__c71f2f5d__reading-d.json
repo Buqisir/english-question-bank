@@ -1,0 +1,841 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d": {
+      "overview": "文章介绍初创公司 New Dawn Bio 用植物干细胞在实验室培育木材的尝试，说明其两步制作过程和保护珍稀树种的潜在用途，也提到专家对细胞是否真正相连的疑问。",
+      "fullTranslationZh": "一小块实验室培育的木头，可能是朝着减少树木砍伐迈出的一大步。“据我们所知，我们的早期原型是第一块通过细胞培养生产出来的、相互连接的类木组织，”初创公司 New Dawn Bio 的 Tom Clement 说。\n这家公司所说的“培育木材”，是实验室培育肉的木材版本。第一块材料是用拟南芥的干细胞制成的，拟南芥是一种在实验室研究中常用的小型植物。Clement 说，这块材料呈深棕色，只有一张邮票的八分之一左右大小。不过，他们的目标是使用多种树种的干细胞，生产更大块的木材，比如一整张桌面。\n该公司的目标是以更高的效率、更低的环境影响来生产木材。Clement 说，这种方法包括两个主要阶段。首先，把植物干细胞放入糖水中，使它们快速生长。然后，让它们接受化学或基因信号，使其分化成充满纤维素（植物细胞壁的主要成分）的纤维细胞，或者分化成帮助在组织中运输水分和矿物质的导管细胞。这两类细胞共同构成木材的主要结构成分。一旦这些细胞变得坚固并相互结合，就可以把它们组合成任何形状。\n研究人员的最终目标是复制受非法砍伐威胁的珍稀树种的木材。Clement 说，培育木材可以通过相对小规模的生产来取代有害的砍伐。实验室培育的木材价格会很高，但它仍能与昂贵的珍稀木材竞争。\n这并不是培育木材的首次尝试。麻省理工学院的 Fernando Velásquez-García 说，研究人员此前尝试过打印类木材料，但始终无法生产出与真实木材力学性能相同的材料。“价值百万的问题是这些细胞是否相连。它们只是挨在一起，还是在‘握手’？”Clement 拒绝透露这些细胞如何连接，也没有透露所得木材的力学性能。Fernando 说，没有更多细节，就无法判断这家初创公司是否已经做到了这一点。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+          "sourceText": "Then, they are exposed to chemical or genetic cues to make them differentiate into fibre cells filled with cellulose – the primary component of plant cell walls – or vessel cells, which help transport water and minerals through the tissue.",
+          "displayText": "Then, they are exposed to chemical or genetic cues to make them differentiate into fibre cells filled with cellulose – the primary component of plant cell walls – or vessel cells, which help transport water and minerals through the tissue.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:33"
+          ],
+          "translationZh": "然后，让它们接受化学或基因信号，使其分化成充满纤维素（植物细胞壁的主要成分）的纤维细胞，或者分化成帮助在组织中运输水分和矿物质的导管细胞。",
+          "analysisZh": "主干是 they are exposed to chemical or genetic cues，被动语态，they 指上一句的 plant stem cells。to make them differentiate into … 是不定式作目的状语，make sb do 表示“使它们分化成”。into 后面是 A or B：A 是 fibre cells filled with cellulose，过去分词短语 filled with cellulose 修饰 fibre cells，两个破折号之间是插入语，解释 cellulose 是什么；B 是 vessel cells，后面 which 引导非限制性定语从句，说明导管细胞负责运输水和矿物质。",
+          "underlineRanges": [
+            {
+              "start": 6,
+              "end": 25,
+              "quote": "they are exposed to"
+            },
+            {
+              "start": 51,
+              "end": 82,
+              "quote": "to make them differentiate into"
+            },
+            {
+              "start": 180,
+              "end": 200,
+              "quote": "which help transport"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5",
+          "sourceText": "Researchers previously tried to print wood-like material, but were never able to produce material with the same mechanical properties as actual wood, says Fernando Velásquez-García at MIT.",
+          "displayText": "Researchers previously tried to print wood-like material, but were never able to produce material with the same mechanical properties as actual wood, says Fernando Velásquez-García at MIT.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:35"
+          ],
+          "translationZh": "麻省理工学院的 Fernando Velásquez-García 说，研究人员此前尝试过打印类木材料，但始终无法生产出与真实木材力学性能相同的材料。",
+          "analysisZh": "主语 Researchers 带两个由 but 连接的并列谓语：tried to print wood-like material 和 were never able to produce material，前者说做了什么，后者说结果没做到。with the same mechanical properties as actual wood 修饰第二个 material，用的是 the same … as … 比较结构，比的是材料和真木头的力学性能。句末 says Fernando Velásquez-García at MIT 交代说话人，相当于把 Fernando says 放到句尾。",
+          "underlineRanges": [
+            {
+              "start": 23,
+              "end": 37,
+              "quote": "tried to print"
+            },
+            {
+              "start": 58,
+              "end": 88,
+              "quote": "but were never able to produce"
+            },
+            {
+              "start": 103,
+              "end": 148,
+              "quote": "the same mechanical properties as actual wood"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:1"
+              ],
+              "start": 0,
+              "end": 105,
+              "quote": "一小块实验室培育的木头，可能是朝着减少树木砍伐迈出的一大步。“据我们所知，我们的早期原型是第一块通过细胞培养生产出来的、相互连接的类木组织，”初创公司 New Dawn Bio 的 Tom Clement 说。"
+            },
+            {
+              "paragraphId": "zh-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:2"
+              ],
+              "start": 106,
+              "end": 244,
+              "quote": "这家公司所说的“培育木材”，是实验室培育肉的木材版本。第一块材料是用拟南芥的干细胞制成的，拟南芥是一种在实验室研究中常用的小型植物。Clement 说，这块材料呈深棕色，只有一张邮票的八分之一左右大小。不过，他们的目标是使用多种树种的干细胞，生产更大块的木材，比如一整张桌面。"
+            },
+            {
+              "paragraphId": "zh-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3"
+              ],
+              "start": 245,
+              "end": 436,
+              "quote": "该公司的目标是以更高的效率、更低的环境影响来生产木材。Clement 说，这种方法包括两个主要阶段。首先，把植物干细胞放入糖水中，使它们快速生长。然后，让它们接受化学或基因信号，使其分化成充满纤维素（植物细胞壁的主要成分）的纤维细胞，或者分化成帮助在组织中运输水分和矿物质的导管细胞。这两类细胞共同构成木材的主要结构成分。一旦这些细胞变得坚固并相互结合，就可以把它们组合成任何形状。"
+            },
+            {
+              "paragraphId": "zh-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4"
+              ],
+              "start": 437,
+              "end": 529,
+              "quote": "研究人员的最终目标是复制受非法砍伐威胁的珍稀树种的木材。Clement 说，培育木材可以通过相对小规模的生产来取代有害的砍伐。实验室培育的木材价格会很高，但它仍能与昂贵的珍稀木材竞争。"
+            },
+            {
+              "paragraphId": "zh-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5"
+              ],
+              "start": 530,
+              "end": 731,
+              "quote": "这并不是培育木材的首次尝试。麻省理工学院的 Fernando Velásquez-García 说，研究人员此前尝试过打印类木材料，但始终无法生产出与真实木材力学性能相同的材料。“价值百万的问题是这些细胞是否相连。它们只是挨在一起，还是在‘握手’？”Clement 拒绝透露这些细胞如何连接，也没有透露所得木材的力学性能。Fernando 说，没有更多细节，就无法判断这家初创公司是否已经做到了这一点。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d-q32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:1",
+                "start": 118,
+                "end": 228,
+                "quote": "our early prototype (原型) is the first piece of interconnected wood-like tissue ever produced from cell culture"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:1",
+                "start": 31,
+                "end": 96,
+                "quote": "could be a big step towards reducing the number of trees cut down"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p1",
+                "start": 37,
+                "end": 69,
+                "quote": "我们的早期原型是第一块通过细胞培养生产出来的、相互连接的类木组织"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p1",
+                "start": 12,
+                "end": 29,
+                "quote": "可能是朝着减少树木砍伐迈出的一大步"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d-q33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+                "start": 275,
+                "end": 389,
+                "quote": "differentiate into fibre cells filled with cellulose – the primary component of plant cell walls – or vessel cells"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+                "start": 451,
+                "end": 510,
+                "quote": "Together, these are the main structural components of wood."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p3",
+                "start": 89,
+                "end": 141,
+                "quote": "使其分化成充满纤维素（植物细胞壁的主要成分）的纤维细胞，或者分化成帮助在组织中运输水分和矿物质的导管细胞"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p3",
+                "start": 142,
+                "end": 161,
+                "quote": "这两类细胞共同构成木材的主要结构成分。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d-q34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+                "start": 0,
+                "end": 103,
+                "quote": "Eventually, the researchers aim to replicate (复制) wood from rare species threatened by illegal logging."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+                "start": 104,
+                "end": 204,
+                "quote": "Clement says cultured wood could displace harmful logging through relatively small-scale production."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+                "start": 243,
+                "end": 285,
+                "quote": "it can still compete with costly rare wood"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p4",
+                "start": 0,
+                "end": 28,
+                "quote": "研究人员的最终目标是复制受非法砍伐威胁的珍稀树种的木材。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p4",
+                "start": 28,
+                "end": 63,
+                "quote": "Clement 说，培育木材可以通过相对小规模的生产来取代有害的砍伐。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p4",
+                "start": 77,
+                "end": 91,
+                "quote": "但它仍能与昂贵的珍稀木材竞争"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d-q35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5",
+                "start": 109,
+                "end": 195,
+                "quote": "were never able to produce material with the same mechanical properties as actual wood"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5",
+                "start": 354,
+                "end": 453,
+                "quote": "Clement declined to share how the cells connect or the mechanical properties of the resulting wood."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p5",
+                "start": 66,
+                "end": 88,
+                "quote": "但始终无法生产出与真实木材力学性能相同的材料"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p5",
+                "start": 125,
+                "end": 161,
+                "quote": "Clement 拒绝透露这些细胞如何连接，也没有透露所得木材的力学性能。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:33"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+                "start": 211,
+                "end": 450,
+                "quote": "Then, they are exposed to chemical or genetic cues to make them differentiate into fibre cells filled with cellulose – the primary component of plant cell walls – or vessel cells, which help transport water and minerals through the tissue."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p3",
+                "start": 73,
+                "end": 142,
+                "quote": "然后，让它们接受化学或基因信号，使其分化成充满纤维素（植物细胞壁的主要成分）的纤维细胞，或者分化成帮助在组织中运输水分和矿物质的导管细胞。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:35"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5",
+                "start": 47,
+                "end": 235,
+                "quote": "Researchers previously tried to print wood-like material, but were never able to produce material with the same mechanical properties as actual wood, says Fernando Velásquez-García at MIT."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-d",
+                "paragraphId": "zh-d-p5",
+                "start": 14,
+                "end": 89,
+                "quote": "麻省理工学院的 Fernando Velásquez-García 说，研究人员此前尝试过打印类木材料，但始终无法生产出与真实木材力学性能相同的材料。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "全文先报道成果，再解释它是什么、怎么做，接着讲将来的用途，最后借专家之口指出尚待证明的关键问题。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:1",
+            "summary": "实验室培育的一小块木头可能有助于减少砍伐，其早期原型是第一块由细胞培养出的相互连接的类木组织。",
+            "function": "引出话题，点明这项成果的意义。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:2",
+            "summary": "介绍培育木材的概念、所用植物、目前的大小和做出整张桌面的目标。",
+            "function": "说明这块材料是什么、现状如何。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+            "summary": "制作分两步：干细胞先在糖水中快速生长，再分化成纤维细胞或导管细胞，最后组合成形。",
+            "function": "解释培育木材的制作过程。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+            "summary": "培育木材将来可复制珍稀树种、取代有害砍伐，价格虽高仍有竞争力。",
+            "function": "说明它的潜在价值。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5",
+            "summary": "前人尝试未能达到真木头的力学性能，专家认为细胞是否相连是关键，而公司未公开细节。",
+            "function": "提出质疑，客观收尾。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据 Clement 对早期原型的介绍，判断这块培育木材的定位。",
+      "stemTranslationZh": "关于 New Dawn Bio 生产的实验室培育木材，我们知道什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它已经取代了天然木制品",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Clement says cultured wood could displace harmful logging through relatively small-scale production.",
+            "sourceHighlight": "could displace",
+            "optionText": "It has replaced natural wood products.",
+            "optionHighlight": "has replaced",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4]] 只说它将来可能取代有害的砍伐（could displace），眼下这块材料才邮票的八分之一大，谈不上已经取代天然木制品。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+              "quote": "cultured wood could displace harmful logging",
+              "anchor": "将来可能取代有害砍伐"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它被视为一项早期突破",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:1",
+              "quote": "our early prototype (原型) is the first piece of interconnected wood-like tissue ever produced from cell culture",
+              "anchor": "早期原型是第一块"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:1",
+              "quote": "could be a big step towards reducing the number of trees cut down",
+              "anchor": "可能是一大步"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它已经大到可以做桌面了",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "tabletop",
+            "optionText": "tabletops",
+            "matchType": "wordFamily",
+            "relationNote": "tabletop 出自 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:2]]，是公司将来想做到的目标（The goal），眼下这块材料只有邮票的八分之一大（an eighth of the size of a postage stamp）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:2",
+              "quote": "The goal, however, is to use stem cells from various tree species and produce larger pieces of wood, such as an entire tabletop.",
+              "anchor": "目标是做出整张桌面"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它来自一种很少被研究的实验植物",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "The first piece of material was made using stem cells from Arabidopsis thaliana, a small plant commonly used in lab studies.",
+            "sourceHighlight": "commonly used in lab studies",
+            "optionText": "It comes from a rarely studied lab plant.",
+            "optionHighlight": "rarely studied",
+            "explanation": "原文说所用的拟南芥是实验室研究中常用的小植物（commonly used in lab studies），不是很少被研究的植物。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:2",
+              "quote": "a small plant commonly used in lab studies",
+              "anchor": "实验室常用的小植物"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "New Dawn Bio",
+          "sourceRole": "stem",
+          "targetText": "“As far as we know, our early prototype (原型) is the first piece of interconnected wood-like tissue ever produced from cell culture,” says Tom Clement at start-up New Dawn Bio.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:1",
+          "relationType": "locationCue",
+          "answerText": "our early prototype (原型) is the first piece of interconnected wood-like tissue ever produced from cell culture",
+          "note": "题干 New Dawn Bio 原词出现在原文。"
+        },
+        {
+          "sourceText": "an early breakthrough",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "our early prototype (原型) is the first piece of interconnected wood-like tissue ever produced from cell culture",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:1",
+          "note": "选项的“早期突破”合起来自两处：“早期”就是早期原型（early prototype），“突破”对应它是第一块用细胞培养出来、相互连接的类木组织（the first piece）；[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:1|A tiny piece of lab-grown wood]] 也说它可能是一大步（a big step），选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:33": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "按 First、Then 分清两个步骤，找出第二步形成了什么。",
+      "stemTranslationZh": "制作培育木材的第二阶段形成了什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "珍稀木材组织",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "rare species",
+            "optionText": "Rare",
+            "matchType": "exact",
+            "relationNote": "rare 出自 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4]]，指研究者将来想复制的珍稀树种（rare species），不是第二阶段的产物。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+              "quote": "replicate (复制) wood from rare species",
+              "anchor": "复制珍稀树种的木材"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "水和矿物质",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "water and minerals",
+            "optionText": "Water and minerals",
+            "matchType": "exact",
+            "relationNote": "water and minerals 是导管细胞负责运输的东西（help transport water and minerals），不是这一阶段形成的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+              "quote": "which help transport water and minerals through the tissue",
+              "anchor": "导管细胞运输水和矿物质"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "快速生长的干细胞",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "timeOrderReversal",
+            "sourceQuote": "First, plant stem cells are put in sugar water, enabling them to grow fast.",
+            "sourceHighlight": "First",
+            "optionText": "Fast-growing stem cells.",
+            "optionHighlight": "Fast-growing stem cells",
+            "explanation": "让干细胞快速生长（grow fast）是放进糖水的第一步（First），第二步是让它们分化成别的细胞。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+              "quote": "First, plant stem cells are put in sugar water, enabling them to grow fast.",
+              "anchor": "第一步：放入糖水快速生长"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "纤维细胞和导管细胞",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+              "quote": "differentiate into fibre cells filled with cellulose – the primary component of plant cell walls – or vessel cells",
+              "anchor": "分化成纤维细胞或导管细胞"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+              "quote": "Together, these are the main structural components of wood.",
+              "anchor": "两者共同构成木材主要结构"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "second stage",
+          "sourceRole": "stem",
+          "targetText": "Then, they are exposed to chemical or genetic cues to make them differentiate into fibre cells filled with cellulose – the primary component of plant cell walls – or vessel cells, which help transport water and minerals through the tissue.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+          "relationType": "locationCue",
+          "targetCue": "Then",
+          "sourceZh": "第二阶段",
+          "targetCueZh": "然后",
+          "answerText": "differentiate into fibre cells filled with cellulose – the primary component of plant cell walls – or vessel cells",
+          "note": "题干 second stage 对应原文 Then。"
+        },
+        {
+          "sourceText": "Fibre cells and vessel cells",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "differentiate into fibre cells filled with cellulose – the primary component of plant cell walls – or vessel cells",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3",
+          "note": "选项沿用原文的 fibre cells 和 vessel cells：第二步让干细胞分化（differentiate into）成这两类细胞。原文用 or 是说每个细胞变成其中一种，[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:3|Together, these are the main]] 又把两类合起来说，所以这一阶段形成的就是这两种细胞，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:34": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "paragraph-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "读完第四段，概括这一段围绕培育木材讲了什么。",
+      "stemTranslationZh": "第四段主要讲了什么？",
+      "locateBy": "passage",
+      "locateFindZh": "[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4]]：抓住 Eventually 和 could，看培育木材将来能派上什么用场",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "珍稀木制品的前景",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Lab-grown wood will be expensive, but it can still compete with costly rare wood.",
+            "sourceEntity": "Lab-grown wood",
+            "optionText": "The prospects of rare wood products.",
+            "optionEntity": "rare wood products",
+            "explanation": "珍稀木材在这段只是被复制、被竞争的对象（rare species, costly rare wood），段落谈前景的主角是实验室培育的木材。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+              "quote": "it can still compete with costly rare wood",
+              "anchor": "与昂贵的珍稀木材竞争"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "日益严重的非法砍伐威胁",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "illegal logging",
+            "optionText": "illegal logging",
+            "matchType": "exact",
+            "relationNote": "illegal logging 只用来说明珍稀树种为什么受威胁，这段没讲非法砍伐越来越严重，讲的是培育木材能替代砍伐。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+              "quote": "rare species threatened by illegal logging",
+              "anchor": "受非法砍伐威胁的珍稀树种"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "培育木材的潜在价值",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+              "quote": "Eventually, the researchers aim to replicate (复制) wood from rare species threatened by illegal logging.",
+              "anchor": "复制珍稀树种"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+              "quote": "Clement says cultured wood could displace harmful logging through relatively small-scale production.",
+              "anchor": "可取代有害砍伐"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+              "quote": "it can still compete with costly rare wood",
+              "anchor": "能与珍稀木材竞争"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "实验室培育木材的缺点",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "Lab-grown wood will be expensive, but it can still compete with costly rare wood.",
+            "sourceHighlight": "will be expensive",
+            "optionText": "The disadvantages of lab-grown wood.",
+            "optionHighlight": "disadvantages",
+            "explanation": "价格高（expensive）是这段唯一提到的缺点，而且 but 后马上说它仍能和昂贵的珍稀木材竞争，重点落在它的用处上。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+              "quote": "Lab-grown wood will be expensive",
+              "anchor": "培育木材价格高"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "The potential value of cultured wood",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "cultured wood could displace harmful logging",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+          "note": "[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4]] 整段都在说培育木材将来能做什么：复制受非法砍伐威胁的珍稀树种（replicate），以小规模生产取代有害的砍伐（displace harmful logging），价格高也能和昂贵的珍稀木材竞争（compete）；选项的“潜在价值”把这几点都包了进去，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:35": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "结合前人失败的原因，理解细胞连接为什么是最关键的问题。",
+      "stemTranslationZh": "为什么 Fernando 把细胞连接称为“价值百万的问题”？",
+      "locateBy": "stem",
+      "locateFindZh": "往前一句看前人卡在哪里",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它让珍稀树种变得更加稀少",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "rare species",
+            "optionText": "rare tree species",
+            "matchType": "exact",
+            "relationNote": "rare species 出自 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4]]，是培育木材想保护的珍稀树种；细胞连接说的是材料本身的结构，原文没把它和树种多少联系起来。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:4",
+              "quote": "wood from rare species threatened by illegal logging",
+              "anchor": "受威胁的珍稀树种"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它影响研究要花多少钱",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Cell connection affects how much the research costs.",
+            "explanation": "million-dollar 在这里是“最关键”的意思，不是说研究要花一百万；原文也没说细胞连接会影响研究经费。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它改变真实木材的性能",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "were never able to produce material with the same mechanical properties as actual wood",
+            "sourceEntity": "material",
+            "optionText": "It changes the properties of actual wood.",
+            "optionEntity": "actual wood",
+            "explanation": "真实木材的性能是拿来比的标准（as actual wood）：要看的是培育出的材料能否达到它，细胞连接改变不了真木头本身。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5",
+              "quote": "were never able to produce material with the same mechanical properties as actual wood",
+              "anchor": "达不到真实木材的力学性能"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它决定这种材料有多像木头",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5",
+              "quote": "were never able to produce material with the same mechanical properties as actual wood",
+              "anchor": "前人做不出同等力学性能"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5",
+              "quote": "Clement declined to share how the cells connect or the mechanical properties of the resulting wood.",
+              "anchor": "连接方式与力学性能并提"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "the million-dollar question",
+          "sourceRole": "stem",
+          "targetText": "“The million-dollar question is whether the cells connect. Are they just sitting together or are they shaking hands?”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5",
+          "relationType": "locationCue",
+          "answerText": "were never able to produce material with the same mechanical properties as actual wood",
+          "bridgeZh": "前人失败就败在材料达不到真木头的性能",
+          "note": "题干 the million-dollar question 原词出现在原文。"
+        },
+        {
+          "sourceText": "It determines how wood-like the material is",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "were never able to produce material with the same mechanical properties as actual wood",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-d:5",
+          "note": "选项是推一步得来的：前人做出的类木材料始终达不到真木头的力学性能（the same mechanical properties），Fernando 紧接着把关键归到细胞是像握手一样连在一起，还是只挨着（shaking hands）；可见连没连上决定材料像不像真木头，选 D。"
+        }
+      ]
+    }
+  }
+}

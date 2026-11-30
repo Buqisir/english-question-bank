@@ -1,0 +1,1024 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices": {
+      "overview": "文章以分蛋糕为例介绍数学里的公平分配：两人分时用“我切，你选”就能做到谁也不羡慕谁；人数增多时更复杂，但按一套步骤仍能分得公平，从而避免争吵。",
+      "fullTranslationZh": "分蛋糕，小菜一碟\n\n从分享一份美味的零食到在国家之间分配资源，有一套公平分配东西的策略会让每个人都更开心。但如果要分的东西并不是完全相同、无从区分的物质，事情就复杂了。比如，顶上有樱桃的蛋糕块似乎更让人想要。幸运的是，数学提供了一些思路。\n\n在两方之间分东西时，你也许知道一条简单且在数学上最优的规则：我切，你选。由于切蛋糕的人不能先挑，他们就有动力把蛋糕切得公平。然后另一个人来挑，每个人都满意。这就带来了所谓的“无嫉妒分配”。双方谁都不能说自己更想要对方那一份。\n\n如果人更多呢？这更复杂，但借助几种所谓的公平分配算法，仍然可以做出无嫉妒的分配。\n\n假设亚历克斯、布莱克和克里斯要分一块蛋糕。亚历克斯把蛋糕切成三块，在他看来这三块价值相等。接着布莱克判断其中是否至少有两块他会满意。如果布莱克说是，就由克里斯先挑一块；布莱克接着挑，他很高兴能拿到自己看中的两块中的一块；最后轮到亚历克斯，哪一块他都满意。如果布莱克认为亚历克斯切得不公平，克里斯就看看是否有两块他愿意要。如果有，就由布莱克先挑，然后是克里斯，最后是亚历克斯。\n\n如果布莱克和克里斯都不认可亚历克斯最初的切法，那么一定至少有一块是他们俩都觉得不好的。这一块归亚历克斯。他仍然很高兴，因为他认为每一块都不错。剩下的两块重新合在一起，成为一块蛋糕，供布莱克和克里斯按“我切，你选”的规则来分。\n\n所以，无论分享的是什么，数学都能帮助避免争吵。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+          "sourceText": "If Blake says yes, Chris chooses a piece; Blake chooses next, pleased to get one of the two pieces he liked, followed by Alex, who would be satisfied with any of the pieces.",
+          "displayText": "If Blake says yes, Chris chooses a piece; Blake chooses next, pleased to get one of the two pieces he liked, followed by Alex, who would be satisfied with any of the pieces.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:39"
+          ],
+          "translationZh": "如果布莱克说是，就由克里斯先挑一块；布莱克接着挑，他很高兴能拿到自己看中的两块中的一块；最后轮到亚历克斯，哪一块他都满意。",
+          "analysisZh": "分号把两个分句隔开。前一个分句的主干是 Chris chooses a piece，If Blake says yes 是条件，管到整句。后一个分句的主干是 Blake chooses next；pleased to get one of the two pieces he liked 是形容词短语作状语，说明 Blake 挑时的心情，he liked 是省略关系词的定语从句，修饰 the two pieces；followed by Alex 是过去分词短语，交代接在 Blake 后面的是 Alex；who would be satisfied with any of the pieces 是非限制性定语从句，修饰 Alex。整句按挑选先后排出“克里斯—布莱克—亚历克斯”，第 39 题的答案用同样的 If yes 句式排出另一种先后。",
+          "underlineRanges": [
+            {
+              "start": 19,
+              "end": 40,
+              "quote": "Chris chooses a piece"
+            },
+            {
+              "start": 42,
+              "end": 60,
+              "quote": "Blake chooses next"
+            },
+            {
+              "start": 109,
+              "end": 125,
+              "quote": "followed by Alex"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+          "sourceText": "The remaining two pieces are back together to create one piece of cake for Blake and Chris to perform the rule “I cut, you choose” on.",
+          "displayText": "The remaining two pieces are back together to create one piece of cake for Blake and Chris to perform the rule “I cut, you choose” on.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:40"
+          ],
+          "translationZh": "剩下的两块重新合在一起，成为一块蛋糕，供布莱克和克里斯按“我切，你选”的规则来分。",
+          "analysisZh": "主干是 The remaining two pieces are back together，be back together 指重新合到一起。to create one piece of cake 是不定式，说明合起来的结果是一整块。for Blake and Chris to perform the rule “I cut, you choose” on 是“for + 人 + 不定式”作后置定语，修饰 one piece of cake：Blake and Chris 是不定式的逻辑主语，句末的 on 不能省，它的宾语就是被修饰的 one piece of cake，还原成 perform the rule on one piece of cake。",
+          "underlineRanges": [
+            {
+              "start": 25,
+              "end": 42,
+              "quote": "are back together"
+            },
+            {
+              "start": 71,
+              "end": 101,
+              "quote": "for Blake and Chris to perform"
+            },
+            {
+              "start": 131,
+              "end": 133,
+              "quote": "on"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "先提出东西有差别时难以公平分配，再讲两人分的“我切，你选”，接着用三个人的例子演示多人分法，最后总结数学能避免争吵。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:1",
+              "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2"
+            ],
+            "summary": "标题点出分蛋糕；首段说公平分配让人人满意，但东西各有差别时就难分，数学有办法。"
+          },
+          {
+            "unitId": "unit-2",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3"
+            ],
+            "summary": "两人分时用“我切，你选”，结果谁都不羡慕对方，这叫无嫉妒分配。"
+          },
+          {
+            "unitId": "unit-3",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4",
+              "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+              "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6"
+            ],
+            "summary": "人更多时也能做到无嫉妒分配：以三人为例，按谁认可切法分情况决定挑选先后，都不认可时再把两块合起来用两人规则。"
+          },
+          {
+            "unitId": "unit-4",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:7"
+            ],
+            "summary": "总结：无论分什么，数学都能帮助避免争吵。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "B": {
+          "target": 39,
+          "secondary": 40,
+          "kind": "shadow",
+          "shadowOf": "D",
+          "shared": [
+            "If"
+          ],
+          "text": "第 39 题空前 Chris 在看 \"if there are two pieces he would take\"，\"If not\" 像是接上了。但否定情形下一段 \"If both Blake and Chris reject\" 才讲，而且此时还没人拿走蛋糕，谈不上 \"the remaining pieces\"。放进第 40 题也接不上：空前 \"This piece goes to Alex.\" 不是判断，If not 无从承接。",
+          "quotes": [
+            "if there are two pieces he would take",
+            "If not",
+            "If both Blake and Chris reject",
+            "the remaining pieces",
+            "This piece goes to Alex."
+          ]
+        },
+        "C": {
+          "target": 40,
+          "secondary": 39,
+          "kind": "shadow",
+          "shadowOf": "D",
+          "shared": [
+            "pick"
+          ],
+          "text": "第 40 题段首有 \"both Blake and Chris\"，They 轮流挑像在分剩下的蛋糕。但空后 \"The remaining two pieces are back together\"，两块要先合起来再按 \"I cut, you choose\" 分，不是轮流挑。放进第 39 题也接不上：空前 Chris 在判断有没有两块想要，C 没交代判断结果。",
+          "quotes": [
+            "both Blake and Chris",
+            "They",
+            "The remaining two pieces are back together",
+            "I cut, you choose"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 8,
+              "quote": "分蛋糕，小菜一碟"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2"
+              ],
+              "start": 10,
+              "end": 119,
+              "quote": "从分享一份美味的零食到在国家之间分配资源，有一套公平分配东西的策略会让每个人都更开心。但如果要分的东西并不是完全相同、无从区分的物质，事情就复杂了。比如，顶上有樱桃的蛋糕块似乎更让人想要。幸运的是，数学提供了一些思路。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3"
+              ],
+              "start": 121,
+              "end": 233,
+              "quote": "在两方之间分东西时，你也许知道一条简单且在数学上最优的规则：我切，你选。由于切蛋糕的人不能先挑，他们就有动力把蛋糕切得公平。然后另一个人来挑，每个人都满意。这就带来了所谓的“无嫉妒分配”。双方谁都不能说自己更想要对方那一份。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4"
+              ],
+              "start": 235,
+              "end": 275,
+              "quote": "如果人更多呢？这更复杂，但借助几种所谓的公平分配算法，仍然可以做出无嫉妒的分配。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5"
+              ],
+              "start": 277,
+              "end": 464,
+              "quote": "假设亚历克斯、布莱克和克里斯要分一块蛋糕。亚历克斯把蛋糕切成三块，在他看来这三块价值相等。接着布莱克判断其中是否至少有两块他会满意。如果布莱克说是，就由克里斯先挑一块；布莱克接着挑，他很高兴能拿到自己看中的两块中的一块；最后轮到亚历克斯，哪一块他都满意。如果布莱克认为亚历克斯切得不公平，克里斯就看看是否有两块他愿意要。如果有，就由布莱克先挑，然后是克里斯，最后是亚历克斯。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6"
+              ],
+              "start": 466,
+              "end": 578,
+              "quote": "如果布莱克和克里斯都不认可亚历克斯最初的切法，那么一定至少有一块是他们俩都觉得不好的。这一块归亚历克斯。他仍然很高兴，因为他认为每一块都不错。剩下的两块重新合在一起，成为一块蛋糕，供布莱克和克里斯按“我切，你选”的规则来分。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:7"
+              ],
+              "start": 580,
+              "end": 603,
+              "quote": "所以，无论分享的是什么，数学都能帮助避免争吵。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+            "text": "From sharing a tasty snack to allocating (分配) resources between nations, having a strategy to divide things fairly will make everyone happier. But it gets complicated when things aren’t indistinguishable substances. For example, cake pieces with cherries on top seem more desirable. Luckily, maths has some ideas."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+            "text": "When splitting between two parties, you might know a simple and mathematically optimal (最优的) rule: I cut, you choose. Since the person cutting the cake doesn’t choose, they are motivated to cut the cake fairly. Then when the other person chooses, everyone is satisfied. This results in what is called an envy-free allocation. Neither participant can claim they would rather have the other person’s share."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4",
+            "text": "What if there are more people? It is more complicated, but still possible, to produce an envy-free allocation with several so-called fair-sharing algorithms."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+            "text": "Let’s say Alex, Blake and Chris are sharing a cake. Alex cuts the cake into three pieces, equal in value to him. Then Blake judges if there are at least two pieces he would be happy with. If Blake says yes, Chris chooses a piece; Blake chooses next, pleased to get one of the two pieces he liked, followed by Alex, who would be satisfied with any of the pieces. If Blake doesn’t think Alex’s split was fair, Chris looks to see if there are two pieces he would take. If yes, Blake picks first, then Chris, then Alex."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+            "text": "If both Blake and Chris reject Alex’s initial chop, then there must be at least one piece they both thought was no good. This piece goes to Alex. He is still happy, because he thought the pieces were all fine. The remaining two pieces are back together to create one piece of cake for Blake and Chris to perform the rule “I cut, you choose” on."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+                "start": 179,
+                "end": 214,
+                "quote": "aren’t indistinguishable substances"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+                "start": 46,
+                "end": 66,
+                "quote": "要分的东西并不是完全相同、无从区分的物质"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+                "start": 247,
+                "end": 268,
+                "quote": "everyone is satisfied"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+                "start": 277,
+                "end": 355,
+                "quote": "Neither participant can claim they would rather have the other person’s share."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+                "start": 71,
+                "end": 77,
+                "quote": "每个人都满意"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+                "start": 94,
+                "end": 112,
+                "quote": "双方谁都不能说自己更想要对方那一份。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+                "start": 0,
+                "end": 34,
+                "quote": "When splitting between two parties"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4",
+                "start": 7,
+                "end": 49,
+                "quote": "It is more complicated, but still possible"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+                "start": 0,
+                "end": 9,
+                "quote": "在两方之间分东西时"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4",
+                "start": 7,
+                "end": 11,
+                "quote": "这更复杂"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+                "start": 408,
+                "end": 465,
+                "quote": "Chris looks to see if there are two pieces he would take."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+                "start": 0,
+                "end": 50,
+                "quote": "If both Blake and Chris reject Alex’s initial chop"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+                "start": 144,
+                "end": 160,
+                "quote": "克里斯就看看是否有两块他愿意要。"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+                "start": 0,
+                "end": 22,
+                "quote": "如果布莱克和克里斯都不认可亚历克斯最初的切法"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+                "start": 121,
+                "end": 145,
+                "quote": "This piece goes to Alex."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+                "start": 90,
+                "end": 111,
+                "quote": "equal in value to him"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+                "start": 43,
+                "end": 52,
+                "quote": "这一块归亚历克斯。"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+                "start": 33,
+                "end": 44,
+                "quote": "在他看来这三块价值相等"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+                "start": 216,
+                "end": 282,
+                "quote": "For example, cake pieces with cherries on top seem more desirable."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+                "start": 74,
+                "end": 94,
+                "quote": "比如，顶上有樱桃的蛋糕块似乎更让人想要。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+                "start": 270,
+                "end": 325,
+                "quote": "This results in what is called an envy-free allocation."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+                "start": 78,
+                "end": 94,
+                "quote": "这就带来了所谓的“无嫉妒分配”。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4",
+                "start": 0,
+                "end": 30,
+                "quote": "What if there are more people?"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4",
+                "start": 0,
+                "end": 7,
+                "quote": "如果人更多呢？"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+                "start": 466,
+                "end": 515,
+                "quote": "If yes, Blake picks first, then Chris, then Alex."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+                "start": 160,
+                "end": 187,
+                "quote": "如果有，就由布莱克先挑，然后是克里斯，最后是亚历克斯。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+                "start": 146,
+                "end": 209,
+                "quote": "He is still happy, because he thought the pieces were all fine."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+                "start": 52,
+                "end": 71,
+                "quote": "他仍然很高兴，因为他认为每一块都不错。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:39"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+                "start": 188,
+                "end": 361,
+                "quote": "If Blake says yes, Chris chooses a piece; Blake chooses next, pleased to get one of the two pieces he liked, followed by Alex, who would be satisfied with any of the pieces."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+                "start": 66,
+                "end": 127,
+                "quote": "如果布莱克说是，就由克里斯先挑一块；布莱克接着挑，他很高兴能拿到自己看中的两块中的一块；最后轮到亚历克斯，哪一块他都满意。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:40"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+                "start": 153,
+                "end": 287,
+                "quote": "The remaining two pieces are back together to create one piece of cake for Blake and Chris to perform the rule “I cut, you choose” on."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+                "start": 71,
+                "end": 112,
+                "quote": "剩下的两块重新合在一起，成为一块蛋糕，供布莱克和克里斯按“我切，你选”的规则来分。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:36": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "divide things fairly",
+        "a tasty snack",
+        "it gets complicated",
+        "indistinguishable substances"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+        "beforeQuote": "But it gets complicated when things aren’t indistinguishable substances.",
+        "afterQuote": "Luckily, maths has some ideas."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "For example",
+          "signalSide": "option",
+          "targetText": "things aren’t indistinguishable substances",
+          "relation": "For example 引出例子，证明空前“东西并非毫无差别”这句抽象的话。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "aren’t indistinguishable substances",
+          "signalSide": "context-before",
+          "targetText": "cake pieces with cherries on top",
+          "relation": "空前说要分的东西各有不同，等着一个具体的不同之处。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "cherries on top",
+          "signalSide": "option",
+          "targetText": "aren’t indistinguishable substances",
+          "relation": "有的蛋糕块上有樱桃，就是“各块不一样”的具体样子。"
+        }
+      ],
+      "lock": [
+        "aren’t indistinguishable",
+        "For example"
+      ],
+      "find": {
+        "text": "空前 \"aren’t indistinguishable substances\" 是抽象说法，等着一个例子；只有 \"For example\" 开头的 G 举出各块不一样的蛋糕。",
+        "quotes": [
+          "aren’t indistinguishable substances",
+          "For example"
+        ]
+      },
+      "explain": "空前只笼统地说东西有差别就难分，这句拿樱桃蛋糕给出看得见的差别，也扣住标题的分蛋糕；空后 Luckily 再转到数学的办法。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "things aren’t indistinguishable substances",
+            "optionSide": "cake pieces with cherries on top seem more desirable",
+            "relation": "有樱桃的那块更招人想要，说明各块并不等值，正是“难分”的原因。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "空前只笼统地说东西有差别就难分，这句拿樱桃蛋糕给出看得见的差别，也扣住标题的分蛋糕；空后 Luckily 再转到数学的办法。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:37": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "I cut, you choose",
+        "everyone is satisfied",
+        "Neither participant",
+        "the other person’s share"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:3",
+        "beforeQuote": "Then when the other person chooses, everyone is satisfied.",
+        "afterQuote": "Neither participant can claim they would rather have the other person’s share."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "This",
+          "signalSide": "option",
+          "targetText": "everyone is satisfied",
+          "relation": "This 指空前“我切你选”之后双方都满意的结果。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "everyone is satisfied",
+          "signalSide": "context-before",
+          "targetText": "This",
+          "relation": "空前的结果给 This 提供所指。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "envy-free",
+          "signalSide": "option",
+          "targetText": "rather have the other person’s share",
+          "relation": "envy-free 是“不羡慕别人”，空后正是在解释这个词。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "rather have the other person’s share",
+          "signalSide": "context-after",
+          "targetText": "envy-free allocation",
+          "relation": "谁都不想要对方那份，就是没有嫉妒。"
+        }
+      ],
+      "lock": [
+        "everyone is satisfied",
+        "envy-free",
+        "rather have the other person’s share"
+      ],
+      "find": {
+        "text": "空后 \"rather have the other person’s share\" 在解释一个说法，只有 E 给出 \"envy-free\"；E 的 This 正指空前 \"everyone is satisfied\"。",
+        "quotes": [
+          "rather have the other person’s share",
+          "envy-free",
+          "everyone is satisfied"
+        ]
+      },
+      "explain": "空前讲完“我切你选”让双方都满意，这句给这种结果起了名字；空后用谁都不想换对方那份来解释它，下一段还要接着用这个说法。",
+      "distractors": [
+        {
+          "label": "F",
+          "text": "空前 \"everyone is satisfied\" 和 \"still happy\" 意思相近，但 still 要前面有人吃了亏，这里双方都满意；空后 \"Neither participant\" 讲的是双方，不是一个 He。",
+          "quotes": [
+            "everyone is satisfied",
+            "still happy",
+            "Neither participant"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "everyone is satisfied",
+            "optionSide": "This results in",
+            "relation": "This 承接双方都满意，results in 把它引向一个名称。"
+          },
+          {
+            "contextSide": "Neither participant can claim they would rather have the other person’s share",
+            "optionSide": "envy-free allocation",
+            "relation": "空后的话就是对 envy-free 的解释。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "空前讲完“我切你选”让双方都满意，这句给这种结果起了名字；空后用谁都不想换对方那份来解释它，下一段还要接着用这个说法。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "F",
+          "reason": "空前 \"everyone is satisfied\" 和 \"still happy\" 意思相近，但 still 要前面有人吃了亏，这里双方都满意；空后 \"Neither participant\" 讲的是双方，不是一个 He。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:38": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:38",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [],
+      "topicClues": [
+        "two parties",
+        "more complicated",
+        "still possible",
+        "fair-sharing algorithms"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:4",
+        "beforeQuote": "",
+        "afterQuote": "It is more complicated, but still possible, to produce an envy-free allocation"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "more people",
+          "signalSide": "option",
+          "targetText": "two parties",
+          "relation": "上一段只讲两方，more people 把人数往上推。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "two parties",
+          "signalSide": "context-before",
+          "targetText": "more people",
+          "relation": "两方的情形已讲完，等着引出人更多的情形。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "It is more complicated, but still possible",
+          "signalSide": "context-after",
+          "targetText": "What if there are more people?",
+          "relation": "空后先答“更难但能做到”，回应 What if 提出的设问。"
+        }
+      ],
+      "lock": [
+        "more people",
+        "more complicated"
+      ],
+      "find": {
+        "text": "上一段讲 \"two parties\"；空后 \"It is more complicated, but still possible\" 是在回答一个设问，只有 A 问人更多时怎么办。",
+        "quotes": [
+          "two parties",
+          "It is more complicated, but still possible"
+        ]
+      },
+      "explain": "这句用设问把话题从两个人推到多人，空后先答“更难但能做到”，下一段再请 Alex、Blake、Chris 三个人演示。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "two parties",
+            "optionSide": "more people",
+            "relation": "人数从两方增加到多人。"
+          },
+          {
+            "contextSide": "It is more complicated, but still possible",
+            "optionSide": "What if",
+            "relation": "空后的判断正面回答这个设问。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "这句用设问把话题从两个人推到多人，空后先答“更难但能做到”，下一段再请 Alex、Blake、Chris 三个人演示。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:39": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:39",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "If Blake says yes",
+        "Chris chooses a piece",
+        "Blake chooses next",
+        "followed by Alex",
+        "two pieces he would take"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:5",
+        "beforeQuote": "If Blake doesn’t think Alex’s split was fair, Chris looks to see if there are two pieces he would take.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "If yes",
+          "signalSide": "option",
+          "targetText": "if there are two pieces he would take",
+          "relation": "If yes 接 Chris 的判断，交代判断为“是”时怎么挑。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "looks to see if there are two pieces he would take",
+          "signalSide": "context-before",
+          "targetText": "If yes",
+          "relation": "空前是一个“有没有”的判断，要接判断结果。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "If both Blake and Chris reject",
+          "signalSide": "context-after",
+          "targetText": "If yes",
+          "relation": "下一段专讲两人都不认可的情形，所以这里只剩“是”的情形。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Blake picks first",
+          "signalSide": "option",
+          "targetText": "Chris chooses a piece; Blake chooses next",
+          "relation": "和前面 Blake 说是时的挑选先后平行，换成 Blake 先挑。"
+        }
+      ],
+      "lock": [
+        "two pieces he would take",
+        "If yes"
+      ],
+      "find": {
+        "text": "空前 Chris 在看 \"if there are two pieces he would take\"，要接判断结果；下一段 \"If both Blake and Chris reject\" 已讲否定情形，这里只能是 \"If yes\"。",
+        "quotes": [
+          "if there are two pieces he would take",
+          "If both Blake and Chris reject",
+          "If yes"
+        ]
+      },
+      "explain": "本段先讲 Blake 认可时谁先挑，再讲他不认可就换 Chris 来判断；这句补上 Chris 认可时的挑选先后，和前面 If Blake says yes 那句平行。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Chris looks to see if there are two pieces he would take",
+            "optionSide": "If yes",
+            "relation": "If yes 承接 Chris 的判断。"
+          },
+          {
+            "contextSide": "If Blake says yes, Chris chooses a piece; Blake chooses next",
+            "optionSide": "Blake picks first, then Chris, then Alex",
+            "relation": "两种情形都排出三人挑选的先后，句式平行。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "本段先讲 Blake 认可时谁先挑，再讲他不认可就换 Chris 来判断；这句补上 Chris 认可时的挑选先后，和前面 If Blake says yes 那句平行。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "B",
+          "reason": "第 39 题空前 Chris 在看 \"if there are two pieces he would take\"，\"If not\" 像是接上了。但否定情形下一段 \"If both Blake and Chris reject\" 才讲，而且此时还没人拿走蛋糕，谈不上 \"the remaining pieces\"。放进第 40 题也接不上：空前 \"This piece goes to Alex.\" 不是判断，If not 无从承接。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:40": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "reject Alex’s initial chop",
+        "no good",
+        "This piece goes to Alex",
+        "The remaining two pieces"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:6",
+        "beforeQuote": "This piece goes to Alex.",
+        "afterQuote": "The remaining two pieces are back together"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "He",
+          "signalSide": "option",
+          "targetText": "Alex",
+          "relation": "He 指空前刚拿到那块蛋糕的 Alex。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "goes to Alex",
+          "signalSide": "context-before",
+          "targetText": "He",
+          "relation": "空前的 Alex 给 He 提供所指。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "the pieces were all fine",
+          "signalSide": "option",
+          "targetText": "no good",
+          "relation": "别人嫌“no good”的那块，在 Alex 眼里也不差。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "no good",
+          "signalSide": "context-before",
+          "targetText": "still happy",
+          "relation": "那块被两人都嫌弃，引出 Alex 是否吃亏的问题。"
+        }
+      ],
+      "lock": [
+        "goes to Alex",
+        "He is still happy"
+      ],
+      "find": {
+        "text": "空前 \"This piece goes to Alex\" 把别人不要的那块给了 Alex，F 的 \"He is still happy\" 接着说他不亏，He 只能指 Alex。",
+        "quotes": [
+          "This piece goes to Alex",
+          "He is still happy"
+        ]
+      },
+      "explain": "被两人嫌弃的那块给了 Alex，读者会担心他吃亏；这句说明他切出的三块在他看来一样好，拿哪块都满意，之后再讲剩下两块怎么分。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "This piece goes to Alex",
+            "optionSide": "He is still happy",
+            "relation": "He 指 Alex，交代他拿到这块后的感受。"
+          },
+          {
+            "contextSide": "at least one piece they both thought was no good",
+            "optionSide": "he thought the pieces were all fine",
+            "relation": "别人嫌弃的那块，在切的人看来也不差。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "被两人嫌弃的那块给了 Alex，读者会担心他吃亏；这句说明他切出的三块在他看来一样好，拿哪块都满意，之后再讲剩下两块怎么分。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "C",
+          "reason": "第 40 题段首有 \"both Blake and Chris\"，They 轮流挑像在分剩下的蛋糕。但空后 \"The remaining two pieces are back together\"，两块要先合起来再按 \"I cut, you choose\" 分，不是轮流挑。放进第 39 题也接不上：空前 Chris 在判断有没有两块想要，C 没交代判断结果。"
+        }
+      ]
+    }
+  }
+}

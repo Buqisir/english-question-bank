@@ -1,0 +1,1095 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill": {
+      "overview": "Concertgebouw 音乐厅主厅推出学习专场，学生在现场古典音乐中备考。文章介绍活动现场和门票，学生穆德讲自己的感受，神经学家认为舒缓音乐能让人进入心流状态。",
+      "fullTranslationZh": "Concertgebouw 音乐厅主厅的座位上坐满了正在准备即将到来的考试的学生，古典音乐回荡在大厅里。学生们不理会台上的音乐家，并不是失礼。他们本来就是来学习的——音乐的用意是帮助他们，而不是让他们分心。\n这些学习专场自2023年推出以来一直大受欢迎。在最近的一场活动中，音乐家们演奏了德国作曲家约翰·帕赫贝尔的《D大调卡农》。乐声充满了整个空间，这里的天花板和墙壁装饰着精美的画作和金色的细节。音乐家们演奏时，更多学生走进了音乐厅，有些人除了电脑和书，还端着咖啡。告示牌上写着场馆免费无线网络的密码。一场活动的门票只要2.5欧元。\n音乐帮助21岁的穆德专心完成学位课题。她说，音乐，再加上身处一个与平时学习的地方不同的环境，让她能同时享受学习和音乐，而不会感到分心。\n“这里环境非常安静，音乐也很好听、很安静，”穆德说，“所以这有助于我集中注意力。”\n神经学家巴斯·布洛姆教授说：“这并非对所有人都适用。我认为这方面还没有得到充分研究，但我觉得舒缓的音乐能营造一种心流状态。当你进入心流状态，就能一直做下去，而且效率极高。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:grammar:p3-music",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:3",
+          "sourceText": "She said that the music, combined with just being somewhere different from __62__ she usually studies, helped her enjoy learning and music at the same time __63__ feeling distracted.",
+          "displayText": "She said that the music, combined with just being somewhere different from where she usually studies, helped her enjoy learning and music at the same time without feeling distracted.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:62",
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:63"
+          ],
+          "translationZh": "她说，音乐，再加上身处一个与平时学习的地方不同的环境，让她能同时享受学习和音乐，而不会感到分心。",
+          "analysisZh": "主干是 She said that…（她说……），that 引导宾语从句。从句的主语是 the music，谓语是 helped her enjoy…（帮她享受……），enjoy 后面并列了两个宾语 learning 和 music。插在主语和谓语之间的 combined with… 是过去分词短语，补充说明音乐“加上”换个地方学习这一条件一起起了作用；其中 from 的宾语是 where 引导的从句。without feeling distracted 说明她享受时的状态。",
+          "underlineRanges": [
+            {
+              "start": 14,
+              "end": 23,
+              "quote": "the music"
+            },
+            {
+              "start": 102,
+              "end": 137,
+              "quote": "helped her enjoy learning and music"
+            },
+            {
+              "start": 25,
+              "end": 100,
+              "quote": "combined with just being somewhere different from where she usually studies"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:grammar:p2-wander",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+          "sourceText": "As the musicians played, more students wandered into the concert hall, some __60__ (hold) cups of coffee along with their computers and books.",
+          "displayText": "As the musicians played, more students wandered into the concert hall, some holding cups of coffee along with their computers and books.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:60"
+          ],
+          "translationZh": "音乐家们演奏时，更多学生走进了音乐厅，有些人除了电脑和书，还端着咖啡。",
+          "analysisZh": "主干是 more students wandered into the concert hall（更多学生走进音乐厅）。句首 As the musicians played 是时间状语从句，交代学生进来的时间。逗号后的 some holding cups of coffee 有自己的逻辑主语 some（一部分学生），补充说明这些学生进来时的样子；along with 表示“连同”，把咖啡和电脑、书放在一起。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 23,
+              "quote": "As the musicians played"
+            },
+            {
+              "start": 25,
+              "end": 69,
+              "quote": "more students wandered into the concert hall"
+            },
+            {
+              "start": 71,
+              "end": 98,
+              "quote": "some holding cups of coffee"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:grammar:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 103,
+              "quote": "Concertgebouw 音乐厅主厅的座位上坐满了正在准备即将到来的考试的学生，古典音乐回荡在大厅里。学生们不理会台上的音乐家，并不是失礼。他们本来就是来学习的——音乐的用意是帮助他们，而不是让他们分心。"
+            },
+            {
+              "paragraphId": "translation-paragraph:grammar:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2"
+              ],
+              "start": 104,
+              "end": 267,
+              "quote": "这些学习专场自2023年推出以来一直大受欢迎。在最近的一场活动中，音乐家们演奏了德国作曲家约翰·帕赫贝尔的《D大调卡农》。乐声充满了整个空间，这里的天花板和墙壁装饰着精美的画作和金色的细节。音乐家们演奏时，更多学生走进了音乐厅，有些人除了电脑和书，还端着咖啡。告示牌上写着场馆免费无线网络的密码。一场活动的门票只要2.5欧元。"
+            },
+            {
+              "paragraphId": "translation-paragraph:grammar:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:3"
+              ],
+              "start": 268,
+              "end": 335,
+              "quote": "音乐帮助21岁的穆德专心完成学位课题。她说，音乐，再加上身处一个与平时学习的地方不同的环境，让她能同时享受学习和音乐，而不会感到分心。"
+            },
+            {
+              "paragraphId": "translation-paragraph:grammar:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:4"
+              ],
+              "start": 336,
+              "end": 377,
+              "quote": "“这里环境非常安静，音乐也很好听、很安静，”穆德说，“所以这有助于我集中注意力。”"
+            },
+            {
+              "paragraphId": "translation-paragraph:grammar:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:5"
+              ],
+              "start": 378,
+              "end": 464,
+              "quote": "神经学家巴斯·布洛姆教授说：“这并非对所有人都适用。我认为这方面还没有得到充分研究，但我觉得舒缓的音乐能营造一种心流状态。当你进入心流状态，就能一直做下去，而且效率极高。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:grammar:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:1",
+            "text": "The seats of the Concertgebouw’s main auditorium are occupied by students preparing for upcoming exams as classical music fills the hall. The students aren’t being rude by ignoring the musicians on stage. They’re meant to be studying – and the music is intended to assist rather than distract them."
+          },
+          {
+            "textId": "completed:grammar:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+            "text": "The study sessions have been a hit ever since their launch in 2023. During a recent session, musicians played German composer Johann Pachelbel’s Canon in D. The sounds filled a space whose ceiling and walls are decorated with elegant paintings and golden details. As the musicians played, more students wandered into the concert hall, some holding cups of coffee along with their computers and books. Signs advertise the password of the venue’s free WiFi network. A ticket for the session is just 2.50 euros."
+          },
+          {
+            "textId": "completed:grammar:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:3",
+            "text": "The music helped 21-year-old Mulder focus on a project for her degree. She said that the music, combined with just being somewhere different from where she usually studies, helped her enjoy learning and music at the same time without feeling distracted."
+          },
+          {
+            "textId": "completed:grammar:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:5",
+            "text": "Professor Bas Bloem, a neurologist, says: “It is not a one-size-fits-all. I don’t think it’s been well researched, but I think the calming music creates a state of flow. When you reach a state of flow, you can go on endlessly and be enormously productive.”"
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:1",
+                "start": 0,
+                "end": 9,
+                "quote": "The seats"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:1",
+                "start": 65,
+                "end": 76,
+                "quote": "by students"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:1",
+                "start": 125,
+                "end": 139,
+                "quote": "fills the hall"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:1",
+                "start": 20,
+                "end": 23,
+                "quote": "座位上"
+              },
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:1",
+                "start": 45,
+                "end": 51,
+                "quote": "回荡在大厅里"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:56",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:1",
+                "start": 49,
+                "end": 61,
+                "quote": "are occupied"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:1",
+                "start": 23,
+                "end": 26,
+                "quote": "坐满了"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:1",
+                "start": 243,
+                "end": 264,
+                "quote": "the music is intended"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:1",
+                "start": 281,
+                "end": 306,
+                "quote": "rather than distract them"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:1",
+                "start": 83,
+                "end": 89,
+                "quote": "音乐的用意是"
+              },
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:1",
+                "start": 94,
+                "end": 102,
+                "quote": "而不是让他们分心"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:57",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:1",
+                "start": 262,
+                "end": 271,
+                "quote": "to assist"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:1",
+                "start": 89,
+                "end": 91,
+                "quote": "帮助"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 0,
+                "end": 28,
+                "quote": "The study sessions have been"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 36,
+                "end": 71,
+                "quote": "hit ever since their launch in 2023"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:2",
+                "start": 6,
+                "end": 22,
+                "quote": "自2023年推出以来一直大受欢迎"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:58",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 29,
+                "end": 30,
+                "quote": "a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:2",
+                "start": 18,
+                "end": 22,
+                "quote": "大受欢迎"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 180,
+                "end": 187,
+                "quote": "a space"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 195,
+                "end": 226,
+                "quote": "ceiling and walls are decorated"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:2",
+                "start": 74,
+                "end": 83,
+                "quote": "天花板和墙壁装饰着"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:59",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 183,
+                "end": 188,
+                "quote": "whose"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:2",
+                "start": 71,
+                "end": 74,
+                "quote": "这里的"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 295,
+                "end": 339,
+                "quote": "more students wandered into the concert hall"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 360,
+                "end": 374,
+                "quote": "cups of coffee"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:2",
+                "start": 103,
+                "end": 113,
+                "quote": "更多学生走进了音乐厅"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:60",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 340,
+                "end": 347,
+                "quote": "holding"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:2",
+                "start": 125,
+                "end": 127,
+                "quote": "端着"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 427,
+                "end": 449,
+                "quote": "advertise the password"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:2",
+                "start": 133,
+                "end": 147,
+                "quote": "上写着场馆免费无线网络的密码"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:61",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 401,
+                "end": 406,
+                "quote": "Signs"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:2",
+                "start": 130,
+                "end": 133,
+                "quote": "告示牌"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:3",
+                "start": 121,
+                "end": 145,
+                "quote": "somewhere different from"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:3",
+                "start": 153,
+                "end": 172,
+                "quote": "she usually studies"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:3",
+                "start": 32,
+                "end": 45,
+                "quote": "与平时学习的地方不同的环境"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:62",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:3",
+                "start": 146,
+                "end": 151,
+                "quote": "where"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:3",
+                "start": 33,
+                "end": 40,
+                "quote": "平时学习的地方"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:3",
+                "start": 234,
+                "end": 252,
+                "quote": "feeling distracted"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:3",
+                "start": 0,
+                "end": 41,
+                "quote": "The music helped 21-year-old Mulder focus"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:3",
+                "start": 62,
+                "end": 66,
+                "quote": "感到分心"
+              },
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:3",
+                "start": 0,
+                "end": 18,
+                "quote": "音乐帮助21岁的穆德专心完成学位课题"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:63",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:3",
+                "start": 226,
+                "end": 233,
+                "quote": "without"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:3",
+                "start": 59,
+                "end": 62,
+                "quote": "而不会"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:5",
+                "start": 112,
+                "end": 122,
+                "quote": "researched"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:5",
+                "start": 32,
+                "end": 41,
+                "quote": "还没有得到充分研究"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:64",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:5",
+                "start": 98,
+                "end": 102,
+                "quote": "well"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:5",
+                "start": 37,
+                "end": 39,
+                "quote": "充分"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:5",
+                "start": 239,
+                "end": 252,
+                "quote": "be enormously"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:5",
+                "start": 211,
+                "end": 234,
+                "quote": "you can go on endlessly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:5",
+                "start": 70,
+                "end": 77,
+                "quote": "就能一直做下去"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:65",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:5",
+                "start": 244,
+                "end": 254,
+                "quote": "productive"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:5",
+                "start": 80,
+                "end": 84,
+                "quote": "效率极高"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:grammar:p3-music",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:62",
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:63"
+            ],
+            "selectedSentenceId": "sentence:grammar:p3-music",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:3",
+                "start": 71,
+                "end": 253,
+                "quote": "She said that the music, combined with just being somewhere different from where she usually studies, helped her enjoy learning and music at the same time without feeling distracted."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:3",
+                "start": 19,
+                "end": 67,
+                "quote": "她说，音乐，再加上身处一个与平时学习的地方不同的环境，让她能同时享受学习和音乐，而不会感到分心。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:grammar:p2-wander",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:60"
+            ],
+            "selectedSentenceId": "sentence:grammar:p2-wander",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:grammar-fill:2",
+                "start": 264,
+                "end": 400,
+                "quote": "As the musicians played, more students wandered into the concert hall, some holding cups of coffee along with their computers and books."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation-paragraph:grammar:2",
+                "start": 95,
+                "end": 130,
+                "quote": "音乐家们演奏时，更多学生走进了音乐厅，有些人除了电脑和书，还端着咖啡。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:56": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "occupy",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "are occupied",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-stable-description",
+        "features": []
+      },
+      "reason": "空格作主语“座位”（The seats）的谓语。座位是被学生占用的，用被动；文章描述的是学习专场的现场情形，与后面的“充满”（fills）同为一般现在时，主语是复数，所以填（are occupied）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "The seats",
+          "signalSide": "passage",
+          "relation": "主语“座位”是复数，谓语用复数形式（are）。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "by students",
+          "signalSide": "passage",
+          "relation": "由学生占用，说明座位是动作的承受者，用被动。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "fills the hall",
+          "signalSide": "passage",
+          "relation": "同一场景里的另一个动作用一般现在时，时态一致。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:57": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:57",
+      "blankNo": 57,
+      "blankType": "given",
+      "hint": "assist",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to assist",
+      "role": "subject-complement",
+      "similarityProfile": {
+        "route": "subject-complement-general-passive",
+        "features": []
+      },
+      "reason": "空格接在“被打算”（is intended）后面，作主语补足语，说明音乐被安排来做什么。主动说法“打算让某物做某事”（intend sth to do）变成被动后仍接不定式，所以填（to assist）；后面的（rather than distract）与它对照。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "is intended",
+          "signalSide": "passage",
+          "relation": "被动结构“被打算”（be intended）后接不定式，说明主语的用途。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "rather than distract them",
+          "signalSide": "passage",
+          "relation": "而不是让他们分心，与帮助他们形成对照。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:58": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:58",
+      "blankNo": 58,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "answer": "a",
+      "role": null,
+      "similarityProfile": {
+        "route": "indefinite-identity-category",
+        "features": [
+          "fixed-indefinite-phrase",
+          "a-consonant-sound"
+        ]
+      },
+      "reason": "空格限定单数可数名词“热门”（hit），作现在完成时的表语。说学习专场是“一项大受欢迎的活动”，属于归类，用不定冠词；（hit）以辅音音素开头，所以填（a）。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "hit",
+          "signalSide": "passage",
+          "relation": "单数可数名词前需要限定词，“是一大热门”（be a hit）表示大受欢迎。"
+        },
+        {
+          "type": "subject",
+          "signalText": "The study sessions",
+          "signalSide": "passage",
+          "relation": "主语学习专场被归为一种受欢迎的事物。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:59": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:59",
+      "blankNo": 59,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "whose",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-possessive",
+        "features": [
+          "thing",
+          "restrictive"
+        ]
+      },
+      "reason": "空格引导定语从句修饰先行词“空间”（a space），从句主干“天花板和墙壁被装饰”（ceiling and walls are decorated）已经完整，缺的是“这个空间的”这一所属关系，所以用（whose）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "a space",
+          "signalSide": "passage",
+          "relation": "先行词是空间，天花板和墙壁属于这个空间。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "ceiling and walls are decorated",
+          "signalSide": "passage",
+          "relation": "从句主谓齐全，只缺修饰天花板和墙壁的所属词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:60": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "hold",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "holding",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-active",
+        "features": []
+      },
+      "reason": "逗号前句子已完整，空格与前面的（some）一起补充说明进来的学生，作伴随状语：（some）指一部分学生，他们自己端着咖啡，是主动关系，与“走进来”（wandered into）同时发生，所以用现在分词（holding）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "some",
+          "signalSide": "passage",
+          "relation": "一部分学生是端咖啡这个动作的发出者，主动关系。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "more students wandered into the concert hall",
+          "signalSide": "passage",
+          "relation": "句子主干已完整，后面的结构只作补充说明。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:61": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "sign",
+      "facetKey": "grammar-fill.given.noun.number",
+      "answer": "Signs",
+      "role": null,
+      "similarityProfile": {
+        "route": "sentence-number-agreement",
+        "features": []
+      },
+      "reason": "空格作句子的主语，谓语“告示”（advertise）是一般现在时却没有加（-s），主语只能是复数，所以用复数（Signs），位于句首要大写。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "advertise the password",
+          "signalSide": "passage",
+          "relation": "谓语没有第三人称单数形式，说明主语是复数。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:62": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:62",
+      "blankNo": 62,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+      "answer": "where",
+      "role": null,
+      "similarityProfile": {
+        "route": "when-where-why-how",
+        "features": [
+          "object-clause"
+        ]
+      },
+      "reason": "空格引导的从句作介词（from）的宾语，比较的是“这个地方”和“她平时学习的地方”。从句（she usually studies）主谓齐全，缺的是地点，所以用（where），意为“她平时学习的地方”。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "different from",
+          "signalSide": "passage",
+          "relation": "介词（from）后需要宾语，这里由一个从句充当。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "she usually studies",
+          "signalSide": "passage",
+          "relation": "从句不缺主语和宾语，缺的是学习的地点。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:63": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:63",
+      "blankNo": 63,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "without",
+      "role": null,
+      "similarityProfile": {
+        "route": "contextual-relation",
+        "features": []
+      },
+      "reason": "空格把动名词短语“感到分心”（feeling distracted）接到“享受学习和音乐”上，说明是在什么状态下享受。动名词前要用介词，音乐是帮她专注的，意思是“没有分心”，所以填（without）。",
+      "evidence": [
+        {
+          "type": "collocation",
+          "signalText": "feeling distracted",
+          "signalSide": "passage",
+          "relation": "动名词作介词宾语，空格要一个介词。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "helped her enjoy learning and music",
+          "signalSide": "passage",
+          "relation": "享受学习和音乐的同时没有分心，与音乐帮助专注一致。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:64": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "good",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+      "answer": "well",
+      "role": null,
+      "similarityProfile": {
+        "route": "modify-predicate",
+        "features": []
+      },
+      "reason": "空格修饰被动谓语（has been researched）中的“研究”（researched），说明研究得是否充分，要用副词；（good）的副词是（well）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "researched",
+          "signalSide": "passage",
+          "relation": "修饰动词过去分词，用副词。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "it’s been",
+          "signalSide": "passage",
+          "relation": "缩写（it’s been）即（it has been），与“研究”（researched）构成现在完成时的被动。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:65": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "produce",
+      "facetKey": "grammar-fill.given.conversion.verb-to-adjective",
+      "answer": "productive",
+      "role": null,
+      "similarityProfile": {
+        "route": "true-derived-adjective",
+        "features": []
+      },
+      "reason": "空格作系动词（be）的表语，前面有副词（enormously）修饰，要用形容词；（produce）的形容词是（productive），意为“效率高的”。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "be enormously",
+          "signalSide": "passage",
+          "relation": "系动词后作表语，又受副词修饰，需要形容词。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "you can go on endlessly",
+          "signalSide": "passage",
+          "relation": "与一直做下去并列，都说进入心流后的状态。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1936 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:cloze": {
+      "overview": "冈恩发视频开玩笑说要在两只拉布拉多背上卖广告位，没想到收到上千条请求。账号走红后，个人、小商家和大品牌纷纷投放；文章分析这种自然有趣的广告为何能打动人。",
+      "fullTranslationZh": "这本来只是个玩笑。\n\n道森·冈恩发布了一段视频，视频里他的两只拉布拉多寻回犬斯廷克和宾克背上用胶带粘着纸片。冈恩在画外音中说：“我们有广告位出售。斯廷克每个位置20美元，宾克15美元。”配文写着：“有兴趣的请私信。”令冈恩意外的是，他收到了一千多条请求。“我滚屏都看不完，”冈恩对《华盛顿邮报》说。\n\n冈恩的账号“太可爱拉布拉多”起初只是一个创意出口，用来发布他的狗做各种可爱事情的大量视频。后来，随着冈恩的粉丝越来越多，赚钱的机会也多了起来。有些买家只是个人或小商家，他们发布生日祝福和喊话。大品牌也加入了进来。\n\n“显然，这些狗很受人喜爱，”缤客网的劳拉·凯说，缤客网是第一个在这两只狗身上投放广告的大品牌。“我们也想成为其中的一部分。”\n\n“这是一项有趣的服务，”冈恩说，他还补充道，狗打滚把广告弄坏时，人们一般并不介意。\n\n冈恩的广告远非常规广告，让人感觉自然、搞笑，还有点出人意料。对一些公司来说，这种方式恰到好处。在一个人们不断被推销的世界里，很难找到真正打动人心的东西。这些广告让人感觉不像是人们想跳过的内容。即使知道这些是品牌广告，人们还是选择与之互动。\n\n“也许有一天，人们会说看腻了拉布拉多身上的广告，”冈恩说。但在那之前，他正乐在其中。",
+      "mainLine": {
+        "theme": {
+          "text": "人们天天被广告包围，自然有趣、不像推销的内容才能真正打动人（truly breaks through）。",
+          "quote": "truly breaks through"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:1",
+            "text": "开篇点明这件事起初只是个玩笑。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2",
+            "text": "冈恩发视频假装在狗背上卖广告位，意外收到上千条请求。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+            "text": "账号粉丝变多，个人、小商家和大品牌陆续来买广告。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:4",
+            "text": "首个投放的大品牌说狗招人喜爱，自己也想参与。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:5",
+            "text": "冈恩说这服务好玩，广告被狗弄坏客户也不介意。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+            "text": "作者分析：这种广告不像常规广告，人们明知是广告也愿意看。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:7",
+            "text": "冈恩坦言热度或会消退，但眼下仍乐在其中。"
+          }
+        ],
+        "emotion": "随手开玩笑→意外走红→乐在其中"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:cloze:p6-world",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+          "sourceText": "In a world where people are __52__ marketed to, it is rare to find something that truly breaks through.",
+          "displayText": "In a world where people are constantly marketed to, it is rare to find something that truly breaks through.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:52"
+          ],
+          "translationZh": "在一个人们不断被推销的世界里，很难找到真正打动人心的东西。",
+          "analysisZh": "主干是 it is rare to find something（很难找到某样东西），it 是形式主语，真正的主语是后面的不定式 to find something。that truly breaks through 修饰 something，说明是“真正打动人的东西”。句首 In a world 是状语，where 引导的从句修饰 world，交代人们一直被推销的处境，正是这个处境让打动人的东西显得难得。",
+          "underlineRanges": [
+            {
+              "start": 52,
+              "end": 80,
+              "quote": "it is rare to find something"
+            },
+            {
+              "start": 81,
+              "end": 106,
+              "quote": "that truly breaks through"
+            },
+            {
+              "start": 11,
+              "end": 50,
+              "quote": "where people are constantly marketed to"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:cloze:p3-following",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+          "sourceText": "Eventually, as Gunn’s __44__ grew, so did the opportunities to make money.",
+          "displayText": "Eventually, as Gunn’s following grew, so did the opportunities to make money.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:44"
+          ],
+          "translationZh": "后来，随着冈恩的粉丝越来越多，赚钱的机会也多了起来。",
+          "analysisZh": "主干是倒装的 so did the opportunities（机会也一样），so 加助动词放在主语前，表示“……也是如此”，did 替代前面的 grew，意思是机会也增多了。as 引导的从句表示“随着”，说明粉丝增长和机会增多同步发生。to make money 修饰 opportunities，说明是赚钱的机会。",
+          "underlineRanges": [
+            {
+              "start": 12,
+              "end": 36,
+              "quote": "as Gunn’s following grew"
+            },
+            {
+              "start": 38,
+              "end": 62,
+              "quote": "so did the opportunities"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:1"
+              ],
+              "start": 0,
+              "end": 9,
+              "quote": "这本来只是个玩笑。"
+            },
+            {
+              "paragraphId": "translation-paragraph:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2"
+              ],
+              "start": 11,
+              "end": 149,
+              "quote": "道森·冈恩发布了一段视频，视频里他的两只拉布拉多寻回犬斯廷克和宾克背上用胶带粘着纸片。冈恩在画外音中说：“我们有广告位出售。斯廷克每个位置20美元，宾克15美元。”配文写着：“有兴趣的请私信。”令冈恩意外的是，他收到了一千多条请求。“我滚屏都看不完，”冈恩对《华盛顿邮报》说。"
+            },
+            {
+              "paragraphId": "translation-paragraph:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3"
+              ],
+              "start": 151,
+              "end": 257,
+              "quote": "冈恩的账号“太可爱拉布拉多”起初只是一个创意出口，用来发布他的狗做各种可爱事情的大量视频。后来，随着冈恩的粉丝越来越多，赚钱的机会也多了起来。有些买家只是个人或小商家，他们发布生日祝福和喊话。大品牌也加入了进来。"
+            },
+            {
+              "paragraphId": "translation-paragraph:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:4"
+              ],
+              "start": 259,
+              "end": 321,
+              "quote": "“显然，这些狗很受人喜爱，”缤客网的劳拉·凯说，缤客网是第一个在这两只狗身上投放广告的大品牌。“我们也想成为其中的一部分。”"
+            },
+            {
+              "paragraphId": "translation-paragraph:cloze:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:5"
+              ],
+              "start": 323,
+              "end": 364,
+              "quote": "“这是一项有趣的服务，”冈恩说，他还补充道，狗打滚把广告弄坏时，人们一般并不介意。"
+            },
+            {
+              "paragraphId": "translation-paragraph:cloze:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6"
+              ],
+              "start": 366,
+              "end": 485,
+              "quote": "冈恩的广告远非常规广告，让人感觉自然、搞笑，还有点出人意料。对一些公司来说，这种方式恰到好处。在一个人们不断被推销的世界里，很难找到真正打动人心的东西。这些广告让人感觉不像是人们想跳过的内容。即使知道这些是品牌广告，人们还是选择与之互动。"
+            },
+            {
+              "paragraphId": "translation-paragraph:cloze:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:7"
+              ],
+              "start": 487,
+              "end": 529,
+              "quote": "“也许有一天，人们会说看腻了拉布拉多身上的广告，”冈恩说。但在那之前，他正乐在其中。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:cloze:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2",
+            "text": "Dawson Gunn posted a video of his two Labrador retrievers (寻回犬), Stink and Bink, with pieces of paper taped to their backs. In the video, Gunn says in a voice-over: “We have ad space available. Stink is $20 per spot, Bink $15.” The caption reads, “Dm if ur interested.” To Gunn’s surprise, he received over a thousand requests. “I can’t even scroll (滚屏) to see them all,” Gunn told The Washington Post."
+          },
+          {
+            "textId": "completed:cloze:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+            "text": "Gunn’s account, Too Cute Labs, started as a creative outlet for the many videos of his dogs doing adorable things. Eventually, as Gunn’s following grew, so did the opportunities to make money. Some buyers are just individuals or small businesses. They share birthday wishes and shout-outs. Larger brands are also getting in on the action."
+          },
+          {
+            "textId": "completed:cloze:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:4",
+            "text": "“Clearly, these dogs are loved,” said Laura Kaye of Booking.com, the first large brand to advertise on the dogs.“And we wanted to be a part of that.”"
+          },
+          {
+            "textId": "completed:cloze:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:5",
+            "text": "“This is a fun service,” Gunn said, adding that people generally don’t mind when their ads are destroyed by the dogs rolling over."
+          },
+          {
+            "textId": "completed:cloze:6",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+            "text": "Far from typical ads, Gunn’s advertisements feel organic, silly and a little unpredictable. For some companies, that approach feels just right. In a world where people are constantly marketed to, it is rare to find something that truly breaks through. These ads did not feel like content people wanted to skip. They chose to engage with the ads, even knowing they were branded."
+          },
+          {
+            "textId": "completed:cloze:7",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:7",
+            "text": "“One day, people may say they’re sick of seeing ads on Labs,” Gunn said. But until then, he is enjoying the ride."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2",
+                "start": 86,
+                "end": 101,
+                "quote": "pieces of paper"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2",
+                "start": 109,
+                "end": 123,
+                "quote": "to their backs"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:2",
+                "start": 33,
+                "end": 42,
+                "quote": "背上用胶带粘着纸片"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:41",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2",
+                "start": 102,
+                "end": 107,
+                "quote": "taped"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:2",
+                "start": 35,
+                "end": 40,
+                "quote": "用胶带粘着"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2",
+                "start": 205,
+                "end": 217,
+                "quote": "$20 per spot"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:2",
+                "start": 65,
+                "end": 73,
+                "quote": "每个位置20美元"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:42",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2",
+                "start": 177,
+                "end": 182,
+                "quote": "space"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:2",
+                "start": 56,
+                "end": 59,
+                "quote": "广告位"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2",
+                "start": 250,
+                "end": 269,
+                "quote": "Dm if ur interested"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2",
+                "start": 342,
+                "end": 369,
+                "quote": "scroll (滚屏) to see them all"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:2",
+                "start": 88,
+                "end": 95,
+                "quote": "有兴趣的请私信"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:2",
+                "start": 117,
+                "end": 124,
+                "quote": "我滚屏都看不完"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:43",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:2",
+                "start": 318,
+                "end": 326,
+                "quote": "requests"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:2",
+                "start": 113,
+                "end": 115,
+                "quote": "请求"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+                "start": 0,
+                "end": 14,
+                "quote": "Gunn’s account"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+                "start": 150,
+                "end": 188,
+                "quote": "so did the opportunities to make money"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:3",
+                "start": 60,
+                "end": 70,
+                "quote": "赚钱的机会也多了起来"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:44",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+                "start": 137,
+                "end": 146,
+                "quote": "following"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:3",
+                "start": 53,
+                "end": 55,
+                "quote": "粉丝"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+                "start": 221,
+                "end": 237,
+                "quote": "small businesses"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+                "start": 250,
+                "end": 265,
+                "quote": "birthday wishes"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:3",
+                "start": 80,
+                "end": 83,
+                "quote": "小商家"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:3",
+                "start": 88,
+                "end": 92,
+                "quote": "生日祝福"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:45",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+                "start": 214,
+                "end": 225,
+                "quote": "individuals"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:3",
+                "start": 77,
+                "end": 79,
+                "quote": "个人"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+                "start": 282,
+                "end": 304,
+                "quote": "Larger brands are also"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:4",
+                "start": 66,
+                "end": 112,
+                "quote": "the first large brand to advertise on the dogs"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:3",
+                "start": 96,
+                "end": 99,
+                "quote": "大品牌"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:4",
+                "start": 28,
+                "end": 46,
+                "quote": "第一个在这两只狗身上投放广告的大品牌"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:46",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+                "start": 313,
+                "end": 326,
+                "quote": "getting in on"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:3",
+                "start": 100,
+                "end": 105,
+                "quote": "加入了进来"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:4",
+                "start": 114,
+                "end": 135,
+                "quote": "And we wanted to be a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:4",
+                "start": 48,
+                "end": 60,
+                "quote": "我们也想成为其中的一部分"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:47",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:4",
+                "start": 25,
+                "end": 30,
+                "quote": "loved"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:4",
+                "start": 8,
+                "end": 12,
+                "quote": "受人喜爱"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:4",
+                "start": 143,
+                "end": 150,
+                "quote": "of that"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:4",
+                "start": 54,
+                "end": 60,
+                "quote": "其中的一部分"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:48",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:4",
+                "start": 135,
+                "end": 139,
+                "quote": "part"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:4",
+                "start": 57,
+                "end": 60,
+                "quote": "一部分"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:5",
+                "start": 9,
+                "end": 22,
+                "quote": "a fun service"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:5",
+                "start": 97,
+                "end": 131,
+                "quote": "destroyed by the dogs rolling over"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:5",
+                "start": 22,
+                "end": 31,
+                "quote": "狗打滚把广告弄坏时"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:49",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:5",
+                "start": 71,
+                "end": 75,
+                "quote": "mind"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:5",
+                "start": 38,
+                "end": 40,
+                "quote": "介意"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 7,
+                "end": 18,
+                "quote": "typical ads"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 47,
+                "end": 88,
+                "quote": "organic, silly and a little unpredictable"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 12,
+                "end": 29,
+                "quote": "让人感觉自然、搞笑，还有点出人意料"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:50",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 0,
+                "end": 8,
+                "quote": "Far from"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 5,
+                "end": 7,
+                "quote": "远非"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 225,
+                "end": 245,
+                "quote": "truly breaks through"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 66,
+                "end": 75,
+                "quote": "真正打动人心的东西"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:51",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 137,
+                "end": 142,
+                "quote": "right"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 42,
+                "end": 46,
+                "quote": "恰到好处"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 191,
+                "end": 245,
+                "quote": "it is rare to find something that truly breaks through"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 62,
+                "end": 75,
+                "quote": "很难找到真正打动人心的东西"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:52",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 172,
+                "end": 182,
+                "quote": "constantly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 52,
+                "end": 54,
+                "quote": "不断"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 313,
+                "end": 341,
+                "quote": "chose to engage with the ads"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 112,
+                "end": 118,
+                "quote": "选择与之互动"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:53",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 305,
+                "end": 309,
+                "quote": "skip"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 90,
+                "end": 92,
+                "quote": "跳过"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 343,
+                "end": 355,
+                "quote": "even knowing"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+                "start": 282,
+                "end": 295,
+                "quote": "Larger brands"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 96,
+                "end": 107,
+                "quote": "即使知道这些是品牌广告"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:54",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 369,
+                "end": 376,
+                "quote": "branded"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 103,
+                "end": 107,
+                "quote": "品牌广告"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-ninth:55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:7",
+                "start": 75,
+                "end": 114,
+                "quote": "But until then, he is enjoying the ride"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:7",
+                "start": 29,
+                "end": 41,
+                "quote": "但在那之前，他正乐在其中"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-ninth:55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:55",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:7",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:7",
+                "start": 33,
+                "end": 37,
+                "quote": "sick"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:7",
+                "start": 11,
+                "end": 13,
+                "quote": "看腻"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:cloze:p6-world",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:52"
+            ],
+            "selectedSentenceId": "sentence:cloze:p6-world",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:6",
+                "start": 144,
+                "end": 251,
+                "quote": "In a world where people are constantly marketed to, it is rare to find something that truly breaks through."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:6",
+                "start": 47,
+                "end": 76,
+                "quote": "在一个人们不断被推销的世界里，很难找到真正打动人心的东西。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:cloze:p3-following",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:44"
+            ],
+            "selectedSentenceId": "sentence:cloze:p3-following",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+                "start": 115,
+                "end": 192,
+                "quote": "Eventually, as Gunn’s following grew, so did the opportunities to make money."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation-paragraph:cloze:3",
+                "start": 45,
+                "end": 71,
+                "quote": "后来，随着冈恩的粉丝越来越多，赚钱的机会也多了起来。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "随手开玩笑→意外走红→乐在其中"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:41": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "detail",
+      "context": "纸片要固定在狗背上才能当广告牌，这里要一个“粘贴”类的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "纸片（pieces of paper）和到背上（to their backs）搭在一起，只能是把纸贴在狗背上。",
+        "quotes": [
+          "pieces of paper",
+          "to their backs"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "用胶带粘贴",
+        "reason": "纸片要固定在狗背上才能当广告牌，这里要一个“粘贴”类的动作。动词看搭配：纸片（pieces of paper）和到背上（to their backs）搭在一起，只能是把纸贴在狗背上。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "related",
+          "meaning": "与……有关；纸片和狗背（to their backs）之间是贴在上面的位置关系，谈不上相关。",
+          "quote": "to their backs"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "lost",
+          "meaning": "丢失的；纸片就在狗背上（to their backs）当广告位展示，并没有丢。",
+          "quote": "to their backs"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "delivered",
+          "meaning": "被递送；纸片是固定在狗背上（to their backs）给人看的，不是寄送到狗那里。",
+          "quote": "to their backs"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "pieces of paper",
+          "signalSide": "context-before",
+          "targetText": "pieces of paper taped to their backs",
+          "relation": "纸片要贴在狗背上，才能充当后文出售的广告位。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:42": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:42",
+      "blankNo": 42,
+      "pos": "noun",
+      "role": "main",
+      "context": "玩笑的核心：冈恩假装狗背上有可以出售的广告位置。",
+      "find": {
+        "check": "echo",
+        "text": "紧接着按位置报价（$20 per spot），可见广告（ad）后面要的是一个个可卖的位置。",
+        "quotes": [
+          "$20 per spot"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "空间",
+        "meaning": "广告位",
+        "reason": "玩笑的核心：冈恩假装狗背上有可以出售的广告位置。名词看复现：紧接着按位置报价（$20 per spot），可见广告（ad）后面要的是一个个可卖的位置。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "content",
+          "meaning": "内容；冈恩报的是每个位置的价钱（per spot），卖的是地方，不是广告内容。",
+          "quote": "per spot"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "blockers",
+          "meaning": "广告拦截器；屏蔽广告的工具不是拿来卖的，冈恩是在按位置（per spot）出售广告。",
+          "quote": "per spot"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "agencies",
+          "meaning": "广告代理机构；那是广告公司，冈恩报价的却是狗身上的每个位置（per spot）。",
+          "quote": "per spot"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "per spot",
+          "signalSide": "context-after",
+          "targetText": "Stink is $20 per spot",
+          "relation": "按位置报价，与“广告位”前后呼应。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "available",
+          "signalSide": "context-after",
+          "targetText": "ad space available",
+          "relation": "可供出售的（available）修饰的是广告位。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:43": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:43",
+      "blankNo": 43,
+      "pos": "noun",
+      "role": "main",
+      "context": "玩笑发出后的意外结果：大量想买广告位的人找上门来。",
+      "find": {
+        "check": "echo",
+        "text": "配文说有兴趣就私信（Dm if ur interested），收到的正是这类私信，多到连滚屏都翻不完（I can’t even scroll）。",
+        "quotes": [
+          "Dm if ur interested",
+          "I can’t even scroll"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "请求",
+        "meaning": "想买广告的私信",
+        "reason": "玩笑发出后的意外结果：大量想买广告位的人找上门来。名词看复现：配文说有兴趣就私信（Dm if ur interested），收到的正是这类私信，多到连滚屏都翻不完（I can’t even scroll）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "videos",
+          "meaning": "视频；配文让有兴趣的人私信（Dm if ur interested），回过来的是消息，不是别人拍的视频。",
+          "quote": "Dm if ur interested"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "dollars",
+          "meaning": "美元；冈恩说连滚屏都翻不完（I can’t even scroll），能滚屏翻看的是消息，不是钱。",
+          "quote": "I can’t even scroll"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "gifts",
+          "meaning": "礼物；对方是回应私信邀约（Dm if ur interested）来谈买广告，不是给狗送礼物。",
+          "quote": "Dm if ur interested"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "received over a thousand",
+          "signalSide": "context-before",
+          "relation": "收到一千多条，接的是可数的消息类名词。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "Dm if ur interested",
+          "signalSide": "context-before",
+          "relation": "邀请有兴趣的人私信，收到的就是这些买广告的请求。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:44": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:44",
+      "blankNo": 44,
+      "pos": "noun",
+      "role": "main",
+      "context": "账号走红的过程：关注的人多了，赚钱机会才跟着变多。",
+      "find": {
+        "check": "collocation",
+        "text": "账号（Gunn’s account）发狗的视频，增长（grew）后又带来赚钱机会（opportunities to make money），增长的是关注者。",
+        "quotes": [
+          "Gunn’s account",
+          "grew",
+          "opportunities to make money"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "追随者",
+        "meaning": "账号的粉丝",
+        "reason": "账号走红的过程：关注的人多了，赚钱机会才跟着变多。名词看搭配：账号（Gunn’s account）发狗的视频，增长（grew）后又带来赚钱机会（opportunities to make money），增长的是关注者。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "interest",
+          "meaning": "兴趣；冈恩自己的兴趣变浓，不会让赚钱机会（opportunities to make money）跟着增多。",
+          "quote": "opportunities to make money"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "age",
+          "meaning": "年龄；冈恩年龄增长和赚钱机会（opportunities to make money）增多扯不上关系。",
+          "quote": "opportunities to make money"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "collection",
+          "meaning": "收藏；账号（Gunn’s account）发的是狗的视频，能带来生意的是看视频的人，不是收藏品。",
+          "quote": "Gunn’s account"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "grew",
+          "signalSide": "context-after",
+          "targetText": "Gunn’s following grew",
+          "relation": "账号的粉丝增长，是社交媒体上的常见说法。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "so did the opportunities to make money",
+          "signalSide": "context-after",
+          "relation": "“……也一样”把粉丝增长和赚钱机会增多连在一起。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:45": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:45",
+      "blankNo": 45,
+      "pos": "noun",
+      "role": "detail",
+      "context": "和小商家并列的另一类买家，指普通的私人买主。",
+      "find": {
+        "check": "collocation",
+        "text": "和小商家（small businesses）用“或”并列，后句又说他们发生日祝福（birthday wishes），是私人买主。",
+        "quotes": [
+          "small businesses",
+          "birthday wishes"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "个人",
+        "reason": "和小商家并列的另一类买家，指普通的私人买主。名词看搭配：和小商家（small businesses）用“或”并列，后句又说他们发生日祝福（birthday wishes），是私人买主。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "employees",
+          "meaning": "员工；这些买家发的是生日祝福（birthday wishes）这类私事，不是替公司办事的雇员。",
+          "quote": "birthday wishes"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "charities",
+          "meaning": "慈善机构；买家发的是生日祝福和喊话（birthday wishes and shout-outs），不是做公益宣传。",
+          "quote": "birthday wishes and shout-outs"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "officials",
+          "meaning": "官员；买家发的是生日祝福（birthday wishes）这类私事，与官员身份无关。",
+          "quote": "birthday wishes"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "or small businesses",
+          "signalSide": "context-after",
+          "relation": "与小商家并列，说的是规模最小的一类买家。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "birthday wishes",
+          "signalSide": "context-after",
+          "relation": "发生日祝福属于私人用途，买家是个人。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:46": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:46",
+      "blankNo": 46,
+      "pos": "phrase",
+      "role": "main",
+      "context": "买家的范围扩大：连大品牌也参与到这桩生意里来。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "“也”（also）表示大品牌（Larger brands）像前面的个人和小商家一样，加入了买广告这件事（the action）。",
+        "quotes": [
+          "Larger brands",
+          "also",
+          "the action"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "参与",
+        "meaning": "加入买广告的行列",
+        "reason": "买家的范围扩大：连大品牌也参与到这桩生意里来。词组看语境义：“也”（also）表示大品牌（Larger brands）像前面的个人和小商家一样，加入了买广告这件事（the action）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "coming up with",
+          "meaning": "想出；后文说首个大品牌在狗身上投放广告（advertise on the dogs），是来买广告位，不是想出主意。",
+          "quote": "advertise on the dogs"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "going back to",
+          "meaning": "回到；后文说缤客网是第一个投放的大品牌（the first large brand），此前没参与过，谈不上回到。",
+          "quote": "the first large brand"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "running away from",
+          "meaning": "逃离；后文缤客网主动在狗身上投放广告（advertise on the dogs），并没有躲开这桩生意。",
+          "quote": "advertise on the dogs"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the action",
+          "signalSide": "context-after",
+          "targetText": "getting in on the action",
+          "relation": "参与到这件热门的事情中，宾语是正在进行的生意。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "in",
+          "signalSide": "option",
+          "targetText": "getting in on",
+          "relation": "进入（in）表示加入进来，正对应大品牌也开始买广告。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:47": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:47",
+      "blankNo": 47,
+      "pos": "verb",
+      "role": "detail",
+      "context": "品牌说明想参与的理由：这两只狗很招人喜欢。",
+      "find": {
+        "check": "affect",
+        "text": "后句说品牌也想成为其中一部分（we wanted to be a），想加入的只能是人们对狗的喜爱。",
+        "quotes": [
+          "we wanted to be a"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "喜爱",
+        "reason": "品牌说明想参与的理由：这两只狗很招人喜欢。动词看情感：后句说品牌也想成为其中一部分（we wanted to be a），想加入的只能是人们对狗的喜爱。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "examined",
+          "meaning": "被检查；品牌想加入（we wanted to be a）的是大家对狗的喜爱，狗被检查不会吸引品牌。",
+          "quote": "we wanted to be a"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "protected",
+          "meaning": "被保护；品牌看中的是狗的人气，想成为其中一部分（we wanted to be a），受保护不是可加入的事。",
+          "quote": "we wanted to be a"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "trained",
+          "meaning": "训练有素的；下段说狗打滚会弄坏广告（rolling over），品牌看中的不是训练。",
+          "quote": "rolling over"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "these dogs are",
+          "signalSide": "context-before",
+          "targetText": "these dogs are loved",
+          "relation": "狗是被人喜爱的一方，用被动形式。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "we wanted to be a",
+          "signalSide": "context-after",
+          "relation": "品牌想加入，说明前面是正面的事。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:48": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:48",
+      "blankNo": 48,
+      "pos": "noun",
+      "role": "detail",
+      "context": "品牌想加入到大家喜爱这两只狗的热潮里，成为其中一员。",
+      "find": {
+        "check": "collocation",
+        "text": "前后搭成“成为其中一部分”，“其中”（of that）指前句人们对这些狗（these dogs are）的喜爱。",
+        "quotes": [
+          "of that",
+          "these dogs are"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "部分",
+        "meaning": "其中的一员",
+        "reason": "品牌想加入到大家喜爱这两只狗的热潮里，成为其中一员。名词看搭配：前后搭成“成为其中一部分”，“其中”（of that）指前句人们对这些狗（these dogs are）的喜爱。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "family",
+          "meaning": "家庭；品牌并不是要做狗的家人，“其中”（of that）指的是大家喜爱这两只狗这件事。",
+          "quote": "of that"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "model",
+          "meaning": "模范；品牌说想（we wanted to be）加入进来，不是要给这份喜爱当榜样。",
+          "quote": "we wanted to be"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "reminder",
+          "meaning": "提醒物；品牌是想加入（we wanted to be）大家喜爱狗的热潮，不是要提醒谁什么。",
+          "quote": "we wanted to be"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "of that",
+          "signalSide": "context-after",
+          "targetText": "be a part of that",
+          "relation": "成为其中一部分，“其中”指前句这些狗受人喜爱。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:49": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:49",
+      "blankNo": 49,
+      "pos": "verb",
+      "role": "detail",
+      "context": "广告被狗打滚弄坏，客户的态度是不在乎。",
+      "find": {
+        "check": "affect",
+        "text": "冈恩先说这是有趣的服务（a fun service），广告被弄坏（destroyed）人们也只当好玩，不介意。",
+        "quotes": [
+          "a fun service",
+          "destroyed"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "介意",
+        "reason": "广告被狗打滚弄坏，客户的态度是不在乎。动词看情感：冈恩先说这是有趣的服务（a fun service），广告被弄坏（destroyed）人们也只当好玩，不介意。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "know",
+          "meaning": "知道；广告被狗打滚弄坏（destroyed by the dogs rolling over）就拍在视频里，客户不会不知道。",
+          "quote": "destroyed by the dogs rolling over"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "suspect",
+          "meaning": "怀疑；广告被弄坏（destroyed）是明摆着的事，谈不上怀疑。",
+          "quote": "destroyed"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "recall",
+          "meaning": "回想起；冈恩说的是广告被弄坏（destroyed）当下客户的态度，与能否记起无关。",
+          "quote": "destroyed"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "when their ads are destroyed",
+          "signalSide": "context-after",
+          "relation": "介意的对象是广告被弄坏这件事。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "a fun service",
+          "signalSide": "context-before",
+          "relation": "服务有趣，客户自然不计较广告被弄坏。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:50": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:50",
+      "blankNo": 50,
+      "pos": "phrase",
+      "role": "main",
+      "context": "作者开始分析：冈恩的广告和常规广告完全不同。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "后面用自然、搞笑、有点难料（organic, silly and a little unpredictable）形容它，与常规广告（typical ads）正相反。",
+        "quotes": [
+          "organic, silly and a little unpredictable",
+          "typical ads"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "远非",
+        "meaning": "和……截然不同",
+        "reason": "作者开始分析：冈恩的广告和常规广告完全不同。词组看语境义：后面用自然、搞笑、有点难料（organic, silly and a little unpredictable）形容它，与常规广告（typical ads）正相反。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "Along with",
+          "meaning": "和……一起；后面说它自然、搞笑（organic, silly），是拿它和常规广告作对比，不是并列。",
+          "quote": "organic, silly"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "Thanks to",
+          "meaning": "多亏；常规广告（typical ads）并不是冈恩的广告显得自然的原因。",
+          "quote": "typical ads"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "Instead of",
+          "meaning": "代替；这里没有谈谁取代谁，而是说冈恩的广告给人的感觉（feel organic）和常规广告不同。",
+          "quote": "feel organic"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "typical ads",
+          "signalSide": "context-after",
+          "targetText": "Far from typical ads",
+          "relation": "远非常规广告，引出冈恩广告与众不同的特点。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "organic, silly and a little unpredictable",
+          "signalSide": "context-after",
+          "relation": "这些特点都和常规广告相反。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:51": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:51",
+      "blankNo": 51,
+      "pos": "adjective",
+      "role": "main",
+      "context": "一些公司对这种不按常理的做法的评价，应是肯定的。",
+      "find": {
+        "check": "affect",
+        "text": "“正”（just）加强语气；后句说这种广告难得地真正打动人（truly breaks through），公司是认可的。",
+        "quotes": [
+          "truly breaks through"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "合适的",
+        "meaning": "恰到好处",
+        "reason": "一些公司对这种不按常理的做法的评价，应是肯定的。形容词看情感：“正”（just）加强语气；后句说这种广告难得地真正打动人（truly breaks through），公司是认可的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "strange",
+          "meaning": "奇怪的；后文说这种广告真正打动了人（truly breaks through），公司是认可它，不是觉得怪。",
+          "quote": "truly breaks through"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "random",
+          "meaning": "随意的；前句已说广告有点难料（a little unpredictable），这里是公司的评价，后文的打动人表明是肯定。",
+          "quote": "a little unpredictable"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "formal",
+          "meaning": "正式的；前面说这种广告搞笑（silly），和正式正好相反。",
+          "quote": "silly"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "feels just",
+          "signalSide": "context-before",
+          "targetText": "feels just right",
+          "relation": "感觉正合适，“正”（just）强调恰好。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "truly breaks through",
+          "signalSide": "context-after",
+          "relation": "后文肯定这种广告能打动人，所以公司的评价是正面的。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:52": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:52",
+      "blankNo": 52,
+      "pos": "adverb",
+      "role": "detail",
+      "context": "说明人们长期所处的状态：无时无刻不在被推销。",
+      "find": {
+        "check": "direction",
+        "text": "主句说很难找到（it is rare to find）真正打动人的东西，前提是人们一直被广告包围。",
+        "quotes": [
+          "it is rare to find"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "不断地",
+        "reason": "说明人们长期所处的状态：无时无刻不在被推销。副词看走向：主句说很难找到（it is rare to find）真正打动人的东西，前提是人们一直被广告包围。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "immediately",
+          "meaning": "立即；“在一个……的世界里”（In a world where）说的是长期环境，不是某一刻马上被推销。",
+          "quote": "In a world where"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "suddenly",
+          "meaning": "突然；“在一个……的世界里”（In a world where）说的是常态，不是突然出现的情况。",
+          "quote": "In a world where"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "eventually",
+          "meaning": "最终；正因为一直被推销，才难得遇到打动人的东西（it is rare to find），推销不是最后才来的结果。",
+          "quote": "it is rare to find"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "marketed to",
+          "signalSide": "context-after",
+          "targetText": "constantly marketed to",
+          "relation": "修饰被推销这一动作，说明推销从不间断。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "it is rare to find",
+          "signalSide": "context-after",
+          "relation": "广告无处不在，才使打动人的东西显得难得。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adverb.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:53": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:53",
+      "blankNo": 53,
+      "pos": "verb",
+      "role": "main",
+      "context": "这些广告不像一般广告那样让人想躲开，人们愿意看。",
+      "find": {
+        "check": "echo",
+        "text": "下一句说人们主动选择与广告互动（chose to engage with the ads），反过来就是不想跳过。",
+        "quotes": [
+          "chose to engage with the ads"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "跳过",
+        "reason": "这些广告不像一般广告那样让人想躲开，人们愿意看。动词看复现：下一句说人们主动选择与广告互动（chose to engage with the ads），反过来就是不想跳过。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "change",
+          "meaning": "改变；下句说人们主动和广告互动（chose to engage），对比的是看不看，不是改不改。",
+          "quote": "chose to engage"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "share",
+          "meaning": "分享；不想分享和下句主动互动（chose to engage）意思相冲，而这里要的是常规广告让人想躲的反应。",
+          "quote": "chose to engage"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "create",
+          "meaning": "创作；广告是冈恩做的，人们是观看者，下句说他们选择互动（chose to engage），不是创作。",
+          "quote": "chose to engage"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "content people wanted to",
+          "signalSide": "context-before",
+          "targetText": "content people wanted to skip",
+          "relation": "动作的对象是广告内容，人们通常想跳过。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "chose to engage with the ads",
+          "signalSide": "context-after",
+          "relation": "主动互动与“跳过”意思相反，前后对照。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:54": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:54",
+      "blankNo": 54,
+      "pos": "adjective",
+      "role": "main",
+      "context": "人们明知这些内容是商业广告，仍主动参与。",
+      "find": {
+        "check": "echo",
+        "text": "前文买家里有大品牌（Larger brands），“即使知道”（even knowing）表示明知是商业推广也照样互动。",
+        "quotes": [
+          "Larger brands",
+          "even knowing"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "有品牌标识的",
+        "meaning": "商业推广的",
+        "reason": "人们明知这些内容是商业广告，仍主动参与。形容词看复现：前文买家里有大品牌（Larger brands），“即使知道”（even knowing）表示明知是商业推广也照样互动。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "reliable",
+          "meaning": "可靠的；“即使知道”（even knowing）后面应是会让人想回避的事实，广告可靠不会让人犹豫是否互动。",
+          "quote": "even knowing"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "amusing",
+          "meaning": "好笑的；广告好笑正是人们愿意看的原因，用不着即使知道（even knowing）来让步。",
+          "quote": "even knowing"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "expensive",
+          "meaning": "昂贵的；广告贵不贵是品牌花钱的事，与观众是否愿意互动（engage with the ads）无关。",
+          "quote": "engage with the ads"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "even knowing they were",
+          "signalSide": "context-before",
+          "targetText": "even knowing they were branded",
+          "relation": "即使知道这些广告是品牌推广，人们仍然互动。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "even knowing",
+          "signalSide": "context-before",
+          "relation": "让步：通常会让人回避的事实，也没挡住人们。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:55": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-ninth:55",
+      "blankNo": 55,
+      "pos": "adjective",
+      "role": "main",
+      "context": "冈恩预想将来人们可能看腻狗身上的广告，是负面的态度。",
+      "find": {
+        "check": "affect",
+        "text": "后句转折（But until then）说眼下他还在享受（enjoying the ride），前面设想的是将来人们不想再看。",
+        "quotes": [
+          "But until then",
+          "enjoying the ride"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "厌倦的",
+        "reason": "冈恩预想将来人们可能看腻狗身上的广告，是负面的态度。形容词看情感：后句转折（But until then）说眼下他还在享受（enjoying the ride），前面设想的是将来人们不想再看。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "fond",
+          "meaning": "喜爱的；“但在那之前”（But until then）说享受只到那天为止，那天的情况应是负面的，喜爱接不上。",
+          "quote": "But until then"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "afraid",
+          "meaning": "害怕的；看狗背上的广告不会让人害怕，转折后的享受（enjoying the ride）对应的是热度消退。",
+          "quote": "enjoying the ride"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "capable",
+          "meaning": "有能力的；能看到广告接不上转折（But until then）引出的眼下还在享受。",
+          "quote": "But until then"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "of seeing ads",
+          "signalSide": "context-after",
+          "targetText": "sick of seeing ads",
+          "relation": "厌倦做某事，后接看广告。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "But until then",
+          "signalSide": "context-after",
+          "relation": "转折说明前面是将来可能出现的负面情况。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    }
+  }
+}

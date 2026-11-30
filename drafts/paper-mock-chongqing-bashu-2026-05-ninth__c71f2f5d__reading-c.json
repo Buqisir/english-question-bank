@@ -1,0 +1,824 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c": {
+      "overview": "文章介绍网上兴起的“新情绪”词语：人们为应对变化的世界造出新词描述细腻的感受；心理学研究认为情绪由文化塑造，而用具体的词描述感受对人有益。",
+      "fullTranslationZh": "你有没有感受过“velvetmist”？它是一种“复杂而微妙的情绪，带来安慰和一种轻柔的漂浮感”。如果你没感受过，那也不奇怪。一位名叫 Noahjeadie 的网络论坛用户用聊天机器人生成了这个词，还附带了如何营造这种感觉的建议。研究人员说，网上出现了越来越多表示这类“新情绪”的词语，描述着感受的新维度和新侧面。但大多数新情绪并不是聊天机器人造出来的，而是人类为应对不断变化的世界想出来的。\n社会学家 Marci Cottingham 认为，这些新造的词帮助我们彼此理解，也帮助我们理解自己的经历。所以，即使一种新情绪只是现有感受的细微变体或组合，把这些感受说得非常具体，也有助于我们反思自己，并与他人建立联系。\n这些新情绪是情绪科学范式转变的一部分。几十年来，研究人员一直认为，人类都共有一组大约六种的基本情绪。但东北大学的临床心理学家 Lisa Feldman Barrett 却不这么认为。通过使用先进的脑成像等工具，并研究婴儿和来自相对隔绝的文化中的人，她得出结论：根本不存在一套基本的情绪“调色板”。我们体验和谈论感受的方式是由文化决定的。“你怎么知道愤怒和恐惧是什么？因为有人教过你，”Barrett 说。\n就像人类制造和使用的任何其他工具一样，情绪是人们在应对世界时所使用的一种实用资源。有些新情绪，比如 velvetmist，可能只是新奇的玩意儿。但另一些，比如生态焦虑，可以发展出自己的生命力，并帮助推动社会运动。\n阅读新情绪和自己创造新情绪，都可能出人意料地有益。大量研究支持情绪粒度的好处。事实证明，用更细致、更具体的词语描述自己感受的人，去看医生的次数更少。许多研究还表明，这种能力在任何年龄都可以培养。\n你确定自己从来没有感受过 velvetmist 吗？",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+          "sourceText": "By using tools like advanced brain imaging and studying babies and people from relatively isolated cultures, she has concluded there’s no such thing as a basic emotional palette (调色板).",
+          "displayText": "By using tools like advanced brain imaging and studying babies and people from relatively isolated cultures, she has concluded there’s no such thing as a basic emotional palette (调色板).",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:29"
+          ],
+          "translationZh": "通过使用先进的脑成像等工具，并研究婴儿和来自相对隔绝的文化中的人，她得出结论：根本不存在一套基本的情绪“调色板”。",
+          "analysisZh": "主干是 she has concluded (that) there’s no such thing as a basic emotional palette，concluded 后面省略了 that，宾语从句说“根本没有一套基本情绪调色板”。句首 By … 是方式状语，介词 By 带两个并列的动名词：using tools like advanced brain imaging 和 studying babies and people；from relatively isolated cultures 修饰 people。no such thing as … 是“根本不存在……”，这正是第 29 题推断的依据。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 8,
+              "quote": "By using"
+            },
+            {
+              "start": 47,
+              "end": 55,
+              "quote": "studying"
+            },
+            {
+              "start": 109,
+              "end": 126,
+              "quote": "she has concluded"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2",
+          "sourceText": "So even when a neo-emotion is just a subtle variation on, or combination of, existing feelings, getting super-specific about those feelings helps us reflect and connect with other people.",
+          "displayText": "So even when a neo-emotion is just a subtle variation on, or combination of, existing feelings, getting super-specific about those feelings helps us reflect and connect with other people.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-ninth:30"
+          ],
+          "translationZh": "所以，即使一种新情绪只是现有感受的细微变体或组合，把这些感受说得非常具体，也有助于我们反思自己，并与他人建立联系。",
+          "analysisZh": "主语是动名词短语 getting super-specific about those feelings，谓语是 helps，help sb do 后面并列两个动作 reflect 和 connect with other people。前面的 even when … 是让步状语从句；其中 variation on 和 combination of 两个短语共用一个宾语 existing feelings，逗号隔开的 or combination of 是插进来的并列成分。整句意思是：哪怕只是细微差别，说具体也有好处。",
+          "underlineRanges": [
+            {
+              "start": 44,
+              "end": 76,
+              "quote": "variation on, or combination of,"
+            },
+            {
+              "start": 96,
+              "end": 139,
+              "quote": "getting super-specific about those feelings"
+            },
+            {
+              "start": 140,
+              "end": 168,
+              "quote": "helps us reflect and connect"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1"
+              ],
+              "start": 0,
+              "end": 196,
+              "quote": "你有没有感受过“velvetmist”？它是一种“复杂而微妙的情绪，带来安慰和一种轻柔的漂浮感”。如果你没感受过，那也不奇怪。一位名叫 Noahjeadie 的网络论坛用户用聊天机器人生成了这个词，还附带了如何营造这种感觉的建议。研究人员说，网上出现了越来越多表示这类“新情绪”的词语，描述着感受的新维度和新侧面。但大多数新情绪并不是聊天机器人造出来的，而是人类为应对不断变化的世界想出来的。"
+            },
+            {
+              "paragraphId": "zh-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2"
+              ],
+              "start": 197,
+              "end": 307,
+              "quote": "社会学家 Marci Cottingham 认为，这些新造的词帮助我们彼此理解，也帮助我们理解自己的经历。所以，即使一种新情绪只是现有感受的细微变体或组合，把这些感受说得非常具体，也有助于我们反思自己，并与他人建立联系。"
+            },
+            {
+              "paragraphId": "zh-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3"
+              ],
+              "start": 308,
+              "end": 510,
+              "quote": "这些新情绪是情绪科学范式转变的一部分。几十年来，研究人员一直认为，人类都共有一组大约六种的基本情绪。但东北大学的临床心理学家 Lisa Feldman Barrett 却不这么认为。通过使用先进的脑成像等工具，并研究婴儿和来自相对隔绝的文化中的人，她得出结论：根本不存在一套基本的情绪“调色板”。我们体验和谈论感受的方式是由文化决定的。“你怎么知道愤怒和恐惧是什么？因为有人教过你，”Barrett 说。"
+            },
+            {
+              "paragraphId": "zh-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:4"
+              ],
+              "start": 511,
+              "end": 617,
+              "quote": "就像人类制造和使用的任何其他工具一样，情绪是人们在应对世界时所使用的一种实用资源。有些新情绪，比如 velvetmist，可能只是新奇的玩意儿。但另一些，比如生态焦虑，可以发展出自己的生命力，并帮助推动社会运动。"
+            },
+            {
+              "paragraphId": "zh-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5"
+              ],
+              "start": 618,
+              "end": 715,
+              "quote": "阅读新情绪和自己创造新情绪，都可能出人意料地有益。大量研究支持情绪粒度的好处。事实证明，用更细致、更具体的词语描述自己感受的人，去看医生的次数更少。许多研究还表明，这种能力在任何年龄都可以培养。"
+            },
+            {
+              "paragraphId": "zh-c-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:6"
+              ],
+              "start": 716,
+              "end": 742,
+              "quote": "你确定自己从来没有感受过 velvetmist 吗？"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c-q28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+                "start": 359,
+                "end": 407,
+                "quote": "describing new dimensions and aspects of feeling"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+                "start": 459,
+                "end": 516,
+                "quote": "Humans come up with them in response to a changing world."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p1",
+                "start": 143,
+                "end": 156,
+                "quote": "描述着感受的新维度和新侧面"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p1",
+                "start": 177,
+                "end": 195,
+                "quote": "而是人类为应对不断变化的世界想出来的"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c-q29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+                "start": 376,
+                "end": 444,
+                "quote": "she has concluded there’s no such thing as a basic emotional palette"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+                "start": 452,
+                "end": 527,
+                "quote": "The way we experience and talk about our feelings is culturally determined."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p3",
+                "start": 124,
+                "end": 147,
+                "quote": "她得出结论：根本不存在一套基本的情绪“调色板”"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p3",
+                "start": 148,
+                "end": 168,
+                "quote": "我们体验和谈论感受的方式是由文化决定的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c-q30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5",
+                "start": 173,
+                "end": 247,
+                "quote": "people who use more detailed and specific words to describe their feelings"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2",
+                "start": 223,
+                "end": 313,
+                "quote": "getting super-specific about those feelings helps us reflect and connect with other people"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p5",
+                "start": 44,
+                "end": 63,
+                "quote": "用更细致、更具体的词语描述自己感受的人"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p2",
+                "start": 78,
+                "end": 109,
+                "quote": "把这些感受说得非常具体，也有助于我们反思自己，并与他人建立联系"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c-q31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5",
+                "start": 0,
+                "end": 84,
+                "quote": "Both reading about and crafting your own neo-emotions could be surprisingly helpful."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2",
+                "start": 223,
+                "end": 313,
+                "quote": "getting super-specific about those feelings helps us reflect and connect with other people"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+                "start": 459,
+                "end": 516,
+                "quote": "Humans come up with them in response to a changing world."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p5",
+                "start": 0,
+                "end": 25,
+                "quote": "阅读新情绪和自己创造新情绪，都可能出人意料地有益。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p2",
+                "start": 78,
+                "end": 109,
+                "quote": "把这些感受说得非常具体，也有助于我们反思自己，并与他人建立联系"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p1",
+                "start": 177,
+                "end": 195,
+                "quote": "而是人类为应对不断变化的世界想出来的"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:29"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+                "start": 267,
+                "end": 451,
+                "quote": "By using tools like advanced brain imaging and studying babies and people from relatively isolated cultures, she has concluded there’s no such thing as a basic emotional palette (调色板)."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p3",
+                "start": 91,
+                "end": 148,
+                "quote": "通过使用先进的脑成像等工具，并研究婴儿和来自相对隔绝的文化中的人，她得出结论：根本不存在一套基本的情绪“调色板”。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-ninth:30"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2",
+                "start": 127,
+                "end": 314,
+                "quote": "So even when a neo-emotion is just a subtle variation on, or combination of, existing feelings, getting super-specific about those feelings helps us reflect and connect with other people."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+                "paragraphId": "zh-c-p2",
+                "start": 53,
+                "end": 110,
+                "quote": "所以，即使一种新情绪只是现有感受的细微变体或组合，把这些感受说得非常具体，也有助于我们反思自己，并与他人建立联系。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "全文以 velvetmist 这个例子开篇提出新情绪现象，接着说明新词的作用和情绪科学的新观点，再讲新情绪的社会意义和对个人的好处，最后回扣开头的问题。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+            "summary": "以 velvetmist 为例引出网上越来越多的“新情绪”词语，并指出它们多是人为应对变化的世界而造。",
+            "function": "以设问和实例引出话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2",
+            "summary": "社会学家认为这些新词帮人理解彼此和自身经历，把感受说具体有助于反思与联系他人。",
+            "function": "说明新情绪词的作用。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+            "summary": "Barrett 否定存在固定的基本情绪，认为体验和谈论感受的方式由文化决定。",
+            "function": "引入科学观点，说明新情绪的理论背景。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:4",
+            "summary": "情绪是应对世界的实用工具，有的新情绪只是新奇，有的能推动社会运动。",
+            "function": "说明新情绪的不同影响。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5",
+            "summary": "读和自创新情绪都有益，用词更具体的人看医生更少，这种能力任何年龄都能培养。",
+            "function": "用研究说明新情绪对个人的好处。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:6",
+            "summary": "再问读者是否真的没感受过 velvetmist。",
+            "function": "回扣开头，首尾呼应。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:28": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据首次解释“新情绪”的句子和后文补充，判断它指什么。",
+      "stemTranslationZh": "“新情绪”是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "表示情绪障碍的网络用语",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "online",
+            "optionText": "Online",
+            "matchType": "exact",
+            "relationNote": "online 和 terms 都取自原文，只说明这些新词出现在网上；它们描述的是细腻的感受，比如 velvetmist 带来安慰和漂浮感，不是情绪障碍。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+              "quote": "more and more terms for these “neo-emotions” are showing up online",
+              "anchor": "新词出现在网上"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "人们普遍共有的基本情绪",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "For decades, researchers argued that humans all share a set of a half-dozen or so basic emotions.",
+            "sourceEntity": "basic emotions",
+            "optionText": "Widely shared basic human emotions.",
+            "optionEntity": "basic human emotions",
+            "explanation": "“人人共有的基本情绪”是过去研究者的看法（basic emotions）；新情绪是在现有感受上分得更细的新说法，不是那几种基本情绪。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+              "quote": "humans all share a set of a half-dozen or so basic emotions",
+              "anchor": "过去认为的基本情绪"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "新近被认识到的情绪体验",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+              "quote": "describing new dimensions and aspects of feeling",
+              "anchor": "描述感受的新维度"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+              "quote": "Humans come up with them in response to a changing world.",
+              "anchor": "人们为应对变化而造"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "由聊天机器人生成的复杂情绪",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "But most neo-emotions aren’t created by chatbots.",
+            "sourceHighlight": "most neo-emotions aren’t created by chatbots",
+            "optionText": "Complex emotions generated by chatbots.",
+            "optionHighlight": "generated by chatbots",
+            "explanation": "只有 velvetmist 这一个是网友用聊天机器人生成的（generated it with a chatbot），原文随即说大多数新情绪不是机器人造的，而是人想出来的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+              "quote": "But most neo-emotions aren’t created by chatbots.",
+              "anchor": "多数不是机器人造的"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "neo-emotions",
+          "sourceRole": "stem",
+          "targetText": "Researchers say more and more terms for these “neo-emotions” are showing up online, describing new dimensions and aspects of feeling.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+          "relationType": "locationCue",
+          "answerText": "describing new dimensions and aspects of feeling",
+          "note": "题干 neo-emotions 原词出现在原文。"
+        },
+        {
+          "sourceText": "Newly recognized emotional experiences",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "describing new dimensions and aspects of feeling",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+          "note": "选项的“新近认识到的情绪体验”就是原文对这些词的说明：它们描述感受的新维度和新侧面（new dimensions and aspects of feeling），是人们为应对变化的世界想出来的（come up with），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:29": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据 Barrett 的研究结论和她的原话，推断她会认同哪种说法。",
+      "stemTranslationZh": "Barrett 很可能会同意下列哪种说法？",
+      "locateBy": "options",
+      "locateFindZh": "四个选项都拿回 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3]] 里 Barrett 的结论和原话核对",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "情绪的类别不是固定的",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+              "quote": "she has concluded there’s no such thing as a basic emotional palette",
+              "anchor": "不存在基本情绪“调色板”"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+              "quote": "The way we experience and talk about our feelings is culturally determined.",
+              "anchor": "由文化决定"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "情绪比人们过去认为的更简单",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "For decades, researchers argued that humans all share a set of a half-dozen or so basic emotions.",
+            "sourceHighlight": "a half-dozen or so basic emotions",
+            "optionText": "Emotions are simpler than once believed.",
+            "optionHighlight": "simpler than once believed",
+            "explanation": "过去的看法是人人共有大约六种基本情绪（a half-dozen or so），已经很简单；Barrett 否定的正是这种简单划分，推不出情绪比过去以为的更简单。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+              "quote": "humans all share a set of a half-dozen or so basic emotions",
+              "anchor": "过去认为约六种基本情绪"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "人生来就具备关于情绪的知识",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "“How do you know what anger and fear are? Because somebody taught you,” Barrett says.",
+            "sourceHighlight": "Because somebody taught you",
+            "optionText": "People have inborn emotional knowledge.",
+            "optionHighlight": "inborn emotional knowledge",
+            "explanation": "她说人知道什么是愤怒和恐惧，是因为有人教过（somebody taught you），情绪知识是后天学来的，不是天生的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+              "quote": "Because somebody taught you",
+              "anchor": "有人教过你"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "文化在界定情绪方面作用不大",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "The way we experience and talk about our feelings is culturally determined.",
+            "sourceHighlight": "culturally determined",
+            "optionText": "Culture plays little role in defining emotions.",
+            "optionHighlight": "plays little role",
+            "explanation": "原文说我们体验和谈论感受的方式由文化决定（culturally determined），文化起的是决定作用，不是作用不大。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+              "quote": "The way we experience and talk about our feelings is culturally determined.",
+              "anchor": "由文化决定"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Emotional categories are not fixed",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "there’s no such thing as a basic emotional palette",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+          "note": "选项是从 Barrett 的结论推一步得来的：她认为根本没有一套基本的情绪“调色板”（no such thing as a basic emotional palette），体验和谈论感受的方式又由文化决定（culturally determined）；既没有固定的那几种，又随文化不同，可见情绪的分类不是固定的，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:30": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出原文对情绪粒度的具体说明，概括它在描述感受时要求什么。",
+      "stemTranslationZh": "在描述感受时，情绪粒度主要涉及什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看这种能力具体指什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "更积极",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Emotional granularity involves more positivity.",
+            "explanation": "原文讲的好处是这类人看医生更少（go to the doctor less frequently），那是结果；granularity 本身说的是用词细不细，没提要往积极方向描述。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "更高的精确度",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5",
+              "quote": "people who use more detailed and specific words to describe their feelings",
+              "anchor": "用更细致具体的词描述感受"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2",
+              "quote": "getting super-specific about those feelings helps us reflect and connect with other people",
+              "anchor": "把感受说得非常具体"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "更大的开放度",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "getting super-specific about those feelings helps us reflect and connect with other people",
+            "sourceEntity": "connect with other people",
+            "optionText": "Greater openness.",
+            "optionEntity": "openness",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2]] 提到能和他人建立联系（connect with other people），那是把感受说具体之后的好处，不是情绪粒度本身；粒度说的是用词有多细。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2",
+              "quote": "connect with other people",
+              "anchor": "与他人建立联系"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "更好的一致性",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Emotional granularity involves better consistency.",
+            "explanation": "原文没讲描述感受要前后一致，它要求的是用词更细致、更具体（more detailed and specific words）。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "emotional granularity",
+          "sourceRole": "stem",
+          "targetText": "Lots of research supports the benefits of emotional granularity (粒度).",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5",
+          "relationType": "locationCue",
+          "answerText": "use more detailed and specific words to describe their feelings",
+          "bridgeZh": "It turns out 后用这类人的做法说明 granularity 指什么",
+          "note": "题干 emotional granularity 原词出现在原文。"
+        },
+        {
+          "sourceText": "Higher precision",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "use more detailed and specific words to describe their feelings",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5",
+          "note": "选项的“更高的精确度”是对“用更细致、更具体的词描述感受”（more detailed and specific words）的概括；[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2|getting super-specific about those feelings]] 说的“把感受说得非常具体”也是同一回事，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-ninth:31": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "抓住全文围绕“新情绪”讲的内容和落点，选出最能概括全文的标题。",
+      "stemTranslationZh": "这篇文章最好的标题是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1]] 的 velvetmist 看全文讲什么，再看 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2]] 和 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5]] 说新情绪带来什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "新情绪能丰富文化吗？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "culturally determined",
+            "optionText": "Cultures",
+            "matchType": "wordFamily",
+            "relationNote": "Cultures 和 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3]] 的 culturally 同词根，那里说的是体验情绪的方式由文化决定；全文没讨论新情绪能否丰富文化，落点是它对个人的好处。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:3",
+              "quote": "The way we experience and talk about our feelings is culturally determined.",
+              "anchor": "由文化决定"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "忽视情绪是要付出代价的",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Ignoring emotions comes at a cost.",
+            "explanation": "原文没讲忽视情绪的代价；[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5]] 说的是把感受描述具体的人看医生更少，是从正面讲好处。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "创造新情绪的感觉真好",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5",
+              "quote": "Both reading about and crafting your own neo-emotions could be surprisingly helpful.",
+              "anchor": "读和自创新情绪都有益"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2",
+              "quote": "getting super-specific about those feelings helps us reflect and connect with other people",
+              "anchor": "帮人反思、与人联系"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+              "quote": "Humans come up with them in response to a changing world.",
+              "anchor": "人们创造新情绪"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "聊天机器人能理解人类情绪吗？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "chatbot",
+            "optionText": "Chatbots",
+            "matchType": "wordFamily",
+            "relationNote": "chatbot 只在 [[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1]] 出现：网友用聊天机器人生成了 velvetmist，随后就说多数新情绪不是机器人造的；全文没讨论机器人能否理解情绪。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1",
+              "quote": "An online forum user named Noahjeadie generated it with a chatbot",
+              "anchor": "网友用聊天机器人生成"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Inventing New Emotions Feels Really Good",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "targetText": "crafting your own neo-emotions",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5",
+          "note": "全文都在讲人们新造的情绪词：[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:1]] 用 velvetmist 引出人们正在创造新情绪，[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:2]] 说把感受说具体能帮人反思、与人联系，[[block:paper-mock-chongqing-bashu-2026-05-ninth:reading-c:5]] 说读和自创新情绪都出人意料地有益。标题的“创造新情绪”对应 crafting your own neo-emotions，“感觉真好”落在这些好处上，选 C。"
+        }
+      ]
+    }
+  }
+}
