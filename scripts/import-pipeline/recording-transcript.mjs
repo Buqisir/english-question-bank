@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, renameSync, utimesSync, writeFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { LISTENING_REVIEW_VERSION, LISTENING_RULE_EVIDENCE_VERSION } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
@@ -230,8 +231,23 @@ export async function stageRecordingTranscript(paperDir, cutsPath, reviewDir) {
     }
     const evidencePath = path.join(cache, 'evidence.json')
     const evidenceBytes = stableStringify(input)
-    if (!existsSync(evidencePath)) writeFileSync(evidencePath, evidenceBytes, { flag: 'wx' })
-    else if (readFileSync(evidencePath, 'utf8') !== evidenceBytes) throw new Error('已封存的录音转写证据已变化')
+    if (!existsSync(evidencePath)) {
+      const temporary = `${evidencePath}.${randomUUID()}.tmp`
+      const fd = openSync(temporary, 'wx')
+      try {
+        try {
+          writeFileSync(fd, evidenceBytes)
+        } finally {
+          closeSync(fd)
+        }
+        renameSync(temporary, evidencePath)
+      } catch (error) {
+        rmSync(temporary, { force: true })
+        throw error
+      }
+    } else if (readFileSync(evidencePath, 'utf8') !== evidenceBytes) {
+      throw new Error('已封存的录音转写证据已变化')
+    }
     const digest = sha256(bytes)
     const relative = `source/recording-transcript-${digest.slice(7)}.docx`
     const file = path.join(paperDir, relative)

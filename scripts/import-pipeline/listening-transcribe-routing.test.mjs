@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -16,7 +16,7 @@ const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const heard = 'Please bring three tickets today.'
 const printed = 'Please bring four tickets today.'
 
-test('both transcript entry points send Transcribe multipart fields and isolate prior cache entries', async () => {
+test('both transcript entry points send Transcribe multipart fields and isolate prior cache entries', async t => {
   await withWork(async work => {
     const paperDir = path.join(work, 'paper')
     const audioDir = path.join(paperDir, 'materialization/listening-audio')
@@ -80,7 +80,7 @@ globalThis.fetch = async (url, { method, body }) => {
   appendFileSync(${JSON.stringify(fetchLog)}, 'request\\n')
   return Response.json({ text: ${JSON.stringify(heard)}, languages: [{ code: 'en' }] })
 }`
-    const run = args => execFileSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(mockFetch)}`, ...args],
+    const run = (args, preload = mockFetch) => execFileSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(preload)}`, ...args],
       { env: { ...process.env, HOME: transcribeHome, USERPROFILE: transcribeHome }, stdio: 'pipe', timeout: 15_000 })
 
     const recordingModule = new URL('./recording-transcript.mjs', import.meta.url)
@@ -137,12 +137,36 @@ await stageRecordingTranscript(...process.argv.slice(1))`, paperDir, cutsPath, r
 
     const evidencePath = path.join(recording.cache, 'evidence.json')
     const evidenceBytes = stableStringify(attemptInput(recordingGroups))
-    writeFileSync(evidencePath, evidenceBytes)
-    utimesSync(evidencePath, 946684800, 946684800)
-    const priorEvidenceMtime = statSync(evidencePath).mtimeMs
     put(path.join(recordingOutput, 'recording-transcript-decisions.json'), { requestDigest: request.requestDigest,
       groups: request.groups.map(({ segmentId }) => ({ segmentId, decision: 'confirmed', reason: 'Fixture confirmation' })) })
     mkdirSync(path.join(paperDir, 'source'))
+    await t.test('recording evidence can be retried after a partial ENOSPC write', () => {
+      const manifestBefore = readFileSync(manifestPath, 'utf8')
+      const cacheBefore = readdirSync(recording.cache).sort()
+      const failEvidenceWrite = `${mockFetch}
+import fs from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
+const writeFile = fs.writeFileSync
+fs.writeFileSync = (file, data, options) => {
+  if (data !== ${JSON.stringify(evidenceBytes)}) return writeFile(file, data, options)
+  writeFile(file, data.slice(0, 12), options)
+  throw Object.assign(new Error('Injected ENOSPC during evidence write'), { code: 'ENOSPC' })
+}
+syncBuiltinESMExports()`
+      assert.throws(() => run(recording.args, failEvidenceWrite), error =>
+        /Injected ENOSPC during evidence write/u.test(error.stderr.toString()))
+      assert.equal(existsSync(evidencePath), false, 'partial bytes must not appear at the sealed path')
+      assert.deepEqual(readdirSync(recording.cache).sort(), cacheBefore)
+      assert.equal(readFileSync(manifestPath, 'utf8'), manifestBefore)
+
+      run(recording.args)
+      assert.equal(readFileSync(evidencePath, 'utf8'), evidenceBytes)
+      assert.equal(read(path.join(recordingOutput, 'recording-transcript-request.json')).requestDigest, request.requestDigest)
+      assert.equal(read(manifestPath).documents[0].documentId, 'recording-transcript')
+    })
+
+    utimesSync(evidencePath, 946684800, 946684800)
+    const priorEvidenceMtime = statSync(evidencePath).mtimeMs
     run(recording.args)
     assert.equal(readFileSync(fetchLog, 'utf8'), 'request\nrequest\n')
     assert.equal(readFileSync(evidencePath, 'utf8'), evidenceBytes)
@@ -150,5 +174,11 @@ await stageRecordingTranscript(...process.argv.slice(1))`, paperDir, cutsPath, r
     const [sealed] = read(manifestPath).documents
     const paragraphs = extractDocxDocumentParagraphs(readFileSync(path.join(paperDir, sealed.path)))
     assert.match(paragraphs[3].text, /gpt-transcribe/u)
+
+    const otherEvidence = stableStringify({ ...attemptInput(recordingGroups), audioSha256: sha256('other audio') })
+    writeFileSync(evidencePath, otherEvidence)
+    assert.throws(() => run(recording.args), error =>
+      /已封存的录音转写证据已变化/u.test(error.stderr.toString()))
+    assert.equal(readFileSync(evidencePath, 'utf8'), otherEvidence)
   })
 })
