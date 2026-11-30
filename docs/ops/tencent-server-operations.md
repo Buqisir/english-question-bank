@@ -1,0 +1,180 @@
+# EQB 生产服务器运维手册
+
+2026-11-30 更新 · `eqbank.cc` · Owner Mac
+
+## 下次从哪里开始
+
+1. 先读部署专用仓库 `/Users/huangxuewei/Projects/eqb-deploy` 的 [AGENTS.md](../../AGENTS.md)、[生产实况记录](../cuts/launch-deploy/go-live-record.md) 和 [ADR-0027](../adr/0027-owner-local-website-deployment.md)。实况记录开头的规格是早期资料，下面列的是本次交接快照。涉及本次上线时再读 [BUB-301](https://linear.app/bubububu/issue/BUB-301) 和 [完整生产差异](https://linear.app/bubububu/issue/BUB-301)。
+2. 按任务选入口。网站版本、服务状态和发布回退用部署控制器。正常上线从 GitHub Actions `Deploy` 进。需要查看生产主机的实际依赖、系统状态或执行已授权的主机维护时，用本机 TCCLI 的 `eqb-prod`。云账户、实例续费和防火墙由具备相应权限的 Owner 账号处理。云助手不可用时按 [ADR-0027 的带外恢复说明](../adr/0027-owner-local-website-deployment.md#主机-ssh-加固2026-10-18) 使用腾讯云控制台的 TAT 免密终端或 VNC。
+3. 先确认 Owner 授权包含要做的动作和生产范围。迁移、schema、DB/R2、试卷发布和主机变更分别以明确授权为准。保留 `RequestId`、`InvocationId` 或部署 run 与回执，便于下一次接手对账。
+
+| 项目 | 当前记录 |
+| --- | --- |
+| 生产实例 | 腾讯云 Lighthouse `eqb-hk-1` · `lhins-ifm2s9fx` |
+| 地域、公网地址 | 香港 `ap-hongkong` · `43.129.215.118` |
+| 规格、到期日 | 2 CPU / 4 GB RAM / 70 GB · 2027-01-04 |
+| 首选程序 | `/Users/huangxuewei/.local/bin/tccli`，由 `uv` 隔离安装，锁定 `tccli==3.1.211.1` |
+| 本机 profile | `eqb-prod`，地域 `ap-hongkong` |
+| CAM 身份 | `eqb-local-ops`，仅编程访问，绑定 `EQBLocalOpsHongKong`（策略 ID `296037688`） |
+
+## TCCLI 登录和查询
+
+本机程序使用 profile 中的 API 密钥签名，日常 TAT 调用可直接运行，无需逐次扫码。首次建 CAM 用户时，Owner 已完成一次图片人机验证。新建密钥、轮换时登录控制台或触发云端风控，仍可能需要 Owner 人工验证。
+
+```sh
+TCCLI=/Users/huangxuewei/.local/bin/tccli
+"$TCCLI" --version
+"$TCCLI" tat DescribeAutomationAgentStatus \
+  --InstanceIds '["lhins-ifm2s9fx"]' --profile eqb-prod
+```
+
+`DescribeAutomationAgentStatus` 已实测返回 `Online`、Agent 版本 `1.2.4`、Linux。API 名以此为准，部分资料写成了 `DescribeAutomationAgents`。这个查询验证签名、地域、该动作的权限和 Agent 状态。
+
+### CAM 权限范围
+
+| 动作 | 资源 |
+| --- | --- |
+| `name/tat:DescribeAutomationAgentStatus` | `qcs::lighthouse:ap-hongkong::instance/lhins-ifm2s9fx` |
+| `name/tat:RunCommand`、`name/tat:DescribeInvocationTasks` | `qcs::lighthouse:ap-hongkong::instance/lhins-ifm2s9fx` 和 `qcs::tat:ap-hongkong::command/*` |
+| `name/tat:DescribeInvocations` | `qcs::tat:ap-hongkong::command/*` |
+
+Owner 同意保留这台生产实例的读写运维能力，以减少反复进控制台扫码。`RunCommand` 已实测能以 `root` 执行，具备在这台主机读写文件、安装依赖和管理服务的能力。省略 `Username` 会默认使用 `root`，普通诊断可显式指定 `eqb`。实际写入按 Owner 批准的范围执行。现有策略已覆盖日常主机运维，无需升级为全账户管理员。CAM 管理、实例生命周期、续费、防火墙和其他实例的命令执行仍由具备相应权限的身份处理。
+
+### 凭据位置、故障诊断和轮换
+
+- CLI 配置文件为 `~/.tccli/eqb-prod.configure`，凭据文件为 `~/.tccli/eqb-prod.credential`。后者含真实密钥。只看文件元数据，目录权限 `0700`、凭据权限 `0600`。不要读取或打印凭据，不运行 `tccli configure list`，也不把密钥放进命令参数、日志、请求 JSON、文档、仓库或 Agent 对话。
+- CLI 找不到或 profile 加载失败时，先核对程序路径、版本、运行用户及文件权限。新 Mac 缺 CLI 时用 `uv tool install 'tccli==3.1.211.1'` 恢复。已有配置报错时先保留现状，收集错误码和 `RequestId`。
+- 签名或认证失败时，核对命令显式使用 `--profile eqb-prod`，进程没有额外设置覆盖该 profile 的云凭据，Mac 时钟准确，并请 Owner 在控制台核对专用密钥是否仍启用。权限拒绝时核对 API 名、`ap-hongkong`、请求实例、CAM 策略绑定和动作对应资源。`Online` 只证明状态查询可用。Agent 离线时先核对实例和 Agent 的实际状态，使用获授权的带外恢复入口。
+- 正常轮换由 Owner 或授权的 CAM 管理员为 `eqb-local-ops` 建新密钥。Owner 在私有、无录制的本机终端用 `tccli configure --profile eqb-prod` 交互录入新值，地域填 `ap-hongkong`、输出填 `json`。重新核对 `0700` 和 `0600`，运行上面的只读状态查询，再由管理员停用旧密钥。若怀疑旧密钥已泄露，先由管理员停用并启动恢复。交接只记录完成时间和验证结果。
+
+```sh
+stat -f '%Lp %N' "$HOME/.tccli" "$HOME/.tccli/eqb-prod.credential"
+```
+
+## 用 TAT 查生产主机
+
+下面的例子只读取服务、内网健康和音频依赖状态。用本次工单或时间生成唯一 `CommandName`，再将请求 JSON 写入本机临时文件。`Content` 是 UTF-8 脚本的 Base64 字符串，`SaveCommand` 是 JSON 布尔值 `false`。TAT 仍会保留执行记录和输出，脚本及输出都应避开 `.env`、进程环境、密钥和用户数据。`Timeout` 控制主机命令的运行时限。
+
+```sh
+(
+  set -eu
+  umask 077
+  TCCLI=/Users/huangxuewei/.local/bin/tccli
+  EQB_TAT_REQUEST="$(mktemp /tmp/eqb-tat-request.XXXXXXXX)"
+  trap 'rm -f "$EQB_TAT_REQUEST"' EXIT
+  EQB_TAT_NAME="eqb-prod-check-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+  printf 'CommandName=%s\n' "$EQB_TAT_NAME" >&2
+  python3 - "$EQB_TAT_NAME" >"$EQB_TAT_REQUEST" <<'PY'
+import base64
+import json
+import sys
+
+script = r"""#!/bin/bash
+set -eu
+systemctl is-active eqb caddy
+curl --fail --silent --show-error --max-time 10 --output /dev/null \
+  --write-out 'local_health_http=%{http_code}\n' \
+  http://127.0.0.1:8787/api/health
+if command -v ffmpeg; then
+  ffmpeg -hide_banner -encoders 2>/dev/null |
+    awk '$2 == "libmp3lame" { found=1 } END {
+      print "libmp3lame=" (found ? "available" : "missing")
+    }'
+else
+  printf 'ffmpeg=missing\n'
+fi
+"""
+json.dump({
+    "InstanceIds": ["lhins-ifm2s9fx"],
+    "CommandName": sys.argv[1],
+    "CommandType": "SHELL",
+    "WorkingDirectory": "/tmp",
+    "Username": "eqb",
+    "Timeout": 30,
+    "SaveCommand": False,
+    "Content": base64.b64encode(script.encode("utf-8")).decode("ascii"),
+}, sys.stdout)
+PY
+  "$TCCLI" tat RunCommand --cli-input-json "file://$EQB_TAT_REQUEST" \
+    --output json --profile eqb-prod
+)
+```
+
+`RunCommand` 只提交一次。别给这条命令加 `--waiter`，该选项会循环调用同一个提交接口。保存返回的 `InvocationId`、`CommandId` 和 `RequestId`。下面用已实测的音频预检 ID 演示。新操作先用 `DescribeInvocations --InvocationIds` 查该次活动，取得返回的 `InvocationTaskId`，再用 `DescribeInvocationTasks --InvocationTaskIds` 查任务。后一个接口没有 `--InvocationId` 参数。
+
+```sh
+TCCLI=/Users/huangxuewei/.local/bin/tccli
+"$TCCLI" tat DescribeInvocations \
+  --InvocationIds '["inv-ebssfugb5j"]' --output json --profile eqb-prod
+"$TCCLI" tat DescribeInvocationTasks \
+  --InvocationTaskIds '["invt-ebssfugb5k"]' --HideOutput true \
+  --output json --profile eqb-prod
+```
+
+需要看本次已知命令的输出时，才用 `--HideOutput false`。下面只展示同一次执行的任务状态、退出码和输出，不回显命令正文。
+
+```sh
+"$TCCLI" tat DescribeInvocationTasks \
+  --InvocationTaskIds '["invt-ebssfugb5k"]' --HideOutput false \
+  --output json --profile eqb-prod |
+python3 -c '
+import base64
+import json
+import sys
+
+response = json.load(sys.stdin)
+for task in response["InvocationTaskSet"]:
+    result = task.get("TaskResult") or {}
+    print(task["InstanceId"], task["TaskStatus"],
+          "exit=", result.get("ExitCode"), "dropped=", result.get("Dropped"))
+    if result.get("Output"):
+        print(base64.b64decode(result["Output"]).decode("utf-8", errors="replace"))
+'
+```
+
+`PENDING`、`DELIVERING`、`RUNNING` 等状态继续查同一 ID。确认 `InstanceId`、`TaskStatus=SUCCESS`、`ExitCode=0`，并读实际输出后再记录结论。`Dropped` 大于 0 表示输出有截断。提交超时或断连且拿不到 `InvocationId` 时，可用 `DescribeInvocationTasks --Filters '[{"Name":"instance-id","Values":["lhins-ifm2s9fx"]}]' --HideOutput true --profile eqb-prod` 查该实例的近期任务，按此次唯一 `CommandName`、时间和有无 `CommandId` 核对。空结果或多条匹配都不足以确定动作没有执行，继续按同一操作对账，保留原错误与记录。
+
+## 网站发布、回退和结果对账
+
+### GitHub Actions 主入口
+
+1. 核对远端当前 `main` 的完整 SHA、该 SHA 的自然 `Verify` 最新一次 attempt。八个 job 全部成功才可部署，包括 `verify`、`e2e` 和各自分片。查看现网 SHA、完整 `生产 SHA → 目标 SHA` 差异、部署暂停 issue 和 Owner 授权。可用下文 Mac `preflight` 读现网 SHA。公共 `https://eqbank.cc/api/health` 用于验证健康，运行版本以控制器证据为准。 [ADR-0026](../adr/0026-github-actions-ci-authority.md)
+2. 普通差异走 `Deploy` 的 `auto` 和 `production`。发现保护路径时，自动计划只登记需要判断的候选。检查完整差异后选 `code-only`（实际无需迁移、schema 或数据操作）或 `migration`（包含实际迁移，需明确授权），由 Owner 批准 `production-reviewed`。计划与批准绑定目标 SHA、生产基线和保护路径摘要。任一项变化就停止并重做计划，旧批准不得用于新目标。保护路径摘要仅绑定路径集合。 [Deploy workflow](https://github.com/Buqisir/english-question-bank/actions/workflows/deploy.yml)
+3. 跟到部署 job 和控制器回执读回。只有 `plan=success`、`deploy=skipped` 的 run 属于计划完成。核对目标 SHA、生产 SHA、`eqb` / `caddy` 状态和对外健康，再记录到对应 Linear。
+4. 需要且已授权紧邻上一版回退时，在 Actions 打开「回退到上一版」，输入 `ROLLBACK`。控制器依可信 activation 回执决定是否有可用 `previousSha`。迁移上线、历史不明或上一版 release/marker 缺失时该入口拒绝。成功默认开 `deploy-paused` issue，确认要恢复上线后关闭全部打开的暂停 issue，再手动跑 `auto` 或等下一次 main 全绿。关闭 issue 本身只解除 Actions 暂停。回退成功但暂停 issue 创建失败时，先补暂停 issue，保留原回执。 [回退 workflow](https://github.com/Buqisir/english-question-bank/actions/workflows/rollback.yml)
+
+### Owner Mac 受限控制器备用
+
+使用 `/Users/huangxuewei/Projects/eqb-deploy` 的干净 `main`。本机 Keychain 项 `eqbank-deploy-ssh-private-key`（账户 `eqbank`），本机部署配置 `~/.config/eqbank/deploy/env` 和固定主机公钥 `known_hosts` 由 wrapper 使用。SSH 通道只收控制器命令，主机 shell 请用授权的 TAT 入口。Actions 暂停和 Actions 部署正在进行时先协调，Mac 入口不会替你检查 Actions 暂停 issue。历史 TAT bootstrap、barrier、rebind、旧 `deploy-remote.sh` 和旧 UUID status 都已退出日常部署。 [ADR-0027](../adr/0027-owner-local-website-deployment.md) · [控制器运维记录](../cuts/controlled-ssh-maintenance/plan.md)
+
+```sh
+cd /Users/huangxuewei/Projects/eqb-deploy
+git status --short --branch
+# 确认 main 干净后同步，再核对 HEAD、origin/main 和已批准的完整 SHA。
+git fetch origin main
+git merge --ff-only origin/main
+git rev-parse HEAD origin/main
+scripts/local-deploy.sh plan
+scripts/local-deploy.sh preflight --owner-said-preflight
+```
+
+`plan` 核对当前 main 和 CI。`preflight` 读取生产 SHA、受限控制器版本、布局和服务状态。SSH 握手失败时可核对 `EQB_DEPLOY_DIRECT_INTERFACE`（默认 `en0`）和固定主机公钥，保留密钥在 Keychain。下面的 Mac 命令会重新解析最新 main，接受的是部署最新版授权。批准锁定到具体 SHA 时，用 Actions 的计划结果核对完整 SHA 后再批准 `production-reviewed`，以便在执行时校验批准对应的计划。
+
+```sh
+# 普通网站部署
+scripts/local-deploy.sh deploy --owner-said-deploy-latest
+# 经过差异审查的纯代码部署
+scripts/local-deploy.sh deploy --owner-said-deploy-latest --code-only
+# 已明确批准的迁移部署
+scripts/local-deploy.sh deploy --owner-said-deploy-latest --migration
+```
+
+### 响应丢失或 UNKNOWN
+
+超时、断连或回执不明时，用同一次 Actions run、部署目标 SHA、批准基线、服务健康及受支持的只读 `preflight` 对账。需要主机证据时在原授权范围内只读核对 `/opt/eqb/deployments/receipts/` 内与该目标和时间匹配的控制器回执。区分生产实际选中的 release、回执里的结果以及当前服务健康。对 TAT 则查询原 `InvocationId` 和该实例的任务。保持 locks、admission 标记和原始证据，UNKNOWN 不重放，流量重开后不得用流量关闭前的快照覆盖生产数据。迁移和主机维护各走对应的受审恢复流程。
+
+## 最近验证
+
+2026-11-30 已验证专用身份的状态查询、RunCommand 和执行结果查询。音频预检 `inv-ebssfugb5j` / `invt-ebssfugb5k` 为 SUCCESS、ExitCode 0、Dropped 0。Ubuntu 24.04.4 上已有 `/usr/bin/ffmpeg` 6.1.1-3ubuntu5 和 libmp3lame，以应用账号 `eqb` 实际生成 MP3 通过。操作记录见 [BUB-302](https://linear.app/bubububu/issue/BUB-302)。
+
+后续新增服务器操作、变更入口或完成密钥轮换时，将经过验证的命令、适用范围、日期及工单链接更新到本文；密钥值和用户数据不入文档。运行版本与未完成事项以控制器回执和对应 Linear 工单为准。

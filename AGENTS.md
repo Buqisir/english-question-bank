@@ -78,6 +78,10 @@ in the latest attempt of its natural Verify run succeeds. See the
 
 ## Owner Mac deployment
 
+- For production host access, use the persistent `eqb-prod` TCCLI profile and
+  [server operations runbook](docs/ops/tencent-server-operations.md).
+  Record verified new server procedures there; do not restart console login
+  for routine operations or put credentials in documentation.
 - GitHub Actions `Deploy` is the primary website deployment path after latest
   main is green. Follow deployment pauses and use `production-reviewed` with
   Owner approval for protected persistence-path changes. See
