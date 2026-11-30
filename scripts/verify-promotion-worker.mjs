@@ -424,6 +424,13 @@ try {
     const current = bank.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id=? AND is_current=1')
     const headers = { connection: 'close', 'x-synthetic-owner': 'yes' }
     const reviewDbIdentity = realpathSync(process.env.QUESTION_BANK_IMPORT_OPS_DB)
+    async function waitForSupervisorExit(operationId) {
+      const row = operations.get(operationId)
+      const identity = { bootId: row.owner_boot_id, pid: row.supervisor_pid, startId: row.supervisor_start_id }
+      // UNKNOWN can reach HTTP before the original supervisor exits.
+      await until(async () => await matchingReviewProcess(identity) === 'dead',
+        `supervisor exit for public promotion ${operationId}`)
+    }
     try {
       for (const [label, stage] of [
         ['normal', null], ['linked', 'public-after-link'], ['swap', 'public-after-latest-swap'],
@@ -486,6 +493,7 @@ try {
         let result = initial
         if (stage && label !== 'closed') {
           assert.equal(initial.code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN', JSON.stringify(initial))
+          await waitForSupervisorExit(initial.operationId)
           if (['linked', 'swap', 'conflict'].includes(label)) {
             assert.equal(current.get(paperId).visibility, 'staff')
             assert.equal((await request(input)).operationId, initial.operationId)
@@ -517,6 +525,7 @@ try {
               assert.deepEqual(readFileSync(path.join(version, 'paper-asset.json')), asset)
               assert.equal(current.get(paperId).visibility, 'staff')
               assert.equal((await request(input)).operationId, restored.operationId)
+              await waitForSupervisorExit(restored.operationId)
             }
           } else {
             assert.equal(current.get(paperId).visibility, 'public')
