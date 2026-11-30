@@ -1,0 +1,762 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-d": {
+      "overview": "误捕每年害死数百万只海洋动物，也给渔民带来损失。文章介绍了 LED 照明渔网、声波驱赶器和绑水瓶等防误捕方法的效果与不足，并指出办法要对渔民切实可行，还应让渔民参与制定。",
+      "fullTranslationZh": "我们的海洋里布满了精密而完美的陷阱：渔网、鱼钩、钓线。这些工具本是为捕捉要端上我们餐桌的动物而设计的，却常常也捉住其他野生动物。这种意外的“收获”被称为误捕，每年都会害死数百万只海洋动物。对渔民来说，这也是个难题，因为被困住的动物会损坏渔具，耗费时间和金钱。\n“在保护问题中，能让保护人士、消费者、渔民和资源使用者都想要同一样东西的并不多，”海洋生物学家 Matthew Savoca 说，“每个相关的人都希望误捕少一些。”\n一些防止误捕的方法已在实地试验中显示出前景。例如，在秘鲁北部塞丘拉湾进行的一项研究显示，借助 LED 照明渔网，海龟误捕减少了 60% 以上。另一种方法是声波驱赶器——一种装在渔具上的装置，能发出声音，把靠回声定位的动物驱赶开。在挪威的三个渔场，声波驱赶器使港湾鼠海豚的误捕减少了 94%。\n但这些办法尚未得到大规模推广。这些装置可能价格昂贵，方法也并非没有弊端。LED 灯可能会减少目标鱼的捕获量。声波驱赶器还与海豹误捕的增加有关，海豹似乎把这种声音和可能到嘴的一顿美餐联系在了一起。\n一种低技术含量的方法或许能帮助小规模渔业减少对回声定位动物的误捕：把塑料水瓶绑在渔网上。海豚这类靠回声定位的动物很难察觉又细又薄的渔网，而水瓶是更容易被探测到的障碍物，能帮助它们避开渔网。\n要让解决办法奏效，就需要制定并执行相关政策和法规。同样重要的是，预防措施必须对渔民切实可行，不能让他们干活时额外花时间和金钱。正如海洋可持续发展科学家 Lekelia Jenkins 所说，改动越小，渔民就越可能采用。\n这个问题中人的一面也需要得到重视。“在情感上，世界各地的渔民都备受打击、身心俱疲，”Jenkins 说，“我们对他们说：‘你们就是问题所在。你们在捕捞海龟和鲸鱼。’”她建议，应当赋予渔民权力，让他们参与讨论和制定解决方案。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-d-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+          "sourceText": "Detecting thin, fine nets is difficult for echolocators like dolphins, but water bottles are a more easily detectable obstacle that could help them avoid the nets.",
+          "displayText": "Detecting thin, fine nets is difficult for echolocators like dolphins, but water bottles are a more easily detectable obstacle that could help them avoid the nets.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:34"
+          ],
+          "translationZh": "海豚这类靠回声定位的动物很难察觉又细又薄的渔网，而水瓶是更容易被探测到的障碍物，能帮助它们避开渔网。",
+          "analysisZh": "这是 but 连接的两个并列分句。前一句的主语是动名词短语 Detecting thin, fine nets（察觉又细又薄的网），谓语是 is difficult，for echolocators like dolphins 说明对谁来说难。后一句的主干是 water bottles are a more easily detectable obstacle（水瓶是更容易被探测到的障碍物），that could help them avoid the nets 是定语从句，修饰 obstacle，用了 help sb do 结构，them 指 echolocators like dolphins。前难后易一对比，就说明了水瓶为什么有用。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 38,
+              "quote": "Detecting thin, fine nets is difficult"
+            },
+            {
+              "start": 75,
+              "end": 126,
+              "quote": "water bottles are a more easily detectable obstacle"
+            },
+            {
+              "start": 127,
+              "end": 162,
+              "quote": "that could help them avoid the nets"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-d-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:6",
+          "sourceText": "As marine sustainability scientist Lekelia Jenkins says, the smaller the change, the more likely fishermen are to adopt it.",
+          "displayText": "As marine sustainability scientist Lekelia Jenkins says, the smaller the change, the more likely fishermen are to adopt it.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:35"
+          ],
+          "translationZh": "正如海洋可持续发展科学家 Lekelia Jenkins 所说，改动越小，渔民就越可能采用。",
+          "analysisZh": "As… says 是方式状语从句，意为“正如……所说”。主体是“the + 比较级…，the + 比较级…”结构，表示“越……就越……”：the smaller the change（改动越小），the more likely fishermen are to adopt it（渔民就越可能采用它）。后半句还原成正常语序是 fishermen are more likely to adopt it，be likely to do 意为“可能做”，it 指前面说的改动。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 55,
+              "quote": "As marine sustainability scientist Lekelia Jenkins says"
+            },
+            {
+              "start": 57,
+              "end": 79,
+              "quote": "the smaller the change"
+            },
+            {
+              "start": 81,
+              "end": 122,
+              "quote": "the more likely fishermen are to adopt it"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:1"
+              ],
+              "start": 0,
+              "end": 129,
+              "quote": "我们的海洋里布满了精密而完美的陷阱：渔网、鱼钩、钓线。这些工具本是为捕捉要端上我们餐桌的动物而设计的，却常常也捉住其他野生动物。这种意外的“收获”被称为误捕，每年都会害死数百万只海洋动物。对渔民来说，这也是个难题，因为被困住的动物会损坏渔具，耗费时间和金钱。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:2"
+              ],
+              "start": 130,
+              "end": 212,
+              "quote": "“在保护问题中，能让保护人士、消费者、渔民和资源使用者都想要同一样东西的并不多，”海洋生物学家 Matthew Savoca 说，“每个相关的人都希望误捕少一些。”"
+            },
+            {
+              "paragraphId": "zh-reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:3"
+              ],
+              "start": 213,
+              "end": 358,
+              "quote": "一些防止误捕的方法已在实地试验中显示出前景。例如，在秘鲁北部塞丘拉湾进行的一项研究显示，借助 LED 照明渔网，海龟误捕减少了 60% 以上。另一种方法是声波驱赶器——一种装在渔具上的装置，能发出声音，把靠回声定位的动物驱赶开。在挪威的三个渔场，声波驱赶器使港湾鼠海豚的误捕减少了 94%。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:4"
+              ],
+              "start": 359,
+              "end": 456,
+              "quote": "但这些办法尚未得到大规模推广。这些装置可能价格昂贵，方法也并非没有弊端。LED 灯可能会减少目标鱼的捕获量。声波驱赶器还与海豹误捕的增加有关，海豹似乎把这种声音和可能到嘴的一顿美餐联系在了一起。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5"
+              ],
+              "start": 457,
+              "end": 551,
+              "quote": "一种低技术含量的方法或许能帮助小规模渔业减少对回声定位动物的误捕：把塑料水瓶绑在渔网上。海豚这类靠回声定位的动物很难察觉又细又薄的渔网，而水瓶是更容易被探测到的障碍物，能帮助它们避开渔网。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:6"
+              ],
+              "start": 552,
+              "end": 661,
+              "quote": "要让解决办法奏效，就需要制定并执行相关政策和法规。同样重要的是，预防措施必须对渔民切实可行，不能让他们干活时额外花时间和金钱。正如海洋可持续发展科学家 Lekelia Jenkins 所说，改动越小，渔民就越可能采用。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:7"
+              ],
+              "start": 662,
+              "end": 773,
+              "quote": "这个问题中人的一面也需要得到重视。“在情感上，世界各地的渔民都备受打击、身心俱疲，”Jenkins 说，“我们对他们说：‘你们就是问题所在。你们在捕捞海龟和鲸鱼。’”她建议，应当赋予渔民权力，让他们参与讨论和制定解决方案。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-d-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:2",
+                "start": 109,
+                "end": 211,
+                "quote": "all want the same thing,” says marine biologist Matthew Savoca. “Everyone involved wants less bycatch."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-d",
+                "paragraphId": "zh-reading-d-p2",
+                "start": 27,
+                "end": 81,
+                "quote": "都想要同一样东西的并不多，”海洋生物学家 Matthew Savoca 说，“每个相关的人都希望误捕少一些。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:4",
+                "start": 138,
+                "end": 178,
+                "quote": "LED lights may reduce target fish catch."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 36,
+                "end": 54,
+                "quote": "LED 灯可能会减少目标鱼的捕获量。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+                "start": 139,
+                "end": 208,
+                "quote": "Detecting thin, fine nets is difficult for echolocators like dolphins"
+              },
+              {
+                "textId": "source-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+                "start": 214,
+                "end": 301,
+                "quote": "water bottles are a more easily detectable obstacle that could help them avoid the nets"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 44,
+                "end": 67,
+                "quote": "海豚这类靠回声定位的动物很难察觉又细又薄的渔网"
+              },
+              {
+                "textId": "translation-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 69,
+                "end": 93,
+                "quote": "水瓶是更容易被探测到的障碍物，能帮助它们避开渔网"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-4",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:7",
+                "start": 232,
+                "end": 322,
+                "quote": "fishermen should be empowered and included in the discussions and development of solutions"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-d",
+                "paragraphId": "zh-reading-d-p7",
+                "start": 87,
+                "end": 110,
+                "quote": "应当赋予渔民权力，让他们参与讨论和制定解决方案"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-5",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:34"
+            ],
+            "selectedSentenceId": "sentence-reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+                "start": 139,
+                "end": 302,
+                "quote": "Detecting thin, fine nets is difficult for echolocators like dolphins, but water bottles are a more easily detectable obstacle that could help them avoid the nets."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 44,
+                "end": 94,
+                "quote": "海豚这类靠回声定位的动物很难察觉又细又薄的渔网，而水瓶是更容易被探测到的障碍物，能帮助它们避开渔网。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-d-6",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:35"
+            ],
+            "selectedSentenceId": "sentence-reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:6",
+                "start": 205,
+                "end": 328,
+                "quote": "As marine sustainability scientist Lekelia Jenkins says, the smaller the change, the more likely fishermen are to adopt it."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-d",
+                "paragraphId": "zh-reading-d-p6",
+                "start": 63,
+                "end": 109,
+                "quote": "正如海洋可持续发展科学家 Lekelia Jenkins 所说，改动越小，渔民就越可能采用。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先说明误捕问题和各方减少误捕的共同愿望，再介绍已有方法的成效与不足，接着提出绑水瓶这一低技术方案，最后指出办法要切实可行，并应让渔民参与。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:1",
+            "summary": "渔具在捕鱼时误捕其他海洋动物，每年害死数百万只，也让渔民受损",
+            "function": "提出误捕问题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:2",
+            "summary": "Savoca 指出各方都希望减少误捕",
+            "function": "说明各方目标一致"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:3",
+            "summary": "LED 照明渔网和声波驱赶器在试验中明显减少了误捕",
+            "function": "介绍已有方法及成效"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:4",
+            "summary": "这些方法尚未大规模推广，装置昂贵且各有弊端",
+            "function": "转折，指出不足"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+            "summary": "在渔网上绑塑料水瓶，能帮海豚等动物察觉渔网",
+            "function": "介绍低技术新方案"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:6",
+            "summary": "解决办法需要政策保障，还要对渔民切实可行",
+            "function": "提出推广的条件"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:7",
+            "summary": "应体谅渔民的处境，让他们参与讨论和制定方案",
+            "function": "强调人的因素，收束全文"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:32": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "viewpoint-support"
+      },
+      "questionFocus": "看 Savoca 列出几类人之后说了什么，判断列举的用意。",
+      "stemTranslationZh": "Matthew Savoca 为什么列出不同群体的人？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看大家共同想要什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了分析他们在误捕中的不同角色",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To examine their different roles in bycatch.",
+            "explanation": "Savoca 只是把几类人列在一起，没有分别说他们在误捕中各起什么作用；他要说的是大家目标一致。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了强调他们减少误捕的共同愿望",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:2",
+              "quote": "all want the same thing,” says marine biologist Matthew Savoca. “Everyone involved wants less bycatch.",
+              "anchor": "都想要同一样东西"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了解释防止误捕为什么要花时间",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To explain why bycatch prevention takes time.",
+            "explanation": "这里没讲防误捕为什么见效慢；办法难推广的原因（设备贵、各有弊端）在[[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:4]]才说，和列举这些人无关。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了说明误捕被低估的程度有多广",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To show how widely bycatch is underestimated.",
+            "explanation": "原文没说误捕被低估；[[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:1]]反而直接给出每年害死数百万海洋动物（kills millions）。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Matthew Savoca",
+          "sourceRole": "stem",
+          "targetText": "“There are not very many conservation issues where conservationists, consumers, fishermen and resource users all want the same thing,” says marine biologist Matthew Savoca.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:2",
+          "relationType": "locationCue",
+          "answerText": "all want the same thing,” says marine biologist Matthew Savoca. “Everyone involved wants less bycatch.",
+          "bridgeZh": "Everyone involved 指前面列出的这几类人",
+          "note": "题干 Matthew Savoca 原词出现在原文。"
+        },
+        {
+          "sourceText": "their shared wish to reduce bycatch",
+          "sourceRole": "correctOption",
+          "targetText": "all want the same thing,” says marine biologist Matthew Savoca. “Everyone involved wants less bycatch.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:2",
+          "relationType": "paraphrase",
+          "note": "选项的“共同愿望”对应原文“都想要同一样东西”（all want the same thing），“减少误捕”对应“希望误捕少一些”（wants less bycatch）。Savoca 把保护人士、消费者、渔民、资源使用者一一列出，立场各不相同的人在这件事上却难得一致，列得越全，这份一致越显眼。选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:33": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 LED 灯这一方法的弊端。",
+      "stemTranslationZh": "是什么让 LED 灯成为不太理想的解决办法？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "增加培训费用",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The devices can be expensive, and the methods are not without downsides.",
+            "sourceEntity": "The devices",
+            "optionText": "Bringing up training costs.",
+            "optionEntity": "training costs",
+            "explanation": "原文说贵的是这些装置本身（The devices can be expensive），没提培训费用。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:4",
+              "quote": "The devices can be expensive",
+              "anchor": "装置昂贵"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "把海豹引到渔船边",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Pingers are also linked with an increase in bycatch of seals, which seem to associate the sound with a potential meal.",
+            "sourceEntity": "Pingers",
+            "optionText": "Attracting seals to fishing boats.",
+            "optionEntity": "seals",
+            "explanation": "招来海豹的是声波驱赶器（Pingers），海豹似乎把那声音当成开饭信号；这是它的弊端，不是 LED 灯的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:4",
+              "quote": "Pingers are also linked with an increase in bycatch of seals",
+              "anchor": "声波驱赶器的弊端"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "导致想要的渔获减少",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:4",
+              "quote": "LED lights may reduce target fish catch.",
+              "anchor": "减少目标鱼捕获量"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "使渔网更难操作",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Making fishing nets harder to handle.",
+            "explanation": "原文没说装了 LED 灯的渔网更难操作；它的弊端只写了会减少目标鱼的捕获量。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "LED lights",
+          "sourceRole": "stem",
+          "targetText": "LED lights may reduce target fish catch.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:4",
+          "relationType": "locationCue",
+          "answerText": "reduce target fish catch",
+          "note": "题干 LED lights 原词出现在原文。"
+        },
+        {
+          "sourceText": "a smaller desired catch",
+          "sourceRole": "correctOption",
+          "targetText": "reduce target fish catch",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:4",
+          "relationType": "paraphrase",
+          "note": "选项的“想要的渔获变少”（a smaller desired catch）就是原文“减少目标鱼的捕获量”（reduce target fish catch），desired 对应 target。选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:34": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出塑料水瓶减少海豚误捕的原理。",
+      "stemTranslationZh": "塑料瓶是怎样帮助减少海豚误捕的？",
+      "locateBy": "stem",
+      "locateFindZh": "看 but 后水瓶起的作用",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "通过让渔网浮得更好",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "By helping the nets float better.",
+            "explanation": "选项借了瓶子能浮在水上的常识；原文说瓶子是让海豚更容易探测到的障碍物，没提帮渔网浮起来。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "通过给渔民标记渔网的位置",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Detecting thin, fine nets is difficult for echolocators like dolphins, but water bottles are a more easily detectable obstacle that could help them avoid the nets.",
+            "sourceEntity": "echolocators like dolphins",
+            "optionText": "By marking the nets for fishermen.",
+            "optionEntity": "fishermen",
+            "explanation": "水瓶是让海豚这类靠回声定位的动物察觉的（echolocators like dolphins），不是给渔民做记号。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+              "quote": "Detecting thin, fine nets is difficult for echolocators like dolphins",
+              "anchor": "对海豚而言难以察觉"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "通过帮助海豚察觉危险",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+              "quote": "water bottles are a more easily detectable obstacle that could help them avoid the nets",
+              "anchor": "更容易被探测到的障碍物"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+              "quote": "Detecting thin, fine nets is difficult for echolocators like dolphins",
+              "anchor": "细网难以察觉"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "通过挡住海豚的游动路线",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Detecting thin, fine nets is difficult for echolocators like dolphins, but water bottles are a more easily detectable obstacle that could help them avoid the nets.",
+            "sourceHighlight": "a more easily detectable obstacle",
+            "optionText": "By blocking dolphins’ swimming path.",
+            "optionHighlight": "blocking dolphins’ swimming path",
+            "explanation": "原文虽称水瓶是障碍物（obstacle），作用却是让海豚提前察觉、自己绕开渔网（avoid the nets），不是把海豚的路堵死。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+              "quote": "water bottles are a more easily detectable obstacle",
+              "anchor": "更易察觉的障碍物"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "plastic bottles",
+          "sourceRole": "stem",
+          "targetText": "Detecting thin, fine nets is difficult for echolocators like dolphins, but water bottles are a more easily detectable obstacle that could help them avoid the nets.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+          "relationType": "locationCue",
+          "sourceZh": "塑料瓶",
+          "targetCue": "water bottles",
+          "targetCueZh": "水瓶",
+          "answerText": "a more easily detectable obstacle that could help them avoid the nets",
+          "note": "题干 plastic bottles 对应原文 water bottles。"
+        },
+        {
+          "sourceText": "helping dolphins sense the danger",
+          "sourceRole": "correctOption",
+          "targetText": "a more easily detectable obstacle that could help them avoid the nets",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:5",
+          "relationType": "paraphrase",
+          "note": "选项的“察觉危险”（sense the danger）对应原文“更容易被探测到的障碍物”（a more easily detectable obstacle）：海豚靠回声定位，很难发现又细又薄的网，挂上水瓶后能先探测到瓶子，从而避开渔网（avoid the nets）。选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:35": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从 Jenkins 的建议推断她对渔民应有地位的看法。",
+      "stemTranslationZh": "Jenkins 暗示渔民怎么样？",
+      "locateBy": "stem",
+      "locateFindZh": "往后读她接着主张什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "他们应为误捕负责",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "“We say, ‘You’re the problem. You’re catching sea turtles and whales.’”",
+            "sourceHighlight": "You’re the problem",
+            "optionText": "They are to blame for bycatch.",
+            "optionHighlight": "to blame for bycatch",
+            "explanation": "“你们就是问题所在”（You’re the problem）是 Jenkins 转述“我们”平时对渔民的指责，她引这句是为说明渔民受到的打击，接着主张让渔民参与，并没有认定他们该负责。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:7",
+              "quote": "“We say, ‘You’re the problem. You’re catching sea turtles and whales.’”",
+              "anchor": "对渔民的指责"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "他们应当在决策中拥有发言权",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:7",
+              "quote": "fishermen should be empowered and included in the discussions and development of solutions",
+              "anchor": "让渔民参与讨论和制定方案"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "他们更喜欢简单的捕鱼方法",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "As marine sustainability scientist Lekelia Jenkins says, the smaller the change, the more likely fishermen are to adopt it.",
+            "sourceEntity": "the smaller the change",
+            "optionText": "They prefer simple fishing methods.",
+            "optionEntity": "simple fishing methods",
+            "explanation": "Jenkins 说改动越小渔民越愿意采用（the smaller the change），指的是防误捕的措施，不是说渔民偏爱简单的捕鱼方法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:6",
+              "quote": "the smaller the change, the more likely fishermen are to adopt it",
+              "anchor": "改动越小越易采用"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "他们应该把解决办法交给专家",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "She suggests that fishermen should be empowered and included in the discussions and development of solutions.",
+            "sourceHighlight": "included in the discussions and development of solutions",
+            "optionText": "They should leave solutions to experts.",
+            "optionHighlight": "leave solutions to experts",
+            "explanation": "Jenkins 主张让渔民参与讨论、一起制定办法（included in… development of solutions），选项却让他们把办法交给专家。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:7",
+              "quote": "fishermen should be empowered and included in the discussions and development of solutions",
+              "anchor": "渔民参与制定方案"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Jenkins",
+          "sourceRole": "stem",
+          "targetText": "“Emotionally, fishermen around the world are beat up and beat down,” Jenkins says.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:7",
+          "relationType": "locationCue",
+          "answerText": "fishermen should be empowered and included in the discussions and development of solutions",
+          "bridgeZh": "She 就是 Jenkins，这是她对渔民的主张",
+          "note": "题干 Jenkins 原词出现在原文。"
+        },
+        {
+          "sourceText": "They deserve a voice in decisions",
+          "sourceRole": "correctOption",
+          "targetText": "fishermen should be empowered and included in the discussions and development of solutions",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:7",
+          "relationType": "paraphrase",
+          "note": "原文没直接说“发言权”，要推一步：Jenkins 主张赋予渔民权力（empowered），让他们参与讨论和制定解决办法（included in the discussions），能参与讨论、一起拿主意，就是在决策中有发言权（a voice in decisions）。选 B。"
+        }
+      ]
+    }
+  }
+}

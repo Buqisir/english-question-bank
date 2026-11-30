@@ -1,0 +1,748 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-c": {
+      "overview": "文章介绍社会学家 Oldenburg 提出的“第三空间”，即家和工作场所之外供人聚会交流的公共场所，指出它们在 21 世纪急剧减少并日益商业化，最后介绍城市让居民参与设计带来的希望。",
+      "fullTranslationZh": "“郊区迫切需要的，是让人们能够轻松、低成本、经常而又愉快地聚在一起的途径——一个‘街角的地方’。”\n美国社会学家 Ray Oldenburg 用这句话道出了人们对方便而愉快的社交空间的需求。在 1989 年出版的《绝好的地方》（The Great Good Place）一书中，他提出了“第三空间”这一说法，用来描述“处于中立地带、人们可以聚集和交流的公共场所”。与家庭和工作场所不同，这些场所——从古代的公共广场到今天的咖啡馆——长期以来一直是人们相互联系的重要中心，培养着归属感、活跃的交流和社区精神。\n然而，进入 21 世纪，第三空间急剧减少。2024 年，英格兰和威尔士平均每天有不止一家酒吧关门。即便在第三空间仍然存在的地方，它们也越来越成为社会学家 Marc Augé 所说的“非场所”——被消费主义主导的空间。在这些地方，人们不再是独特的个体，而只是顾客。当社交要付出高昂代价时，人们选择待在家里、公共空间开始消失，也就不足为奇了。\n现代生活正在重塑社交空间的运作方式。随着社会从以社交为中心的文化转向被效率所支配的文化，就连酒吧也作出了调整——有些酒吧如今成了欢迎带笔记本电脑来办公的远程工作场所。\n不过，希望仍在。城市正通过周到而包容的城市规划重新思考自身的设计。“无论是商业街上一张简单的长椅，还是一座大型公共活动亭，我们都会让当地群体，尤其是年轻人，参与设计过程，”POoR Collective 的建筑师 Akmaral Alexander 说，“这种做法不仅让人们产生主人翁意识，还以有意义的方式塑造普通空间，丰富日常生活，增强社区凝聚力。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-c-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+          "sourceText": "Unlike the home or work setting, these environments – from ancient public squares to today’s cafés – have long been essential hubs (中心) of connection, fostering a sense of belonging, lively interaction, and community spirit.",
+          "displayText": "Unlike the home or work setting, these environments – from ancient public squares to today’s cafés – have long been essential hubs (中心) of connection, fostering a sense of belonging, lively interaction, and community spirit.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:28"
+          ],
+          "translationZh": "与家庭和工作场所不同，这些场所——从古代的公共广场到今天的咖啡馆——长期以来一直是人们相互联系的重要中心，培养着归属感、活跃的交流和社区精神。",
+          "analysisZh": "主干是 these environments have long been essential hubs of connection（这些场所长期以来一直是人们相互联系的重要中心），现在完成时 have been 强调从古至今一直如此。句首 Unlike the home or work setting 是介词短语，把这些场所和家、工作场所对比，点出“第三”的含义。两个破折号之间的 from ancient public squares to today’s cafés 是插入的举例。句末 fostering… 是现在分词短语，补充说明这些场所带来的结果，带三个并列宾语：a sense of belonging、lively interaction、community spirit。",
+          "underlineRanges": [
+            {
+              "start": 33,
+              "end": 51,
+              "quote": "these environments"
+            },
+            {
+              "start": 101,
+              "end": 130,
+              "quote": "have long been essential hubs"
+            },
+            {
+              "start": 151,
+              "end": 160,
+              "quote": "fostering"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-c-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+          "sourceText": "When socialising comes with a high price tag, it is no surprise that people are opting to stay in and communal spaces are starting to disappear.",
+          "displayText": "When socialising comes with a high price tag, it is no surprise that people are opting to stay in and communal spaces are starting to disappear.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:29"
+          ],
+          "translationZh": "当社交要付出高昂代价时，人们选择待在家里、公共空间开始消失，也就不足为奇了。",
+          "analysisZh": "When 从句先交代情况：社交带上了高昂的价格标签。主句是 it is no surprise that…，it 是形式主语，真正的主语是 that 从句。that 从句里 and 连接两个并列分句：people are opting to stay in（人们选择待在家里）和 communal spaces are starting to disappear（公共空间开始消失）。整句说明社交变贵带来的两个后果。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 44,
+              "quote": "When socialising comes with a high price tag"
+            },
+            {
+              "start": 46,
+              "end": 68,
+              "quote": "it is no surprise that"
+            },
+            {
+              "start": 98,
+              "end": 143,
+              "quote": "and communal spaces are starting to disappear"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:1"
+              ],
+              "start": 0,
+              "end": 49,
+              "quote": "“郊区迫切需要的，是让人们能够轻松、低成本、经常而又愉快地聚在一起的途径——一个‘街角的地方’。”"
+            },
+            {
+              "paragraphId": "zh-reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2"
+              ],
+              "start": 50,
+              "end": 253,
+              "quote": "美国社会学家 Ray Oldenburg 用这句话道出了人们对方便而愉快的社交空间的需求。在 1989 年出版的《绝好的地方》（The Great Good Place）一书中，他提出了“第三空间”这一说法，用来描述“处于中立地带、人们可以聚集和交流的公共场所”。与家庭和工作场所不同，这些场所——从古代的公共广场到今天的咖啡馆——长期以来一直是人们相互联系的重要中心，培养着归属感、活跃的交流和社区精神。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3"
+              ],
+              "start": 254,
+              "end": 423,
+              "quote": "然而，进入 21 世纪，第三空间急剧减少。2024 年，英格兰和威尔士平均每天有不止一家酒吧关门。即便在第三空间仍然存在的地方，它们也越来越成为社会学家 Marc Augé 所说的“非场所”——被消费主义主导的空间。在这些地方，人们不再是独特的个体，而只是顾客。当社交要付出高昂代价时，人们选择待在家里、公共空间开始消失，也就不足为奇了。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:4"
+              ],
+              "start": 424,
+              "end": 507,
+              "quote": "现代生活正在重塑社交空间的运作方式。随着社会从以社交为中心的文化转向被效率所支配的文化，就连酒吧也作出了调整——有些酒吧如今成了欢迎带笔记本电脑来办公的远程工作场所。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:5"
+              ],
+              "start": 508,
+              "end": 684,
+              "quote": "不过，希望仍在。城市正通过周到而包容的城市规划重新思考自身的设计。“无论是商业街上一张简单的长椅，还是一座大型公共活动亭，我们都会让当地群体，尤其是年轻人，参与设计过程，”POoR Collective 的建筑师 Akmaral Alexander 说，“这种做法不仅让人们产生主人翁意识，还以有意义的方式塑造普通空间，丰富日常生活，增强社区凝聚力。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-c-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+                "start": 215,
+                "end": 283,
+                "quote": "public places on neutral ground where people can gather and interact"
+              },
+              {
+                "textId": "source-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+                "start": 340,
+                "end": 384,
+                "quote": "from ancient public squares to today’s cafés"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 109,
+                "end": 130,
+                "quote": "处于中立地带、人们可以聚集和交流的公共场所"
+              },
+              {
+                "textId": "translation-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 149,
+                "end": 164,
+                "quote": "从古代的公共广场到今天的咖啡馆"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+                "start": 265,
+                "end": 296,
+                "quote": "spaces dominated by consumerism"
+              },
+              {
+                "textId": "source-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+                "start": 317,
+                "end": 370,
+                "quote": "people are no longer unique individuals but customers"
+              },
+              {
+                "textId": "source-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+                "start": 372,
+                "end": 416,
+                "quote": "When socialising comes with a high price tag"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 97,
+                "end": 107,
+                "quote": "被消费主义主导的空间"
+              },
+              {
+                "textId": "translation-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 114,
+                "end": 130,
+                "quote": "人们不再是独特的个体，而只是顾客"
+              },
+              {
+                "textId": "translation-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 131,
+                "end": 142,
+                "quote": "当社交要付出高昂代价时"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:5",
+                "start": 186,
+                "end": 257,
+                "quote": "we involve local groups, especially young people, in the design process"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-c",
+                "paragraphId": "zh-reading-c-p5",
+                "start": 61,
+                "end": 84,
+                "quote": "我们都会让当地群体，尤其是年轻人，参与设计过程"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-4",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+                "start": 9,
+                "end": 71,
+                "quote": "the 21st century has witnessed a sharp decline in third places"
+              },
+              {
+                "textId": "source-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+                "start": 474,
+                "end": 515,
+                "quote": "communal spaces are starting to disappear"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 3,
+                "end": 20,
+                "quote": "进入 21 世纪，第三空间急剧减少"
+              },
+              {
+                "textId": "translation-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 152,
+                "end": 160,
+                "quote": "公共空间开始消失"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-5",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:28"
+            ],
+            "selectedSentenceId": "sentence-reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+                "start": 286,
+                "end": 510,
+                "quote": "Unlike the home or work setting, these environments – from ancient public squares to today’s cafés – have long been essential hubs (中心) of connection, fostering a sense of belonging, lively interaction, and community spirit."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 132,
+                "end": 203,
+                "quote": "与家庭和工作场所不同，这些场所——从古代的公共广场到今天的咖啡馆——长期以来一直是人们相互联系的重要中心，培养着归属感、活跃的交流和社区精神。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-c-6",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:29"
+            ],
+            "selectedSentenceId": "sentence-reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+                "start": 372,
+                "end": 516,
+                "quote": "When socialising comes with a high price tag, it is no surprise that people are opting to stay in and communal spaces are starting to disappear."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 131,
+                "end": 169,
+                "quote": "当社交要付出高昂代价时，人们选择待在家里、公共空间开始消失，也就不足为奇了。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先用引语和 Oldenburg 的定义说明第三空间是什么、有多重要，再用 However 转写第三空间急剧减少、沦为“非场所”，接着说明现代生活怎样改变社交空间，最后介绍城市规划带来的希望。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:1",
+            "summary": "引用 Oldenburg 的话：郊区需要让人们轻松、经常聚会的“街角的地方”",
+            "function": "开篇引语，引出话题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+            "summary": "介绍 Oldenburg 提出的“第三空间”概念，以及它对人际联系和社区的作用",
+            "function": "解释概念，说明价值"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+            "summary": "第三空间急剧减少，并在消费主义下变成“非场所”，人们宁愿待在家里",
+            "function": "转折，提出问题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:4",
+            "summary": "社会转向追求效率，酒吧也变成远程办公场所",
+            "function": "进一步说明社交空间的变化"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:5",
+            "summary": "城市通过包容的规划、让当地人参与设计带来希望",
+            "function": "提出出路，收束全文"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:28": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "用文中对第三空间的定义和举例，判断哪个场所属于第三空间。",
+      "stemTranslationZh": "下列哪一项可能是第三空间的例子？",
+      "locateBy": "options",
+      "locateFindZh": "四个场所逐个对照“公共、中立、可聚会交流”的定义",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "私人花园",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "public places on neutral ground where people can gather and interact",
+            "sourceEntity": "public places",
+            "optionText": "Private gardens.",
+            "optionEntity": "Private gardens",
+            "explanation": "定义要求的是公共场所（public places）；私人花园属于自家，正是要和第三空间区分开的“家”。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+              "quote": "public places on neutral ground where people can gather and interact",
+              "anchor": "第三空间的定义"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "青少年活动中心",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+              "quote": "public places on neutral ground where people can gather and interact",
+              "anchor": "第三空间的定义"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+              "quote": "from ancient public squares to today’s cafés",
+              "anchor": "广场、咖啡馆等例子"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "网上课堂",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Online classrooms.",
+            "explanation": "原文举的广场、咖啡馆都是能当面聚会的实体场所；网上课堂是上课学习用的，不是人们聚在一起交流的公共场所。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "政府办公室",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Unlike the home or work setting",
+            "sourceEntity": "work setting",
+            "optionText": "Government offices.",
+            "optionEntity": "Government offices",
+            "explanation": "政府办公室是办公、办事的地方，属于定义里要区别开的工作场所（work setting），不是供人随意聚会的中立场所。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+              "quote": "Unlike the home or work setting",
+              "anchor": "不同于家和工作场所"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Youth centres",
+          "sourceRole": "correctOption",
+          "targetText": "public places on neutral ground where people can gather and interact",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "原文没有列出青少年活动中心，要用定义推一步：第三空间是“中立的公共场所，人们可以聚在一起交流”（public places on neutral ground… gather and interact）。青少年活动中心对公众开放、供年轻人聚会交流，和文中举的广场、咖啡馆是一类。选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:29": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出第三空间变成“非场所”的原因。",
+      "stemTranslationZh": "为什么第三空间越来越成为“非场所”？",
+      "locateBy": "stem",
+      "locateFindZh": "往后两句看消费带来的变化",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "那里的规矩变得更严了",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Rules there have become stricter.",
+            "explanation": "原文说的是消费主义让人变成顾客，没提那里的规矩变严。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "那里的活动变得正式了",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Events there have become formal.",
+            "explanation": "原文没说那里的活动变得正式；变化在于来的人都成了花钱的顾客。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "那里的设计变得过时了",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "design",
+            "optionText": "Design there has become outdated.",
+            "matchType": "exact",
+            "relationNote": "design 出现在[[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:5]]讲希望的部分，说城市正在重新考虑设计；原文没说第三空间变成“非场所”是因为设计过时。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:5",
+              "quote": "Cities are rethinking their design through thoughtful and inclusive urban planning.",
+              "anchor": "城市重新思考设计"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "在那里社交变得花费高昂",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+              "quote": "When socialising comes with a high price tag, it is no surprise that people are opting to stay in and communal spaces are starting to disappear.",
+              "anchor": "社交带上高价标签"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+              "quote": "spaces dominated by consumerism",
+              "anchor": "被消费主义主导"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+              "quote": "In these settings, people are no longer unique individuals but customers.",
+              "anchor": "人成了顾客"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "non-places",
+          "sourceRole": "stem",
+          "targetText": "Even where third places still exist, they are increasingly becoming what sociologist Marc Augé described as “non-places” – spaces dominated by consumerism.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+          "relationType": "locationCue",
+          "answerText": "socialising comes with a high price tag",
+          "bridgeZh": "“非场所”被消费主义主导，人在那里只是顾客",
+          "note": "题干 non-places 原词出现在原文。"
+        },
+        {
+          "sourceText": "Socialising there has become costly",
+          "sourceRole": "correctOption",
+          "targetText": "socialising comes with a high price tag",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+          "relationType": "paraphrase",
+          "note": "选项的“社交变得花费高昂”（costly）就是原文的“社交带上高价标签”（comes with a high price tag）：被消费主义主导的地方，人们只是顾客（customers），想在那里聚会就得花钱。选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:30": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "从 Akmaral Alexander 的话里找出她做城市规划的方法。",
+      "stemTranslationZh": "Akmaral Alexander 做城市规划的方法是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "征求社区意见",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:5",
+              "quote": "we involve local groups, especially young people, in the design process",
+              "anchor": "让当地群体参与设计"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "扩建公共设施",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Expanding public facilities.",
+            "explanation": "长椅、大型公共活动亭只是举例，说明项目不论大小都请当地人参与，没说要多建公共设施。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "安全优先于速度",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Favoring safety over speed.",
+            "explanation": "原文没有比较安全和速度，她讲的是设计时请当地人参与。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "兼顾外观与功能",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Balancing form and function.",
+            "explanation": "她说这种做法让人有主人翁感、让普通空间更有意义（meaningful），没提在外观和功能之间求平衡。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Akmaral Alexander",
+          "sourceRole": "stem",
+          "targetText": "“Whether it’s a simple bench on a high street or a large-scale pavilion（公共活动亭）, we involve local groups, especially young people, in the design process,” says Akmaral Alexander, an architect from POoR Collective.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:5",
+          "relationType": "locationCue",
+          "answerText": "we involve local groups, especially young people, in the design process",
+          "note": "题干 Akmaral Alexander 原词出现在原文。"
+        },
+        {
+          "sourceText": "Seeking community input",
+          "sourceRole": "correctOption",
+          "targetText": "we involve local groups, especially young people, in the design process",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:5",
+          "relationType": "paraphrase",
+          "note": "选项的“征求社区意见”（Seeking community input）对应原文“让当地群体参与设计过程”（involve local groups… in the design process），尤其是年轻人。选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:31": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "抓住全文主线，选出最合适的标题。",
+      "stemTranslationZh": "下列哪一项适合作本文的标题？",
+      "locateBy": "passage",
+      "locateFindZh": "先看[[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2]]交代什么是第三空间，再看[[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3]]用 However 转到什么变化、后文是否一直围绕它",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "无处可去：正在消失的第三空间",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+              "quote": "the 21st century has witnessed a sharp decline in third places",
+              "anchor": "第三空间急剧减少"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+              "quote": "communal spaces are starting to disappear",
+              "anchor": "公共空间开始消失"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "《绝好的地方》：Oldenburg 的第三空间",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "The Great Good Place",
+            "optionText": "The Great Good Place: Oldenburg’s Third Place",
+            "matchType": "exact",
+            "relationNote": "The Great Good Place 是 Oldenburg 提出“第三空间”的那本书，只在[[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2]]交代概念来源；全文重点是这类空间在减少。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+              "quote": "In his 1989 book The Great Good Place, he introduced the term “third place”",
+              "anchor": "概念出处"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "超越家庭与工作：第三空间的好处",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Unlike the home or work setting, these environments – from ancient public squares to today’s cafés – have long been essential hubs (中心) of connection, fostering a sense of belonging, lively interaction, and community spirit.",
+            "sourceHighlight": "fostering a sense of belonging, lively interaction, and community spirit",
+            "optionText": "Beyond Home and Work: The Benefits of Third Places",
+            "optionHighlight": "The Benefits of Third Places",
+            "explanation": "归属感、交流这些好处（fostering a sense of belonging）只在[[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2]]用来铺垫，后文写的是第三空间在消失。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:2",
+              "quote": "fostering a sense of belonging, lively interaction, and community spirit",
+              "anchor": "第三空间的好处"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "第三空间：是什么，去哪里找",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Third Places: What Are They and Where to Find Them",
+            "explanation": "原文解释了什么是第三空间，却没告诉读者去哪里找；后文写的恰恰是它们越来越少。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "The Disappearing Third Place",
+          "sourceRole": "correctOption",
+          "targetText": "the 21st century has witnessed a sharp decline in third places",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+          "relationType": "paraphrase",
+          "note": "选项的“正在消失的第三空间”（The Disappearing Third Place）概括了全文主线。文章先借 Oldenburg 说明这类聚会场所有多重要，随即转到它们急剧减少（sharp decline）、沦为消费场所、人们宁愿待在家里（stay in）；最后才提城市想办法补救。“无处可去”正是人们失去聚会场所的处境，选 A。"
+        }
+      ]
+    }
+  }
+}

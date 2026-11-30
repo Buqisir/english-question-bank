@@ -1,0 +1,1069 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices": {
+      "overview": "文章介绍“社会懈怠者”，即在小组中出力少于预期的人，并从理解去个性化心理、帮对方找到动力、用自己的干劲定下基调、坦诚说出影响四个方面，给出应对办法。",
+      "fullTranslationZh": "如何应对“社会懈怠者”\n“社会懈怠者”是指在群体中为共同任务付出的努力少于预期的人。即使是那些独自做事很努力的人，也可能会这样。当你发现身边有社会懈怠者时，你能做些什么呢？\n了解“去个性化”。\n“去个性化”是指人在群体中丧失自我意识和责任感。这种情况可能出现在规模较大的群体环境中。例如，在旁观者效应中，众多他人在场可能会削弱一个人的责任感。规模较小的例子可能包括朋友圈子里有人不主动承担集体任务的情况。了解“去个性化”有助于你认清社会懈怠者行为背后的心理状态。\n帮助他们找到动力。\n研究人员已经证实，驱动个人动力的因素有两个：个人对实现目标的预期，以及对目标价值的认识。考虑到这一点，如果你身边有人倾向于社会懈怠，强调你们想要共同实现的目标，或许是打动他们的一种方法。\n定下基调。\n我们的干劲是会感染人的。如果一个人觉得小组里的其他人在偷懒，他也会降低自己的努力程度，与之看齐。所以，保持热情，并展现出你自己对实现共同目标的投入，可能就是激励这位社会懈怠者的关键。\n坦诚说出这件事对你的影响。\n如果某人的偷懒正在影响你，花时间坦诚地说出自己的感受总是值得的。毕竟，这种行为往往源于一种疏离感。所以，把这当作一个提醒，去关注彼此、重新建立联系，坦诚说出你需要什么。当我们都付出努力时，每个人的担子都会轻很多。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sent:seven:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:6",
+          "sourceText": "With this in mind, if there’s someone in your life who tends towards social loafing, highlighting the goal of what you want to achieve together could be a way of getting through to them.",
+          "displayText": "With this in mind, if there’s someone in your life who tends towards social loafing, highlighting the goal of what you want to achieve together could be a way of getting through to them.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:38"
+          ],
+          "translationZh": "考虑到这一点，如果你身边有人倾向于社会懈怠，强调你们想要共同实现的目标，或许是打动他们的一种方法。",
+          "analysisZh": "先找主干：主语是动名词短语 highlighting the goal（强调目标），谓语是 could be，表语是 a way of getting through to them（打动他们的一种方法）。再接修饰：of what you want to achieve together 修饰 the goal，介词 of 后接 what 引导的宾语从句；句首 With this in mind 是“with + 宾语 + 补足语”结构，this 指前一句说的两个动机因素；if 条件句里，who tends towards social loafing 是定语从句，修饰 someone。句末的 them 指的就是这个 someone。",
+          "underlineRanges": [
+            {
+              "start": 85,
+              "end": 106,
+              "quote": "highlighting the goal"
+            },
+            {
+              "start": 144,
+              "end": 185,
+              "quote": "could be a way of getting through to them"
+            },
+            {
+              "start": 51,
+              "end": 83,
+              "quote": "who tends towards social loafing"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sent:seven:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:8",
+          "sourceText": "So keeping the enthusiasm up, and demonstrating your own commitment to achieving the shared goal, could be the key to motivating your social loafer.",
+          "displayText": "So keeping the enthusiasm up, and demonstrating your own commitment to achieving the shared goal, could be the key to motivating your social loafer.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:39"
+          ],
+          "translationZh": "所以，保持热情，并展现出你自己对实现共同目标的投入，可能就是激励这位社会懈怠者的关键。",
+          "analysisZh": "先找主干：句子的主语是两个由 and 并列的动名词短语 keeping the enthusiasm up 和 demonstrating your own commitment to achieving the shared goal，谓语是 could be，表语是 the key to motivating your social loafer。两处 to 都是介词：commitment to 后面接动名词 achieving，the key to 后面接动名词 motivating，不能当成不定式接动词原形。句首 So 承接前一句：别人偷懒自己也会跟着松劲，所以要先把自己的热情摆出来。",
+          "underlineRanges": [
+            {
+              "start": 3,
+              "end": 28,
+              "quote": "keeping the enthusiasm up"
+            },
+            {
+              "start": 34,
+              "end": 67,
+              "quote": "demonstrating your own commitment"
+            },
+            {
+              "start": 98,
+              "end": 147,
+              "quote": "could be the key to motivating your social loafer"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "标题提出话题，开头一段先定义社会懈怠者并提出“怎么办”；随后四个小标题各给一条对策：理解去个性化的心理、帮对方找到动力、用自身干劲定基调、坦诚沟通并重新建立联系。",
+        "units": [
+          {
+            "unitId": "unit-seven-1",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:1",
+              "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:2"
+            ],
+            "summary": "标题点出话题；开头定义社会懈怠者，指出勤快的人在小组里也可能这样，并提出怎样应对的问题。"
+          },
+          {
+            "unitId": "unit-seven-2",
+            "heading": "● Understand “deindividuation”.",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:3",
+              "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:4"
+            ],
+            "summary": "解释去个性化：人在群体中失去自我意识和责任感，大到旁观者效应、小到朋友圈子都有，理解它才能看清懈怠背后的心理。"
+          },
+          {
+            "unitId": "unit-seven-3",
+            "heading": "● Help them find motivation.",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:5",
+              "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:6"
+            ],
+            "summary": "动机取决于对实现目标的预期和目标的价值，所以可以向懈怠者强调共同目标来打动他们。"
+          },
+          {
+            "unitId": "unit-seven-4",
+            "heading": "● Set the tone.",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:7",
+              "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:8"
+            ],
+            "summary": "干劲会互相影响，别人懈怠自己也会松劲，所以要自己保持热情、展现投入来带动对方。"
+          },
+          {
+            "unitId": "unit-seven-5",
+            "heading": "● Be honest about how it’s impacting you.",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:9",
+              "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:10"
+            ],
+            "summary": "坦诚说出懈怠对自己的影响；懈怠常源于疏离，应借机互相关注、重新联系，大家都出力担子就轻。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "C": {
+          "target": 39,
+          "secondary": 38,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "小标题 \"Set the tone.\" 是定基调，选项立规则看着就像在定基调。但第 39 题空后 \"they will also lower their effort to match\" 讲状态会被模仿，\"So keeping the enthusiasm up\" 落在自己的热情上，没人接规则。放进第 38 题也接不上：下一段讲 \"motivation\" 和 \"the goal\"。",
+          "quotes": [
+            "Set the tone.",
+            "they will also lower their effort to match",
+            "So keeping the enthusiasm up",
+            "motivation",
+            "the goal"
+          ]
+        },
+        "D": {
+          "target": 36,
+          "secondary": 40,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "第 36 题空前 \"someone in a group\" 出力少，选项用 They 指组员、说各有所长，像在替少出力找原因。但定义说的是努力 \"puts less effort\"，不是能力；空后问 \"When you spot a social loafer\" 怎么办，接不上能力差异。放进第 40 题也接不上：\"reconnect\" 要前文先说疏远。",
+          "quotes": [
+            "someone in a group",
+            "puts less effort",
+            "When you spot a social loafer",
+            "reconnect"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "text:seven:source",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "text:seven:translation-zh",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr:seven:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 11,
+              "quote": "如何应对“社会懈怠者”"
+            },
+            {
+              "paragraphId": "tr:seven:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:2"
+              ],
+              "start": 12,
+              "end": 86,
+              "quote": "“社会懈怠者”是指在群体中为共同任务付出的努力少于预期的人。即使是那些独自做事很努力的人，也可能会这样。当你发现身边有社会懈怠者时，你能做些什么呢？"
+            },
+            {
+              "paragraphId": "tr:seven:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:3"
+              ],
+              "start": 87,
+              "end": 96,
+              "quote": "了解“去个性化”。"
+            },
+            {
+              "paragraphId": "tr:seven:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:4"
+              ],
+              "start": 97,
+              "end": 231,
+              "quote": "“去个性化”是指人在群体中丧失自我意识和责任感。这种情况可能出现在规模较大的群体环境中。例如，在旁观者效应中，众多他人在场可能会削弱一个人的责任感。规模较小的例子可能包括朋友圈子里有人不主动承担集体任务的情况。了解“去个性化”有助于你认清社会懈怠者行为背后的心理状态。"
+            },
+            {
+              "paragraphId": "tr:seven:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:5"
+              ],
+              "start": 232,
+              "end": 241,
+              "quote": "帮助他们找到动力。"
+            },
+            {
+              "paragraphId": "tr:seven:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:6"
+              ],
+              "start": 242,
+              "end": 335,
+              "quote": "研究人员已经证实，驱动个人动力的因素有两个：个人对实现目标的预期，以及对目标价值的认识。考虑到这一点，如果你身边有人倾向于社会懈怠，强调你们想要共同实现的目标，或许是打动他们的一种方法。"
+            },
+            {
+              "paragraphId": "tr:seven:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:7"
+              ],
+              "start": 336,
+              "end": 341,
+              "quote": "定下基调。"
+            },
+            {
+              "paragraphId": "tr:seven:8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:8"
+              ],
+              "start": 342,
+              "end": 433,
+              "quote": "我们的干劲是会感染人的。如果一个人觉得小组里的其他人在偷懒，他也会降低自己的努力程度，与之看齐。所以，保持热情，并展现出你自己对实现共同目标的投入，可能就是激励这位社会懈怠者的关键。"
+            },
+            {
+              "paragraphId": "tr:seven:9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:9"
+              ],
+              "start": 434,
+              "end": 447,
+              "quote": "坦诚说出这件事对你的影响。"
+            },
+            {
+              "paragraphId": "tr:seven:10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:10"
+              ],
+              "start": 448,
+              "end": 554,
+              "quote": "如果某人的偷懒正在影响你，花时间坦诚地说出自己的感受总是值得的。毕竟，这种行为往往源于一种疏离感。所以，把这当作一个提醒，去关注彼此、重新建立联系，坦诚说出你需要什么。当我们都付出努力时，每个人的担子都会轻很多。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "text:seven:completed:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:2",
+            "text": "A “social loafer” is someone in a group who puts less effort into a shared task than expected. Even those who work hard on their own may behave this way. When you spot a social loafer, what can you do?"
+          },
+          {
+            "textId": "text:seven:completed:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:4",
+            "text": "“Deindividuation” refers to a loss of self-awareness and accountability in a group. This might occur in larger group settings. In the bystander effect, for instance, the presence of many people may weaken one’s sense of responsibility. Smaller-scale examples could include situations in friendship groups where someone may not step up to group tasks. Understanding “deindividuation” helps you recognise the psychological state behind a social loafer’s behaviour."
+          },
+          {
+            "textId": "text:seven:completed:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:5",
+            "text": "● Help them find motivation."
+          },
+          {
+            "textId": "text:seven:completed:8",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:8",
+            "text": "Our energy is infectious. If someone feels as though others in the group are loafing, they will also lower their effort to match. So keeping the enthusiasm up, and demonstrating your own commitment to achieving the shared goal, could be the key to motivating your social loafer."
+          },
+          {
+            "textId": "text:seven:completed:10",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:10",
+            "text": "If someone’s loafing is affecting you, it’s always worth taking the time to be honest about how you’re feeling. After all, this behaviour often comes from a sense of disconnection. So, use this as a reminder to tune in to one another, reconnect, and get honest about what you need. When we’re all putting in effort, the load gets a lot lighter for everyone."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ann:seven:evidence:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:2",
+                "start": 44,
+                "end": 93,
+                "quote": "puts less effort into a shared task than expected"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:2",
+                "start": 13,
+                "end": 27,
+                "quote": "为共同任务付出的努力少于预期"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:insertion:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:36",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:completed:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:2",
+                "start": 95,
+                "end": 153,
+                "quote": "Even those who work hard on their own may behave this way."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:2",
+                "start": 30,
+                "end": 52,
+                "quote": "即使是那些独自做事很努力的人，也可能会这样。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:evidence:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:4",
+                "start": 130,
+                "end": 157,
+                "quote": "the presence of many people"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:4",
+                "start": 55,
+                "end": 61,
+                "quote": "众多他人在场"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:insertion:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:37",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:completed:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:4",
+                "start": 84,
+                "end": 126,
+                "quote": "This might occur in larger group settings."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:4",
+                "start": 24,
+                "end": 44,
+                "quote": "这种情况可能出现在规模较大的群体环境中。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:evidence:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:6",
+                "start": 44,
+                "end": 93,
+                "quote": "two factors that drive an individual’s motivation"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:6",
+                "start": 9,
+                "end": 21,
+                "quote": "驱动个人动力的因素有两个"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:insertion:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:38",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:completed:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:5",
+                "start": 2,
+                "end": 28,
+                "quote": "Help them find motivation."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:5",
+                "start": 0,
+                "end": 9,
+                "quote": "帮助他们找到动力。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:evidence:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:8",
+                "start": 67,
+                "end": 109,
+                "quote": "they will also lower their effort to match"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:8",
+                "start": 30,
+                "end": 47,
+                "quote": "他也会降低自己的努力程度，与之看齐"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:insertion:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:39",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:completed:8",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:8",
+                "start": 0,
+                "end": 25,
+                "quote": "Our energy is infectious."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:8",
+                "start": 0,
+                "end": 12,
+                "quote": "我们的干劲是会感染人的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:evidence:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:10",
+                "start": 173,
+                "end": 182,
+                "quote": "reconnect"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:10",
+                "start": 67,
+                "end": 73,
+                "quote": "重新建立联系"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:insertion:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:40",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:completed:10",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:10",
+                "start": 112,
+                "end": 180,
+                "quote": "After all, this behaviour often comes from a sense of disconnection."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:10",
+                "start": 32,
+                "end": 49,
+                "quote": "毕竟，这种行为往往源于一种疏离感。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:structure:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:38"
+            ],
+            "selectedSentenceId": "sent:seven:1",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:6",
+                "start": 272,
+                "end": 293,
+                "quote": "highlighting the goal"
+              },
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:6",
+                "start": 331,
+                "end": 372,
+                "quote": "could be a way of getting through to them"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:6",
+                "start": 66,
+                "end": 92,
+                "quote": "强调你们想要共同实现的目标，或许是打动他们的一种方法"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann:seven:structure:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:39"
+            ],
+            "selectedSentenceId": "sent:seven:2",
+            "sourceRanges": [
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:8",
+                "start": 114,
+                "end": 139,
+                "quote": "keeping the enthusiasm up"
+              },
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:8",
+                "start": 145,
+                "end": 178,
+                "quote": "demonstrating your own commitment"
+              },
+              {
+                "textId": "text:seven:source",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:8",
+                "start": 209,
+                "end": 258,
+                "quote": "could be the key to motivating your social loafer"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "text:seven:translation-zh",
+                "paragraphId": "tr:seven:8",
+                "start": 51,
+                "end": 90,
+                "quote": "保持热情，并展现出你自己对实现共同目标的投入，可能就是激励这位社会懈怠者的关键"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:36": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "social loafer",
+        "someone in a group",
+        "puts less effort",
+        "a shared task",
+        "than expected"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:2",
+        "beforeQuote": "A “social loafer” is someone in a group who puts less effort into a shared task than expected.",
+        "afterQuote": "When you spot a social loafer, what can you do?"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "behave this way",
+          "signalSide": "option",
+          "targetText": "puts less effort into a shared task",
+          "relation": "behave this way 回指空前定义里的行为：为共同任务出力少于预期。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "puts less effort",
+          "signalSide": "context-before",
+          "targetText": "behave this way",
+          "relation": "空前先描述出力少这一行为，给选项里的 this way 提供所指。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "on their own",
+          "signalSide": "option",
+          "targetText": "in a group",
+          "relation": "on their own（独自做事）与空前 in a group（在群体中）对照，说明换到小组里人才松劲。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "in a group",
+          "signalSide": "context-before",
+          "targetText": "on their own",
+          "relation": "空前把懈怠限定在群体中，选项用独自做事的情形来对照。"
+        }
+      ],
+      "lock": [
+        "puts less effort",
+        "behave this way",
+        "on their own"
+      ],
+      "find": {
+        "text": "空前 \"puts less effort\" 定义了一种行为，F 的 \"behave this way\" 正好回指它，\"on their own\" 又和空前 \"in a group\" 对照。",
+        "quotes": [
+          "puts less effort",
+          "behave this way",
+          "on their own",
+          "in a group"
+        ]
+      },
+      "explain": "空前刚下完定义，这句补上一层：偷懒的不一定是平时懒散的人，独自做事勤快的人进了小组也可能松劲。范围一扩大，空后“遇到了怎么办”的提问就落到每个读者身上。",
+      "distractors": [
+        {
+          "label": "E",
+          "text": "E 的 \"This\" 也能回指偷懒，但 \"larger group settings\" 要后文举大群体的例子，空后只是一个问句。",
+          "quotes": [
+            "This",
+            "larger group settings"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "puts less effort into a shared task than expected",
+            "optionSide": "behave this way",
+            "relation": "选项的 this way 指空前描述的出力少于预期。"
+          },
+          {
+            "contextSide": "someone in a group",
+            "optionSide": "those who work hard on their own",
+            "relation": "“在群体中”与“独自做事”形成对照，说明懈怠和群体环境有关。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "空前刚下完定义，这句补上一层：偷懒的不一定是平时懒散的人，独自做事勤快的人进了小组也可能松劲。范围一扩大，空后“遇到了怎么办”的提问就落到每个读者身上。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "E",
+          "reason": "E 的 \"This\" 也能回指偷懒，但 \"larger group settings\" 要后文举大群体的例子，空后只是一个问句。"
+        },
+        {
+          "optionLabel": "D",
+          "reason": "第 36 题空前 \"someone in a group\" 出力少，选项用 They 指组员、说各有所长，像在替少出力找原因。但定义说的是努力 \"puts less effort\"，不是能力；空后问 \"When you spot a social loafer\" 怎么办，接不上能力差异。放进第 40 题也接不上：\"reconnect\" 要前文先说疏远。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:37": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion",
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "loss of self-awareness and accountability",
+        "in a group",
+        "the bystander effect",
+        "the presence of many people",
+        "Smaller-scale examples",
+        "friendship groups"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:4",
+        "beforeQuote": "“Deindividuation” refers to a loss of self-awareness and accountability in a group.",
+        "afterQuote": "In the bystander effect, for instance, the presence of many people may weaken one’s sense of responsibility. Smaller-scale examples could include situations in friendship groups where someone may not step up to group tasks."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "for instance",
+          "signalSide": "context-after",
+          "targetText": "This might occur in larger group settings.",
+          "relation": "for instance 引出的旁观者效应是例子，要求空里先有一句可以被它证明的概括。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "larger group settings",
+          "signalSide": "option",
+          "targetText": "the presence of many people",
+          "relation": "选项说的大群体场合，正是例子里“众多他人在场”的情形。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "the presence of many people",
+          "signalSide": "context-after",
+          "targetText": "larger group settings",
+          "relation": "例子里众多他人在场，对应选项的大群体场合。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "This",
+          "signalSide": "option",
+          "targetText": "a loss of self-awareness and accountability",
+          "relation": "This 指空前定义的去个性化，即在群体中丧失自我意识和责任感。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Smaller-scale examples",
+          "signalSide": "context-after",
+          "targetText": "larger group settings",
+          "relation": "Smaller-scale 与选项的 larger 一大一小对照，例子从大群体说到小圈子。"
+        }
+      ],
+      "lock": [
+        "larger group settings",
+        "the presence of many people",
+        "Smaller-scale examples"
+      ],
+      "find": {
+        "text": "先看空后 \"for instance\"：旁观者效应里是 \"the presence of many people\"，只有 E 的 \"larger group settings\" 能被它证明，下文 \"Smaller-scale examples\" 又与 larger 呼应。",
+        "quotes": [
+          "for instance",
+          "the presence of many people",
+          "larger group settings",
+          "Smaller-scale examples"
+        ]
+      },
+      "explain": "空前只给了概念的定义，这句用 This 接住它，说明它可能在什么场合出现，为后面的例子定范围：先举人多的旁观者效应，再退到朋友圈子这样的小场合。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "the presence of many people",
+            "optionSide": "larger group settings",
+            "relation": "例子里人多在场，正是选项说的大群体场合。"
+          },
+          {
+            "contextSide": "Smaller-scale examples",
+            "optionSide": "larger group settings",
+            "relation": "后文的小规模例子与选项的大群体对照，形成由大到小的举例顺序。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "空前只给了概念的定义，这句用 This 接住它，说明它可能在什么场合出现，为后面的例子定范围：先举人多的旁观者效应，再退到朋友圈子这样的小场合。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:38": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:38",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "topicClues": [
+        "two factors",
+        "an individual’s motivation",
+        "the perceived value of the goal",
+        "highlighting the goal",
+        "getting through to them"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:5",
+        "beforeQuote": "",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "motivation",
+          "signalSide": "option",
+          "targetText": "two factors that drive an individual’s motivation",
+          "relation": "小标题的 motivation 原词出现在下一段开头，整段讲的就是动机。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "two factors that drive an individual’s motivation",
+          "signalSide": "context-after",
+          "targetText": "motivation",
+          "relation": "下一段先讲驱动动机的两个因素，是小标题 motivation 的展开。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Help them",
+          "signalSide": "option",
+          "targetText": "getting through to them",
+          "relation": "小标题要“帮他们”，下一段落到强调共同目标来打动他们。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "getting through to them",
+          "signalSide": "context-after",
+          "targetText": "Help them find motivation",
+          "relation": "段末的建议是帮对方找到动力的具体做法。"
+        }
+      ],
+      "lock": [
+        "motivation"
+      ],
+      "find": {
+        "text": "小标题空，先跳过，读完下一段再回来。下一段开头讲 \"two factors that drive an individual’s motivation\"，七个选项里只有 B 带 \"motivation\"。",
+        "quotes": [
+          "two factors that drive an individual’s motivation",
+          "motivation"
+        ]
+      },
+      "explain": "这是第二条对策的小标题。下面一段先讲动机由对目标的期待和目标的价值决定，再落到具体做法：向偷懒的人强调共同目标。标题说做什么，段落说为什么、怎么做。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "two factors that drive an individual’s motivation",
+            "optionSide": "find motivation",
+            "relation": "段落开头讲动机的来源，标题说帮对方找到动机。"
+          },
+          {
+            "contextSide": "highlighting the goal ... getting through to them",
+            "optionSide": "Help them",
+            "relation": "段末给出帮助对方的具体办法。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "这是第二条对策的小标题。下面一段先讲动机由对目标的期待和目标的价值决定，再落到具体做法：向偷懒的人强调共同目标。标题说做什么，段落说为什么、怎么做。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:39": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:39",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.logical-connector"
+      ],
+      "topicClues": [
+        "Set the tone",
+        "others in the group are loafing",
+        "lower their effort to match",
+        "keeping the enthusiasm up",
+        "demonstrating your own commitment"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:8",
+        "beforeQuote": "",
+        "afterQuote": "If someone feels as though others in the group are loafing, they will also lower their effort to match. So keeping the enthusiasm up, and demonstrating your own commitment to achieving the shared goal, could be the key to motivating your social loafer."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "infectious",
+          "signalSide": "option",
+          "targetText": "lower their effort to match",
+          "relation": "infectious（会传染的）概括空后现象：别人松劲，自己也跟着松劲。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "lower their effort to match",
+          "signalSide": "context-after",
+          "targetText": "infectious",
+          "relation": "空后说一个人会照着别人的状态降低努力，正是“会传染”的反面例子。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "energy",
+          "signalSide": "option",
+          "targetText": "keeping the enthusiasm up",
+          "relation": "选项的 energy 与结论里的 enthusiasm 同指一股干劲。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "So",
+          "signalSide": "context-after",
+          "targetText": "Our energy is infectious.",
+          "relation": "So 由“状态会传染”推出做法：自己先保持热情。"
+        }
+      ],
+      "lock": [
+        "infectious",
+        "lower their effort to match",
+        "keeping the enthusiasm up"
+      ],
+      "find": {
+        "text": "先看空后：别人偷懒，\"they will also lower their effort to match\"，结论 \"keeping the enthusiasm up\" 也落在干劲上，只有 A 的 \"infectious\" 两头都接住，也扣住小标题 \"Set the tone\"。",
+        "quotes": [
+          "lower their effort to match",
+          "keeping the enthusiasm up",
+          "infectious",
+          "Set the tone"
+        ]
+      },
+      "explain": "这句是全段的观点，紧扣小标题“定基调”：干劲会互相影响。空后先举反面，别人懈怠自己也懈怠；再用 So 转到正面，你保持热情、做出投入的样子，就能带动偷懒的人。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "they will also lower their effort to match",
+            "optionSide": "infectious",
+            "relation": "懈怠会被模仿，说明状态会传染。"
+          },
+          {
+            "contextSide": "keeping the enthusiasm up",
+            "optionSide": "Our energy",
+            "relation": "结论要你保持热情，回到选项说的干劲。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "这句是全段的观点，紧扣小标题“定基调”：干劲会互相影响。空后先举反面，别人懈怠自己也懈怠；再用 So 转到正面，你保持热情、做出投入的样子，就能带动偷懒的人。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "C",
+          "reason": "小标题 \"Set the tone.\" 是定基调，选项立规则看着就像在定基调。但第 39 题空后 \"they will also lower their effort to match\" 讲状态会被模仿，\"So keeping the enthusiasm up\" 落在自己的热情上，没人接规则。放进第 38 题也接不上：下一段讲 \"motivation\" 和 \"the goal\"。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:40": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion",
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "someone’s loafing",
+        "be honest about how you’re feeling",
+        "use this as a reminder",
+        "tune in to one another",
+        "reconnect"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:seven-choices:10",
+        "beforeQuote": "If someone’s loafing is affecting you, it’s always worth taking the time to be honest about how you’re feeling.",
+        "afterQuote": "So, use this as a reminder to tune in to one another, reconnect, and get honest about what you need."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "After all",
+          "signalSide": "option",
+          "targetText": "it’s always worth taking the time to be honest",
+          "relation": "After all 给空前“值得坦诚说出感受”补上理由。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "So",
+          "signalSide": "context-after",
+          "targetText": "a sense of disconnection",
+          "relation": "So 把空里的原因变成行动：既然源于疏离，就重新建立联系。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "disconnection",
+          "signalSide": "option",
+          "targetText": "reconnect",
+          "relation": "disconnection（疏离）与空后 reconnect（重新联系）一断一接，词根相同。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "reconnect",
+          "signalSide": "context-after",
+          "targetText": "disconnection",
+          "relation": "空后要“重新联系”，前面必须先出现“断开”。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "this behaviour",
+          "signalSide": "option",
+          "targetText": "someone’s loafing",
+          "relation": "this behaviour 指空前说的某人的偷懒。"
+        }
+      ],
+      "lock": [
+        "disconnection",
+        "reconnect",
+        "use this as a reminder"
+      ],
+      "find": {
+        "text": "先看空后 \"use this as a reminder\" 要前面先给一个提醒的理由，\"reconnect\" 又要先有“断开”；只有 G 的 \"disconnection\" 能同时接上。",
+        "quotes": [
+          "use this as a reminder",
+          "reconnect",
+          "disconnection"
+        ]
+      },
+      "explain": "空前劝你说出感受，这句用 After all 补出这样做的理由：问题常出在彼此疏远。原因交代清楚了，空后 So 才转到办法：互相关注、重新联系，把各自的需要说开。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "reconnect",
+            "optionSide": "a sense of disconnection",
+            "relation": "先有疏离，才谈得上重新联系。"
+          },
+          {
+            "contextSide": "someone’s loafing",
+            "optionSide": "this behaviour",
+            "relation": "this behaviour 指偷懒这一行为。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "空前劝你说出感受，这句用 After all 补出这样做的理由：问题常出在彼此疏远。原因交代清楚了，空后 So 才转到办法：互相关注、重新联系，把各自的需要说开。"
+      },
+      "keyDistractors": []
+    }
+  }
+}

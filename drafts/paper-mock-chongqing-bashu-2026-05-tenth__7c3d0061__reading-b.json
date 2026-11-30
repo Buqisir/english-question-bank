@@ -1,0 +1,790 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-b": {
+      "overview": "寄养青年上大学时常常缺少基本的生活用品。Dec My Dorm 项目每年为他们配齐宿舍用品，并让学生自己挑选，布置出属于自己的房间。文章介绍了项目的起源、发展和意义。",
+      "fullTranslationZh": "去年，Ar’reiona Green 被萨克拉门托州立大学录取时，她知道自己需要书和学习用品。她没想到还需要一个工具箱。还有衣架。也没想到她的宿舍里连一台风扇都没有。她在寄养体系中长大，大学生活对她来说大多是个谜。\n这正是 Dec My Dorm 出手相助的地方。该项目与 140 多名即将上大学的寄养青年合作，每年七月举办一次活动，为每位学生配齐床单套件、枕头，并帮他们结识处境相同的人。\nGreen 参加了 2024 年夏天的活动，离开时带走了好几袋她需要的东西，其中有许多她原先不知道自己会用到的物品，比如洗洁精。\n这个项目始于 2018 年。当时，洛杉矶县独立生活项目的负责人 Jill Franklin 遇到了一名来自寄养体系的学生。这名年轻学生讲述了自己只拎着一个垃圾袋就到了加州大学伯克利分校，当时并不知道宿舍很简陋：一张书桌、一把椅子、一张床垫尺寸古怪的床——仅此而已。\nFranklin 起初只有一份小小的亚马逊心愿单和寥寥几名学生。她说，尽可能让孩子们参与整个过程尤其重要，因为他们习惯了住在不属于自己的地方。如果能自己挑选床品和毯子，他们就能布置出一个仿佛在说“这就是我”的房间。\n2022 年，她结识了 Connecting a Caring Community（关爱社区联结）组织的 Phyllis Shinbane。Shinbane 此前并不知道寄养青年上大学时往往没有任何东西可带，但她意识到这是自己可以帮忙满足的需求。2025 年，两人共同筹集了 4 万多美元捐款。\n“这只是让大家站到同一条起跑线上，”Shinbane 说，“只是让他们住进这样一个房间：在这里，他们和别人没有什么不同，过去也不再决定他们是谁。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-b-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:4",
+          "sourceText": "This young student described arriving at the University of California at Berkeley with just a trash bag, not knowing that dorm rooms are spartan: a desk, a chair, a bed with an oddly sized mattress – and that’s it.",
+          "displayText": "This young student described arriving at the University of California at Berkeley with just a trash bag, not knowing that dorm rooms are spartan: a desk, a chair, a bed with an oddly sized mattress – and that’s it.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:25"
+          ],
+          "translationZh": "这名年轻学生讲述了自己只拎着一个垃圾袋就到了加州大学伯克利分校，当时并不知道宿舍很简陋：一张书桌、一把椅子、一张床垫尺寸古怪的床——仅此而已。",
+          "analysisZh": "主干是 This young student described arriving at…（这名学生讲述了自己来到……的经历），describe 后接动名词 arriving 作宾语，with just a trash bag 说明来时只带了什么。not knowing that… 是现在分词的否定式，作伴随状语，交代到校时的状态；that 从句作 knowing 的宾语，从句的主干是 dorm rooms are spartan。冒号后列出一张桌子、一把椅子、一张床，再用 and that’s it（仅此而已）收住，这串列举就是对 spartan 的具体解释，也是第 25 题猜词的线索。",
+          "underlineRanges": [
+            {
+              "start": 19,
+              "end": 37,
+              "quote": "described arriving"
+            },
+            {
+              "start": 105,
+              "end": 144,
+              "quote": "not knowing that dorm rooms are spartan"
+            },
+            {
+              "start": 200,
+              "end": 213,
+              "quote": "and that’s it"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-b-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
+          "sourceText": "It was particularly important that the kids were involved in the process as much as possible, she said, because they were used to living in spaces that were not their own.",
+          "displayText": "It was particularly important that the kids were involved in the process as much as possible, she said, because they were used to living in spaces that were not their own.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:26"
+          ],
+          "translationZh": "她说，尽可能让孩子们参与整个过程尤其重要，因为他们习惯了住在不属于自己的地方。",
+          "analysisZh": "主干是 It was particularly important that…，it 是形式主语，真正的主语是 that 从句 the kids were involved in the process as much as possible（孩子们尽可能参与整个过程）。she said 是插入语，表明这是 Franklin 的说法。because 从句说明为什么让孩子参与这么重要：they were used to living in…，be used to 后接动名词 living，意为“习惯于”；that were not their own 是定语从句，修饰 spaces。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 29,
+              "quote": "It was particularly important"
+            },
+            {
+              "start": 94,
+              "end": 102,
+              "quote": "she said"
+            },
+            {
+              "start": 104,
+              "end": 136,
+              "quote": "because they were used to living"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:1"
+              ],
+              "start": 0,
+              "end": 107,
+              "quote": "去年，Ar’reiona Green 被萨克拉门托州立大学录取时，她知道自己需要书和学习用品。她没想到还需要一个工具箱。还有衣架。也没想到她的宿舍里连一台风扇都没有。她在寄养体系中长大，大学生活对她来说大多是个谜。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:2"
+              ],
+              "start": 108,
+              "end": 195,
+              "quote": "这正是 Dec My Dorm 出手相助的地方。该项目与 140 多名即将上大学的寄养青年合作，每年七月举办一次活动，为每位学生配齐床单套件、枕头，并帮他们结识处境相同的人。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:3"
+              ],
+              "start": 196,
+              "end": 260,
+              "quote": "Green 参加了 2024 年夏天的活动，离开时带走了好几袋她需要的东西，其中有许多她原先不知道自己会用到的物品，比如洗洁精。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:4"
+              ],
+              "start": 261,
+              "end": 393,
+              "quote": "这个项目始于 2018 年。当时，洛杉矶县独立生活项目的负责人 Jill Franklin 遇到了一名来自寄养体系的学生。这名年轻学生讲述了自己只拎着一个垃圾袋就到了加州大学伯克利分校，当时并不知道宿舍很简陋：一张书桌、一把椅子、一张床垫尺寸古怪的床——仅此而已。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5"
+              ],
+              "start": 394,
+              "end": 501,
+              "quote": "Franklin 起初只有一份小小的亚马逊心愿单和寥寥几名学生。她说，尽可能让孩子们参与整个过程尤其重要，因为他们习惯了住在不属于自己的地方。如果能自己挑选床品和毯子，他们就能布置出一个仿佛在说“这就是我”的房间。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:6"
+              ],
+              "start": 502,
+              "end": 649,
+              "quote": "2022 年，她结识了 Connecting a Caring Community（关爱社区联结）组织的 Phyllis Shinbane。Shinbane 此前并不知道寄养青年上大学时往往没有任何东西可带，但她意识到这是自己可以帮忙满足的需求。2025 年，两人共同筹集了 4 万多美元捐款。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:7"
+              ],
+              "start": 650,
+              "end": 723,
+              "quote": "“这只是让大家站到同一条起跑线上，”Shinbane 说，“只是让他们住进这样一个房间：在这里，他们和别人没有什么不同，过去也不再决定他们是谁。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-b-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:2",
+                "start": 106,
+                "end": 240,
+                "quote": "hosting an annual event in July to kit out each student with sheet sets, pillows and connections to other people in the same situation"
+              },
+              {
+                "textId": "source-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:3",
+                "start": 39,
+                "end": 167,
+                "quote": "leaving with several bags filled with the things she needed, including many items she didn’t know she would need, like dish soap"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 48,
+                "end": 86,
+                "quote": "每年七月举办一次活动，为每位学生配齐床单套件、枕头，并帮他们结识处境相同的人"
+              },
+              {
+                "textId": "translation-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 22,
+                "end": 63,
+                "quote": "离开时带走了好几袋她需要的东西，其中有许多她原先不知道自己会用到的物品，比如洗洁精"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:4",
+                "start": 265,
+                "end": 373,
+                "quote": "not knowing that dorm rooms are spartan: a desk, a chair, a bed with an oddly sized mattress – and that’s it"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 93,
+                "end": 131,
+                "quote": "当时并不知道宿舍很简陋：一张书桌、一把椅子、一张床垫尺寸古怪的床——仅此而已"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-3",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
+                "start": 245,
+                "end": 361,
+                "quote": "If they could pick their own bedding and their own blankets, they would create a room that said, “This is who I am.”"
+              },
+              {
+                "textId": "source-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
+                "start": 177,
+                "end": 243,
+                "quote": "because they were used to living in spaces that were not their own"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-b",
+                "paragraphId": "zh-reading-b-p5",
+                "start": 71,
+                "end": 107,
+                "quote": "如果能自己挑选床品和毯子，他们就能布置出一个仿佛在说“这就是我”的房间。"
+              },
+              {
+                "textId": "translation-b",
+                "paragraphId": "zh-reading-b-p5",
+                "start": 53,
+                "end": 70,
+                "quote": "因为他们习惯了住在不属于自己的地方"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-4",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:7",
+                "start": 1,
+                "end": 37,
+                "quote": "It’s just leveling the playing field"
+              },
+              {
+                "textId": "source-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:7",
+                "start": 89,
+                "end": 158,
+                "quote": "where they’re not different, and where their past doesn’t define them"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-b",
+                "paragraphId": "zh-reading-b-p7",
+                "start": 1,
+                "end": 16,
+                "quote": "这只是让大家站到同一条起跑线上"
+              },
+              {
+                "textId": "translation-b",
+                "paragraphId": "zh-reading-b-p7",
+                "start": 44,
+                "end": 71,
+                "quote": "在这里，他们和别人没有什么不同，过去也不再决定他们是谁"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-5",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:25"
+            ],
+            "selectedSentenceId": "sentence-reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:4",
+                "start": 160,
+                "end": 374,
+                "quote": "This young student described arriving at the University of California at Berkeley with just a trash bag, not knowing that dorm rooms are spartan: a desk, a chair, a bed with an oddly sized mattress – and that’s it."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 61,
+                "end": 132,
+                "quote": "这名年轻学生讲述了自己只拎着一个垃圾袋就到了加州大学伯克利分校，当时并不知道宿舍很简陋：一张书桌、一把椅子、一张床垫尺寸古怪的床——仅此而已。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-b-6",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:26"
+            ],
+            "selectedSentenceId": "sentence-reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
+                "start": 73,
+                "end": 244,
+                "quote": "It was particularly important that the kids were involved in the process as much as possible, she said, because they were used to living in spaces that were not their own."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-b",
+                "paragraphId": "zh-reading-b-p5",
+                "start": 32,
+                "end": 71,
+                "quote": "她说，尽可能让孩子们参与整个过程尤其重要，因为他们习惯了住在不属于自己的地方。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章以 Green 的经历引出 Dec My Dorm，先说项目做什么，再回溯它的缘起和发展，最后借 Shinbane 的话点明意义。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:1",
+            "summary": "Green 被大学录取后才发现需要许多没想到的生活用品，寄养背景让她对大学生活一无所知",
+            "function": "以具体人物的困境引出话题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:2",
+            "summary": "Dec My Dorm 每年七月办活动，为寄养青年配齐床品，并帮他们结识处境相同的人",
+            "function": "介绍项目内容"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:3",
+            "summary": "Green 参加活动，带回许多需要的物品",
+            "function": "回到 Green，说明项目的帮助"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:4",
+            "summary": "项目缘起：Franklin 遇到一名只带垃圾袋入学、不知宿舍简陋的学生",
+            "function": "交代项目起因"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
+            "summary": "Franklin 从小规模做起，强调让学生自己挑选物品，布置出体现自我的房间",
+            "function": "说明项目的做法和理念"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:6",
+            "summary": "Shinbane 加入，两人在 2025 年筹得 4 万多美元",
+            "function": "介绍项目的发展"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:7",
+            "summary": "Shinbane 指出项目让学生站在公平的起点上，不被过去定义",
+            "function": "引用评价，点明意义"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 Dec My Dorm 项目实际给寄养青年提供的东西。",
+      "stemTranslationZh": "Dec My Dorm 为寄养青年提供什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看活动给学生备了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "校园参观",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Campus tours.",
+            "explanation": "项目在七月办活动、发用品，还介绍处境相同的人认识，没提带学生参观校园。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "每年的奖学金",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The program works with more than 140 foster youth headed to college, hosting an annual event in July to kit out each student with sheet sets, pillows and connections to other people in the same situation.",
+            "sourceEntity": "an annual event",
+            "optionText": "Yearly scholarships.",
+            "optionEntity": "Yearly scholarships",
+            "explanation": "每年办一次的是七月那场发放用品的活动（annual event）；后文虽提到筹款（donations），也没说给学生发奖学金。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:2",
+              "quote": "hosting an annual event in July",
+              "anchor": "每年七月的活动"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "宿舍用品",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:2",
+              "quote": "hosting an annual event in July to kit out each student with sheet sets, pillows and connections to other people in the same situation",
+              "anchor": "配齐床单、枕头"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:3",
+              "quote": "leaving with several bags filled with the things she needed, including many items she didn’t know she would need, like dish soap",
+              "anchor": "Green 带回几袋用品"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "学业指导",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Academic guidance.",
+            "explanation": "书和学习用品是 Green 自己本就知道要准备的；项目配的是床品等生活用品，没有学业辅导。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Dec My Dorm",
+          "sourceRole": "stem",
+          "targetText": "That’s where Dec My Dorm stepped in.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:2",
+          "relationType": "locationCue",
+          "answerText": "kit out each student with sheet sets, pillows",
+          "bridgeZh": "The program 就是 Dec My Dorm，接着写它给学生备了什么",
+          "note": "题干 Dec My Dorm 原词出现在原文。"
+        },
+        {
+          "sourceText": "Room supplies",
+          "sourceRole": "correctOption",
+          "targetText": "kit out each student with sheet sets, pillows",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "选项的“宿舍用品”（Room supplies）是概括：活动给每个学生配齐床单、枕头（sheet sets, pillows），[[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:3|leaving with several bags]]又写 Green 拎回几袋要用的东西，连洗洁精都有（dish soap）。选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:25": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据冒号后的列举，推断 spartan 在句中的意思。",
+      "stemTranslationZh": "第 4 段中画线词“spartan”是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "看冒号后列了哪些东西",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "简单朴素的",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:4",
+              "quote": "not knowing that dorm rooms are spartan: a desk, a chair, a bed with an oddly sized mattress – and that’s it",
+              "anchor": "冒号后只有桌椅床"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "现代时尚的",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "not knowing that dorm rooms are spartan: a desk, a chair, a bed with an oddly sized mattress – and that’s it",
+            "sourceHighlight": "and that’s it",
+            "optionText": "Modern and stylish.",
+            "optionHighlight": "Modern and stylish",
+            "explanation": "放进去就成了“宿舍又新潮又时髦：一桌一椅一床，仅此而已”，和冒号后那份寒酸的清单正相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:4",
+              "quote": "a desk, a chair, a bed with an oddly sized mattress – and that’s it",
+              "anchor": "只有桌椅床"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "狭小拥挤的",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Small and crowded.",
+            "explanation": "放进去成了“宿舍又小又挤”，可冒号后说的是东西少，只有一桌一椅一床，没说房间小、人多。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "温馨且有个人特色的",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "If they could pick their own bedding and their own blankets, they would create a room that said, “This is who I am.”",
+            "sourceEntity": "a room that said, “This is who I am.”",
+            "optionText": "Warm and personal.",
+            "optionEntity": "Warm and personal",
+            "explanation": "有个人特色的房间（This is who I am）是项目帮学生布置出来的；学生刚到时，宿舍只有几件标配家具。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
+              "quote": "they would create a room that said, “This is who I am.”",
+              "anchor": "学生布置出的房间"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "spartan",
+          "sourceRole": "stem",
+          "targetText": "This young student described arriving at the University of California at Berkeley with just a trash bag, not knowing that dorm rooms are spartan: a desk, a chair, a bed with an oddly sized mattress – and that’s it.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:4",
+          "relationType": "locationCue",
+          "answerText": "a desk, a chair, a bed with an oddly sized mattress – and that’s it",
+          "note": "题干 spartan 原词出现在原文。"
+        },
+        {
+          "sourceText": "Plain and basic",
+          "sourceRole": "correctOption",
+          "targetText": "a desk, a chair, a bed with an oddly sized mattress – and that’s it",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "冒号后只列了一张桌子、一把椅子、一张床，还补一句“仅此而已”（and that’s it），所以 spartan 必须是“东西少、只有最基本的”。放回去：学生不知道宿舍这么简陋，只有桌椅和床。选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:26": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出让寄养学生自己挑选物品的原因。",
+      "stemTranslationZh": "为什么鼓励寄养学生自己挑选物品？",
+      "locateBy": "stem",
+      "locateFindZh": "看 if 条件带出的结果",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了提高他们的生活技能",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To improve their life skills.",
+            "explanation": "Green 确实不知道要备洗洁精这类东西，但原文说自己挑是为了布置出属于自己的房间，没说借此锻炼生活能力。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了让宿舍保持整洁有序",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To keep dorm rooms in order.",
+            "explanation": "原文说自己挑床品是为了让房间表明“我是谁”，没提保持宿舍整洁。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了更好地利用捐款",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "donations",
+            "optionText": "To make better use of donations.",
+            "matchType": "exact",
+            "relationNote": "donations 出现在 [[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:6|they raised more than $40,000 in donations]]，讲的是项目筹到多少钱，和让学生自己挑东西的理由无关；理由是他们一直住在不属于自己的地方。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:6",
+              "quote": "Together, they raised more than $40,000 in donations in 2025.",
+              "anchor": "2025 年筹款"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了给他们一种身份认同感",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
+              "quote": "If they could pick their own bedding and their own blankets, they would create a room that said, “This is who I am.”",
+              "anchor": "房间在说“这就是我”"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
+              "quote": "because they were used to living in spaces that were not their own",
+              "anchor": "一直住在不属于自己的地方"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "choose their own items",
+          "sourceRole": "stem",
+          "targetText": "If they could pick their own bedding and their own blankets, they would create a room that said, “This is who I am.”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
+          "relationType": "locationCue",
+          "sourceZh": "自己挑选物品",
+          "targetCue": "pick their own bedding",
+          "targetCueZh": "自己挑选床品",
+          "answerText": "create a room that said, “This is who I am.”",
+          "note": "题干 choose their own items 对应原文 pick their own bedding。"
+        },
+        {
+          "sourceText": "a sense of identity",
+          "sourceRole": "correctOption",
+          "targetText": "create a room that said, “This is who I am.”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
+          "relationType": "paraphrase",
+          "note": "选项的“身份认同感”（a sense of identity）对应原文房间在说“这就是我”（This is who I am）：亲手挑的床品毯子，让房间能表明自己是谁。[[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5|because they were used to]]交代了背景，他们一直住在不属于自己的地方。选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:27": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "读懂 Shinbane 的比喻，概括她强调的项目意义。",
+      "stemTranslationZh": "Shinbane 强调了这个项目的什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它给了学生一个公平的起点",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:7",
+              "quote": "It’s just leveling the playing field",
+              "anchor": "拉平竞争场地"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:7",
+              "quote": "where they’re not different, and where their past doesn’t define them",
+              "anchor": "和别人没有不同"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它让宿舍生活更有趣",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It makes dorm life more fun.",
+            "explanation": "Shinbane 说的是让学生和别人没有差别，没提宿舍生活变得更有趣。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它有助于建立长久的友谊",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The program works with more than 140 foster youth headed to college, hosting an annual event in July to kit out each student with sheet sets, pillows and connections to other people in the same situation.",
+            "sourceEntity": "connections to other people in the same situation",
+            "optionText": "It helps build lasting friendships.",
+            "optionEntity": "lasting friendships",
+            "explanation": "介绍处境相同的人认识（connections）是[[block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:2]]对项目的介绍，Shinbane 强调的是不让学生显得不同；原文也没说友谊能长久。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:2",
+              "quote": "connections to other people in the same situation",
+              "anchor": "结识处境相同的人"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它使学生能够抹去过去",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "“It’s just putting them in a room where they’re not different, and where their past doesn’t define them.”",
+            "sourceHighlight": "their past doesn’t define them",
+            "optionText": "It enables students to erase the past.",
+            "optionHighlight": "erase the past",
+            "explanation": "原文说过去不再决定他们是谁（their past doesn’t define them），过去还在，只是不被它定义；选项说成把过去抹掉。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:7",
+              "quote": "where their past doesn’t define them",
+              "anchor": "过去不定义他们"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Shinbane",
+          "sourceRole": "stem",
+          "targetText": "“It’s just leveling the playing field,” said Shinbane.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:7",
+          "relationType": "locationCue",
+          "answerText": "leveling the playing field",
+          "note": "题干 Shinbane 原词出现在原文。"
+        },
+        {
+          "sourceText": "a fair start",
+          "sourceRole": "correctOption",
+          "targetText": "leveling the playing field",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:7",
+          "relationType": "paraphrase",
+          "note": "选项的“公平的起点”（a fair start）对应原文“拉平竞争场地”（leveling the playing field）：她接着说，住进配齐用品的房间后，这些学生和别人没有不同（not different），起点也就公平了。选 A。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1013 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: I just need to go back in the house and make sure I've turned off the oven.\nM: Good idea. Better safe than sorry.\nW: Yeah, otherwise I’d be worrying all the way through the film.",
+      "translationZh": "我得回屋一趟，确认一下烤箱关了没有。好主意。小心驶得万年船。是啊，不然我看电影时会一直放心不下。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "两人准备出门，女士想起烤箱，决定先回屋确认是否关好再走。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "我得回屋一趟，确认一下烤箱关了没有。"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "好主意。"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "小心驶得万年船。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "是啊，不然我看电影时会一直放心不下。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "W: I’m here to get my luggage from American Airlines flight 1771. It’s a small carry-on suitcase, but I checked it in.\nM: Is this it?\nW: Mine has two wheels but no metal handle.",
+      "translationZh": "我来取美国航空1771次航班的行李。是个小号登机箱，不过我办了托运。是这个吗？我的箱子有两个轮子，但没有金属拉杆。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士报出自己的航班号，向男士描述她那只行李箱的样子。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "我来取美国航空1771次航班的行李。"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "是个小号登机箱，不过我办了托运。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "是这个吗？"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "我的箱子有两个轮子，但没有金属拉杆。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: The women’s volleyball match starts at 3: 30 this afternoon. We’ve got only 20 minutes to go. Hurry up!\nM: Take it easy. Max told me this morning the match has been delayed for an hour.",
+      "translationZh": "女排比赛今天下午3:30开始。我们只剩20分钟了。快点！别急。马克斯今天早上告诉我，比赛推迟了一个小时。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "日常体育活动"
+      },
+      "summaryZh": "女士催男士赶紧去看女排比赛，男士说起比赛时间有了变动。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "女排比赛今天下午3:30开始。"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "我们只剩20分钟了。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "快点！"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "别急。"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "马克斯今天早上告诉我，比赛推迟了一个小时。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "M: Well, you could stay in the dormitory again next term.\nW: Yeah, I guess so. It’s close to classes, so I’m never late.\nM: Right. The only problem is that it gets noisy sometimes.",
+      "translationZh": "嗯，你下学期可以继续住宿舍。是啊，我想也是。宿舍离教室近，所以我从不迟到。没错。唯一的问题是有时候会很吵。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "两名学生谈论女士下学期是否继续住学校宿舍以及宿舍的情况。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "嗯，你下学期可以继续住宿舍。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "是啊，我想也是。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "宿舍离教室近，所以我从不迟到。"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "没错。"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "唯一的问题是有时候会很吵。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: Why is the cat sitting in the tree?\nM: He is unhappy because I threw his old basket away. He used to stay in it all the time.\nW: Some food might get him to come down.",
+      "translationZh": "猫怎么坐在树上？它不高兴了，因为我把它的旧篮子扔了。它以前总待在那个篮子里。拿点吃的也许能把它引下来。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "自然生态",
+        "subtopic": "人与动植物"
+      },
+      "summaryZh": "两人谈论家里的猫为什么坐在树上，以及怎样让它下来。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "猫怎么坐在树上？"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "它不高兴了，因为我把它的旧篮子扔了。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "它以前总待在那个篮子里。"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "拿点吃的也许能把它引下来。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "W: Hi. This is Janet Sayers with Acme Supplies. We received your order yesterday. We have everything you requested except the printer. It’s currently unavailable.\nM: I’m sorry to hear that. Our machine keeps breaking down. How soon will it be available?\nW: Within a week. I can ship the rest of your order now, and when the printer comes in, I'll send it by express delivery at no extra charge.\nM: That’s OK. Could you also call and let me know when you get it?",
+      "translationZh": "你好。我是阿克米供货公司的珍妮特·塞耶斯。我们昨天收到了您的订单。您订的东西除了打印机都有货。打印机目前缺货。真遗憾。我们的机器老是出故障。多久能有货？一周之内。我可以先把订单里的其他东西发给您，等打印机到货后，我再用快递寄给您，不另收费。可以。到货时能不能也打个电话告诉我一声？",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "供货公司的珍妮特给男士打电话，谈他昨天下的订单和其中的打印机。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "你好。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "我是阿克米供货公司的珍妮特·塞耶斯。"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "我们昨天收到了您的订单。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "您订的东西除了打印机都有货。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "打印机目前缺货。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "真遗憾。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "我们的机器老是出故障。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "多久能有货？"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "一周之内。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "我可以先把订单里的其他东西发给您，等打印机到货后，我再用快递寄给您，不另收费。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "可以。"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "到货时能不能也打个电话告诉我一声？"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9",
+        "question:listening:10"
+      ],
+      "transcript": "W: Next on the show, Thomas Ryan, our special guest. So, what have you got for us today, Thomas?\nM: Recycling. I’m not talking about everyday recycling, but upcycling. Upcycling means turning old or unwanted items into something useful or attractive. Giving old things new life has become popular in recent years. So today I'll demonstrate a few simple upcycling techniques.\nW: What kind of things can be upcycled?\nM: Almost anything! Whatever you bring, I’m sure you’ll leave the show today with the skills needed to make amazing things for your home.\nW: OK, Thomas, before we all head straight for the materials table, let’s take a quick break for some ads from our sponsors. We'll be right back.",
+      "translationZh": "下面有请本期节目的特邀嘉宾托马斯·瑞安。那么托马斯，你今天给我们带来了什么？回收利用。我说的不是日常的回收，而是升级再造。升级再造就是把旧的或不要的物品变成有用或好看的东西。让旧物焕发新生近年来很流行。所以今天我会演示几种简单的升级再造技巧。什么东西可以拿来升级再造呢？几乎什么都行！不管你带来什么，我相信你今天离开节目时，都能掌握给家里做出精彩物件所需的技巧。好的，托马斯，在我们直奔材料桌之前，先进一段赞助商的广告，稍事休息。我们马上回来。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "环境保护",
+        "subtopic": "人与环境"
+      },
+      "summaryZh": "电台节目主持人请嘉宾托马斯上节目，介绍他今天要讲的话题和安排。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "下面有请本期节目的特邀嘉宾托马斯·瑞安。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "那么托马斯，你今天给我们带来了什么？"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "回收利用。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "我说的不是日常的回收，而是升级再造。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "升级再造就是把旧的或不要的物品变成有用或好看的东西。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "让旧物焕发新生近年来很流行。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "所以今天我会演示几种简单的升级再造技巧。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "什么东西可以拿来升级再造呢？"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "几乎什么都行！"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "不管你带来什么，我相信你今天离开节目时，都能掌握给家里做出精彩物件所需的技巧。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "好的，托马斯，在我们直奔材料桌之前，先进一段赞助商的广告，稍事休息。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "我们马上回来。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:11",
+        "question:listening:12",
+        "question:listening:13"
+      ],
+      "transcript": "W: Tim, I just joined this family history website and found out lots of stuff.\nM: Really? I thought all those family tree websites were pretty much a money grab. People pay a lot of money, but the results don’t have much to do with their actual family.\nW: But this one’s different. It gives you access to all kinds of online resources, so you can find out\nas much as you want. I traced my dad’s family back to a 17th-century farming village in England, where some people still share our family name.\nM: What’s the point of tracking your family back so far?\nW: Actually, it gives you a sense of continuity and a link to something bigger than yourself. It also makes you feel connected to other parts of the world.",
+      "translationZh": "蒂姆，我刚加入了这个家族史网站，查到了好多东西。真的吗？我一直觉得那些家谱网站基本都是骗钱的。人们花了很多钱，结果却和自己真正的家族没多大关系。但这个网站不一样。它让你能用上各种网络资源，所以你可以查到想查的所有东西。我把我爸爸家族一直追溯到英格兰一个17世纪的农庄，那里现在还有人和我们同姓。把家族追溯到那么久远有什么意义呢？其实，它让你有一种延续感，觉得自己和某种比自身更大的东西联系在一起。它还让你觉得自己和世界其他地方有了联系。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "女士向蒂姆讲自己在一个家族史网站上的发现，两人讨论追溯家族史的意义。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "蒂姆，我刚加入了这个家族史网站，查到了好多东西。"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "真的吗？"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "我一直觉得那些家谱网站基本都是骗钱的。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "人们花了很多钱，结果却和自己真正的家族没多大关系。"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "但这个网站不一样。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "它让你能用上各种网络资源，所以你可以查到"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "想查的所有东西。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "我把我爸爸家族一直追溯到英格兰一个17世纪的农庄，那里现在还有人和我们同姓。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "把家族追溯到那么久远有什么意义呢？"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "其实，它让你有一种延续感，觉得自己和某种比自身更大的东西联系在一起。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "它还让你觉得自己和世界其他地方有了联系。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16",
+        "question:listening:17"
+      ],
+      "transcript": "M: Hi, Claudia. Can you hear me?\nW: Yes. Sorry about my virtual background. My house is a mess!\nM: Ha-ha! Why do you think I’ve come to a coffee shop? Anyway, shall we get started?\nW: Sure. About the four-day week, I’m interested, but how would it work?\nM: We’d need to cut wasted time. Meetings are the first thing. Last month, my shortest meeting lasted about 20 minutes, the longest one went up to two hours, and I spent a total of 30 hours in meetings – about an hour a day. Some are necessary, but updates can be handled by email or shared documents.\nW: What about a “deep work” period each morning? No meetings or messages.\nM: Good idea. An FAQ page could also save the support team time.\nW: Great. Send me your recommendations today, and I’ll talk to Alex about the money side.\nM: Perfect. Will do.",
+      "translationZh": "嗨，克劳迪娅。能听到我说话吗？能。抱歉，我用了虚拟背景。我家里太乱了！哈哈！你以为我为什么跑到咖啡店来？好了，我们开始吧？好的。关于四天工作制，我很感兴趣，可它要怎么实行呢？我们得减少浪费的时间。首先是开会。上个月，我最短的一次会开了大约20分钟，最长的一次长达两个小时，我开会总共花了30个小时，大约每天一小时。有些会是必要的，但情况通报可以用邮件或共享文档来处理。每天上午设一段“深度工作”时间怎么样？不开会，也不发消息。好主意。做一个常见问题页面也能节省客服团队的时间。太好了。今天把你的建议发给我，我去和亚历克斯谈谈资金方面的事。好的。我会照办。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "未来职业发展趋势"
+      },
+      "summaryZh": "男士和同事克劳迪娅开始商谈工作安排，讨论怎样减少浪费的时间。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "嗨，克劳迪娅。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "能听到我说话吗？"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "能。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "抱歉，我用了虚拟背景。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "我家里太乱了！"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "哈哈！"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "你以为我为什么跑到咖啡店来？"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "好了，我们开始吧？"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "关于四天工作制，我很感兴趣，可它要怎么实行呢？"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "我们得减少浪费的时间。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "首先是开会。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "上个月，我最短的一次会开了大约20分钟，最长的一次长达两个小时，我开会总共花了30个小时，大约每天一小时。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "有些会是必要的，但情况通报可以用邮件或共享文档来处理。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "每天上午设一段“深度工作”时间怎么样？"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "不开会，也不发消息。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "好主意。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "做一个常见问题页面也能节省客服团队的时间。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "太好了。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "今天把你的建议发给我，我去和亚历克斯谈谈资金方面的事。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "我会照办。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "W: Hello, everyone. Social media and online platforms are now part of daily life, but false information can go viral quickly. When people share, like or repost it, they only help it spread. Here are some simple tips on how to spot fake news. First, check the source. Ask who shared it first, pay attention to the language, and see whether the headline uses eye-catching words just to attract attention. It is also worth checking who owns the website before you trust the information. Second, look closely at pictures and videos. In 2018, a video went viral in Southeast Asia under the title\n“Shocking Moment in a Thai Shop.” However, Spanish words on the windows showed that the video was actually from Mexico, not Thailand. Third, watch out for false accounts. A strange name with random numbers or letters can be a warning sign. So can posting a lot of content every day. Stay safe and be aware of fake news online!",
+      "translationZh": "大家好。社交媒体和网络平台如今已是日常生活的一部分，但虚假信息会迅速广泛传播。人们分享、点赞或转发它时，只会助长它的传播。下面是识别假新闻的几个简单方法。第一，核查来源。问问最先是谁分享的，留意它的用语，看看标题是否只是用吸引眼球的字眼来博取关注。在相信这条信息之前，查一查网站归谁所有也很有必要。第二，仔细看图片和视频。2018年，一段视频在东南亚广泛传播，标题是“泰国商店里的惊人一幕”。然而，窗户上的西班牙文表明，这段视频其实来自墨西哥，而不是泰国。第三，当心虚假账号。名字古怪、夹杂随机数字或字母，可能是一个警示信号。每天发大量内容也是如此。注意安全，警惕网上的假新闻！",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "科学与技术",
+        "subtopic": "网络安全"
+      },
+      "summaryZh": "说话人面向大家讲解如何识别网上的假新闻，分几步举例说明。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "大家好。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "社交媒体和网络平台如今已是日常生活的一部分，但虚假信息会迅速广泛传播。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "人们分享、点赞或转发它时，只会助长它的传播。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "下面是识别假新闻的几个简单方法。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "第一，核查来源。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "问问最先是谁分享的，留意它的用语，看看标题是否只是用吸引眼球的字眼来博取关注。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "在相信这条信息之前，查一查网站归谁所有也很有必要。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "第二，仔细看图片和视频。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "2018年，一段视频在东南亚广泛传播，标题是"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "“泰国商店里的惊人一幕”。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "然而，窗户上的西班牙文表明，这段视频其实来自墨西哥，而不是泰国。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "第三，当心虚假账号。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "名字古怪、夹杂随机数字或字母，可能是一个警示信号。"
+        },
+        {
+          "id": "listening-text-10:14",
+          "zh": "每天发大量内容也是如此。"
+        },
+        {
+          "id": "listening-text-10:15",
+          "zh": "注意安全，警惕网上的假新闻！"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "说话人原本的计划是什么？",
+      "optionTranslationsZh": {
+        "A": "看电影。",
+        "B": "做晚饭。",
+        "C": "打扫房子。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Yeah, otherwise I’d be worrying all the way through the film."
+      },
+      "reasonZh": "女士说不回去确认烤箱，看电影时（through the film）会一直担心，可见两人原本是要去看电影，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "录音里提到的烤箱（the oven）是怕忘了关，没有人说要做晚饭。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "回屋（go back in the house）只是为了确认烤箱关没关，不是要打扫房子。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "这段对话最可能发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在登机口。",
+        "B": "在值机柜台。",
+        "C": "在行李提取处。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’m here to get my luggage from American Airlines flight 1771."
+      },
+      "reasonZh": "女士说自己是来取（get my luggage）这趟航班的行李的，男士接着拿箱子问是不是这只（Is this it?），可见两人在行李提取处，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士说的托运（checked it in）是登机前已经办完的事，现在她是下机后来取箱子。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "排球比赛什么时候开始？",
+      "optionTranslationsZh": {
+        "A": "下午3:30。",
+        "B": "下午3:50。",
+        "C": "下午4:30。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Max told me this morning the match has been delayed for an hour."
+      },
+      "reasonZh": "女士说比赛原定下午3:30开始，男士说已推迟一小时（delayed for an hour），3:30 + 1小时 = 4:30，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "3:30是女士说的原定开赛时间，男士随后说比赛已经推迟。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "20分钟（20 minutes）是女士算的离原定开赛还剩的时间，不是推迟的时长，把它加到3:30上才会得出3:50。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "女士觉得住宿舍怎么样？",
+      "optionTranslationsZh": {
+        "A": "令人烦恼。",
+        "B": "方便。",
+        "C": "无聊。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "It’s close to classes, so I’m never late."
+      },
+      "reasonZh": "“方便”就是女士说的宿舍离教室近、从不迟到（close to classes … never late），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "有时吵（gets noisy sometimes）是男士接着补充的唯一缺点，女士自己说的是住宿舍的好处。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "这只猫平时待在哪里？",
+      "optionTranslationsZh": {
+        "A": "在树上。",
+        "B": "在篮子里。",
+        "C": "在厨房里。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "He used to stay in it all the time."
+      },
+      "reasonZh": "男士先说把猫的旧篮子（old basket）扔了，接着说它以前一直待在里面（used to stay in it），it 指的就是篮子，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "树上（in the tree）是猫现在待的地方，是篮子被扔后它才爬上去的，以前它一直待在篮子里。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "珍妮特为什么打这个电话？",
+      "optionTranslationsZh": {
+        "A": "解释一件货要延迟。",
+        "B": "下一份订单。",
+        "C": "要求付款。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "We have everything you requested except the printer."
+      },
+      "reasonZh": "珍妮特说订单里除打印机外都有货，打印机暂时缺货（currently unavailable），一周内才到，所以打电话是来说明这件货要晚些送到，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "订单（your order）是男士昨天已经下的，珍妮特说的是收到了这份订单（We received your order），不是她来下单。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "requested 指男士订购的东西（everything you requested），珍妮特没提付款，还说打印机到货后快递不另收费（at no extra charge）。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "男士最后请珍妮特做什么？",
+      "optionTranslationsZh": {
+        "A": "提供免费送货。",
+        "B": "随时告诉他进展。",
+        "C": "修理他的打印机。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Could you also call and let me know when you get it?"
+      },
+      "reasonZh": "“随时告诉他进展”就是男士最后请珍妮特在打印机到货时打电话通知他（call and let me know），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "免费快递是珍妮特自己主动提出的（at no extra charge），男士最后提的要求是到货时来电告知。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "打印机（the printer）是男士要订的新货，他说自己的机器老出故障（keeps breaking down）是订货的原因，并没请她修。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "托马斯在节目中主要会讲什么？",
+      "optionTranslationsZh": {
+        "A": "如何给日常垃圾分类。",
+        "B": "如何找到可回收的材料。",
+        "C": "如何让旧物获得新价值。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Upcycling means turning old or unwanted items into something useful or attractive."
+      },
+      "reasonZh": "托马斯说今天讲的是升级再造，也就是把旧的或不要的东西变成有用或好看的东西（turning old or unwanted items into something useful），这就是让旧物有新价值，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "托马斯明确说他讲的不是日常回收（not talking about everyday recycling），也没提垃圾分类。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "材料（the materials table）是主持人说的演示用的材料桌，节目并不教人去哪里找可回收材料。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "关于升级再造，我们可以知道什么？",
+      "optionTranslationsZh": {
+        "A": "它需要特定的材料。",
+        "B": "它近来变得流行。",
+        "C": "它需要专业培训。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Giving old things new life has become popular in recent years."
+      },
+      "reasonZh": "托马斯直接说让旧物焕发新生近年来很流行（has become popular in recent years），选项沿用，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "needed 出现在学到所需的技巧（the skills needed），materials 是演示用的材料桌；被问到什么能改造时，托马斯说几乎什么都行（Almost anything），并不要求特定材料。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "在演示之前，节目接下来要做什么？",
+      "optionTranslationsZh": {
+        "A": "播放一些广告。",
+        "B": "介绍一位赞助商。",
+        "C": "收集听众的物品。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "OK, Thomas, before we all head straight for the materials table, let’s take a quick break for some ads from our sponsors."
+      },
+      "reasonZh": "主持人说在大家去材料桌（也就是开始演示）之前，先休息一下播几段广告（a quick break for some ads），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "赞助商（our sponsors）说的是这些广告由谁提供（ads from our sponsors），节目并不是要介绍某位赞助商。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "托马斯说的是不管观众带来什么（Whatever you bring）都能学会改造，节目接下来并没有收集物品的环节。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "蒂姆觉得家谱网站怎么样？",
+      "optionTranslationsZh": {
+        "A": "过时的。",
+        "B": "不可靠的。",
+        "C": "信息丰富的。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I thought all those family tree websites were pretty much a money grab."
+      },
+      "reasonZh": "男士蒂姆说这类网站基本是骗钱的（a money grab），人们花了大钱，查到的却和自家关系不大，所以他觉得这类网站不可靠，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "资源丰富是女士对她加入的这个网站的评价（But this one’s different），蒂姆对这类网站的看法正相反。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士在网站上发现了什么？",
+      "optionTranslationsZh": {
+        "A": "她父亲家族的祖籍村庄。",
+        "B": "关于她家族的旧文献。",
+        "C": "同姓的名人。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I traced my dad’s family back to a 17th-century farming village in England, where some people still share our family name."
+      },
+      "reasonZh": "“父亲家族的祖籍村庄”就是女士说的把父亲家族追溯到英格兰一个17世纪的农庄（a 17th-century farming village），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "网络资源（online resources）是网站提供的查找途径，女士没说找到了家族的旧文献。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "同姓（share our family name）说的是那个村子里至今还有人和她家同姓，女士并没说他们有名。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士为什么要追溯家族史？",
+      "optionTranslationsZh": {
+        "A": "为了获得归属感。",
+        "B": "为了联系远方的亲戚。",
+        "C": "为了了解她的家族在历史上的作用。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Actually, it gives you a sense of continuity and a link to something bigger than yourself."
+      },
+      "reasonZh": "女士说追溯家族史让人有延续感，觉得和比自身更大的东西连在一起（a sense of continuity and a link），这概括起来就是归属感，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士说的是感到和世界其他地方有了联系（connected to other parts of the world），这是一种感受，她没说要去联系远方的亲戚。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "family 和 history 出自网站名称（family history website），女士没说要了解家族在历史上起过什么作用。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "两人是以什么方式交谈的？",
+      "optionTranslationsZh": {
+        "A": "在办公室打电话。",
+        "B": "通过线上会议。",
+        "C": "在咖啡店当面交谈。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Sorry about my virtual background."
+      },
+      "reasonZh": "男士一开口就问能不能听到（Can you hear me?），女士又为自己的虚拟背景（virtual background）道歉，可见两人在开线上视频会议，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "咖啡店（a coffee shop）是男士自己上线的地方，女士说的是她家里乱，两人并不在一处。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "两人主要在谈什么？",
+      "optionTranslationsZh": {
+        "A": "他们的经营成本。",
+        "B": "他们的办公服务。",
+        "C": "他们的工作周。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "About the four-day week, I’m interested, but how would it work?"
+      },
+      "reasonZh": "女士提出四天工作制（the four-day week）要怎么实行，之后两人谈的减少开会、设深度工作时段都是为它出主意，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "钱的问题（the money side）只是女士最后说要找亚历克斯谈的一件事，不是整段对话的主题。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "上个月男士平均每天开会花多长时间？",
+      "optionTranslationsZh": {
+        "A": "大约20分钟。",
+        "B": "大约1小时。",
+        "C": "大约2小时。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Last month, my shortest meeting lasted about 20 minutes, the longest one went up to two hours, and I spent a total of 30 hours in meetings – about an hour a day."
+      },
+      "reasonZh": "男士说上个月开会共30小时，平均下来大约每天一小时（about an hour a day），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "20分钟（about 20 minutes）是他最短那一次会议的时长，不是每天的平均时间。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "两小时（two hours）是他最长那一次会议的时长，不是每天的平均时间。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "亚历克斯可能属于哪个部门？",
+      "optionTranslationsZh": {
+        "A": "产品设计部。",
+        "B": "技术部。",
+        "C": "财务部。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Send me your recommendations today, and I’ll talk to Alex about the money side."
+      },
+      "reasonZh": "女士说要去和亚历克斯谈资金方面的事（the money side），可见亚历克斯管钱，最可能在财务部，选 C。"
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "识别虚假新闻的第一步是什么？",
+      "optionTranslationsZh": {
+        "A": "看是谁最先分享的。",
+        "B": "查网站归谁所有。",
+        "C": "学习帖子里的语言。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Ask who shared it first, pay attention to the language, and see whether the headline uses eye-catching words just to attract attention."
+      },
+      "reasonZh": "说话人说第一步是核查来源（First, check the source），接着具体要做的头一件事就是问最先是谁分享的（who shared it first），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "查网站归谁所有（checking who owns the website）是说话人随后补充的一点（It is also worth），排在问谁最先分享之后。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "说话人说的是留意用语（pay attention to the language），看标题是否用吸引眼球的字眼，不是去学习帖子里的语言。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "2018年那段视频，哪一点后来被证实是假的？",
+      "optionTranslationsZh": {
+        "A": "事件的顺序。",
+        "B": "涉及的人。",
+        "C": "拍摄地点。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "However, Spanish words on the windows showed that the video was actually from Mexico, not Thailand."
+      },
+      "reasonZh": "视频标题说是泰国商店，窗上的西班牙文却表明它其实拍自墨西哥（actually from Mexico, not Thailand），所以假的是拍摄地点，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "录音里的 people 指分享、转发假消息的人（When people share），说话人没说视频里的人是假的。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "什么可能表明一个账号是虚假的？",
+      "optionTranslationsZh": {
+        "A": "它极其活跃。",
+        "B": "它的名字很眼熟。",
+        "C": "它很少发内容。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "So can posting a lot of content every day."
+      },
+      "reasonZh": "上一句说怪名字可能是警示信号，这句接着说每天发大量内容（posting a lot of content every day）也是，这就是账号异常活跃，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "录音说的是名字古怪、夹着随机数字或字母（A strange name with random numbers），不是名字眼熟。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "录音说的是每天发很多内容（a lot of content every day），很少发正好说反了。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Chris,\n\nI’m sorry to tell you that you won’t be able to join this weekend’s community volunteer service after all. When I tried to sign you up yesterday, I was told that the number of volunteers had already reached the limit. I know you were looking forward to it, and I really should have registered for you earlier.\n\nThe good news is that the next session will be held in two weeks. We’ll help elderly residents plant flowers in the community garden and teach them to use smartphones. Sign-up opens next Monday, and I’ll put your name down first thing that morning.\n\nWould you like to come along? Just let me know before Monday.\n\nYours,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "写给英国朋友的邮件，沿用题面给出的称呼 Dear Chris, 和落款 Yours, / Li Hua。",
+        "personTense": "用第一人称；交代已经发生的报名情况用一般过去时和过去完成时，介绍下一期安排用一般将来时。",
+        "readerTone": "写给之前邀请过的朋友，语气真诚、亲切；道歉要诚恳，但不写得过分沉重。",
+        "goal": "让 Chris 明白本期名额已满、他这次去不了，并愿意报名参加下一期活动。"
+      },
+      "taskRequires": [
+        "向 Chris 道歉，并说明本期志愿服务报名人数已达上限、名额已满",
+        "邀请他参加下一期志愿服务活动"
+      ],
+      "thisEssayChooses": "标准版用“昨天替他报名时被告知人数已达上限”交代原因，并承认自己该早点替他报名；下一期定在两周后，写出帮社区老人种花、教他们用智能手机两项活动，承诺下周一开放报名当天一早就替他登记，请他在周一前回复。"
+    },
+    "standard": {
+      "essay": "Dear Chris,\n\nI’m sorry to tell you that you won’t be able to join this weekend’s community volunteer service after all. When I tried to sign you up yesterday, I was told that the number of volunteers had already reached the limit. I know you were looking forward to it, and I really should have registered for you earlier.\n\nThe good news is that the next session will be held in two weeks. We’ll help elderly residents plant flowers in the community garden and teach them to use smartphones. Sign-up opens next Monday, and I’ll put your name down first thing that morning.\n\nWould you like to come along? Just let me know before Monday.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "表达歉意并说明情况",
+          "quote": "I’m sorry to tell you that you won’t be able to join this weekend’s community volunteer service after all."
+        },
+        {
+          "point": "表达歉意并说明情况",
+          "quote": "I was told that the number of volunteers had already reached the limit"
+        },
+        {
+          "point": "邀请他参加下一期活动",
+          "quote": "Would you like to come along?"
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "开门见山道歉，并把名额已满的原因说清楚。",
+          "items": [
+            {
+              "quote": "I’m sorry to tell you that you won’t be able to join this weekend’s community volunteer service after all.",
+              "explain": "第一句就把坏消息说完：道歉和“这次去不了”放在一起，Chris 不用往下猜。after all 表示“结果还是不行”，点出这和之前的邀请相反。"
+            },
+            {
+              "quote": "the number of volunteers had already reached the limit",
+              "explain": "题面说的“报名人数已达上限”直接写成 reached the limit；过去完成时 had reached 表明在我去报名之前名额就已经满了。"
+            },
+            {
+              "quote": "I really should have registered for you earlier",
+              "explain": "should have done 表示“本该做却没做”，主动承担一点责任，比只说一句 sorry 更显真诚，也符合朋友之间的口吻。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "从坏消息转到下一期，把邀请写得具体可信。",
+          "items": [
+            {
+              "quote": "The good news is that the next session will be held in two weeks.",
+              "explain": "用 The good news is that 把语气从道歉转到邀请，读者马上知道还有机会。"
+            },
+            {
+              "quote": "help elderly residents plant flowers in the community garden and teach them to use smartphones",
+              "explain": "题面允许适当增加细节。写出两件具体的事，Chris 才能判断想不想去，邀请不再是空话。"
+            },
+            {
+              "quote": "Sign-up opens next Monday, and I’ll put your name down first thing that morning.",
+              "explain": "针对这次出问题的环节给出补救：开放报名当天一早就登记，让对方放心这次不会再落空。put sb’s name down 是“替某人报名”的地道说法。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "正式发出邀请，并给出回复的时间。",
+          "items": [
+            {
+              "quote": "Would you like to come along?",
+              "explain": "用问句发出邀请，把决定权交给对方，比命令式更礼貌。"
+            },
+            {
+              "quote": "Just let me know before Monday",
+              "explain": "回复期限定在周一前，正好赶在开放报名之前，和上一段的安排前后一致，Chris 读完就知道该做什么。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "I really should have done ...",
+          "function": "道歉时主动承认自己的疏忽，让歉意显得具体、真诚。"
+        },
+        {
+          "expression": "The good news is that ...",
+          "function": "从坏消息转到补救办法，让邮件从道歉自然过渡到邀请。"
+        },
+        {
+          "expression": "put sb’s name down",
+          "function": "表示“替某人报名、登记”，正好用来承诺这次一定替 Chris 报上名。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Chris,\n\nI’m afraid I have some disappointing news about the community volunteer service I invited you to. When I went to register you yesterday, I was told that sign-up had already reached its limit and every place for this weekend’s session was gone. I’m truly sorry, especially since you sounded so excited when I first mentioned it. I should have put your name down the moment you said yes.\n\nLuckily, we still have a chance to volunteer together. The next session is two weeks away, and it sounds even more fun: we’ll help elderly residents plant flowers in the community garden and show them how to video-chat with their grandchildren. Since sign-up opens next Monday, I’ll get your name on the list first thing that morning.\n\nShall I count you in? Just drop me a line before Monday. I can’t wait to work side by side with you.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "表达歉意并说明情况",
+          "quote": "I was told that sign-up had already reached its limit and every place for this weekend’s session was gone"
+        },
+        {
+          "point": "表达歉意并说明情况",
+          "quote": "I’m truly sorry, especially since you sounded so excited when I first mentioned it."
+        },
+        {
+          "point": "邀请他参加下一期活动",
+          "quote": "Shall I count you in?"
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "I’m afraid I have some disappointing news",
+          "explain": "先用 I’m afraid 给坏消息垫一句，再说具体情况，比标准版直接开口更委婉，适合给满怀期待的朋友报坏消息。"
+        },
+        {
+          "quote": "especially since you sounded so excited when I first mentioned it",
+          "explain": "道歉落到对方当初的反应上，说明我记得他有多期待，比标准版只说 looking forward to it 更贴近两人的关系。"
+        },
+        {
+          "quote": "Shall I count you in? Just drop me a line before Monday.",
+          "explain": "count sb in（算上某人）、drop sb a line（给某人捎个话）都是朋友间常用的口语，让邀请更轻松自然。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1082 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill": {
+      "overview": "79岁的绘本画家蔡皋成为首位获得国际安徒生奖的中国插画家。她把成就归功于童年随外婆看戏、听童谣的经历，并希望借作品向世界传递中国人民对和平的热爱。",
+      "fullTranslationZh": "“每个人心里都住着一个孩子，”蔡皋说。这位79岁的著名绘本画家几十年来一直呵护着自己的童心和她的创作。\n这颗童心帮助她登上了事业的巅峰。4月13日，蔡皋成为首位获得国际安徒生奖的中国插画家。该奖是每两年颁发一次、授予儿童文学作家和插画家的最高国际荣誉。\n得知获奖消息的那个晚上，她想到的不是奖项，也不是她自己，而是塑造了她的那些人和那片土地。童年时，外婆常带她去看本地的和外地来演出的戏班。这种耳濡目染让蔡皋得以把戏中人物画下来，并把那些演出留存在记忆里。\n尽管从未有机会上艺术学校，蔡皋却把自己童年的经历——听外婆唱童谣、看戏——视为“最好的教育”。这些记忆后来都融进了她的绘本。\n在最打动国际安徒生奖评审团的作品中，有2023年版的《火城——1938》。蔡皋希望传达中国人民对和平的热爱，她认为在当今全球背景下，这一信息越来越重要。\n“我希望世界能看到更多中国的优秀作品，并通过这些作品更好地了解中国，”蔡皋说。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:grammar:award",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:2",
+          "sourceText": "On April 13, Cai became the first Chinese illustrator __56__ (receive) the Hans Christian Andersen Award, the __57__ (high) international honor given every other year to writers and illustrators of children’s books.",
+          "displayText": "On April 13, Cai became the first Chinese illustrator to receive the Hans Christian Andersen Award, the highest international honor given every other year to writers and illustrators of children’s books.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:56",
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:57"
+          ],
+          "translationZh": "4月13日，蔡皋成为首位获得国际安徒生奖的中国插画家。该奖是每两年颁发一次、授予儿童文学作家和插画家的最高国际荣誉。",
+          "analysisZh": "主干是 Cai became the first Chinese illustrator（蔡皋成为首位中国插画家）。不定式短语 to receive the Hans Christian Andersen Award 修饰 illustrator，说明是首位获得什么奖的插画家。逗号后的 the highest international honor 是 the Hans Christian Andersen Award 的同位语，解释这个奖是什么；过去分词短语 given every other year to writers and illustrators of children’s books 修饰 honor，说明这项荣誉多久颁一次、颁给谁。",
+          "underlineRanges": [
+            {
+              "start": 13,
+              "end": 53,
+              "quote": "Cai became the first Chinese illustrator"
+            },
+            {
+              "start": 100,
+              "end": 131,
+              "quote": "the highest international honor"
+            },
+            {
+              "start": 132,
+              "end": 154,
+              "quote": "given every other year"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:grammar:thought",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+          "sourceText": "The night she received the news, she thought not of the prize or __58__ (she), but of the people and the land __59__ shaped her.",
+          "displayText": "The night she received the news, she thought not of the prize or herself, but of the people and the land that shaped her.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:58",
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:59"
+          ],
+          "translationZh": "得知获奖消息的那个晚上，她想到的不是奖项，也不是她自己，而是塑造了她的那些人和那片土地。",
+          "analysisZh": "主干是 she thought not of A, but of B（她想到的不是 A，而是 B）：not ... but ... 连接两个 of 短语，前一个 of 后是并列的 the prize or herself，后一个 of 后是 the people and the land。句首 The night she received the news 作时间状语，the night 后面接省略了关系词的定语从句 she received the news。句末 that shaped her 是定语从句，修饰 the people and the land。",
+          "underlineRanges": [
+            {
+              "start": 33,
+              "end": 51,
+              "quote": "she thought not of"
+            },
+            {
+              "start": 74,
+              "end": 104,
+              "quote": "but of the people and the land"
+            },
+            {
+              "start": 105,
+              "end": 120,
+              "quote": "that shaped her"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation:grammar:p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 51,
+              "quote": "“每个人心里都住着一个孩子，”蔡皋说。这位79岁的著名绘本画家几十年来一直呵护着自己的童心和她的创作。"
+            },
+            {
+              "paragraphId": "translation:grammar:p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:2"
+              ],
+              "start": 52,
+              "end": 126,
+              "quote": "这颗童心帮助她登上了事业的巅峰。4月13日，蔡皋成为首位获得国际安徒生奖的中国插画家。该奖是每两年颁发一次、授予儿童文学作家和插画家的最高国际荣誉。"
+            },
+            {
+              "paragraphId": "translation:grammar:p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3"
+              ],
+              "start": 127,
+              "end": 228,
+              "quote": "得知获奖消息的那个晚上，她想到的不是奖项，也不是她自己，而是塑造了她的那些人和那片土地。童年时，外婆常带她去看本地的和外地来演出的戏班。这种耳濡目染让蔡皋得以把戏中人物画下来，并把那些演出留存在记忆里。"
+            },
+            {
+              "paragraphId": "translation:grammar:p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:4"
+              ],
+              "start": 229,
+              "end": 291,
+              "quote": "尽管从未有机会上艺术学校，蔡皋却把自己童年的经历——听外婆唱童谣、看戏——视为“最好的教育”。这些记忆后来都融进了她的绘本。"
+            },
+            {
+              "paragraphId": "translation:grammar:p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:5"
+              ],
+              "start": 292,
+              "end": 368,
+              "quote": "在最打动国际安徒生奖评审团的作品中，有2023年版的《火城——1938》。蔡皋希望传达中国人民对和平的热爱，她认为在当今全球背景下，这一信息越来越重要。"
+            },
+            {
+              "paragraphId": "translation:grammar:p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:6"
+              ],
+              "start": 369,
+              "end": 408,
+              "quote": "“我希望世界能看到更多中国的优秀作品，并通过这些作品更好地了解中国，”蔡皋说。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:grammar:p1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:1",
+            "text": "“Everyone has a child inside,” says Cai Gao, the celebrated 79-year-old picture book artist who has spent decades nurturing her inner child and her work."
+          },
+          {
+            "textId": "completed:grammar:p2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:2",
+            "text": "This inner child has helped bring her to the peak of her career. On April 13, Cai became the first Chinese illustrator to receive the Hans Christian Andersen Award, the highest international honor given every other year to writers and illustrators of children’s books."
+          },
+          {
+            "textId": "completed:grammar:p3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+            "text": "The night she received the news, she thought not of the prize or herself, but of the people and the land that shaped her. In her childhood, her grandmother often took her to see both local and visiting opera groups. This exposure allowed Cai to sketch the characters and preserve the performances in her memory."
+          },
+          {
+            "textId": "completed:grammar:p4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:4",
+            "text": "Despite never having the opportunity to attend art school, Cai regards her childhood experiences – listening to her grandmother’s nursery rhymes and watching theater plays—as the “best education”. These memories later found their way into her picture books."
+          },
+          {
+            "textId": "completed:grammar:p5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:5",
+            "text": "Among the works that most impressed the HCA jury（评审团）was the 2023 edition of Blazing City 1938. Cai hopes to convey the Chinese people’s love for peace, a message she believes is increasingly important in today’s global context."
+          },
+          {
+            "textId": "completed:grammar:p6",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:6",
+            "text": "“I hope the world can see more of the finest Chinese works and, through them, gain a better understanding of China,” Cai says."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:2",
+                "start": 89,
+                "end": 118,
+                "quote": "the first Chinese illustrator"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p2",
+                "start": 26,
+                "end": 28,
+                "quote": "首位"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:2",
+                "start": 189,
+                "end": 279,
+                "quote": "international honor given every other year to writers and illustrators of children’s books"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p2",
+                "start": 54,
+                "end": 73,
+                "quote": "授予儿童文学作家和插画家的最高国际荣誉"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 33,
+                "end": 64,
+                "quote": "she thought not of the prize or"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 12,
+                "end": 24,
+                "quote": "她想到的不是奖项，也不是"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 86,
+                "end": 109,
+                "quote": "the people and the land"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 117,
+                "end": 127,
+                "quote": "shaped her"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 35,
+                "end": 43,
+                "quote": "那些人和那片土地"
+              },
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 30,
+                "end": 35,
+                "quote": "塑造了她的"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 190,
+                "end": 199,
+                "quote": "local and"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 215,
+                "end": 227,
+                "quote": "opera groups"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 55,
+                "end": 59,
+                "quote": "本地的和"
+              },
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 65,
+                "end": 67,
+                "quote": "戏班"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 250,
+                "end": 271,
+                "quote": "allowed Cai to sketch"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 74,
+                "end": 79,
+                "quote": "让蔡皋得以"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:4",
+                "start": 59,
+                "end": 96,
+                "quote": "Cai regards her childhood experiences"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p4",
+                "start": 13,
+                "end": 24,
+                "quote": "蔡皋却把自己童年的经历"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:5",
+                "start": 0,
+                "end": 25,
+                "quote": "Among the works that most"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:2",
+                "start": 65,
+                "end": 88,
+                "quote": "On April 13, Cai became"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p5",
+                "start": 0,
+                "end": 2,
+                "quote": "在最"
+              },
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p2",
+                "start": 16,
+                "end": 26,
+                "quote": "4月13日，蔡皋成为"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:5",
+                "start": 151,
+                "end": 165,
+                "quote": "love for peace"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p5",
+                "start": 47,
+                "end": 53,
+                "quote": "对和平的热爱"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:6",
+                "start": 18,
+                "end": 58,
+                "quote": "can see more of the finest Chinese works"
+              },
+              {
+                "textId": "source:grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:6",
+                "start": 81,
+                "end": 117,
+                "quote": "gain a better understanding of China"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p6",
+                "start": 6,
+                "end": 18,
+                "quote": "能看到更多中国的优秀作品"
+              },
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p6",
+                "start": 26,
+                "end": 33,
+                "quote": "更好地了解中国"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:56",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:2",
+                "start": 119,
+                "end": 129,
+                "quote": "to receive"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p2",
+                "start": 28,
+                "end": 30,
+                "quote": "获得"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:57",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:2",
+                "start": 169,
+                "end": 176,
+                "quote": "highest"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p2",
+                "start": 67,
+                "end": 69,
+                "quote": "最高"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:58",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 65,
+                "end": 72,
+                "quote": "herself"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 24,
+                "end": 27,
+                "quote": "她自己"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:59",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 105,
+                "end": 109,
+                "quote": "that"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 30,
+                "end": 35,
+                "quote": "塑造了她的"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:60",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 193,
+                "end": 201,
+                "quote": "visiting"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 59,
+                "end": 65,
+                "quote": "外地来演出的"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:61",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 221,
+                "end": 229,
+                "quote": "exposure"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 70,
+                "end": 74,
+                "quote": "耳濡目染"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:62",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:4",
+                "start": 172,
+                "end": 174,
+                "quote": "as"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p4",
+                "start": 37,
+                "end": 39,
+                "quote": "视为"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:63",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:5",
+                "start": 26,
+                "end": 35,
+                "quote": "impressed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p5",
+                "start": 2,
+                "end": 4,
+                "quote": "打动"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:64",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:5",
+                "start": 128,
+                "end": 136,
+                "quote": "people’s"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p5",
+                "start": 43,
+                "end": 47,
+                "quote": "中国人民"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:65",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:6",
+                "start": 59,
+                "end": 62,
+                "quote": "and"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p6",
+                "start": 19,
+                "end": 20,
+                "quote": "并"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:grammar:award",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:56",
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:57"
+            ],
+            "selectedSentenceId": "sentence:grammar:award",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:2",
+                "start": 65,
+                "end": 268,
+                "quote": "On April 13, Cai became the first Chinese illustrator to receive the Hans Christian Andersen Award, the highest international honor given every other year to writers and illustrators of children’s books."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p2",
+                "start": 16,
+                "end": 74,
+                "quote": "4月13日，蔡皋成为首位获得国际安徒生奖的中国插画家。该奖是每两年颁发一次、授予儿童文学作家和插画家的最高国际荣誉。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:grammar:thought",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:58",
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:59"
+            ],
+            "selectedSentenceId": "sentence:grammar:thought",
+            "sourceRanges": [
+              {
+                "textId": "completed:grammar:p3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:3",
+                "start": 0,
+                "end": 121,
+                "quote": "The night she received the news, she thought not of the prize or herself, but of the people and the land that shaped her."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:grammar",
+                "paragraphId": "translation:grammar:p3",
+                "start": 0,
+                "end": 44,
+                "quote": "得知获奖消息的那个晚上，她想到的不是奖项，也不是她自己，而是塑造了她的那些人和那片土地。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:56": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "receive",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to receive",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-special-limiter",
+        "features": []
+      },
+      "reason": "空格作后置定语，修饰「首位中国插画家」（the first Chinese illustrator），说明她是首位获得这个奖的人。名词前有序数词（the first）限定时，后面用不定式作定语，所以填（to receive）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "the first Chinese illustrator",
+          "signalSide": "passage",
+          "relation": "被修饰的名词有序数词限定，后接不定式作定语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:57": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:57",
+      "blankNo": 57,
+      "blankType": "given",
+      "hint": "high",
+      "facetKey": "grammar-fill.given.adjective.comparison",
+      "answer": "highest",
+      "role": null,
+      "similarityProfile": {
+        "route": "superlative",
+        "features": [
+          "semantic-superlative"
+        ]
+      },
+      "reason": "空格作「国际荣誉」（international honor）的定语，说明安徒生奖在这类荣誉中的等级。句意是它在授予儿童文学作家和插画家的国际荣誉里排在最高一级，所以用最高级（highest）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "international honor",
+          "signalSide": "passage",
+          "relation": "修饰荣誉，说明安徒生奖在儿童文学国际荣誉中级别最高。"
+        },
+        {
+          "type": "determiner",
+          "signalText": "the",
+          "signalSide": "passage",
+          "relation": "最高级前用定冠词，与空格一起限定后面的荣誉。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:58": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "she",
+      "facetKey": "grammar-fill.given.pronoun",
+      "answer": "herself",
+      "role": null,
+      "similarityProfile": {
+        "route": "reflexive-pronoun",
+        "features": []
+      },
+      "reason": "空格和「奖项」（the prize）并列，作介词（of）的宾语，指的正是这句的主语「她」（she）。宾语与主语同指，所以用反身代词（herself）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "she thought",
+          "signalSide": "passage",
+          "relation": "主语是她，空格作宾语时又指她自己，用反身代词。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "the prize or",
+          "signalSide": "passage",
+          "relation": "与奖项并列，同作介词的宾语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:59": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:59",
+      "blankNo": 59,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "that",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-subject",
+        "features": [
+          "human",
+          "restrictive"
+        ]
+      },
+      "reason": "空格引导定语从句，修饰「那些人和那片土地」（the people and the land），并在从句里作「塑造」（shaped）的主语。先行词既有人又有物，只能用（that）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "the people and the land",
+          "signalSide": "passage",
+          "relation": "先行词同时包含人和物，关系词用（that）。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "shaped her",
+          "signalSide": "passage",
+          "relation": "从句缺少主语，关系词要作主语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:60": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:60",
+      "blankNo": 60,
+      "blankType": "given",
+      "hint": "visit",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "visiting",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "preposed",
+          "active-relation"
+        ]
+      },
+      "reason": "空格和「本地的」（local）并列，一起作前置定语修饰「戏班」（opera groups）。戏班是从外地来这里演出的一方，与动词（visit）是主动关系，所以用现在分词（visiting）。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "local and",
+          "signalSide": "passage",
+          "relation": "与本地的并列，同修饰戏班。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "opera groups",
+          "signalSide": "passage",
+          "relation": "被修饰的名词是戏班，它是来访的一方。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:61": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "expose",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "answer": "exposure",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格接在限定词（This）后面，作句子的主语，谓语是（allowed），所以要用名词。动词（expose）的名词形式是（exposure），这里指上句外婆常带她去看戏的那段经历。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "This",
+          "signalSide": "passage",
+          "relation": "空格前有限定词，后面要接名词。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "allowed Cai to sketch",
+          "signalSide": "passage",
+          "relation": "空格所在的名词短语作这个谓语的主语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:62": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:62",
+      "blankNo": 62,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "as",
+      "role": null,
+      "similarityProfile": {
+        "route": "fixed-collocation",
+        "features": []
+      },
+      "reason": "空格把「最好的教育」（the “best education”）接到动词「认为」（regards）上，说明她把童年经历看作什么。中间插入了破折号里的解释，支配这个空格的仍是（regards），表示「把……视为……」，用介词（as）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "regards",
+          "signalSide": "passage",
+          "relation": "支配词是动词「认为」（regards），表示「把……视为……」（regard … as …）。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "the “best education”",
+          "signalSide": "passage",
+          "relation": "介词后接的是把童年经历看成的东西。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:63": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:63",
+      "blankNo": 63,
+      "blankType": "given",
+      "hint": "impress",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "impressed",
+      "role": null,
+      "similarityProfile": {
+        "route": "past-context-cue",
+        "features": []
+      },
+      "reason": "空格作定语从句（that most … the HCA jury）的谓语，主语是指代「作品」（the works）的（that）。获奖是4月13日已经发生的事（On April 13, Cai became），评审团被这些作品打动也属于这段已经过去的评奖经过，所以用一般过去时（impressed）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "the works",
+          "signalSide": "passage",
+          "relation": "关系词（that）指代作品，作从句的主语。"
+        },
+        {
+          "type": "time-marker",
+          "signalText": "On April 13, Cai became",
+          "signalSide": "passage",
+          "relation": "获奖已成过去，评审被打动也发生在过去。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:64": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "people",
+      "facetKey": "grammar-fill.given.noun.genitive",
+      "answer": "people’s",
+      "role": null,
+      "similarityProfile": {
+        "route": "genitive",
+        "features": []
+      },
+      "reason": "空格修饰后面的名词「热爱」（love），说明是谁的热爱，要用名词所有格。（people）本身是复数「人民」，词尾没有（s），直接加（’s）构成（people’s）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "love for peace",
+          "signalSide": "passage",
+          "relation": "空格修饰「热爱」（love），表示是谁的热爱。"
+        },
+        {
+          "type": "determiner",
+          "signalText": "the Chinese",
+          "signalSide": "passage",
+          "relation": "与前面的（the Chinese）一起指中国人民。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:65": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:65",
+      "blankNo": 65,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.coordinating",
+      "answer": "and",
+      "role": null,
+      "similarityProfile": {
+        "route": "addition-sequence",
+        "features": []
+      },
+      "reason": "空格连接情态动词（can）后面的两个并列谓语：看到（see more of the finest Chinese works）和获得（gain a better understanding of China），中间插入了（through them）。先看到作品，再借作品了解中国，是顺承关系，用（and）。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "can see",
+          "signalSide": "passage",
+          "relation": "前一个谓语是「能看到」（can see）。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "gain a better understanding",
+          "signalSide": "passage",
+          "relation": "后一个谓语「获得」（gain）与（see）并列，同受情态动词（can）支配。"
+        }
+      ]
+    }
+  }
+}

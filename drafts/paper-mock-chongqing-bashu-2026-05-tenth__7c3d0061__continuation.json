@@ -1,0 +1,199 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: But restoring an 80-year-old pumper was never going to be easy. The red paint was peeling, the wheels would hardly turn, and most of the brass trimmings were missing. Ward came to the fire station every morning. His hands shook a little, but he knew every part of the machine. After my shifts, I scraped off rust and cleaned each piece he took apart, while Bud searched for new brass parts. More than once I wanted to give up. Then I would see Ward patiently fitting a tiny screw, and I would pick up my brush again. Two months later, the pumper was shiny red once more. “Let’s pull it in the parade,” Bud said, “just like the men did eighty years ago.”\n\nParagraph 2: On the Parade Day, I took my place beside the shiny pumper, ready to pull. Bud and the other firefighters lined up with me, holding the long rope. Ward walked at the front. At Bud’s signal, we leaned forward together, and the wheels began to roll down Main Street. People cheered on both sides, and children pointed at the flashing brass. An old man shouted, “I remember that pumper!” Ward turned around, and that faraway look was in his eyes again. At the fire station, he ran his hand along the shining side. “Just like the first day,” he said softly. The picture in my head had finally come true.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写要动笔的是三个人：讲故事的消防员“我”、熟悉这台老水泵车的老技师 Ward，以及想出找 Ward 这个主意的消防队长 Bud。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "“我”用第一人称、一般过去时讲述；句子短而清楚，直接引语占了不小的篇幅，但大多是 Ward 讲水泵车的往事。续写不必再讲往事，用“我”的口吻叙述，在定下拉车、有人认出老车、Ward 感叹这几处留短的直接引语。",
+          "evidence": [
+            "“The men pulled it? Didn’t they have horses to pull the thing?” I was amazed."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在“我”脑中的画面：修好的水泵车在一年一度的游行中驶过 Main Street。续写要解决两件事：这台 80 年的老车怎样修好，以及游行那天 Ward 能否看到它当年的样子。",
+          "evidence": [
+            "A motion picture formed in my head"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "I",
+          "role": "Creekside 消防队的消防员，故事的讲述者",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "想让全镇人在游行里重新看到这台水泵车。",
+              "evidence": "perhaps the whole town should see the pumper again"
+            },
+            {
+              "label": "表现",
+              "text": "主动问 Ward 能不能修，还答应出手帮忙。",
+              "evidence": "I asked whether he could fix it and promised I would help"
+            }
+          ]
+        },
+        {
+          "name": "Ward Paterson",
+          "role": "镇上的老技师，比“我”的祖父还老",
+          "lines": [
+            {
+              "label": "性格",
+              "text": "对这台车有很深的感情，一说起它就陷入回忆。",
+              "evidence": "A faraway look came into his eyes."
+            },
+            {
+              "label": "想要",
+              "text": "想看到水泵车恢复刚到镇上时的样子。",
+              "evidence": "I want to see it the way it was when it first came to Willow Creek."
+            }
+          ]
+        },
+        {
+          "name": "Bud",
+          "role": "消防队长",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "是他想到去找 Ward，修车和游行都可以由他来组织。",
+              "evidence": "our fire chief, Bud, had an idea"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "It was shiny red with bright brass trimmings",
+          "use": "第 1 段写修车时，用掉漆和缺失的黄铜配件写出难处；修好后让它重新变回闪亮的红色，第 2 段再让孩子们指着闪亮的黄铜。"
+        },
+        {
+          "sourceQuote": "The men pulled it from the train station to the new fire station.",
+          "use": "第 1 段末由 Bud 提出像当年一样用人力拉车，第 2 段首句的 ready to pull 才有着落。"
+        },
+        {
+          "sourceQuote": "A faraway look came into his eyes.",
+          "use": "第 2 段 Ward 听到人群里有人认出这台车时，再写一次这种眼神，用回原文细节写他的感动。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "全队和 Ward 一起花两个月把老车修好，决定照当年那样用人力拉车；游行那天“我们”拉着它走过 Main Street，Ward 终于看到它当年的样子。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "写出修复一台 80 年老车的困难，以及大家怎样克服；第二段首句说“我”站在 the shiny pumper 旁边准备拉车，所以第一段结束时车必须已经修好、闪亮如新，而且已经定下要在游行里人力拉车。",
+          "draft": "车漆剥落、轮子转不动、黄铜配件丢失；Ward 每天到消防站来修，“我”下班后除锈清洗，Bud 四处找配件；“我”想放弃时看到 Ward 耐心拧螺丝又拿起刷子；两个月后车变回红色，Bud 提议像当年一样人力拉它参加游行。",
+          "bridgeQuote": "I took my place beside the shiny pumper, ready to pull",
+          "bridge": "车修好后，为什么游行时要由人来拉，而不是用别的车拖？"
+        },
+        {
+          "paragraph": 2,
+          "must": "从“我”站在车旁准备拉车写起，写游行的经过，并收住原文的问题：全镇人重新看到这台车，Ward 看到它当年的样子。",
+          "draft": "Bud 和队员们一起拉绳，Ward 走在前面；车驶过 Main Street，人群欢呼，一位老人认出了这台车；Ward 又露出那种遥远的眼神，在消防站前抚摸车身说“和第一天一样”，“我”脑中的画面成了真。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: But restoring an 80-year-old pumper was never going to be easy. The red paint was peeling, the wheels would hardly turn, and most of the brass trimmings were missing. Ward came to the fire station every morning. His hands shook a little, but he knew every part of the machine. After my shifts, I scraped off rust and cleaned each piece he took apart, while Bud searched for new brass parts. More than once I wanted to give up. Then I would see Ward patiently fitting a tiny screw, and I would pick up my brush again. Two months later, the pumper was shiny red once more. “Let’s pull it in the parade,” Bud said, “just like the men did eighty years ago.”\n\nParagraph 2: On the Parade Day, I took my place beside the shiny pumper, ready to pull. Bud and the other firefighters lined up with me, holding the long rope. Ward walked at the front. At Bud’s signal, we leaned forward together, and the wheels began to roll down Main Street. People cheered on both sides, and children pointed at the flashing brass. An old man shouted, “I remember that pumper!” Ward turned around, and that faraway look was in his eyes again. At the fire station, he ran his hand along the shining side. “Just like the first day,” he said softly. The picture in my head had finally come true.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "写清修车有多难、大家怎样坚持修好，并在段末定下游行时人力拉车。",
+          "items": [
+            {
+              "quote": "The red paint was peeling, the wheels would hardly turn, and most of the brass trimmings were missing.",
+              "explain": "段首句只说“不容易”，这一句马上用三个并列分句把难处落到车漆、轮子和黄铜配件上，而且三处都对应原文写过的 shiny red 和 brass trimmings。"
+            },
+            {
+              "quote": "His hands shook a little, but he knew every part of the machine.",
+              "explain": "用 but 一句写出 Ward 的两面：年纪大了手发抖，可他当过技师，对车了如指掌。这样修车的主力仍是原文里的人，不靠新人物帮忙。"
+            },
+            {
+              "quote": "Then I would see Ward patiently fitting a tiny screw, and I would pick up my brush again.",
+              "explain": "“我”想放弃时，让一个看得见的动作触发转变：看到老人耐心拧螺丝。情绪靠动作写出来，不用直接说“我很感动”。"
+            },
+            {
+              "quote": "“Let’s pull it in the parade,” Bud said, “just like the men did eighty years ago.”",
+              "explain": "段末由 Bud 定下人力拉车，回收原文 The men pulled it 的细节，也让第二段首句的 ready to pull 有了原因。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "写游行经过，让全镇人重新看到老车，并收住 Ward 想看它当年样子的心愿。",
+          "items": [
+            {
+              "quote": "we leaned forward together, and the wheels began to roll down Main Street",
+              "explain": "接住段首句的 ready to pull，写出拉车的动作；roll down Main Street 正对原文“我”脑中游行画面里的那条街。"
+            },
+            {
+              "quote": "An old man shouted, “I remember that pumper!”",
+              "explain": "人群里的老人只做反应，不起名字，却让“全镇人重新看到它”有了一个具体的瞬间，也引出 Ward 下一步的反应。"
+            },
+            {
+              "quote": "“Just like the first day,” he said softly.",
+              "explain": "Ward 说过想看车刚到镇上时的样子，这句短话说明心愿实现了，不用再加一句道理。"
+            },
+            {
+              "quote": "The picture in my head had finally come true.",
+              "explain": "结尾回到原文的 A motion picture formed in my head，用过去完成时把当时的想象和眼前的游行连起来，落在“画面成真”这件事上。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "More than once I wanted to give up",
+          "function": "写修车过程中的疲惫和动摇，让困难不只停在车的问题上，也落到人身上。"
+        },
+        {
+          "expression": "leaned forward together",
+          "function": "写众人一齐用力拉车的动作，正好用在人力拉水泵车的场景里。"
+        },
+        {
+          "expression": "that faraway look was in his eyes again",
+          "function": "借原文写过的眼神表现 Ward 被往事触动，不用直接写他哭或激动。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第一段只写修车，没交代为什么游行时要由人来拉",
+          "why": "第二段首句是 ready to pull，第一段不铺垫，拉车就来得突然；原文的 The men pulled it 正好可以用来交代原因。"
+        },
+        {
+          "pitfall": "第一段就写到游行当天",
+          "why": "游行是第二段首句引出的事，第一段提前写掉，第二段就只剩重复。第一段应停在车修好、准备参加游行。"
+        },
+        {
+          "pitfall": "让镇长、专业公司或捐款人出面把车修好",
+          "why": "这是天降的帮助，原文的 Ward 当过技师，“我”也答应要帮忙，修车应由原文人物自己完成。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: But restoring an 80-year-old pumper was never going to be easy. Its red paint came off in flakes, two wheels refused to turn, and most of the brass trimmings had disappeared long ago. Ward arrived at the fire station every morning with a toolbox almost as old as the pumper. His hands trembled, yet they never hesitated over a bolt. After my shifts, I scraped away rust and soaked each part he took apart, while Bud called junkyards across three counties for brass fittings. Some nights we worked until midnight, and more than once I was ready to quit. Then I would catch Ward bent over a tiny screw, humming to himself, and I would pick up my sandpaper again. Two months later, the pumper glowed a deep, rich red. “No truck is towing this one,” Bud said. “We’ll pull it ourselves, the way the crew did eighty years ago.”\n\nParagraph 2: On the Parade Day, I took my place beside the shiny pumper, ready to pull. Bud and the rest of the crew lined up behind me, each of us gripping the long rope. Ward walked slowly at the front. At Bud’s signal, we leaned forward as one, and with a creak the wheels began to roll down Main Street. Cheers rose on both sides, and parents lifted children onto their shoulders. Near the bakery, an old man stepped off the curb and pointed. “I remember that pumper!” he shouted. Ward turned toward the voice, and the same faraway look I had seen on his porch came into his eyes. Outside the fire station, he laid his hand on the gleaming side, as gently as if it were an old friend. “Just like the first day,” he whispered. The picture in my head had rolled down Main Street at last.",
+      "beyondStandard": [
+        {
+          "quote": "His hands trembled, yet they never hesitated over a bolt",
+          "explain": "标准版说他“手抖但懂车”，这里用 never hesitated over a bolt 把“懂车”变成一个看得见的动作，更具体。"
+        },
+        {
+          "quote": "Bud called junkyards across three counties for brass fittings",
+          "explain": "把“四处找配件”写成打电话问遍三个县的废品场，细节更具体，也写出找黄铜配件有多难。"
+        },
+        {
+          "quote": "he laid his hand on the gleaming side, as gently as if it were an old friend",
+          "explain": "比标准版的 ran his hand along 多了 as if 比喻，把老人对车的感情写进动作里，口吻和原文写 Ward 回忆往事时一致。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,588 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-a": {
+      "overview": "这是旧物回收服务 Vintage Cash Cow 的广告：顾客把旧物装进一箱免费寄出，专家估价后给出整箱报价，接受即可收款，拒绝则免费寄回；广告还附上用户评价，说明服务省事又快。",
+      "fullTranslationZh": "Vintage Cash Cow\n你家里是不是堆满了准备处理掉的东西？想找一个安全、简单的办法卖掉自己的物品吗？Vintage Cash Cow 来帮你。只需把所有东西装进一个箱子，免费寄出，然后安心等着，剩下的交给专家。从复古玩具到黄金、珠宝、手表、相机、旧电子产品、银器等等；不管是坏的、旧的还是完好如新的，Vintage Cash Cow 都会替你分拣处理，你不用操心。你只管寄，其余的事 Vintage Cash Cow 全包。\n担心价格？\n没错，逐件出售有时能多卖些钱，但往往要发布多条信息、和陌生人来回沟通，还要付费用、添烦恼。Vintage Cash Cow 是一种高效的替代办法。\n● 公平、专业的估价，整箱物品给出一个明确的报价\n● 免费邮寄标签；如果你决定不卖，免费退回\n● 没有手续费，无需讲价，没有压力\n怎么操作？\n1. 订购免费邮寄包，以一等邮件寄到，里面附有你需要的说明\n2. 找一个结实的箱子，各种东西都可以装进去\n3. 贴上我们的免邮标签寄出，全程可追踪并有保险\n4. 收到报价：清楚、公平、由专家估价\n5. 决定是否出售：不催促，无义务\n6. 接受报价，很快收到付款；或者拒绝报价，所有物品都会投保寄回，不收任何费用\n访问 vintagecashcow.co.uk，查看可寄送物品的完整清单。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-a-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:4",
+          "sourceText": "Yes, selling items individually can sometimes bring in more, but often comes with multiple listings, messages with strangers, fees and frustration.",
+          "displayText": "Yes, selling items individually can sometimes bring in more, but often comes with multiple listings, messages with strangers, fees and frustration.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:21"
+          ],
+          "translationZh": "没错，逐件出售有时能多卖些钱，但往往要发布多条信息、和陌生人来回沟通，还要付费用、添烦恼。",
+          "analysisZh": "先找主语：动名词短语 selling items individually（逐件出售）。它带两个并列谓语，can sometimes bring in more（有时能多卖钱）和 often comes with…（往往伴随着……），中间用 but 表转折。comes with 后面有四个并列宾语：multiple listings、messages with strangers、fees、frustration，最后两个用 and 连接。句首 Yes 先认下“单卖可能更赚钱”，but 后才是广告要说的麻烦，下一句随即推出省事的替代办法。",
+          "underlineRanges": [
+            {
+              "start": 5,
+              "end": 31,
+              "quote": "selling items individually"
+            },
+            {
+              "start": 32,
+              "end": 59,
+              "quote": "can sometimes bring in more"
+            },
+            {
+              "start": 61,
+              "end": 81,
+              "quote": "but often comes with"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:1"
+              ],
+              "start": 0,
+              "end": 16,
+              "quote": "Vintage Cash Cow"
+            },
+            {
+              "paragraphId": "zh-reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:2"
+              ],
+              "start": 17,
+              "end": 218,
+              "quote": "你家里是不是堆满了准备处理掉的东西？想找一个安全、简单的办法卖掉自己的物品吗？Vintage Cash Cow 来帮你。只需把所有东西装进一个箱子，免费寄出，然后安心等着，剩下的交给专家。从复古玩具到黄金、珠宝、手表、相机、旧电子产品、银器等等；不管是坏的、旧的还是完好如新的，Vintage Cash Cow 都会替你分拣处理，你不用操心。你只管寄，其余的事 Vintage Cash Cow 全包。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:3"
+              ],
+              "start": 219,
+              "end": 224,
+              "quote": "担心价格？"
+            },
+            {
+              "paragraphId": "zh-reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:4"
+              ],
+              "start": 225,
+              "end": 298,
+              "quote": "没错，逐件出售有时能多卖些钱，但往往要发布多条信息、和陌生人来回沟通，还要付费用、添烦恼。Vintage Cash Cow 是一种高效的替代办法。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:5"
+              ],
+              "start": 299,
+              "end": 323,
+              "quote": "● 公平、专业的估价，整箱物品给出一个明确的报价"
+            },
+            {
+              "paragraphId": "zh-reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:6"
+              ],
+              "start": 324,
+              "end": 345,
+              "quote": "● 免费邮寄标签；如果你决定不卖，免费退回"
+            },
+            {
+              "paragraphId": "zh-reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:7"
+              ],
+              "start": 346,
+              "end": 363,
+              "quote": "● 没有手续费，无需讲价，没有压力"
+            },
+            {
+              "paragraphId": "zh-reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:8"
+              ],
+              "start": 364,
+              "end": 369,
+              "quote": "怎么操作？"
+            },
+            {
+              "paragraphId": "zh-reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:9"
+              ],
+              "start": 370,
+              "end": 399,
+              "quote": "1. 订购免费邮寄包，以一等邮件寄到，里面附有你需要的说明"
+            },
+            {
+              "paragraphId": "zh-reading-a-p10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:10"
+              ],
+              "start": 400,
+              "end": 422,
+              "quote": "2. 找一个结实的箱子，各种东西都可以装进去"
+            },
+            {
+              "paragraphId": "zh-reading-a-p11",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:11"
+              ],
+              "start": 423,
+              "end": 447,
+              "quote": "3. 贴上我们的免邮标签寄出，全程可追踪并有保险"
+            },
+            {
+              "paragraphId": "zh-reading-a-p12",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:12"
+              ],
+              "start": 448,
+              "end": 467,
+              "quote": "4. 收到报价：清楚、公平、由专家估价"
+            },
+            {
+              "paragraphId": "zh-reading-a-p13",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:13"
+              ],
+              "start": 468,
+              "end": 485,
+              "quote": "5. 决定是否出售：不催促，无义务"
+            },
+            {
+              "paragraphId": "zh-reading-a-p14",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:14"
+              ],
+              "start": 486,
+              "end": 525,
+              "quote": "6. 接受报价，很快收到付款；或者拒绝报价，所有物品都会投保寄回，不收任何费用"
+            },
+            {
+              "paragraphId": "zh-reading-a-p15",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:15"
+              ],
+              "start": 526,
+              "end": 563,
+              "quote": "访问 vintagecashcow.co.uk，查看可寄送物品的完整清单。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-reading-a-1",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:2",
+                "start": 61,
+                "end": 118,
+                "quote": "Want a safe, straightforward way to sell your belongings?"
+              },
+              {
+                "textId": "source-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:2",
+                "start": 405,
+                "end": 449,
+                "quote": "You send it, Vintage Cash Cow does the rest."
+              },
+              {
+                "textId": "source-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:4",
+                "start": 148,
+                "end": 193,
+                "quote": "Vintage Cash Cow is an efficient alternative."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-a",
+                "paragraphId": "zh-reading-a-p2",
+                "start": 18,
+                "end": 39,
+                "quote": "想找一个安全、简单的办法卖掉自己的物品吗？"
+              },
+              {
+                "textId": "translation-a",
+                "paragraphId": "zh-reading-a-p2",
+                "start": 171,
+                "end": 201,
+                "quote": "你只管寄，其余的事 Vintage Cash Cow 全包。"
+              },
+              {
+                "textId": "translation-a",
+                "paragraphId": "zh-reading-a-p4",
+                "start": 45,
+                "end": 73,
+                "quote": "Vintage Cash Cow 是一种高效的替代办法。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-a-2",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:14",
+                "start": 48,
+                "end": 107,
+                "quote": "decline and everything is returned, insured, free of charge"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-a",
+                "paragraphId": "zh-reading-a-p14",
+                "start": 17,
+                "end": 39,
+                "quote": "拒绝报价，所有物品都会投保寄回，不收任何费用"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-reading-a-3",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:21"
+            ],
+            "selectedSentenceId": "sentence-reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:4",
+                "start": 0,
+                "end": 147,
+                "quote": "Yes, selling items individually can sometimes bring in more, but often comes with multiple listings, messages with strangers, fees and frustration."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-a",
+                "paragraphId": "zh-reading-a-p4",
+                "start": 0,
+                "end": 45,
+                "quote": "没错，逐件出售有时能多卖些钱，但往往要发布多条信息、和陌生人来回沟通，还要付费用、添烦恼。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "广告先抛出处理旧物的需求、介绍服务，再回应价格顾虑并列出卖点，接着分六步讲清流程，最后给出网站；旁边的评分和两条用户评价佐证服务快捷。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:1",
+            "summary": "广告标题，即服务名称 Vintage Cash Cow",
+            "function": "点明广告对象"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:2",
+            "summary": "问读者是否有想卖的旧物，介绍只需装箱寄出、其余由专家完成，各类新旧物品都收",
+            "function": "提出需求，介绍服务"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:3",
+            "summary": "以“担心价格？”一问转入价格话题",
+            "function": "引出下文对价格顾虑的回应"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:4",
+            "summary": "承认逐件卖可能多卖钱但很麻烦，称本服务是高效的替代办法；其后三条要点列出公平估价、免费寄退、无费用不讲价",
+            "function": "回应顾虑，列出卖点"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:8",
+            "summary": "以“怎么操作？”一问引出六个步骤",
+            "function": "引出流程说明"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:14",
+            "summary": "最后一步：接受报价就很快收款，拒绝则全部免费寄回",
+            "function": "交代两种结果"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:15",
+            "summary": "请读者访问网站查看可寄送物品清单",
+            "function": "提供进一步信息"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把广告各部分的卖点合起来，找出它最主要的优势。",
+      "stemTranslationZh": "Vintage Cash Cow 主要提供什么优势？",
+      "locateBy": "passage",
+      "locateFindZh": "从开头的 straightforward way 读起，再看价格和流程部分反复强调什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "免费维修",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Free repair.",
+            "explanation": "开头说坏的、旧的东西都收（broken, tired or tiptop），是照收照估价，没说替顾客修理。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "更好的价格",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Yes, selling items individually can sometimes bring in more, but often comes with multiple listings, messages with strangers, fees and frustration.",
+            "sourceEntity": "selling items individually",
+            "optionText": "Better prices.",
+            "optionEntity": "Better prices",
+            "explanation": "“Worried about price?”下面承认，能多卖钱（bring in more）的是自己逐件卖；广告给这项服务找的理由是省事，不是价钱更高。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:4",
+              "quote": "Yes, selling items individually can sometimes bring in more",
+              "anchor": "逐件卖可能多卖钱"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "上门取件",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Home pickup.",
+            "explanation": "原文要顾客自己装箱、贴上免邮标签寄出（send it for free），没提派人上门取件。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "更简单的出售方式",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:2",
+              "quote": "Want a safe, straightforward way to sell your belongings?",
+              "anchor": "开头：简单地卖掉物品"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:2",
+              "quote": "You send it, Vintage Cash Cow does the rest.",
+              "anchor": "开头：寄出后其余全包"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:4",
+              "quote": "Vintage Cash Cow is an efficient alternative.",
+              "anchor": "价格部分：高效的替代办法"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Simpler selling",
+          "sourceRole": "correctOption",
+          "targetText": "Want a safe, straightforward way to sell your belongings?",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:2",
+          "relationType": "paraphrase",
+          "note": "选项的“卖东西更简单”（Simpler selling）是对全篇卖点的概括。开头就问要不要一个简单的出售办法（straightforward way to sell），只需装一箱寄出，其余交给专家；“Worried about price?”下面承认逐件卖可能多赚，但麻烦多，这里更高效（efficient alternative）；“How does it work?”的六步里也写着不催促、无义务（no rush, no obligation）。几处说的都是省事，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找到拒绝报价这一种情况，看公司会怎样处理寄来的物品。",
+      "stemTranslationZh": "如果报价被拒绝，Vintage Cash Cow 会怎么做？",
+      "locateBy": "stem",
+      "locateFindZh": "看 OR 后的另一种选择",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "把物品挂到网上出售",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "multiple listings",
+            "optionText": "List the items online.",
+            "matchType": "wordFamily",
+            "relationNote": "选项的 List 和“Worried about price?”下的 listings（发布出售信息）同词族，但那是在说顾客自己逐件卖的麻烦；拒绝报价后，东西是寄回给顾客。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:4",
+              "quote": "often comes with multiple listings, messages with strangers, fees and frustration",
+              "anchor": "逐件卖的麻烦"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "免费退回物品",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:14",
+              "quote": "decline and everything is returned, insured, free of charge",
+              "anchor": "第 6 步：拒绝后免费寄回"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "把物品存放起来",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Keep the items in storage.",
+            "explanation": "原文没说替顾客保管物品；拒绝报价后，东西会投保全部寄回。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "仔细地重新检查物品",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Recheck the items carefully.",
+            "explanation": "专家估价（expertly valued）发生在报价之前；拒绝之后原文只写寄回，没有再查一遍这一步。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "declined",
+          "sourceRole": "stem",
+          "targetText": "Accept the offer and receive fast payment OR decline and everything is returned, insured, free of charge",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:14",
+          "relationType": "locationCue",
+          "sourceZh": "被拒绝",
+          "targetCue": "decline",
+          "targetCueZh": "拒绝",
+          "answerText": "everything is returned, insured, free of charge",
+          "note": "题干 declined 对应原文 decline。"
+        },
+        {
+          "sourceText": "Return the items for free",
+          "sourceRole": "correctOption",
+          "targetText": "everything is returned, insured, free of charge",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:14",
+          "relationType": "paraphrase",
+          "note": "选项的“免费退回”就是原文的“全部寄回、不收费”（everything is returned, free of charge），选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:23": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把图中 Denise 和 Angela 的两条评价放在一起，找出两人共同肯定的地方。",
+      "stemTranslationZh": "Denise 和 Angela 都表明这项服务怎么样？",
+      "locateBy": "options",
+      "locateFindZh": "回到图中 Denise 和 Angela 的评价，看两人都夸什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它是个性化的",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It is personal.",
+            "explanation": "两条评价只说处理得快，没提专人一对一服务或按个人需要定制。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它是有选择性的",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It is selective.",
+            "explanation": "两人都没说公司只收部分物品；广告开头反倒说坏的旧的都收（sorts it all）。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它是高效的",
+          "status": "correct"
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它是能赚钱的",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It is profitable.",
+            "explanation": "Angela 只说下周三就收到货款，Denise 只说估价快，两人都没说卖了好价钱。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "efficient",
+          "sourceRole": "correctOption",
+          "relationType": "paraphrase",
+          "note": "选项的“高效”（efficient）是把两条评价合起来的概括。Denise 惊讶于检查、估价之快（how quickly everything was checked and valued）；Angela 周四寄出，下周三就收到货款，说全程没有耽搁（handled without delay）。两人夸的都是快，选 C。"
+        }
+      ]
+    }
+  }
+}

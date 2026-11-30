@@ -1,0 +1,1998 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-05-tenth:cloze": {
+      "overview": "丈夫临时要拉作者去看日全食，日程早已排满的作者勉强答应。到了现场，丈夫让她看地面，她看到罕见的影带而深受震撼，由此明白死守计划会错过奇景，面对未知才能认识世界和自己。",
+      "fullTranslationZh": "一天早上，丈夫匆匆走进我的办公室，宣布今天有日全食。“在波普勒布拉夫能看到全食，”他告诉我，“我们走吧。”\n我早已排定了日程，所以对这场临时起意的冒险提不起什么兴致。我向他强调，我们事先并没有计划这趟出行，而且我还有工作要做。丈夫一直用可怜巴巴的眼神看着我，恳求着要去。最后，我让步了。至少他会很开心。\n经过四个小时的车程，我们到达了波普勒布拉夫。全食快到时，人们鼓掌欢呼。这时，我听见丈夫说：“看地面。”\n我一脸困惑地看了他一眼。几乎所有人都在抬头看，他却指着下面。顺着他的手指，我看到脚下浮动着清晰的、波浪状的明暗相间的光带。我惊呆了。\n在两件神奇的事之间难以取舍，我不停地戴上眼镜看日食，又摘下眼镜看光带。我们谁都还没看够，日食就结束了。后来我们才知道，这种影带是一种罕见的现象，我们能亲眼看到真是幸运。\n如果我当初坚持按原计划行事，就会错过这一自然奇观。研究人员说，体验敬畏之情可以成为大脑的“重启按钮”，我身上发生的正是这样。如今，我更懂得变通，也更明白：当你面对未知时，就会学到新东西。你会了解世界，也会了解自己。",
+      "mainLine": {
+        "theme": {
+          "text": "放下原定计划去面对未知，才能学到新东西（when you face the unknown, you learn new things）。",
+          "quote": "when you face the unknown, you learn new things"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:1",
+            "text": "丈夫冲进办公室，说当天有日全食，要拉作者去看。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+            "text": "作者日程已排好，不想去，但经不住丈夫恳求终于让步。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:3",
+            "text": "开车四小时到达，全食将至时，丈夫让作者看地面。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:4",
+            "text": "作者顺着丈夫的手指，看到脚下明暗相间的光带，深感震撼。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+            "text": "作者在日食和光带间来回看，后来得知光带罕见，倍感幸运。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+            "text": "作者反思：若死守计划就会错过奇景，如今她更懂变通。"
+          }
+        ],
+        "emotion": "不情愿→勉强让步→困惑→震撼→庆幸"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:cloze:torn",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+          "sourceText": "__50__ between two magical events, I kept putting on my glasses to watch the eclipse and taking them off to watch the bands.",
+          "displayText": "Torn between two magical events, I kept putting on my glasses to watch the eclipse and taking them off to watch the bands.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:50"
+          ],
+          "translationZh": "在两件神奇的事之间难以取舍，我不停地戴上眼镜看日食，又摘下眼镜看光带。",
+          "analysisZh": "主干是 I kept putting on my glasses … and taking them off …：kept 后面接两个并列的动名词短语，一个是戴上眼镜，一个是摘下眼镜，两个短语后各带一个 to watch 说明目的，分别看日食和看光带。句首 Torn between two magical events 是过去分词短语，说明作者当时的状态，也是她来回戴摘眼镜的原因。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 31,
+              "quote": "Torn between two magical events"
+            },
+            {
+              "start": 35,
+              "end": 61,
+              "quote": "kept putting on my glasses"
+            },
+            {
+              "start": 87,
+              "end": 102,
+              "quote": "taking them off"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:cloze:aware",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+          "sourceText": "Today, I am more __55__, and more aware that when you face the unknown, you learn new things.",
+          "displayText": "Today, I am more flexible, and more aware that when you face the unknown, you learn new things.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-05-tenth:55"
+          ],
+          "translationZh": "如今，我更懂得变通，也更明白：当你面对未知时，就会学到新东西。",
+          "analysisZh": "主干是 I am more flexible, and more aware：系动词 am 后面接两个并列的表语，more flexible 和 more aware。aware 后面的 that 从句说明她明白了什么，从句里又套一个 when 引导的时间状语从句：when you face the unknown 是条件和时机，主句 you learn new things 是结果。这句话点出全文的道理。",
+          "underlineRanges": [
+            {
+              "start": 7,
+              "end": 25,
+              "quote": "I am more flexible"
+            },
+            {
+              "start": 31,
+              "end": 46,
+              "quote": "more aware that"
+            },
+            {
+              "start": 47,
+              "end": 72,
+              "quote": "when you face the unknown"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation:cloze:p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:1"
+              ],
+              "start": 0,
+              "end": 53,
+              "quote": "一天早上，丈夫匆匆走进我的办公室，宣布今天有日全食。“在波普勒布拉夫能看到全食，”他告诉我，“我们走吧。”"
+            },
+            {
+              "paragraphId": "translation:cloze:p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2"
+              ],
+              "start": 54,
+              "end": 151,
+              "quote": "我早已排定了日程，所以对这场临时起意的冒险提不起什么兴致。我向他强调，我们事先并没有计划这趟出行，而且我还有工作要做。丈夫一直用可怜巴巴的眼神看着我，恳求着要去。最后，我让步了。至少他会很开心。"
+            },
+            {
+              "paragraphId": "translation:cloze:p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:3"
+              ],
+              "start": 152,
+              "end": 203,
+              "quote": "经过四个小时的车程，我们到达了波普勒布拉夫。全食快到时，人们鼓掌欢呼。这时，我听见丈夫说：“看地面。”"
+            },
+            {
+              "paragraphId": "translation:cloze:p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:4"
+              ],
+              "start": 204,
+              "end": 270,
+              "quote": "我一脸困惑地看了他一眼。几乎所有人都在抬头看，他却指着下面。顺着他的手指，我看到脚下浮动着清晰的、波浪状的明暗相间的光带。我惊呆了。"
+            },
+            {
+              "paragraphId": "translation:cloze:p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5"
+              ],
+              "start": 271,
+              "end": 355,
+              "quote": "在两件神奇的事之间难以取舍，我不停地戴上眼镜看日食，又摘下眼镜看光带。我们谁都还没看够，日食就结束了。后来我们才知道，这种影带是一种罕见的现象，我们能亲眼看到真是幸运。"
+            },
+            {
+              "paragraphId": "translation:cloze:p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6"
+              ],
+              "start": 356,
+              "end": 463,
+              "quote": "如果我当初坚持按原计划行事，就会错过这一自然奇观。研究人员说，体验敬畏之情可以成为大脑的“重启按钮”，我身上发生的正是这样。如今，我更懂得变通，也更明白：当你面对未知时，就会学到新东西。你会了解世界，也会了解自己。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:cloze:p1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:1",
+            "text": "One morning, my husband hurried into my office announcing that it was the day of the solar eclipse（日全食）. “It’s going to be total in Poplar Bluff,” he informed me. “Let’s go.”"
+          },
+          {
+            "textId": "completed:cloze:p2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+            "text": "I had already set my schedule, so I had little enthusiasm for this last-minute adventure. I impressed upon him that we had not planned this trip, and I had work to do. My husband kept looking at me with puppy-dog eyes, begging to go. In the end, I gave in. At least he would be happy."
+          },
+          {
+            "textId": "completed:cloze:p3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:3",
+            "text": "After a four-hour drive, we arrived in Poplar Bluff. When total coverage approached, people clapped and cheered. Then, I heard my husband say, “Look at the ground.”"
+          },
+          {
+            "textId": "completed:cloze:p4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:4",
+            "text": "I shot him a confused look. Almost everyone was looking up, yet he was pointing down. Following his finger, I saw distinct, wavy bands of alternating light and dark floating at my feet. I was awestruck."
+          },
+          {
+            "textId": "completed:cloze:p5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+            "text": "Torn between two magical events, I kept putting on my glasses to watch the eclipse and taking them off to watch the bands. Before any of us were ready, the eclipse was over. Later we discovered that the shadow bands were a rare occurrence, and we were lucky to witness them."
+          },
+          {
+            "textId": "completed:cloze:p6",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+            "text": "If I had insisted on sticking to my plans, I would have missed a natural wonder. Researchers say that experiencing awe can be a “reset button” for the brain, and that is what happened to me. Today, I am more flexible, and more aware that when you face the unknown, you learn new things. You learn about the world and yourself."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:1",
+                "start": 106,
+                "end": 144,
+                "quote": "It’s going to be total in Poplar Bluff"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p1",
+                "start": 27,
+                "end": 39,
+                "quote": "在波普勒布拉夫能看到全食"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 21,
+                "end": 32,
+                "quote": "my schedule"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 34,
+                "end": 60,
+                "quote": "so I had little enthusiasm"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p2",
+                "start": 9,
+                "end": 28,
+                "quote": "所以对这场临时起意的冒险提不起什么兴致"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:1",
+                "start": 24,
+                "end": 46,
+                "quote": "hurried into my office"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p1",
+                "start": 7,
+                "end": 16,
+                "quote": "匆匆走进我的办公室"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 132,
+                "end": 141,
+                "quote": "this trip"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+                "start": 28,
+                "end": 36,
+                "quote": "my plans"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p2",
+                "start": 44,
+                "end": 48,
+                "quote": "这趟出行"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p6",
+                "start": 8,
+                "end": 11,
+                "quote": "原计划"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 200,
+                "end": 214,
+                "quote": "puppy-dog eyes"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 230,
+                "end": 251,
+                "quote": "In the end, I gave in"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p2",
+                "start": 64,
+                "end": 71,
+                "quote": "可怜巴巴的眼神"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p2",
+                "start": 84,
+                "end": 88,
+                "quote": "我让步了"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 253,
+                "end": 261,
+                "quote": "At least"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p2",
+                "start": 89,
+                "end": 91,
+                "quote": "至少"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:3",
+                "start": 8,
+                "end": 17,
+                "quote": "four-hour"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:3",
+                "start": 26,
+                "end": 52,
+                "quote": "we arrived in Poplar Bluff"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p3",
+                "start": 2,
+                "end": 6,
+                "quote": "四个小时"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p3",
+                "start": 10,
+                "end": 21,
+                "quote": "我们到达了波普勒布拉夫"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:4",
+                "start": 71,
+                "end": 84,
+                "quote": "pointing down"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:4",
+                "start": 171,
+                "end": 181,
+                "quote": "at my feet"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p4",
+                "start": 25,
+                "end": 29,
+                "quote": "指着下面"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p4",
+                "start": 40,
+                "end": 42,
+                "quote": "脚下"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:4",
+                "start": 64,
+                "end": 84,
+                "quote": "he was pointing down"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:4",
+                "start": 105,
+                "end": 110,
+                "quote": "I saw"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p4",
+                "start": 23,
+                "end": 29,
+                "quote": "他却指着下面"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p4",
+                "start": 37,
+                "end": 40,
+                "quote": "我看到"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+                "start": 7,
+                "end": 33,
+                "quote": "between two magical events"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+                "start": 89,
+                "end": 123,
+                "quote": "taking them off to watch the bands"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p5",
+                "start": 0,
+                "end": 9,
+                "quote": "在两件神奇的事之间"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p5",
+                "start": 26,
+                "end": 34,
+                "quote": "又摘下眼镜看光带"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+                "start": 125,
+                "end": 152,
+                "quote": "Before any of us were ready"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p5",
+                "start": 35,
+                "end": 43,
+                "quote": "我们谁都还没看够"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+                "start": 250,
+                "end": 279,
+                "quote": "we were lucky to witness them"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p5",
+                "start": 72,
+                "end": 83,
+                "quote": "我们能亲眼看到真是幸运"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+                "start": 40,
+                "end": 74,
+                "quote": "would have missed a natural wonder"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p6",
+                "start": 14,
+                "end": 24,
+                "quote": "就会错过这一自然奇观"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+                "start": 151,
+                "end": 178,
+                "quote": "that is what happened to me"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+                "start": 180,
+                "end": 196,
+                "quote": "Today, I am more"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p6",
+                "start": 51,
+                "end": 61,
+                "quote": "我身上发生的正是这样"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p6",
+                "start": 62,
+                "end": 67,
+                "quote": "如今，我更"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-05-tenth:55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+                "start": 9,
+                "end": 20,
+                "quote": "insisted on"
+              },
+              {
+                "textId": "source:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+                "start": 234,
+                "end": 250,
+                "quote": "face the unknown"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p6",
+                "start": 5,
+                "end": 13,
+                "quote": "坚持按原计划行事"
+              },
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p6",
+                "start": 79,
+                "end": 83,
+                "quote": "面对未知"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:41",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:1",
+                "start": 150,
+                "end": 158,
+                "quote": "informed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p1",
+                "start": 42,
+                "end": 44,
+                "quote": "告诉"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:42",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 14,
+                "end": 17,
+                "quote": "set"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p2",
+                "start": 3,
+                "end": 5,
+                "quote": "排定"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:43",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 67,
+                "end": 78,
+                "quote": "last-minute"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p2",
+                "start": 14,
+                "end": 18,
+                "quote": "临时起意"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:44",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 127,
+                "end": 134,
+                "quote": "planned"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p2",
+                "start": 42,
+                "end": 44,
+                "quote": "计划"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:45",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 219,
+                "end": 226,
+                "quote": "begging"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p2",
+                "start": 75,
+                "end": 77,
+                "quote": "恳求"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:46",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:2",
+                "start": 278,
+                "end": 283,
+                "quote": "happy"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p2",
+                "start": 94,
+                "end": 96,
+                "quote": "开心"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:47",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:3",
+                "start": 18,
+                "end": 23,
+                "quote": "drive"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p3",
+                "start": 7,
+                "end": 9,
+                "quote": "车程"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:48",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:3",
+                "start": 156,
+                "end": 162,
+                "quote": "ground"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p3",
+                "start": 47,
+                "end": 49,
+                "quote": "地面"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:49",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:4",
+                "start": 86,
+                "end": 95,
+                "quote": "Following"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p4",
+                "start": 30,
+                "end": 32,
+                "quote": "顺着"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:50",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+                "start": 0,
+                "end": 4,
+                "quote": "Torn"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p5",
+                "start": 9,
+                "end": 13,
+                "quote": "难以取舍"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:51",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+                "start": 168,
+                "end": 172,
+                "quote": "over"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p5",
+                "start": 47,
+                "end": 49,
+                "quote": "结束"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:52",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+                "start": 223,
+                "end": 227,
+                "quote": "rare"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p5",
+                "start": 66,
+                "end": 68,
+                "quote": "罕见"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:53",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+                "start": 21,
+                "end": 32,
+                "quote": "sticking to"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p6",
+                "start": 5,
+                "end": 8,
+                "quote": "坚持按"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:54",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+                "start": 129,
+                "end": 141,
+                "quote": "reset button"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p6",
+                "start": 45,
+                "end": 49,
+                "quote": "重启按钮"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-05-tenth:55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:55",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+                "start": 208,
+                "end": 216,
+                "quote": "flexible"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p6",
+                "start": 67,
+                "end": 71,
+                "quote": "懂得变通"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:cloze:torn",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:50"
+            ],
+            "selectedSentenceId": "sentence:cloze:torn",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:5",
+                "start": 0,
+                "end": 122,
+                "quote": "Torn between two magical events, I kept putting on my glasses to watch the eclipse and taking them off to watch the bands."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p5",
+                "start": 0,
+                "end": 35,
+                "quote": "在两件神奇的事之间难以取舍，我不停地戴上眼镜看日食，又摘下眼镜看光带。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:cloze:aware",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-05-tenth:55"
+            ],
+            "selectedSentenceId": "sentence:cloze:aware",
+            "sourceRanges": [
+              {
+                "textId": "completed:cloze:p6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:cloze:6",
+                "start": 191,
+                "end": 286,
+                "quote": "Today, I am more flexible, and more aware that when you face the unknown, you learn new things."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:cloze",
+                "paragraphId": "translation:cloze:p6",
+                "start": 62,
+                "end": 93,
+                "quote": "如今，我更懂得变通，也更明白：当你面对未知时，就会学到新东西。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "不情愿→勉强让步→困惑→震撼→庆幸"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:41": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "detail",
+      "context": "丈夫把在波普勒布拉夫能看到全食这个消息说给作者听，要一个“告诉”类的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "引号里是一条消息（It’s going to be total in Poplar Bluff），动词后直接接听话人（me），是把消息告诉她。",
+        "quotes": [
+          "It’s going to be total in Poplar Bluff"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "告知",
+        "reason": "丈夫把在波普勒布拉夫能看到全食这个消息说给作者听，要一个“告诉”类的动作。动词看搭配：引号里是一条消息（It’s going to be total in Poplar Bluff），动词后直接接听话人（me），是把消息告诉她。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "spotted",
+          "meaning": "看见；丈夫是在对作者说话，引号里是消息（going to be total），不是他发现了谁。",
+          "quote": "going to be total"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "joined",
+          "meaning": "加入；丈夫早已冲进办公室（hurried into my office），这里是在把引号里的消息说给她听。",
+          "quote": "hurried into my office"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "persuaded",
+          "meaning": "说服；作者此时毫无兴致（little enthusiasm），到后面才让步（I gave in），这里还没被说服。",
+          "quote": "little enthusiasm"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "me",
+          "signalSide": "context-after",
+          "targetText": "he informed me",
+          "relation": "后面直接接听话人（me），表示把消息告诉某人。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "It’s going to be total in Poplar Bluff",
+          "signalSide": "context-before",
+          "relation": "引号里的内容是丈夫带来的消息。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:42": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:42",
+      "blankNo": 42,
+      "pos": "verb",
+      "role": "detail",
+      "context": "作者当天的日程早已排好，所以才对临时出行提不起兴致。",
+      "find": {
+        "check": "collocation",
+        "text": "空后宾语是日程（my schedule），后半句说所以没兴致（so I had little enthusiasm），可见日程早已定下。",
+        "quotes": [
+          "my schedule",
+          "so I had little enthusiasm"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "确定",
+        "meaning": "排定日程",
+        "reason": "作者当天的日程早已排好，所以才对临时出行提不起兴致。动词看搭配：空后宾语是日程（my schedule），后半句说所以没兴致（so I had little enthusiasm），可见日程早已定下。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "checked",
+          "meaning": "检查；查看日程不会让她不想出门，后文她的理由是还有工作要做（I had work to do）。",
+          "quote": "I had work to do"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "cleared",
+          "meaning": "清空；日程空出来就有时间去，与后半句毫无兴致（little enthusiasm）的结果相反。",
+          "quote": "little enthusiasm"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "adjusted",
+          "meaning": "调整；调过日程像是为出行腾时间，与她不想去（little enthusiasm）矛盾。",
+          "quote": "little enthusiasm"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "my schedule",
+          "signalSide": "context-after",
+          "targetText": "set my schedule",
+          "relation": "与日程搭配，表示把日程排定。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "so",
+          "signalSide": "context-after",
+          "targetText": "so I had little enthusiasm",
+          "relation": "所以（so）引出结果：日程已定，才没兴致出行。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:43": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:43",
+      "blankNo": 43,
+      "pos": "adjective",
+      "role": "main",
+      "context": "这趟出行是丈夫当天早上突然提出的，主线从这里埋下“打乱计划”的冲突。",
+      "find": {
+        "check": "echo",
+        "text": "首句写丈夫一早才匆匆进门宣布（hurried into my office），与作者早排好的日程（my schedule）一对照，就是临时决定。",
+        "quotes": [
+          "hurried into my office",
+          "my schedule"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "最后一刻的",
+        "meaning": "临时起意的",
+        "reason": "这趟出行是丈夫当天早上突然提出的，主线从这里埋下“打乱计划”的冲突。形容词看复现：首句写丈夫一早才匆匆进门宣布（hurried into my office），与作者早排好的日程（my schedule）一对照，就是临时决定。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "long-awaited",
+          "meaning": "期待已久的；作者对这趟出行毫无兴致（little enthusiasm），而且是丈夫当天早上才提出（One morning）。",
+          "quote": "little enthusiasm"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "family-friendly",
+          "meaning": "适合全家的；文中去的只有夫妻俩，作者冷淡的原因是日程已排好（my schedule），与是否适合全家无关。",
+          "quote": "my schedule"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "life-changing",
+          "meaning": "改变人生的；作者此时还提不起兴致（little enthusiasm），这次经历对她的意义要到末段才显出来。",
+          "quote": "little enthusiasm"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "hurried into my office",
+          "signalSide": "context-before",
+          "relation": "丈夫匆匆进门才宣布，说明出行是临时的。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "adventure",
+          "signalSide": "context-after",
+          "targetText": "last-minute adventure",
+          "relation": "修饰冒险（adventure），说明这场冒险是临时决定的。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:44": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:44",
+      "blankNo": 44,
+      "pos": "verb",
+      "role": "main",
+      "context": "作者拿“事先没安排这趟行程”当理由拒绝出行，和末段死守计划相呼应。",
+      "find": {
+        "check": "echo",
+        "text": "末段作者反思自己差点死守原计划（my plans），这里说的正是这趟行程事先没有计划（this trip）。",
+        "quotes": [
+          "my plans",
+          "this trip"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "计划",
+        "reason": "作者拿“事先没安排这趟行程”当理由拒绝出行，和末段死守计划相呼应。动词看复现：末段作者反思自己差点死守原计划（my plans），这里说的正是这趟行程事先没有计划（this trip）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "made",
+          "meaning": "进行；她们还没出发，说没进行过这趟行程不成理由，她拒绝是因为还有工作（I had work to do）。",
+          "quote": "I had work to do"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "skipped",
+          "meaning": "跳过；说没跳过这趟行程等于说要去，与她拒绝出行、强调有工作（I had work to do）矛盾。",
+          "quote": "I had work to do"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "enjoyed",
+          "meaning": "享受；还没出发谈不上享受，她此刻对出行毫无兴致（little enthusiasm）。",
+          "quote": "little enthusiasm"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "this trip",
+          "signalSide": "context-after",
+          "targetText": "planned this trip",
+          "relation": "与行程（trip）搭配，指事先安排这趟出行。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "my plans",
+          "signalSide": "context-after",
+          "relation": "末段的原计划（my plans）回应这里的“没计划”。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:45": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:45",
+      "blankNo": 45,
+      "pos": "verb",
+      "role": "main",
+      "context": "作者拒绝后，丈夫不肯放弃，用眼神央求要去，推着作者走向让步。",
+      "find": {
+        "check": "collocation",
+        "text": "可怜巴巴的眼神（puppy-dog eyes）配上后面的要去（to go），是央求着要去；下句作者就让步了（I gave in）。",
+        "quotes": [
+          "puppy-dog eyes",
+          "I gave in"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "恳求",
+        "reason": "作者拒绝后，丈夫不肯放弃，用眼神央求要去，推着作者走向让步。动词看搭配：可怜巴巴的眼神（puppy-dog eyes）配上后面的要去（to go），是央求着要去；下句作者就让步了（I gave in）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "refusing",
+          "meaning": "拒绝；一心要去的是丈夫（Let’s go），拒绝出行的是作者自己。",
+          "quote": "Let’s go"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "pretending",
+          "meaning": "假装；可怜巴巴的眼神（puppy-dog eyes）是真心央求，作者也因此心软让步。",
+          "quote": "puppy-dog eyes"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "hesitating",
+          "meaning": "犹豫；丈夫一早就催着出发（Let’s go），并不犹豫，犹豫不肯去的是作者。",
+          "quote": "Let’s go"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "to go",
+          "signalSide": "context-after",
+          "targetText": "begging to go",
+          "relation": "表示恳求做某事（beg to do）。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "puppy-dog eyes",
+          "signalSide": "context-before",
+          "relation": "可怜巴巴的眼神说明丈夫在央求。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:46": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:46",
+      "blankNo": 46,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "作者让步后自我安慰，要一个说明丈夫心情好的正面词。",
+      "find": {
+        "check": "affect",
+        "text": "前句作者让步（I gave in），至少（At least）是退一步找好处：丈夫如愿去看日食，他会高兴。",
+        "quotes": [
+          "I gave in",
+          "At least"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "高兴的",
+        "reason": "作者让步后自我安慰，要一个说明丈夫心情好的正面词。形容词看情感：前句作者让步（I gave in），至少（At least）是退一步找好处：丈夫如愿去看日食，他会高兴。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "right",
+          "meaning": "正确的；作者让步（I gave in）只是顺着丈夫，她并没认为他说得对。",
+          "quote": "I gave in"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "disappointed",
+          "meaning": "失望的；作者已经让步，丈夫如愿以偿，至少（At least）后面要接的是好处。",
+          "quote": "At least"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "safe",
+          "meaning": "安全的；至少（At least）引出的是作者让步换来的好处，也就是丈夫如愿，跟安不安全无关。",
+          "quote": "At least"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "he would be",
+          "signalSide": "context-before",
+          "targetText": "he would be happy",
+          "relation": "说明丈夫的心情。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "At least",
+          "signalSide": "context-before",
+          "relation": "至少（At least）表示退一步找好处，要正面词。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:47": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:47",
+      "blankNo": 47,
+      "pos": "noun",
+      "role": "detail",
+      "context": "到达目的地之前花了四小时在路上，要一个指路程的名词。",
+      "find": {
+        "check": "topic",
+        "text": "四小时（four-hour）之后是到达（we arrived in Poplar Bluff），这段时间花在去的路上。",
+        "quotes": [
+          "four-hour",
+          "we arrived in Poplar Bluff"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "驾车出行",
+        "meaning": "车程",
+        "reason": "到达目的地之前花了四小时在路上，要一个指路程的名词。名词看话题：四小时（four-hour）之后是到达（we arrived in Poplar Bluff），这段时间花在去的路上。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "debate",
+          "meaning": "辩论；作者已经让步，四小时后写的是到达（we arrived），这段时间用在路上。",
+          "quote": "we arrived"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "interview",
+          "meaning": "采访；夫妻俩是去看日食，四小时后到达（we arrived in Poplar Bluff），说的是路程。",
+          "quote": "we arrived in Poplar Bluff"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "appointment",
+          "meaning": "约会；四小时之后是到达（we arrived），说明这段时间花在赶路上，不是一次约见。",
+          "quote": "we arrived"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "four-hour",
+          "signalSide": "context-before",
+          "targetText": "a four-hour drive",
+          "relation": "四小时修饰路程。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "arrived",
+          "signalSide": "context-after",
+          "relation": "到达（arrived）说明前面是一段路程。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:48": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:48",
+      "blankNo": 48,
+      "pos": "noun",
+      "role": "main",
+      "context": "这是全文的转折点：丈夫让作者看的不是天空，而是脚下。",
+      "find": {
+        "check": "echo",
+        "text": "下一段写大家都抬头看，他却往下指（pointing down），作者在脚下（at my feet）看到光带，空里就是地面。",
+        "quotes": [
+          "pointing down",
+          "at my feet"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "地面",
+        "reason": "这是全文的转折点：丈夫让作者看的不是天空，而是脚下。名词看复现：下一段写大家都抬头看，他却往下指（pointing down），作者在脚下（at my feet）看到光带，空里就是地面。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "sky",
+          "meaning": "天空；下一段说几乎所有人都在抬头看（looking up），丈夫却往下指（pointing down）。",
+          "quote": "pointing down"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "glasses",
+          "meaning": "眼镜；丈夫是往下指（pointing down），作者顺着看到的是脚下（at my feet）的光带。",
+          "quote": "at my feet"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "crowd",
+          "meaning": "人群；作者顺着手指看到的是脚下（at my feet）浮动的光带，不是周围的人。",
+          "quote": "at my feet"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "Look at the",
+          "signalSide": "context-before",
+          "targetText": "Look at the ground",
+          "relation": "看的对象是地面。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "pointing down",
+          "signalSide": "context-after",
+          "relation": "丈夫往下指，回应他让作者看地面。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:49": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:49",
+      "blankNo": 49,
+      "pos": "verb",
+      "role": "main",
+      "context": "作者顺着丈夫指的方向看下去，才发现了脚下的光带，是发现奇景的关键一步。",
+      "find": {
+        "check": "action-sequence",
+        "text": "先是丈夫往下指（pointing down），再是作者顺着手指看，然后才看到（I saw）光带，动作一环接一环。",
+        "quotes": [
+          "pointing down",
+          "I saw"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "跟随",
+        "meaning": "顺着方向看",
+        "reason": "作者顺着丈夫指的方向看下去，才发现了脚下的光带，是发现奇景的关键一步。动词看动作顺序：先是丈夫往下指（pointing down），再是作者顺着手指看，然后才看到（I saw）光带，动作一环接一环。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "Watching",
+          "meaning": "注视；盯着手指只能看到手指，作者看到的是手指所指的脚下（at my feet）。",
+          "quote": "at my feet"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "Raising",
+          "meaning": "举起；手指是丈夫的（his finger），而且他正往下指（pointing down），作者不会去举他的手指。",
+          "quote": "pointing down"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "Ignoring",
+          "meaning": "忽视；不理会他的手指就看不到他指的东西，后文她恰恰看到了光带（I saw）。",
+          "quote": "I saw"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "his finger",
+          "signalSide": "context-after",
+          "targetText": "Following his finger",
+          "relation": "表示顺着手指的方向看。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "pointing down",
+          "signalSide": "context-before",
+          "relation": "丈夫先往下指，作者才顺着看。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.verb.action-sequence"
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:50": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:50",
+      "blankNo": 50,
+      "pos": "verb",
+      "role": "detail",
+      "context": "作者夹在日食和光带两件奇景之间，哪一个都想看，难以取舍。",
+      "find": {
+        "check": "collocation",
+        "text": "空后说在两件奇景之间（between two magical events），后半句写她不停戴上又摘下眼镜（taking them off），来回看两样。",
+        "quotes": [
+          "between two magical events",
+          "taking them off"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "左右为难的",
+        "meaning": "难以取舍",
+        "reason": "作者夹在日食和光带两件奇景之间，哪一个都想看，难以取舍。动词看搭配：空后说在两件奇景之间（between two magical events），后半句写她不停戴上又摘下眼镜（taking them off），来回看两样。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "Frozen",
+          "meaning": "呆住的；作者并没有站着不动，而是不停地戴上又摘下眼镜（kept putting on my glasses）。",
+          "quote": "kept putting on my glasses"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "Hidden",
+          "meaning": "隐藏的；作者一直在看日食和光带（to watch the eclipse），并没有藏起来。",
+          "quote": "to watch the eclipse"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "Located",
+          "meaning": "位于；作者不是待在两件事之间的某个位置，而是在两样奇景之间来回看（taking them off to watch the bands）。",
+          "quote": "taking them off to watch the bands"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "between two magical events",
+          "signalSide": "context-after",
+          "targetText": "Torn between two magical events",
+          "relation": "表示在两者之间难以取舍。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "taking them off",
+          "signalSide": "context-after",
+          "relation": "戴上又摘下眼镜，说明她在两样之间来回切换。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:51": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:51",
+      "blankNo": 51,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "大家还没看够，日食就已经过去了，要一个表示“结束”的词。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "前半句说大家还没准备好（Before any of us were ready），日食就已过去，要一个表示结束的词。",
+        "quotes": [
+          "Before any of us were ready"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "结束的",
+        "reason": "大家还没看够，日食就已经过去了，要一个表示“结束”的词。形容词看语境义：前半句说大家还没准备好（Before any of us were ready），日食就已过去，要一个表示结束的词。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "great",
+          "meaning": "了不起的；前半句说大家还没准备好（Before any of us were ready），后面要接日食已经过去，不是评价它。",
+          "quote": "Before any of us were ready"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "real",
+          "meaning": "真实的；前半句说还没人准备好（Before any of us were ready），强调的是日食过得太快，不是它真不真。",
+          "quote": "Before any of us were ready"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "complete",
+          "meaning": "完全的；全食在前文已经到来（total coverage approached），这里说的是大家还没看够它就过去了。",
+          "quote": "total coverage approached"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the eclipse was",
+          "signalSide": "context-before",
+          "targetText": "the eclipse was over",
+          "relation": "说明日食的状态：已经结束。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "Before any of us were ready",
+          "signalSide": "context-before",
+          "relation": "还没准备好，说明日食结束得太快。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:52": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:52",
+      "blankNo": 52,
+      "pos": "adjective",
+      "role": "main",
+      "context": "光带是难得一见的现象，作者因此才觉得自己幸运。",
+      "find": {
+        "check": "affect",
+        "text": "同一句后半说能亲眼看到很幸运（we were lucky to witness them），说明这种现象不常有。",
+        "quotes": [
+          "we were lucky to witness them"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "罕见的",
+        "reason": "光带是难得一见的现象，作者因此才觉得自己幸运。形容词看情感：同一句后半说能亲眼看到很幸运（we were lucky to witness them），说明这种现象不常有。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "strange",
+          "meaning": "奇怪的；奇怪不等于难得，后半句说的是能看到很幸运（we were lucky to witness them）。",
+          "quote": "we were lucky to witness them"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "daily",
+          "meaning": "每天的；天天都有的现象就谈不上幸运，后半句却说能看到很幸运（we were lucky）。",
+          "quote": "we were lucky"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "potential",
+          "meaning": "潜在的；光带已经被亲眼看到了（witness them），不是可能会发生的事。",
+          "quote": "witness them"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "occurrence",
+          "signalSide": "context-after",
+          "targetText": "a rare occurrence",
+          "relation": "修饰现象（occurrence），说明这种现象罕见。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "we were lucky",
+          "signalSide": "context-after",
+          "relation": "觉得幸运，说明这种现象难得。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:53": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:53",
+      "blankNo": 53,
+      "pos": "phrase",
+      "role": "main",
+      "context": "作者反思：要是当初死守原计划，就会错过奇景，这里要“坚持不改”。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "坚持（insisted on）后接对计划的做法，后果是会错过奇景（would have missed a natural wonder），只能是死守计划。",
+        "quotes": [
+          "insisted on",
+          "would have missed a natural wonder"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "坚持",
+        "reason": "作者反思：要是当初死守原计划，就会错过奇景，这里要“坚持不改”。词组看语境义：坚持（insisted on）后接对计划的做法，后果是会错过奇景（would have missed a natural wonder），只能是死守计划。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "setting aside",
+          "meaning": "把……搁置；搁置计划正是她实际做的事，这样不会错过奇景（would have missed a natural wonder）。",
+          "quote": "would have missed a natural wonder"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "calling off",
+          "meaning": "取消；取消计划就会跟着去，同样不会错过奇景（would have missed）。",
+          "quote": "would have missed"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "drawing up",
+          "meaning": "制订；她的日程早已排好（my schedule），这里说的是坚持不改会带来的后果。",
+          "quote": "my schedule"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "my plans",
+          "signalSide": "context-after",
+          "targetText": "sticking to my plans",
+          "relation": "与计划搭配，表示坚持按计划办。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "sticking",
+          "signalSide": "option",
+          "targetText": "sticking to",
+          "relation": "坚持（stick）表示不离开、不改变。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "would have missed",
+          "signalSide": "context-after",
+          "relation": "坚持原计划的后果是错过奇景。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:54": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:54",
+      "blankNo": 54,
+      "pos": "phrase",
+      "role": "main",
+      "context": "敬畏之情能让大脑重新调整想法，作者正是因这次经历改变了自己。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "后半句说我正经历了这些（that is what happened to me），下一句写如今的作者（Today, I am more），说明她的想法被重新设定。",
+        "quotes": [
+          "that is what happened to me",
+          "Today, I am more"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "重置按钮",
+        "meaning": "重新调整的契机",
+        "reason": "敬畏之情能让大脑重新调整想法，作者正是因这次经历改变了自己。词组看语境义：后半句说我正经历了这些（that is what happened to me），下一句写如今的作者（Today, I am more），说明她的想法被重新设定。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "mental block",
+          "meaning": "思维障碍；后文作者变得更明白（more aware），敬畏带来的是改变，不是阻碍。",
+          "quote": "more aware"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "safety net",
+          "meaning": "安全网；作者讲的是自己的想法被改变（Today, I am more），不是被保护起来。",
+          "quote": "Today, I am more"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "comfort zone",
+          "meaning": "舒适区；作者从中学到的是面对未知（face the unknown），与待在舒适区方向相反。",
+          "quote": "face the unknown"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "for the brain",
+          "signalSide": "context-after",
+          "targetText": "a “reset button” for the brain",
+          "relation": "为大脑提供重新调整的机会。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "reset",
+          "signalSide": "option",
+          "targetText": "reset button",
+          "relation": "重新设置（reset）。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "that is what happened to me",
+          "signalSide": "context-after",
+          "relation": "作者说自己正经历了这种改变。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-05-tenth:55": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-05-tenth:55",
+      "blankNo": 55,
+      "pos": "adjective",
+      "role": "main",
+      "context": "这是作者最后的改变：从死守计划变成能随机应变。",
+      "find": {
+        "check": "echo",
+        "text": "同段开头作者反思自己差点死守计划（insisted on），这里的变化要与它相反，后面又说更愿面对未知（face the unknown）。",
+        "quotes": [
+          "insisted on",
+          "face the unknown"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "灵活的",
+        "meaning": "懂得变通的",
+        "reason": "这是作者最后的改变：从死守计划变成能随机应变。形容词看复现：同段开头作者反思自己差点死守计划（insisted on），这里的变化要与它相反，后面又说更愿面对未知（face the unknown）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "patient",
+          "meaning": "有耐心的；作者的转变是不再死守计划（insisted on），与能不能等待无关。",
+          "quote": "insisted on"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "cautious",
+          "meaning": "谨慎的；作者的收获是敢于面对未知（face the unknown），谨慎正好方向相反。",
+          "quote": "face the unknown"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "organized",
+          "meaning": "有条理的；她原本就把日程排得好好的（my schedule），转变之后应是不再死守安排。",
+          "quote": "my schedule"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "I am more",
+          "signalSide": "context-before",
+          "targetText": "I am more flexible",
+          "relation": "说明作者现在的性格。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "insisted on",
+          "signalSide": "context-before",
+          "relation": "和死守计划形成反差。"
+        }
+      ]
+    }
+  }
+}
