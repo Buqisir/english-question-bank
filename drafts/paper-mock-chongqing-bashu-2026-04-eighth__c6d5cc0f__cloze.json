@@ -1,0 +1,1826 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:cloze": {
+      "overview": "作者一早醒来昏昏沉沉，决心改变饮食。以往节食总半途而废，这次夫妻俩报名加入社区支持农业项目，等了一年才排上。面对陌生蔬菜，两人照菜谱试做，口味渐变，尝试成了新的饮食方式。",
+      "fullTranslationZh": "一天早上，我醒来时感觉自己像身处一团迷雾之中。也许是前一天晚上吃的花生酱冰淇淋在作怪。\n我转向丈夫，宣布我要做出一些改变，并问他是否愿意加入。他以前就听我这么说过。他特别支持我，曾陪我一起吃低热量的减肥餐，可我们最终还是又回到了老习惯。\n这一次，我提议加入一个“社区支持农业”（CSA）项目，会员可以通过这个项目定期领取一份本地有机农产品。他立刻就同意了。我们报了名，把名字加进了长长的候补名单。等了一年之后，我们终于排上了。我们觉得就像中了彩票一样，但完全不知道会迎来什么。\n第一次去的时候，我们按照精心书写的指示牌上的指引，往自带的可回收袋子里装满了新鲜农产品。一切看起来都很棒，可有些东西我根本不知道是什么，也不知道该怎么做。我们该生吃吗？还是煮着吃？我们在网上找到了一份菜谱，犹犹豫豫地试做了这道新菜。结果很好吃。\n每周我们都会发现新的“谜”：大黄、黏果酸浆和球茎甘蓝，还有熟悉的玉米和胡萝卜。我们做的菜有成功也有失败，但大多是成功的。那些失败的，我们就当作学习过程的一部分。自从改变饮食以来，我们的味蕾也变了。我们不再觉得花生酱冰淇淋难以抗拒。起初的一次尝试，如今已成为我们选择吃什么的方式。",
+      "mainLine": {
+        "theme": {
+          "text": "敢于尝试新的饮食，一次尝试也能变成长久的饮食方式（has become a way of choosing what to eat）。",
+          "quote": "has become a way of choosing what to eat"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:1",
+            "text": "一天早上醒来昏昏沉沉，作者怀疑是前晚吃的冰淇淋。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+            "text": "作者宣布要改变饮食，丈夫支持，但以往节食都没坚持住。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+            "text": "这次两人报名农场蔬菜项目，等了一年终于排上。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+            "text": "第一次领菜不知怎么做，照网上菜谱试做，味道很好。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+            "text": "每周尝新菜，口味随之改变，尝试变成了饮食方式。"
+          }
+        ],
+        "emotion": "昏沉不适→下决心→惊喜又茫然→满意"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+          "sourceText": "This time, I suggested joining a CSA, a program through which members receive regular shares of local organic produce.",
+          "displayText": "This time, I suggested joining a CSA, a program through which members receive regular shares of local organic produce.",
+          "relatedQuestionIds": [],
+          "translationZh": "这一次，我提议加入一个“社区支持农业”（CSA）项目，会员可以通过这个项目定期领取一份本地有机农产品。",
+          "analysisZh": "主干是 I suggested joining a CSA（我提议加入一个 CSA），suggest 后接动名词 joining 作宾语。逗号后的 a program 是 CSA 的同位语，解释它是什么。through which 引导定语从句修饰 program，which 指这个项目，through which 即“通过这个项目”；从句里 members 是主语，receive 是谓语，regular shares of local organic produce 是宾语。",
+          "underlineRanges": [
+            {
+              "start": 11,
+              "end": 36,
+              "quote": "I suggested joining a CSA"
+            },
+            {
+              "start": 38,
+              "end": 47,
+              "quote": "a program"
+            },
+            {
+              "start": 48,
+              "end": 77,
+              "quote": "through which members receive"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+          "sourceText": "What started off as a(n) __55__ has become a way of choosing what to eat.",
+          "displayText": "What started off as a(n) experiment has become a way of choosing what to eat.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:55"
+          ],
+          "translationZh": "起初的一次尝试，如今已成为我们选择吃什么的方式。",
+          "analysisZh": "整句主语是 What 引导的主语从句 What started off as a(n) experiment（一开始只是一次尝试的那件事），谓语是 has become，表语是 a way of choosing what to eat。表语里 of 后接动名词 choosing，what to eat 是“疑问词＋不定式”，作 choosing 的宾语。现在完成时 has become 把起点和现在连起来，说明尝试已经变成了习惯。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 35,
+              "quote": "What started off as a(n) experiment"
+            },
+            {
+              "start": 36,
+              "end": 46,
+              "quote": "has become"
+            },
+            {
+              "start": 65,
+              "end": 76,
+              "quote": "what to eat"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:1"
+              ],
+              "start": 0,
+              "end": 43,
+              "quote": "一天早上，我醒来时感觉自己像身处一团迷雾之中。也许是前一天晚上吃的花生酱冰淇淋在作怪。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2"
+              ],
+              "start": 44,
+              "end": 118,
+              "quote": "我转向丈夫，宣布我要做出一些改变，并问他是否愿意加入。他以前就听我这么说过。他特别支持我，曾陪我一起吃低热量的减肥餐，可我们最终还是又回到了老习惯。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3"
+              ],
+              "start": 119,
+              "end": 238,
+              "quote": "这一次，我提议加入一个“社区支持农业”（CSA）项目，会员可以通过这个项目定期领取一份本地有机农产品。他立刻就同意了。我们报了名，把名字加进了长长的候补名单。等了一年之后，我们终于排上了。我们觉得就像中了彩票一样，但完全不知道会迎来什么。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4"
+              ],
+              "start": 239,
+              "end": 361,
+              "quote": "第一次去的时候，我们按照精心书写的指示牌上的指引，往自带的可回收袋子里装满了新鲜农产品。一切看起来都很棒，可有些东西我根本不知道是什么，也不知道该怎么做。我们该生吃吗？还是煮着吃？我们在网上找到了一份菜谱，犹犹豫豫地试做了这道新菜。结果很好吃。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5"
+              ],
+              "start": 362,
+              "end": 501,
+              "quote": "每周我们都会发现新的“谜”：大黄、黏果酸浆和球茎甘蓝，还有熟悉的玉米和胡萝卜。我们做的菜有成功也有失败，但大多是成功的。那些失败的，我们就当作学习过程的一部分。自从改变饮食以来，我们的味蕾也变了。我们不再觉得花生酱冰淇淋难以抗拒。起初的一次尝试，如今已成为我们选择吃什么的方式。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+            "text": "Turning to my husband, I announced that I would make some changes and asked whether he was on board. He’d heard me say that before. Incredibly supportive, he had joined me in low-calorie diets, but we ultimately fell back into old habits."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+            "text": "This time, I suggested joining a CSA, a program through which members receive regular shares of local organic produce. He agreed at once. We signed up and added our names to a long waitlist. After a year of waiting, we made it. We felt like we’d won the lottery (彩票), but we had no idea what to expect."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+            "text": "Showing up the first time, we followed the directions on the carefully written signs and loaded our recyclable bags with fresh produce. It all looked great, but I had no idea what some of it was or how to prepare it. Should we eat it raw? Cook it? We found a recipe online and tentatively (犹豫地) tried our new dish. It was delicious."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+            "text": "Each week, we discovered new mysteries: rhubarb, tomatillos, and kohlrabi, along with the familiar corn and carrots. We had hits and misses but mostly hits. The misses we considered part of our learning curve. Ever since we switched our diet, our taste buds (味蕾) have changed. No longer do we find peanut butter ice cream hard to resist. What started off as a(n) experiment has become a way of choosing what to eat."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 32,
+                "end": 62,
+                "quote": "that I would make some changes"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 8,
+                "end": 16,
+                "quote": "我要做出一些改变"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:41",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 25,
+                "end": 34,
+                "quote": "announced"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 6,
+                "end": 8,
+                "quote": "宣布"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 146,
+                "end": 183,
+                "quote": "he had joined me in low-calorie diets"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 45,
+                "end": 58,
+                "quote": "曾陪我一起吃低热量的减肥餐"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:42",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 91,
+                "end": 99,
+                "quote": "on board"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 22,
+                "end": 26,
+                "quote": "愿意加入"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 146,
+                "end": 183,
+                "quote": "he had joined me in low-calorie diets"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 46,
+                "end": 58,
+                "quote": "陪我一起吃低热量的减肥餐"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:43",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 143,
+                "end": 153,
+                "quote": "supportive"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 41,
+                "end": 43,
+                "quote": "支持"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 199,
+                "end": 224,
+                "quote": "fell back into old habits"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 66,
+                "end": 73,
+                "quote": "又回到了老习惯"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:44",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 201,
+                "end": 211,
+                "quote": "ultimately"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+                "start": 62,
+                "end": 64,
+                "quote": "最终"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 152,
+                "end": 186,
+                "quote": "added our names to a long waitlist"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 65,
+                "end": 78,
+                "quote": "把名字加进了长长的候补名单"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:45",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 141,
+                "end": 150,
+                "quote": "signed up"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 61,
+                "end": 64,
+                "quote": "报了名"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 188,
+                "end": 211,
+                "quote": "After a year of waiting"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 79,
+                "end": 85,
+                "quote": "等了一年之后"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:46",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 219,
+                "end": 223,
+                "quote": "made"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 90,
+                "end": 93,
+                "quote": "排上了"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 157,
+                "end": 190,
+                "quote": "I had no idea what some of it was"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 54,
+                "end": 67,
+                "quote": "有些东西我根本不知道是什么"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:47",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 295,
+                "end": 301,
+                "quote": "expect"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 113,
+                "end": 118,
+                "quote": "会迎来什么"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 50,
+                "end": 80,
+                "quote": "on the carefully written signs"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 12,
+                "end": 21,
+                "quote": "精心书写的指示牌上"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:48",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 43,
+                "end": 53,
+                "quote": "directions"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 22,
+                "end": 24,
+                "quote": "指引"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 92,
+                "end": 130,
+                "quote": "our recyclable bags with fresh produce"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 38,
+                "end": 43,
+                "quote": "新鲜农产品"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:49",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 89,
+                "end": 95,
+                "quote": "loaded"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 35,
+                "end": 38,
+                "quote": "装满了"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 238,
+                "end": 246,
+                "quote": "Cook it?"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 84,
+                "end": 90,
+                "quote": "还是煮着吃？"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:50",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 234,
+                "end": 237,
+                "quote": "raw"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 80,
+                "end": 82,
+                "quote": "生吃"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 194,
+                "end": 211,
+                "quote": "how to prepare it"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 72,
+                "end": 76,
+                "quote": "该怎么做"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:51",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 259,
+                "end": 265,
+                "quote": "recipe"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:4",
+                "start": 100,
+                "end": 102,
+                "quote": "菜谱"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 37,
+                "end": 70,
+                "quote": "rhubarb, tomatillos, and kohlrabi"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 14,
+                "end": 26,
+                "quote": "大黄、黏果酸浆和球茎甘蓝"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:52",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 29,
+                "end": 38,
+                "quote": "mysteries"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 11,
+                "end": 12,
+                "quote": "谜"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 114,
+                "end": 152,
+                "quote": "We had hits and misses but mostly hits"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 44,
+                "end": 59,
+                "quote": "有成功也有失败，但大多是成功的"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:53",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 161,
+                "end": 167,
+                "quote": "misses"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 62,
+                "end": 65,
+                "quote": "失败的"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 240,
+                "end": 254,
+                "quote": "our taste buds"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 89,
+                "end": 94,
+                "quote": "我们的味蕾"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:54",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 330,
+                "end": 336,
+                "quote": "resist"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 110,
+                "end": 114,
+                "quote": "难以抗拒"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 367,
+                "end": 407,
+                "quote": "has become a way of choosing what to eat"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 123,
+                "end": 138,
+                "quote": "如今已成为我们选择吃什么的方式"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:55",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 363,
+                "end": 373,
+                "quote": "experiment"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 120,
+                "end": 122,
+                "quote": "尝试"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze:1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 0,
+                "end": 118,
+                "quote": "This time, I suggested joining a CSA, a program through which members receive regular shares of local organic produce."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:3",
+                "start": 0,
+                "end": 51,
+                "quote": "这一次，我提议加入一个“社区支持农业”（CSA）项目，会员可以通过这个项目定期领取一份本地有机农产品。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:55"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze:2",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 338,
+                "end": 415,
+                "quote": "What started off as a(n) experiment has become a way of choosing what to eat."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:cloze",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:cloze:5",
+                "start": 115,
+                "end": 139,
+                "quote": "起初的一次尝试，如今已成为我们选择吃什么的方式。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "昏沉不适→下决心→惊喜又茫然→满意"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:41": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "detail",
+      "context": "作者转向丈夫，把要改变饮食的决定当面说出来，要一个表示公开说出的动词。",
+      "find": {
+        "check": "collocation",
+        "text": "后接宾语从句 that I would make some changes，下句丈夫“听我这么说过”（He’d heard me say that before），是当面宣布决定。",
+        "quotes": [
+          "that I would make some changes",
+          "He’d heard me say that before"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "宣布",
+        "reason": "作者转向丈夫，把要改变饮食的决定当面说出来，要一个表示公开说出的动词。动词看搭配：后接宾语从句 that I would make some changes，下句丈夫“听我这么说过”（He’d heard me say that before），是当面宣布决定。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "predicted",
+          "meaning": "预言；作者说的是自己打算做的改变（I would make some changes），是表决心，不是预测将来会怎样。",
+          "quote": "I would make some changes"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "encouraged",
+          "meaning": "鼓励；后面直接接作者自己要做的改变（I would make some changes），句中没有被鼓励的人。",
+          "quote": "I would make some changes"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "admitted",
+          "meaning": "承认；承认多指认下已有的错误或事实，这里说的是将要做的改变（I would make some changes）。",
+          "quote": "I would make some changes"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "that I would make some changes",
+          "signalSide": "context-after",
+          "targetText": "announced that I would make some changes",
+          "relation": "宣布的内容是作者打算做出的改变。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "He’d heard me say that before",
+          "signalSide": "context-after",
+          "relation": "丈夫以前听她说过同样的话，说明她是把决定说出口了。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:42": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:42",
+      "blankNo": 42,
+      "pos": "phrase",
+      "role": "detail",
+      "context": "作者问丈夫愿不愿意和她一起改变饮食，要一个表示加入、赞同的说法。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "后文说丈夫以前就陪她节食（he had joined me in low-calorie diets），这次他也立刻同意（He agreed at once），问的是他是否加入。",
+        "quotes": [
+          "he had joined me in low-calorie diets",
+          "He agreed at once"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "参与其中",
+        "meaning": "愿意一起改变饮食",
+        "reason": "作者问丈夫愿不愿意和她一起改变饮食，要一个表示加入、赞同的说法。词组看语境义：后文说丈夫以前就陪她节食（he had joined me in low-calorie diets），这次他也立刻同意（He agreed at once），问的是他是否加入。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "at service",
+          "meaning": "听候差遣；作者是问丈夫愿不愿意一起改变饮食，后文他立刻同意（He agreed at once），说的是参与而不是供人差遣。",
+          "quote": "He agreed at once"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "off duty",
+          "meaning": "下班；不当班；作者问的是丈夫是否加入改变饮食，丈夫以前陪她节食（he had joined me in low-calorie diets），与上不上班无关。",
+          "quote": "he had joined me in low-calorie diets"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "in charge",
+          "meaning": "负责；主管；改变饮食是作者自己提出的（I would make some changes），她问丈夫是否加入，不是让他来主管。",
+          "quote": "I would make some changes"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "asked whether he was",
+          "signalSide": "context-before",
+          "targetText": "asked whether he was on board",
+          "relation": "问丈夫是否处于某种状态，后面接介词短语说明他的态度。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "joined me",
+          "signalSide": "context-after",
+          "relation": "丈夫过去陪她节食，呼应这里问他是否加入。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:43": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:43",
+      "blankNo": 43,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "形容丈夫对作者改变饮食的态度，要一个正面、肯定他的词。",
+      "find": {
+        "check": "affect",
+        "text": "逗号后紧接着说他曾陪作者一起吃低热量餐（he had joined me in low-calorie diets），用行动陪伴，态度是正面的。",
+        "quotes": [
+          "he had joined me in low-calorie diets"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "支持的",
+        "reason": "形容丈夫对作者改变饮食的态度，要一个正面、肯定他的词。形容词看情感：逗号后紧接着说他曾陪作者一起吃低热量餐（he had joined me in low-calorie diets），用行动陪伴，态度是正面的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "responsible",
+          "meaning": "负责任的；后面说的是丈夫陪作者节食（he had joined me in low-calorie diets），写的是他对妻子的陪伴，不是对某件事尽责。",
+          "quote": "he had joined me in low-calorie diets"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "sympathetic",
+          "meaning": "同情的；丈夫是陪着一起节食（he had joined me in low-calorie diets），是实际行动上的支持，不是同情她。",
+          "quote": "he had joined me in low-calorie diets"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "cautious",
+          "meaning": "谨慎的；谨慎会写他犹豫观望，而他是直接陪作者节食（he had joined me in low-calorie diets）。",
+          "quote": "he had joined me in low-calorie diets"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "he had joined me in low-calorie diets",
+          "signalSide": "context-after",
+          "targetText": "Incredibly supportive, he had joined me",
+          "relation": "形容词修饰后面的主语丈夫，陪她节食正是支持的表现。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:44": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:44",
+      "blankNo": 44,
+      "pos": "adverb",
+      "role": "detail",
+      "context": "一起节食一段时间之后，结局还是回到老习惯，要一个表示最后结果的副词。",
+      "find": {
+        "check": "direction",
+        "text": "前面是一段节食（had joined me in low-calorie diets），but 后面是又回到老习惯（fell back into old habits），这是坚持之后的结局。",
+        "quotes": [
+          "had joined me in low-calorie diets",
+          "fell back into old habits"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "最终",
+        "reason": "一起节食一段时间之后，结局还是回到老习惯，要一个表示最后结果的副词。副词看走向：前面是一段节食（had joined me in low-calorie diets），but 后面是又回到老习惯（fell back into old habits），这是坚持之后的结局。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "suddenly",
+          "meaning": "突然；这里交代的是一段节食之后的结局（fell back into old habits），句中没有强调事情发生得快。",
+          "quote": "fell back into old habits"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "intentionally",
+          "meaning": "故意地；两人本是认真节食（joined me in low-calorie diets），回到老习惯是没坚持住，不是有意为之。",
+          "quote": "joined me in low-calorie diets"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "possibly",
+          "meaning": "可能；丈夫以前就听过这话（He’d heard me say that before），说明回到老习惯是已经发生的事，不是推测。",
+          "quote": "He’d heard me say that before"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "fell back into old habits",
+          "signalSide": "context-after",
+          "targetText": "ultimately fell back into old habits",
+          "relation": "修饰回到老习惯这一动作，说明它是节食之后的结局。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "but we",
+          "signalSide": "context-before",
+          "relation": "前面陪着节食，后面却回到老习惯，前后是转折。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adverb.affective-consistency"
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:45": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:45",
+      "blankNo": 45,
+      "pos": "phrase",
+      "role": "main",
+      "context": "丈夫同意后，两人迈出加入项目的第一步，随后还要把名字写进候补名单。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "前面提议加入项目（joining a CSA），后面把名字加进候补名单（added our names to a long waitlist），对应的是报名。",
+        "quotes": [
+          "joining a CSA",
+          "added our names to a long waitlist"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "报名参加",
+        "reason": "丈夫同意后，两人迈出加入项目的第一步，随后还要把名字写进候补名单。词组看语境义：前面提议加入项目（joining a CSA），后面把名字加进候补名单（added our names to a long waitlist），对应的是报名。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "turned up",
+          "meaning": "出现；露面；两人此时只是排上候补名单（added our names to a long waitlist），一年后才第一次去领菜。",
+          "quote": "added our names to a long waitlist"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "moved in",
+          "meaning": "搬进来；两人做的是加入一个农产品项目（joining a CSA）并排队候补，不是搬进某个住处。",
+          "quote": "joining a CSA"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "tuned in",
+          "meaning": "收听；收看；加入项目要报名排队（added our names to a long waitlist），不是收听节目。",
+          "quote": "added our names to a long waitlist"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "added our names to a long waitlist",
+          "signalSide": "context-after",
+          "targetText": "signed up and added our names",
+          "relation": "报名之后把名字加进候补名单，两个动作前后相接。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "joining a CSA",
+          "signalSide": "context-before",
+          "relation": "前面提议加入项目，这里落实为报名。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:46": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:46",
+      "blankNo": 46,
+      "pos": "verb",
+      "role": "main",
+      "context": "等了一年终于排上了，加入项目这件事有了结果，要表示成功办到的意思。",
+      "find": {
+        "check": "collocation",
+        "text": "与后面的 it 合成 make it（办成），前有 After a year of waiting，后有 We felt like we’d won the lottery，是等来的好结果。",
+        "quotes": [
+          "After a year of waiting",
+          "We felt like we’d won the lottery"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "成功办到",
+        "meaning": "终于排上了名额",
+        "reason": "等了一年终于排上了，加入项目这件事有了结果，要表示成功办到的意思。动词看搭配：与后面的 it 合成 make it（办成），前有 After a year of waiting，后有 We felt like we’d won the lottery，是等来的好结果。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "forced",
+          "meaning": "强迫；放进去成了硬逼着做成这件事，接不上像中了彩票一样的喜悦（we’d won the lottery）。",
+          "quote": "we’d won the lottery"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "deserved",
+          "meaning": "应得；这里写的是等了一年（After a year of waiting）终于排上，不是评价自己配不配得到名额。",
+          "quote": "After a year of waiting"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "meant",
+          "meaning": "意味着；当真；这里要说的是等了一年（After a year of waiting）之后的结果，不是表明自己说话当真。",
+          "quote": "After a year of waiting"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "it",
+          "signalSide": "context-after",
+          "targetText": "made it",
+          "relation": "与后面的代词合成固定说法，表示终于办成。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "We felt like we’d won the lottery",
+          "signalSide": "context-after",
+          "relation": "像中了彩票一样高兴，说明等来的是好消息。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:47": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:47",
+      "blankNo": 47,
+      "pos": "verb",
+      "role": "main",
+      "context": "高兴之余，两人对这个项目会带来什么心里没底，要表示预料的动词。",
+      "find": {
+        "check": "collocation",
+        "text": "had no idea what to 后接动词；后文领菜时作者果然不认识菜（I had no idea what some of it was），说明此前无从预料。",
+        "quotes": [
+          "I had no idea what some of it was"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "预料",
+        "reason": "高兴之余，两人对这个项目会带来什么心里没底，要表示预料的动词。动词看搭配：had no idea what to 后接动词；后文领菜时作者果然不认识菜（I had no idea what some of it was），说明此前无从预料。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "purchase",
+          "meaning": "购买；会员是定期领取一份农产品（receive regular shares），后文的困惑是不认识菜，不是不知道买什么。",
+          "quote": "receive regular shares"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "believe",
+          "meaning": "相信；后文写的是不认识领到的菜（I had no idea what some of it was），困惑在会拿到什么，不在该信什么。",
+          "quote": "I had no idea what some of it was"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "say",
+          "meaning": "说；两人的问题是不知道会拿到什么菜（I had no idea what some of it was），不是不知道说什么。",
+          "quote": "I had no idea what some of it was"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "had no idea what to",
+          "signalSide": "context-before",
+          "targetText": "had no idea what to expect",
+          "relation": "不知道将会遇到什么，后接表示预料的动词。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "I had no idea what some of it was",
+          "signalSide": "context-after",
+          "relation": "后文又说不认识领到的菜，呼应此前的心里没底。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:48": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:48",
+      "blankNo": 48,
+      "pos": "noun",
+      "role": "detail",
+      "context": "第一次去领菜，跟着牌子上写的内容走，要一个表示指引的名词。",
+      "find": {
+        "check": "collocation",
+        "text": "与 followed the 和 on the carefully written signs 搭配：照着精心写好的牌子上的指示去领菜。",
+        "quotes": [
+          "followed the",
+          "on the carefully written signs"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "说明",
+        "meaning": "领菜的步骤指引",
+        "reason": "第一次去领菜，跟着牌子上写的内容走，要一个表示指引的名词。名词看搭配：与 followed the 和 on the carefully written signs 搭配：照着精心写好的牌子上的指示去领菜。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "orders",
+          "meaning": "命令；订单；会员是定期领取份额（receive regular shares），照着牌子（the carefully written signs）走，不是执行命令或下单。",
+          "quote": "the carefully written signs"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "patterns",
+          "meaning": "图案；模式；照着精心写好的牌子（the carefully written signs）走，跟的是上面的文字指引，不是图案。",
+          "quote": "the carefully written signs"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "trends",
+          "meaning": "潮流；趋势；牌子（the carefully written signs）是告诉初次来的人怎么领菜的，不是讲潮流。",
+          "quote": "the carefully written signs"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "on the carefully written signs",
+          "signalSide": "context-after",
+          "targetText": "the directions on the carefully written signs",
+          "relation": "牌子上写的内容是领菜的指示。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "followed the",
+          "signalSide": "context-before",
+          "targetText": "followed the directions",
+          "relation": "跟着指示走，动词和名词搭配。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:49": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:49",
+      "blankNo": 49,
+      "pos": "verb",
+      "role": "detail",
+      "context": "照着指示领菜，把新鲜农产品装进自带的袋子里。",
+      "find": {
+        "check": "collocation",
+        "text": "后面接 our recyclable bags with fresh produce，构成“用某物装满某容器”的结构，袋子里装的是新鲜农产品。",
+        "quotes": [
+          "our recyclable bags with fresh produce"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "装满",
+        "reason": "照着指示领菜，把新鲜农产品装进自带的袋子里。动词看搭配：后面接 our recyclable bags with fresh produce，构成“用某物装满某容器”的结构，袋子里装的是新鲜农产品。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "decorated",
+          "meaning": "装饰；袋子里放的是新鲜农产品（fresh produce），领菜是往袋里装菜，不是装饰袋子。",
+          "quote": "fresh produce"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "replaced",
+          "meaning": "替换；放进去成了用新鲜农产品（fresh produce）替换掉袋子，而他们是把菜装进袋子带走。",
+          "quote": "fresh produce"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "associated",
+          "meaning": "使联系；放进去成了把袋子和新鲜农产品（fresh produce）联系在一起，接不上领菜装袋的动作。",
+          "quote": "fresh produce"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "our recyclable bags with fresh produce",
+          "signalSide": "context-after",
+          "targetText": "loaded our recyclable bags with fresh produce",
+          "relation": "把新鲜农产品装进可回收的袋子。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:50": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:50",
+      "blankNo": 50,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "不知道怎么处理这些菜，在犹豫吃法，要一种与烹饪相对的吃法。",
+      "find": {
+        "check": "echo",
+        "text": "紧接的 Cook it? 与本问并列，两问是两种吃法，与煮熟相对的是生吃。",
+        "quotes": [
+          "Cook it?"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "生的",
+        "reason": "不知道怎么处理这些菜，在犹豫吃法，要一种与烹饪相对的吃法。形容词看复现：紧接的 Cook it? 与本问并列，两问是两种吃法，与煮熟相对的是生吃。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "dead",
+          "meaning": "死的；这里问的是蔬菜的吃法，与紧接的煮着吃（Cook it?）相对，不是死活。",
+          "quote": "Cook it?"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "real",
+          "meaning": "真的；后面问要不要煮（Cook it?），两问比较的是生吃还是熟吃，不是真假。",
+          "quote": "Cook it?"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "alive",
+          "meaning": "活的；对象是领来的蔬菜，和后面的煮着吃（Cook it?）相对的是生吃，不是活着吃。",
+          "quote": "Cook it?"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "Cook it?",
+          "signalSide": "context-after",
+          "relation": "生吃与煮熟相对，两问并列。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "Should we eat it",
+          "signalSide": "context-before",
+          "targetText": "eat it raw",
+          "relation": "形容词补充说明吃的方式。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:51": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:51",
+      "blankNo": 51,
+      "pos": "noun",
+      "role": "main",
+      "context": "不会做菜的难题有了办法：从网上找到教做法的东西，再照着做出新菜。",
+      "find": {
+        "check": "topic",
+        "text": "前面不知道怎么做（how to prepare it），后面照着试做新菜（tried our new dish），网上找来的是教做法的东西。",
+        "quotes": [
+          "how to prepare it",
+          "tried our new dish"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "菜谱",
+        "reason": "不会做菜的难题有了办法：从网上找到教做法的东西，再照着做出新菜。名词看话题：前面不知道怎么做（how to prepare it），后面照着试做新菜（tried our new dish），网上找来的是教做法的东西。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "dish",
+          "meaning": "菜肴；后面才动手做出新菜（tried our new dish），网上先找到的应是做法，菜是照着做出来的。",
+          "quote": "tried our new dish"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "menu",
+          "meaning": "菜单；菜单只列菜名，解决不了怎么做（how to prepare it）的问题。",
+          "quote": "how to prepare it"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "review",
+          "meaning": "评论；评价；看别人的评价解决不了怎么做（how to prepare it），后面是照着做菜。",
+          "quote": "how to prepare it"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "semantic-field",
+          "signalText": "how to prepare it",
+          "signalSide": "context-before",
+          "relation": "不会做菜，需要教做法的菜谱。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "online",
+          "signalSide": "context-after",
+          "targetText": "found a recipe online",
+          "relation": "在网上找到一份菜谱。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:52": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:52",
+      "blankNo": 52,
+      "pos": "noun",
+      "role": "main",
+      "context": "冒号后列出几种陌生蔬菜，要用一个词把这些叫不出名、不会做的菜概括起来。",
+      "find": {
+        "check": "echo",
+        "text": "冒号后 rhubarb, tomatillos, and kohlrabi 与 the familiar corn and carrots 对照，呼应前文 I had no idea what some of it was。",
+        "quotes": [
+          "rhubarb, tomatillos, and kohlrabi",
+          "the familiar corn and carrots",
+          "I had no idea what some of it was"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "神秘的事物",
+        "meaning": "从没见过的新蔬菜",
+        "reason": "冒号后列出几种陌生蔬菜，要用一个词把这些叫不出名、不会做的菜概括起来。名词看复现：冒号后 rhubarb, tomatillos, and kohlrabi 与 the familiar corn and carrots 对照，呼应前文 I had no idea what some of it was。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "stores",
+          "meaning": "商店；冒号后列的是大黄、黏果酸浆等蔬菜（rhubarb, tomatillos, and kohlrabi），不是商店。",
+          "quote": "rhubarb, tomatillos, and kohlrabi"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "policies",
+          "meaning": "政策；冒号后列的是一样样蔬菜（rhubarb, tomatillos, and kohlrabi），不是规定。",
+          "quote": "rhubarb, tomatillos, and kohlrabi"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "ideas",
+          "meaning": "想法；主意；每周发现的是冒号后那些陌生蔬菜（rhubarb, tomatillos, and kohlrabi），不是新想法。",
+          "quote": "rhubarb, tomatillos, and kohlrabi"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "I had no idea what some of it was",
+          "signalSide": "context-before",
+          "relation": "前文不认识这些菜，这里把它们说成谜一样的东西。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "rhubarb, tomatillos, and kohlrabi",
+          "signalSide": "context-after",
+          "targetText": "new mysteries: rhubarb, tomatillos, and kohlrabi",
+          "relation": "冒号后列举的蔬菜就是空格所指的内容。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:53": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:53",
+      "blankNo": 53,
+      "pos": "noun",
+      "role": "detail",
+      "context": "承接上句的有成有败，这里单独说做砸的那部分被当成学习的一部分。",
+      "find": {
+        "check": "echo",
+        "text": "前句 We had hits and misses but mostly hits 已分出成败，被看作 part of our learning curve 的是其中的失败。",
+        "quotes": [
+          "We had hits and misses but mostly hits",
+          "part of our learning curve"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "失败",
+        "meaning": "做得不成功的菜",
+        "reason": "承接上句的有成有败，这里单独说做砸的那部分被当成学习的一部分。名词看复现：前句 We had hits and misses but mostly hits 已分出成败，被看作 part of our learning curve 的是其中的失败。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "methods",
+          "meaning": "方法；前句刚把结果分成成功和失败（hits and misses），接着单独说的应是其中失败的部分。",
+          "quote": "hits and misses"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "wonders",
+          "meaning": "奇妙的东西；被当作学习过程（part of our learning curve）的是做砸的菜，正接前句的失败。",
+          "quote": "part of our learning curve"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "puzzles",
+          "meaning": "难题；谜；前句把结果分成成功和失败（hits and misses），这里接的是失败那一部分，不是另说难题。",
+          "quote": "hits and misses"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "hits and misses",
+          "signalSide": "context-before",
+          "relation": "原词复现前句的失败。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "we considered part of our learning curve",
+          "signalSide": "context-after",
+          "targetText": "The misses we considered part of our learning curve",
+          "relation": "把失败的尝试看作学习过程的一部分。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:54": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:54",
+      "blankNo": 54,
+      "pos": "verb",
+      "role": "main",
+      "context": "口味变了以后，开头那种让人管不住嘴的冰淇淋不再诱人，要表示忍住不吃的动词。",
+      "find": {
+        "check": "collocation",
+        "text": "与 find peanut butter ice cream hard to 搭配；前句说 our taste buds 变了，开头的冰淇淋不再让人忍不住。",
+        "quotes": [
+          "peanut butter ice cream hard to",
+          "our taste buds"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "抵挡住",
+        "meaning": "忍住不吃",
+        "reason": "口味变了以后，开头那种让人管不住嘴的冰淇淋不再诱人，要表示忍住不吃的动词。动词看搭配：与 find peanut butter ice cream hard to 搭配；前句说 our taste buds 变了，开头的冰淇淋不再让人忍不住。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "blame",
+          "meaning": "责备；开头作者只是怀疑冰淇淋让她昏沉（Maybe it was the peanut butter ice cream），后面说的是不再馋它。",
+          "quote": "Maybe it was the peanut butter ice cream"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "trust",
+          "meaning": "信任；味蕾变了（our taste buds）说的是不再馋冰淇淋，不是信不信得过它。",
+          "quote": "our taste buds"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "describe",
+          "meaning": "描述；口味改变（our taste buds）影响的是想不想吃冰淇淋，不是能不能描述它。",
+          "quote": "our taste buds"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "hard to",
+          "signalSide": "context-before",
+          "targetText": "hard to resist",
+          "relation": "表示某物让人难以抗拒。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "peanut butter ice cream",
+          "signalSide": "context-before",
+          "relation": "开头吃的花生酱冰淇淋在结尾再次出现，前后对照。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:55": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:55",
+      "blankNo": 55,
+      "pos": "noun",
+      "role": "main",
+      "context": "回顾全文，把加入项目、试做新菜的经历概括为起点，后面说它成了饮食方式。",
+      "find": {
+        "check": "echo",
+        "text": "What started off as 与 has become 对照起点和现在；前文 tentatively (犹豫地) tried 说明起初只是试一试。",
+        "quotes": [
+          "What started off as",
+          "has become",
+          "tentatively (犹豫地) tried"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "尝试",
+        "meaning": "试着换一种吃法",
+        "reason": "回顾全文，把加入项目、试做新菜的经历概括为起点，后面说它成了饮食方式。名词看复现：What started off as 与 has become 对照起点和现在；前文 tentatively (犹豫地) tried 说明起初只是试一试。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "reform",
+          "meaning": "改革；两人只是加入项目、犹豫着试做新菜（tentatively (犹豫地) tried），是一次尝试，谈不上改革。",
+          "quote": "tentatively (犹豫地) tried"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "assignment",
+          "meaning": "任务；作业；加入项目是作者自己提议的（I suggested joining a CSA），不是别人布置的任务。",
+          "quote": "I suggested joining a CSA"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "routine",
+          "meaning": "惯例；后面说它后来才成为（has become）饮食方式，起点若已是惯例，前后就没有变化可说。",
+          "quote": "has become"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "What started off as",
+          "signalSide": "context-before",
+          "targetText": "What started off as a(n) experiment",
+          "relation": "说明这件事起初是什么。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "tentatively (犹豫地) tried",
+          "signalSide": "context-before",
+          "relation": "犹豫着试做新菜，正是一次尝试。"
+        }
+      ]
+    }
+  }
+}

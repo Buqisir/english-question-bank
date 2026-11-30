@@ -1,0 +1,1033 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill": {
+      "overview": "文章介绍中国年轻人旅游观念的变化：过去以赶时间、多打卡为荣，如今以Z世代为代表的年轻人偏爱“慢旅行”，追求沉浸体验和情绪回报，景区也随之推出更温和的游玩项目。",
+      "fullTranslationZh": "不久以前，在中国旅行还意味着与时间赛跑。夜班火车、看日出的徒步，以及午饭前打卡五个景点，都被视为荣誉勋章。如今，这种观念正悄然被颠覆。\n在全国各地，“慢旅行”正成为一种标志性潮流，在Z世代中尤其如此。旅行者不再把每个小时都充分利用起来，而是选择更少的目的地、更长的停留，以及注重沉浸感而非里程数的体验。\n根据2025年的一项调查，55.3%的年轻受访者表示，他们现在更喜欢“沉浸式慢旅行”。这一转变在行为和商业上都显而易见。曾经流行的“特种兵式旅游”——旅行者在其中匆匆穿城而过，以求尽可能多地打卡——已经让位于社交媒体戏称的“低消耗旅行”。其理念很简单：身体负担最小，情绪回报最大。\n网络数据显示，2025年“温和探险”的搜索量猛增：低强度漂流的关注度上升了135%，更慢、更可控的蹦极体验上升了65%，“电梯辅助登山”则上升了80%以上。\n这些可不只是网络段子。运营方已经重新设计景点，以适应新的节奏。在佛山西樵山，游客可以体验一种改良版蹦极，它会把参与者缓缓放下，而不是让他们全速坠落。在河谷里，“躺平漂流”让旅行者在蓝天下顺流而下，一路上除了随波漂荡、发发呆，几乎什么也不做。\n在放慢脚步的过程中，中国年轻旅行者正在重新定义“去一个地方”意味着什么。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+          "sourceText": "Instead of using every hour __57__ the full, travelers are choosing fewer destinations, longer __58__ (stay) and experiences that emphasize immersion over mileage.",
+          "displayText": "Instead of using every hour to the full, travelers are choosing fewer destinations, longer stays and experiences that emphasize immersion over mileage.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:57",
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:58"
+          ],
+          "translationZh": "旅行者不再把每个小时都充分利用起来，而是选择更少的目的地、更长的停留，以及注重沉浸感而非里程数的体验。",
+          "analysisZh": "主干是 travelers are choosing ...（旅行者正在选择……）。choosing 带三个并列宾语：fewer destinations、longer stays 和 experiences，最后一个前用 and 连接。that emphasize immersion over mileage 是定语从句，只修饰最近的 experiences，emphasize A over B 表示“重视 A 胜过 B”。句首 Instead of using every hour to the full 是介词短语作状语，与主干形成“不再……而是……”的对比。",
+          "underlineRanges": [
+            {
+              "start": 41,
+              "end": 63,
+              "quote": "travelers are choosing"
+            },
+            {
+              "start": 64,
+              "end": 112,
+              "quote": "fewer destinations, longer stays and experiences"
+            },
+            {
+              "start": 113,
+              "end": 150,
+              "quote": "that emphasize immersion over mileage"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+          "sourceText": "Once-popular “special-forces-style tourism”— __60__ travelers rush through cities to maximize check-ins – has given way to __61__ social media jokingly calls “low-consumption travel”.",
+          "displayText": "Once-popular “special-forces-style tourism”— where travelers rush through cities to maximize check-ins – has given way to what social media jokingly calls “low-consumption travel”.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:60",
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:61"
+          ],
+          "translationZh": "曾经流行的“特种兵式旅游”——旅行者在其中匆匆穿城而过，以求尽可能多地打卡——已经让位于社交媒体戏称的“低消耗旅行”。",
+          "analysisZh": "主干是 Once-popular “special-forces-style tourism” has given way to ...（曾经流行的“特种兵式旅游”已让位于……）。两个破折号之间是插入的定语从句 where travelers rush through cities to maximize check-ins，补充说明这种旅游方式，to maximize check-ins 表目的。to 是介词，后面 what social media jokingly calls “low-consumption travel” 整个从句作它的宾语，结构是 call sth sth，what 充当 calls 的宾语。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 43,
+              "quote": "Once-popular “special-forces-style tourism”"
+            },
+            {
+              "start": 105,
+              "end": 121,
+              "quote": "has given way to"
+            },
+            {
+              "start": 122,
+              "end": 179,
+              "quote": "what social media jokingly calls “low-consumption travel”"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 67,
+              "quote": "不久以前，在中国旅行还意味着与时间赛跑。夜班火车、看日出的徒步，以及午饭前打卡五个景点，都被视为荣誉勋章。如今，这种观念正悄然被颠覆。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2"
+              ],
+              "start": 68,
+              "end": 151,
+              "quote": "在全国各地，“慢旅行”正成为一种标志性潮流，在Z世代中尤其如此。旅行者不再把每个小时都充分利用起来，而是选择更少的目的地、更长的停留，以及注重沉浸感而非里程数的体验。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3"
+              ],
+              "start": 152,
+              "end": 292,
+              "quote": "根据2025年的一项调查，55.3%的年轻受访者表示，他们现在更喜欢“沉浸式慢旅行”。这一转变在行为和商业上都显而易见。曾经流行的“特种兵式旅游”——旅行者在其中匆匆穿城而过，以求尽可能多地打卡——已经让位于社交媒体戏称的“低消耗旅行”。其理念很简单：身体负担最小，情绪回报最大。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:4"
+              ],
+              "start": 293,
+              "end": 371,
+              "quote": "网络数据显示，2025年“温和探险”的搜索量猛增：低强度漂流的关注度上升了135%，更慢、更可控的蹦极体验上升了65%，“电梯辅助登山”则上升了80%以上。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5"
+              ],
+              "start": 372,
+              "end": 492,
+              "quote": "这些可不只是网络段子。运营方已经重新设计景点，以适应新的节奏。在佛山西樵山，游客可以体验一种改良版蹦极，它会把参与者缓缓放下，而不是让他们全速坠落。在河谷里，“躺平漂流”让旅行者在蓝天下顺流而下，一路上除了随波漂荡、发发呆，几乎什么也不做。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:6"
+              ],
+              "start": 493,
+              "end": 529,
+              "quote": "在放慢脚步的过程中，中国年轻旅行者正在重新定义“去一个地方”意味着什么。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+            "text": "Not long ago, traveling in China meant racing against the clock. Overnight trains, sunrise hikes, and five scenic spots before lunch were regarded as badges (勋章) of honor. Today, that mindset is being quietly overturned."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+            "text": "Across China, “slow travel” is emerging as a defining trend, particularly among Gen Z. Instead of using every hour to the full, travelers are choosing fewer destinations, longer stays and experiences that emphasize immersion over mileage."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+            "text": "According to a 2025 survey, 55.3 percent of young respondents said they now prefer “immersive slow travel”. The shift is visible in both behavior and business. Once-popular “special-forces-style tourism”— where travelers rush through cities to maximize check-ins – has given way to what social media jokingly calls “low-consumption travel”. The idea is simple: minimal physical strain, maximum emotional return."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:4",
+            "text": "Online data shows that searches for “gentle adventures” rocket in 2025, with interest in low-impact rafting up 135 percent, slower, controlled bungee experiences up 65 percent, and “elevator-assisted mountain climbing” up more than 80 percent."
+          },
+          {
+            "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+            "text": "These are not just internet jokes. Operators have redesigned attractions to match the new pace. On Foshan’s Xiqiao Mountain, visitors can try a modified bungee jump that lowers participants gently instead of dropping them at full speed. In river valleys, “lying-flat rafting” lets travelers float downstream under blue skies, doing little more than drifting and daydreaming."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+                "start": 65,
+                "end": 132,
+                "quote": "Overnight trains, sunrise hikes, and five scenic spots before lunch"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+                "start": 20,
+                "end": 43,
+                "quote": "夜班火车、看日出的徒步，以及午饭前打卡五个景点"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:56",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+                "start": 133,
+                "end": 146,
+                "quote": "were regarded"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+                "start": 45,
+                "end": 48,
+                "quote": "被视为"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "start": 98,
+                "end": 114,
+                "quote": "using every hour"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "start": 37,
+                "end": 49,
+                "quote": "把每个小时都充分利用起来"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:57",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "start": 115,
+                "end": 117,
+                "quote": "to"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "start": 43,
+                "end": 45,
+                "quote": "充分"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "start": 155,
+                "end": 173,
+                "quote": "fewer destinations"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "start": 54,
+                "end": 60,
+                "quote": "更少的目的地"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:58",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "start": 178,
+                "end": 183,
+                "quote": "stays"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "start": 64,
+                "end": 66,
+                "quote": "停留"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 67,
+                "end": 106,
+                "quote": "they now prefer “immersive slow travel”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 27,
+                "end": 42,
+                "quote": "他们现在更喜欢“沉浸式慢旅行”"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:59",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 108,
+                "end": 111,
+                "quote": "The"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 43,
+                "end": 45,
+                "quote": "这一"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 215,
+                "end": 266,
+                "quote": "travelers rush through cities to maximize check-ins"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 75,
+                "end": 97,
+                "quote": "旅行者在其中匆匆穿城而过，以求尽可能多地打卡"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:60",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 205,
+                "end": 210,
+                "quote": "where"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 78,
+                "end": 81,
+                "quote": "在其中"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 306,
+                "end": 345,
+                "quote": "jokingly calls “low-consumption travel”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 108,
+                "end": 118,
+                "quote": "戏称的“低消耗旅行”"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:61",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 282,
+                "end": 286,
+                "quote": "what"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 104,
+                "end": 111,
+                "quote": "社交媒体戏称的"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 367,
+                "end": 390,
+                "quote": "minimal physical strain"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 126,
+                "end": 132,
+                "quote": "身体负担最小"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:62",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 394,
+                "end": 403,
+                "quote": "emotional"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 133,
+                "end": 135,
+                "quote": "情绪"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:4",
+                "start": 149,
+                "end": 167,
+                "quote": "bungee experiences"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:4",
+                "start": 49,
+                "end": 53,
+                "quote": "蹦极体验"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:63",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:4",
+                "start": 132,
+                "end": 142,
+                "quote": "controlled"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:4",
+                "start": 46,
+                "end": 48,
+                "quote": "可控"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+                "start": 142,
+                "end": 164,
+                "quote": "a modified bungee jump"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+                "start": 44,
+                "end": 51,
+                "quote": "一种改良版蹦极"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:64",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+                "start": 170,
+                "end": 176,
+                "quote": "lowers"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+                "start": 60,
+                "end": 62,
+                "quote": "放下"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+                "start": 284,
+                "end": 315,
+                "quote": "lets travelers float downstream"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+                "start": 85,
+                "end": 97,
+                "quote": "让旅行者在蓝天下顺流而下"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-04-eighth:65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:65",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+                "start": 326,
+                "end": 331,
+                "quote": "doing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:5",
+                "start": 114,
+                "end": 119,
+                "quote": "什么也不做"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:57",
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:58"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:1",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "start": 87,
+                "end": 238,
+                "quote": "Instead of using every hour to the full, travelers are choosing fewer destinations, longer stays and experiences that emphasize immersion over mileage."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+                "start": 32,
+                "end": 83,
+                "quote": "旅行者不再把每个小时都充分利用起来，而是选择更少的目的地、更长的停留，以及注重沉浸感而非里程数的体验。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:60",
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:61"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:2",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 160,
+                "end": 340,
+                "quote": "Once-popular “special-forces-style tourism”— where travelers rush through cities to maximize check-ins – has given way to what social media jokingly calls “low-consumption travel”."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-04-eighth:grammar-fill:3",
+                "start": 60,
+                "end": 119,
+                "quote": "曾经流行的“特种兵式旅游”——旅行者在其中匆匆穿城而过，以求尽可能多地打卡——已经让位于社交媒体戏称的“低消耗旅行”。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:56": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "regard",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "were regarded",
+      "role": null,
+      "similarityProfile": {
+        "route": "past-context-cue",
+        "features": []
+      },
+      "reason": "空格作句子的谓语，主语是三个并列的名词（Overnight trains, sunrise hikes, and five scenic spots before lunch），为复数；它们是“被看作”荣誉勋章，用被动结构（be regarded as）。前句的“不久以前”（Not long ago）和“意味着”（meant）说的是过去的旅行方式，与下句的“如今”（Today）相对，所以用一般过去时复数（were regarded）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "Overnight trains, sunrise hikes, and five scenic spots before lunch",
+          "signalSide": "passage",
+          "relation": "三个并列名词作主语，谓语用复数。"
+        },
+        {
+          "type": "time-marker",
+          "signalText": "Not long ago",
+          "signalSide": "passage",
+          "relation": "说的是不久以前的情况，谓语用过去时。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "as badges",
+          "signalSide": "passage",
+          "relation": "被看作某物用被动结构，后接介词短语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:57": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:57",
+      "blankNo": 57,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "to",
+      "role": null,
+      "similarityProfile": {
+        "route": "fixed-collocation",
+        "features": []
+      },
+      "reason": "空格与后面的（the full）组成介词短语，修饰“利用每个小时”（using every hour），说明利用到什么程度；表示“充分地、尽量地”用（to the full），所以填（to）。",
+      "evidence": [
+        {
+          "type": "collocation",
+          "signalText": "the full",
+          "signalSide": "passage",
+          "relation": "与介词合成介词短语，表示充分地。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "using every hour",
+          "signalSide": "passage",
+          "relation": "介词短语修饰利用时间的程度。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:58": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "stay",
+      "facetKey": "grammar-fill.given.noun.number",
+      "answer": "stays",
+      "role": null,
+      "similarityProfile": {
+        "route": "parallel-structure",
+        "features": []
+      },
+      "reason": "空格受形容词（longer）修饰，作“正在选择”（are choosing）的宾语之一，要用名词“停留”（stay）。它与（fewer destinations）和（experiences）并列，前后都是复数，这里泛指多次旅行中的停留，也用复数（stays）。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "fewer destinations",
+          "signalSide": "passage",
+          "relation": "并列宾语用复数，空格与它一致。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "longer",
+          "signalSide": "passage",
+          "relation": "形容词后面要接名词。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "are choosing",
+          "signalSide": "passage",
+          "relation": "空格是这一谓语的宾语之一。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:59": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:59",
+      "blankNo": 59,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "answer": "The",
+      "role": null,
+      "similarityProfile": {
+        "route": "the-anaphoric",
+        "features": []
+      },
+      "reason": "空格限定单数可数名词“转变”（shift）。这一转变就是前句说的年轻人现在更喜欢“沉浸式慢旅行”，是上文已经交代过的特指，用定冠词；位于句首，首字母大写（The）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "they now prefer “immersive slow travel”",
+          "signalSide": "passage",
+          "relation": "前句说的偏好变化就是这里的转变。"
+        },
+        {
+          "type": "determiner",
+          "signalText": "shift is visible",
+          "signalSide": "passage",
+          "relation": "单数可数名词前需要限定词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:60": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:60",
+      "blankNo": 60,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "where",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-adverbial",
+        "features": [
+          "thing",
+          "non-restrictive"
+        ]
+      },
+      "reason": "破折号之间的从句修饰先行词“特种兵式旅游”（special-forces-style tourism）。从句里主语（travelers）、谓语（rush）齐全，缺的是“在这种旅游方式中”这一状语；抽象名词表示某种情形时，可用关系副词（where）引导，相当于（in which）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "special-forces-style tourism",
+          "signalSide": "passage",
+          "relation": "先行词是一种旅游方式，从句说明在其中的情形。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "travelers rush through cities to maximize check-ins",
+          "signalSide": "passage",
+          "relation": "从句主谓齐全，只缺状语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:61": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:61",
+      "blankNo": 61,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+      "answer": "what",
+      "role": null,
+      "similarityProfile": {
+        "route": "what",
+        "features": [
+          "object-clause"
+        ]
+      },
+      "reason": "空格引导的从句作“让位于”（has given way to）中介词（to）的宾语。从句里“戏称……为‘低消耗旅行’”（jokingly calls “low-consumption travel”）缺少被称呼的对象，即（calls）的宾语，所以用在从句中作宾语、意为“……的东西”的（what）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "has given way to",
+          "signalSide": "passage",
+          "relation": "介词后接名词性从句作宾语。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "social media jokingly calls “low-consumption travel”",
+          "signalSide": "passage",
+          "relation": "从句中称呼的对象缺失，由连接词充当宾语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:62": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "emotion",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "answer": "emotional",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格和（maximum）一起修饰名词“回报”（return），与前面（minimal physical strain）中的形容词（physical）对应，要把名词（emotion）变成形容词（emotional）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "return",
+          "signalSide": "passage",
+          "relation": "被修饰的名词，前面要用形容词。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "minimal physical strain",
+          "signalSide": "passage",
+          "relation": "与对应结构中的形容词保持一致。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:63": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:63",
+      "blankNo": 63,
+      "blankType": "given",
+      "hint": "control",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "controlled",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "preposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "空格与（slower）并列，作前置定语修饰（bungee experiences）。蹦极体验是“被控制”的，与动词（control）是被动关系，用过去分词（controlled）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "bungee experiences",
+          "signalSide": "passage",
+          "relation": "被修饰的名词，与控制是被动关系。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "slower,",
+          "signalSide": "passage",
+          "relation": "与前面的形容词并列修饰同一个名词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:64": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "lower",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "lowers",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-stable-description",
+        "features": []
+      },
+      "reason": "空格作定语从句（that … participants gently）的谓语，关系词（that）指先行词（a modified bungee jump），单数第三人称。这里介绍这种蹦极的运行方式，是一般性的描述，主句（visitors can try）也是现在时，所以用一般现在时（lowers）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "a modified bungee jump",
+          "signalSide": "passage",
+          "relation": "先行词是单数，从句谓语用第三人称单数。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "participants gently",
+          "signalSide": "passage",
+          "relation": "从句缺谓语动词，后面是它的宾语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:65": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "do",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "doing",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-active",
+        "features": []
+      },
+      "reason": "逗号后的短语作伴随状语，补充说明旅行者顺流漂下（float downstream）时的状态。它的逻辑主语是旅行者（travelers），旅行者自己“做”，是主动关系，且与漂流同时进行，用现在分词（doing）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "lets travelers float downstream",
+          "signalSide": "passage",
+          "relation": "旅行者是分词动作的发出者，主动关系。"
+        }
+      ]
+    }
+  }
+}

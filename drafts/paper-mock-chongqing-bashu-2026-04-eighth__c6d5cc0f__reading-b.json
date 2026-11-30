@@ -1,0 +1,795 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b": {
+      "overview": "文章记录慈善机构 KiB 在养老院组织的一次跨代交流活动：少年志愿者为老人唱歌，工作人员用旧物唤起老人的回忆、引出交谈，参与的治疗师和少年志愿者也谈了各自的感受。",
+      "fullTranslationZh": "在 Cheverton Lodge 养老院，17 岁的 Ted Mayer 的音箱里响起欢快的铃铛声，他唱起了圣诞歌曲。作为一名经验丰富的志愿者，他从六岁起就在养老院唱歌。Ted 的魅力赢得了许多观众的喜爱，尤其是年长的女士们。\n但并不是人人都买账。92 岁的 Jeanette Hodes 不耐烦地说了句“快点，接着唱吧”，便往椅背上一靠。旁边一辆小推车上的翻花绳吸引了她的目光。有人很快把绳子拿给了她。没过多久，她仿佛回到了儿时的游乐场，兴致勃勃地讲起往事：因为母亲买不起 Sindy 娃娃，她就和朋友们学会了跳双绳。\n在一旁慈爱地看着这一切的是 68 岁的 Jill Fraser，她是慈善机构 Kissing it Better（KiB）的创始人，这家机构致力于通过跨代友谊减轻老年人的孤独。Fraser 推着一辆装满各式旧物的小推车在房间里走动。一本褪了色的 Beatrix Potter 精装书、《Jackie》杂志和一本蒙巴顿勋爵的传记叠放在一起。Fraser 的志愿者团队准备了这些物品，因为人们认为，回忆是帮老人打开急需的话匣子的有力工具。\n63 岁的艺术心理治疗师 Anna Giannotti 每周由 KiB 支付几个小时的报酬，她说：“有时老人们不太愿意参与，但往往一旦参与进来，他们就完完全全做回了自己。我深感谦卑。将来我们任何人都可能是这样。”\n当天最年轻的志愿者、16 岁的 Mariella Hafalla 觉得老一辈的坦率让人耳目一新。“我特别喜欢我们聊住户年轻时做什么的那次活动，”她说，“我了解到过去人们总是待在户外，而现在我们都泡在网上，所以这让我意识到出门的重要性。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+          "sourceText": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+          "displayText": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:25",
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:27"
+          ],
+          "translationZh": "Fraser 的志愿者团队准备了这些物品，因为人们认为，回忆是帮老人打开急需的话匣子的有力工具。",
+          "analysisZh": "主干是 Fraser’s team of volunteers prepared the items（志愿者团队准备了这些物品）。as 在这里引导原因状语从句，意思是“因为”，不是“当……时”。从句用 sth is thought to be 结构，“回忆被认为是一种有力的工具”；for striking up much-needed conversation 说明这个工具用来做什么，strike up a conversation 意为“打开话头、开始交谈”；in the elderly 限定是老人的交谈。这句交代了推车送旧物的目的。",
+          "underlineRanges": [
+            {
+              "start": 28,
+              "end": 46,
+              "quote": "prepared the items"
+            },
+            {
+              "start": 47,
+              "end": 95,
+              "quote": "as recollection is thought to be a powerful tool"
+            },
+            {
+              "start": 96,
+              "end": 136,
+              "quote": "for striking up much-needed conversation"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+          "sourceText": "Soon enough she is transported to the playground of her youth, offering cheerfully-recalled anecdotes from when she learnt double dutch with friends as her mother could not afford to buy her a Sindy doll.",
+          "displayText": "Soon enough she is transported to the playground of her youth, offering cheerfully-recalled anecdotes from when she learnt double dutch with friends as her mother could not afford to buy her a Sindy doll.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:24"
+          ],
+          "translationZh": "没过多久，她仿佛回到了儿时的游乐场，兴致勃勃地讲起往事：因为母亲买不起 Sindy 娃娃，她就和朋友们学会了跳双绳。",
+          "analysisZh": "主干是 she is transported to the playground of her youth，字面是“她被带到了年少时的游乐场”，其实是说她沉浸在回忆里。offering cheerfully-recalled anecdotes 是现在分词短语作伴随状语，说明她一边回忆一边讲趣事。from when ... 是介词 from 接 when 从句，说明趣事出自“她和朋友学跳双绳的时候”；句末 as 引导原因状语从句，交代学跳双绳的原因是母亲买不起 Sindy 娃娃。娃娃和跳双绳都是回忆里的内容。",
+          "underlineRanges": [
+            {
+              "start": 12,
+              "end": 61,
+              "quote": "she is transported to the playground of her youth"
+            },
+            {
+              "start": 63,
+              "end": 101,
+              "quote": "offering cheerfully-recalled anecdotes"
+            },
+            {
+              "start": 149,
+              "end": 179,
+              "quote": "as her mother could not afford"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:1"
+              ],
+              "start": 0,
+              "end": 114,
+              "quote": "在 Cheverton Lodge 养老院，17 岁的 Ted Mayer 的音箱里响起欢快的铃铛声，他唱起了圣诞歌曲。作为一名经验丰富的志愿者，他从六岁起就在养老院唱歌。Ted 的魅力赢得了许多观众的喜爱，尤其是年长的女士们。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2"
+              ],
+              "start": 115,
+              "end": 261,
+              "quote": "但并不是人人都买账。92 岁的 Jeanette Hodes 不耐烦地说了句“快点，接着唱吧”，便往椅背上一靠。旁边一辆小推车上的翻花绳吸引了她的目光。有人很快把绳子拿给了她。没过多久，她仿佛回到了儿时的游乐场，兴致勃勃地讲起往事：因为母亲买不起 Sindy 娃娃，她就和朋友们学会了跳双绳。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3"
+              ],
+              "start": 262,
+              "end": 479,
+              "quote": "在一旁慈爱地看着这一切的是 68 岁的 Jill Fraser，她是慈善机构 Kissing it Better（KiB）的创始人，这家机构致力于通过跨代友谊减轻老年人的孤独。Fraser 推着一辆装满各式旧物的小推车在房间里走动。一本褪了色的 Beatrix Potter 精装书、《Jackie》杂志和一本蒙巴顿勋爵的传记叠放在一起。Fraser 的志愿者团队准备了这些物品，因为人们认为，回忆是帮老人打开急需的话匣子的有力工具。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:4"
+              ],
+              "start": 480,
+              "end": 586,
+              "quote": "63 岁的艺术心理治疗师 Anna Giannotti 每周由 KiB 支付几个小时的报酬，她说：“有时老人们不太愿意参与，但往往一旦参与进来，他们就完完全全做回了自己。我深感谦卑。将来我们任何人都可能是这样。”"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:5"
+              ],
+              "start": 587,
+              "end": 705,
+              "quote": "当天最年轻的志愿者、16 岁的 Mariella Hafalla 觉得老一辈的坦率让人耳目一新。“我特别喜欢我们聊住户年轻时做什么的那次活动，”她说，“我了解到过去人们总是待在户外，而现在我们都泡在网上，所以这让我意识到出门的重要性。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+                "start": 123,
+                "end": 183,
+                "quote": "On a nearby trolley a cat’s cradle (翻花绳) has caught her eye."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+                "start": 184,
+                "end": 226,
+                "quote": "The string is quickly brought over to her."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+                "start": 227,
+                "end": 431,
+                "quote": "Soon enough she is transported to the playground of her youth, offering cheerfully-recalled anecdotes from when she learnt double dutch with friends as her mother could not afford to buy her a Sindy doll."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+                "start": 56,
+                "end": 76,
+                "quote": "旁边一辆小推车上的翻花绳吸引了她的目光。"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+                "start": 76,
+                "end": 88,
+                "quote": "有人很快把绳子拿给了她。"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+                "start": 88,
+                "end": 105,
+                "quote": "没过多久，她仿佛回到了儿时的游乐场"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+                "start": 369,
+                "end": 521,
+                "quote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+                "start": 170,
+                "end": 252,
+                "quote": "Fraser is making her way around the room with a trolley of assorted old treasures."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+                "start": 169,
+                "end": 217,
+                "quote": "Fraser 的志愿者团队准备了这些物品，因为人们认为，回忆是帮老人打开急需的话匣子的有力工具。"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+                "start": 88,
+                "end": 116,
+                "quote": "Fraser 推着一辆装满各式旧物的小推车在房间里走动。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:4",
+                "start": 0,
+                "end": 280,
+                "quote": "Anna Giannotti, 63, an art psychotherapist who is paid for a few hours a week by KiB, says, “Sometimes the elderly are hesitant to get involved, but often when they do get involved, they just become their complete selves. I feel very humbled. It could be any of us in the future.”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:4",
+                "start": 91,
+                "end": 105,
+                "quote": "将来我们任何人都可能是这样。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+                "start": 369,
+                "end": 521,
+                "quote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+                "start": 78,
+                "end": 168,
+                "quote": "a charity working to reduce isolation in the elderly through intergenerational friendships"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+                "start": 190,
+                "end": 216,
+                "quote": "因为人们认为，回忆是帮老人打开急需的话匣子的有力工具"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+                "start": 66,
+                "end": 87,
+                "quote": "这家机构致力于通过跨代友谊减轻老年人的孤独"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:25",
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:27"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+                "start": 369,
+                "end": 521,
+                "quote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+                "start": 169,
+                "end": 217,
+                "quote": "Fraser 的志愿者团队准备了这些物品，因为人们认为，回忆是帮老人打开急需的话匣子的有力工具。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:24"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+                "start": 227,
+                "end": 431,
+                "quote": "Soon enough she is transported to the playground of her youth, offering cheerfully-recalled anecdotes from when she learnt double dutch with friends as her mother could not afford to buy her a Sindy doll."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+                "start": 88,
+                "end": 146,
+                "quote": "没过多久，她仿佛回到了儿时的游乐场，兴致勃勃地讲起往事：因为母亲买不起 Sindy 娃娃，她就和朋友们学会了跳双绳。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章以活动现场为线索：先写 Ted 的演唱和 Jeanette 被翻花绳带回童年，再介绍 KiB 用旧物引出交谈的做法，最后借治疗师和少年志愿者的话说明这种交流对老少双方的意义。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:1",
+            "summary": "17 岁的志愿者 Ted 在养老院唱圣诞歌，很受老人欢迎",
+            "function": "交代活动场景，引出人物"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+            "summary": "92 岁的 Jeanette 对演唱不耐烦，却被翻花绳带回童年，讲起往事",
+            "function": "用转折写出另一种反应，引出旧物唤起回忆的作用"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+            "summary": "KiB 创始人 Fraser 推着旧物小车走动，借回忆帮老人打开话匣子",
+            "function": "介绍机构及其做法"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:4",
+            "summary": "治疗师 Anna 谈老人参与后的变化，并说将来人人都可能如此",
+            "function": "从工作人员的角度说明活动的意义"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:5",
+            "summary": "16 岁的 Mariella 从老人的往事中意识到出门的重要",
+            "function": "从少年志愿者的角度写跨代交流的收获"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出是什么东西让 Jeanette 回想起童年。",
+      "stemTranslationZh": "是什么把 Jeanette Hodes 带回了她的年少时光？",
+      "locateBy": "stem",
+      "locateFindZh": "往前找递到她手里的东西",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "买一个 Sindy 娃娃。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Sindy doll",
+            "optionText": "Sindy doll",
+            "matchType": "exact",
+            "relationNote": "Sindy doll 出现在她讲的往事里，可那是母亲买不起（could not afford）的东西，她并没买到，更不是它把她带回童年。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+              "quote": "as her mother could not afford to buy her a Sindy doll",
+              "anchor": "母亲买不起娃娃"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "学跳双绳。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "double dutch",
+            "optionText": "double dutch",
+            "matchType": "exact",
+            "relationNote": "学跳双绳（double dutch）是她回到童年之后讲出的往事内容，是回忆里的事，不是引起回忆的东西。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+              "quote": "offering cheerfully-recalled anecdotes from when she learnt double dutch with friends",
+              "anchor": "回忆里的趣事"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "听 Ted 唱歌。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Jeanette Hodes, 92, offers an impatient “come on, get on with it,” and leans back in her chair.",
+            "sourceHighlight": "an impatient",
+            "optionHighlight": "Listening to Ted’s songs",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2|But it’s not for everyone]]说的就是她：Ted 唱歌时她不耐烦（impatient），还往椅背上一靠；把她带回童年的是后来递来的翻花绳。",
+            "optionText": "Listening to Ted’s songs."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+              "quote": "Jeanette Hodes, 92, offers an impatient “come on, get on with it,” and leans back in her chair.",
+              "anchor": "对演唱不耐烦"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "玩翻花绳。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+              "quote": "On a nearby trolley a cat’s cradle (翻花绳) has caught her eye.",
+              "anchor": "翻花绳吸引了她"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+              "quote": "The string is quickly brought over to her.",
+              "anchor": "绳子递到她手里"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+              "quote": "Soon enough she is transported to the playground of her youth, offering cheerfully-recalled anecdotes from when she learnt double dutch with friends as her mother could not afford to buy her a Sindy doll.",
+              "anchor": "随即回到童年"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "back to her youth",
+          "sourceRole": "stem",
+          "targetText": "Soon enough she is transported to the playground of her youth, offering cheerfully-recalled anecdotes from when she learnt double dutch with friends as her mother could not afford to buy her a Sindy doll.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+          "relationType": "locationCue",
+          "sourceZh": "回到年少时",
+          "targetCue": "transported to the playground",
+          "targetCueZh": "被带回游乐场",
+          "answerText": "a cat’s cradle (翻花绳) has caught her eye",
+          "bridgeZh": "Soon enough 紧接着翻花绳被递到她手里这件事",
+          "note": "题干 back to her youth（回到年少时）对应原文 transported to the playground of her youth。"
+        },
+        {
+          "sourceText": "a cat’s cradle",
+          "sourceRole": "correctOption",
+          "targetText": "a cat’s cradle (翻花绳) has caught her eye",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "选项的“玩翻花绳”出自两处：先是[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2|a cat’s cradle (翻花绳) has caught her eye]]写翻花绳吸引了她的目光，接着[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:2|The string is quickly brought]]写绳子被递到她手里；绳子一到手她就回到了童年，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:25": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 Fraser 推着旧物小车在房间里走动的目的。",
+      "stemTranslationZh": "Fraser 为什么推着小推车在房间里走动？",
+      "locateBy": "stem",
+      "locateFindZh": "看 as 后的原因",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "提供可能促进互动的话题。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+              "quote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+              "anchor": "回忆能打开话匣子"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+              "quote": "Fraser is making her way around the room with a trolley of assorted old treasures.",
+              "anchor": "推着旧物小车走动"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "检查老人能否回忆起过去。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "recollection",
+            "optionText": "recall",
+            "matchType": "wordFamily",
+            "relationNote": "原文的 recollection（回忆）是用来引出交谈的工具，选项借 recall 把它说成考老人的记性；原文没有检查或测试老人的意思。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+              "quote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+              "anchor": "回忆是引出交谈的工具"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "收集住户的私人物品。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+            "sourceHighlight": "prepared the items",
+            "optionHighlight": "collect personal belongings from the residents",
+            "explanation": "车上的旧书、杂志是志愿者团队事先准备好的（prepared the items），是送到老人面前的，不是从住户那里收来的。",
+            "optionText": "To collect personal belongings from the residents."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+              "quote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+              "anchor": "物品由团队准备"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "向志愿者示范如何与老人互动。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+            "sourceEntity": "the elderly",
+            "optionEntity": "volunteers",
+            "explanation": "旧物是拿给老人看、帮老人开口的（conversation in the elderly），推车面对的是老人；原文没说 Fraser 在给志愿者做示范。",
+            "optionText": "To show volunteers how to interact with old people."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+              "quote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+              "anchor": "交谈对象是老人"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Fraser",
+          "sourceRole": "stem",
+          "targetText": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+          "relationType": "locationCue",
+          "answerText": "recollection is thought to be a powerful tool for striking up much-needed conversation",
+          "note": "题干问 Fraser 推车的原因，原因落在 Fraser’s team 准备旧物这一句。"
+        },
+        {
+          "sourceText": "encourage interaction",
+          "sourceRole": "correctOption",
+          "targetText": "striking up much-needed conversation",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+          "relationType": "paraphrase",
+          "note": "选项的“话题”（topics）就是车上旧书旧杂志能勾起的往事，“促进互动”（encourage interaction）就是“打开急需的话匣子”（striking up … conversation）；推车四处走，是把这些能聊的东西送到老人面前，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:26": {
+      "skill": {
+        "primary": "attitude",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从 Anna Giannotti 的原话推断她怎样看待老人。",
+      "stemTranslationZh": "Anna Giannotti 对老人持什么态度？",
+      "locateBy": "stem",
+      "locateFindZh": "读完引号里她的全部话",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "好奇的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Anna Giannotti is curious about the elderly.",
+            "explanation": "她讲的是老人参与前后的变化和自己的感受，没有表现出想打听、想探究老人的意思。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "感激的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Anna Giannotti is grateful to the elderly.",
+            "explanation": "她说自己深感谦卑（humbled），是被老人做回自己的样子打动，并没有向老人道谢或说感激他们。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "感同身受的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:4",
+              "quote": "Anna Giannotti, 63, an art psychotherapist who is paid for a few hours a week by KiB, says, “Sometimes the elderly are hesitant to get involved, but often when they do get involved, they just become their complete selves. I feel very humbled. It could be any of us in the future.”",
+              "anchor": "将来任何人都可能如此"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "保护性的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Anna Giannotti wants to protect the elderly.",
+            "explanation": "她看到的是老人一旦参与就能做回自己（become their complete selves），重点在让老人投入进来，没说要护着老人、替他们挡什么。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Anna Giannotti",
+          "sourceRole": "stem",
+          "targetText": "Anna Giannotti, 63, an art psychotherapist who is paid for a few hours a week by KiB, says, “Sometimes the elderly are hesitant to get involved, but often when they do get involved, they just become their complete selves. I feel very humbled. It could be any of us in the future.”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:4",
+          "relationType": "locationCue",
+          "answerText": "It could be any of us in the future.",
+          "note": "题干 Anna Giannotti 原词出现在原文，她的态度要从后面引号里的话看。"
+        },
+        {
+          "sourceText": "Empathetic",
+          "sourceRole": "correctOption",
+          "targetText": "It could be any of us in the future.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "原文没直接说她同情老人，但她说“将来我们任何人都可能是这样”（any of us in the future），是把自己放到老人的位置上去体会，这就是“感同身受的”（Empathetic），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:27": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "把 KiB 的宗旨和志愿者备旧物的理由合起来，选出最能概括其做法的短语。",
+      "stemTranslationZh": "哪个短语最能体现 KiB 的做法？",
+      "locateBy": "stem",
+      "locateFindZh": "往后找志愿者准备旧物的理由",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "活动胜过交谈。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+            "sourceHighlight": "much-needed conversation",
+            "optionHighlight": "over talk",
+            "explanation": "KiB 正是要让老人开口聊天，原文说这种交谈是“急需的”（much-needed）；选项把交谈放到活动后面，主次反了。",
+            "optionText": "Activity over talk."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+              "quote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+              "anchor": "交谈是急需的"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "以记忆为桥梁。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+              "quote": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly.",
+              "anchor": "回忆是打开交谈的工具"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+              "quote": "a charity working to reduce isolation in the elderly through intergenerational friendships",
+              "anchor": "靠跨代友谊减轻孤独"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "微笑服务。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "KiB relies on service with a smile.",
+            "explanation": "原文写的是用旧物和回忆引出老少之间的交谈，没提靠微笑或服务态度；Ted 的魅力（charm）只是开场演唱的一个细节。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "通过锻炼来关爱。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "KiB cares for the elderly through exercise.",
+            "explanation": "原文没提锻炼身体；Mariella 说意识到出门的重要（going outside），那是她自己从老人往事里得到的感悟，不是 KiB 的做法。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "KiB",
+          "sourceRole": "stem",
+          "targetText": "Looking on fondly is Jill Fraser, 68, the founder of Kissing it Better (KiB), a charity working to reduce isolation in the elderly through intergenerational friendships.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+          "relationType": "locationCue",
+          "answerText": "recollection is thought to be a powerful tool for striking up much-needed conversation",
+          "bridgeZh": "这句只说靠跨代友谊，具体怎么牵线要看团队备旧物的理由",
+          "note": "题干 KiB 原词出现在原文，指 Fraser 创办的慈善机构。"
+        },
+        {
+          "sourceText": "Memory as a bridge",
+          "sourceRole": "correctOption",
+          "targetText": "recollection is thought to be a powerful tool for striking up much-needed conversation",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3",
+          "relationType": "paraphrase",
+          "note": "“记忆”（Memory）对应回忆（recollection），“桥梁”（bridge）是比喻：先看[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3|a charity working to reduce isolation]]，KiB 要靠跨代友谊减轻老人的孤独；接着[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:3|recollection is thought to be]]说回忆能打开话匣子。旧物唤起回忆，回忆把老人和年轻志愿者连在一起，选 B。"
+        }
+      ]
+    }
+  }
+}

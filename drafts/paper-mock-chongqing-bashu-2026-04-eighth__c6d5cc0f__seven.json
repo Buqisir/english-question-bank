@@ -1,0 +1,975 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices": {
+      "overview": "作者得知不粘锅涂层受热可能释放毒素，决心清除生活中的塑料，却发现一天离不开塑料，连自己血液里也有塑料成分；请教专家后，她从能做的小事做起，先为孩子换掉床品。",
+      "fullTranslationZh": "我曾经很喜欢我的不粘锅，惊叹于它清洗起来多么省事，直到我得知塑料涂层受热时可能释放毒素。于是，我开始了一场把塑料清出自己生活的行动。\n\n我扔掉了那些明显有害的东西。但我仍然不清楚哪些种类的塑料才真正危险。我想了解我的敌人。\n\n平心而论，塑料很了不起。塑料轻便、防水又有弹性，让现代生活更安全、更便宜。有一天，我决定看看自己不用塑料能坚持多久。醒来十八分钟后，我就认输了。我开不了灯，也刷不了牙。内衣和袜子也穿不成——只要是有弹性的东西，都得归功于塑料。\n\n塑料不只是在我们家里随处可见，而是哪儿都有，没有例外。甚至人体本身也有一部分是塑料。我很好奇自己身上有多少塑料，就去做了检测。结果显示，我每毫升血液中含有2.06纳克PFAS——属于“中等”水平，与潜在的健康损害风险相关。\n\n后来我请教了加州大学旧金山分校的特蕾西·伍德拉夫。她说，人们只要尽力而为就好。在厨房里，选用玻璃容器；在家里其他地方，用棉毛巾替换超细纤维毛巾。伍德拉夫提到的另一点让我念念不忘。儿童是最容易受到塑料危害的人群之一。\n\n于是我把注意力转向了孩子们。床单和毯子很重要，因为我们一连好几个小时贴着这些纤维呼吸。我把儿子们的床品换成了天然材质的替代品。让我担忧的是，我的孩子们正成长在一个周围所有东西似乎都注定会伤害他们的世界里。扔掉那些锅，眼下似乎是我至少能做的事，也是我最多能做到的事。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:seven-choices:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:1",
+          "sourceText": "I used to love my nonstick pans, marveling at the ease of cleanup, until I learned that the plastic lining may release toxins (毒素) when heated.",
+          "displayText": "I used to love my nonstick pans, marveling at the ease of cleanup, until I learned that the plastic lining may release toxins (毒素) when heated.",
+          "relatedQuestionIds": [],
+          "translationZh": "我曾经很喜欢我的不粘锅，惊叹于它清洗起来多么省事，直到我得知塑料涂层受热时可能释放毒素。",
+          "analysisZh": "主干是 I used to love my nonstick pans（我过去很喜欢不粘锅）。marveling at the ease of cleanup 是现在分词短语，补充说明喜欢时的状态：惊叹清洗省事。until 引导时间状语从句，表示这份喜欢一直持续到得知真相为止；从句里 learned 后接 that 引导的宾语从句，交代得知的内容；when heated 是 when it is heated 的省略，指涂层受热的时候。全句的转折落在 until 上：喜欢到此为止，于是有了后文清除塑料的行动。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 31,
+              "quote": "I used to love my nonstick pans"
+            },
+            {
+              "start": 33,
+              "end": 65,
+              "quote": "marveling at the ease of cleanup"
+            },
+            {
+              "start": 67,
+              "end": 87,
+              "quote": "until I learned that"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:seven-choices:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:6",
+          "sourceText": "What worried me was my children growing up in a world where all the objects around them seem bound to hurt them.",
+          "displayText": "What worried me was my children growing up in a world where all the objects around them seem bound to hurt them.",
+          "relatedQuestionIds": [],
+          "translationZh": "让我担忧的是，我的孩子们正成长在一个周围所有东西似乎都注定会伤害他们的世界里。",
+          "analysisZh": "主干是“主语从句 + was + 表语”：What worried me 是主语从句，意为“让我担心的事”。表语是 my children growing up in a world，my children 是动名词 growing up 的逻辑主语，整体表示“我的孩子在这样的世界里长大这件事”。where 引导定语从句修饰 a world，从句主语是 all the objects around them，谓语 seem bound to hurt them 意为“似乎注定会伤害他们”。这句说出作者给孩子换床品背后的担忧。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 15,
+              "quote": "What worried me"
+            },
+            {
+              "start": 20,
+              "end": 42,
+              "quote": "my children growing up"
+            },
+            {
+              "start": 54,
+              "end": 87,
+              "quote": "where all the objects around them"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "文章按“起因 → 了解塑料 → 动手应对”推进：作者因不粘锅开始清除塑料，随后发现塑料遍布生活乃至人体，最后听取专家建议，从孩子的床品改起。",
+        "units": [
+          {
+            "unitId": "unit:seven-choices:1",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:1"
+            ],
+            "summary": "起因：得知不粘锅涂层受热可能释放毒素，作者决定把塑料清出生活。"
+          },
+          {
+            "unitId": "unit:seven-choices:2",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:2",
+              "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:3",
+              "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:4"
+            ],
+            "summary": "了解塑料：扔掉明显有害的东西后仍不清楚危险在哪；不用塑料的试验十八分钟就失败；验血发现人体里也有塑料成分。"
+          },
+          {
+            "unitId": "unit:seven-choices:3",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:5",
+              "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:6"
+            ],
+            "summary": "动手应对：专家建议尽力而为，并提醒孩子风险最大；作者为儿子换掉床品，也坦言能做的有限。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "B": {
+          "target": 37,
+          "secondary": 38,
+          "kind": "shadow",
+          "shadowOf": "F",
+          "shared": [
+            "plastic"
+          ],
+          "text": "选项接得上第 37 题空前 \"plastics have made modern life safer and cheaper\"，像是顺着夸塑料。但空后 \"Eighteen minutes after waking up, I admitted defeat\" 要先有一场试验才谈得上认输。放进第 38 题也接不上：空后 Even 推进的是塑料在哪里，不是依赖多深。",
+          "quotes": [
+            "plastics have made modern life safer and cheaper",
+            "Eighteen minutes after waking up, I admitted defeat",
+            "Even"
+          ]
+        },
+        "C": {
+          "target": 39,
+          "secondary": 40,
+          "kind": "shadow",
+          "shadowOf": "E",
+          "shared": [
+            "children"
+          ],
+          "text": "选项谈孩子，和第 39 题下一段 \"So I turned my attention to my kids\" 对得上，像是转向孩子的原因。但空前 \"Another point Woodruff made\" 要的是专家说的话，选项却是作者自己的心愿。放进第 40 题也接不上：空前讲 \"Sheets and blankets\" 要紧，要的是换床品的动作。",
+          "quotes": [
+            "So I turned my attention to my kids",
+            "Another point Woodruff made",
+            "Sheets and blankets"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 66,
+              "quote": "我曾经很喜欢我的不粘锅，惊叹于它清洗起来多么省事，直到我得知塑料涂层受热时可能释放毒素。于是，我开始了一场把塑料清出自己生活的行动。"
+            },
+            {
+              "paragraphId": "translation-paragraph:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:2"
+              ],
+              "start": 68,
+              "end": 111,
+              "quote": "我扔掉了那些明显有害的东西。但我仍然不清楚哪些种类的塑料才真正危险。我想了解我的敌人。"
+            },
+            {
+              "paragraphId": "translation-paragraph:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:3"
+              ],
+              "start": 113,
+              "end": 226,
+              "quote": "平心而论，塑料很了不起。塑料轻便、防水又有弹性，让现代生活更安全、更便宜。有一天，我决定看看自己不用塑料能坚持多久。醒来十八分钟后，我就认输了。我开不了灯，也刷不了牙。内衣和袜子也穿不成——只要是有弹性的东西，都得归功于塑料。"
+            },
+            {
+              "paragraphId": "translation-paragraph:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:4"
+              ],
+              "start": 228,
+              "end": 339,
+              "quote": "塑料不只是在我们家里随处可见，而是哪儿都有，没有例外。甚至人体本身也有一部分是塑料。我很好奇自己身上有多少塑料，就去做了检测。结果显示，我每毫升血液中含有2.06纳克PFAS——属于“中等”水平，与潜在的健康损害风险相关。"
+            },
+            {
+              "paragraphId": "translation-paragraph:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:5"
+              ],
+              "start": 341,
+              "end": 448,
+              "quote": "后来我请教了加州大学旧金山分校的特蕾西·伍德拉夫。她说，人们只要尽力而为就好。在厨房里，选用玻璃容器；在家里其他地方，用棉毛巾替换超细纤维毛巾。伍德拉夫提到的另一点让我念念不忘。儿童是最容易受到塑料危害的人群之一。"
+            },
+            {
+              "paragraphId": "translation-paragraph:seven-choices:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:6"
+              ],
+              "start": 450,
+              "end": 582,
+              "quote": "于是我把注意力转向了孩子们。床单和毯子很重要，因为我们一连好几个小时贴着这些纤维呼吸。我把儿子们的床品换成了天然材质的替代品。让我担忧的是，我的孩子们正成长在一个周围所有东西似乎都注定会伤害他们的世界里。扔掉那些锅，眼下似乎是我至少能做的事，也是我最多能做到的事。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:seven-choices:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:2",
+            "text": "I threw out obvious offenders. But I still had no clear idea what kinds of plastic were truly dangerous. I wanted to know my enemy."
+          },
+          {
+            "textId": "completed:seven-choices:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:3",
+            "text": "To be fair, plastics are amazing. Light, waterproof and stretchy, plastics have made modern life safer and cheaper. One day, I decided to see how long I could go without using plastic. Eighteen minutes after waking up, I admitted defeat. I couldn’t turn on the light. Nor could I brush my teeth. No underwear or socks – if something stretches, it’s thanks to plastic."
+          },
+          {
+            "textId": "completed:seven-choices:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:4",
+            "text": "Plastic is not just everywhere in our homes, but everywhere, period. Even the human body itself is part plastic. Curious to know how plastic I am, I got tested. The results showed 2.06 nanograms of PFAS in every milliliter of my blood – an “intermediate” level associated with a potential risk of adverse health effects."
+          },
+          {
+            "textId": "completed:seven-choices:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:5",
+            "text": "I then consulted Tracey Woodruff of UC San Francisco. People should just do what they can, she said. In the kitchen, opt for glass containers. Elsewhere in the home, replace microfiber towels with cotton ones. Another point Woodruff made stuck in my head. Children are among those most at risk from plastics."
+          },
+          {
+            "textId": "completed:seven-choices:6",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:6",
+            "text": "So I turned my attention to my kids. Sheets and blankets matter because we breathe so close to the fibers for so many hours. I replaced my sons’ with natural alternatives. What worried me was my children growing up in a world where all the objects around them seem bound to hurt them. Throwing the pans out seemed, for now, like the least I could do. And the most I could do, too."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:seven-choices:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:2",
+                "start": 7,
+                "end": 80,
+                "quote": "But I still had no clear idea what kinds of plastic were truly dangerous."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:2",
+                "start": 14,
+                "end": 34,
+                "quote": "但我仍然不清楚哪些种类的塑料才真正危险。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:seven-choices:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:3",
+                "start": 123,
+                "end": 175,
+                "quote": "Eighteen minutes after waking up, I admitted defeat."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:3",
+                "start": 58,
+                "end": 72,
+                "quote": "醒来十八分钟后，我就认输了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:seven-choices:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:4",
+                "start": 7,
+                "end": 50,
+                "quote": "Even the human body itself is part plastic."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:4",
+                "start": 27,
+                "end": 42,
+                "quote": "甚至人体本身也有一部分是塑料。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:seven-choices:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:5",
+                "start": 210,
+                "end": 255,
+                "quote": "Another point Woodruff made stuck in my head."
+              },
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:6",
+                "start": 0,
+                "end": 36,
+                "quote": "So I turned my attention to my kids."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:5",
+                "start": 72,
+                "end": 89,
+                "quote": "伍德拉夫提到的另一点让我念念不忘。"
+              },
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:6",
+                "start": 0,
+                "end": 14,
+                "quote": "于是我把注意力转向了孩子们。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:seven-choices:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:6",
+                "start": 37,
+                "end": 124,
+                "quote": "Sheets and blankets matter because we breathe so close to the fibers for so many hours."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:6",
+                "start": 14,
+                "end": 43,
+                "quote": "床单和毯子很重要，因为我们一连好几个小时贴着这些纤维呼吸。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:seven-choices:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:2",
+                "start": 0,
+                "end": 30,
+                "quote": "I threw out obvious offenders."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:2",
+                "start": 0,
+                "end": 14,
+                "quote": "我扔掉了那些明显有害的东西。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:seven-choices:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:3",
+                "start": 116,
+                "end": 184,
+                "quote": "One day, I decided to see how long I could go without using plastic."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:3",
+                "start": 37,
+                "end": 58,
+                "quote": "有一天，我决定看看自己不用塑料能坚持多久。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:seven-choices:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:4",
+                "start": 0,
+                "end": 68,
+                "quote": "Plastic is not just everywhere in our homes, but everywhere, period."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:4",
+                "start": 0,
+                "end": 27,
+                "quote": "塑料不只是在我们家里随处可见，而是哪儿都有，没有例外。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:seven-choices:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:5",
+                "start": 256,
+                "end": 308,
+                "quote": "Children are among those most at risk from plastics."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:5",
+                "start": 89,
+                "end": 107,
+                "quote": "儿童是最容易受到塑料危害的人群之一。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:seven-choices:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:seven-choices:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:6",
+                "start": 125,
+                "end": 171,
+                "quote": "I replaced my sons’ with natural alternatives."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:6",
+                "start": 43,
+                "end": 63,
+                "quote": "我把儿子们的床品换成了天然材质的替代品。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:1",
+                "start": 0,
+                "end": 143,
+                "quote": "I used to love my nonstick pans, marveling at the ease of cleanup, until I learned that the plastic lining may release toxins (毒素) when heated."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:1",
+                "start": 0,
+                "end": 44,
+                "quote": "我曾经很喜欢我的不粘锅，惊叹于它清洗起来多么省事，直到我得知塑料涂层受热时可能释放毒素。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:seven-choices:2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:6",
+                "start": 132,
+                "end": 244,
+                "quote": "What worried me was my children growing up in a world where all the objects around them seem bound to hurt them."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:seven-choices",
+                "paragraphId": "translation-paragraph:seven-choices:6",
+                "start": 63,
+                "end": 102,
+                "quote": "让我担忧的是，我的孩子们正成长在一个周围所有东西似乎都注定会伤害他们的世界里。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:36": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:36",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "rid my life of plastics",
+        "no clear idea",
+        "truly dangerous",
+        "know my enemy"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:2",
+        "beforeQuote": "",
+        "afterQuote": "But I still had no clear idea what kinds of plastic were truly dangerous."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "But",
+          "signalSide": "context-after",
+          "targetText": "I threw out obvious offenders.",
+          "relation": "But 前面要有一件已经做到的事，后面才转到还没弄清的问题。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "obvious offenders",
+          "signalSide": "option",
+          "targetText": "no clear idea / truly dangerous",
+          "relation": "“明显的”有害物一眼能认出，和空后“分不清哪些真正危险”的塑料正好相对。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "no clear idea",
+          "signalSide": "context-after",
+          "targetText": "obvious offenders",
+          "relation": "还不清楚的是不明显的那部分，说明明显的那部分已经处理掉了。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "rid my life of plastics",
+          "signalSide": "context-before",
+          "targetText": "threw out",
+          "relation": "上一段定下清除塑料的计划，扔东西是计划的第一步行动。"
+        }
+      ],
+      "lock": [
+        "obvious offenders",
+        "no clear idea"
+      ],
+      "find": {
+        "text": "空后 \"But I still had no clear idea\" 说还分不清哪些塑料危险，But 前要先有做到的一步：只扔 \"obvious offenders\"，明显的先处理。",
+        "quotes": [
+          "But I still had no clear idea",
+          "obvious offenders"
+        ]
+      },
+      "explain": "上一段刚定下把塑料清出生活的计划，这句写出第一步行动；“明显”二字留了缺口，空后顺着这个缺口转到更难的问题：不明显的塑料哪些危险，所以她要先了解敌人。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "rid my life of plastics",
+            "optionSide": "I threw out",
+            "relation": "上一段的计划在这里变成扔东西的行动。"
+          },
+          {
+            "contextSide": "no clear idea what kinds of plastic were truly dangerous",
+            "optionSide": "obvious offenders",
+            "relation": "明显的已扔掉，不明显的还拿不准，两句一已一未。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "上一段刚定下把塑料清出生活的计划，这句写出第一步行动；“明显”二字留了缺口，空后顺着这个缺口转到更难的问题：不明显的塑料哪些危险，所以她要先了解敌人。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:37": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [],
+      "topicClues": [
+        "Eighteen minutes after waking up",
+        "admitted defeat",
+        "turn on the light",
+        "brush my teeth",
+        "thanks to plastic"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:3",
+        "beforeQuote": "Light, waterproof and stretchy, plastics have made modern life safer and cheaper.",
+        "afterQuote": "Eighteen minutes after waking up, I admitted defeat."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "how long",
+          "signalSide": "option",
+          "targetText": "Eighteen minutes",
+          "relation": "选项问能坚持多久，空后给出答案：十八分钟。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Eighteen minutes",
+          "signalSide": "context-after",
+          "targetText": "how long I could go",
+          "relation": "一个具体时长，回答的正是“能坚持多久”。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "admitted defeat",
+          "signalSide": "context-after",
+          "targetText": "decided to see",
+          "relation": "认输说明前面有一场挑战，就是选项里的不用塑料试验。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "without using plastic",
+          "signalSide": "option",
+          "targetText": "couldn’t turn on the light / brush my teeth",
+          "relation": "不用塑料的结果是开不了灯、刷不了牙，后文逐条兑现。"
+        }
+      ],
+      "lock": [
+        "how long",
+        "Eighteen minutes",
+        "admitted defeat"
+      ],
+      "find": {
+        "text": "先看空后 \"Eighteen minutes after waking up, I admitted defeat\"：有时长、有认输，空里得是一场限时挑战，只有 \"how long I could go without using plastic\" 对得上。",
+        "quotes": [
+          "Eighteen minutes after waking up, I admitted defeat",
+          "how long I could go without using plastic"
+        ]
+      },
+      "explain": "空前先承认塑料让生活更安全、更便宜，这句用一次亲身试验去证明；空后开不了灯、刷不了牙、内衣袜子穿不成，是试验的结果，把离不开塑料写得实实在在。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Eighteen minutes after waking up",
+            "optionSide": "how long I could go",
+            "relation": "选项提出坚持多久，空后用十八分钟作答。"
+          },
+          {
+            "contextSide": "I couldn’t turn on the light. Nor could I brush my teeth.",
+            "optionSide": "without using plastic",
+            "relation": "后面几件做不成的事，都是不用塑料带来的结果。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "空前先承认塑料让生活更安全、更便宜，这句用一次亲身试验去证明；空后开不了灯、刷不了牙、内衣袜子穿不成，是试验的结果，把离不开塑料写得实实在在。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "B",
+          "reason": "选项接得上第 37 题空前 \"plastics have made modern life safer and cheaper\"，像是顺着夸塑料。但空后 \"Eighteen minutes after waking up, I admitted defeat\" 要先有一场试验才谈得上认输。放进第 38 题也接不上：空后 Even 推进的是塑料在哪里，不是依赖多深。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:38": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:38",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "Even the human body itself",
+        "part plastic",
+        "how plastic I am",
+        "thanks to plastic"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:4",
+        "beforeQuote": "",
+        "afterQuote": "Even the human body itself is part plastic."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Even",
+          "signalSide": "context-after",
+          "targetText": "everywhere, period",
+          "relation": "Even 表示再进一层：先说塑料到处都有，再说连人体都有。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "not just",
+          "signalSide": "option",
+          "targetText": "everywhere in our homes / everywhere",
+          "relation": "not just…but 先收住家里，再扩到所有地方，给 Even 铺好台阶。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "everywhere in our homes",
+          "signalSide": "option",
+          "targetText": "it’s thanks to plastic",
+          "relation": "概括上一段家里灯、牙刷、衣物样样靠塑料。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "it’s thanks to plastic",
+          "signalSide": "context-before",
+          "targetText": "everywhere in our homes",
+          "relation": "上一段末尾说有弹性的东西都靠塑料，选项把这些家中物件收拢。"
+        }
+      ],
+      "lock": [
+        "everywhere",
+        "Even the human body"
+      ],
+      "find": {
+        "text": "空后 \"Even the human body itself\" 用 Even 再进一层，前面要先说塑料无处不在；\"everywhere\" 正好接住上一段的 \"it’s thanks to plastic\"。",
+        "quotes": [
+          "Even the human body itself",
+          "everywhere",
+          "it’s thanks to plastic"
+        ]
+      },
+      "explain": "上一段讲家里离不了塑料，这句先用 not just 把家里收住，再把范围放到所有地方；空后顺势推到离人最近的地方，人体本身，作者接着就去验了血。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "it’s thanks to plastic",
+            "optionSide": "everywhere in our homes",
+            "relation": "上一段的家中物件被概括为家里到处是塑料。"
+          },
+          {
+            "contextSide": "Even the human body itself is part plastic",
+            "optionSide": "but everywhere, period",
+            "relation": "范围先扩到所有地方，Even 再推到人体。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "上一段讲家里离不了塑料，这句先用 not just 把家里收住，再把范围放到所有地方；空后顺势推到离人最近的地方，人体本身，作者接着就去验了血。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:39": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:39",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion",
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "Another point Woodruff made",
+        "stuck in my head",
+        "So I turned my attention to my kids",
+        "People should just do what they can"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:5",
+        "beforeQuote": "Another point Woodruff made stuck in my head.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "So",
+          "signalSide": "context-after",
+          "targetText": "Children are among those most at risk",
+          "relation": "下一段 So 表示结果，前面要给出原因：孩子最容易受害。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "Another point Woodruff made",
+          "signalSide": "context-before",
+          "targetText": "Children are among those most at risk from plastics.",
+          "relation": "先预告专家说过的另一点，空里要把这一点的内容说出来。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Children",
+          "signalSide": "option",
+          "targetText": "my kids",
+          "relation": "选项的 Children 和下一段的 my kids 同指孩子，把专家的话落到作者家里。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "my kids",
+          "signalSide": "context-after",
+          "targetText": "Children",
+          "relation": "作者转向自家孩子，正因为专家说孩子风险最大。"
+        }
+      ],
+      "lock": [
+        "Another point Woodruff made",
+        "Children",
+        "my kids"
+      ],
+      "find": {
+        "text": "空前 \"Another point Woodruff made\" 要接专家的话，下一段 \"So I turned my attention to my kids\" 又要原因：只有讲 \"Children\" 受害风险的这句两头都接得上。",
+        "quotes": [
+          "Another point Woodruff made",
+          "So I turned my attention to my kids",
+          "Children"
+        ]
+      },
+      "explain": "空前专家给了厨房和家里两条做法，这句补上她说的另一点，也是让作者最放不下的一点；它是下一段的起因，作者因此把注意力转向自己的孩子。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Another point Woodruff made",
+            "optionSide": "Children are among those most at risk from plastics",
+            "relation": "预告的“另一点”就是这句专家观点。"
+          },
+          {
+            "contextSide": "So I turned my attention to my kids",
+            "optionSide": "Children",
+            "relation": "孩子风险大是原因，转向孩子是结果。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "空前专家给了厨房和家里两条做法，这句补上她说的另一点，也是让作者最放不下的一点；它是下一段的起因，作者因此把注意力转向自己的孩子。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "C",
+          "reason": "选项谈孩子，和第 39 题下一段 \"So I turned my attention to my kids\" 对得上，像是转向孩子的原因。但空前 \"Another point Woodruff made\" 要的是专家说的话，选项却是作者自己的心愿。放进第 40 题也接不上：空前讲 \"Sheets and blankets\" 要紧，要的是换床品的动作。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:40": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-04-eighth:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "Sheets and blankets",
+        "the fibers",
+        "turned my attention to my kids",
+        "my children growing up"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:6",
+        "beforeQuote": "So I turned my attention to my kids. Sheets and blankets matter because we breathe so close to the fibers for so many hours.",
+        "afterQuote": "What worried me was my children growing up in a world where all the objects around them seem bound to hurt them."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "sons’",
+          "signalSide": "option",
+          "targetText": "Sheets and blankets",
+          "relation": "sons’ 后面省去了名词，省掉的正是空前的 Sheets and blankets。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "Sheets and blankets",
+          "signalSide": "context-before",
+          "targetText": "sons’",
+          "relation": "空前刚提到的床品，就是所有格 sons’ 所指的东西。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "natural alternatives",
+          "signalSide": "option",
+          "targetText": "the fibers",
+          "relation": "换成天然材质，针对的是空前贴着呼吸的纤维。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "my kids",
+          "signalSide": "context-before",
+          "targetText": "sons’",
+          "relation": "作者的孩子就是选项里的儿子们。"
+        }
+      ],
+      "lock": [
+        "sons’",
+        "Sheets and blankets"
+      ],
+      "find": {
+        "text": "先看空前 \"Sheets and blankets matter\"：D 的 \"sons’\" 后面省掉了名词，补回去正是床单和毯子；其他选项都接不住这个所有格。",
+        "quotes": [
+          "Sheets and blankets matter",
+          "sons’"
+        ]
+      },
+      "explain": "空前说床品要紧，因为人要贴着纤维呼吸好几个钟头，这句写作者为孩子动手换掉；空后再说出背后的担忧：孩子周围的东西似乎都会伤害他们。",
+      "distractors": [
+        {
+          "label": "E",
+          "text": "E 的 \"Children\" 能呼应空后 \"my children\"，但空前刚说床品要紧，这里要的是换床品的动作，E 只泛谈风险。",
+          "quotes": [
+            "Children",
+            "my children"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Sheets and blankets",
+            "optionSide": "my sons’",
+            "relation": "所有格后省去的名词就是床品。"
+          },
+          {
+            "contextSide": "we breathe so close to the fibers",
+            "optionSide": "natural alternatives",
+            "relation": "换成天然材质，正是针对贴身纤维的担心。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "空前说床品要紧，因为人要贴着纤维呼吸好几个钟头，这句写作者为孩子动手换掉；空后再说出背后的担忧：孩子周围的东西似乎都会伤害他们。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "E",
+          "reason": "E 的 \"Children\" 能呼应空后 \"my children\"，但空前刚说床品要紧，这里要的是换床品的动作，E 只泛谈风险。"
+        }
+      ]
+    }
+  }
+}

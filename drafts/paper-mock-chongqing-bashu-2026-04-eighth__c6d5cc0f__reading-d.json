@@ -1,0 +1,828 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d": {
+      "overview": "文章质疑“微小而持续的改变带来进步”这一常见看法，借伦敦出租车司机的大脑研究和“心流”状态说明，短期的高强度投入才是推动真正转变的催化剂。",
+      "fullTranslationZh": "又是一个周日傍晚，你在回顾这一周在五个不同目标上的进展，却没有哪一个真正有起色。你锻炼了两次，读了那本商业书的 20 页，和家人共度了美好时光，还坚持了冥想练习。按效率专家的说法，你做的一切都对。那为什么有意义的改变感觉这么难实现呢？\n公认的看法告诉我们，进步来自日积月累的微小而持续的改变。坚持自有它的作用。但转变还有一个我们很少讨论的维度：高强度效率爆发所具有的催化力量。真正关键的，正是这种更强烈、短暂的痴迷状态。\n效率专家常常提倡养成可持续的习惯，并告诫人们用力过猛的危险。但神经科学揭示了一件有意思的事：我们的大脑对强度反应强烈。\n我们的大脑可塑性很强；它们会发生变化，有时变化很大，以反映新学到的技能和知识。研究人员研究了一批正在备考的伦敦出租车司机，这项考试要求记住 2.5 万条街道。他们在这段高强度学习期前后检查这些司机的大脑时，发现了一件了不起的事：对空间导航至关重要的海马体后部在实际体积上变大了。\n这一发现指向人类神经科学中一条更普遍的原则：转变往往需要跨越适度努力根本达不到的强度水平。在大脑层面，高强度学习与我们更熟悉的缓慢、持续的进步大不相同。研究发现，在高度专注的时期，我们的大脑会出现短暂性额叶功能低下。主要负责自我监控的前额叶皮层往往会安静下来，这与“心流状态”中常见的情形相似——在心流状态下，自我与任务之间的界限消失了。\n我们大多数人都生活在维持模式中。我们做的足以不退步，却很少足以真正前进。也许是时候不再为偶尔的痴迷感到内疚，而是看清它们的本来面目：它们是让我们的稳步进步变得有意义的催化剂。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+          "sourceText": "The prefrontal cortex (前额叶皮层), largely responsible for self-monitoring, tends to quiet down, mirroring what is often seen in “flow states,” where the boundaries between self and task dissolve.",
+          "displayText": "The prefrontal cortex (前额叶皮层), largely responsible for self-monitoring, tends to quiet down, mirroring what is often seen in “flow states,” where the boundaries between self and task dissolve.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:34"
+          ],
+          "translationZh": "主要负责自我监控的前额叶皮层往往会安静下来，这与“心流状态”中常见的情形相似——在心流状态下，自我与任务之间的界限消失了。",
+          "analysisZh": "主干是 The prefrontal cortex tends to quiet down（前额叶皮层往往会安静下来）。两个逗号之间的 largely responsible for self-monitoring 是形容词短语，补充说明前额叶的职能。mirroring ... 是现在分词短语，说明这种安静和什么相似，它的宾语是 what 引导的从句 what is often seen in “flow states”。where 引导非限制性定语从句，修饰 flow states，说明心流里自我与任务的界限消失。第 34 题的答案就在这个 where 从句里。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 21,
+              "quote": "The prefrontal cortex"
+            },
+            {
+              "start": 72,
+              "end": 91,
+              "quote": "tends to quiet down"
+            },
+            {
+              "start": 140,
+              "end": 191,
+              "quote": "where the boundaries between self and task dissolve"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+          "sourceText": "This finding points to a broader principle in human neuroscience: Transformation often requires crossing intensity levels that moderate effort simply can’t reach.",
+          "displayText": "This finding points to a broader principle in human neuroscience: Transformation often requires crossing intensity levels that moderate effort simply can’t reach.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:35"
+          ],
+          "translationZh": "这一发现指向人类神经科学中一条更普遍的原则：转变往往需要跨越适度努力根本达不到的强度水平。",
+          "analysisZh": "冒号前的主干是 This finding points to a broader principle，This finding 指出租车司机海马体变大的发现。冒号后具体说明这条原则：主干 Transformation often requires crossing intensity levels，require 后接动名词 crossing 作宾语。that moderate effort simply can’t reach 是定语从句，修饰 intensity levels，that 在从句里作 reach 的宾语。这句把实例上升为全文观点：适度努力够不到的强度才能带来转变。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 42,
+              "quote": "This finding points to a broader principle"
+            },
+            {
+              "start": 87,
+              "end": 121,
+              "quote": "requires crossing intensity levels"
+            },
+            {
+              "start": 122,
+              "end": 161,
+              "quote": "that moderate effort simply can’t reach"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1"
+              ],
+              "start": 0,
+              "end": 117,
+              "quote": "又是一个周日傍晚，你在回顾这一周在五个不同目标上的进展，却没有哪一个真正有起色。你锻炼了两次，读了那本商业书的 20 页，和家人共度了美好时光，还坚持了冥想练习。按效率专家的说法，你做的一切都对。那为什么有意义的改变感觉这么难实现呢？"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2"
+              ],
+              "start": 118,
+              "end": 210,
+              "quote": "公认的看法告诉我们，进步来自日积月累的微小而持续的改变。坚持自有它的作用。但转变还有一个我们很少讨论的维度：高强度效率爆发所具有的催化力量。真正关键的，正是这种更强烈、短暂的痴迷状态。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:3"
+              ],
+              "start": 211,
+              "end": 270,
+              "quote": "效率专家常常提倡养成可持续的习惯，并告诫人们用力过猛的危险。但神经科学揭示了一件有意思的事：我们的大脑对强度反应强烈。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4"
+              ],
+              "start": 271,
+              "end": 410,
+              "quote": "我们的大脑可塑性很强；它们会发生变化，有时变化很大，以反映新学到的技能和知识。研究人员研究了一批正在备考的伦敦出租车司机，这项考试要求记住 2.5 万条街道。他们在这段高强度学习期前后检查这些司机的大脑时，发现了一件了不起的事：对空间导航至关重要的海马体后部在实际体积上变大了。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5"
+              ],
+              "start": 411,
+              "end": 580,
+              "quote": "这一发现指向人类神经科学中一条更普遍的原则：转变往往需要跨越适度努力根本达不到的强度水平。在大脑层面，高强度学习与我们更熟悉的缓慢、持续的进步大不相同。研究发现，在高度专注的时期，我们的大脑会出现短暂性额叶功能低下。主要负责自我监控的前额叶皮层往往会安静下来，这与“心流状态”中常见的情形相似——在心流状态下，自我与任务之间的界限消失了。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:6"
+              ],
+              "start": 581,
+              "end": 668,
+              "quote": "我们大多数人都生活在维持模式中。我们做的足以不退步，却很少足以真正前进。也许是时候不再为偶尔的痴迷感到内疚，而是看清它们的本来面目：它们是让我们的稳步进步变得有意义的催化剂。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+                "start": 0,
+                "end": 130,
+                "quote": "It’s Sunday evening, and you’re reviewing another week of progress on five different goals without truly moving the needle on any."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+                "start": 131,
+                "end": 264,
+                "quote": "You worked out twice, read 20 pages of that business book, spent quality time with family, and kept up with your meditation practice."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+                "start": 334,
+                "end": 393,
+                "quote": "So why does meaningful change feel so difficult to achieve?"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+                "start": 9,
+                "end": 39,
+                "quote": "你在回顾这一周在五个不同目标上的进展，却没有哪一个真正有起色"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+                "start": 40,
+                "end": 80,
+                "quote": "你锻炼了两次，读了那本商业书的 20 页，和家人共度了美好时光，还坚持了冥想练习"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+                "start": 98,
+                "end": 117,
+                "quote": "那为什么有意义的改变感觉这么难实现呢？"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+                "start": 0,
+                "end": 125,
+                "quote": "Our brains are highly malleable; they change, sometimes in dramatic ways, to reflect new acquisition of skills and knowledge."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+                "start": 364,
+                "end": 443,
+                "quote": "The posterior hippocampus, crucial for spatial navigation, physically enlarges."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+                "start": 0,
+                "end": 39,
+                "quote": "我们的大脑可塑性很强；它们会发生变化，有时变化很大，以反映新学到的技能和知识。"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+                "start": 114,
+                "end": 138,
+                "quote": "对空间导航至关重要的海马体后部在实际体积上变大了"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+                "start": 384,
+                "end": 576,
+                "quote": "The prefrontal cortex (前额叶皮层), largely responsible for self-monitoring, tends to quiet down, mirroring what is often seen in “flow states,” where the boundaries between self and task dissolve."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+                "start": 286,
+                "end": 383,
+                "quote": "Research finds that during periods of intense focus, our brains exhibit transient hypofrontality."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+                "start": 108,
+                "end": 169,
+                "quote": "主要负责自我监控的前额叶皮层往往会安静下来，这与“心流状态”中常见的情形相似——在心流状态下，自我与任务之间的界限消失了。"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+                "start": 76,
+                "end": 108,
+                "quote": "研究发现，在高度专注的时期，我们的大脑会出现短暂性额叶功能低下。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+                "start": 252,
+                "end": 316,
+                "quote": "It’s this more intense, temporary mode of obsession that is key."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+                "start": 0,
+                "end": 162,
+                "quote": "This finding points to a broader principle in human neuroscience: Transformation often requires crossing intensity levels that moderate effort simply can’t reach."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:6",
+                "start": 222,
+                "end": 276,
+                "quote": "the catalysts that make our steady progress meaningful"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+                "start": 70,
+                "end": 92,
+                "quote": "真正关键的，正是这种更强烈、短暂的痴迷状态。"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+                "start": 22,
+                "end": 44,
+                "quote": "转变往往需要跨越适度努力根本达不到的强度水平"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:6",
+                "start": 66,
+                "end": 86,
+                "quote": "它们是让我们的稳步进步变得有意义的催化剂"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:34"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+                "start": 384,
+                "end": 576,
+                "quote": "The prefrontal cortex (前额叶皮层), largely responsible for self-monitoring, tends to quiet down, mirroring what is often seen in “flow states,” where the boundaries between self and task dissolve."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+                "start": 108,
+                "end": 169,
+                "quote": "主要负责自我监控的前额叶皮层往往会安静下来，这与“心流状态”中常见的情形相似——在心流状态下，自我与任务之间的界限消失了。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:35"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+                "start": 0,
+                "end": 162,
+                "quote": "This finding points to a broader principle in human neuroscience: Transformation often requires crossing intensity levels that moderate effort simply can’t reach."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+                "start": 0,
+                "end": 45,
+                "quote": "这一发现指向人类神经科学中一条更普遍的原则：转变往往需要跨越适度努力根本达不到的强度水平。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先用一周几个目标齐头并进却无突破的场景发问，再挑战“持续小改变”的主流看法，提出高强度投入的催化作用；接着用出租车司机研究和心流状态从神经科学上论证，最后呼吁正视偶尔的痴迷。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+            "summary": "周末回顾时发现几个目标都在做，却没有一个真正推进，由此发问",
+            "function": "用生活场景引出问题"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+            "summary": "主流看法重视持续的小改变，作者提出短期的强烈投入才是关键",
+            "function": "摆出常见看法，提出本文观点"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:3",
+            "summary": "专家劝人别用力过猛，神经科学却发现大脑对强度反应强烈",
+            "function": "用转折引出科学依据"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+            "summary": "大脑可塑性强，伦敦出租车司机高强度备考后海马体后部变大",
+            "function": "举研究实例，证明高强度学习能改变大脑"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+            "summary": "转变常需跨过适度努力达不到的强度，高度专注时大脑进入类似心流的状态",
+            "function": "由实例上升到原则，说明高强度学习的特点"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:6",
+            "summary": "多数人只求不退步，作者呼吁把偶尔的痴迷看作进步的催化剂",
+            "function": "总结全文，回应开头的问题"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:32": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "读懂开头场景里“做了很多却没起色”的对照，推断作者借它要说明什么。",
+      "stemTranslationZh": "第一段描述的场景说明了什么？",
+      "locateBy": "passage",
+      "locateFindZh": "读 [[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1]] 一周做了哪些事，再对照结尾的问句",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "不切实际的目标会导致失败。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The goals in the scene are unrealistic.",
+            "explanation": "场景里的目标是锻炼、读书、陪家人这些日常小事，作者还说你“一切都做对了”（doing everything right），没说目标定得不切实际，也没说失败。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "接连失败可能使人沮丧。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "It’s Sunday evening, and you’re reviewing another week of progress on five different goals without truly moving the needle on any.",
+            "sourceHighlight": "without truly moving the needle",
+            "optionHighlight": "Constant failures",
+            "explanation": "原文说的是每个目标都有进展（progress），只是没有真正起色（without truly moving the needle），谈不上接连失败；场景引出的是“改变为何这么难”，不是挫败感。",
+            "optionText": "Constant failures may cause frustration."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+              "quote": "It’s Sunday evening, and you’re reviewing another week of progress on five different goals without truly moving the needle on any.",
+              "anchor": "有进展却没起色"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "同时做多件事不能提高效率。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "productivity",
+            "optionText": "productivity",
+            "matchType": "exact",
+            "relationNote": "[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1|You’re doing everything right]]里的 productivity 是“效率专家”的身份，作者借他们的标准说你都做对了；五个目标（five different goals）同时推进看着像一心多用，但场景比的是坚持小进步和真正的改变，没谈效率高不高。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+              "quote": "You’re doing everything right according to the productivity experts.",
+              "anchor": "按效率专家的标准都做对了"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "持续的努力未必带来真正的进步。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+              "quote": "It’s Sunday evening, and you’re reviewing another week of progress on five different goals without truly moving the needle on any.",
+              "anchor": "几个目标都没真正起色"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+              "quote": "You worked out twice, read 20 pages of that business book, spent quality time with family, and kept up with your meditation practice.",
+              "anchor": "样样都在坚持"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+              "quote": "So why does meaningful change feel so difficult to achieve?",
+              "anchor": "改变为何这么难"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Sustained effort may not yield real progress",
+          "sourceRole": "correctOption",
+          "targetText": "without truly moving the needle on any",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1",
+          "relationType": "paraphrase",
+          "note": "选项的“持续努力”（Sustained effort）就是[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1|You worked out twice]]列出的锻炼、读书、陪家人、坚持冥想，而且样样按专家说的做对了；“未必带来真正进步”对应[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:1|without truly moving the needle]]的“哪个都没真正起色”。场景要说明的正是坚持了也未必有突破，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:33": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "借分号后的解释和出租车司机的例子，推断 malleable 在句中的意思。",
+      "stemTranslationZh": "第四段画线词 malleable 的意思最可能是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看分号后怎么解释",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "可修复的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "malleable means repairable",
+            "explanation": "放进去就成了“我们的大脑是可修复的，会随新学的技能和知识而改变”；分号后讲的是学东西带来的变化，原文没提大脑受损或修复。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "适应性强的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+              "quote": "Our brains are highly malleable; they change, sometimes in dramatic ways, to reflect new acquisition of skills and knowledge.",
+              "anchor": "大脑会随新技能而改变"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+              "quote": "The posterior hippocampus, crucial for spatial navigation, physically enlarges.",
+              "anchor": "海马体后部变大"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "脆弱的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "malleable means delicate",
+            "explanation": "放进去就成了“大脑很脆弱，会随新学的技能和知识而改变”；可后文说的是高强度学习让海马体变大，是长进，不是容易受损。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "善于分析的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "malleable means analytical",
+            "explanation": "放进去就成了“大脑善于分析，会改变以反映新学的技能”；分号后讲的是大脑本身会变，不是它分析问题的能力。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "malleable",
+          "sourceRole": "stem",
+          "targetText": "Our brains are highly malleable; they change, sometimes in dramatic ways, to reflect new acquisition of skills and knowledge.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+          "relationType": "locationCue",
+          "answerText": "they change, sometimes in dramatic ways, to reflect new acquisition of skills and knowledge",
+          "note": "题干 malleable 原词出现在原文。"
+        },
+        {
+          "sourceText": "Adaptable",
+          "sourceRole": "correctOption",
+          "targetText": "they change, sometimes in dramatic ways, to reflect new acquisition of skills and knowledge",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+          "relationType": "paraphrase",
+          "note": "分号后紧接着解释：大脑会变（they change），以反映新学到的技能和知识，所以 malleable 必须是“能随新情况改变的”。放回去：我们的大脑适应性很强，会随新学的技能和知识而改变，有时变化很大。后文出租车司机的海马体变大（physically enlarges）也印证了这一点，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:34": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出“短暂性额叶功能低下”时大脑和人的状态。",
+      "stemTranslationZh": "在“短暂性额叶功能低下”期间会发生什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看大脑怎么变",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "你放松了警惕。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "largely responsible for self-monitoring, tends to quiet down",
+            "sourceEntity": "self-monitoring",
+            "optionEntity": "your guard",
+            "explanation": "安静下来的是负责自我监控（self-monitoring）的前额叶，意思是不再分心盯着自己，全神投入任务；“放松警惕”说的是对外界不设防，原文没这层意思。",
+            "optionText": "You let down your guard."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+              "quote": "The prefrontal cortex (前额叶皮层), largely responsible for self-monitoring, tends to quiet down, mirroring what is often seen in “flow states,” where the boundaries between self and task dissolve.",
+              "anchor": "自我监控的部分安静下来"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "你进行更多的自我调控。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "The prefrontal cortex (前额叶皮层), largely responsible for self-monitoring, tends to quiet down, mirroring what is often seen in “flow states,” where the boundaries between self and task dissolve.",
+            "sourceHighlight": "tends to quiet down",
+            "optionHighlight": "more self-regulation",
+            "explanation": "管自我监控（self-monitoring）的前额叶这时是安静下来（quiet down），自我调控变弱，而不是更强。",
+            "optionText": "You exercise more self-regulation."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+              "quote": "The prefrontal cortex (前额叶皮层), largely responsible for self-monitoring, tends to quiet down, mirroring what is often seen in “flow states,” where the boundaries between self and task dissolve.",
+              "anchor": "前额叶安静下来"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "你感到与任务融为一体。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+              "quote": "The prefrontal cortex (前额叶皮层), largely responsible for self-monitoring, tends to quiet down, mirroring what is often seen in “flow states,” where the boundaries between self and task dissolve.",
+              "anchor": "自我与任务的界限消失"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+              "quote": "Research finds that during periods of intense focus, our brains exhibit transient hypofrontality.",
+              "anchor": "高度专注时出现这一状态"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "你处于困惑状态。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "You experience a state of confusion.",
+            "explanation": "原文把这种状态比作心流（flow states），是高度专注（intense focus）时的投入，没说人会糊涂、困惑。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "transient hypofrontality",
+          "sourceRole": "stem",
+          "targetText": "Research finds that during periods of intense focus, our brains exhibit transient hypofrontality.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+          "relationType": "locationCue",
+          "answerText": "where the boundaries between self and task dissolve",
+          "bridgeZh": "接着解释这一状态：前额叶安静下来，情形如同心流",
+          "note": "题干 transient hypofrontality 原词出现在原文。"
+        },
+        {
+          "sourceText": "feel at one with the task",
+          "sourceRole": "correctOption",
+          "targetText": "the boundaries between self and task dissolve",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+          "relationType": "paraphrase",
+          "note": "选项的“与任务融为一体”（at one with the task）就是原文“自我与任务之间的界限消失”（boundaries … dissolve），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:35": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "把握作者拿高强度投入和稳定习惯作对比的主线，选出概括全文的标题。",
+      "stemTranslationZh": "哪一项适合作本文的标题？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2]] 作者对主流看法的 But 转折看起，再看后文各段怎样支撑",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为何高度专注胜过稳定的习惯",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+              "quote": "It’s this more intense, temporary mode of obsession that is key.",
+              "anchor": "关键是强烈、短暂的投入"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5",
+              "quote": "This finding points to a broader principle in human neuroscience: Transformation often requires crossing intensity levels that moderate effort simply can’t reach.",
+              "anchor": "适度努力达不到的强度"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:6",
+              "quote": "the catalysts that make our steady progress meaningful",
+              "anchor": "痴迷是进步的催化剂"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "转变的关键：坚持",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "It’s this more intense, temporary mode of obsession that is key.",
+            "sourceHighlight": "intense, temporary mode of obsession",
+            "optionHighlight": "Consistency",
+            "explanation": "作者承认坚持有用（Consistency has its place），但随即用 But 说关键是短期的强烈投入（intense, temporary mode）；把坚持说成关键，正是作者要反驳的主流看法。",
+            "optionText": "The Key to Transformation: Consistency"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+              "quote": "Consistency has its place.",
+              "anchor": "坚持自有作用"
+            },
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+              "quote": "It’s this more intense, temporary mode of obsession that is key.",
+              "anchor": "关键是强烈投入"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "改变习惯如何带来成长",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "sustainable habits",
+            "optionText": "Habits",
+            "matchType": "exact",
+            "relationNote": "habits 出自[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:3|Productivity experts often advocate]]，是效率专家提倡的可持续习惯，作者对它有保留；全文讲的是阶段性的高强度投入，不是怎样改习惯。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:3",
+              "quote": "Productivity experts often advocate sustainable habits and warn against the dangers of going too hard.",
+              "anchor": "专家提倡的习惯"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "维持模式：一个常见的效率陷阱",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "maintenance mode",
+            "optionText": "Maintenance Mode",
+            "matchType": "exact",
+            "relationNote": "maintenance mode 只在[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:6|Most of us live in maintenance mode]]出现，是作者收尾时对多数人现状的概括；全文重点是高强度投入为何能带来转变，这个标题只抓住了结尾一角。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:6",
+              "quote": "Most of us live in maintenance mode.",
+              "anchor": "多数人处在维持模式"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Why Intense Focus Beats Steady Habits",
+          "sourceRole": "correctOption",
+          "targetText": "It’s this more intense, temporary mode of obsession that is key.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2",
+          "relationType": "paraphrase",
+          "note": "几段都拿高强度投入和稳定的小习惯作比较：[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:2]]用 But 提出关键是短期的强烈投入，[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4]]和[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:5]]用研究说明适度努力够不到这种强度，[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:6]]劝人别再为偶尔的痴迷内疚。标题里的高度专注（Intense Focus）和稳定习惯（Steady Habits）正是比较的两边，Why 点出全文在讲原因，选 A。"
+        }
+      ]
+    }
+  }
+}

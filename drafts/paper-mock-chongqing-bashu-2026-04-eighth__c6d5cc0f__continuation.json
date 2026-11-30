@@ -1,0 +1,194 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: As the bittern took off, Corinne and Ashley watched in awe. It flapped slowly over the wetland and disappeared beyond the reeds. For a moment, neither girl said a word. Then Corinne remembered what Ashley had just told her. The sighting was not only Ashley’s. She played back her recording, and the deep call filled the air again. Ashley’s eyes lit up. “Your sound and my picture,” she said. “Together they tell the whole story.” Corinne smiled. Instead of fighting over points, she suggested that they share the sighting with both classes as one team. Ashley nodded at once, and they began to plan what to say.\n\nParagraph 2: When Wednesday’s video chat began, both girls were ready to give the special presentation. Corinne pressed play first, and the strange call came through the speakers. Then Ashley stretched up her neck and copied the bird, just as she had done in the park, and both classes burst out laughing. Next, she showed her clear photo and explained how the bird hid in the tall grass. Corinne added that they had found it only because they worked together. When the chat ended, nobody asked which side should get the points. Instead, several students wanted to visit Fielder Park. Corinne looked at Ashley on the screen and gave her a thumbs-up. This time, she didn’t chew her lip.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写要动笔的是城市队的 Corinne 和郊区队的 Ashley：两人在比赛里是对手，却在公园里一起找到了麻鳽。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第三人称，跟着 Corinne 的眼睛和心思走，一般过去时；句子短，一个动作接一个动作；人物的话不多，只有几句短的直接引语（约占全文一成），心情多靠动作写出来。续写照样用过去时、从 Corinne 这边看，只留一两句短对话。",
+          "evidence": [
+            "Corinne chewed her lip.",
+            "Great. More points for the Burb Birders."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在 Corinne 咬着嘴唇，觉得又给郊区队送了分：看得清的照片是 Ashley 拍的，她手里只有一段录音和一张模糊的照片。续写要解决她怎样放下这口气，和对手一起把这次发现讲给两个班。",
+          "evidence": [
+            "showing the clear picture she’d captured"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "Corinne",
+          "role": "Wheatley Middle 的学生，城市队（City Birders）成员",
+          "lines": [
+            {
+              "label": "想要",
+              "text": "对比赛很上心，想替城市队多拿分。",
+              "evidence": "Corinne was one of the few students still excited about the contest"
+            },
+            {
+              "label": "表现",
+              "text": "听叫声就认出麻鳽，第一时间录下了声音。",
+              "evidence": "Corinne recorded the bird’s distinctive call"
+            },
+            {
+              "label": "此刻",
+              "text": "照片被对手拍到，觉得又让对方得分，心里不是滋味。",
+              "evidence": "Corinne chewed her lip."
+            }
+          ]
+        },
+        {
+          "name": "Ashley",
+          "role": "郊区队（Burb Birders）学生，两周前在鸟鸣比赛中输给过 Corinne",
+          "lines": [
+            {
+              "label": "性格",
+              "text": "大方，会主动打破尴尬。",
+              "evidence": "As if to break it, Ashley stretched up her neck and mimicked (模仿) the American bittern."
+            },
+            {
+              "label": "表现",
+              "text": "拍到清晰照片后，主动把功劳分给 Corinne。",
+              "evidence": "“I wouldn’t have known where to look without you.”"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "Corinne recorded the bird’s distinctive call",
+          "use": "第 1 段 Corinne 回放这段录音，两人发现声音加照片才是完整的记录；第 2 段视频会上先播这段叫声。"
+        },
+        {
+          "sourceQuote": "Ashley stretched up her neck and mimicked (模仿) the American bittern",
+          "use": "第 2 段 Ashley 在视频会上再学一次鸟叫，逗笑两个班，也回应两人在公园里化解尴尬的那一刻。"
+        },
+        {
+          "sourceQuote": "Corinne chewed her lip.",
+          "use": "第 2 段结尾写她这次没有咬嘴唇，用同一个动作的变化说明她已经放下输赢。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "Corinne 想起 Ashley 分给她的功劳，回放录音后两人发现声音和照片缺一不可，于是决定一起汇报；周三两人用叫声、学鸟叫和照片完成展示，大家关心的不再是分数。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "从两人目送麻鳽飞走写起，本段结束前要让两人决定一起做这次汇报：第二段首句说 both girls 已经准备好 the special presentation，合作的决定和准备必须在第一段落定。",
+          "draft": "麻鳽飞走后两人沉默片刻；Corinne 想起 Ashley 刚才的话，回放录音；Ashley 说声音加照片才完整；Corinne 提议两队一起分享这次发现，Ashley 马上答应，两人开始商量汇报讲什么。",
+          "bridgeQuote": "both girls were ready to give the special presentation",
+          "bridge": "两个对手为什么会一起准备同一场汇报？这场汇报“特别”在哪里？"
+        },
+        {
+          "paragraph": 2,
+          "must": "从视频会开始写两人怎样汇报、大家有什么反应，并收住原文 Corinne 计较分数的那口气。",
+          "draft": "Corinne 先播叫声，Ashley 再学鸟叫逗笑两个班，接着展示照片、讲鸟怎样藏在草里；Corinne 说是两人合作才找到它；会后同学们想去公园，没人再问分数，Corinne 向屏幕里的 Ashley 竖起大拇指，这次没有咬嘴唇。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: As the bittern took off, Corinne and Ashley watched in awe. It flapped slowly over the wetland and disappeared beyond the reeds. For a moment, neither girl said a word. Then Corinne remembered what Ashley had just told her. The sighting was not only Ashley’s. She played back her recording, and the deep call filled the air again. Ashley’s eyes lit up. “Your sound and my picture,” she said. “Together they tell the whole story.” Corinne smiled. Instead of fighting over points, she suggested that they share the sighting with both classes as one team. Ashley nodded at once, and they began to plan what to say.\n\nParagraph 2: When Wednesday’s video chat began, both girls were ready to give the special presentation. Corinne pressed play first, and the strange call came through the speakers. Then Ashley stretched up her neck and copied the bird, just as she had done in the park, and both classes burst out laughing. Next, she showed her clear photo and explained how the bird hid in the tall grass. Corinne added that they had found it only because they worked together. When the chat ended, nobody asked which side should get the points. Instead, several students wanted to visit Fielder Park. Corinne looked at Ashley on the screen and gave her a thumbs-up. This time, she didn’t chew her lip.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "写 Corinne 的转变：从计较分数到主动提出合作，为第二段的共同汇报铺好路。",
+          "items": [
+            {
+              "quote": "For a moment, neither girl said a word.",
+              "explain": "先停一拍：鸟飞走后的安静既接住段首句的 in awe，也给 Corinne 留出想通的时间，转变不至于太突然。"
+            },
+            {
+              "quote": "Then Corinne remembered what Ashley had just told her. The sighting was not only Ashley’s.",
+              "explain": "转变由一件事触发：Ashley 刚说过没有 Corinne 就不知道往哪看。Corinne 想起这句话，才意识到发现是两个人的，因果不跳步。"
+            },
+            {
+              "quote": "“Your sound and my picture,” she said. “Together they tell the whole story.”",
+              "explain": "整段只用这一处直接引语，放在关系改变的地方；它把原文的录音和照片两件物品连起来，说明合作的理由。"
+            },
+            {
+              "quote": "Instead of fighting over points, she suggested that they share the sighting with both classes as one team.",
+              "explain": "用转述写出提议，和原文少对话的写法一致；Instead of fighting over points 直接回应原文结尾的 More points for the Burb Birders。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "写汇报怎样进行、效果如何，并用一个具体动作收住原文的问题。",
+          "items": [
+            {
+              "quote": "Then Ashley stretched up her neck and copied the bird, just as she had done in the park",
+              "explain": "借回原文 Ashley 学鸟叫的细节，just as she had done 点明这是第二次，读者会想起两人在公园里化解尴尬的那一刻。"
+            },
+            {
+              "quote": "Corinne added that they had found it only because they worked together.",
+              "explain": "汇报里两人各有分工：Ashley 讲照片，Corinne 讲是怎么找到的。这句用转述，把“合作”说进了汇报内容。"
+            },
+            {
+              "quote": "When the chat ended, nobody asked which side should get the points.",
+              "explain": "从旁观者的反应写结果，不用作者出来讲道理；原文的分数之争在这里自然淡出。"
+            },
+            {
+              "quote": "This time, she didn’t chew her lip.",
+              "explain": "结尾回收原文 Corinne chewed her lip 这个动作：同一个动作这次没有出现，就说明她已经放下了输赢，不必再加一句口号。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "neither girl said a word",
+          "function": "用沉默写出看呆的状态，接在 watched in awe 后面，比直接说“她们很震撼”更有画面。"
+        },
+        {
+          "expression": "Ashley’s eyes lit up",
+          "function": "用一个看得见的表情写出 Ashley 想到好主意时的兴奋，引出下面那句关键的话。"
+        },
+        {
+          "expression": "both classes burst out laughing",
+          "function": "写观众的集体反应，说明汇报成功，也让两个对立的班第一次一起笑。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第一段就写视频会和汇报现场",
+          "why": "第二段首句才说视频会开始，第一段只能写到两人决定合作、开始准备为止，提前写汇报会和段首句撞车。"
+        },
+        {
+          "pitfall": "让 Corinne 独自汇报，或把照片当成自己的功劳",
+          "why": "第二段首句写的是 both girls 一起准备 the special presentation；独占功劳也和 Ashley 那句分功劳的话对不上。"
+        },
+        {
+          "pitfall": "结尾喊“友谊比输赢更重要”这类口号",
+          "why": "原文留下的问题落在分数和照片上，用不再咬嘴唇、竖大拇指这样的具体动作收住，比贴一句道理更可信。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: As the bittern took off, Corinne and Ashley watched in awe. The bird rose on slow, heavy wingbeats, its streaked brown body suddenly easy to see against the sky, before it sank beyond the reeds. For a long moment, neither of them spoke. Corinne glanced at Ashley’s camera, then at her own phone. Ashley had given her credit for finding the bird, and the reverse was true, too. Without that photo, her recording was just a strange noise. She pressed play, and the deep uh wonka-chonk echoed across the wetland again. Ashley grinned. “Your call and my picture,” she said. “Put them together, and nobody can doubt it.” Corinne suggested that they present the sighting together, a City Birder and a Burb Birder side by side. Ashley agreed on the spot, and they sketched out their plan until the light began to fade.\n\nParagraph 2: When Wednesday’s video chat began, both girls were ready to give the special presentation. Corinne turned up the volume and let the bittern’s call fill both classrooms. Puzzled faces leaned toward the cameras, and someone asked whether it was a broken pipe. Right on cue, Ashley stretched up her neck and gave her own version of the call, and both screens filled with laughter. Then Ashley shared her photo and pointed out how the bird’s streaks matched the grass perfectly. Corinne explained that her ears had found the bird, but only Ashley’s camera could prove it was there. By the end, the chat was buzzing with questions about Fielder Park, and no one seemed to care which side was ahead. As the screen went dark, a message from Ashley popped up on Corinne’s phone: “Same park, Saturday morning?” This time, Corinne didn’t chew her lip. She typed back right away: “See you there.”",
+      "beyondStandard": [
+        {
+          "quote": "The bird rose on slow, heavy wingbeats, its streaked brown body suddenly easy to see against the sky",
+          "explain": "飞起来的麻鳽反而看得清了，和原文“伪装让它几乎认不出”形成对照；独立主格结构把动作和外形写进一句，比标准版更具体。"
+        },
+        {
+          "quote": "Without that photo, her recording was just a strange noise.",
+          "explain": "标准版只说发现不只是 Ashley 的，提高版再反过来想一层：没有照片，录音也说明不了什么。合作的理由更站得住。"
+        },
+        {
+          "quote": "This time, Corinne didn’t chew her lip. She typed back right away: “See you there.”",
+          "explain": "同样回收咬嘴唇的动作，再加一条约下次观鸟的短信回复，把两人的关系往前推了一步，结尾落在一个具体行动上。"
+        }
+      ]
+    }
+  }
+}

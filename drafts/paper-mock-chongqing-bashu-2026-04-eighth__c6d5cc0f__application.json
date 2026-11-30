@@ -1,0 +1,144 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Chris,\n\nHow have you been? Our school has just launched a series of “Art and Science” electives, and I’ve chosen one called The Physics of Music.\n\nThe course explores the science behind sound, such as why a longer string gives a lower note. What makes it special is that we learn by doing. Last week, my group built a guitar from a shoebox and rubber bands, and it really played a tune!\n\nThis course has changed the way I see physics. Formulas that once seemed dull now make sense, because I can actually hear them. I’ve also found that science and art are closer than I thought.\n\nDoes your school offer anything like this? I’d love to hear about it.\n\nYours,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "写给英国朋友的电子邮件，沿用题面给出的称呼 Dear Chris 和落款 Yours, Li Hua",
+        "personTense": "用第一人称；介绍课程用一般现在时，讲课堂经历用一般过去时，谈收获用现在完成时",
+        "readerTone": "写给外国同龄朋友，语气亲切自然，可以带一点兴奋",
+        "goal": "让 Chris 知道我选了哪门融合课、学什么、特别在哪，以及我的感受"
+      },
+      "taskRequires": [
+        "介绍所选课程的内容与特点",
+        "谈自己学这门课的感想"
+      ],
+      "thisEssayChooses": "选“音乐中的物理”这门课：内容用“弦越长音越低”举例，特点落在“边做边学”，用小组拿鞋盒和橡皮筋做吉他的经历作证；感想写自己对物理看法的改变，并发现科学和艺术离得不远；结尾问 Chris 的学校有没有类似课程。"
+    },
+    "standard": {
+      "essay": "Dear Chris,\n\nHow have you been? Our school has just launched a series of “Art and Science” electives, and I’ve chosen one called The Physics of Music.\n\nThe course explores the science behind sound, such as why a longer string gives a lower note. What makes it special is that we learn by doing. Last week, my group built a guitar from a shoebox and rubber bands, and it really played a tune!\n\nThis course has changed the way I see physics. Formulas that once seemed dull now make sense, because I can actually hear them. I’ve also found that science and art are closer than I thought.\n\nDoes your school offer anything like this? I’d love to hear about it.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "介绍课程内容",
+          "quote": "The course explores the science behind sound, such as why a longer string gives a lower note."
+        },
+        {
+          "point": "介绍课程特点",
+          "quote": "What makes it special is that we learn by doing."
+        },
+        {
+          "point": "谈自己的感想",
+          "quote": "This course has changed the way I see physics."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "问候后直接点题：学校开了什么课，我选了哪一门。",
+          "items": [
+            {
+              "quote": "Our school has just launched a series of “Art and Science” electives",
+              "explain": "先交代题面背景：学校新开了一系列融合课，Chris 不在中国，这一句让他知道话题从哪来。"
+            },
+            {
+              "quote": "I’ve chosen one called The Physics of Music",
+              "explain": "马上落到“我选的那一门”，课程名本身就带着艺术（音乐）和科学（物理），不用再解释为什么算融合课。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "完成第一个要点：先讲课程内容，再讲特点，并用一件课堂上的事证明特点。",
+          "items": [
+            {
+              "quote": "such as why a longer string gives a lower note",
+              "explain": "“研究声音背后的科学”太空泛，补一个外国朋友也能一下子懂的小例子，内容就具体了。"
+            },
+            {
+              "quote": "What makes it special is that we learn by doing.",
+              "explain": "用 What makes it special is… 单独点出“特点”，和前一句的“内容”分开，阅卷人一眼看到两层都写到了。"
+            },
+            {
+              "quote": "Last week, my group built a guitar from a shoebox and rubber bands, and it really played a tune!",
+              "explain": "用一次真实的小组制作证明“边做边学”，鞋盒和橡皮筋是高中生手边就有的东西，可信；感叹号带出兴奋，符合写给朋友的语气。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "完成第二个要点：写感想，说清学了这门课之后我哪里变了。",
+          "items": [
+            {
+              "quote": "This course has changed the way I see physics.",
+              "explain": "感想先落在一个具体变化上，而不是“我很喜欢”“很有意义”；现在完成时说明这种变化延续到现在。"
+            },
+            {
+              "quote": "Formulas that once seemed dull now make sense, because I can actually hear them.",
+              "explain": "once 和 now 形成前后对比，because 给出变化的原因，并和上一段做乐器的经历接上。"
+            },
+            {
+              "quote": "science and art are closer than I thought",
+              "explain": "把个人收获和“艺术与科学”这个课程主题收在一起，比较级说法简单、地道。"
+            }
+          ]
+        },
+        {
+          "paragraph": 4,
+          "role": "把话题交还给 Chris，给对方一个回信的由头。",
+          "items": [
+            {
+              "quote": "Does your school offer anything like this? I’d love to hear about it.",
+              "explain": "分享类邮件的自然收尾：问对方的情况，Chris 读完知道回信可以聊什么。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "What makes it special is that…",
+          "function": "单独点出课程“特点”，把它和课程内容分开写，要点更清楚。"
+        },
+        {
+          "expression": "has changed the way I see…",
+          "function": "写感想时落到看法的具体变化上，避免空泛的“很有收获”。"
+        },
+        {
+          "expression": "Does your school offer anything like this? I’d love to hear about it.",
+          "function": "分享近况的邮件结尾，邀请朋友回信讲他那边的情况。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Chris,\n\nHow have you been? I can’t wait to tell you about the elective I’m taking this term. It’s part of our school’s new “Art and Science” series, and it’s called The Physics of Music.\n\nThe course explores the science behind the sounds we love, for example, why a longer string produces a lower note. Instead of just taking notes, we learn by doing. Last week, my group turned a shoebox and rubber bands into a simple guitar. It sounded a bit funny, but it really played a tune, and the whole class cheered!\n\nTo be honest, I used to find physics dull, but this course has completely changed my mind. Formulas finally make sense when I can actually hear them, and I’ve come to see that science and art are closer than I had imagined.\n\nIs there a course like this at your school? I’d love to hear about it.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "介绍课程内容",
+          "quote": "The course explores the science behind the sounds we love, for example, why a longer string produces a lower note."
+        },
+        {
+          "point": "介绍课程特点",
+          "quote": "Instead of just taking notes, we learn by doing."
+        },
+        {
+          "point": "谈自己的感想",
+          "quote": "To be honest, I used to find physics dull, but this course has completely changed my mind."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "Instead of just taking notes, we learn by doing.",
+          "explain": "用 Instead of 把“只记笔记”的普通课和这门课对比，特点比标准版直接说 special 更有说服力。"
+        },
+        {
+          "quote": "It sounded a bit funny, but it really played a tune, and the whole class cheered!",
+          "explain": "承认鞋盒吉他声音有点怪，再写全班欢呼，细节更真实，也更像朋友之间聊天的口吻。"
+        },
+        {
+          "quote": "To be honest, I used to find physics dull, but this course has completely changed my mind.",
+          "explain": "先坦白自己原来觉得物理枯燥，再说被这门课改变，感想有了前后对比，比标准版更有“我”的声音。"
+        }
+      ]
+    }
+  }
+}

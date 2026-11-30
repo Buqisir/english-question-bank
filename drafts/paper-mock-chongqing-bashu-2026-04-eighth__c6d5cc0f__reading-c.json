@@ -1,0 +1,818 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c": {
+      "overview": "文章介绍一项新发现：一种种植真菌的蚂蚁不靠共生细菌，就能把巢中过多的二氧化碳迅速变成白云石，这为人类把碳变成石头、应对全球变暖提供了可能的借鉴。",
+      "fullTranslationZh": "一种蚂蚁进化出了一个了不起的办法，来应对巢内二氧化碳过多的危险，这或许能为人类如何封存温室气体、防止气候灾难提供线索。\n种植真菌的蚂蚁采集植物，用来喂养在巢穴里培育的真菌。反过来，这些真菌又是它们的主要食物来源。蚂蚁和真菌的密度很高，会导致巢内二氧化碳浓度很高。\n2020 年，威斯康星大学麦迪逊分校的 Cameron Currie 和同事发现，Acromyrmex echinatior 蚂蚁会把一种碳酸盐生物矿物融入自己的外壳。这种蚂蚁是借助与 Pseudonocardia 细菌的共生关系做到这一点的：这些细菌通过一些尚未被充分了解的化学过程，把二氧化碳转化成岩石。\n如今，该团队发现，另一种种植真菌的蚂蚁 Sericomyrmex amabilis——分布于中美洲和南美洲——不需要共生细菌也能做到这一点，成为已知第一种进化出这种能力的动物。\n值得注意的是，它们制造的矿物是白云石。白云石岩石，比如意大利多洛米蒂山脉中的那些，通常需要数百万年和复杂的地质过程才能形成。然而，这些蚂蚁却能迅速、轻松地完成这一过程，而且不需要高温，团队成员、中国浙江大学的 Hongjie Li 说。\n白云石由钙、镁和碳酸根组成。Currie 说，在实验室里合成白云石很难，因为镁不容易嵌入碳酸钙的结构，这会减慢晶体的形成。他说，为了设法克服这一难题，科学家会使用高温高压。该团队下一阶段的研究将设法弄清蚂蚁是如何做到这一点的。\n为了抵消全球变暖，科学家正在探索把大气中的二氧化碳转化为碳酸盐矿物的技术，实质上就是把碳变成石头。“这些蚂蚁是第一种被证明在进行这种过程的动物，有望成为人类相关努力的范本，前景令人兴奋，”Currie 说。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1",
+          "sourceText": "An ant species has evolved a remarkable solution to the danger of excess carbon dioxide inside their nests, which may hold clues to how humans can store greenhouse gases to prevent climate disaster.",
+          "displayText": "An ant species has evolved a remarkable solution to the danger of excess carbon dioxide inside their nests, which may hold clues to how humans can store greenhouse gases to prevent climate disaster.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:31"
+          ],
+          "translationZh": "一种蚂蚁进化出了一个了不起的办法，来应对巢内二氧化碳过多的危险，这或许能为人类如何封存温室气体、防止气候灾难提供线索。",
+          "analysisZh": "主干是 An ant species has evolved a remarkable solution（一种蚂蚁进化出了一个了不起的办法）。solution to 意为“解决……的办法”，to the danger of excess carbon dioxide inside their nests 说明办法针对的是巢内二氧化碳过多的危险。逗号后的 which 引导非限制性定语从句，它补充说明的是这个办法，而不是紧挨着的 nests；hold clues to 后接 how 引导的宾语从句，句末 to prevent climate disaster 表示封存温室气体的目的。一句话先讲发现、再讲意义，正是全文的走向。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 48,
+              "quote": "An ant species has evolved a remarkable solution"
+            },
+            {
+              "start": 108,
+              "end": 131,
+              "quote": "which may hold clues to"
+            },
+            {
+              "start": 132,
+              "end": 169,
+              "quote": "how humans can store greenhouse gases"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6",
+          "sourceText": "Forming it in the lab is difficult because magnesium doesn’t easily fit into the calcium carbonate structure, which slows down crystal formation, says Currie.",
+          "displayText": "Forming it in the lab is difficult because magnesium doesn’t easily fit into the calcium carbonate structure, which slows down crystal formation, says Currie.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:30"
+          ],
+          "translationZh": "Currie 说，在实验室里合成白云石很难，因为镁不容易嵌入碳酸钙的结构，这会减慢晶体的形成。",
+          "analysisZh": "句末 says Currie 是说话人，先把它放到一边。主干是 Forming it in the lab is difficult，动名词短语 Forming it in the lab 作主语，it 指上一句的 dolomite。because 引导原因状语从句：镁不容易嵌入碳酸钙的结构。which 引导非限制性定语从句，指代前面“镁不易嵌入”这件事，说明它会减慢晶体形成。这句讲的是实验室里难，和自然界里慢是两回事。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 34,
+              "quote": "Forming it in the lab is difficult"
+            },
+            {
+              "start": 35,
+              "end": 76,
+              "quote": "because magnesium doesn’t easily fit into"
+            },
+            {
+              "start": 110,
+              "end": 144,
+              "quote": "which slows down crystal formation"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1"
+              ],
+              "start": 0,
+              "end": 59,
+              "quote": "一种蚂蚁进化出了一个了不起的办法，来应对巢内二氧化碳过多的危险，这或许能为人类如何封存温室气体、防止气候灾难提供线索。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2"
+              ],
+              "start": 60,
+              "end": 131,
+              "quote": "种植真菌的蚂蚁采集植物，用来喂养在巢穴里培育的真菌。反过来，这些真菌又是它们的主要食物来源。蚂蚁和真菌的密度很高，会导致巢内二氧化碳浓度很高。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:3"
+              ],
+              "start": 132,
+              "end": 286,
+              "quote": "2020 年，威斯康星大学麦迪逊分校的 Cameron Currie 和同事发现，Acromyrmex echinatior 蚂蚁会把一种碳酸盐生物矿物融入自己的外壳。这种蚂蚁是借助与 Pseudonocardia 细菌的共生关系做到这一点的：这些细菌通过一些尚未被充分了解的化学过程，把二氧化碳转化成岩石。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4"
+              ],
+              "start": 287,
+              "end": 375,
+              "quote": "如今，该团队发现，另一种种植真菌的蚂蚁 Sericomyrmex amabilis——分布于中美洲和南美洲——不需要共生细菌也能做到这一点，成为已知第一种进化出这种能力的动物。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5"
+              ],
+              "start": 376,
+              "end": 494,
+              "quote": "值得注意的是，它们制造的矿物是白云石。白云石岩石，比如意大利多洛米蒂山脉中的那些，通常需要数百万年和复杂的地质过程才能形成。然而，这些蚂蚁却能迅速、轻松地完成这一过程，而且不需要高温，团队成员、中国浙江大学的 Hongjie Li 说。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6"
+              ],
+              "start": 495,
+              "end": 608,
+              "quote": "白云石由钙、镁和碳酸根组成。Currie 说，在实验室里合成白云石很难，因为镁不容易嵌入碳酸钙的结构，这会减慢晶体的形成。他说，为了设法克服这一难题，科学家会使用高温高压。该团队下一阶段的研究将设法弄清蚂蚁是如何做到这一点的。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:7"
+              ],
+              "start": 609,
+              "end": 712,
+              "quote": "为了抵消全球变暖，科学家正在探索把大气中的二氧化碳转化为碳酸盐矿物的技术，实质上就是把碳变成石头。“这些蚂蚁是第一种被证明在进行这种过程的动物，有望成为人类相关努力的范本，前景令人兴奋，”Currie 说。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+                "start": 155,
+                "end": 248,
+                "quote": "The high density of ants and fungi can result in high concentrations of CO₂ inside the nests."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+                "start": 46,
+                "end": 71,
+                "quote": "蚂蚁和真菌的密度很高，会导致巢内二氧化碳浓度很高。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+                "start": 0,
+                "end": 241,
+                "quote": "Now, the team has discovered that another fungus-farming ant, Sericomyrmex amabilis, which is found in Central and South America, can do the same thing without symbiotic bacteria, becoming the first known animal to have evolved this ability."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:3",
+                "start": 178,
+                "end": 355,
+                "quote": "The ants do this through a symbiotic (共生的) relationship with Pseudonocardia bacteria, which transform CO₂ into rock using chemical processes that aren’t yet properly understood."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+                "start": 55,
+                "end": 69,
+                "quote": "不需要共生细菌也能做到这一点"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:3",
+                "start": 84,
+                "end": 121,
+                "quote": "这种蚂蚁是借助与 Pseudonocardia 细菌的共生关系做到这一点的"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+                "start": 47,
+                "end": 181,
+                "quote": "Dolomite rocks, such as those in Italy’s Dolomite mountains, normally take millions of years and complex geological processes to form."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+                "start": 182,
+                "end": 316,
+                "quote": "Yet the ants do this quickly and effortlessly, without high temperatures, says team member Hongjie Li at Zhejiang University in China."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+                "start": 41,
+                "end": 61,
+                "quote": "通常需要数百万年和复杂的地质过程才能形成"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+                "start": 62,
+                "end": 83,
+                "quote": "然而，这些蚂蚁却能迅速、轻松地完成这一过程"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+                "start": 5,
+                "end": 60,
+                "quote": "the team has discovered that another fungus-farming ant"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6",
+                "start": 55,
+                "end": 213,
+                "quote": "Forming it in the lab is difficult because magnesium doesn’t easily fit into the calcium carbonate structure, which slows down crystal formation, says Currie."
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:7",
+                "start": 247,
+                "end": 303,
+                "quote": "offering exciting potential as a model for human efforts"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+                "start": 0,
+                "end": 41,
+                "quote": "如今，该团队发现，另一种种植真菌的蚂蚁 Sericomyrmex amabilis"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6",
+                "start": 23,
+                "end": 60,
+                "quote": "在实验室里合成白云石很难，因为镁不容易嵌入碳酸钙的结构，这会减慢晶体的形成"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:7",
+                "start": 72,
+                "end": 92,
+                "quote": "有望成为人类相关努力的范本，前景令人兴奋"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:31"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1",
+                "start": 0,
+                "end": 198,
+                "quote": "An ant species has evolved a remarkable solution to the danger of excess carbon dioxide inside their nests, which may hold clues to how humans can store greenhouse gases to prevent climate disaster."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1",
+                "start": 0,
+                "end": 59,
+                "quote": "一种蚂蚁进化出了一个了不起的办法，来应对巢内二氧化碳过多的危险，这或许能为人类如何封存温室气体、防止气候灾难提供线索。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:30"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6",
+                "start": 55,
+                "end": 213,
+                "quote": "Forming it in the lab is difficult because magnesium doesn’t easily fit into the calcium carbonate structure, which slows down crystal formation, says Currie."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6",
+                "start": 14,
+                "end": 61,
+                "quote": "Currie 说，在实验室里合成白云石很难，因为镁不容易嵌入碳酸钙的结构，这会减慢晶体的形成。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先点出蚂蚁能化解巢中二氧化碳这一发现及其意义，再交代背景和此前的研究，接着说明新发现的蚂蚁不靠细菌就能造出白云石、这有多难得，最后落到对人类固碳的启示。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1",
+            "summary": "一种蚂蚁能化解巢内二氧化碳过多的危险，或可启发人类封存温室气体",
+            "function": "开篇点出发现及其意义"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+            "summary": "种植真菌的蚂蚁与真菌互相依存，巢内因此二氧化碳浓度很高",
+            "function": "交代问题的由来"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:3",
+            "summary": "2020 年的研究发现 Acromyrmex echinatior 借共生细菌把二氧化碳变成外壳里的矿物",
+            "function": "介绍此前的研究，作为对照"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+            "summary": "新发现 Sericomyrmex amabilis 不靠细菌也能做到，是已知首例动物",
+            "function": "说明新发现"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+            "summary": "它们造的是白云石，自然界形成白云石要数百万年，蚂蚁却又快又轻松",
+            "function": "说明新发现的了不起之处"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6",
+            "summary": "实验室合成白云石很难，要用高温高压，团队下一步要弄清蚂蚁的办法",
+            "function": "解释合成之难，交代后续研究"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:7",
+            "summary": "科学家正探索把二氧化碳变成矿物，蚂蚁可为人类提供范本",
+            "function": "点明发现对人类的启示"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:28": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出原文对种植真菌的蚂蚁的巢穴有什么交代。",
+      "stemTranslationZh": "关于种植真菌的蚂蚁的巢穴，我们可以了解到什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看 result in 后的结果",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它一直与外界空气相通。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The nest stays open to outside air.",
+            "explanation": "原文只说巢内（inside the nests）二氧化碳浓度高，没提巢穴是否通风、是否向外敞开。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它含有高浓度的二氧化碳。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+              "quote": "The high density of ants and fungi can result in high concentrations of CO₂ inside the nests.",
+              "anchor": "巢内二氧化碳浓度高"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它太不稳定，蚂蚁无法存活。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "An ant species has evolved a remarkable solution to the danger of excess carbon dioxide inside their nests, which may hold clues to how humans can store greenhouse gases to prevent climate disaster.",
+            "sourceHighlight": "the danger of excess carbon dioxide",
+            "optionHighlight": "too unstable for ants to survive",
+            "explanation": "原文说二氧化碳过多有危险（danger），而蚂蚁已经进化出应对办法；选项把“有危险”说成“活不下去”，原文也没谈巢穴稳不稳。",
+            "optionText": "It is too unstable for ants to survive."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1",
+              "quote": "An ant species has evolved a remarkable solution to the danger of excess carbon dioxide inside their nests, which may hold clues to how humans can store greenhouse gases to prevent climate disaster.",
+              "anchor": "二氧化碳过多的危险"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它几乎没有供真菌生长的空间。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "fungi grown inside their colonies",
+            "optionText": "fungal growth",
+            "matchType": "wordFamily",
+            "relationNote": "选项的 fungal growth 借的是原文 fungi grown（培育的真菌）；原文说真菌就种在巢里，而且密度很高（high density），看不出空间不够。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+              "quote": "Fungus-farming (种植真菌) ants collect vegetation to feed cultivated fungi grown inside their colonies.",
+              "anchor": "真菌种在巢里"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "nest",
+          "sourceRole": "stem",
+          "targetText": "The high density of ants and fungi can result in high concentrations of CO₂ inside the nests.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+          "relationType": "locationCue",
+          "sourceZh": "蚁巢",
+          "targetCue": "nests",
+          "targetCueZh": "巢穴",
+          "answerText": "high concentrations of CO₂ inside the nests",
+          "note": "题干 nest（蚁巢）对应原文 nests。"
+        },
+        {
+          "sourceText": "a high level of CO₂",
+          "sourceRole": "correctOption",
+          "targetText": "high concentrations of CO₂",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "选项的“高水平”（a high level）就是原文的“高浓度”（high concentrations），说的都是巢里二氧化碳多，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:29": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "比较两种蚂蚁造矿物时靠不靠细菌，找出 Sericomyrmex amabilis 的不同之处。",
+      "stemTranslationZh": "在形成矿物方面，Sericomyrmex amabilis 与 Acromyrmex echinatior 有何不同？",
+      "locateBy": "stem",
+      "locateFindZh": "看 without 后的条件",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "分布范围更广。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Sericomyrmex amabilis has a wider geographic range.",
+            "explanation": "原文只交代 Sericomyrmex amabilis 分布在中美洲和南美洲（Central and South America），没说另一种蚂蚁分布在哪，比不出谁更广；分布地也不是造矿物上的差别。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "有一种新真菌参与。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "can do the same thing without symbiotic bacteria",
+            "sourceEntity": "symbiotic bacteria",
+            "optionEntity": "a new fungus",
+            "explanation": "两种蚂蚁都种真菌（fungus-farming），差别在细菌（bacteria）：一种靠共生细菌，一种不靠；原文没说有什么新真菌参与造矿物。",
+            "optionText": "Involvement of a new fungus."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+              "quote": "Now, the team has discovered that another fungus-farming ant, Sericomyrmex amabilis, which is found in Central and South America, can do the same thing without symbiotic bacteria, becoming the first known animal to have evolved this ability.",
+              "anchor": "不靠共生细菌"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "其机制已被完全弄清。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "The next phase of the team’s research will try to find out how ants are able to accomplish this.",
+            "sourceHighlight": "will try to find out how ants are able to accomplish this",
+            "optionHighlight": "fully understood",
+            "explanation": "Sericomyrmex amabilis 怎么做到的，还要靠下一阶段研究去弄清（will try to find out how）；说“尚未被充分了解”（aren’t yet properly understood）的，是另一种蚂蚁身上细菌的化学过程，两边都谈不上完全弄清。",
+            "optionText": "A fully understood mechanism."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6",
+              "quote": "The next phase of the team’s research will try to find out how ants are able to accomplish this.",
+              "anchor": "下一步才去弄清"
+            },
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:3",
+              "quote": "The ants do this through a symbiotic (共生的) relationship with Pseudonocardia bacteria, which transform CO₂ into rock using chemical processes that aren’t yet properly understood.",
+              "anchor": "细菌的过程尚未弄清"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "不依赖细菌的帮助。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+              "quote": "Now, the team has discovered that another fungus-farming ant, Sericomyrmex amabilis, which is found in Central and South America, can do the same thing without symbiotic bacteria, becoming the first known animal to have evolved this ability.",
+              "anchor": "不靠共生细菌也能做到"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:3",
+              "quote": "The ants do this through a symbiotic (共生的) relationship with Pseudonocardia bacteria, which transform CO₂ into rock using chemical processes that aren’t yet properly understood.",
+              "anchor": "另一种蚂蚁靠共生细菌"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Sericomyrmex amabilis",
+          "sourceRole": "stem",
+          "targetText": "Now, the team has discovered that another fungus-farming ant, Sericomyrmex amabilis, which is found in Central and South America, can do the same thing without symbiotic bacteria, becoming the first known animal to have evolved this ability.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+          "relationType": "locationCue",
+          "answerText": "can do the same thing without symbiotic bacteria",
+          "note": "题干 Sericomyrmex amabilis 原词出现在原文。"
+        },
+        {
+          "sourceText": "Independence from bacterial help",
+          "sourceRole": "correctOption",
+          "targetText": "without symbiotic bacteria",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "比的是两种蚂蚁造矿物靠不靠细菌：先看[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:3|The ants do this through]]，Acromyrmex echinatior 要借助共生细菌（through a symbiotic relationship）；接着 Sericomyrmex amabilis “不用共生细菌”（without symbiotic bacteria）就能做到。选项的“不依赖细菌帮助”正是这一差别，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:30": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据自然界中白云石的形成条件，选出最贴切的形容词。",
+      "stemTranslationZh": "哪个词最能描述自然界中白云石的形成？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "简单的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Dolomite rocks, such as those in Italy’s Dolomite mountains, normally take millions of years and complex geological processes to form.",
+            "sourceHighlight": "complex geological processes",
+            "optionHighlight": "Simple",
+            "explanation": "自然界里白云石要经过复杂的地质过程（complex geological processes）才能形成，和“简单”正相反；又快又轻松（effortlessly）说的是蚂蚁，不是自然形成。",
+            "optionText": "Simple."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+              "quote": "Dolomite rocks, such as those in Italy’s Dolomite mountains, normally take millions of years and complex geological processes to form.",
+              "anchor": "复杂的地质过程"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "有风险的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Dolomite formation in nature is risky.",
+            "explanation": "原文讲自然形成要多长时间、经过什么过程，没提有什么风险；文中的危险（danger）说的是巢里二氧化碳过多。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "耗时的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+              "quote": "Dolomite rocks, such as those in Italy’s Dolomite mountains, normally take millions of years and complex geological processes to form.",
+              "anchor": "通常需要数百万年"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+              "quote": "Yet the ants do this quickly and effortlessly, without high temperatures, says team member Hongjie Li at Zhejiang University in China.",
+              "anchor": "蚂蚁却做得很快"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "依赖压力的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "To try to overcome this, he says, scientists use high temperatures and pressures.",
+            "sourceEntity": "scientists",
+            "optionEntity": "Pressure-dependent",
+            "explanation": "用高温高压（high temperatures and pressures）的是实验室里的科学家；原文写自然形成时只说要数百万年和复杂的地质过程，没提压力。",
+            "optionText": "Pressure-dependent."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6",
+              "quote": "To try to overcome this, he says, scientists use high temperatures and pressures.",
+              "anchor": "实验室用高温高压"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "in nature",
+          "sourceRole": "stem",
+          "targetText": "Dolomite rocks, such as those in Italy’s Dolomite mountains, normally take millions of years and complex geological processes to form.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+          "relationType": "locationCue",
+          "sourceZh": "在自然界中",
+          "targetCue": "complex geological processes",
+          "targetCueZh": "复杂的地质过程",
+          "answerText": "normally take millions of years",
+          "note": "题干 in nature（在自然界中）对应原文 complex geological processes（复杂的地质过程），和蚂蚁、实验室的做法相对。"
+        },
+        {
+          "sourceText": "Time-consuming",
+          "sourceRole": "correctOption",
+          "targetText": "normally take millions of years",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5",
+          "relationType": "paraphrase",
+          "note": "“耗时的”（Time-consuming）由“通常需要数百万年”（take millions of years）概括而来；紧接着的[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5|Yet the ants do this]]说蚂蚁做得很快（quickly），反过来也衬出自然形成之慢，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:31": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "passage-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "理清各段在全文中的作用，概括文章的行文顺序。",
+      "stemTranslationZh": "这篇文章主要是怎样组织的？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1]] 的蚂蚁发现读起，看后文先讲什么、最后落到哪里",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "问题→解决办法→结果。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "a remarkable solution",
+            "optionText": "solutions",
+            "matchType": "wordFamily",
+            "relationNote": "[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1]]确实用了 solution，但那是蚂蚁对付二氧化碳的办法，是被报道的发现本身；全文没有罗列几种解决办法，结尾也不是交代结果，而是谈对人类的启示。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1",
+              "quote": "An ant species has evolved a remarkable solution to the danger of excess carbon dioxide inside their nests, which may hold clues to how humans can store greenhouse gases to prevent climate disaster.",
+              "anchor": "蚂蚁的办法"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "观点→反方观点→解决分歧。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The text presents a claim and a counterclaim.",
+            "explanation": "全文介绍的是同一项研究及其意义，没有出现反对的声音；[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5|Yet the ants do this]]的 Yet 只是拿蚂蚁和自然形成作对比，不是反驳谁。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "定义→分类→总结。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "The text defines and classifies something.",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6|Dolomite consists of calcium]]讲白云石的成分，只是为解释合成之难作铺垫；文章既不是从定义写起，也没有给什么东西分类。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "发现→解释→意义。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+              "quote": "the team has discovered that another fungus-farming ant",
+              "anchor": "新发现"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6",
+              "quote": "Forming it in the lab is difficult because magnesium doesn’t easily fit into the calcium carbonate structure, which slows down crystal formation, says Currie.",
+              "anchor": "解释合成之难"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:7",
+              "quote": "offering exciting potential as a model for human efforts",
+              "anchor": "对人类的启示"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Discovery → explanation → implications",
+          "sourceRole": "correctOption",
+          "targetText": "the team has discovered",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "几部分连起来正是“发现→解释→意义”：[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:1]]到[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:4]]讲发现，从蚂蚁能化解二氧化碳说起，交代 2020 年的旧发现和如今不靠细菌的新发现（has discovered）；[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:5]]和[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:6]]解释白云石为何难得、实验室为何难做；[[block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:7]]落到对人类固碳的启示（a model for human efforts），选 D。"
+        }
+      ]
+    }
+  }
+}

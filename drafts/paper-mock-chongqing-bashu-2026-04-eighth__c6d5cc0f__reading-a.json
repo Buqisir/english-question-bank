@@ -1,0 +1,853 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a": {
+      "overview": "文章面向摄影爱好者，推荐 2026 年值得参加的四项摄影比赛，逐项介绍比赛特点、报名费和奖项，并附上编辑、获奖者、评委或创办人给参赛者的建议。",
+      "fullTranslationZh": "2026 年最值得参加的摄影比赛\n提升摄影水平的最好方法之一，就是参加摄影比赛来挑战自己。幸运的是，可供选择的好比赛有很多。\n年度业余摄影师大赛\n这是一项积分制比赛，每一轮都会颁奖，到年底再决出最高奖项的总冠军。\n报名费 每轮可免费投稿 1 次，单张作品投稿 7 英镑\n奖项 待定\n小贴士 《业余摄影师》杂志编辑 Nigel Atherton 说：“想一想你的照片缩小后是什么样子——评委往往就是这样第一次看到它，并做出最初判断的。”\nLens Culture\nLens Culture 全年举办多项比赛，类别从艺术摄影到街头摄影不等。\n报名费 1 张免费；每张 10 美元；单张照片 5 张及以上共 35 美元；系列作品（最多 10 张）45 美元；学生八折\n奖项 1 万美元，以及在国际活动上展出作品的机会\n小贴士 获奖者 Peter Easy 建议要坚持不懈：“许多成功的摄影师都把同一件作品投给好几个比赛，最后才得奖。”\n世界美食摄影奖\n世界美食摄影奖自 2011 年创办以来，一直吸引着最顶尖的摄影人才。\n报名费 5 张照片 30 英镑，每多投 1 张加收 6 英镑\n奖项 总冠军获 5,000 英镑，另设其他奖项\n小贴士 评委 Yasia Williams 说：“我想看到我从没见过的东西，或者是一个熟悉的画面，却是从新颖、令人兴奋的角度拍出来的。”\n年度旅行摄影师大赛\n旅行题材非常宽泛，你也许会发现自己手头已经有可以参赛的作品了。\n报名费 10—50 英镑\n奖项 1,000 英镑及更多奖励\n小贴士 年度旅行摄影师大赛（Travel POTY）创办人 Chris Coe 说：“考虑报名你觉得最难的那个类别，因为这个类别的参赛作品很可能最少！”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+          "sourceText": "This is a points-based contest, where prizes are awarded for each round, with an overall winner of the top prize at the end of the year.",
+          "displayText": "This is a points-based contest, where prizes are awarded for each round, with an overall winner of the top prize at the end of the year.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:21"
+          ],
+          "translationZh": "这是一项积分制比赛，每一轮都会颁奖，到年底再决出最高奖项的总冠军。",
+          "analysisZh": "主干很短：This is a points-based contest（这是一项积分制比赛），This 指小标题里的这项比赛。where 引导非限制性定语从句，修饰 contest，说明在这项比赛里每一轮都颁奖，从句用被动语态 prizes are awarded。句末 with an overall winner of the top prize at the end of the year 是“with + 名词 + 介词短语”的复合结构，补充说明年底还会决出总冠军。三部分合起来就是“分轮比、轮轮有奖、年底总评”。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 30,
+              "quote": "This is a points-based contest"
+            },
+            {
+              "start": 32,
+              "end": 71,
+              "quote": "where prizes are awarded for each round"
+            },
+            {
+              "start": 73,
+              "end": 95,
+              "quote": "with an overall winner"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:7",
+          "sourceText": "Consider how your image looks at smaller sizes – this is often the way judges will first come across it and make their initial judgement.",
+          "displayText": "Consider how your image looks at smaller sizes – this is often the way judges will first come across it and make their initial judgement.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-04-eighth:21"
+          ],
+          "translationZh": "想一想你的照片缩小后是什么样子——评委往往就是这样第一次看到它，并做出最初判断的。",
+          "analysisZh": "破折号前是祈使句：Consider 后接 how 引导的宾语从句 how your image looks at smaller sizes（照片缩小后看起来怎样）。破折号后 this 指“以缩小的尺寸呈现”这件事，主干是 this is often the way；way 后省略了关系词 in which/that，定语从句 judges will first come across it and make their initial judgement 修饰 way，从句里 come across 和 make 是两个并列谓语，共用主语 judges 和 will，it 指 your image。这句话说的是评委先看小图，不是比赛偏爱小图。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 46,
+              "quote": "Consider how your image looks at smaller sizes"
+            },
+            {
+              "start": 49,
+              "end": 70,
+              "quote": "this is often the way"
+            },
+            {
+              "start": 78,
+              "end": 136,
+              "quote": "will first come across it and make their initial judgement"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:1"
+              ],
+              "start": 0,
+              "end": 16,
+              "quote": "2026 年最值得参加的摄影比赛"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:2"
+              ],
+              "start": 17,
+              "end": 62,
+              "quote": "提升摄影水平的最好方法之一，就是参加摄影比赛来挑战自己。幸运的是，可供选择的好比赛有很多。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:3"
+              ],
+              "start": 63,
+              "end": 72,
+              "quote": "年度业余摄影师大赛"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4"
+              ],
+              "start": 73,
+              "end": 106,
+              "quote": "这是一项积分制比赛，每一轮都会颁奖，到年底再决出最高奖项的总冠军。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:5"
+              ],
+              "start": 107,
+              "end": 134,
+              "quote": "报名费 每轮可免费投稿 1 次，单张作品投稿 7 英镑"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:6"
+              ],
+              "start": 135,
+              "end": 140,
+              "quote": "奖项 待定"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:7"
+              ],
+              "start": 141,
+              "end": 217,
+              "quote": "小贴士 《业余摄影师》杂志编辑 Nigel Atherton 说：“想一想你的照片缩小后是什么样子——评委往往就是这样第一次看到它，并做出最初判断的。”"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:8"
+              ],
+              "start": 218,
+              "end": 230,
+              "quote": "Lens Culture"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:9"
+              ],
+              "start": 231,
+              "end": 268,
+              "quote": "Lens Culture 全年举办多项比赛，类别从艺术摄影到街头摄影不等。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10"
+              ],
+              "start": 269,
+              "end": 330,
+              "quote": "报名费 1 张免费；每张 10 美元；单张照片 5 张及以上共 35 美元；系列作品（最多 10 张）45 美元；学生八折"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:11",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:11"
+              ],
+              "start": 331,
+              "end": 355,
+              "quote": "奖项 1 万美元，以及在国际活动上展出作品的机会"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:12",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:12"
+              ],
+              "start": 356,
+              "end": 414,
+              "quote": "小贴士 获奖者 Peter Easy 建议要坚持不懈：“许多成功的摄影师都把同一件作品投给好几个比赛，最后才得奖。”"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:13",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:13"
+              ],
+              "start": 415,
+              "end": 422,
+              "quote": "世界美食摄影奖"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:14",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:14"
+              ],
+              "start": 423,
+              "end": 457,
+              "quote": "世界美食摄影奖自 2011 年创办以来，一直吸引着最顶尖的摄影人才。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:15",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:15"
+              ],
+              "start": 458,
+              "end": 488,
+              "quote": "报名费 5 张照片 30 英镑，每多投 1 张加收 6 英镑"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:16",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:16"
+              ],
+              "start": 489,
+              "end": 512,
+              "quote": "奖项 总冠军获 5,000 英镑，另设其他奖项"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:17",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:17"
+              ],
+              "start": 513,
+              "end": 581,
+              "quote": "小贴士 评委 Yasia Williams 说：“我想看到我从没见过的东西，或者是一个熟悉的画面，却是从新颖、令人兴奋的角度拍出来的。”"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:18",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:18"
+              ],
+              "start": 582,
+              "end": 591,
+              "quote": "年度旅行摄影师大赛"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:19",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:19"
+              ],
+              "start": 592,
+              "end": 623,
+              "quote": "旅行题材非常宽泛，你也许会发现自己手头已经有可以参赛的作品了。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:20",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:20"
+              ],
+              "start": 624,
+              "end": 636,
+              "quote": "报名费 10—50 英镑"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:21",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:21"
+              ],
+              "start": 637,
+              "end": 653,
+              "quote": "奖项 1,000 英镑及更多奖励"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:22",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:22"
+              ],
+              "start": 654,
+              "end": 730,
+              "quote": "小贴士 年度旅行摄影师大赛（Travel POTY）创办人 Chris Coe 说：“考虑报名你觉得最难的那个类别，因为这个类别的参赛作品很可能最少！”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+                "start": 0,
+                "end": 136,
+                "quote": "This is a points-based contest, where prizes are awarded for each round, with an overall winner of the top prize at the end of the year."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+                "start": 0,
+                "end": 33,
+                "quote": "这是一项积分制比赛，每一轮都会颁奖，到年底再决出最高奖项的总冠军。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+                "start": 36,
+                "end": 58,
+                "quote": "$35 (5+ single photos)"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+                "start": 93,
+                "end": 113,
+                "quote": "20% off for students"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+                "start": 19,
+                "end": 37,
+                "quote": "单张照片 5 张及以上共 35 美元"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+                "start": 57,
+                "end": 61,
+                "quote": "学生八折"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-04-eighth:23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:17",
+                "start": 0,
+                "end": 168,
+                "quote": "Top Tip Judge Yasia Williams says, “I want to see something I’ve never seen before, or a familiar image but seeing it photographed from a new and exciting perspective.”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:17",
+                "start": 4,
+                "end": 68,
+                "quote": "评委 Yasia Williams 说：“我想看到我从没见过的东西，或者是一个熟悉的画面，却是从新颖、令人兴奋的角度拍出来的。”"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:21"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+                "start": 0,
+                "end": 136,
+                "quote": "This is a points-based contest, where prizes are awarded for each round, with an overall winner of the top prize at the end of the year."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+                "start": 0,
+                "end": 33,
+                "quote": "这是一项积分制比赛，每一轮都会颁奖，到年底再决出最高奖项的总冠军。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-04-eighth:21"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:7",
+                "start": 58,
+                "end": 195,
+                "quote": "Consider how your image looks at smaller sizes – this is often the way judges will first come across it and make their initial judgement."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
+                "paragraphId": "translation-paragraph:group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:7",
+                "start": 34,
+                "end": 75,
+                "quote": "想一想你的照片缩小后是什么样子——评委往往就是这样第一次看到它，并做出最初判断的。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章先用引言说明参赛能提升摄影水平，再按同一格式逐项介绍四项比赛：比赛简介、报名费、奖项，最后是一条参赛小贴士。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:2",
+            "summary": "参加摄影比赛能挑战自己、提升水平，而且可选的比赛很多",
+            "function": "引出话题，说明下文要推荐几项比赛"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+            "summary": "Amateur Photographer of the Year 采用积分制，每轮颁奖，年底决出总冠军",
+            "function": "介绍第一项比赛的赛制"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:5",
+            "summary": "Amateur Photographer of the Year 每轮可免费投稿 1 次，单张 7 英镑",
+            "function": "列出这项比赛的报名费"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:6",
+            "summary": "Amateur Photographer of the Year 的奖项待定",
+            "function": "列出这项比赛的奖项"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:7",
+            "summary": "编辑 Nigel Atherton 提醒参赛者想想照片缩小后的效果",
+            "function": "给出第一条参赛建议"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:9",
+            "summary": "Lens Culture 全年办多种比赛，从艺术摄影到街头摄影都有",
+            "function": "介绍第二项比赛"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+            "summary": "Lens Culture 按张数和系列分档收费，学生打八折",
+            "function": "列出这项比赛的报名费"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:11",
+            "summary": "Lens Culture 奖金 1 万美元，还有国际展出机会",
+            "function": "列出这项比赛的奖项"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:12",
+            "summary": "获奖者 Peter Easy 建议坚持把同一作品多次投稿",
+            "function": "给出第二条参赛建议"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:14",
+            "summary": "World Food Photography Awards 自 2011 年起一直吸引顶尖摄影人才",
+            "function": "介绍第三项比赛"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:15",
+            "summary": "World Food Photography Awards 5 张 30 英镑，加投每张 6 英镑",
+            "function": "列出这项比赛的报名费"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:16",
+            "summary": "World Food Photography Awards 总冠军得 5,000 英镑，另有其他奖项",
+            "function": "列出这项比赛的奖项"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:17",
+            "summary": "评委 Yasia Williams 想看前所未见的画面或新颖的拍摄角度",
+            "function": "给出第三条参赛建议"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:19",
+            "summary": "Travel Photographer of the Year 题材宽泛，读者手头可能已有合适作品",
+            "function": "介绍第四项比赛"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:20",
+            "summary": "Travel Photographer of the Year 报名费 10—50 英镑",
+            "function": "列出这项比赛的报名费"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:21",
+            "summary": "Travel Photographer of the Year 奖项为 1,000 英镑及更多",
+            "function": "列出这项比赛的奖项"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:22",
+            "summary": "创办人 Chris Coe 建议报最难的类别，因为参赛作品可能最少",
+            "function": "给出第四条参赛建议"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "回到 Amateur Photographer of the Year 的介绍，看它的赛制有什么特点。",
+      "stemTranslationZh": "年度业余摄影师大赛有什么特点？",
+      "locateBy": "stem",
+      "locateFindZh": "This 就是小标题这项比赛",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它涵盖多个类别。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Lens Culture has many competitions throughout the year, ranging from genres like art photography to street photography.",
+            "sourceEntity": "Lens Culture",
+            "optionEntity": "It",
+            "explanation": "类别多是 Lens Culture 的特点，它从艺术摄影到街头摄影都有（ranging from genres）；Amateur Photographer of the Year 的介绍只讲了积分和轮次。",
+            "optionText": "It covers many categories."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:9",
+              "quote": "Lens Culture has many competitions throughout the year, ranging from genres like art photography to street photography.",
+              "anchor": "Lens Culture 类别多"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它是一项多轮比赛。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+              "quote": "This is a points-based contest, where prizes are awarded for each round, with an overall winner of the top prize at the end of the year.",
+              "anchor": "每轮颁奖，年底决出总冠军"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它只设一个大奖。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "This is a points-based contest, where prizes are awarded for each round, with an overall winner of the top prize at the end of the year.",
+            "sourceHighlight": "prizes are awarded for each round",
+            "optionHighlight": "a single grand prize",
+            "explanation": "原文说每一轮都颁奖（prizes … for each round），年底的总冠军（overall winner）只是其中最高的一项，并不是只有一个奖。",
+            "optionText": "It offers a single grand prize."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+              "quote": "This is a points-based contest, where prizes are awarded for each round, with an overall winner of the top prize at the end of the year.",
+              "anchor": "每轮都颁奖"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它偏爱小尺寸的照片。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "smaller sizes",
+            "optionText": "small-sized",
+            "matchType": "wordFamily",
+            "relationNote": "编辑 Nigel Atherton 说的 smaller sizes 是指评委常先看到缩小后的照片，提醒参赛者检查小图效果；他没说比赛偏爱小尺寸作品。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:7",
+              "quote": "Consider how your image looks at smaller sizes – this is often the way judges will first come across it and make their initial judgement.",
+              "anchor": "评委先看小图"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Amateur Photographer of the Year",
+          "sourceRole": "stem",
+          "targetText": "This is a points-based contest, where prizes are awarded for each round, with an overall winner of the top prize at the end of the year.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+          "relationType": "locationCue",
+          "sourceZh": "年度业余摄影师赛",
+          "targetCue": "This",
+          "targetCueZh": "这项比赛",
+          "answerText": "prizes are awarded for each round",
+          "note": "题干的比赛名是这一节的小标题，介绍句用 This 指这项比赛。"
+        },
+        {
+          "sourceText": "multi-round contest",
+          "sourceRole": "correctOption",
+          "targetText": "prizes are awarded for each round",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:4",
+          "relationType": "paraphrase",
+          "note": "选项的“多轮比赛”（multi-round）来自“每一轮都颁奖”（for each round），再加上年底才决出总冠军（at the end of the year），可见比赛要分好几轮进行，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "calculation",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "按“学生”和“六张单独照片”两个条件套用 Lens Culture 的收费规则，算出报名费。",
+      "stemTranslationZh": "一名学生向 Lens Culture 提交六张单独的照片，应付多少钱？",
+      "locateBy": "options",
+      "locateFindZh": "到 Lens Culture 收费栏找多张价和学生折扣再计算",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "28 美元。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+              "quote": "$35 (5+ single photos)",
+              "anchor": "5 张及以上单张 35 美元"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+              "quote": "20% off for students",
+              "anchor": "学生八折"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "35 美元。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "conditionRemoved",
+            "sourceQuote": "$35 (5+ single photos)",
+            "sourceHighlight": "$35",
+            "optionHighlight": "$35",
+            "explanation": "35 美元是六张单张照片的原价，漏掉了题干里“学生”这个条件：学生还能打八折（20% off for students）。",
+            "optionText": "$35."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+              "quote": "$35 (5+ single photos)",
+              "anchor": "原价 35 美元"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "36 美元。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "$45 (a series of max.10 photos)",
+            "sourceEntity": "a series of max.10 photos",
+            "optionEntity": "$36",
+            "explanation": "36 美元是系列作品价 45 美元打八折的结果，可题干说的是六张单独的照片（separate photos），不是一组系列作品（a series）。",
+            "optionText": "$36."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+              "quote": "$45 (a series of max.10 photos)",
+              "anchor": "系列作品 45 美元"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "40 美元。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Free (1 photo), $10 each",
+            "sourceEntity": "$10 each",
+            "optionEntity": "$40",
+            "explanation": "40 美元是把 1 张算免费、其余 5 张按每张 10 美元（$10 each）再打八折得出的；可六张已经够“5 张及以上”这一档，按 35 美元算，打折后是 28 美元。",
+            "optionText": "$40."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+              "quote": "Free (1 photo), $10 each",
+              "anchor": "每张 10 美元"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "$28.",
+          "sourceRole": "correctOption",
+          "targetText": "$35 (5+ single photos)",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:10",
+          "relationType": "calculation",
+          "note": "选项的 28 美元是算出来的：六张单独的照片属于“5 张及以上单张”（5+ single photos）这一档，价格 35 美元；学生再打八折（20% off），35 × 80% = 28 美元，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-04-eighth:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "把“原创”和四位人物各自的小贴士逐一对照，找出要求作品有新意的人。",
+      "stemTranslationZh": "谁在给参赛者的小贴士中强调原创性？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "Nigel Atherton。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Nigel Atherton says, “Consider how your image looks at smaller sizes",
+            "sourceEntity": "Nigel Atherton",
+            "optionEntity": "Nigel Atherton",
+            "explanation": "Nigel Atherton 提醒的是看照片缩小后的效果（at smaller sizes），因为评委第一眼常看小图，讲的是作品怎么呈现，不是作品有没有新意。",
+            "optionText": "Nigel Atherton."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:7",
+              "quote": "Nigel Atherton says, “Consider how your image looks at smaller sizes",
+              "anchor": "编辑谈小图效果"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "Peter Easy。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Prize winner Peter Easy advises being persistent",
+            "sourceEntity": "Peter Easy",
+            "optionEntity": "Peter Easy",
+            "explanation": "Peter Easy 强调的是坚持（being persistent），同一件作品多投几个比赛，他没谈作品要新。",
+            "optionText": "Peter Easy."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:12",
+              "quote": "Prize winner Peter Easy advises being persistent",
+              "anchor": "获奖者谈坚持"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "Yasia Williams。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:17",
+              "quote": "Top Tip Judge Yasia Williams says, “I want to see something I’ve never seen before, or a familiar image but seeing it photographed from a new and exciting perspective.”",
+              "anchor": "评委想看从没见过的画面"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "Chris Coe。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Chris Coe, says, “Think about entering the category you feel is the hardest",
+            "sourceEntity": "Chris Coe",
+            "optionEntity": "Chris Coe",
+            "explanation": "Chris Coe 建议报最难的类别（the hardest），图的是那里参赛作品少，说的是选类别的策略，不是作品要原创。",
+            "optionText": "Chris Coe."
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:22",
+              "quote": "Chris Coe, says, “Think about entering the category you feel is the hardest",
+              "anchor": "创办人谈选类别"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "originality",
+          "sourceRole": "stem",
+          "targetText": "Top Tip Judge Yasia Williams says, “I want to see something I’ve never seen before, or a familiar image but seeing it photographed from a new and exciting perspective.”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:17",
+          "relationType": "locationCue",
+          "sourceZh": "原创性",
+          "targetCue": "never seen before",
+          "targetCueZh": "从没见过",
+          "answerText": "Yasia Williams says, “I want to see something I’ve never seen before",
+          "note": "题干 originality（原创性）对应原文 never seen before（从没见过）。"
+        },
+        {
+          "sourceText": "Yasia Williams",
+          "sourceRole": "correctOption",
+          "targetText": "I want to see something I’ve never seen before, or a familiar image but seeing it photographed from a new and exciting perspective.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-a:17",
+          "relationType": "paraphrase",
+          "note": "说这话的是评委 Yasia Williams：她要么想看“从没见过的东西”（never seen before），要么想看熟悉的画面换个“新角度”（a new and exciting perspective）来拍，两样都是要新意，也就是原创，选 C。"
+        }
+      ]
+    }
+  }
+}

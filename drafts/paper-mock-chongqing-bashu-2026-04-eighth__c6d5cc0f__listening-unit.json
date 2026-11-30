@@ -1,0 +1,1047 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "M: How’s your dish?\nW: It’s burning my tongue. I can’t even taste the vegetables.",
+      "translationZh": "男：你点的菜怎么样？\n女：烧得我舌头火辣辣的，连蔬菜的味道都尝不出来了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "用餐时男士问女士她的菜怎么样，女士说出吃这道菜的感受。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "你点的菜怎么样？"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "烧得我舌头火辣辣的。"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "连蔬菜的味道都尝不出来了。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "W: Did you finish the group project for the history class?\nM: Almost – I just need to add the photos. Can you help me print them?",
+      "translationZh": "女：你历史课的小组作业做完了吗？\n男：差不多了——我只需要把照片加进去。你能帮我把它们打印出来吗？",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "女士问男士历史课小组作业的进展，男士说还差一步并请她帮忙。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "你历史课的小组作业做完了吗？"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "差不多了——我只需要把照片加进去。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "你能帮我把它们打印出来吗？"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: The ice at both Poles is melting faster than ever. Doesn’t that alarm you?\nM: Certainly. Sea levels are rising, affecting the entire planet, especially coastal areas.\nW: We need to take action before it gets worse.",
+      "translationZh": "女：两极的冰正以前所未有的速度融化。这难道不让你担忧吗？\n男：当然担忧。海平面在上升，影响着整个地球，尤其是沿海地区。\n女：我们得在情况变得更糟之前采取行动。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "环境保护",
+        "subtopic": "人与环境"
+      },
+      "summaryZh": "一男一女谈起两极冰雪加速融化和海平面上升，说出各自的担忧。"
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "W: I wish it were summer. I’d love a little bit of sunshine.\nM: Yes, it’s pretty bad, isn’t it? Anyway, spring will be here before too long.",
+      "translationZh": "女：真希望现在是夏天。我好想晒晒太阳。\n男：是啊，天气挺糟糕的，对吧？不过，春天很快就要来了。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "自然生态",
+        "subtopic": "自然环境"
+      },
+      "summaryZh": "一男一女抱怨眼下的天气不好，并聊到季节的更替。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "真希望现在是夏天。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "我好想晒晒太阳。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "是啊，天气挺糟糕的，对吧？"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "不过，春天很快就要来了。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "M: I can’t believe Christmas is almost here!\nW: Time flies! The party your parents organized last year was absolutely fantastic. We should return the favor and let them take a break this year.\nM: Yeah, let’s invite everyone now.",
+      "translationZh": "男：真不敢相信圣诞节快到了！\n女：时间过得真快！去年你父母组织的聚会棒极了。今年我们应该回报一下，让他们歇一歇。\n男：好啊，我们现在就把大家都请来吧。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "圣诞节临近，一男一女回忆去年男士父母办的聚会，商量今年的安排。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "真不敢相信圣诞节快到了！"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "时间过得真快！"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "去年你父母组织的聚会棒极了。"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "今年我们应该回报一下，让他们歇一歇。"
+        },
+        {
+          "id": "listening-text-5:5",
+          "zh": "好啊，我们现在就把大家都请来吧。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "M: Hi, Mrs.Green. Can I use the art room for the science club meeting? We start at 4:30 p.m.\nW: Sure. Have you already booked it with the main office?\nM: Yes, I did that this morning. We just need a space to set up our project.\nW: OK. Make sure to clean it up before you leave. When will the meeting end?\nM: Most of us have to be home for dinner at 5:30 p.m., so we will be done half an hour before that.\nW: Great, have a good meeting here!",
+      "translationZh": "男：您好，格林老师。科学社团开会能借用一下美术教室吗？我们下午四点半开始。\n女：可以。你已经在学校办公室预订过了吗？\n男：是的，今天上午就订好了。我们只是需要一个地方来布置我们的项目。\n女：好的。离开前一定要收拾干净。会什么时候结束？\n男：我们大多数人下午五点半要到家吃晚饭，所以会在那之前半小时结束。\n女：太好了，祝你们在这儿开会顺利！",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "学校生活"
+      },
+      "summaryZh": "一名学生向格林老师借教室开社团会议，老师问了预订情况和散会时间。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "您好，格林老师。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "科学社团开会能借用一下美术教室吗？"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "我们下午四点半开始。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "可以。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "你已经在学校办公室预订过了吗？"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "是的，今天上午就订好了。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "我们只是需要一个地方来布置我们的项目。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "离开前一定要收拾干净。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "会什么时候结束？"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "我们大多数人下午五点半要到家吃晚饭，所以会在那之前半小时结束。"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "太好了，祝你们在这儿开会顺利！"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9"
+      ],
+      "transcript": "W: Luke! Welcome back!\nM: Hi, Hannah. Thanks for picking me up.\nW: That’s what friends are for. I read your posts. I can’t believe your flight was delayed and your hotel was overbooked.\nM: I know, but things turned out OK.\nW: Hey, where is your luggage?\nM: The airline staff just told me to be patient.\nW: Patient? Are you serious? You’ve been patient.\nM: Well, they advised me to call in a few days to check on it. Anyway, look! I got you a souvenir.\nW: Really? Thank you!",
+      "translationZh": "女：卢克！欢迎回来！\n男：嗨，汉娜。谢谢你来接我。\n女：朋友不就是干这个的嘛。我看了你发的帖子。真不敢相信你的航班延误了，酒店还超订了。\n男：是啊，不过最后结果还好。\n女：嘿，你的行李呢？\n男：航空公司的工作人员刚才只是让我耐心等着。\n女：耐心等着？他们是认真的吗？你已经够有耐心了。\n男：嗯，他们建议我过几天打电话查询一下。不说这个了，你看！我给你带了一件纪念品。\n女：真的吗？谢谢你！",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "汉娜去接旅行归来的卢克，两人聊起他旅途中的遭遇和行李的事。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "卢克！"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "欢迎回来！"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "嗨，汉娜。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "谢谢你来接我。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "朋友不就是干这个的嘛。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "我看了你发的帖子。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "真不敢相信你的航班延误了，酒店还超订了。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "是啊，不过最后结果还好。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "嘿，你的行李呢？"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "航空公司的工作人员刚才只是让我耐心等着。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "耐心等着？"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "他们是认真的吗？"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "你已经够有耐心了。"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "嗯，他们建议我过几天打电话查询一下。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "不说这个了，你看！"
+        },
+        {
+          "id": "listening-text-7:16",
+          "zh": "我给你带了一件纪念品。"
+        },
+        {
+          "id": "listening-text-7:17",
+          "zh": "真的吗？"
+        },
+        {
+          "id": "listening-text-7:18",
+          "zh": "谢谢你！"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:10",
+        "question:listening:11",
+        "question:listening:12"
+      ],
+      "transcript": "W: Hi! I’m new in town, and I’m curious about the services the Community Center offers.\nM: Sure. What are you interested in?\nW: Well, let’s start with kids. I have a teenage son.\nM: At the moment, we offer private tutoring for teens in all subjects.\nW: Great. He needs help with math.\nM: No problem. He can come by on Wednesday or Saturday afternoons.\nW: Fantastic. What about sports?\nM: We have tennis lessons on Sunday mornings for teens and Sunday afternoons for adults.\nW: For myself, I’d be more interested in yoga.\nM: We offer yoga classes on Tuesday and Thursday evenings.\nW: Great. Do you have any book clubs?\nM: We’ve just started one, but it’s for adults only. We may start one for teens next summer.\nW: Maybe I’ll come in next week and sign up for some classes.\nM: That sounds great.",
+      "translationZh": "女：你好！我刚搬来这里，想了解一下社区中心提供哪些服务。\n男：好的。您对什么感兴趣？\n女：嗯，先说孩子的吧。我有个十几岁的儿子。\n男：目前我们为青少年提供各科的一对一辅导。\n女：太好了。他数学需要辅导。\n男：没问题。他可以在周三或周六下午过来。\n女：太棒了。体育方面呢？\n男：我们周日上午有青少年网球课，周日下午有成人网球课。\n女：我自己的话，对瑜伽更感兴趣。\n男：我们周二和周四晚上有瑜伽课。\n女：太好了。你们有读书会吗？\n男：我们刚成立了一个，但只面向成年人。明年夏天我们可能会为青少年开一个。\n女：也许我下周会过来报几门课。\n男：那太好了。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "社区生活"
+      },
+      "summaryZh": "刚搬来的女士到社区中心咨询，工作人员介绍为青少年和成人开设的课程活动。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "你好！"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "我刚搬来这里，想了解一下社区中心提供哪些服务。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "您对什么感兴趣？"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "嗯，先说孩子的吧。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "我有个十几岁的儿子。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "目前我们为青少年提供各科的一对一辅导。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "太好了。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "他数学需要辅导。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "没问题。"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "他可以在周三或周六下午过来。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "太棒了。"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "体育方面呢？"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "我们周日上午有青少年网球课，周日下午有成人网球课。"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "我自己的话，对瑜伽更感兴趣。"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "我们周二和周四晚上有瑜伽课。"
+        },
+        {
+          "id": "listening-text-8:17",
+          "zh": "太好了。"
+        },
+        {
+          "id": "listening-text-8:18",
+          "zh": "你们有读书会吗？"
+        },
+        {
+          "id": "listening-text-8:19",
+          "zh": "我们刚成立了一个，但只面向成年人。"
+        },
+        {
+          "id": "listening-text-8:20",
+          "zh": "明年夏天我们可能会为青少年开一个。"
+        },
+        {
+          "id": "listening-text-8:21",
+          "zh": "也许我下周会过来报几门课。"
+        },
+        {
+          "id": "listening-text-8:22",
+          "zh": "那太好了。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:13",
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "M: We need to set the schedule for the talent show. I think we should open and close with music. That would create the right mood and give the show a strong finish.\nW: I see your point, but I have a different idea. We should begin with something more eye-catching, like a special individual performance.\nM: Hmm, maybe we could start with the piano player and the singer. That pair would definitely hold everyone’s attention.\nW: What if we put them in the middle instead? We could open with magic or comedy.\nM: Not a bad idea. Bill’s comedy comes right after Alex’s magic tricks. Alex will grab the audience’s attention, and Bill can keep them entertained.\nW: Exactly. Then we can have some singers, followed by the pair. After that, the dancers will bring a different kind of energy.\nM: And we should end with the band for a strong, exciting finish.\nW: Agreed. Do you think the band would want any dancers on stage at the end? That might be fun.\nM: Good idea. I’ll check with the band, and you talk to the dancers, okay? So, to review: magic, comedy, singers, the pair, dancers, and finally the band. I think we’ve got it.",
+      "translationZh": "男：我们得把才艺表演的节目顺序定下来。我觉得应该用音乐开场，也用音乐收尾。那样能营造合适的气氛，也能给演出一个有力的结尾。\n女：我明白你的意思，但我有个不同的想法。我们应该用更吸引眼球的节目开场，比如一个特别的个人表演。\n男：嗯，也许我们可以用钢琴手和歌手开场。那对组合肯定能抓住所有人的注意力。\n女：要不我们把他们放到中间？开场可以用魔术或喜剧。\n男：主意不错。亚历克斯的魔术之后紧接着是比尔的喜剧。亚历克斯会抓住观众的注意力，比尔就能让他们一直乐下去。\n女：没错。然后可以安排几位歌手，接着是那对组合。再之后，舞者们会带来另一种活力。\n男：最后我们应该用乐队收尾，来一个有力又激动人心的结尾。\n女：同意。你觉得乐队会希望最后有舞者一起上台吗？那可能会很有意思。\n男：好主意。我去问问乐队，你去和舞者们谈谈，好吗？那么，总结一下：魔术、喜剧、歌手、那对组合、舞者，最后是乐队。我觉得我们定下来了。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "合作"
+      },
+      "summaryZh": "一男一女为才艺表演排节目顺序，几经商量后敲定了整台演出的安排。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "我们得把才艺表演的节目顺序定下来。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "我觉得应该用音乐开场，也用音乐收尾。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "那样能营造合适的气氛，也能给演出一个有力的结尾。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "我明白你的意思，但我有个不同的想法。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "我们应该用更吸引眼球的节目开场，比如一个特别的个人表演。"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "嗯，也许我们可以用钢琴手和歌手开场。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "那对组合肯定能抓住所有人的注意力。"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "要不我们把他们放到中间？"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "开场可以用魔术或喜剧。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "主意不错。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "亚历克斯的魔术之后紧接着是比尔的喜剧。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "亚历克斯会抓住观众的注意力，比尔就能让他们一直乐下去。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "没错。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "然后可以安排几位歌手，接着是那对组合。"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "再之后，舞者们会带来另一种活力。"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "最后我们应该用乐队收尾，来一个有力又激动人心的结尾。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "同意。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "你觉得乐队会希望最后有舞者一起上台吗？"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "那可能会很有意思。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "好主意。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "我去问问乐队，你去和舞者们谈谈，好吗？"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "那么，总结一下：魔术、喜剧、歌手、那对组合、舞者，最后是乐队。"
+        },
+        {
+          "id": "listening-text-9:23",
+          "zh": "我觉得我们定下来了。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "Hello, everyone! We’re excited to announce a self-drive trip for all road-trip lovers. We’ll set off at 9:00 a.m. on Saturday, May 15th, so please arrive at the meeting point by 8:30 for a short pre-trip discussion.\nOur route will take us through beautiful scenery and several charming towns. We’ll start from Houston, pass through Lafayette, and finally reach our destination, New Orleans. The total driving time is expected to be about seven hours, including breaks.\nSafety comes first. Before departure, every driver must make sure their car is in good condition. Please check the tires, brakes, and lights carefully. Also, remember to follow traffic rules and drive responsibly throughout the trip.\nTo make communication easier, we strongly suggest that everyone download the same group chat app on their phones. That way, we can stay in touch and share updates or ask for help if necessary during the journey.\nWe’re really looking forward to this adventure and hope everyone enjoys the trip safely. See you on the road!",
+      "translationZh": "大家好！我们很高兴地宣布，将为所有喜欢公路旅行的朋友组织一次自驾游。我们将在5月15日星期六上午9点出发，所以请在8点半之前到达集合地点，参加一个简短的行前讨论。\n我们的路线会经过美丽的风景和几座迷人的小镇。我们将从休斯敦出发，途经拉斐特，最终到达目的地新奥尔良。预计总驾驶时间约为七小时，含休息时间。\n安全第一。出发前，每位司机都必须确保自己的车况良好。请仔细检查轮胎、刹车和车灯。另外，记得在整个旅途中遵守交通规则，负责任地驾驶。\n为了方便沟通，我们强烈建议大家在手机上下载同一个群聊应用。这样，我们在旅途中就能保持联系、分享最新消息，必要时也能求助。\n我们非常期待这次冒险，希望大家都能平平安安地享受旅程。路上见！",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "组织者向公路旅行爱好者介绍一次自驾游的出发安排、路线和注意事项。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "大家好！"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "我们很高兴地宣布，将为所有喜欢公路旅行的朋友组织一次自驾游。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "我们将在5月15日星期六上午9点出发，所以请在8点半之前到达集合地点，参加一个简短的行前讨论。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "我们的路线会经过美丽的风景和几座迷人的小镇。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "我们将从休斯敦出发，途经拉斐特，最终到达目的地新奥尔良。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "预计总驾驶时间约为七小时，含休息时间。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "安全第一。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "出发前，每位司机都必须确保自己的车况良好。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "请仔细检查轮胎、刹车和车灯。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "另外，记得在整个旅途中遵守交通规则，负责任地驾驶。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "为了方便沟通，我们强烈建议大家在手机上下载同一个群聊应用。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "这样，我们在旅途中就能保持联系、分享最新消息，必要时也能求助。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "我们非常期待这次冒险，希望大家都能平平安安地享受旅程。"
+        },
+        {
+          "id": "listening-text-10:14",
+          "zh": "路上见！"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "女士的菜吃起来怎么样？",
+      "optionTranslationsZh": {
+        "A": "太烫（辣）了。",
+        "B": "太咸了。",
+        "C": "太酸了。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "It’s burning my tongue."
+      },
+      "reasonZh": "女士说菜烧得她舌头火辣辣的（burning my tongue），连蔬菜味都尝不出，这正是选项说的“太烫（辣）”，选 A。"
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "男士需要别人帮什么忙？",
+      "optionTranslationsZh": {
+        "A": "拍照片。",
+        "B": "打印照片。",
+        "C": "修改作业。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Can you help me print them?"
+      },
+      "reasonZh": "男士请女士帮忙打印（help me print them），这里的“它们”（them）指前一句要加进作业的照片（photos），所以是打印照片，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "照片（photos）是现成的，男士只是要把它们加进作业，没说要去拍。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "作业（project）已经差不多完成（Almost），只差加照片，男士没说要改作业。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "说话人在谈论什么？",
+      "optionTranslationsZh": {
+        "A": "一项果断的行动。",
+        "B": "一则官方警告。",
+        "C": "一个环境问题。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Sea levels are rising, affecting the entire planet, especially coastal areas."
+      },
+      "reasonZh": "女士先说两极冰雪加速融化（ice … is melting faster），男士接着说海平面上升、波及整个地球，选项把这两件事概括为一个环境问题，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "采取行动（take action）是女士最后的提议，行动还没开始，两人谈的主要是冰融化和海平面上升。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "女士问“这不让你担忧吗”（Doesn’t that alarm you），是两人自己的担心，并没有哪个机构发布警告。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "现在是什么季节？",
+      "optionTranslationsZh": {
+        "A": "春天。",
+        "B": "夏天。",
+        "C": "冬天。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Anyway, spring will be here before too long."
+      },
+      "reasonZh": "男士说春天很快就到（spring will be here before too long），说明现在还没到春天；女士又盼着夏天、想晒太阳，抱怨天气糟，春天之前的季节是冬天，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "春天（spring）是男士说“很快就要来”的季节，指将来，现在还没到。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "夏天（summer）出现在女士的愿望里（I wish it were summer），正说明现在不是夏天。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "说话人打算做什么？",
+      "optionTranslationsZh": {
+        "A": "举办一次聚会。",
+        "B": "买圣诞礼物。",
+        "C": "去看望男士的父母。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "We should return the favor and let them take a break this year."
+      },
+      "reasonZh": "去年是男士父母办的聚会（The party your parents organized），女士提出今年回报他们、让他们歇一歇，男士又说现在就请大家来（invite everyone），可见今年由他们自己办聚会，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "圣诞节（Christmas）只是交代时间，两人没提买礼物。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "父母（parents）是去年办聚会的人，今年要让他们歇一歇（take a break），不是去他们家拜访。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "男士想借用什么？",
+      "optionTranslationsZh": {
+        "A": "美术教室。",
+        "B": "科学实验室。",
+        "C": "学校办公室。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Can I use the art room for the science club meeting?"
+      },
+      "reasonZh": "男士直接问能不能用美术教室（the art room），选项沿用原词，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "科学（science）是社团的名字（science club），开会借的是美术教室，不是实验室。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "学校办公室（main office）是男士预订教室的地方（booked it with the main office），不是要借的场地。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "会议什么时候结束？",
+      "optionTranslationsZh": {
+        "A": "下午4:30。",
+        "B": "下午5:00。",
+        "C": "下午5:30。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Most of us have to be home for dinner at 5:30 p.m., so we will be done half an hour before that."
+      },
+      "reasonZh": "大多数人下午 5:30 要到家吃晚饭，会议在那之前半小时结束（half an hour before that），5:30 − 30 分钟 = 5:00，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "4:30 是会议开始的时间（We start at 4:30 p.m.）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "5:30 是大家要到家吃晚饭的时间，会议要比它早半小时结束。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "卢克觉得他的这趟旅行怎么样？",
+      "optionTranslationsZh": {
+        "A": "还不错。",
+        "B": "很特别。",
+        "C": "令人遗憾。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I know, but things turned out OK."
+      },
+      "reasonZh": "汉娜提到航班延误、酒店超订，卢克先承认（I know），又转而说最后结果还好（things turned out OK），“还好”就是“还不错”，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "航班延误、酒店超订（flight was delayed … overbooked）是汉娜提到的不顺，卢克紧接着说结果还好，并不觉得遗憾。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "这段对话最可能发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在酒店。",
+        "B": "在机场。",
+        "C": "在卢克家。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Thanks for picking me up."
+      },
+      "reasonZh": "汉娜来接刚回来的卢克（picking me up），见面就问行李在哪，卢克说航空公司工作人员（airline staff）让他等着，可见两人在机场，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "酒店（hotel）是卢克旅途中遇到超订的那家，属于已经过去的经历。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "卢克（Luke）只是汉娜见面时喊的名字，她是来接他的，两人还没回到家。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "一对一数学辅导多久一次？",
+      "optionTranslationsZh": {
+        "A": "一周一次。",
+        "B": "一周两次。",
+        "C": "一周三次。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "He can come by on Wednesday or Saturday afternoons."
+      },
+      "reasonZh": "辅导各科都有，儿子可以周三或周六下午来（Wednesday or Saturday afternoons），每周有这两个下午，也就是一周两次，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "两个日子用“或”（or）连起来，容易听成只能选一天、一周一次；但周三和周六都开课，是一周两次。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "周四晚上上什么课？",
+      "optionTranslationsZh": {
+        "A": "瑜伽课。",
+        "B": "网球课。",
+        "C": "数学课。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "We offer yoga classes on Tuesday and Thursday evenings."
+      },
+      "reasonZh": "男士直接说瑜伽课在周二和周四晚上（yoga classes … Thursday evenings），选项沿用原词，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "网球课（tennis lessons）安排在周日上午和周日下午。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "数学辅导在周三或周六下午（Wednesday or Saturday afternoons）。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "关于读书会，男士说了什么？",
+      "optionTranslationsZh": {
+        "A": "它是新成立的。",
+        "B": "它面向青少年。",
+        "C": "它在夏天开放。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "We’ve just started one, but it’s for adults only."
+      },
+      "reasonZh": "男士说读书会是刚刚成立的（just started one），刚成立就是新的，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "现有的读书会只收成年人（for adults only），给青少年（teens）的读书会现在还没有。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "明年夏天（next summer）说的是可能（may）再为青少年开一个，不是现有读书会的开放时间。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "“那对组合”可能是做什么的？",
+      "optionTranslationsZh": {
+        "A": "他们表演现代舞。",
+        "B": "他们合作表演魔术。",
+        "C": "一人唱歌，另一人弹钢琴。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Hmm, maybe we could start with the piano player and the singer."
+      },
+      "reasonZh": "男士提议用钢琴手和歌手开场（the piano player and the singer），紧接着称他们为“那对组合”（That pair），可见是一人唱歌、一人弹琴，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "魔术（magic tricks）是亚历克斯一个人的节目（Alex’s magic tricks），和那对组合是两个不同的节目。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "紧接在魔术之后的是哪个表演？",
+      "optionTranslationsZh": {
+        "A": "音乐。",
+        "B": "舞蹈。",
+        "C": "喜剧。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Bill’s comedy comes right after Alex’s magic tricks."
+      },
+      "reasonZh": "男士直接说比尔的喜剧紧跟在亚历克斯的魔术之后（comedy comes right after … magic tricks），选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "音乐（music）是男士最初想用来开场和收尾的安排，后来改用魔术开场，紧跟魔术的是喜剧。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "说话人解决问题的方式最适合用哪个词描述？",
+      "optionTranslationsZh": {
+        "A": "合作的。",
+        "B": "灵活的。",
+        "C": "竞争的。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I’ll check with the band, and you talk to the dancers, okay?"
+      },
+      "reasonZh": "两人一再接受对方的提议（Not a bad idea / Agreed / Good idea），最后又分工各自去联系乐队和舞者，是一起商量、一起办事，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "两人确实改过开场安排，但那是互相采纳对方意见的结果，整段更突出的是商量和分工。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "女士虽说有不同的想法（a different idea），但两人是在商量中互相采纳，没有争输赢。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士接下来可能会做什么？",
+      "optionTranslationsZh": {
+        "A": "通知乐队。",
+        "B": "给钢琴手打电话。",
+        "C": "和舞者们谈谈。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’ll check with the band, and you talk to the dancers, okay?"
+      },
+      "reasonZh": "男士分工时说自己去问乐队，让女士去和舞者们谈（you talk to the dancers），所以女士接下来要找舞者，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "乐队（band）由男士自己去问（I’ll check with the band），不是女士的任务。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "钢琴手（piano player）只在排节目顺序时提到，分工里没有人要联系他。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "公路旅行者大约什么时候到达目的地？",
+      "optionTranslationsZh": {
+        "A": "大约下午3点。",
+        "B": "大约下午4点。",
+        "C": "大约下午5点。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "The total driving time is expected to be about seven hours, including breaks."
+      },
+      "reasonZh": "前面说上午 9 点出发（set off at 9:00 a.m.），这里说含休息共开约 7 小时（about seven hours），9:00 + 7 小时 = 16:00，即下午 4 点左右，选 B。"
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "公路旅行者将在哪座城市结束旅程？",
+      "optionTranslationsZh": {
+        "A": "休斯敦。",
+        "B": "拉斐特。",
+        "C": "新奥尔良。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "We’ll start from Houston, pass through Lafayette, and finally reach our destination, New Orleans."
+      },
+      "reasonZh": "路线最后到达目的地新奥尔良（finally reach our destination, New Orleans），选项沿用原词，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "休斯敦（Houston）是出发地（start from Houston）。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "拉斐特（Lafayette）只是途经（pass through）的城市。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "出发前每位司机必须做什么？",
+      "optionTranslationsZh": {
+        "A": "充分休息。",
+        "B": "准备额外的食物和水。",
+        "C": "检查车况。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Before departure, every driver must make sure their car is in good condition."
+      },
+      "reasonZh": "出发前每位司机必须确保车况良好（make sure their car is in good condition），后面还要求检查轮胎、刹车和车灯，这就是检查车况，选 C。"
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人最后建议做什么？",
+      "optionTranslationsZh": {
+        "A": "每到一站都求助。",
+        "B": "使用同一个群聊应用。",
+        "C": "开车时关掉手机。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "To make communication easier, we strongly suggest that everyone download the same group chat app on their phones."
+      },
+      "reasonZh": "说话人强烈建议大家在手机上下载同一个群聊应用（download the same group chat app），也就是都用同一个群聊应用，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "求助（ask for help）是装了群聊应用后的用处，而且只在必要时（if necessary），不是每到一站都求助。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "手机（phones）是用来装群聊应用的，说话人没让大家关机；开车（driving）只出现在驾驶时长和安全驾驶的提醒里。"
+        }
+      ]
+    }
+  }
+}
