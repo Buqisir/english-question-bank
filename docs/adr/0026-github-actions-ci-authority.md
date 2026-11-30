@@ -155,18 +155,12 @@ route. Native Actions removes those operational dependencies without inventing
 another queue or redefining successful test execution. GitHub retains failed
 attempts and supports explicit reruns after diagnosis.
 
-## Cutover, not an immediate rule change
+## Historical cutover
 
-Follow [the cutover runbook](../agents/github-actions-cutover.md). First publish
-the additive workflow through a normal PR and observe natural checks. Keep the
-old required Check until the replacement pair is green. The Owner edits the
-required-check set in one save while preserving strictness and bypass rules.
-Then merge normally and require natural exact-main checks before retiring the
-old CI registration or activating the new Deployment reader.
-
-If the old Orb cannot execute, report that dual execution is unavailable; never
-fabricate an old Check or claim a double-run acceptance that did not occur.
-The overlap is protection plus native shadow checks until Owner cutover.
+The [historical cutover runbook](../archive/agents/github-actions-cutover.md)
+records the additive workflow, the required-check switch and the exact-main
+checks that preceded retirement of the old CI registration. Current delivery
+uses [Ship](../../.agents/ship.md).
 
 ## Boundaries
 

@@ -356,7 +356,7 @@ verify:all       高风险最终候选、release、未知或 cross-cut fallback
 
 - `AGENTS.md`
 - `docs/agents/testing-cadence.md`
-- `docs/agents/dispatch-protocols.md`
+- `docs/archive/agents/dispatch-protocols.md`
 - `scripts/verify-ci.mjs`
 - `scripts/lib/verifyScope.mjs`
 - `scripts/README.md`

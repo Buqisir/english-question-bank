@@ -27,7 +27,7 @@ Skim only if unfamiliar or not already loaded in this session.
 
 - `AGENTS.md`
 - `.kiro/steering/cut-workflow-protocol.md`
-- `docs/agents/pa-persona.md`
+- `docs/archive/agents/pa-persona.md`
 - `scripts/README.md`
 
 ## Current State

@@ -1,6 +1,6 @@
 # CR-Lite — I5 Writing AI Import
 
-Reviewer follows `docs/agents/cr-persona.md` (reviewer ≠ implementer; the DEV
+Reviewer follows `docs/archive/agents/cr-persona.md` (reviewer ≠ implementer; the DEV
 report is input, not truth — re-run verify and read the assertions).
 
 Cut: `I5-writing-ai-import`
@@ -24,7 +24,7 @@ Diff under review: `b78f593..HEAD` (DEV commit `fd52a78` + subsequent docs commi
 - `scripts/verify-i1-paper-import-analysis.mjs` — assertAllowedScope() call removed from main() (same extension).
 
 **Docs only** (no production code changed):
-- `docs/agents/cr-persona.md` (new), `docs/agents/review-levels.md` (one-line update), `docs/cuts/I5-writing-ai-import/cr-lite-prompt.md` (new), `docs/cuts/I5-writing-ai-import/dev-prompt.md` (new), `docs/cuts/_templates/cr-lite.md` (minor).
+- `docs/archive/agents/cr-persona.md` (new), `docs/agents/review-levels.md` (one-line update), `docs/cuts/I5-writing-ai-import/cr-lite-prompt.md` (new), `docs/cuts/I5-writing-ai-import/dev-prompt.md` (new), `docs/cuts/_templates/cr-lite.md` (minor).
 
 No production runtime code changed. This diff is verify-scripts only.
 

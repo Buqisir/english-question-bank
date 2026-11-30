@@ -1,6 +1,6 @@
 # C8 PR B Big CR Report — Opus
 
-Reviewer: external Opus Big CR, acting under `docs/agents/pa-persona.md`.
+Reviewer: external Opus Big CR, acting under `docs/archive/agents/pa-persona.md`.
 Cut: C8 — Draft Paper Composer / 草稿卷组卷与个人空间 V1 (PR B — My
 Space artifact storage).
 PR: #96 (`codex/c8-prb-draft-paper-mainline`).

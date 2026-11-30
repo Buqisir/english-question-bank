@@ -10,7 +10,7 @@ Act as PA only. Do not implement. Do not patch files.
 
 Review whether this cut is ready for DEV. Find direction, boundary,
 data-contract, verification, and rework risks before any code is written.
-Use `docs/agents/pa-persona.md` output sections (Verdict, Product Principle,
+Use `docs/archive/agents/pa-persona.md` output sections (Verdict, Product Principle,
 Exact UX / Architecture Model, Must Fix Before DEV, Should Watch, Allowed
 Files, Forbidden Files, Static Verify Requirements, Browser QA Matrix,
 DEV Readiness, Open PO Decisions).
@@ -35,7 +35,7 @@ Skim only if not already loaded.
   sections; medium-cut flow applies)
 - `docs/steering/cut-workflow-protocol.md`
 - `docs/steering/product-scope-discipline.md`
-- `docs/agents/pa-persona.md`
+- `docs/archive/agents/pa-persona.md`
 - `docs/agents/review-levels.md`
 
 ## Review Focus
@@ -108,7 +108,7 @@ Worktree check before writing:
 - After writing, confirm the absolute report path and `git status --short`
   entry for the new file.
 
-Use `docs/agents/pa-persona.md` Required Output sections.
+Use `docs/archive/agents/pa-persona.md` Required Output sections.
 
 If PA opens or changes decisions, update `plan.md` follow-up section by
 stating the required text patch explicitly in the PA report. Do not edit

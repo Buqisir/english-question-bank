@@ -1,3 +1,5 @@
+> 历史记录，不用于指导新工作。
+
 # Task boundaries and handoffs
 
 `AGENTS.md` owns task boundaries. Use a handoff only when the owner requests it

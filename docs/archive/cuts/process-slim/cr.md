@@ -13,7 +13,7 @@ Reviewer: fresh Opus CR, cold-read of `git diff main...HEAD`. Review only, no pa
 
 - `pnpm -C app run verify:all` → exit 0，**PASS 62 / SKIP 0 / FAIL 0**（含 launch-deploy 50 passed）。
 - RM 闸 `node scripts/verify-cut-artifacts.mjs docs/cuts/process-slim medium` → PASS 2 / FAIL 0，命中 plan.md，PA/CR 为 NOTE（本刀 PA-lite inline，符合）。
-- diff 文件清单亲验：无运行时代码、无 ADR、无 external-agents.md、无 watch-ledger、无历史 cut 记录被改写。go-live-record.md 是在 launch-deploy 目录下**新增**补档件，未改动既有 launch-deploy plan/cut-note，属 plan item 14 授权范围，非历史触碰。
+- diff 文件清单亲验：无运行时代码、无 ADR、无 docs/archive/agents/external-agents.md、无 watch-ledger、无历史 cut 记录被改写。go-live-record.md 是在 launch-deploy 目录下**新增**补档件，未改动既有 launch-deploy plan/cut-note，属 plan item 14 授权范围，非历史触碰。
 
 ## 闸门清单逐条核对（process-tuning「一个不动」）
 

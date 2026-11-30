@@ -1,3 +1,5 @@
+> 历史记录，不用于指导新工作。
+
 # EQB independent review overlay
 
 Ordinary ticket review is part of `/implement`. Use this overlay only for the

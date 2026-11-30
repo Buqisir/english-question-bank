@@ -1,74 +1,41 @@
 # Testing cadence
 
-Test weight follows actual blast radius, irreversibility, and automation
-authority. `SKIP` is never `PASS`.
-
 ## 推前 L1
 
-任务默认包含直推 main 和上线，不等 Owner 再说 Ship。先同步 `origin/main`，
-解析当前 main SHA，检查它最新一次自然运行的 8 个 job，以及仍影响当前 main 的
-未解决失败；按 SHA 判断，不按运行结束顺序。红灯期间只推修复或撤销。
+交付分流、审查和部署条件见 [AGENTS.md](../../AGENTS.md#ship-to-main)。先同步
+`origin/main`，按当前 SHA 查最新自然 Verify 的 8 个 job 和仍影响该 SHA 的失败。
+红灯期间只推修复或撤销。
 
-- 前端 / UI：`node scripts/verify-ci.mjs --pack ui`（构建、类型检查，以及 motion、radius、emoji 等守卫）
-- 工作台组件：再加 `node scripts/verify-similar-workbench-swap.mjs`（裸 fetch 守卫）
-- 其他：`node scripts/verify-ci.mjs --changed --base-ref origin/main`（必须显式写基线）。先加 `--plan-json` 看选出哪一档；选出 `all` 时不在本地跑 Full，只跑直接受影响的脚本，Full 交给 main CI
-- 统一：`git diff --check origin/main...HEAD`，并实际操作一次受影响的行为
-- 按改动挑最窄的真实检查，推前单独跑，不用「main CI 会跑」代替：从 `--plan-json` 选出的脚本里挑和改动直接相关的浏览器或行为检查。例：改句子解析、讲评交互的 CSS 或颜色变量 → `node scripts/verify-sentence-analysis-browser.mjs`（11-17 `8842f6e69` 漏跑它，main 红约 50 分钟）。改共享 token 时按用到它的页面挑，不只按文件名
-- 独立审查和直推 / PR 的适用范围见 [AGENTS.md](../../AGENTS.md#ship-to-main)。
+- 前端 / UI 跑 `node scripts/verify-ci.mjs --pack ui`。工作台组件再跑 `node scripts/verify-similar-workbench-swap.mjs`。
+- 其他改动用 `node scripts/verify-ci.mjs --changed --base-ref origin/main --plan-json` 选检查，显式传基线。若选出 `all`，本地只跑直接受影响的脚本。
+- 跑 `git diff --check origin/main...HEAD`，实际操作受影响行为。检查改动和直接调用方，改共享 token 时按实际使用页面选检查。
+- 可见改动在目标页面和准确状态实点，部署后交 Owner QA。句子解析、讲评交互的 CSS 或颜色变量可用 `node scripts/verify-sentence-analysis-browser.mjs`。
+- 已知形态加卷沿用现有适配器、schema、发布和渲染路径。严格校验输入、不可变来源和 Candidate 身份、同 Candidate 的 Teacher Confirmation、确定性数据、原子发布和重载，并做轻量 canary。单纯加卷无需叠加独立代码审查、Full、提权或逐卷深查三面产物，新增题型或改共享行为时重新评估。
+- 共享契约、权限隔离、持久化、原子发布、生产配置等高风险改动检查受影响的公共接缝，按根规则审查。共享 renderer 要打开真实 Screen、Print HTML 和 PDF 检验输出。
+- 记录实际命令、结果、耗时与跳过项。修复、变基或基线前移后只重跑失效的本地检查。有范围不明的影响时说明为什么扩大检查。产物证据绑定到准确 revision。
 
-缺失的局部验收只补一次，
-main 自然运行覆盖的 Full/E2E 不在本地重复；不叠加 focused/Paper/Full。
-可见改动先检查真实渲染，部署后在线上做 Owner QA。
+## 试行验证地图
 
-## Local and reversible
+### 从题组详情加入草稿卷，再下载指定版本 PDF
 
-Before pushing, run the L1 checks above even when main CI also covers them;
-reuse still-valid L1 evidence, and add other acceptance only for real gaps. A UI micro-change also gets real-click
-verification on the exact page and state, plus Owner QA when visible. It does
-not trigger unrelated backend, paper, print/PDF, or full-repository suites
-without a demonstrated dependency.
+- 用同一份本地临时库、测试账号和 Canonical fixture，初态可参考 [金路径](../../scripts/smoke-golden-path.mjs)。
+- 从找题结果行的「更多操作」打开题组详情，点「加入草稿卷」后进入 `?view=draft-paper`，核对目录里的 `groupId`。
+- 在该草稿选一个可用的目标 PDF 版本，点「导出 → 下载 PDF」，捕获浏览器下载并打开文件，核对题组和所选版本的[内容边界](../product/paper-pdf-products-v1.md)。
+- `smoke-golden-path.mjs` 只检查菜单可见，并直接 POST `largeNoListening` 验证 200 和 `%PDF`。下载交互和卷内内容需要实看。
+- `smoke-c8-draft-paper-composer.mjs` 等待下载，却用旧选择器 `.draft-export-menu summary`。当前入口是共享 Menu。`verify-paper-export-flow.mjs` 检查模块结构。
+- 未打开下载文件时将内容核对报为未验证。共享渲染器变更还需核对该行为的三面输出。
 
-## Known-shape paper data addition
+## 自然 CI
 
-When accepted adapter, schema, publisher, and renderer behavior are unchanged,
-require strict input validation, immutable source/candidate identity,
-candidate-bound Teacher Confirmation, deterministic data checks, atomic
-publication/reload behavior, and a light canary proportionate to the paper.
-Do not require a full suite, independent code review, authority bump, or deep
-per-paper Screen/Print/PDF proof merely because another paper
-was added. Discovery of a new content shape or shared-behavior change exits this
-lane.
-
-## High-risk shared behavior
-
-Changes to shared schema/data contracts, auth/permissions/isolation,
-persistence/migration, atomic publication, shared PaperSurface or
-Screen/Print/PDF behavior, production configuration, or irreversible cross-cut
-architecture require affected public-seam tests, Full/E2E on the final
-candidate, and one independent Astra Standards/Spec review before push. Reuse the exact
-candidate's natural CI rather than duplicating its suite locally. Renderer
-changes use real affected Screen/Print/PDF output; static regex or hashes alone
-are not visual proof.
-
-## Release
-
-Report commands, outcomes, observed wall time, and limitations literally.
-After a fix, rebase or base advance, re-run only local checks invalidated by
-changes to their code, dependencies, fixtures or runtime/environment. Preserve
-unaffected results and failed attempts; an environment fix affecting only a
-few checks does not justify repeating the whole suite. If impact cannot be
-bounded, broaden checks with a reason. Reuse unchanged builds and artifact
-evidence only while their inputs and running implementation remain unchanged;
-keep final outputs bound to the exact revision.
-
-默认直推后盯该 SHA 的自然 main `push` 完整 CI；部署只认最新 main 最新尝试
-的 8 个 job 全绿。main 的推送共用一条队列：正在跑的不取消，只留最新一次排队；被跳过的推送显示 cancelled，不算失败，由下一次运行覆盖。无需强制 PR→main 两轮。
-工具链 PR 在触发验证前同步 main，完整 PR CI 绿后 squash 合并；
-随后 main 前进不因追平重跑 PR，部署仍等最新 main。旧 SHA/尝试不授权新版本。
+推后跟进该 SHA 的自然 main `push`，复用有效的 L1 和 Actions Full/E2E。
+main 队列保留正在跑的一次和最新排队的一次。被取消的中间排队由下一次覆盖。
+工具链 PR 在触发 CI 前同步 main，完整 PR CI 通过后 squash 合并。此后 main
+前进本身无需重跑 PR。部署仍以当前 main 的最新自然尝试为准。
 
 ## 检查的去留
 
-新增或修改一个检查时，在脚本开头或提交说明里写明它独立防住的错误，最好指向那次事故的 SHA 或 issue。改到某个检查时，发现另一个检查已覆盖同一错误，就合并或删掉重复的那个，并在提交说明里写原因。随改动顺手做，不单独开清理任务。
+增改检查时，在脚本开头或提交说明说明它独立防住的错误，已有事故则附 SHA 或 issue。
+遇到重复覆盖可以随手合并或删减，在提交说明记明理由。
 
 ## 不稳定测试登记表
 
@@ -77,8 +44,7 @@ keep final outputs bound to the exact revision.
 | `e2e-seams-2` | `persistent overlay button clusters render in A3 mode` | A3 切换后卷面再次重排，断言在 iframe 重载期间运行的竞态。近期 3 次（runs 43612487119、43792168923、43824750536）。修复 `aa413f1e0` 在 `claude/dreamy-thompson-296ayb`，待合入；合入后连续两周未再出现则移除登记。 |
 | `verify-2` | `scripts/verify-import-review-ocr-worker.mjs`：`OCR confirmation event-loop delay must stay below 1 second` | CI 上一次性停顿：run 46342258919（`8883fcd69`）最大间隔 3791.96 ms，此前 18 次 main 通过为 16–157 ms，本地 5 次约 11.8 ms；1 秒门槛不变。再出现就对比同规格 runner 单跑与并跑，再定是否隔离调度；两周未再出现则移除登记。 |
 
-失败不在本次改动影响范围内，且签名已经登记时，允许整个 workflow 重跑一次，
-并在 Linear 记录 SHA、run/attempt、签名和结果；不只重跑失败 job。
-第二次仍失败按真红处理：暂停普通推送，首个失败 SHA 的推送者在发现后
-30 分钟内推出修复或撤销；不在时由先发现的 Agent 接手。撤销前评估依赖和
-数据兼容性，保留失败记录。
+仅当失败签名已登记且与本次改动无关时，允许整个 workflow 重跑一次，并在
+Linear 记录 SHA、run/attempt、签名和结果。第二次仍失败按真红处理。保留失败记录，
+暂停普通推送，由首个失败 SHA 的推送者在发现后 30 分钟内推出修复或撤销，缺席时
+由先发现的 Agent 接手。撤销前评估依赖和数据兼容性。

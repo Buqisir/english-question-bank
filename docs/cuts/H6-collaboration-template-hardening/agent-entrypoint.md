@@ -16,7 +16,7 @@ product or runtime cut.
 
 - `AGENTS.md`
 - `.kiro/steering/cut-workflow-protocol.md`
-- `docs/agents/pa-persona.md`
+- `docs/archive/agents/pa-persona.md`
 - `docs/cuts/_templates/agent-entrypoint.md`
 - `scripts/verify-architecture-housekeeping.mjs`
 
@@ -47,7 +47,7 @@ Skim only if unfamiliar or not already loaded in this session.
 - `AGENTS.md`
 - `.kiro/steering/README.md`
 - `.kiro/steering/cut-workflow-protocol.md`
-- `docs/agents/pa-persona.md`
+- `docs/archive/agents/pa-persona.md`
 - `docs/cuts/_templates/**`
 - `docs/cuts/H6-collaboration-template-hardening/**`
 - `scripts/verify-architecture-housekeeping.mjs`

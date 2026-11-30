@@ -1,3 +1,5 @@
+> 历史记录，不用于指导新工作。
+
 # App-only CI cutover
 
 Historical Amp-authority cutover evidence. For the reverse migration and current

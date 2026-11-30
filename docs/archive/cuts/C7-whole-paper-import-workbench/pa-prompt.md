@@ -14,7 +14,7 @@ First read:
 - .kiro/steering/README.md
 - .kiro/steering/cut-workflow-protocol.md
 - .kiro/steering/product-scope-discipline.md
-- docs/agents/pa-persona.md
+- docs/archive/agents/pa-persona.md
 - docs/cuts/C7-whole-paper-import-workbench/pm-spec.md
 - docs/cuts/C7-whole-paper-import-workbench/decisions.md
 - docs/adr/0004-c7-paper-import-atomicity.md

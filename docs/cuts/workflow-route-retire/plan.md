@@ -57,7 +57,7 @@ fresh Sol PA
    - 明确 CR-lite 只用于 Small；Medium / Large 使用 fresh CR。
    - 改为 `agent-entrypoint.md` 按需，`plan.md` 默认路由。
    - 当前角色名称改为阿澈；历史记录不批量改名。
-2. 修订 `docs/agents/dispatch-protocols.md`：
+2. 修订 `docs/archive/agents/dispatch-protocols.md`：
    - 用“PM 逐阶段直接派工”取代 Workflow 决策卡。
    - 保留并行刀、批量任务、worktree 与断点锚纪律。
    - 明确 PM 亲跑验证，不设 verify agent 代位。
@@ -78,7 +78,7 @@ fresh Sol PA
 6. 同步 `scripts/verify-cut-artifacts.mjs` 与 `scripts/README.md`：
    Medium / Large 的 RM gate 缺少非空 `cr.md` 必须失败；
    用临时 fixture 证明“缺 CR 失败 / 有 CR 通过”。
-7. 在 `docs/agents/case-law.md` 追加 2026-07-21 owner 裁决：
+7. 在 `docs/archive/agents/case-law.md` 追加 2026-07-21 owner 裁决：
    Workflow 标准刀路由退役、Medium / Large 恢复 fresh CR、
    entrypoint 按需、PM + RM 合一与 Sol / Terra 档位定本。
    历史判例和历史 cut 原文保留。

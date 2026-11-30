@@ -39,17 +39,17 @@ Date: 2026-07-21
     lines 13-15 and the plan's "current role → 阿澈; do not mass-rename history"
     decision. Change the steering compatibility subject to 小川.
   - **MF-3 — PA freshness can still be waived by prose.**
-    `docs/agents/pa-persona.md` lines 12-18 first requires PM/PA separation,
+    `docs/archive/agents/pa-persona.md` lines 12-18 first requires PM/PA separation,
     then permits one context to cover both hats if the exception is recorded.
     That directly violates the accepted plan's unconditional requirement that
     PA, DEV, and CR remain separate fresh contexts and `AGENTS.md`'s
     "review gates never downgrade" invariant. Remove the exception; recording
     a self-review risk is not a substitute for a fresh PA.
   - **MF-4 — Current dispatch prose truncates the owner-approved effort
-    exceptions.** `docs/agents/dispatch-protocols.md` lines 33-34 instructs
+    exceptions.** `docs/archive/agents/dispatch-protocols.md` lines 33-34 instructs
     every dispatch to pin PA=`Sol/high` and CR=`Sol/high`, omitting
     PA=`xhigh` for irreversible work and CR=`xhigh` for Big CR. The same
-    incomplete Codex-PA description appears in `docs/agents/pa-persona.md`
+    incomplete Codex-PA description appears in `docs/archive/agents/pa-persona.md`
     line 4 and `.claude/agents/pa-reviewer.md` lines 3 and 12-14. Before merge,
     current dispatch/persona prose must either point to the authoritative
     `AGENTS.md` tier table or state all exceptions. Claude frontmatter must
@@ -75,7 +75,7 @@ Date: 2026-07-21
   Dispatch-map PA-lite downgrade cases allowed.
 - **MF-2 CLOSED.** Historical compatibility now correctly maps records naming
   小川 to 阿澈 wearing the matching hat.
-- **MF-3 CLOSED.** `pa-persona.md` removes the same-context waiver and states
+- **MF-3 CLOSED.** `docs/archive/agents/pa-persona.md` removes the same-context waiver and states
   that fresh PM/PA separation has no prose exception.
 - **MF-4 CLOSED.** Current non-`AGENTS.md` rule, persona, compatibility-profile,
   and template surfaces point to the authoritative tier table rather than

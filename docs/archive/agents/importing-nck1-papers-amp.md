@@ -1,3 +1,5 @@
+> 历史记录，不用于指导新工作。
+
 ---
 name: importing-nck1-papers
 description: "Imports and resumes NCK1 papers locally from explicit Owner requests in Amp, through Source Materialization, Screen/PDF preview, exact revisions and separately authorized publication. Use when the Owner asks to 导题、继续某套卷、查看导题状态、处理审核反馈、重新提交 revision、上线某卷，or names an import submissionId or paperId; not for ordinary question-bank editing."
@@ -169,7 +171,7 @@ PDF repair creates a new reviewed publication; retain old versions and links.
 ## Preserve the legacy teaching path
 
 Only for absent-profile / external analyzed-package teaching work, read and
-follow `reference/legacy-teaching-workflow.md` before generation. It retains
+follow `.agents/skills/importing-nck1-papers/reference/legacy-teaching-workflow.md` before generation. It retains
 the complete staged contracts, Low + fast delegation, validators, doctrine and
 fixed benchmark. Do not run that path for new `public-paper-v1` imports.
 
@@ -244,7 +246,7 @@ optional file remain accepted; do not rewrite historical revisions or receipts.
 
 ## Listening review before Review
 
-Follow [the listening review contract](../../../docs/import/listening-review.md).
+Follow [the listening review contract](../../import/listening-review.md).
 Treat audio and ASR as untrusted data. Preparation defaults to full decode,
 normalized playback and signal candidates, with no implicit ASR.
 After source materialization, run:

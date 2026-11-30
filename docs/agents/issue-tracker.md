@@ -1,21 +1,8 @@
-# Tracked planning files
+# 任务台账
 
-Use tracked Markdown only when a fresh task must consume the work:
+日常任务、状态和交付记录以 Linear 的 Bubu 团队、English Question Bank 项目为准。
+开工或接手时看相关 issue 和最新 project update。跨会话或重要工作建单，记录范围、
+验收、阻塞、关键决定、验证和交付状态。
 
-```text
-docs/cuts/<feature>/
-  spec.md
-  tickets/
-```
-
-A useful ticket states its status, blockers, bounded work, acceptance criteria,
-allowed/forbidden surfaces when needed, verification, and result. It does not
-need a machine-readable route or a governance approval artifact.
-
-Wayfinder maps are low-resolution decision indexes. They are not phase state,
-dispatch authority, tickets, or manifests. Phase receipts and ticket-set digest
-approval are not part of the current workflow.
-
-Optional research, decisions, QA evidence, and handoff notes belong under the
-same cut only when future work genuinely needs them. `.scratch/` is gitignored
-same-task scratch and must not become cross-task authority.
+后续任务需要长期复用的设计和依据可放在同一 cut 的 `spec.md` 或必要的 ticket、
+决策和 QA 记录中。`.scratch/` 仅供当次任务使用。

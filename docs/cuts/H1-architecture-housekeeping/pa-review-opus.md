@@ -1,6 +1,6 @@
 # H1 Small PA Review — Opus
 
-Reviewer: external Opus PA, acting under `docs/agents/pa-persona.md`.
+Reviewer: external Opus PA, acting under `docs/archive/agents/pa-persona.md`.
 Cut: H1 Architecture Housekeeping / server surface extraction.
 Branch: `codex/h1-architecture-housekeeping-planning`, head `415714d`.
 Mode: small PA; no implementation, no Big CR.
@@ -8,7 +8,7 @@ Mode: small PA; no implementation, no Big CR.
 Required reading completed:
 
 - `docs/cuts/H1-architecture-housekeeping/{agent-entrypoint,pm-spec,decisions}.md`
-- `docs/agents/{pa-persona,review-levels}.md`
+- `docs/archive/agents/pa-persona.md`, `docs/agents/review-levels.md`
 - `.kiro/steering/{cut-workflow-protocol,product-scope-discipline}.md`
 - `docs/code-style.md`
 - `scripts/README.md`

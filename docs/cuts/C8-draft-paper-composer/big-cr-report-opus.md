@@ -1,6 +1,6 @@
 # C8 PR A Big CR Report — Opus
 
-Reviewer: external Opus Big CR, acting under `docs/agents/pa-persona.md`.
+Reviewer: external Opus Big CR, acting under `docs/archive/agents/pa-persona.md`.
 Cut: C8 — Draft Paper Composer / 草稿卷组卷与个人空间 V1 (PR A).
 PR: #93 (`codex/c8-pra-draft-paper-composer-clean`).
 Base reviewed against: `main` at `e286a22` (post-PR #94 process
@@ -12,7 +12,7 @@ This is the single artifact produced by this review.
 Files read end-to-end:
 
 - `docs/cuts/C8-draft-paper-composer/{agent-entrypoint,pm-spec,decisions,pa-review-opus,handoff}.md`
-- `docs/agents/{pa-persona,review-levels}.md`
+- `docs/archive/agents/pa-persona.md`, `docs/agents/review-levels.md`
 - `data/sql/schema.sql` (delta)
 - `server/api.mjs` (delta + draft-paper section read in full)
 - `app/src/features/draft-paper/DraftPaperWorkbench.{tsx,css}`

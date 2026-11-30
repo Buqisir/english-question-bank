@@ -24,7 +24,7 @@ First read:
 - .kiro/steering/README.md
 - .kiro/steering/cut-workflow-protocol.md
 - .kiro/steering/product-scope-discipline.md
-- docs/agents/pa-persona.md
+- docs/archive/agents/pa-persona.md
 - docs/cuts/C8-draft-paper-composer/pm-spec.md
 - docs/cuts/C8-draft-paper-composer/decisions.md
 

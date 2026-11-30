@@ -19,7 +19,7 @@ opening unauthorized or irreversible transitions.
 
 ### Affected files and surfaces
 
-Only `AGENTS.md`, `docs/agents/{dispatch-protocols,issue-tracker}.md`, the
+Only `AGENTS.md`, `docs/archive/agents/dispatch-protocols.md`, `docs/agents/issue-tracker.md`, the
 smallest steering pointers that restate the removed route, and
 `scripts/verify-dev-completion-report-contract.mjs`. Never modify product code,
 production, R2, or paper-canonical spec/tickets/manifest/approval receipts.

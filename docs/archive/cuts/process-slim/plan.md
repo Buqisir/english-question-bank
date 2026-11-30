@@ -77,7 +77,7 @@ owner 同日授权：按接管者顺手的方式逐一捋平，然后开始正�
   hook、PR 尺寸闸、fresh context 独立性、硬闸 A/B、owner process
   brake、浏览器 QA、Super Teacher Boundary、product-scope-discipline、
   指令预算、subagent 钉模型）——只允许指针化重排，语义零损失。
-- 历史 cut 记录、ADR、docs/agents/external-agents.md（归档件）——
+- 历史 cut 记录、ADR、docs/archive/agents/external-agents.md（归档件）——
   不动（watch-ledger 两处阿澈字样在已 RESOLVED 历史段落内，明确不清，
   自然换手原则）。
 

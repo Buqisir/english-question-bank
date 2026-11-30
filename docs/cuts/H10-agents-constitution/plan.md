@@ -14,12 +14,12 @@ PM 层交接无落点;评审/判例产物未复利化。
 ## Objective
 
 把 AGENTS.md 从"法条+历史叙事混葬的沉积层"拆成:**宪法**(AGENTS.md 本体,
-只写现行法条最终形态)+ **判例库**(docs/agents/case-law.md,每条=日期+事故+
+只写现行法条最终形态)+ **判例库**(docs/archive/agents/case-law.md,每条=日期+事故+
 固化法条指针)。同刀落地本次复盘 owner 拍板的五条新法 + 三件模板。
 
 ## Locked Product Decisions
 
-- 判例叙事(日期戳、事故经过、账单数字)全部迁往 case-law.md,宪法只留法条。
+- 判例叙事(日期戳、事故经过、账单数字)全部迁往 docs/archive/agents/case-law.md,宪法只留法条。
 - 宪法序言写入血书元规则:新硬法条须真实事故或 owner 拍板背书,预防性规则默认不进。
 - 本次新法仅五条(均 owner 2026-07-11 拍板):①记忆不存项目状态快照,唯一真源
   STATUS.md;②commit message 一行摘要,裁决细节入 cut 目录文件;③medium/large 刀
@@ -31,14 +31,14 @@ PM 层交接无落点;评审/判例产物未复利化。
 
 - C1 **零丢条**:老 AGENTS.md(git show HEAD~n)中每条现行有效法条,在新结构
   (宪法本体,或宪法明确指针指向的文档)中有去处且语义不减弱;被删的只能是
-  叙事/出处/重复(判例内容须在 case-law.md 找到)。
+  叙事/出处/重复(判例内容须在 docs/archive/agents/case-law.md 找到)。
 - C2 字面保留 `single source of truth for agent rules`
   (scripts/verify-architecture-housekeeping.mjs 断言)。
 - C3 节名 `Current Operating Reality` 保留(被 .claude/agents/*.md ×4、
   pa/cr-persona、review-levels、cut-workflow-protocol 共 8 处引用,不翻新)。
 - C4 宪法本体目标 ≤180 行(实际行数如实报告,不为凑数删法条)。
   **施工中修订(2026-07-12)**:零丢条约束下实测法条本体体量,宪法落地
-  330 行(469 → 330,-30%;已二次下放 dispatch-protocols.md /
+  330 行(469 → 330,-30%;已二次下放 docs/archive/agents/dispatch-protocols.md /
   ui-collaboration.md 并对 review-levels 去重)。180 不可达:产品法
   (Posture / Steering / Teacher ~95 行)与核心流程法(Current Operating
   Reality 95 行)均为现行有效法条,继续压只能删法条或玩排版。偏离

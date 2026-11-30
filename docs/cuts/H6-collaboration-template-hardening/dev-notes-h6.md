@@ -23,7 +23,7 @@ escalation signals, and forbidden-scope review delegation.
 - Updated `cut-note.md` template to link the handoff.
 - Updated `AGENTS.md`, `.kiro/steering/README.md`,
   `.kiro/steering/cut-workflow-protocol.md`, and
-  `docs/agents/pa-persona.md` with the new workflow rules.
+  `docs/archive/agents/pa-persona.md` with the new workflow rules.
 - Updated `scripts/verify-architecture-housekeeping.mjs` so these
   process artifacts stay present and keyword-guarded.
 

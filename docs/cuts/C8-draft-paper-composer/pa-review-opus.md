@@ -1,6 +1,6 @@
 # C8 PA Review — Opus
 
-Reviewer: external Opus PA, acting under `docs/agents/pa-persona.md`.
+Reviewer: external Opus PA, acting under `docs/archive/agents/pa-persona.md`.
 Cut: C8 — Draft Paper Composer / 草稿卷组卷与个人空间 V1.
 PR: #92 (`codex/c8-draft-paper-planning`).
 Read before review:
@@ -8,7 +8,7 @@ Read before review:
 - `AGENTS.md` (current branch head)
 - `.kiro/steering/cut-workflow-protocol.md`
 - `.kiro/steering/product-scope-discipline.md`
-- `docs/agents/pa-persona.md`
+- `docs/archive/agents/pa-persona.md`
 - `docs/cuts/C8-draft-paper-composer/pm-spec.md`
 - `docs/cuts/C8-draft-paper-composer/decisions.md`
 - Existing runtime grounding: `server/api.mjs` (paper-set + export

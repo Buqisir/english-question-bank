@@ -28,7 +28,7 @@ Skim only if unfamiliar or not already loaded in this session.
 - `.kiro/steering/cut-workflow-protocol.md`
 - `.kiro/steering/product-scope-discipline.md`
 - `docs/agents/review-levels.md`
-- `docs/agents/pa-persona.md` for external PA only
+- `docs/archive/agents/pa-persona.md` for external PA only
 - `scripts/README.md`
 
 ## Source Of Truth

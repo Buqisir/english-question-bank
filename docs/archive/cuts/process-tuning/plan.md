@@ -17,7 +17,7 @@ chat 逐条过 owner，裁决「没异议」，本文件即该单子的存档。
    两处、_templates/decisions.md）——拍板早已直接进 plan.md。
 2. external agent 编排（protocol §2.5 末段写 worktree 规则、§3 external
    DEV / Antigravity 段）——外部 agent 已退场；docs/agents/
-   external-agents.md 归档文件保留。
+   docs/archive/agents/external-agents.md 归档文件保留。
 3. kratos 强制条款 + TODO（AGENTS.md「Persistent Working Memory」整节）
    ——调优④：降为只读历史档案一句话。
 4. Codex 残留字样（protocol「Codex must update」、AGENTS.md UI 节

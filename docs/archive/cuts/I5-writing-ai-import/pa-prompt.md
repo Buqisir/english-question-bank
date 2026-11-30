@@ -20,7 +20,7 @@ Verify your own baseline first — do not trust the PM's plan.md as truth:
 - Treat `plan.md` as input. It leaves three open questions **for you to answer
   independently**; its wording is not a settled conclusion.
 
-Use `docs/agents/pa-persona.md` Required Output sections (Verdict, Product
+Use `docs/archive/agents/pa-persona.md` Required Output sections (Verdict, Product
 Principle, Exact UX / Architecture Model, Must Fix Before Land, Should Watch,
 Allowed Files, Forbidden Files, Static Verify Requirements, Browser QA Matrix,
 Land Readiness, Open PO Decisions).
@@ -41,7 +41,7 @@ Skim only if unfamiliar or not already loaded.
 - `CONTEXT.md` (domain glossary — now carries **Writing Task**)
 - `AGENTS.md` ("Collaboration Workflow"; large-cut flow applies)
 - `docs/steering/cut-workflow-protocol.md`, `docs/steering/product-scope-discipline.md`
-- `docs/agents/pa-persona.md`, `docs/agents/review-levels.md`
+- `docs/archive/agents/pa-persona.md`, `docs/agents/review-levels.md`
 - `server/paper-import-ai/publisher.mjs` (`getWritingGroups`, writing QA links)
 - `scripts/verify-i5-writing-ai-import.mjs` (the contract, 509 lines)
 
@@ -114,7 +114,7 @@ Worktree check before writing:
 - After writing, confirm the absolute report path and `git status --short` entry
   for the new file.
 
-Use `docs/agents/pa-persona.md` Required Output sections.
+Use `docs/archive/agents/pa-persona.md` Required Output sections.
 
 If PA returns any Must Fix items, include a `Must Fix -> Plan Disposition
 Checklist` with one entry per Must Fix, stating where the PM must reflect it in

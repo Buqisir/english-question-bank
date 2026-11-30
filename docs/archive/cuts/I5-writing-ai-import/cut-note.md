@@ -22,7 +22,7 @@ one main session for PM+plan+DEV, cold sessions only at the PA and CR gates.
 - Plain-A4 writing paper view (`writingPaperViewAdapter` + harness routing).
 - ADR-0007 (the two locked contract decisions); CONTEXT.md gains the **Writing Task** term.
 - `verify-i5` registered in `verify-ci` (the writing publish-path proof now gates in CI).
-- Process: `docs/agents/cr-persona.md` (new CR persona, wired into review-levels +
+- Process: `docs/archive/agents/cr-persona.md` (new CR persona, wired into review-levels +
   cr-lite template) — rode along on this branch.
 
 ## Cut Or Moved

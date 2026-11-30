@@ -1,3 +1,5 @@
+> 历史记录，不用于指导新工作。
+
 # Retired PA relay
 
 EQB no longer has a standing PA phase or PA successor.

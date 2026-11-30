@@ -26,7 +26,7 @@ ESCALATION: BRANCH CONFLICT — wrong repo root or branch.
 
 Read these files:
 - AGENTS.md
-- docs/agents/pa-persona.md
+- docs/archive/agents/pa-persona.md
 - docs/cuts/I0-seven-choices-entry/goal.md
 - docs/cuts/I0-seven-choices-analysis-contract/seven-choices-analysis-v1.contract.md
 - docs/cuts/I0-seven-choices-surface/decisions.md

@@ -59,7 +59,7 @@ i3/i4 fixture updates for six-family completeness.
    `CONTEXT.md` (does writing-import fit the domain model? are `writingTasks` /
    `answerBox` the right terms vs Passage / Question Group?) and write
    `docs/cuts/I5-writing-ai-import/plan.md`.
-3. **Fresh Opus PA** (`docs/agents/pa-persona.md` + `grill-with-docs`):
+3. **Fresh Opus PA** (`docs/archive/agents/pa-persona.md` + `grill-with-docs`):
    cold-read the feature. Focus on the six-family contract change, publish /
    export correctness (writing QA links with no `questionId`),
    `writingPaperViewAdapter` A4 rendering, and whether writing-import serves a
@@ -80,7 +80,7 @@ i3/i4 fixture updates for six-family completeness.
 - `AGENTS.md` — especially "Current Operating Reality"
 - `CONTEXT.md`
 - `docs/steering/cut-workflow-protocol.md`, `docs/agents/review-levels.md`,
-  `docs/agents/pa-persona.md`
+  `docs/archive/agents/pa-persona.md`
 - `server/paper-import/publisher.mjs`
 
 ## Source of truth

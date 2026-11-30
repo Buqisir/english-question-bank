@@ -36,7 +36,7 @@ historical evidence only.
   layering new proof over old shallow seams.
 - Every ticket must consult `$wayfinder`, `$codebase-design`, and
   `$domain-modeling`, plus current `AGENTS.md`, `CONTEXT.md`,
-  `docs/agents/{issue-tracker,dispatch-protocols,testing-cadence,model-routing}.md`,
+  `docs/agents/{issue-tracker,testing-cadence,model-routing}.md`, `docs/archive/agents/dispatch-protocols.md`,
   and the smallest relevant steering/architecture authority.
 - Baseline reconnaissance at source HEAD
   `bd967162ed58e322dc2a79fcae88bf32b9e99d7c`: 2,516 tracked files; 170,936

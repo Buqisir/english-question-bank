@@ -1,3 +1,5 @@
+> 历史记录，不用于指导新工作。
+
 # 判例库(Case Law)
 
 **血书元规则**:新硬法条须**真实事故**或 **owner 拍板**背书才入宪法
@@ -18,7 +20,7 @@
   dispatch 仍是默认；只有 owner 显式调用全局
   `$coordinate-eqb-wayfinder`，且已建图并有 durable frontier，才允许一个
   repo 只读 coordinator 在同一 saved worktree 单步创建一个 fresh peer。
-  完整状态机、门禁与暂停规则只在 `dispatch-protocols.md`。
+  完整状态机、门禁与暂停规则只在 `docs/archive/agents/dispatch-protocols.md`。
 
 ## 2026-07-17
 
@@ -122,7 +124,7 @@
 
 - **worktree 越界两撞**:①DEV 在主树 `checkout -b`,把主代理的提交带进
   野分支;②主代理在 worktree 里 merge 自己分支,得到 "Already up to
-  date" 假成功。→ `docs/agents/dispatch-protocols.md`「Worktree 纪律」
+  date" 假成功。→ `docs/archive/agents/dispatch-protocols.md`「Worktree 纪律」
   ①②(一切操作限本 worktree、pwd 自证、合并永远在主树)。
 - **死机接续实证**:DEV 会话中断,接手者凭 checkpoint commit 定位断点,
   免通读全 diff 自证完整性。→ dispatch-protocols「断点锚」。
@@ -176,4 +178,4 @@
 - **qa-local-owner 惯例**原埋在 `docs/cuts/flow-panel/qa/qa-notes.md`,
   上升成文。→ **Browser Verification**。
 - **2026-06 外部代理编制退役**:多外部代理规则移出指令预算,归档于
-  `docs/agents/external-agents.md`(休眠;重新引入时从那激活)。
+  `docs/archive/agents/external-agents.md`(休眠;重新引入时从那激活)。

@@ -90,17 +90,17 @@ None.
 
 ### Should Watch
 
-1. **Relic purge is incomplete in `docs/agents/`.** `docs/agents/pa-persona.md`,
-   `review-levels.md`, `cr-persona.md`, and `dev-completion-report-template.md`
+1. **Relic purge is incomplete in `docs/agents/`.** `docs/archive/agents/pa-persona.md`,
+   `review-levels.md`, `docs/archive/agents/cr-persona.md`, and `dev-completion-report-template.md`
    still carry the retired 阿澈/小川 two-person split, "external high-reasoning
-   PA", and Codex wording (e.g. `pa-persona.md:13-16,25,105`,
+   PA", and Codex wording (e.g. `docs/archive/agents/pa-persona.md:13-16,25,105`,
    `review-levels.md:10-14,23,75`, `dev-completion-report-template.md:3,6`).
    These files are **not in the plan's owner-approved inventory** (the inventory
    scoped AGENTS.md + steering notes + templates; it named only
-   `docs/agents/external-agents.md` as an archive to keep). They are also softened
+   `docs/archive/agents/external-agents.md` as an archive to keep). They are also softened
    by the `AGENTS.md:12` "Current Operating Reality overrides conflicting role
    text" clause. Does not block this merge (out of assigned scope, no gate lost),
-   but a future cut reading `pa-persona.md` cold could be misled — worth a
+   but a future cut reading `docs/archive/agents/pa-persona.md` cold could be misled — worth a
    follow-up docs-relic cut.
 
 2. **Hard-rules numbering gap in `docs/cuts/_templates/README.md`.** After

@@ -28,7 +28,7 @@ Branch: `codex/i5-writing-ai-import` · DEV commit under review: `fd52a78`.
 
 ## Read first — your role contract
 
-`docs/agents/cr-persona.md`. The load-bearing rules:
+`docs/archive/agents/cr-persona.md`. The load-bearing rules:
 
 - **reviewer ≠ implementer.** You are not the DEV session. Read the diff cold.
 - **The DEV completion report is input, not truth.** Re-run verify yourself; read
@@ -50,7 +50,7 @@ reward adversarial step-through, not vibes.
 
 ## Must Read
 
-- `docs/agents/cr-persona.md` (your contract)
+- `docs/archive/agents/cr-persona.md` (your contract)
 - `docs/cuts/I5-writing-ai-import/plan.md` (the contract DEV was held to —
   §DEV tasks, §Forbidden scope, §Verification)
 - `docs/cuts/I5-writing-ai-import/pa.md` (what PA already accepted/flagged; esp.

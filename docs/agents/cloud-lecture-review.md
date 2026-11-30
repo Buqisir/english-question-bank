@@ -1,28 +1,14 @@
-# 云端讲评审阅
+# 云端讲评
 
-## 分工（Owner 2026-11-21）
+## 已送审版本抽查
 
-每套卷的讲评按三个格子分：「阅读理解」「七选五 + 应用文 + 读后续写」「听力 + 完形 + 语法填空」。本地写和云端审用同一套格子，云端报的问题交回写这一格的本地子代理修改。
+按工单给出的 `paperId`、`revisionId` 和审卷链接，用 `agent-cloud`（`owner` 角色）登录
+[eqbank.cc](https://eqbank.cc)，逐卷、逐题读完该 revision 的全部讲评，翻完该批解析 PDF。
+记录看过的题号、漏印、错印及新出现的版式问题。内容按[讲评审阅标准](lecture-review-standard.md)核对。
 
-- **本地写**：前两格要深推理，各由一个 Astra 6.0 写；「听力 + 完形 + 语法填空」格式固定、推理浅，由一个 Medium 写。一套卷 3 个子代理，用 `lecture-redo` 的请求和草稿路径。一个子代理只写自己格子里的讲评，避免一次写完整套、写到后面注意力下降。Medium 写这一格从第 2 批起试行：对比第 1 批 Astra 写的同类题型，云端挑出的问题明显变多就改回 Astra。
-- **云端审内容**：每格一个子代理，逐题、逐字段读，最后列出看过的题号。
-- **云端看解析 PDF**：每批一个子代理翻完该批全部解析 PDF，只报漏印、错印的内容和新出现的版式问题，已知的渲染器问题不重复报。
-- **本地改**：Medium 照云端「建议」改草稿，合入后送新 revision，在工单逐条回复。
-
-第 2 批审完后按子代理统计独有发现。某类子代理连续两批没有新发现，就合并或撤掉。
-
-## 本地交接
-
-第一批 3 套，之后每批 10 套。本地写完该批讲评并送审后，在 Linear 的 Bubu 团队、English Question Bank 项目建「讲评抽查 · 第 N 批」，贴「待云端抽查」标签。逐卷列出卷名、`paperId`、`revisionId` 和该版本的审卷链接。
-
-## 云端逐卷审阅
-
-按上面的格子审讲评内容；解析 PDF 每批由一个子代理翻看（审卷页 PDF 菜单 →「解析 PDF」），问题按同样格式回报。
-
-用 `agent-cloud`（`owner` 角色）登录 [eqbank.cc](https://eqbank.cc)。按单中指定的 revision **逐卷看完全部讲评**，逐题核对，按[讲评审阅标准](lecture-review-standard.md)记录问题。
-
-- **审卷页** `https://eqbank.cc/?view=ops-review&paper=<paperId>&rev=<revisionId>`。在网页预览打开「讲评」，沿卷面的题型和篇章目录逐组、逐题阅读。
-- **JSON** 在同一已登录会话中，先按审卷页列出的题型确定要读的讲评文件，再对同一 `revisionId` 请求 `GET /api/import-review-preview/revisions/<rev>/asset/analyses/<file>.json`。下表列出实际文件名。该路由按单个文件读取，`/asset/paper-assets.json` 会返回 404。另读 `GET /api/import-review-preview/revisions/<rev>/asset/paper-asset.json`，按 `answerKey.answers` 中的 `questionNo` 核对题号和答案。已有 Owner 更正的条目里，`officialAnswer` 保留原官方答案，`answer` 为该版生效答案。 [审卷路由](../../server/import-review/importReviewRoutes.mjs#L1154-L1181) · [文件名](../../server/import-review/revisionProjection.mjs#L1764-L1769)
+- 审卷页 `https://eqbank.cc/?view=ops-review&paper=<paperId>&rev=<revisionId>`。网页预览打开「讲评」，PDF 菜单选「解析 PDF」。
+- 同一登录会话、同一 revision，按实际题型逐文件读取 `GET /api/import-review-preview/revisions/<rev>/asset/analyses/<file>.json`。`/asset/paper-assets.json` 返回 404。
+- 用 `GET /api/import-review-preview/revisions/<rev>/asset/paper-asset.json` 的 `answerKey.answers` 按 `questionNo` 核对。`answer` 是生效答案，`officialAnswer` 保留原官方答案。[审卷路由](../../server/import-review/importReviewRoutes.mjs#L1154-L1181) · [文件名](../../server/import-review/revisionProjection.mjs#L1764-L1769)
 
 | 题型 | 文件名 |
 | --- | --- |
@@ -33,35 +19,17 @@
 | 语法填空 | `grammar-fill-analysis-v1.json` |
 | 应用文与读后续写 | `writing-analysis-v1.json` |
 
-## 在 Linear 回报
+在工单逐条记卷名、题型或篇章、题号、原句、实质错误及改法，评论末尾署名。
+全批无问题时写「本批无问题」，同样署名。完成后将标签由「待云端抽查」换成「云端已审」。
+云端对题库和审卷页只读，写入限于上述 Linear 评论和标签。需修订时本地由 Medium 修改，
+获送审授权后交新 revision，在工单回复处置结果。
 
-每个问题单独写一条评论。首行用 `卷名 · 题型/篇 · 题号 · 必须改|建议改(编号)`，填写其中适用的一档和标准编号。后面依次写原文、问题和建议，并在末尾署名。
+## 云端写稿与本地送审
 
-```text
-卷名 · 阅读 B · 第 25 题 · 必须改(2)
-原文  “Some trips were cancelled.”
-问题  讲解把 Some 引成 All，并据此说行程全部取消。
-建议  恢复 Some，将结论收回到有些行程取消。
-
-—— 云端 Agent 审阅（YYYY-MM-DD）
-```
-
-若全批无问题，评论写「本批无问题」，并同样署名。完成全批后，把工单标签从「待云端抽查」换成「云端已审」。
-
-云端对题库和审卷页只读。写入限于 Linear 评论和上述标签更换。批准、发布、删除和修改讲评数据均不属于云端审阅操作。
-
-本地收到反馈后，由 Medium 修改并送新 revision，把新版本和处理结果在工单里逐条回复，再关单。
-
-## 云端写讲评（本地下载与送审）
-
-Owner 2026-11-22 定：云端只写讲评，本地负责下载冻结卷和送审。云端不需要送审账号。
-
-**约定**
-
-- 两边用 main 的同一个提交；交接时在工单写明提交号，有更新先对齐。
-- work 目录固定为 `/tmp/eqb-lecture/<paperId>`。请求文件里写死了 `draftPath`，merge 会逐字比对，两边路径必须一致。
-- 交接分支 `claude/lecture/<paperId>`，孤立分支（`git checkout --orphan`），不合进 main，送审后删除。
-- 交接后、云端回报前，本地不改这套卷。
+- 两边使用同一个 main 提交并在工单记录。固定 work 目录 `/tmp/eqb-lecture/<paperId>`，
+  merge 会逐字比较请求中的 `draftPath`。本地交接后，等云端交回才继续修改该卷。
+- 孤立交接分支 `claude/lecture/<paperId>`（`git checkout --orphan`）只传包和草稿，禁止合进 main。
+- 云端只写讲评，题文、官方或生效答案、听力音频和图片保持原样。批准、发布和删除由 Owner 负责。
 
 **1. 本地：prepare 并交出**
 
@@ -85,14 +53,20 @@ pdftoppm -r 120 -png "$work/ready/bundle/products/analysis.pdf" "$work/analysis-
 
 逐页核对题号、解析和排版。通过后只把 `drafts/` 目录提交到同一分支的 `drafts/` 下并推送（不推整个 work，不推 `ready/`）。分支推不上时推到自己的会话分支，在工单写明分支名。在工单回报改过的题组和检查结果。
 
-**3. 本地：merge 并送审**
+**3. 本地：合稿、双审、修订、送审**
 
-```bash
-rm -rf "$work/drafts" && cp -R <分支检出>/drafts "$work/drafts"
-node scripts/import-pipeline/lecture-redo.mjs merge --work "$work"
-node scripts/import-pipeline/lecture-redo.mjs push --work "$work"
-```
+1. 核对基线 revision、main 提交和交回的 `drafts/`，用交回的草稿替换 `$work/drafts`，运行
+   `node scripts/import-pipeline/lecture-redo.mjs merge --work "$work"`。
+2. 将同一份合稿同时交 Astra 6.2（`astra62-architect`，high）与 Neon（`gemini-4-neon-high`）逐套独立审。
+   两家只报会让老师讲错、学生学错的问题。审阅交接写明范文字数只看现有写作词数门禁，
+   不报长短或与题面「约 80／150 词」不符的意见。
+3. 主会话采纳两家都提出的问题，单方意见对照原文判断，分歧写明取舍。Medium 只改采纳项并重跑
+   `merge`，明确不采纳的意见简记理由。完成审阅与修订后即可进入送审，无需再送复审。
+4. 仅在已获送审授权且 `$work` 无 `upload-attempt.json` 时运行
+   `node scripts/import-pipeline/lecture-redo.mjs push --work "$work"`。已有记录先只读核对同一次尝试。
+   push 重新核对最新 Candidate 和每个文件的哈希。失败即停，保留证据并记工单。成功后记录新
+   `revisionId`、审卷链接和处置结果，再删除交接分支。
 
-先确认 `$work` 里没有 `upload-attempt.json`。两边代码和草稿相同时，本地 merge 的结果与云端看过的一致。push 会重新核对最新 Candidate 和每个文件的哈希，失败就停，不重试，把报错贴到工单。成功后在工单回报新 revisionId 和审卷链接，再删除交接分支。
-
-云端写稿只改讲评。禁止改题文、官方或生效答案、听力音频和图片，禁止批准、发布或删除。
+BUB-286 第 6 批起双审。此前仅 Neon 审过的模拟卷免补审。全部真题讲评（含已送审的真题）
+须补齐双审，修订后送新 revision。逐卷在 BUB-287 记录问题数量、每条一句话及类别、改动结果。
+同类错误在多卷反复出现时，汇总并建议改写稿提示词或本手册引用的讲评标准。

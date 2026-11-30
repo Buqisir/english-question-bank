@@ -7,8 +7,8 @@ Commit b674b1b(parent plan 53cfc8a)。fresh Opus CR,冷读 diff。
 **APPROVE**(0 Must Fix,2 Should Watch)。
 
 C1 零丢条:老 AGENTS.md(53cfc8a,469 行)逐节比对新宪法(330 行)+ 四份
-指针目标 + case-law.md,**未发现被丢或被弱化到影响执行的现行法条**。所有
-被删叙事(日期戳事故 / 账单 / "三次抓到"类)均在 case-law.md 有对应条目。
+指针目标 + docs/archive/agents/case-law.md,**未发现被丢或被弱化到影响执行的现行法条**。所有
+被删叙事(日期戳事故 / 账单 / "三次抓到"类)均在 docs/archive/agents/case-law.md 有对应条目。
 
 ## Changed Scope
 
@@ -23,7 +23,7 @@ C1 零丢条:老 AGENTS.md(53cfc8a,469 行)逐节比对新宪法(330 行)+ 四�
   Product Posture / Project Steering / Context·Output Economy / Super Teacher /
   Browser Verification / Matt 外脑 / Collaboration Workflow / UI Collaboration /
   Agent skills)逐条追踪去处。指针化条目均**打开目标文档核实内容真实存在**:
-  - Dispatch map 的流水线 / 并行 / worktree 细则 → dispatch-protocols.md 全文
+  - Dispatch map 的流水线 / 并行 / worktree 细则 → docs/archive/agents/dispatch-protocols.md 全文
     含四条硬纪律、并行三条、worktree 血书①-④、setup-worktree、locked worktree 处置。
   - UI 灰区 / 快路径 / 升级触发 / 分支流程 → ui-collaboration.md 全文含。
   - Hat contracts / 角色定义 → review-levels.md Roles(PO/PA/DEV/CR/QA/RM)+
@@ -33,13 +33,13 @@ C1 零丢条:老 AGENTS.md(53cfc8a,469 行)逐节比对新宪法(330 行)+ 四�
     宪法本体保留(line 176-177),不依赖 README。
   - Findings 词表 / Self-Review Blind Spots → review-levels.md(line 94-101)。
   - completion report 要件 → 宪法内联保留(line 285-289)+ dev-completion-protocol.md 指针。
-- **叙事迁移**:老文件 19 处日期戳 / 账单 / "三次" narrative 全部在 case-law.md
+- **叙事迁移**:老文件 19 处日期戳 / 账单 / "三次" narrative 全部在 docs/archive/agents/case-law.md
   找到对应条目(2026-07-02→07-11 + 「更早」段)。
 - **C2**:AGENTS.md line 6 字面含 `single source of truth for agent rules`;
   verify-architecture-housekeeping.mjs 独立重跑 **exit=0,73/0**。
 - **C3**:`Current Operating Reality` 节名保留(AGENTS.md:17);8 处引用未断——
   .claude/agents/{dev,dev-hard,cr-reviewer,pa-reviewer}.md、
-  docs/agents/{pa-persona,cr-persona,review-levels}.md、
+  docs/archive/agents/{pa-persona,cr-persona}.md 和 docs/agents/review-levels.md、
   docs/steering/cut-workflow-protocol.md 全部仍指向存在的节。
 - **指针路径**:新 AGENTS.md 引用的 25 条路径全部真实存在(逐条 test -e 通过)。
 - **五条新法边界**:①记忆不存快照(Working memory 115-118)②commit 一行摘要

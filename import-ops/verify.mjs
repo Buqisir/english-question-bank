@@ -452,7 +452,7 @@ const screen = readFileSync(
   'utf8',
 )
 const importSkill = readFileSync(
-  path.join(repoRoot, '.agents/skills/importing-nck1-papers/SKILL.md'),
+  path.join(repoRoot, 'docs/archive/agents/importing-nck1-papers-amp.md'),
   'utf8',
 )
 const reviewCli = readFileSync(
@@ -474,7 +474,7 @@ assert.match(screen, /import-review-preview\/revisions/, 'PaperBrowsePage switch
 assert.match(
   importSkill,
   /^name: importing-nck1-papers$/m,
-  'project skill name matches its directory',
+  'archived Amp skill retains its original name',
 )
 assert.match(
   importSkill,

@@ -15,7 +15,7 @@ transport, controller, CI evidence gates and reviewed migration digest remain.
 ADR-0025 supersedes this ADR's Hosted `verify`/`e2e` deployment-authority
 requirement with the pinned `Amp Orb Verify` GitHub App Check. This note does
 not assert that branch-protection cutover is complete; see
-[`app-ci-cutover.md`](../agents/app-ci-cutover.md). The current daily command
+[`docs/archive/agents/app-ci-cutover.md`](../archive/agents/app-ci-cutover.md). The current daily command
 surface is only `plan`, authorized `preflight`, and authorized `deploy`; its
 code-only versus reviewed-persistence/migration classification is unchanged.
 Legacy TAT, bootstrap, barrier, rebind, install, finalize, and status procedures

@@ -1,19 +1,18 @@
 # Project plugins
 
-CI/Ship authority is native GitHub Actions under ADR-0026 and
-`docs/agents/github-actions-cutover.md`. The Ship watcher below only reports
-native Actions results; it does not execute CI or supply merge authority.
+Current delivery uses [Ship](../../.agents/ship.md) and native GitHub Actions under
+ADR-0026. The plugin interfaces below are historical. See the
+[cutover record](../../docs/archive/agents/github-actions-cutover.md).
 The GitHub CI Orb section retains legacy implementation history: do not
 load/reload that CI plugin or resume its queue. Deleting a source file does
 not prove a remote registration has been disabled.
 
-## Native Actions Ship watcher
+## Historical Actions Ship watcher
 
 `ship-check-watcher.js` registers `ship_watch_check({pullRequest, head})`,
-`ship_watch_main({head})` and `ship_cancel_check_watch({})`. Ship registers its
-PR wait explicitly, then its exact-main wait after merge. Pushing alone does
-not register a watcher. Each thread has one active PR or main wait. Repeating
-the same target shares the original startup result, timer and deadline; a
+`ship_watch_main({head})` and `ship_cancel_check_watch({})`. Historically the
+plugin received explicit PR and exact-main registrations. Each thread has one
+active PR or main wait. Repeating the same target shares the startup result, timer and deadline. A
 different target requires cancelling the old wait first.
 The target thread comes from the invocation context, never a tool argument.
 Repository, App `15368`, and `Verify` at `.github/workflows/verify.yml` are fixed.
@@ -39,9 +38,7 @@ Private mode-0600 records under `.scratch/ship-check-watcher/` claim before appe
 an ambiguous append is not retried. There is no outbox, scheduler, automatic restart
 recovery, or exactly-once transport guarantee: crashes can miss notifications.
 An explicit restart may wait again, but an existing terminal claim is not resent.
-Loading this plugin does not register a webhook or start a watcher. Load only this
-plugin, never reload the CI plugin to enable it. Verify with
-`node scripts/verify-ship-check-watcher.mjs`.
+The implementation is covered by `node scripts/verify-ship-check-watcher.mjs`.
 
 ## NCK1 staged-analysis agent
 
@@ -267,5 +264,5 @@ and clean state—not a signature or independent proof. No Ed25519 attestor or s
 After an approved plugin load, explicitly run `CI Orb: 复制 GitHub CI Webhook URL` and put the
 private capability URL in one GitHub repository webhook that sends only Pull requests and Push
 events, using the same HMAC secret. Never commit or log the URL or either secret. The executable
-branch-protection cutover is coordinator-owned at `docs/agents/app-ci-cutover.md`; this README does
+branch-protection cutover is coordinator-owned at `docs/archive/agents/app-ci-cutover.md`; this README does
 not claim it is complete.

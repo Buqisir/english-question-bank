@@ -262,7 +262,7 @@ recovery, and host safety boundaries.
 
 This ADR does not claim that the GitHub branch-protection cutover has occurred.
 The coordinator-owned executable runbook and evidence are
-[`docs/agents/app-ci-cutover.md`](../agents/app-ci-cutover.md). Keep Hosted
+[`docs/archive/agents/app-ci-cutover.md`](../archive/agents/app-ci-cutover.md). Keep Hosted
 workflow and current requirements until the real failure/success acceptance
 and App-bound policy readback are complete. At initial inspection, REST
 `branches/main/protection` and GraphQL `branchProtectionRules` returned 403

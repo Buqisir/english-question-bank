@@ -264,13 +264,11 @@ target CI authority is the native GitHub Actions `verify` and `e2e` pair from
 `.github/workflows/verify.yml`, bound to the current natural PR/main run and its
 latest successful attempt. Base-classified PR packs (Full for shared/high/unknown)
 and six browser E2E seams run on separate hosted runners; main always runs Full.
-Normal Ship registers a read-only native Actions notification to its own thread,
-then rechecks GitHub directly, without a CI-host handoff or private receipt lookup.
+Normal Ship follows the natural run directly in GitHub. See [Ship](../.agents/ship.md).
 Deployment validates the exact-main natural
 workflow and both jobs, failing closed for missing, pending, failed, wrong-SHA,
 wrong-workflow or ambiguous evidence. See ADR-0026 and
-`docs/agents/github-actions-cutover.md`; this README does not claim the live
-branch-protection cutover is complete. Current deployment follows
+the [historical cutover record](../docs/archive/agents/github-actions-cutover.md). Current deployment follows
 [AGENTS.md — Owner Mac deployment](../AGENTS.md#owner-mac-deployment) and
 [ADR-0027](../docs/adr/0027-owner-local-website-deployment.md). Retained Amp-specific
 verifiers test historical libraries and do not require a live Orb controller.

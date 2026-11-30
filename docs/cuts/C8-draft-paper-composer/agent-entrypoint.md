@@ -18,7 +18,7 @@ save the finished PDF artifact to My Space.
 - `.kiro/steering/cut-workflow-protocol.md`
 - `.kiro/steering/product-scope-discipline.md`
 - `docs/agents/review-levels.md`
-- `docs/agents/pa-persona.md` for external PA / big CR
+- `docs/archive/agents/pa-persona.md` for external PA / big CR
 - `docs/cuts/C8-draft-paper-composer/pm-spec.md`
 - `docs/cuts/C8-draft-paper-composer/decisions.md`
 - `docs/cuts/C8-draft-paper-composer/pa-review-opus.md`

@@ -16,8 +16,8 @@ there only for papers inside a current Owner batch authorization.
 ## Loop
 
 1. `fast-import.mjs prep <id> --audio <file> --proofreaders <N> -- <init args>`
-   (N ≈ pages / 2.5). Dispatch the printed round-1 prompts as N parallel workers.
-   Several papers may prep at once; prep never contacts Review.
+   Choose N based on source-page density and available concurrency. Dispatch all
+   printed round-1 proofreading prompts. Several papers may prep at once; prep never contacts Review.
 2. `fast-import.mjs after-proofread <id>`. Exit code 2 means a judgement stop: inspect
    the source page, fix the Materialization, log it in
    `imports/ocr-proofread/<id>/materialization-edits.json`, rerun with `--issues-resolved`.
@@ -64,14 +64,18 @@ reused by ID, so do not redispatch workers.
   sits 0.15–0.3 s after the last word's decay, inside silence, before the next
   announcement. When the engines disagree on a word, the printed transcript decides
   the word and the energy envelope decides the time. Record one line per boundary:
-  word, time, silence span.
+  word, time, silence span. Use a v8 machine cut as-is if it is already inside
+  silence, clips no word and includes no spoken cue. Do not narrow it toward
+  +0.15–0.3 s. This listening correction can replace a previously submitted
+  cut in a new revision after the agent checks the evidence.
 - Never keep a cut that clips a word to preserve lecture sentence timings, an older
   spelling-review binding or a packaging gate. Realign that segment's sentence
   start/end times to the new cut (text unchanged) and submit them together. If only
   a code change gets past the gate, stop and report the gate; do not submit the
   clipped version.
-- Use `listening-owner-review-pack.mjs` only when the recording has no silence to cut
-  in (overlapping speech, music over words) and say why. Engine disagreement, window
+- Use `listening-owner-review-pack.mjs` only when both readings physically have no
+  silence to cut in (overlapping speech, music over words), serve the pack at
+  `http://127.0.0.1:19080/`, and say why. Engine disagreement, window
   drift and lecture-timing conflicts do not qualify.
 - No formal verification suites before the Owner says Ship.
 

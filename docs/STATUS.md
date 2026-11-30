@@ -346,7 +346,7 @@ essay-grading 幸存件重建，判例已回流，远端 Buqisir/project-os 私�
   project-os 开」即用。
 - 2026-07-12：**H10-agents-constitution 收官**（b674b1b+收口 commit，CR
   APPROVE 0 MF/SW×2 直收，housekeeping 73/73 绿）：AGENTS 宪法化 469→330
-  行，叙事入判例库 case-law.md（血书元规则成文），派工/UI 规程按需加载；
+  行，叙事入判例库 docs/archive/agents/case-law.md（血书元规则成文），派工/UI 规程按需加载；
   五新法：记忆禁快照/commit 一行/裁决点清单（PM 断点锚）/owner QA 命中率
   降档/外脑仅本机；模板新增 case-ruling+qa-checklist。出处：07-11 协作复盘。
 - 2026-07-11：**warm-paper-promotion 收官 + Workflow 流水线试点首跑通过**

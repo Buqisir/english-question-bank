@@ -21,7 +21,7 @@ H1 is now closed. Future housekeeping should be routed through
 - `.kiro/steering/cut-workflow-protocol.md`
 - `.kiro/steering/product-scope-discipline.md`
 - `docs/agents/review-levels.md`
-- `docs/agents/pa-persona.md` for external PA
+- `docs/archive/agents/pa-persona.md` for external PA
 - `docs/cuts/H1-architecture-housekeeping/pm-spec.md`
 - `docs/cuts/H1-architecture-housekeeping/decisions.md`
 - `docs/cuts/H1-architecture-housekeeping/pa-review-opus.md`

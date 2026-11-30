@@ -13,7 +13,7 @@ This branch carries **two commits**:
    plus `plan.md` and the brief. Matches the plan's DEV contract exactly.
 2. `5f4ab29` — **PR #186's content, stacked underneath.** `AGENTS.md` (184-line
    rewrite), `.claude/hooks/guard-contract-files.mjs`, `.claude/settings.json`,
-   `docs/agents/external-agents.md`, `docs/cuts/_brief-tdd-difficulty-calibration.md`,
+   `docs/archive/agents/external-agents.md`, `docs/cuts/_brief-tdd-difficulty-calibration.md`,
    `scripts/verify-cut-artifacts.mjs`. This is byte-identical to the live head of
    `github/chore/agents-md-consolidation` (the open PR #186) — `#187` is cleanly
    stacked on `#186`, not divergent.

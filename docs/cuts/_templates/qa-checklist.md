@@ -31,4 +31,4 @@ then use the canonical owner-QA handoff in
 
 After `QA 完成`, follow the ticket's `Next on PASS`. On failure, record the
 observed checklist item before choosing the deterministic exit in
-`docs/agents/dispatch-protocols.md`. The task never creates a successor.
+`docs/archive/agents/dispatch-protocols.md`. The task never creates a successor.

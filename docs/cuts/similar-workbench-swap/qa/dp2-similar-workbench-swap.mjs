@@ -229,7 +229,7 @@ async function main() {
     const drawerHead = await page.locator('.draft-swap-drawer h4').textContent()
     ok('① drawer head names the seed group', (drawerHead || '').includes('相似篇章'), drawerHead)
     pass('① ⇄ 点击后 rail 原地切抽屉，候选卡渲染')
-    if (process.env.DP2_SCREENSHOTS === '1') await page.screenshot({ path: path.join(qaDir, 'dp2-01-swap-drawer.png') }) // 截图门控惯例见 dispatch-protocols.md
+    if (process.env.DP2_SCREENSHOTS === '1') await page.screenshot({ path: path.join(qaDir, 'dp2-01-swap-drawer.png') }) // 截图门控惯例见 docs/archive/agents/dispatch-protocols.md
 
     // ── ⑤ already-in-draft candidate disabled ──
     const alreadyCard = page.locator(`.draft-swap-drawer .similar-rcard[data-group-id="${ALREADY_CANDIDATE}"]`)
