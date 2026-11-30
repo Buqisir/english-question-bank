@@ -60,6 +60,8 @@ try {
     const options = {
       dbPath: path.join(root, name, 'review.sqlite'), filesRoot: path.join(root, name, 'files'),
       rendererBuildId: 'ocr-worker-test',
+      // Match the website API's non-blocking behavior when another writer owns SQLite.
+      busyTimeoutMs: 0,
     }
     const store = createImportReviewStore(options)
     const created = store.createRevision(manifest)
@@ -111,46 +113,62 @@ try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const origin = `http://127.0.0.1:${server.address().port}`
   await fetch(`${origin}/api/health`)
-  const delays = []
-  const health = []
-  let lastTick = performance.now()
-  const interval = setInterval(() => {
-    const now = performance.now()
-    delays.push(now - lastTick)
-    lastTick = now
-  }, 10)
-  let done = false
-  let during = 0
-  let response
-  const started = performance.now()
-  try {
-    const pending = fetch(`${origin}/api/import-agent-reviews/papers/${manifest.paperId}`
-      + `/revisions/${asyncCase.revision.id}/proofread-ocr`, {
-      method: 'POST', headers: {
-        authorization: 'Bearer synthetic-token', 'content-type': 'application/json',
-      }, body: JSON.stringify(input),
-    }).then(async result => {
-      assert.equal(result.status, 200, JSON.stringify(await result.clone().json()))
-      return result.json()
-    }).finally(() => { done = true })
-    while (!done) {
-      const before = performance.now()
-      assert.equal(await (await fetch(`${origin}/api/health`)).text(), 'ok')
-      health.push(performance.now() - before)
-      if (!done) during++
-      await new Promise(resolve => setTimeout(resolve, 10))
+  async function measureConfirmation(check, diagnostics = {}) {
+    const health = []
+    const startedAt = new Date().toISOString()
+    const started = performance.now()
+    let lastTick = started
+    let lastCpu = process.threadCpuUsage()
+    let peakEventLoopGap = { durationMs: 0 }
+    const interval = setInterval(() => {
+      const now = performance.now()
+      const cpu = process.threadCpuUsage()
+      const durationMs = now - lastTick
+      if (durationMs > peakEventLoopGap.durationMs) {
+        peakEventLoopGap = {
+          durationMs,
+          startedAfterMs: lastTick - started,
+          mainThreadCpuMs: (cpu.user + cpu.system - lastCpu.user - lastCpu.system) / 1000,
+        }
+      }
+      lastTick = now
+      lastCpu = cpu
+    }, 10)
+    let done = false
+    let during = 0
+    let response
+    try {
+      const pending = fetch(`${origin}/api/import-agent-reviews/papers/${manifest.paperId}`
+        + `/revisions/${asyncCase.revision.id}/proofread-ocr`, {
+        method: 'POST', headers: {
+          authorization: 'Bearer synthetic-token', 'content-type': 'application/json',
+        }, body: JSON.stringify(input),
+      }).then(async result => ({
+        status: result.status, body: await result.json(),
+      })).finally(() => { done = true })
+      while (!done) {
+        const before = performance.now()
+        assert.equal(await (await fetch(`${origin}/api/health`)).text(), 'ok')
+        health.push(performance.now() - before)
+        if (!done) during++
+        await new Promise(resolve => setTimeout(resolve, 10))
+      }
+      response = await pending
+    } finally { clearInterval(interval) }
+    const metrics = {
+      check, ...diagnostics, startedAt, workerMs: performance.now() - started,
+      healthSamples: health.length, healthDuringConfirmation: during,
+      maxHealthMs: Math.max(...health), maxEventLoopDelayMs: peakEventLoopGap.durationMs,
+      peakEventLoopGap,
     }
-    response = await pending
-  } finally { clearInterval(interval) }
-  const metrics = {
-    check: 'ocr-confirmation-worker', stages, synchronousMs, workerMs: performance.now() - started,
-    healthSamples: health.length, healthDuringConfirmation: during,
-    maxHealthMs: Math.max(...health), maxEventLoopDelayMs: Math.max(...delays),
+    console.log(JSON.stringify(metrics))
+    assert(during > 0, 'health must respond while OCR confirmation is computing')
+    assert(metrics.maxEventLoopDelayMs < 1000, 'OCR confirmation event-loop delay must stay below 1 second')
+    assert(metrics.maxHealthMs < 1000, 'OCR confirmation health requests must stay below 1 second')
+    return response
   }
-  console.log(JSON.stringify(metrics))
-  assert(during > 0, 'health must respond while OCR confirmation is computing')
-  assert(Math.max(...delays) < 1000, 'OCR confirmation event-loop delay must stay below 1 second')
-  assert(Math.max(...health) < 1000, 'OCR confirmation health requests must stay below 1 second')
+  const { status, body: response } = await measureConfirmation('ocr-confirmation-worker', { stages, synchronousMs })
+  assert.equal(status, 200, JSON.stringify(response))
   const normalize = receipt => ({
     ...receipt, revisionId: 'normalized', confirmationId: 'normalized', confirmedAt: 'normalized',
   })
@@ -159,6 +177,14 @@ try {
   const submit = body => asyncCase.store.confirmUploadedOcrRevision(
     manifest.paperId, asyncCase.revision.id, body, 'agent', { reviewerKind: 'import_agent' },
   )
+  const lockedDb = new DatabaseSync(asyncCase.options.dbPath)
+  try {
+    lockedDb.exec('BEGIN IMMEDIATE')
+    const busy = await measureConfirmation('ocr-confirmation-db-busy')
+    assert.equal(busy.status, 409, JSON.stringify(busy.body))
+    assert.equal(busy.body.code, 'IMPORT_REVIEW_PROMOTION_BUSY')
+    assert.equal(busy.body.retryable, true)
+  } finally { lockedDb.close() }
   assert.deepEqual(await submit(input), response.receipt, 'confirmation replay is idempotent')
   for (const body of [
     { ...input, bundleDigest: `sha256:${'0'.repeat(64)}`, confirmation: null },
