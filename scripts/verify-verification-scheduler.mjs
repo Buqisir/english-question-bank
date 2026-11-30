@@ -81,12 +81,18 @@ for (const order of [identityPolicies, [identityPolicies[1], identityPolicies[0]
   assert.deepEqual(executed.toSorted(), identityScripts.toSorted(), 'every selected script executes exactly once')
 }
 
+const ocrWorker = 'scripts/verify-import-review-ocr-worker.mjs'
+const ocrPolicy = verificationSchedulingPolicy(ocrWorker, readFileSync(new URL(`../${ocrWorker}`, import.meta.url), 'utf8'))
+assert.equal(ocrPolicy.exclusive, true)
+assert.equal(verificationSchedulingPolicy('other/verify-import-review-ocr-worker.mjs', '').exclusive, false)
+assert.equal(planFor('--pack', 'all', '--lane', 'verify', '--shard', '2').scripts[0], ocrWorker,
+  'the exclusive OCR check runs before the shared queue')
 const items = [
   { name: 'a', delay: 35, status: 0, resourceKeys: [], exclusive: false },
   { name: 'render-a', delay: 20, status: 1, resourceKeys: ['browser-render'], exclusive: false },
   { name: 'render-b', delay: 10, status: 0, resourceKeys: ['browser-render'], exclusive: false },
   { name: 'b', delay: 5, status: 2, resourceKeys: [], exclusive: false },
-  { name: 'exclusive', delay: 5, status: 0, resourceKeys: [], exclusive: true },
+  { ...ocrPolicy, name: 'exclusive', delay: 5, status: 0 },
   { name: 'c', delay: 1, status: 0, resourceKeys: [], exclusive: false },
 ]
 let active = 0

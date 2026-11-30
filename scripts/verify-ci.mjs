@@ -63,6 +63,8 @@ const registry = {
     { command: 'npm', args: ['run', 'build', '--prefix', 'app'], label: 'app build/typecheck' },
   ],
   scripts: [
+  // Run the exclusive wall-clock guard before long jobs can occupy the queue.
+  'scripts/verify-import-review-ocr-worker.mjs',
   'scripts/verify-paper-asset-v1.mjs',
   'scripts/verify-paper-canonical-foundation.mjs',
   'scripts/verify-paper-canonical-publication.mjs',
@@ -96,7 +98,6 @@ const registry = {
   'scripts/verify-import-review-ocr-confirmation.mjs',
   'scripts/import-pipeline/ocr-generation.test.mjs',
   'scripts/import-pipeline/sealed-ocr-resume.test.mjs',
-  'scripts/verify-import-review-ocr-worker.mjs',
   'scripts/verify-import-environment-preflight.mjs',
   'scripts/verify-import-review-target.mjs',
   'scripts/verify-nck1-source-materialization.mjs',

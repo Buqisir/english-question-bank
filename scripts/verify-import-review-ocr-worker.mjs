@@ -81,15 +81,20 @@ try {
   buildAgentOcrCorrectionReport(projection, confirmation, [])
   stages.reportIncludingSecondConfirmationMs = performance.now() - before
   const sync = await uploaded('sync')
+  // Stores in this process share the build-identity provider. Let its startup
+  // worker finish before measuring the OCR request path.
+  await sync.store.ready()
   const startedSync = performance.now()
   const syncReceipt = sync.store.confirmOcrRevision(manifest.paperId, sync.revision.id, input, 'agent',
     { reviewerKind: 'import_agent' })
   const synchronousMs = performance.now() - startedSync
   const asyncCase = await uploaded('worker')
+  await asyncCase.store.ready()
   await assert.rejects(runFinalizeWorker(staging, asyncCase.revision, {
     operation: 'ocr-confirmation', input, reviewerKind: 'import_agent', timeoutMs: 1,
   }), { code: 'IMPORT_REVIEW_FINALIZE_TIMEOUT' })
-  const store = process.argv.includes('--sync-baseline') ? {
+  const syncBaseline = process.argv.includes('--sync-baseline')
+  const store = syncBaseline ? {
     ...asyncCase.store,
     confirmUploadedOcrRevision: (...args) => asyncCase.store.confirmOcrRevision(...args),
   } : asyncCase.store
@@ -113,40 +118,43 @@ try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const origin = `http://127.0.0.1:${server.address().port}`
   await fetch(`${origin}/api/health`)
-  async function measureConfirmation(check, diagnostics = {}) {
+  function confirm() {
+    return fetch(`${origin}/api/import-agent-reviews/papers/${manifest.paperId}`
+      + `/revisions/${asyncCase.revision.id}/proofread-ocr`, {
+      method: 'POST', headers: {
+        authorization: 'Bearer synthetic-token', 'content-type': 'application/json',
+      }, body: JSON.stringify(input),
+    }).then(async result => ({ status: result.status, body: await result.json() }))
+  }
+  async function measureConfirmation(check, { probeHealth = false, ...diagnostics } = {}) {
     const health = []
     const startedAt = new Date().toISOString()
     const started = performance.now()
     let lastTick = started
     let lastCpu = process.threadCpuUsage()
     let peakEventLoopGap = { durationMs: 0 }
-    const interval = setInterval(() => {
+    function sampleGap(phase) {
       const now = performance.now()
       const cpu = process.threadCpuUsage()
       const durationMs = now - lastTick
       if (durationMs > peakEventLoopGap.durationMs) {
         peakEventLoopGap = {
           durationMs,
+          phase,
           startedAfterMs: lastTick - started,
           mainThreadCpuMs: (cpu.user + cpu.system - lastCpu.user - lastCpu.system) / 1000,
         }
       }
       lastTick = now
       lastCpu = cpu
-    }, 10)
+    }
+    const interval = setInterval(sampleGap, 10, 'interval')
     let done = false
     let during = 0
     let response
     try {
-      const pending = fetch(`${origin}/api/import-agent-reviews/papers/${manifest.paperId}`
-        + `/revisions/${asyncCase.revision.id}/proofread-ocr`, {
-        method: 'POST', headers: {
-          authorization: 'Bearer synthetic-token', 'content-type': 'application/json',
-        }, body: JSON.stringify(input),
-      }).then(async result => ({
-        status: result.status, body: await result.json(),
-      })).finally(() => { done = true })
-      while (!done) {
+      const pending = confirm().finally(() => { done = true })
+      while (probeHealth && !done) {
         const before = performance.now()
         assert.equal(await (await fetch(`${origin}/api/health`)).text(), 'ok')
         health.push(performance.now() - before)
@@ -154,20 +162,41 @@ try {
         await new Promise(resolve => setTimeout(resolve, 10))
       }
       response = await pending
-    } finally { clearInterval(interval) }
+    } finally {
+      // The final response can settle before the overdue interval callback runs.
+      sampleGap('end')
+      clearInterval(interval)
+    }
     const metrics = {
-      check, ...diagnostics, startedAt, workerMs: performance.now() - started,
-      healthSamples: health.length, healthDuringConfirmation: during,
-      maxHealthMs: Math.max(...health), maxEventLoopDelayMs: peakEventLoopGap.durationMs,
+      check, ...diagnostics, startedAt, workerMs: lastTick - started,
+      ...(probeHealth && { healthSamples: health.length, healthDuringConfirmation: during,
+        maxHealthMs: Math.max(...health) }),
+      maxEventLoopDelayMs: peakEventLoopGap.durationMs,
       peakEventLoopGap,
     }
     console.log(JSON.stringify(metrics))
-    assert(during > 0, 'health must respond while OCR confirmation is computing')
-    assert(metrics.maxEventLoopDelayMs < 1000, 'OCR confirmation event-loop delay must stay below 1 second')
-    assert(metrics.maxHealthMs < 1000, 'OCR confirmation health requests must stay below 1 second')
-    return response
+    return { ...response, metrics }
   }
-  const { status, body: response } = await measureConfirmation('ocr-confirmation-worker', { stages, synchronousMs })
+  if (!syncBaseline) {
+    const lockedDb = new DatabaseSync(asyncCase.options.dbPath)
+    try {
+      lockedDb.exec('BEGIN IMMEDIATE')
+      const busy = await measureConfirmation('ocr-confirmation-db-busy')
+      assert.equal(busy.status, 409, JSON.stringify(busy.body))
+      assert.equal(busy.body.code, 'IMPORT_REVIEW_PROMOTION_BUSY')
+      assert.equal(busy.body.retryable, true)
+      // OCR computation may take several seconds. Bound the synchronous gap
+      // separately to catch a regression to SQLite's 5000 ms wait.
+      assert(busy.metrics.maxEventLoopDelayMs < 2500, 'OCR confirmation must return the retryable conflict without waiting for the SQLite busy timeout')
+    } finally { lockedDb.close() }
+    assert.equal(asyncCase.store.getRevision(asyncCase.revision.id).state, 'awaiting_review')
+  }
+  const { status, body: response, metrics } = await measureConfirmation('ocr-confirmation-worker', {
+    probeHealth: true, stages, synchronousMs,
+  })
+  assert(metrics.healthDuringConfirmation > 0, 'health must respond while OCR confirmation is computing')
+  assert(metrics.maxEventLoopDelayMs < 1000, 'OCR confirmation event-loop delay must stay below 1 second')
+  assert(metrics.maxHealthMs < 1000, 'OCR confirmation health requests must stay below 1 second')
   assert.equal(status, 200, JSON.stringify(response))
   const normalize = receipt => ({
     ...receipt, revisionId: 'normalized', confirmationId: 'normalized', confirmedAt: 'normalized',
@@ -177,15 +206,9 @@ try {
   const submit = body => asyncCase.store.confirmUploadedOcrRevision(
     manifest.paperId, asyncCase.revision.id, body, 'agent', { reviewerKind: 'import_agent' },
   )
-  const lockedDb = new DatabaseSync(asyncCase.options.dbPath)
-  try {
-    lockedDb.exec('BEGIN IMMEDIATE')
-    const busy = await measureConfirmation('ocr-confirmation-db-busy')
-    assert.equal(busy.status, 409, JSON.stringify(busy.body))
-    assert.equal(busy.body.code, 'IMPORT_REVIEW_PROMOTION_BUSY')
-    assert.equal(busy.body.retryable, true)
-  } finally { lockedDb.close() }
-  assert.deepEqual(await submit(input), response.receipt, 'confirmation replay is idempotent')
+  const replay = await confirm()
+  assert.equal(replay.status, 200, JSON.stringify(replay.body))
+  assert.deepEqual(replay.body.receipt, response.receipt, 'confirmation replay is idempotent')
   for (const body of [
     { ...input, bundleDigest: `sha256:${'0'.repeat(64)}`, confirmation: null },
     { ...input, correctionNotes: null },
