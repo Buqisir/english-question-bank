@@ -86,6 +86,20 @@ export function revisionAnalysisSource(projection) {
     }
   }
   const media = new Map(array(materialization?.media).map(item => [item.mediaId, item]))
+  // Keep the sealed Review preview payload stable. Only analysis needs these
+  // roles in the compatibility asset; Screen and Print use Canonical roles.
+  const groups = { ...paperAsset.content.groups }
+  for (const source of array(materialization?.groups)) {
+    const group = groups[source.groupId]
+    if (source.family !== 'reading' || !group?.passage?.paragraphs) continue
+    const roles = new Map(source.blocks
+      .filter(block => block.kind === 'paragraph' && (block.role === 'title' || block.role === 'subtitle'))
+      .map(block => [block.blockId, block.role]))
+    if (roles.size === 0) continue
+    const paragraphs = group.passage.paragraphs.map(paragraph =>
+      roles.has(paragraph.paragraphId) ? { ...paragraph, role: roles.get(paragraph.paragraphId) } : paragraph)
+    groups[source.groupId] = { ...group, passage: { ...group.passage, paragraphs } }
+  }
   const answers = { ...paperAsset.answerKey?.answers }
   for (const answer of array(materialization?.listening?.answers)) {
     const questionId = `question:listening:${answer.canonicalNumber}`
@@ -94,7 +108,7 @@ export function revisionAnalysisSource(projection) {
     }
   }
   return {
-    paperAsset: { ...paperAsset, answerKey: { ...paperAsset.answerKey, answers }, layoutTree: { parts } },
+    paperAsset: { ...paperAsset, content: { ...paperAsset.content, groups }, answerKey: { ...paperAsset.answerKey, answers }, layoutTree: { parts } },
     analyses: Object.fromEntries(Object.entries(ANALYSIS_FILES)
       .map(([key, fileName]) => [key, analysisSidecars[fileName]])),
     sourceReferencesByGroup: new Map(array(sourceReferences?.groups)

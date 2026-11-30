@@ -65,7 +65,8 @@ function neighbourRow(paragraph, side, used, omitLeadingBlank) {
   if (!paragraph) return null
   const raw = String(paragraph.text || '')
   if (!used.some((quote) => looseIncludes(raw, quote))) return null
-  if (isHeading(raw)) return { label: '小标题', text: tidy(raw) }
+  if (paragraph.role === 'title') return { label: '标题', text: tidy(raw) }
+  if (paragraph.role === 'subtitle' || isHeading(raw)) return { label: '小标题', text: tidy(raw) }
   const sentences = sentencesOf(raw)
   // A neighbour exposed by ignoring punctuation may start with another blank marker.
   const show = (sentence) => omitLeadingBlank ? sentence?.replace(/^_{2,}\d+_{2,}\s*/, '') : sentence
@@ -143,7 +144,11 @@ function assertProse(value, limit, where, { quotes = [], quoteCheck, forbiddenNu
 }
 
 function groupFacts(group) {
-  const paragraphs = (group.paragraphs || []).map((paragraph) => ({ paragraphId: paragraph.id ?? paragraph.paragraphId, text: String(paragraph.text || '') }))
+  const paragraphs = (group.paragraphs || []).map((paragraph) => ({
+    paragraphId: paragraph.id ?? paragraph.paragraphId,
+    role: paragraph.role,
+    text: String(paragraph.text || ''),
+  }))
   const optionText = Object.fromEntries((group.optionBank || []).map((option) => [option.label, String(option.text || '')]))
   const blanks = (group.questions || []).map((question) => ({ questionId: question.id, questionNo: Number(question.stem ?? question.questionNo), answer: question.answerKey }))
   const answers = new Set(blanks.map((blank) => blank.answer))

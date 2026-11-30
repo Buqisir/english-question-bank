@@ -122,6 +122,7 @@ export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, 
     } : {}),
     paragraphs: (group.passage?.paragraphs || []).map((paragraph) => ({
       id: paragraph.paragraphId,
+      ...(materializationGroup.family === 'seven-choices' && paragraph.role ? { role: paragraph.role } : {}),
       text: paragraph.text,
     })),
     questions: (group.questionIds || []).map((questionId) => {

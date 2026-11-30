@@ -219,6 +219,27 @@ const [sevenQuestionId, nextSevenQuestionId] = source.paperAsset.content.groups[
     { paragraphId: 'p1', text: `· ${shortParagraph}` },
     { paragraphId: 'p2', text: '__38__ Begin slowly.' },
   ], 38).before, { label: '上段末尾', text: shortParagraph })
+  assert.deepEqual(contextChainRows({ lock: ['Talk to your doctor'] }, [
+    { paragraphId: 'subtitle', role: 'subtitle', text: shortParagraph },
+    { paragraphId: 'p2', role: 'body', text: '__38__ Begin slowly.' },
+  ], 38).before, { label: '小标题', text: shortParagraph })
+  const { buildNck1AnalysisGroup } = await import('../server/import-review/nck1AnalysisProjection.mjs')
+  const { assertSevenChoicesTeachingLines } = await import('../server/paper-import-ai/sevenChoicesTeaching.mjs')
+  const subtitle = 'First step. Next step.'
+  const validationGroup = buildNck1AnalysisGroup({
+    content: { groups: { g: { passage: { paragraphs: [
+      { paragraphId: 'heading', role: 'subtitle', text: subtitle },
+      { paragraphId: 'blank', role: 'body', text: '__38__ Begin slowly.' },
+    ] }, questionIds: ['q'] } }, questions: { q: { questionNo: 38 } } },
+    answerKey: { answers: { q: { answer: 'A' } } },
+  }, { groupId: 'g', family: 'seven-choices', questions: [{ questionId: 'q' }], blocks: [] }, 1)
+  assertSevenChoicesTeachingLines({ questions: { q: {
+    contextEvidence: { paragraphId: 'blank' },
+    lock: ['First step'],
+    find: { text: `看「${subtitle}」`, quotes: [subtitle] },
+    explain: '先看小标题给出的步骤。',
+    distractors: [],
+  } } }, validationGroup)
   const previousQuote = 'In fact, such sports seem to improve mental well-being.'
   assert.deepEqual(contextChainRows({ contextEvidence: { beforeQuote: previousQuote } }, [
     { paragraphId: 'p1', text: `_____37_____ ${previousQuote}` },
@@ -452,6 +473,41 @@ console.log('Companion analysis grammar-fill sentence lines, no reprinted passag
   // 定位: stem words found in the clue paragraph, and the paragraph counted the
   // way the exam paper counts it.
   const { stemLocators, passagePlace, renderReadingGroup } = await import('../server/exports/companion-analysis/reading.mjs')
+  const { buildNck1CompatibilityPaperAsset } = await import('../server/import-review/revisionProjection.mjs')
+  const { revisionAnalysisSource } = await import('../server/exports/companion-analysis/source.mjs')
+  const groupId = 'group:location-fixture:reading.a'
+  const blocks = [
+    ['title', 'title', 'A Long Title That Uses Many More Than Twelve Words to Ask a Question?'],
+    ['lead', 'body', 'This is the first paragraph.'],
+    ['quote', 'body', '“This is the second paragraph.”'],
+    ['signature', 'body', 'Alex R.'],
+    ['heading', 'subtitle', 'What can you do?'],
+    ['bullet', 'body', '- Talk to your adviser'],
+    ['numbered', 'body', '1. Ask for options'],
+    ['dot', 'body', '· Review the handbook'],
+    ['round', 'body', '• Check the timetable'],
+    ['heading2', 'subtitle', 'When can you apply?'],
+    ['answer', 'body', 'The deadline is in July.'],
+  ].map(([blockId, role, text]) => ({ kind: 'paragraph', blockId, role, content: [{ kind: 'text', text }] }))
+  const materialization = {
+    paperId: 'location-fixture', answers: [], listening: { state: 'absent' },
+    groups: [{ groupId, family: 'reading', slotId: 'reading.a', questions: [], optionBank: [], blocks }],
+  }
+  const paperAsset = buildNck1CompatibilityPaperAsset({
+    config: { provenance: { paperName: 'Location fixture' } },
+    materialization,
+    sourceAssetVersion: 1,
+  })
+  const original = JSON.stringify(paperAsset)
+  const projected = revisionAnalysisSource({ paperAsset, materialization, analysisSidecars: {} }).paperAsset.content.groups[groupId]
+  assert.deepEqual(projected.passage.paragraphs.map(({ paragraphId, role, text }) => [paragraphId, role, text]),
+    blocks.map(block => [block.blockId, block.role === 'body' ? undefined : block.role, block.content[0].text]))
+  assert.equal(JSON.stringify(paperAsset), original, 'analysis roles must not change the sealed compatibility asset')
+  assert.deepEqual(projected.passage.paragraphs.map(({ paragraphId }) => passagePlace(projected, paragraphId)), [
+    '标题', '开头第 1 段', '开头第 2 段', '开头第 2 段', '小标题',
+    'What can you do? 第 1 段', 'What can you do? 第 2 段', 'What can you do? 第 3 段', 'What can you do? 第 4 段',
+    '小标题', 'When can you apply?',
+  ])
   assert.deepEqual(stemLocators('Where can you find an original copy of the Magna Carta?',
     'It’s also home to an ancient library. One of the four original copies of the Magna Carta is displayed there.'),
   ['Magna Carta', 'original copy'])
