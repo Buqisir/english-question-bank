@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { setTimeout as yieldFor } from 'node:timers/promises'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync, rmSync } from 'node:fs'
@@ -428,10 +428,17 @@ try {
   dbRun(migration, db => db.prepare(`INSERT INTO review_subject (${Object.keys(finalizedV2).join(',')})
     VALUES (${Object.keys(finalizedV2).map(() => '?').join(',')})`).run(...Object.values(finalizedV2)))
   // Run exact old release dependencies too, not old store source against new helpers.
+  const oldReleaseSha = '97c63a3b61296532cda6a54ecf06974fa10363f5'
+  const repositoryRoot = path.resolve(import.meta.dirname, '..')
+  // Main push checkouts are depth 1 and lack this release; full clones skip the fetch.
+  if (spawnSync('git', ['cat-file', '-e', `${oldReleaseSha}^{commit}`], { cwd: repositoryRoot }).status !== 0) {
+    execFileSync('git', ['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', oldReleaseSha],
+      { cwd: repositoryRoot, stdio: ['ignore', 'inherit', 'inherit'] })
+  }
   const oldRelease = path.join(root, '97c63a3b-release')
   mkdirSync(oldRelease)
-  const archive = execFileSync('git', ['archive', '97c63a3b', 'server', 'shared', 'scripts', 'schemas', 'prompts', 'standards'],
-    { cwd: path.resolve(import.meta.dirname, '..'), maxBuffer: 128 * 1024 ** 2 })
+  const archive = execFileSync('git', ['archive', oldReleaseSha, 'server', 'shared', 'scripts', 'schemas', 'prompts', 'standards'],
+    { cwd: repositoryRoot, maxBuffer: 128 * 1024 ** 2 })
   execFileSync('tar', ['-x', '-C', oldRelease], { input: archive })
   symlinkSync(path.resolve(import.meta.dirname, '../server/node_modules'), path.join(oldRelease, 'server/node_modules'), 'dir')
   const { createImportReviewStore: oldCreate } = await import(pathToFileURL(path.join(oldRelease, 'server/import-review/importReviewStore.mjs')).href)
