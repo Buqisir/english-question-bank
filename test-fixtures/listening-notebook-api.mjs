@@ -64,6 +64,12 @@ async function createEncodingGate(directory, ffmpeg) {
   let queued
   let held
   let calls = 0
+  function reset(mode) {
+    const response = held
+    held = undefined
+    queued = undefined
+    response?.end(mode)
+  }
   const server = createServer((_request, response) => {
     calls++
     if (!queued) return response.end('run')
@@ -96,26 +102,33 @@ const { writeFileSync } = require('node:fs')
     get calls() { return calls },
     pause() {
       assert.equal(queued, undefined)
+      assert.equal(held, undefined)
       return new Promise(resolve => { queued = resolve })
     },
     release(mode = 'run') {
       assert(held)
-      held.end(mode)
-      held = null
-      queued = undefined
+      reset(mode)
     },
+    cancel() { reset('missing') },
     async close() {
-      if (held) held.end('missing')
+      reset('missing')
       await new Promise(resolve => server.close(resolve))
     },
   }
 }
 
-async function waitForEncoding(arrived) {
+async function waitForEncoding(arrived, operation, phase) {
+  const timeout = new Error(`${phase}: no ffmpeg invocation reached the gate in 10 seconds`)
+  const premature = operation.then(result => {
+    const outcome = result instanceof Response ? `HTTP ${result.status} returned` : 'operation completed'
+    throw new Error(`${phase}: ${outcome} before ffmpeg reached the gate`)
+  }, cause => {
+    throw new Error(`${phase}: operation failed before ffmpeg reached the gate`, { cause })
+  })
   let timer
   try {
-    await Promise.race([arrived, new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error('No ffmpeg invocation reached the gate')), 10_000)
+    await Promise.race([arrived, premature, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(timeout), 10_000)
     })])
   } finally { clearTimeout(timer) }
 }
@@ -225,15 +238,14 @@ async function verifyClipCache(root, gate, source) {
     const cache = createSharedClipCache({ maxEntries: 1, maxConcurrent: 1 })
     const calls = gate.calls
     const arrived = gate.pause()
-    const first = cache.get(clip)
-    const duplicate = cache.get(clip)
-    await waitForEncoding(arrived)
+    const sameKey = Promise.all([cache.get(clip), cache.get(clip)])
+    await waitForEncoding(arrived, sameKey, 'shared clip cache same-key dedupe')
     try {
       await assert.rejects(cache.get(other), unavailable)
       assert.equal(gate.calls, calls + 1)
     } finally { gate.release() }
-    const buffer = await first
-    assert.equal(await duplicate, buffer)
+    const [buffer, duplicate] = await sameKey
+    assert.equal(duplicate, buffer)
     assert.equal(await cache.get(clip), buffer)
     await assert.rejects(cache.get({ ...clip, byteLength: input.length - 1, clipIdentity: 'wrong-length' }), unavailable)
     const heldBytes = Buffer.from(buffer)
@@ -248,9 +260,9 @@ async function verifyClipCache(root, gate, source) {
 
     const timeout = createSharedClipCache({ maxConcurrent: 1, timeoutMs: 1500 })
     const stalled = gate.pause()
-    const failure = assert.rejects(timeout.get(clip), unavailable)
-    await waitForEncoding(stalled)
-    try { await failure }
+    const stalledRequest = timeout.get(clip)
+    await waitForEncoding(stalled, stalledRequest, 'shared clip cache timeout')
+    try { await assert.rejects(stalledRequest, unavailable) }
     finally { gate.release('missing') }
     assert.deepEqual(await timeout.get(clip), buffer)
 
@@ -367,6 +379,9 @@ export async function verifyListeningNotebookApi() {
     const bearer = { headers: { authorization: `Bearer ${createAgentToken(users, { name: 'notebook fixture' }).token}` } }
     const a1 = publish(fixtureA, 1, { visibility: 'staff' })
     const b1 = publish(fixtureB, 1, { analysis: true })
+    // Synchronous ffmpeg preparation can outlast the loopback HTTP keep-alive.
+    // Stage v2 before opening any connections and activate it during encoding.
+    const b2 = publish(fixtureB, 2, { current: false })
     const unofficialV1 = publish(unofficialPaper, 1, { unofficial: true })
     assert.equal(existsSync(path.join(assets, fixtureA, 'latest')), false)
 
@@ -729,11 +744,12 @@ export async function verifyListeningNotebookApi() {
         if (JSON.parse(line).kind === 'canonical') return
       }
     }
-    async function playbackBurst(url, mutate = async () => {}) {
+    async function playbackBurst(phase, url, mutate = async () => {}) {
       const requests = []
       const readsBeforeBurst = reads.length
       const burstStarted = performance.now()
       const burstGate = gate.pause()
+      let encodingArrived = false
       let admittedReads
       try {
         for (let index = 0; index < 12; index++) {
@@ -743,11 +759,17 @@ export async function verifyListeningNotebookApi() {
           requests.push(response)
           try { await Promise.race([read, response]) }
           finally { wait.abort() }
-          if (index === 0) await waitForEncoding(burstGate)
+          if (index === 0) {
+            await waitForEncoding(burstGate, response, phase)
+            encodingArrived = true
+          }
         }
         admittedReads = reads.slice(readsBeforeBurst).filter(read => read.kind === 'canonical').length
         await mutate()
-      } finally { gate.release() }
+      } finally {
+        if (encodingArrived) gate.release()
+        else gate.cancel()
+      }
       const responses = await Promise.all(requests)
       const encoderReads = reads.slice(readsBeforeBurst).filter(read => read.kind === 'encoding')
       const statuses = responses.map(response => response.status)
@@ -757,7 +779,7 @@ export async function verifyListeningNotebookApi() {
         ms: Math.round(performance.now() - burstStarted) }))
       return { responses, burst }
     }
-    const { responses: [fullClipResponse, ...remaining], burst } = await playbackBurst(clipUrl)
+    const { responses: [fullClipResponse, ...remaining], burst } = await playbackBurst('cold playback burst', clipUrl)
     assert.equal(fullClipResponse.headers.get('cache-control'), 'private, no-store')
     for (const response of remaining) {
       assert.equal(response.headers.get('cache-control'), 'private, no-store')
@@ -891,27 +913,29 @@ export async function verifyListeningNotebookApi() {
 
     const itemUrl = `${practicePath}/items/${practice.id}`
     const currentClip = async url => (await shared(url)).items.find(item => item.id === practice.id).audio.url
-    async function duringEncoding(url, mutation, status = 404, mode = 'run') {
+    async function duringEncoding(phase, url, mutation, status = 404, mode = 'run') {
       const arrived = gate.pause()
-      const pending = audio(url, status).then(response => ({ response }), error => ({ error }))
-      await waitForEncoding(arrived)
+      const pending = audio(url, status)
+      try { await waitForEncoding(arrived, pending, phase) }
+      catch (error) {
+        gate.cancel()
+        throw error
+      }
       try { await mutation() }
       finally { gate.release(mode) }
-      const { response, error } = await pending
-      if (error) throw error
-      return response
+      return pending
     }
 
     segment.endSeconds = 2.49
     writePlaybackUi()
-    await duringEncoding(await currentClip(practiceUrl),
+    await duringEncoding('delete item', await currentClip(practiceUrl),
       () => request(owner, itemUrl, 200, { method: 'DELETE' }))
     assert.deepEqual((await shared(practiceUrl)).items.map(item => item.id), [practiceOpening.id])
     await request(owner, `${itemUrl}/restore`, 200, { method: 'POST' })
     segment.endSeconds = 2.48
     writePlaybackUi()
     let staffItem
-    await duringEncoding(await currentClip(practiceUrl), async () => {
+    await duringEncoding('add staff-only item', await currentClip(practiceUrl), async () => {
       const added = await add(owner, practicePath, [select(a2, 6)])
       staffItem = added.items[0]
       for (const actor of [null, owner]) assert.deepEqual(await shared(practiceUrl, 404, actor), shareMissing)
@@ -920,7 +944,7 @@ export async function verifyListeningNotebookApi() {
     await request(owner, `${practicePath}/items/${staffItem.id}`, 200, { method: 'DELETE' })
     segment.endSeconds = 2.47
     writePlaybackUi()
-    await duringEncoding(await currentClip(practiceUrl), async () => {
+    await duringEncoding('withdraw publication', await currentClip(practiceUrl), async () => {
       setVisibility.run('withdrawn', fixtureB, 'v1')
       assert.deepEqual(await shared(practiceUrl, 404), shareMissing)
     })
@@ -935,7 +959,7 @@ export async function verifyListeningNotebookApi() {
     segment.endSeconds = 2.46
     writePlaybackUi()
     const revokedClip = await currentClip(practiceUrl)
-    const revoked = await playbackBurst(revokedClip, async () => {
+    const revoked = await playbackBurst('revoke sharing during playback burst', revokedClip, async () => {
       assert.deepEqual(await revoke(owner, practicePath), { shareId: null })
       assert.equal((await open(owner, practicePath)).notebook.shareId, null)
     })
@@ -959,12 +983,17 @@ export async function verifyListeningNotebookApi() {
     segment.endSeconds = 2.5
     writePlaybackUi()
     const hotV1 = await currentClip(replaceUrl)
-    await audio(hotV1, 200)
+    await (await audio(hotV1, 200)).arrayBuffer()
+    const callsBeforeCachedProbe = gate.calls
+    await assert.rejects(
+      duringEncoding('cached clip probe', hotV1, () => assert.fail('a cache hit must never run the gated mutation'), 200),
+      { message: 'cached clip probe: HTTP 200 returned before ffmpeg reached the gate' },
+    )
+    assert.equal(gate.calls, callsBeforeCachedProbe)
     segment.endSeconds = 2.45
     writePlaybackUi()
     const inFlightV1 = await currentClip(replaceUrl)
-    const b2 = publish(fixtureB, 2, { current: false })
-    await duringEncoding(inFlightV1, () => makeCurrent(b2, 'public'))
+    await duringEncoding('activate newer publication', inFlightV1, () => makeCurrent(b2, 'public'))
     const v2Item = (await shared(replaceUrl)).items[0]
     assert.equal(v2Item.publication.publicationDigest, b2.publicationDigest)
     assert.equal(v2Item.audio.endSeconds, 1.5)
@@ -972,9 +1001,9 @@ export async function verifyListeningNotebookApi() {
     const callsAfterVersion = gate.calls
     for (const expired of [hotV1, coldOpening.audio.url, inFlightV1]) await staleAudio(expired)
     assert.equal(gate.calls, callsAfterVersion)
-    const failedClip = await duringEncoding(v2Item.audio.url, () => {}, 503, 'empty')
+    const failedClip = await duringEncoding('empty encoder output', v2Item.audio.url, () => {}, 503, 'empty')
     assert.equal((await failedClip.json()).code, 'LISTENING_NOTEBOOK_AUDIO_UNAVAILABLE')
-    const missingFfmpeg = await duringEncoding(v2Item.audio.url, () => {}, 503, 'missing')
+    const missingFfmpeg = await duringEncoding('encoder exit 127', v2Item.audio.url, () => {}, 503, 'missing')
     assert.equal((await missingFfmpeg.json()).code, 'LISTENING_NOTEBOOK_AUDIO_UNAVAILABLE')
     const v2Clip = Buffer.from(await (await audio(v2Item.audio.url, 200)).arrayBuffer())
     assert.equal(v2Item.analysis, null)
