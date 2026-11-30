@@ -4,7 +4,7 @@ import path from 'node:path'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { LISTENING_REVIEW_VERSION, LISTENING_RULE_EVIDENCE_VERSION } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { RECORDING_TRANSCRIPT_ID, RECORDING_TRANSCRIPT_TITLE } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
-import { appleSource, localEngines, parakeet, remoteEngine, withWork } from './listening-transcript-check-engines.mjs'
+import { appleSource, localEngines, parakeet, REMOTE_TRANSCRIBE_MODEL, remoteEngine, withWork } from './listening-transcript-check-engines.mjs'
 import { align, timedReading, units } from './listening-transcript-check-alignment.mjs'
 import { withPaperWriterLock } from './nck1-docx-materialize.mjs'
 
@@ -110,11 +110,11 @@ export async function mergeReadings(group, engines, remote) {
     const range = { startSeconds: Math.max(origin, origin + Math.min(...context.map(w => w.startSeconds)) - 0.2),
       endSeconds: Math.min(group.occurrence.endSeconds, origin + Math.max(...context.map(w => w.endSeconds)) + 0.2) }
     const evidence = { ...range, apple: excerpt(apple, start, end),
-      parakeet: excerpt(parakeet, heardStart, heardEnd), whisper: null, accepted: null }
+      parakeet: excerpt(parakeet, heardStart, heardEnd), accepted: null }
     disagreements.unshift(evidence)
     if (range.endSeconds > range.startSeconds) {
       const clip = (await remote(range)).text
-      evidence.whisper = clip
+      evidence[REMOTE_TRANSCRIBE_MODEL] = clip
       const heard = recordingUnits(clip)
       const { matches } = align(reference, heard, exact)
       const before = start === 0 ? 0 : matches.find(m => m.end === start - left)?.heardEnd
@@ -189,7 +189,7 @@ export async function stageRecordingTranscript(paperDir, cutsPath, reviewDir) {
     return Promise.all(groups.map(async (group, index) => ({
       segmentId: `listening-text-${index + 1}`, questionNumbers: group.questionNumbers,
       occurrence: group.occurrence,
-      ...await mergeReadings(group, engines, range => remoteEngine(audio, range, cache, 'whisper-1')),
+      ...await mergeReadings(group, engines, range => remoteEngine(audio, range, cache)),
     })))
   })
   const request = { paperId: manifest.paperId, audioSha256,
@@ -201,8 +201,10 @@ export async function stageRecordingTranscript(paperDir, cutsPath, reviewDir) {
     return { requestPath, decisionsPath }
   }
   const blocked = []
+  const remoteUsed = draft.some(group => group.disagreements.some(site => Object.hasOwn(site, REMOTE_TRANSCRIBE_MODEL)))
+  const engineSummary = ['Apple SpeechAnalyzer', 'Parakeet v2', ...(remoteUsed ? [REMOTE_TRANSCRIBE_MODEL] : [])].join('、')
   const paragraphs = [RECORDING_TRANSCRIPT_TITLE, `录音 SHA-256：${audioSha256}`,
-    `ASR attempt：${evidence}`, `evidence.json：${evidence}；摘要：Apple SpeechAnalyzer、Parakeet v2、Whisper 与 Agent 听核`]
+    `ASR attempt：${evidence}`, `evidence.json：${evidence}；摘要：${engineSummary} 与 Agent 听核`]
   for (const [index, group] of draft.entries()) {
     const decision = decisions.groups[index]
     if (decision?.segmentId !== group.segmentId || !decision.reason?.trim()
@@ -221,12 +223,15 @@ export async function stageRecordingTranscript(paperDir, cutsPath, reviewDir) {
   }
   if (blocked.length) return { requestPath, decisionsPath, audioSha256, blocked }
   const bytes = await withWork(work => recordingDocx(paragraphs, work))
-  writeFileSync(path.join(cache, 'evidence.json'), stableStringify(input))
   withPaperWriterLock({ paperDir, paperId: manifest.paperId }, () => {
     const current = JSON.parse(readFileSync(manifestPath, 'utf8'))
     if (sha256(readFileSync(audio)) !== audioSha256 || digestJson(current) !== sourceDigest) {
       throw new Error('转写期间播放录音或 Source Manifest 已变化')
     }
+    const evidencePath = path.join(cache, 'evidence.json')
+    const evidenceBytes = stableStringify(input)
+    if (!existsSync(evidencePath)) writeFileSync(evidencePath, evidenceBytes, { flag: 'wx' })
+    else if (readFileSync(evidencePath, 'utf8') !== evidenceBytes) throw new Error('已封存的录音转写证据已变化')
     const digest = sha256(bytes)
     const relative = `source/recording-transcript-${digest.slice(7)}.docx`
     const file = path.join(paperDir, relative)

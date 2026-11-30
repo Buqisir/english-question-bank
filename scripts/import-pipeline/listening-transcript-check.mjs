@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util'
 import { applySpellingReview, listeningEditEvidenceMatch, listeningEditSpeakerLabels as speakerLabels,
   listeningEditWords, touchesListeningSpeakerBoundary } from '../../server/paper-import/spellingReview.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { appleSource, localEngines, parakeet, readJson, remoteEngine, withWork } from './listening-transcript-check-engines.mjs'
+import { appleSource, localEngines, parakeet, readJson, REMOTE_TRANSCRIBE_MODEL, remoteEngine, withWork } from './listening-transcript-check-engines.mjs'
 import { align, nearProperName, observation, sites, timedReading, units } from './listening-transcript-check-alignment.mjs'
 import { questionMarkerSpan, sentenceSites } from './listening-transcript-check-sentences.mjs'
 import { rewriteTurns } from './listening-transcript-check-turns.mjs'
@@ -105,8 +105,8 @@ export async function adjudicate(group, text, engines, remote, audioSha256, orig
     if (!localAgree && interval && interval.endSeconds - interval.startSeconds <= 12) {
       const { text: heard } = await remote(interval)
       const vote = remoteObservation(heard, source, site)
-      if (vote) votes.push({ engine: 'gpt-transcribe', ...vote })
-      else votes.push({ engine: 'gpt-transcribe', evidence: heard, words: [], unaligned: true })
+      if (vote) votes.push({ engine: REMOTE_TRANSCRIBE_MODEL, ...vote })
+      else votes.push({ engine: REMOTE_TRANSCRIBE_MODEL, evidence: heard, words: [], unaligned: true })
     }
     const evidence = Object.fromEntries(votes.filter(vote => vote.evidence.trim()).map(vote => [vote.engine, vote.evidence]))
     const original = { words: sourceWords }

@@ -2,6 +2,7 @@ import { hasListeningTurnSpeakerLabel, isListeningTurnReplacement, listeningEdit
   listeningEditTurns, listeningEditWords } from '../../server/paper-import/spellingReview.mjs'
 import { alignListeningSentences } from './listening-sentence-align.mjs'
 import { align, preserveSourceForms, sameProperNameSound, timedReading, units } from './listening-transcript-check-alignment.mjs'
+import { REMOTE_TRANSCRIBE_MODEL } from './listening-transcript-check-engines.mjs'
 
 const spokenNumber = String.raw`(?:\d{1,2}|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)`
 const chineseNumber = '[一二两三四五六七八九十0-9]+'
@@ -26,7 +27,7 @@ function withoutAnnouncements(runs) {
   })
 }
 
-const turnEngines = ['parakeet-v2', 'gpt-transcribe', 'apple']
+const turnEngines = ['parakeet-v2', REMOTE_TRANSCRIBE_MODEL, 'apple']
 const turnCompounds = new Map([
   ['any more', 'anymore'], ['story book', 'storybook'], ['story books', 'storybooks'],
   ['text book', 'textbook'], ['text books', 'textbooks'], ['note book', 'notebook'], ['note books', 'notebooks'],
@@ -159,7 +160,7 @@ export async function rewriteTurns(group, text, readings, engines, audioSha256, 
     let after = chooseListeningTurn(before, evidence)
     if (after === null && remote) {
       const { text: heard } = await remote({ startSeconds, endSeconds })
-      if (heard?.trim()) evidence['gpt-transcribe'] = heard.trim()
+      if (heard?.trim()) evidence[REMOTE_TRANSCRIBE_MODEL] = heard.trim()
       after = chooseListeningTurn(before, evidence)
     }
     if (after === null) return manual('有轮次未获逐词两家支持，请整段听核。')

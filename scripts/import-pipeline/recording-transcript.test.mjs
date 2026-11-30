@@ -31,7 +31,7 @@ test('recording cleanup drops currency symbols only before amounts with matching
     '10 cents, 1 dollar, 2.50 pounds, 3 euros, $4, £5 sterling.')
 })
 
-test('recording merge uses Whisper only at a disagreement and leaves three-way splits for the Agent', async () => {
+test('recording merge uses Transcribe only at a disagreement and leaves three-way splits for the Agent', async () => {
   const group = { key: '01', occurrence: { startSeconds: 10, endSeconds: 16 } }
   const reading = word => `Please bring ${word} tickets today.`.split(' ')
     .map((text, start) => ({ text, start, end: start + 0.5 }))

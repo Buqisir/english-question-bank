@@ -6,6 +6,8 @@ import { promisify } from 'node:util'
 
 const run = promisify(execFile)
 const trial = path.join(homedir(), '.cache/eqbank/asr-trial')
+export const REMOTE_TRANSCRIBE_MODEL = 'gpt-transcribe'
+const remoteLanguage = 'en'
 export const appleSource = path.join(import.meta.dirname, 'transcribe-listening-apple.swift')
 export const parakeet = path.join(trial, 'fluid-runner/.build/release/ASRTrial')
 export const readJson = async file => JSON.parse(await readFile(file, 'utf8'))
@@ -63,7 +65,7 @@ export async function localEngines(audio, groups, cache, work, env) {
   return { apple: results[0].value, 'parakeet-v2': results[1].value }
 }
 
-async function requestClip(audio, range, model) {
+async function requestClip(audio, range) {
   const file = await readFile(path.join(homedir(), '.config/openai/speech-to-text.env'), 'utf8')
   const settings = Object.fromEntries([...file.matchAll(/^(OPENAI_[A-Z_]+)=(.*?)\s*$/gmu)]
     .map(([, key, value]) => [key, value.replace(/^(['"])(.*)\1$/u, '$2')]))
@@ -73,8 +75,8 @@ async function requestClip(audio, range, model) {
   }
   const { stdout } = await cut(audio, range, 'pipe:1', ['-b:a', '48k', '-f', 'mp3'])
   const form = new FormData()
-  form.set('model', model)
-  form.set('language', 'en')
+  form.set('model', REMOTE_TRANSCRIBE_MODEL)
+  form.set('languages[]', remoteLanguage)
   form.set('response_format', 'json')
   form.set('file', new Blob([stdout], { type: 'audio/mpeg' }), 'clip.mp3')
   const response = await fetch(`${origin}/audio/transcriptions`, {
@@ -87,9 +89,10 @@ async function requestClip(audio, range, model) {
   return { text }
 }
 
-export const remoteEngine = (audio, range, cache, model = 'gpt-transcribe') => cacheFile(
-  path.join(cache, `${model}-${range.startSeconds}-${range.endSeconds}.json`),
-  () => requestClip(audio, range, model),
+export const remoteEngine = (audio, range, cache) => cacheFile(
+  // Earlier files used the singular language field even with the same model.
+  path.join(cache, `${REMOTE_TRANSCRIBE_MODEL}-languages-${remoteLanguage}-${range.startSeconds}-${range.endSeconds}.json`),
+  () => requestClip(audio, range),
 )
 
 export async function withWork(runCheck) {

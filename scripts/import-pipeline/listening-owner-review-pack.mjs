@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { normalizeListeningText, padListeningWordEdges, projectListeningSpokenText } from './lib-listening-segment-rule.mjs'
 import { loadListeningResult } from './lib-listening-evidence.mjs'
+import { REMOTE_TRANSCRIBE_MODEL } from './listening-transcript-check-engines.mjs'
 
 const DEFAULT_ROOT = path.resolve(import.meta.dirname, '../..')
 const sha = file => `sha256:${createHash('sha256').update(readFileSync(file)).digest('hex')}`
@@ -290,8 +291,13 @@ export function buildRecordingReviewPack({ output, paperDir, paperId, audioSha25
     const { startSeconds, endSeconds } = occurrence
     const [expectedFirstSentence, expectedLastSentence] = edgeSentences(text)
     return { paperId, paperName: paperId, segmentId, questionNumbers, observedTranscript: text,
-      sourceText: [reason, ...disagreements.map(site =>
-        `Apple: ${site.apple} | Parakeet: ${site.parakeet} | Whisper: ${site.whisper ?? '—'}`)].join('\n'),
+      sourceText: [reason, ...disagreements.map(site => {
+        const local = `Apple: ${site.apple} | Parakeet: ${site.parakeet}`
+        if (Object.hasOwn(site, REMOTE_TRANSCRIBE_MODEL)) return `${local} | ${REMOTE_TRANSCRIBE_MODEL}: ${site[REMOTE_TRANSCRIBE_MODEL]}`
+        // The old field stored different remote models and had no model ID.
+        if (Object.hasOwn(site, 'whisper')) return `${local} | 历史第三路（模型未记录）: ${site.whisper ?? '—'}`
+        return local
+      })].join('\n'),
       expectedFirstSentence, expectedLastSentence, sourceAudioPath: audio,
       readings: [{ clips: [{ kind: 'exact', sourceStartSeconds: startSeconds, sourceEndSeconds: endSeconds }] }] }
   })
