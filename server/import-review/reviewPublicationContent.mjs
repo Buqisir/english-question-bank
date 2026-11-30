@@ -3,6 +3,7 @@ import path from 'node:path'
 import { configuredPaperHeader } from '../../shared/paper-canonical/headerTitle.mjs'
 import { digestJson, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { ANSWER_CORRECTIONS_FILE, officialAnswerEntries } from '../paper-import/answerCorrections.mjs'
+import { PRACTICE_QUESTION_CORRECTIONS_FILE } from '../paper-import/practiceQuestionCorrections.mjs'
 import { reviewContentDifferences } from './reviewCompatibility.mjs'
 import { assertReviewPreviewPayload, validateReviewSubject } from './reviewSubject.mjs'
 
@@ -165,7 +166,7 @@ export const REVIEW_PUBLICATION_PACKAGE_FIELDS = Object.freeze([
   'paragraphSummariesBytes', 'publicSearchMetadataBytes', 'sourceReferencesBytes',
   'paginationPlan', 'frozenProducts', 'importMeta', 'sourceAssetDigest', 'paperHeader',
   'sourceReferenceApproval', 'pdfProductApproval', 'fileStorage', 'paginationPlanBinding',
-  'normalizedGroupsSidecar', 'answerCorrectionsJson',
+  'normalizedGroupsSidecar', 'answerCorrectionsJson', 'practiceQuestionCorrectionsJson',
 ])
 
 export function compareReviewPublicationContent({ subject, packageData, consumption, sealedManifest, version,
@@ -230,6 +231,14 @@ export function compareReviewPublicationContent({ subject, packageData, consumpt
     if (corrections ? typeof declaration !== 'string' || byteDigest(Buffer.from(declaration)) !== corrections.sha256
       : declaration != null) result.differences.push('/packageData/answerCorrectionsJson')
     if (corrections) result.coverage.push('answerCorrectionsJson')
+    const practice = subject.components.sidecar.find(file => file.path === PRACTICE_QUESTION_CORRECTIONS_FILE)
+    const practiceJson = packageData.practiceQuestionCorrectionsJson
+    if (practice ? typeof practiceJson !== 'string' || byteDigest(Buffer.from(practiceJson)) !== practice.sha256
+      || !same(JSON.parse(practiceJson), sealedManifest.practiceQuestionCorrections)
+      : practiceJson != null || sealedManifest.practiceQuestionCorrections !== undefined) {
+      result.differences.push('/practiceQuestionCorrections')
+    }
+    if (practice) result.coverage.push('practiceQuestionCorrectionsJson')
     for (const [field, path] of [
       ['paragraphSummariesBytes', 'paragraph-summaries-v1.json'],
       ['publicSearchMetadataBytes', 'public-search-metadata-v1.json'],

@@ -42,6 +42,7 @@ import { validatePublicSearchMetadata } from '../paper-import-ai/publicSearchMet
 import { applySpellingReview, loadSpellingReview, summarizeSpellingReview, verifyListeningInsertionOccurrences, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { applyListeningInstructionCorrection, LISTENING_INSTRUCTION_CORRECTION_FILE } from '../paper-import/listeningInstructionCorrection.mjs'
 import { ANSWER_CORRECTIONS_FILE, answerCorrectionsByQuestion, effectiveAnswer, officialAnswerEntries, projectEffectiveAnswers, validateAnswerCorrections } from '../paper-import/answerCorrections.mjs'
+import { PRACTICE_QUESTION_CORRECTIONS_FILE, projectPracticeMaterialization, projectPracticeQuestionNodes, validatePracticeQuestionCorrections } from '../paper-import/practiceQuestionCorrections.mjs'
 import {
   NCK1_IMAGE_BUNDLE_MEDIA_TYPE,
   assertNck1ImageBundlePageArtifacts,
@@ -663,6 +664,12 @@ export function importNck1ReviewCandidate(rootDir, loaded, expectedCandidateDige
 export function reviewBundleFilePaths(rootDir, candidate = null, evidenceBase = null) {
   return withRetainedReviewEvidence(rootDir, evidenceBase, retainedBytes => {
     const loaded = loadNck1ReviewSource(rootDir)
+    if (!candidate && existsSync(resolveReviewFile(rootDir, PRACTICE_QUESTION_CORRECTIONS_FILE))) {
+      const imported = importNck1ReviewCandidate(rootDir, loaded, null,
+        retainedCandidateBinding(retainedBytes, evidenceBase?.revision))
+      if (imported.issues.length) fail('Practice corrections require a valid NCK1 source Candidate')
+      candidate = imported.candidate
+    }
     const reviewedListening = loadReviewedListening(rootDir, loaded, candidate, null, retainedBytes, evidenceBase?.revision)
     return reviewBundleFilePathsFromSource(rootDir, loaded, candidate, { reviewedListening })
   })
@@ -680,8 +687,14 @@ function reviewBundleFilePathsFromSource(rootDir, loaded, candidate, {
   reviewedListening = loadReviewedListening(rootDir, loaded, candidate),
   analysisValidated = false,
   sealed = false,
+  effectiveMaterialization,
 } = {}) {
-  const { manifest, materialization } = loaded
+  const { manifest } = loaded
+  const practicePath = resolveReviewFile(rootDir, PRACTICE_QUESTION_CORRECTIONS_FILE)
+  const hasPractice = existsSync(practicePath)
+  const practice = hasPractice && !analysisValidated && !effectiveMaterialization
+    ? loadPracticeQuestionCorrections(practicePath, loaded, candidate).practiceQuestionCorrections : undefined
+  const materialization = effectiveMaterialization ?? projectPracticeMaterialization(loaded.materialization, practice)
   const playback = loaded.sourceInput.listeningAudio || loaded.analyzedPackage?.listeningAudio
   // Retain historical bundle/PDF input identities without interpreting geometry.
   // Old producers may still upload this optional, independently hashed file.
@@ -795,6 +808,9 @@ function reviewBundleFilePathsFromSource(rootDir, loaded, candidate, {
     }] : []),
     ...(loaded.answerCorrections ? [{
       path: ANSWER_CORRECTIONS_FILE, mediaType: 'application/json', role: 'answer_corrections',
+    }] : []),
+    ...(hasPractice ? [{
+      path: PRACTICE_QUESTION_CORRECTIONS_FILE, mediaType: 'application/json', role: 'practice_question_corrections',
     }] : []),
     ...(loaded.sourceInput.ocrSourceBytes || loadReferenceOcrSourceBytes(rootDir, {
       producerVersion: existsSync(resolveReviewFile(rootDir, SOURCE_REFERENCES_FILE))
@@ -1276,7 +1292,7 @@ function mediaDerivationProjection(sourceCapture) {
     })
 }
 
-export function buildNck1ReviewConsumption(candidate, compilation) {
+export function buildNck1ReviewConsumption(candidate, compilation, practiceQuestionCorrections) {
   const { sourceCapture, canonicalPaper } = compilation.artifacts
   const authority = resolveCanonicalAuthority(canonicalPaper.paperPlan.authorityRef)
   if (!authority.ok) fail('Candidate preview authority is unavailable')
@@ -1289,7 +1305,7 @@ export function buildNck1ReviewConsumption(candidate, compilation) {
   const projected = {
     ...projectedResult,
     nodes: decorateProjectedMediaPresentation(
-      projectedResult.nodes,
+      projectPracticeQuestionNodes(projectedResult.nodes, practiceQuestionCorrections),
       sourceCapture,
     ),
   }
@@ -1684,8 +1700,10 @@ export function buildNck1CompatibilityPackage({
   config,
   manifest,
   materialization,
+  effectiveMaterialization = materialization,
   answerCorrections,
   answerCorrectionsJson,
+  practiceQuestionCorrectionsJson,
   sourceProvenance = null,
   sourceAssetVersion = 1,
   analysisSidecars = {},
@@ -1722,7 +1740,7 @@ export function buildNck1CompatibilityPackage({
     : [sourceType, String(year)]
   const paperAsset = buildNck1CompatibilityPaperAsset({
     config,
-    materialization,
+    materialization: effectiveMaterialization,
     answerCorrections,
     sourceAssetVersion,
     primarySourceType: primarySourceType(materialization, externalPackage),
@@ -1761,6 +1779,7 @@ export function buildNck1CompatibilityPackage({
   return {
     paperAsset,
     ...(answerCorrectionsJson ? { answerCorrectionsJson } : {}),
+    ...(practiceQuestionCorrectionsJson ? { practiceQuestionCorrectionsJson } : {}),
     ...(config.headerTitle !== undefined ? { paperHeader: configuredPaperHeader(config) } : {}),
     answerKey,
     readingAnalysis: analysisSidecars['reading-choice-analysis-v1.json'] || null,
@@ -1966,6 +1985,16 @@ function buildNck1ReviewProjectionInternal(rootDir, options = {}, readProducts, 
       retainedBytes && evidenceBase)))
 }
 
+function loadPracticeQuestionCorrections(file, loaded, candidate) {
+  if (!existsSync(file)) return {}
+  if (!candidate || loaded.analyzedPackage) fail('Practice corrections require an exact NCK1 source Candidate')
+  const practiceQuestionCorrectionsJson = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readReviewBytes(file))
+  const practiceQuestionCorrections = validatePracticeQuestionCorrections(JSON.parse(practiceQuestionCorrectionsJson), {
+    paperId: loaded.materialization.paperId, sourceDigest: candidate.source.sha256, candidateDigest: candidate.candidateDigest,
+  })
+  return { practiceQuestionCorrections, practiceQuestionCorrectionsJson }
+}
+
 function buildNck1ReviewProjectionUncached(rootDir, {
   requireAnalyses = false,
   analysisProfile = LEGACY_NCK1_ANALYSIS_PROFILE,
@@ -1979,6 +2008,8 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     const issue = imported.issues[0]
     fail(`${issue?.code || 'MATERIALIZATION_INVALID'}: ${issue?.message || 'Candidate derivation failed'}`)
   }
+  const practice = loadPracticeQuestionCorrections(resolveReviewFile(rootDir, PRACTICE_QUESTION_CORRECTIONS_FILE), loaded, imported.candidate)
+  const effectiveMaterialization = projectPracticeMaterialization(loaded.materialization, practice.practiceQuestionCorrections)
   const reviewedListening = loadReviewedListening(rootDir, loaded, imported.candidate, sealedListening, retainedBytes)
   const preview = compileNck1MaterializationCandidatePreview(imported.candidate)
   if (!preview.compilation) {
@@ -1988,6 +2019,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
   const consumption = buildNck1ReviewConsumption(
     preview.candidate,
     preview.compilation,
+    practice.practiceQuestionCorrections,
   )
   const importProfile = nck1ImportProfile(loaded.config, {
     externalPackage: Boolean(loaded.analyzedPackage),
@@ -1997,7 +2029,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
   )
   const paperAsset = buildNck1CompatibilityPaperAsset({
     config: loaded.config,
-    materialization: loaded.materialization,
+    materialization: effectiveMaterialization,
     answerCorrections: loaded.answerCorrections,
     sourceAssetVersion: preview.candidate.interpretation.sourceAssetVersion,
     primarySourceType: primarySourceType(
@@ -2008,7 +2040,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
   })
   const analysisProjection = buildNck1AnalysisProjection({
     rootDir,
-    materialization: projectEffectiveAnswers(loaded.materialization, loaded.answerCorrections),
+    materialization: projectEffectiveAnswers(effectiveMaterialization, loaded.answerCorrections),
     paperAsset,
     sourceAssetVersion: preview.candidate.interpretation.sourceAssetVersion,
     required: (requireAnalyses && !importProfile) || loaded.config.withTeachingAnalyses === true,
@@ -2090,6 +2122,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
   let bundleFiles
   const inventory = () => bundleFiles ||= reviewBundleFilePathsFromSource(rootDir, loaded, imported.candidate, {
     reviewedListening,
+    effectiveMaterialization,
     sealed: Boolean(sealedListening),
     // Inventory historically requires analyses for legacy bundles even when
     // a Screen projection did not, and checks sourceAssetVersion 1. Reuse only
@@ -2120,6 +2153,8 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     || digestJson(frozenProducts.manifest.examDate) !== digestJson(examDate))) fail('Frozen PDF identity differs from Review')
   const projection = {
     ...loaded,
+    ...practice,
+    ...(practice.practiceQuestionCorrections ? { effectiveMaterialization } : {}),
     frozenProducts,
     printInputDigest,
     reviewedListening,

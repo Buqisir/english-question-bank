@@ -163,13 +163,14 @@ async function prepare(work, paperId) {
       index.push(`| ${file} | ${descriptor.path} | ${range(numbers)} | \`${draftPath}\` |`)
     }
     const skipped = []
-    projection.materialization.groups.forEach((source, order) => {
+    const materialization = projection.effectiveMaterialization ?? projection.materialization
+    materialization.groups.forEach((source, order) => {
       const numbers = source.questions.map(question => question.canonicalNumber)
       const descriptor = NCK1_STAGED_ANALYSIS_FILES.find(item => item.key === stagedKey(source))
       if (descriptor) add(descriptor, groupRequest(projection, source, order + 1, descriptor.key), numbers)
       else skipped.push(`- ${source.slotId}（${range(numbers)}）缺少讲评合同，跳过。`)
     })
-    const effective = projectEffectiveAnswers(projection.materialization, projection.answerCorrections)
+    const effective = projectEffectiveAnswers(materialization, projection.answerCorrections)
     if (effective.listening?.state === 'captured') {
       const sentenceTargets = Object.fromEntries(listening(sealed, projection).filter(segment => !segment.degraded)
         .map(({ segment, sentences }) => [segment, sentences.map(({ id, en }) => ({ id, en }))]))
@@ -212,7 +213,7 @@ function merge(work, only, resolves) {
     for (const { key, output, requestPath, bytes, draft } of drafts) {
       const target = path.join(bundle, output)
       if (key === NCK1_LISTENING_STAGED_ANALYSIS.key) {
-        const effective = projectEffectiveAnswers(before.materialization, before.answerCorrections)
+        const effective = projectEffectiveAnswers(before.effectiveMaterialization ?? before.materialization, before.answerCorrections)
         const analysis = mergeReviewedListeningAnalysis(effective, listening(sealed, before), {
           authored: draft, requireHeardDistractors: true,
         })

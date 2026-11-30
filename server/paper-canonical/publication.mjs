@@ -61,6 +61,7 @@ import {
 } from '../../shared/paper-canonical/consumers.mjs'
 import { decorateProjectedMediaPresentation } from '../../shared/paper-canonical/mediaPresentation.mjs'
 import { projectCanonicalPaper } from '../../shared/paper-canonical/projector.mjs'
+import { projectPracticeQuestionNodes, validatePracticeQuestionCorrections } from '../paper-import/practiceQuestionCorrections.mjs'
 import { digestJson, sha256, stableStringify, stableUtf8Bytes, withoutKey } from '../../shared/paper-canonical/stable.mjs'
 import {
   enrichSourceBoundListeningPlayback,
@@ -542,7 +543,7 @@ export function sealCanonicalPublication({
 // Finalize snapshots a strict server projection before Owner approval. This
 // constructs bytes only; it grants no publication admission or write capability.
 export function snapshotCanonicalReviewCompilation({ compilation, sourceAssetVersion, sourceAsset,
-  listeningAudioBytes = null, paperHeader }) {
+  listeningAudioBytes = null, paperHeader, practiceQuestionCorrections }) {
   if (compilation?.disposition !== 'ready' || !(sourceAsset instanceof Uint8Array)) {
     throw publicationError('CANONICAL_PUBLICATION_BLOCKED', 'Review requires a complete ready compilation')
   }
@@ -550,13 +551,13 @@ export function snapshotCanonicalReviewCompilation({ compilation, sourceAssetVer
   const authority = resolveCanonicalAuthority(canonicalPaper.paperPlan.authorityRef)
   if (!authority.ok) throw publicationError('CANONICAL_PUBLICATION_AUTHORITY_INVALID', 'Unknown Review authority')
   validateSourceCaptureIntegrity(sourceCapture)
-  return buildPublicationArtifacts({ compilation, sourceAssetVersion, sourceAsset, listeningAudioBytes, paperHeader,
+  return buildPublicationArtifacts({ compilation, sourceAssetVersion, sourceAsset, listeningAudioBytes, paperHeader, practiceQuestionCorrections,
     closure: authority.closure, sourceEvidence: sourceEvidenceDescriptors(sourceCapture),
     listeningAudio: capturedListeningAudio(sourceCapture, canonicalPaper.questionGroups, authority.closure) })
 }
 
 function buildPublicationArtifacts({ compilation, sourceAssetVersion, sourceAsset,
-  listeningAudioBytes, paperHeader, closure, sourceEvidence, listeningAudio }) {
+  listeningAudioBytes, paperHeader, practiceQuestionCorrections, closure, sourceEvidence, listeningAudio }) {
   const { sourceCapture, canonicalPaper, normalizationReport } = compilation.artifacts
   const artifactPaths = artifactPathsFor(closure.authorityRef)
   if (listeningAudio) assertPlaybackBytes(listeningAudio, listeningAudioBytes)
@@ -585,6 +586,8 @@ function buildPublicationArtifacts({ compilation, sourceAssetVersion, sourceAsse
     ...(listeningAudio ? { listeningAudio } : {}),
     ...(validatedPaperHeaderTitle(paperHeader) !== undefined
       ? { paperHeader: structuredClone(paperHeader) } : {}),
+    ...(practiceQuestionCorrections !== undefined
+      ? { practiceQuestionCorrections: structuredClone(practiceQuestionCorrections) } : {}),
     artifacts: descriptors
       .map(({ bytes: _bytes, ...descriptor }) => descriptor)
       .sort((left, right) => left.role.localeCompare(right.role)),
@@ -612,6 +615,9 @@ export function admitApprovedSealedCanonicalPublication({ sealed, sourceAssetVer
     || !approval?.approvalId || !approval.revisionId || approval.paperId !== sealed.manifest.paperId
     || !Number.isSafeInteger(sourceAssetVersion) || sourceAssetVersion < 1) {
     throw publicationError('CANONICAL_PUBLICATION_APPROVAL_INVALID', 'Exact approved Review identity is required')
+  }
+  if (sealed.manifest.practiceQuestionCorrections !== undefined) {
+    validatePracticeQuestionCorrections(sealed.manifest.practiceQuestionCorrections, identity)
   }
   const { publicationDigest: _digest, ...base } = sealed.manifest
   const manifestBase = { ...base, sourceAssetVersion, sourceAssetDigest: sha256(sealed.sourceAsset) }
@@ -647,7 +653,11 @@ export function validateCanonicalPublicationBundle({ manifest, sourceAsset, read
   // Strict optional envelope extension: validate it separately without changing
   // any historical authority schema. The full manifest still enters the digest.
   validatedPaperHeaderTitle(manifest.paperHeader)
-  const manifestIssues = validateJsonSchema(withoutKey(manifest, 'paperHeader'), publicationSchema(closure), '$.publication')
+  const { paperHeader: _header, practiceQuestionCorrections, ...authorityManifest } = manifest
+  if (practiceQuestionCorrections !== undefined) {
+    validatePracticeQuestionCorrections(practiceQuestionCorrections, { paperId: manifest.paperId })
+  }
+  const manifestIssues = validateJsonSchema(authorityManifest, publicationSchema(closure), '$.publication')
   if (manifestIssues.length > 0) throw publicationError('CANONICAL_PUBLICATION_SCHEMA_INVALID', JSON.stringify(manifestIssues))
   if (manifest.publicationDigest !== digestJson(withoutKey(manifest, 'publicationDigest'))) throw publicationError('CANONICAL_PUBLICATION_DIGEST_INVALID', 'Publication manifest digest differs')
   assertPaperId(manifest.paperId)
@@ -680,6 +690,8 @@ export function validateCanonicalPublicationBundle({ manifest, sourceAsset, read
     let projected
     try {
       projected = projectCanonicalPaper({ plan: artifacts.paper_plan, groups: artifacts.question_groups.groups, sourceCapture: artifacts.source_capture, authorityClosure: closure })
+      if (practiceQuestionCorrections) projected = { ...projected,
+        nodes: projectPracticeQuestionNodes(projected.nodes, practiceQuestionCorrections) }
     } catch (error) {
       throw publicationError('CANONICAL_PUBLICATION_PROJECTION_INVALID', error.message)
     }
@@ -710,6 +722,8 @@ export function validateCanonicalPublicationBundle({ manifest, sourceAsset, read
   let projected
   try {
     projected = projectCanonicalPaper({ plan: artifacts.paper_plan, groups: artifacts.question_groups.groups, sourceCapture: artifacts.source_capture, authorityClosure: closure })
+    if (practiceQuestionCorrections) projected = { ...projected,
+      nodes: projectPracticeQuestionNodes(projected.nodes, practiceQuestionCorrections) }
   } catch (error) {
     throw publicationError('CANONICAL_PUBLICATION_PROJECTION_INVALID', error.message)
   }

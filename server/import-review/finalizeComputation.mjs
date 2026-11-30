@@ -31,6 +31,11 @@ export function finalizeContentSubject(directory, revision, projection) {
     fileEvidence: inspectSealedReviewFiles(directory, revision.manifest.files),
     validatedListeningReview: projection.reviewedListening,
   })
+  if (projection.practiceQuestionCorrections && !baseline.ok) {
+    throw Object.assign(new Error(`Practice corrections require a sealable Review subject: ${baseline.reasonCode}`), {
+      code: 'PRACTICE_QUESTION_CORRECTIONS_INVALID', status: 409,
+    })
+  }
   return baseline.ok ? { ...baseline, origin: 'finalize' } : baseline
 }
 
@@ -47,6 +52,14 @@ export function finalizeProjection(directory, revision, {
   }, evidenceBase)
   const baseManifest = evidenceBase?.directory && evidenceBase.revision?.id === revision.manifest?.expectedBaseRevisionId
     && evidenceBase.revision?.paperId === projection.paperId ? evidenceBase.revision.manifest : null
+  if (projection.practiceQuestionCorrections && (!projection.frozenProducts || !baseManifest
+    || evidenceBase.revision.reviewKind !== 'candidate' || !evidenceBase.revision.finalizedAt
+    || evidenceBase.revision.state === 'uploading'
+    || baseManifest.sourceDigest !== projection.sourceDigest || baseManifest.candidateDigest !== projection.candidateDigest)) {
+    throw Object.assign(new Error('Practice corrections require frozen products and the exact finalized base Candidate'), {
+      code: 'PRACTICE_QUESTION_CORRECTIONS_INVALID', status: 409,
+    })
+  }
   const readBaseReview = () => {
     const descriptor = baseManifest?.files?.find(file => file.path === LISTENING_REVIEW_FILE)
     if (!descriptor) return null

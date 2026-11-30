@@ -50,6 +50,7 @@ export function sealReviewPublication(directory, revision, projection, blobStore
     compilation: projection.compilation,
     sourceAssetVersion: projection.candidate.interpretation.sourceAssetVersion, sourceAsset, listeningAudioBytes,
     paperHeader: configuredPaperHeader(projection.config),
+    practiceQuestionCorrections: projection.practiceQuestionCorrections,
   })
   const packageData = buildNck1CompatibilityPackage({
     ...projection, sourceAssetVersion: projection.candidate.interpretation.sourceAssetVersion,
