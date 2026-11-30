@@ -1,0 +1,204 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: I felt tears of my own welling up in my eyes. Her words reminded me how often I had been too busy to call home. I reached out and held her hands. “Thank you for telling me,” I said softly. “I’m sure your daughter loved you very much.” Then I remembered the peaches in my car. I picked out a bag of the best ones and handed it to her. She held the bag to her chest, smiled through her tears and slowly walked to her car. Not long after, the mechanic told me my car only needed a new battery. As I drove out of the garage, I made up my mind to visit my parents before going home.\n\nParagraph 2: A few hours later, I pulled into the driveway at my parents’ house. Dad was loading beach towels into his car for their trip, and Mom was watering the flowers by the door. Before they could say a word, I hurried over and gave them both a big hug. “What’s wrong, honey?” Mom asked in surprise. I told them about my broken car, the hot afternoon and the kind woman who had lost her daughter. Dad was quiet for a moment, then put his arm around my shoulders. That evening, we sat on the porch and shared the rest of the peaches, talking about their beach vacation until it got dark.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "续写要动笔的是“我”和那位两年前失去女儿的老妇人；第 2 段到家后，原文聊天时提过的“我”的父母也要出场。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第一人称“我”回忆往事，一般过去时。句子长短适中，描写不多，集中在炎热和人物的神情、动作上；人物的话直接用引号说出，前面几句很短，老妇人最后一段话较长。续写照样用“我”的过去时叙述，留一两句短的直接引语。",
+          "evidence": [
+            "“Car trouble, too?” she asked, her voice filled with concern."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在老妇人说完女儿的事、嘱咐“我”回家拥抱父母；“我”还没回应她，“我”的车也还在修理厂。续写要写“我”怎样回应她、怎样离开，回到父母身边后又怎样落实她的嘱咐。",
+          "evidence": [
+            "When you get home, give your parents a big hug."
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "我",
+          "role": "车在萨凡纳坏掉、在修理厂等着的年轻人",
+          "lines": [
+            {
+              "label": "此刻",
+              "text": "车坏了，天又热，本来又急又委屈，听完老妇人的话也忍不住流泪。",
+              "evidence": "I felt a lump forming in my throat."
+            },
+            {
+              "label": "表现",
+              "text": "愿意和陌生人敞开聊天，聊到自己的旅行和父母的度假计划。",
+              "evidence": "then we found ourselves chatting comfortably"
+            }
+          ]
+        },
+        {
+          "name": "老妇人",
+          "role": "同在修理厂修车、两年前失去女儿的老人",
+          "lines": [
+            {
+              "label": "性格",
+              "text": "会主动关心陌生人，也愿意认真听别人诉苦。",
+              "evidence": "She listened attentively as I complained about my car"
+            },
+            {
+              "label": "此刻",
+              "text": "在“我”身上看到了女儿的影子，说出心里话后含泪微笑。",
+              "evidence": "She smiled, her eyes glistening."
+            },
+            {
+              "label": "想要",
+              "text": "希望“我”珍惜父母，回家给他们一个拥抱。",
+              "evidence": "give your parents a big hug"
+            }
+          ]
+        },
+        {
+          "name": "“我”的父母",
+          "role": "原文只在聊天里提到的人",
+          "lines": [
+            {
+              "label": "此刻",
+              "text": "正计划去海边度假，续写可以借这件事写到家时的场景。",
+              "evidence": "my parents’ plans for a beach vacation"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "I loaded fresh peaches into my car",
+          "use": "第 1 段“我”拿一袋桃子送给老妇人，用一个实在的动作回应她；第 2 段和父母一起吃剩下的桃子，首尾接上。"
+        },
+        {
+          "sourceQuote": "my parents’ plans for a beach vacation",
+          "use": "第 2 段到家时父亲正往车里装海滩毛巾，让到家的场景接上原文的聊天内容。"
+        },
+        {
+          "sourceQuote": "give your parents a big hug",
+          "use": "第 2 段“我”一到家就拥抱父母，落实老妇人的嘱咐。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "“我”含泪回应老妇人、送她一袋桃子道别，车修好后改道去父母家，到家先照她的话拥抱父母，再把这段相遇讲给他们听。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "以“我”也流下泪开头，回应老妇人刚说的话。第 2 段首句说几小时后“我”开车到了父母家，所以第 1 段结束前，“我”的车得修好，“我”已离开修理厂上路。",
+          "draft": "“我”握住老妇人的手道谢，又从车里拿出一袋桃子送她；她含泪离开。修理工说车只需换电瓶，“我”开出修理厂，决定先去看父母。",
+          "bridgeQuote": "I pulled into the driveway at my parents’ house",
+          "bridge": "“我”到了父母家，会怎样回应老妇人那句“给父母一个大大的拥抱”？"
+        },
+        {
+          "paragraph": 2,
+          "must": "以“我”把车开进父母家的车道开头，写“我”到家后的事。老妇人的嘱咐是最明显的伏笔，原文支持在这里回应，但怎样回应可以有不同写法。",
+          "draft": "父亲正为度假装毛巾，母亲在浇花；“我”一言不发先拥抱他们，再讲修车厂的事；晚上一家人在门廊分吃剩下的桃子，聊他们的海边度假。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: I felt tears of my own welling up in my eyes. Her words reminded me how often I had been too busy to call home. I reached out and held her hands. “Thank you for telling me,” I said softly. “I’m sure your daughter loved you very much.” Then I remembered the peaches in my car. I picked out a bag of the best ones and handed it to her. She held the bag to her chest, smiled through her tears and slowly walked to her car. Not long after, the mechanic told me my car only needed a new battery. As I drove out of the garage, I made up my mind to visit my parents before going home.\n\nParagraph 2: A few hours later, I pulled into the driveway at my parents’ house. Dad was loading beach towels into his car for their trip, and Mom was watering the flowers by the door. Before they could say a word, I hurried over and gave them both a big hug. “What’s wrong, honey?” Mom asked in surprise. I told them about my broken car, the hot afternoon and the kind woman who had lost her daughter. Dad was quiet for a moment, then put his arm around my shoulders. That evening, we sat on the porch and shared the rest of the peaches, talking about their beach vacation until it got dark.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "回应老妇人，和她道别，并把车修好、让“我”上路，给第 2 段铺好路。",
+          "items": [
+            {
+              "quote": "Her words reminded me how often I had been too busy to call home.",
+              "explain": "先写眼泪从哪里来：她的话让“我”想到自己很少给家里打电话，情绪有了触发，也为后面去看父母埋下理由。"
+            },
+            {
+              "quote": "I picked out a bag of the best ones and handed it to her.",
+              "explain": "借原文开头装上车的桃子，用一个实在的动作表达谢意，比只说 thank you 更有分量。"
+            },
+            {
+              "quote": "the mechanic told me my car only needed a new battery",
+              "explain": "原文只说车 refused to start，换电瓶是一种合理的修法；一句话交代车修好，第 2 段才能开车到父母家。"
+            },
+            {
+              "quote": "I made up my mind to visit my parents before going home",
+              "explain": "把“回家拥抱父母”变成“我”自己的决定，段尾直接接上第 2 段首句的开车到父母家。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "到家后落实老妇人的嘱咐，并用桃子和度假计划收住全文。",
+          "items": [
+            {
+              "quote": "Dad was loading beach towels into his car for their trip",
+              "explain": "用原文提过的海滩度假计划写到家时看到的场景，读者一看就知道人还是原文里说的那对父母。"
+            },
+            {
+              "quote": "Before they could say a word, I hurried over and gave them both a big hug.",
+              "explain": "拥抱放在一进门、谁都还没开口时，写出“我”急着照她的话做；用回原文的 a big hug，呼应嘱咐。"
+            },
+            {
+              "quote": "I told them about my broken car, the hot afternoon and the kind woman who had lost her daughter.",
+              "explain": "用转述把一整天的事一句带过，不再重复对话，节奏和原文一致。"
+            },
+            {
+              "quote": "we sat on the porch and shared the rest of the peaches",
+              "explain": "结尾落在一家人分吃桃子这个动作上，桃子从第 1 段送给老妇人到这里分给父母，不用讲道理，意思已经到了。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "smiled through her tears",
+          "function": "写老妇人含着泪笑，和原文 her eyes glistening 一致，把又伤心又欣慰写在一个动作里。"
+        },
+        {
+          "expression": "made up my mind to do",
+          "function": "写“我”被打动后下了决心，把情绪变成行动，正好接上第 2 段的到家。"
+        },
+        {
+          "expression": "Before they could say a word, ...",
+          "function": "写动作抢在说话之前，表现“我”迫不及待，适合写见面的一刻。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第 1 段只写哭和感动，没交代车修好、“我”离开修理厂",
+          "why": "第 2 段首句说几小时后“我”已开车到父母家，车还在修就接不上。"
+        },
+        {
+          "pitfall": "让老妇人跟着“我”回家，或编出她女儿的新情节",
+          "why": "原文她的车已修好、准备离开，女儿两年前就去世了；“我”只是让她想起女儿，续写不该替她改写身世。"
+        },
+        {
+          "pitfall": "第 2 段只写一句拥抱，就用“生命可贵”一类的道理结尾",
+          "why": "老妇人的嘱咐要靠具体的动作和场景落实；口号式结尾放在哪个故事后面都成立，等于没写。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: I felt tears of my own welling up in my eyes. The heat, the broken car and my bad mood suddenly seemed so small. I thought of all the times I had been too busy to call home, and my chest tightened. Gently, I took her wrinkled hands in mine. “Thank you for telling me about her,” I said, my voice shaking a little. “She must have been lucky to have you, too.” Then an idea struck me. I hurried to my car, picked out the ripest peaches and put a bag of them in her arms. She looked down at the bag, laughed softly and wiped her eyes. With a little wave, she drove away. Half an hour later, the mechanic wiped his hands and told me my car just needed a new battery. As I turned onto the road, I changed my plans and headed straight for my parents’ town.\n\nParagraph 2: A few hours later, I pulled into the driveway at my parents’ house. Dad was stuffing beach towels and a fishing hat into the trunk, while Mom stood on the porch checking a long packing list. They both looked up, surprised to see me. Before either of them could ask a question, I dropped my bag and wrapped my arms around them, holding on longer than I ever had. “Hey, what’s all this about?” Dad asked with a laugh. Over dinner, I told them about the dead car, the burning sun and the woman who said I reminded her of her daughter. Mom reached across the table and squeezed my hand. Later, the three of us sat on the porch, eating the sweet, sticky peaches and planning the trip together. For the first time in years, I asked whether there was room for one more at the beach.",
+      "beyondStandard": [
+        {
+          "quote": "The heat, the broken car and my bad mood suddenly seemed so small.",
+          "explain": "把原文的炎热、坏车和委屈拿回来，用“一下子显得那么小”写出她的话带来的震动，比标准版更贴原文的叙述口吻。"
+        },
+        {
+          "quote": "Dad was stuffing beach towels and a fishing hat into the trunk",
+          "explain": "stuff 比 load 更像随手往里塞，fishing hat 和 trunk 让收拾行李的画面更具体。"
+        },
+        {
+          "quote": "holding on longer than I ever had",
+          "explain": "不说“我很爱他们”，而用拥抱比以往都久这个细节写出“我”的变化，更地道，也更含蓄。"
+        }
+      ]
+    }
+  }
+}

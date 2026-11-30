@@ -1,0 +1,741 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b": {
+      "overview": "作者在德莱顿剧院观看1928年的部分有声片《招揽者》，钢琴师卡利在放映前讲解影片背景；这次观影让作者重拾与他人一起在影院看电影的乐趣，进而呼吁大家回到电影院。",
+      "fullTranslationZh": "走进德莱顿剧院，我感觉仿佛踏进了一台时光机——传统的老式售票处，墙上贴满了老式电影海报。大家落座时，一位看上去像是从20世纪20年代直接走出来的老先生向全体观众讲话。\n通常，菲利普·卡利是为影片现场伴奏的钢琴师。不过，《招揽者》的配乐与影片是同步的，所以他的任务是向观众介绍这部影片的历史背景。卡利对影片背景的渊博知识，让我在影片开始前仿佛被带到了《招揽者》所处的那个年代和地方。\n早期的电影放映时有现场伴奏，片中插有字幕来交代背景，有些还加入了声音片段。随着同步录音技术的发明，电影逐渐开始偶尔在某些场景中加入对白。1928年上映的《招揽者》被认为是一部“部分有声片”。\n这部影片讲述工人的生活，是所有主要演员第一次以有台词的角色亮相。它对技术来说是革命性的，对演员来说也是如此。我看过的电影大多是有声电影，所以观看《招揽者》时，我觉得自己见证了某种全新的东西。\n这次体验不同于我以往任何一次去影院看电影的经历。由于看电影已逐渐变成了在流媒体平台上观看，尤其是疫情以来，这虽然让电影更容易看到，但我们却被剥夺了一起看电影的社交体验——而观看《招揽者》让我重新想起了这种体验。这让我们重新回到了去影院看电影的奇妙经历之中。终于，大家都想要大银幕和环绕立体声，而不是卧室里的小屏幕。更重要的是，我们都能和其他人一起感受同一部作品。\n这次体验让去电影院看电影这项消遣重新回到了我们身边——我认为我们应该继续享受这种消遣。\n我主张我们借鉴20世纪20年代的做法，重新回到电影院。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-1",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:2",
+          "sourceText": "However, The Barker has music synchronized（同步）with the film, so he was tasked with giving the audience a historical background of the film.",
+          "displayText": "However, The Barker has music synchronized（同步）with the film, so he was tasked with giving the audience a historical background of the film.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:24"
+          ],
+          "translationZh": "不过，《招揽者》的配乐与影片是同步的，所以他的任务是向观众介绍这部影片的历史背景。",
+          "analysisZh": "这是 so 连接的因果句。前一半主干是 The Barker has music synchronized with the film，用了 have + 宾语 + 过去分词：宾语 music 和 synchronize 是被动关系，意思是“影片的音乐已经和画面同步”。后一半主干是 he was tasked with giving …，be tasked with doing 表示“被派去做某事”，giving the audience a historical background 是双宾语：给观众（the audience）讲历史背景（a historical background）。However 和前一句的 Normally 对照：平时他现场伴奏，这一次音乐已经配好，所以改为讲解。",
+          "underlineRanges": [
+            {
+              "start": 20,
+              "end": 42,
+              "quote": "has music synchronized"
+            },
+            {
+              "start": 61,
+              "end": 89,
+              "quote": "so he was tasked with giving"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-2",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:5",
+          "sourceText": "Since viewing films has gradually been reduced to streaming services, especially since the pandemic, this has increased the accessibility of film but we are stripped of a social experience to watch a movie – one that attending The Barker reminded me of.",
+          "displayText": "Since viewing films has gradually been reduced to streaming services, especially since the pandemic, this has increased the accessibility of film but we are stripped of a social experience to watch a movie – one that attending The Barker reminded me of.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:26"
+          ],
+          "translationZh": "由于看电影已逐渐变成了在流媒体平台上观看，尤其是疫情以来，这虽然让电影更容易看到，但我们却被剥夺了一起看电影的社交体验——而观看《招揽者》让我重新想起了这种体验。",
+          "analysisZh": "句首 Since 引出原因：viewing films has gradually been reduced to streaming services，动名词短语 viewing films 作主语，has been reduced to 表示“已被缩减为只剩……”。especially since the pandemic 是插入语，这里的 since 是“自从”。主句由 but 连接两个分句：this has increased the accessibility of film（this 回指看电影转向流媒体这件事，它让电影更容易看到）和 we are stripped of a social experience（be stripped of 表示“被夺走”）。破折号后的 one 指代 a social experience，that 引导定语从句修饰 one，并在从句里作 reminded me of 中 of 的宾语；从句主语是动名词短语 attending The Barker，意思是“观看《招揽者》让我想起的那种体验”。but 前后一好一坏，正是第26题猜词的依据。",
+          "underlineRanges": [
+            {
+              "start": 101,
+              "end": 145,
+              "quote": "this has increased the accessibility of film"
+            },
+            {
+              "start": 146,
+              "end": 168,
+              "quote": "but we are stripped of"
+            },
+            {
+              "start": 208,
+              "end": 252,
+              "quote": "one that attending The Barker reminded me of"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:1"
+              ],
+              "start": 0,
+              "end": 83,
+              "quote": "走进德莱顿剧院，我感觉仿佛踏进了一台时光机——传统的老式售票处，墙上贴满了老式电影海报。大家落座时，一位看上去像是从20世纪20年代直接走出来的老先生向全体观众讲话。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:2"
+              ],
+              "start": 84,
+              "end": 190,
+              "quote": "通常，菲利普·卡利是为影片现场伴奏的钢琴师。不过，《招揽者》的配乐与影片是同步的，所以他的任务是向观众介绍这部影片的历史背景。卡利对影片背景的渊博知识，让我在影片开始前仿佛被带到了《招揽者》所处的那个年代和地方。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:3"
+              ],
+              "start": 191,
+              "end": 286,
+              "quote": "早期的电影放映时有现场伴奏，片中插有字幕来交代背景，有些还加入了声音片段。随着同步录音技术的发明，电影逐渐开始偶尔在某些场景中加入对白。1928年上映的《招揽者》被认为是一部“部分有声片”。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:4"
+              ],
+              "start": 287,
+              "end": 382,
+              "quote": "这部影片讲述工人的生活，是所有主要演员第一次以有台词的角色亮相。它对技术来说是革命性的，对演员来说也是如此。我看过的电影大多是有声电影，所以观看《招揽者》时，我觉得自己见证了某种全新的东西。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:5"
+              ],
+              "start": 383,
+              "end": 564,
+              "quote": "这次体验不同于我以往任何一次去影院看电影的经历。由于看电影已逐渐变成了在流媒体平台上观看，尤其是疫情以来，这虽然让电影更容易看到，但我们却被剥夺了一起看电影的社交体验——而观看《招揽者》让我重新想起了这种体验。这让我们重新回到了去影院看电影的奇妙经历之中。终于，大家都想要大银幕和环绕立体声，而不是卧室里的小屏幕。更重要的是，我们都能和其他人一起感受同一部作品。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:6"
+              ],
+              "start": 565,
+              "end": 608,
+              "quote": "这次体验让去电影院看电影这项消遣重新回到了我们身边——我认为我们应该继续享受这种消遣。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:7"
+              ],
+              "start": 609,
+              "end": 636,
+              "quote": "我主张我们借鉴20世纪20年代的做法，重新回到电影院。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-sentence-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:24"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:2",
+                "start": 84,
+                "end": 223,
+                "quote": "However, The Barker has music synchronized（同步）with the film, so he was tasked with giving the audience a historical background of the film."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p2",
+                "start": 22,
+                "end": 63,
+                "quote": "不过，《招揽者》的配乐与影片是同步的，所以他的任务是向观众介绍这部影片的历史背景。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-sentence-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:26"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:5",
+                "start": 70,
+                "end": 323,
+                "quote": "Since viewing films has gradually been reduced to streaming services, especially since the pandemic, this has increased the accessibility of film but we are stripped of a social experience to watch a movie – one that attending The Barker reminded me of."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p5",
+                "start": 24,
+                "end": 105,
+                "quote": "由于看电影已逐渐变成了在流媒体平台上观看，尤其是疫情以来，这虽然让电影更容易看到，但我们却被剥夺了一起看电影的社交体验——而观看《招揽者》让我重新想起了这种体验。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-q24-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:2",
+                "start": 0,
+                "end": 83,
+                "quote": "Normally, Philip Carli is the pianist playing the live accompaniment for the films."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p2",
+                "start": 0,
+                "end": 21,
+                "quote": "通常，菲利普·卡利是为影片现场伴奏的钢琴师"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-q25-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:4",
+                "start": 47,
+                "end": 112,
+                "quote": "is the first appearance of all of the main cast in a talking role"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p4",
+                "start": 12,
+                "end": 31,
+                "quote": "是所有主要演员第一次以有台词的角色亮相"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-q26-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:5",
+                "start": 171,
+                "end": 275,
+                "quote": "this has increased the accessibility of film but we are stripped of a social experience to watch a movie"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p5",
+                "start": 53,
+                "end": 83,
+                "quote": "这虽然让电影更容易看到，但我们却被剥夺了一起看电影的社交体验"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-q27-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:7",
+                "start": 0,
+                "end": 77,
+                "quote": "I say we take a page out of the 1920s playbook and return back to the cinema."
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:6",
+                "start": 65,
+                "end": 109,
+                "quote": "one that I think we should continue to enjoy"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p7",
+                "start": 0,
+                "end": 27,
+                "quote": "我主张我们借鉴20世纪20年代的做法，重新回到电影院。"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b-p6",
+                "start": 27,
+                "end": 42,
+                "quote": "我认为我们应该继续享受这种消遣"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先写作者走进剧院、听卡利讲解影片背景的经过，再交代《招揽者》在电影从无声到有声发展中的位置，然后对比流媒体观影，说出影院观影的社交价值，最后呼吁大家回到电影院。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:1",
+            "summary": "作者走进老式布置的德莱顿剧院，一位老先生向观众讲话。",
+            "function": "引入观影经历，营造怀旧氛围。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:2",
+            "summary": "Carli 平时为电影现场伴奏，这次因影片配乐已同步，改为讲解影片历史背景。",
+            "function": "介绍讲解人及其作用，第24题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:3",
+            "summary": "早期电影靠现场伴奏和字幕，有了同步录音才逐渐加入对白，《招揽者》是部分有声片。",
+            "function": "交代影片的历史背景。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:4",
+            "summary": "影片讲工人生活，主要演员首次有台词；作者常看有声片，觉得它很新鲜。",
+            "function": "说明影片的特别之处，第25题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:5",
+            "summary": "流媒体让看电影更方便，却让人失去了一起观影的社交体验，这次观影把它找了回来。",
+            "function": "由个人经历转到影院观影的价值，第26题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:6",
+            "summary": "这次体验让人重拾去影院的消遣，作者认为应该继续下去。",
+            "function": "总结体验，提出看法。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:7",
+            "summary": "作者呼吁大家借鉴20世纪20年代的做法，回到电影院。",
+            "function": "点明写作目的，收束全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据人名找到介绍 Carli 身份的句子，分清他平时做什么、这次做什么。",
+      "stemTranslationZh": "菲利普·卡利是谁？",
+      "locateBy": "stem",
+      "locateFindZh": "Normally 说的是他平常的身份",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "片中一位著名的钢琴师。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Normally, Philip Carli is the pianist playing the live accompaniment for the films.",
+            "sourceEntity": "for the films",
+            "optionText": "A famous pianist in the film.",
+            "optionEntity": "in the film",
+            "explanation": "Carli 是在放映时给电影伴奏（for the films）的钢琴师，不是影片里的角色；原文也没说他有名。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:2",
+              "quote": "Normally, Philip Carli is the pianist playing the live accompaniment for the films.",
+              "anchor": "Carli 平时为电影现场伴奏"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "介绍音乐的人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "so he was tasked with giving the audience a historical background of the film",
+            "sourceEntity": "a historical background of the film",
+            "optionText": "A person introducing the music.",
+            "optionEntity": "the music",
+            "explanation": "这次他确实负责讲解，但讲的是影片的历史背景（historical background of the film），不是音乐；音乐本身已和影片同步。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:2",
+              "quote": "so he was tasked with giving the audience a historical background of the film",
+              "anchor": "这次改为讲解影片背景"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "售票处的一名工作人员。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "box office",
+            "optionText": "box office",
+            "matchType": "exact",
+            "relationNote": "box office 出自作者刚进剧院看到的老式售票处，那是剧院的布置；原文没说 Carli 在售票处工作。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:1",
+              "quote": "the traditional, old-timey box office",
+              "anchor": "老式售票处"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "现场演奏音乐的乐手。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:2",
+              "quote": "Normally, Philip Carli is the pianist playing the live accompaniment for the films.",
+              "anchor": "Carli 平时为电影现场伴奏"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Philip Carli",
+          "sourceRole": "stem",
+          "targetText": "Normally, Philip Carli is the pianist playing the live accompaniment for the films.",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:2",
+          "relationType": "locationCue",
+          "answerText": "the pianist playing the live accompaniment for the films",
+          "note": "题干 Philip Carli 原词出现在原文。"
+        },
+        {
+          "sourceText": "A musician playing music live",
+          "sourceRole": "correctOption",
+          "targetText": "the pianist playing the live accompaniment for the films",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "选项的“乐手”（musician）对应原文的钢琴师（pianist），“现场演奏音乐”就是现场伴奏（playing the live accompaniment），选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:25": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把四个选项分别带回原文，核对哪一项是对《招揽者》这部影片本身的准确描述。",
+      "stemTranslationZh": "关于《招揽者》我们能知道什么？",
+      "locateBy": "options",
+      "locateFindZh": "核对海报是谁的、片种怎么叫、演员有没有台词",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它的主要演员有台词。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:4",
+              "quote": "is the first appearance of all of the main cast in a talking role",
+              "anchor": "主要演员首次有台词"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它有一张老式电影海报。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "tons of old-style movie posters on the walls",
+            "sourceEntity": "on the walls",
+            "optionText": "It had an old-style movie poster.",
+            "optionEntity": "It",
+            "explanation": "老式电影海报（old-style movie posters）是作者在德莱顿剧院墙上看到的布置，原文没说哪张是《招揽者》的海报。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:1",
+              "quote": "tons of old-style movie posters on the walls",
+              "anchor": "剧院墙上的老海报"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它是一部讲工人的有声片。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "The Barker, released in 1928, is considered a “part-talkie”.",
+            "sourceHighlight": "“part-talkie”",
+            "optionText": "It was a talkie about workers.",
+            "optionHighlight": "a talkie",
+            "explanation": "太宽：讲工人生活这一半没错，但原文说它只是“部分有声片”（part-talkie），选项去掉 part，说成了完整的有声片。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:3",
+              "quote": "The Barker, released in 1928, is considered a “part-talkie”.",
+              "anchor": "部分有声片"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它吸引了大量观众。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It attracted quantities of audience.",
+            "explanation": "原文只写作者和在场观众（attendees）一起观影的感受，没说这部片吸引了多少观众。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Its main cast had dialogues",
+          "sourceRole": "correctOption",
+          "targetText": "the first appearance of all of the main cast in a talking role",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "选项的“有台词”（had dialogues）就是原文的“有台词的角色”（in a talking role）：主要演员（main cast）在这部片里第一次开口说话，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:26": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "借助同句 but 前后的对比，推断 stripped 在这里的意思。",
+      "stemTranslationZh": "第5段中画线词“stripped”最可能是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 but 前后的对比",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "不被认可的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Disapproved.",
+            "explanation": "放进去就成了“我们被人反对享受一起看电影的体验”，可 but 后要说的是流媒体带来的损失，原文没有谁反对谁。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "被剥夺的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:5",
+              "quote": "this has increased the accessibility of film but we are stripped of a social experience to watch a movie",
+              "anchor": "but 前后一得一失"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "被转移的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Transferred.",
+            "explanation": "放进去就成了“一起看电影的体验被转移到了别处”，可人们改在卧室里看小屏幕（tiny screens in bedrooms），这种体验是没了，不是搬走了。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "被改变的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Transformed.",
+            "explanation": "放进去就成了“一起看电影的体验被改变了”，但看《招揽者》才让作者重新想起它（reminded me of），可见它是被丢掉了，不只是变了样。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "stripped",
+          "sourceRole": "stem",
+          "targetText": "Since viewing films has gradually been reduced to streaming services, especially since the pandemic, this has increased the accessibility of film but we are stripped of a social experience to watch a movie – one that attending The Barker reminded me of.",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:5",
+          "relationType": "locationCue",
+          "answerText": "this has increased the accessibility of film but",
+          "note": "题干 stripped 原词出现在原文。"
+        },
+        {
+          "sourceText": "Dispossessed",
+          "sourceRole": "correctOption",
+          "targetText": "this has increased the accessibility of film but we are stripped of a social experience to watch a movie",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:5",
+          "relationType": "paraphrase",
+          "note": "but 前说流媒体让电影更容易看到（increased the accessibility），but 后要说坏处，所以 stripped 必须是“失去、被夺走”。放回去：我们被夺走了一起看电影的社交体验，这次看《招揽者》才让作者想起它，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:27": {
+      "skill": {
+        "primary": "authorPurpose"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "writing-purpose",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "看全文由观影经历落到什么主张，判断作者写这篇文章的目的。",
+      "stemTranslationZh": "这篇文章的目的是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "先看 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:1]]—[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:4]] 作者在剧院看老片的经历，再看 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:6]]、[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:7]] 作者最后劝大家做什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "介绍一部全新的影片。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "brand new",
+            "optionText": "brand new",
+            "matchType": "exact",
+            "relationNote": "brand new 出自 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:4]]：作者平时多看有声片，看这部 1928 年的老片反而觉得新鲜；影片本身并不新，文章也不是在介绍新片。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:4",
+              "quote": "so watching The Barker, I felt like I witnessed something brand new",
+              "anchor": "作者觉得新鲜"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "比较无声电影和有声电影。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Earlier, films were played with live accompaniment, contained intertitles to add context, and some added sound bites.",
+            "sourceHighlight": "Earlier, films were played with live accompaniment",
+            "optionText": "To compare silent films and sound films.",
+            "optionHighlight": "compare silent films and sound films",
+            "explanation": "太窄：早期电影怎样配乐、后来怎样加入对白，只在 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:3]] 交代背景；后面几段讲的是去影院一起看电影的体验，全文不是在比较两类电影。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:3",
+              "quote": "Earlier, films were played with live accompaniment, contained intertitles to add context, and some added sound bites.",
+              "anchor": "早期电影的放映方式"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "呼吁人们去电影院看电影。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:7",
+              "quote": "I say we take a page out of the 1920s playbook and return back to the cinema.",
+              "anchor": "呼吁回到电影院"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:6",
+              "quote": "one that I think we should continue to enjoy",
+              "anchor": "应继续享受去影院的消遣"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "表明作者对电影的偏好。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "More importantly, we were all able to interact with a piece of content alongside other people.",
+            "sourceEntity": "alongside other people",
+            "optionText": "To show the author’s preference for films.",
+            "optionEntity": "preference for films",
+            "explanation": "作者看重的是和别人一起在影院看电影（alongside other people），不是喜欢哪类影片；结尾落在劝大家回影院，不止于说个人喜好。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:5",
+              "quote": "More importantly, we were all able to interact with a piece of content alongside other people.",
+              "anchor": "和他人一起观影"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "To appeal for seeing films in the cinema",
+          "sourceRole": "correctOption",
+          "targetText": "I say we take a page out of the 1920s playbook and return back to the cinema.",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:7",
+          "relationType": "paraphrase",
+          "note": "前几段写作者在剧院看《招揽者》的经历，[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:5]] 说流媒体让人失去一起观影的体验，[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:6]] 说应继续享受这种消遣，[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-b:7]] 直接主张回到电影院（return back to the cinema）。经历都为这个主张铺垫，选项的“呼吁去影院看电影”正是全文落点，选 C。"
+        }
+      ]
+    }
+  }
+}

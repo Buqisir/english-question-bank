@@ -1,0 +1,998 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices": {
+      "overview": "文章分析“控制”的两面：它在空中管制、班级管理和自我约束中能带来秩序与进步，一旦变成支配他人的欲望就会造成伤害；文章还指出，控制欲常源于焦虑和生活变化带来的无力感。",
+      "fullTranslationZh": "专横、强势、爱控制——当你想到别人或自己时，脑海里是否浮现过这些标签？或者，别人是否用这些词形容过你？然而，控制并非全然是负面的。事实上，控制并不能被简单地归进“好”或“坏”的格子里。它在我们生活中的作用要复杂得多。让我们来细细剖析一下。\n\n控制有着明显的积极用途。空中交通管制员确保飞机安全航行。善于管理班级的教师营造出蓬勃向上的环境。自我控制同样是个人成长的基石，帮助我们追求长远目标。这些都表明，控制可以成为一种带来秩序与进步的力量。\n\n但当控制变成一种想要时时掌控一切、让别人完全按你的意愿行事的强烈欲望时，许多问题就会开始出现。有些人使用威胁甚至武力来强行贯彻自己的意志。这可能是一种虐待。如果你在别人身上发现这种行为，或者自己亲身经历了它，向值得信赖的成年人寻求帮助至关重要——他们能帮助处理所受的伤害。\n\n心理学家把控制欲与潜在的焦虑联系在一起。当我们感到不确定，或觉得自己不知道人生该怎么走时，想要掌控每一件小事的需求就成了应对自身情绪的一种方式。渐渐地，它会变成一个越来越强的恶性循环。如果不加约束，它会破坏人际关系，并带来压力。\n\n生活中的变化常常激发控制的冲动。身体或情绪上的变化、家庭矛盾或失去亲人，都会引发无力感。像升入新学校、搬到另一座城市这样的过渡阶段，也会扰乱我们的稳定感。在这样的时刻，重新获得掌控的需求会变得十分强烈。这是对生活不可预测性的一种自然反应。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+          "sourceText": "But when control changes into a strong desire to be in charge all the time and make others do exactly what you want, many problems will start to appear.",
+          "displayText": "But when control changes into a strong desire to be in charge all the time and make others do exactly what you want, many problems will start to appear.",
+          "relatedQuestionIds": [],
+          "translationZh": "但当控制变成一种想要时时掌控一切、让别人完全按你的意愿行事的强烈欲望时，许多问题就会开始出现。",
+          "analysisZh": "主干在逗号后：many problems will start to appear（许多问题就会开始出现）。前面 when 引导时间状语从句，从句主干是 control changes into a strong desire（控制变成一种强烈欲望）。desire 后面挂着两个并列的不定式，说明是什么欲望：to be in charge all the time（时时掌控一切）和 (to) make others do exactly what you want（让别人完全照你的意思做），and 后面省去了 to。make others do 是“让某人做某事”，do 后不带 to；what you want 是宾语从句，作 do 的宾语。整句由 But 引出，把上一段控制的好处转到它变质后的问题。",
+          "underlineRanges": [
+            {
+              "start": 9,
+              "end": 45,
+              "quote": "control changes into a strong desire"
+            },
+            {
+              "start": 46,
+              "end": 115,
+              "quote": "to be in charge all the time and make others do exactly what you want"
+            },
+            {
+              "start": 117,
+              "end": 151,
+              "quote": "many problems will start to appear"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "先用常见标签引出话题，指出控制不能简单分好坏；再分讲控制的积极用途和变质后的危害；最后从焦虑和生活变化两方面解释控制欲从何而来。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "paragraphIds": [
+              "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1"
+            ],
+            "summary": "由“专横、爱控制”等标签引入，提出控制并非全是坏事，作用复杂。"
+          },
+          {
+            "unitId": "unit-2",
+            "paragraphIds": [
+              "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2"
+            ],
+            "summary": "用空管员、教师和自我控制的例子说明控制的积极作用。"
+          },
+          {
+            "unitId": "unit-3",
+            "paragraphIds": [
+              "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3"
+            ],
+            "summary": "控制变成支配他人的欲望时会变成虐待，遇到时应向可信的成年人求助。"
+          },
+          {
+            "unitId": "unit-4",
+            "paragraphIds": [
+              "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4",
+              "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5"
+            ],
+            "summary": "解释控制欲的来源：潜在的焦虑会形成恶性循环，生活中的变化和过渡也会激起重新掌控的需求。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "C": {
+          "target": 39,
+          "secondary": 40,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项的 \"Uncertainty\" 复现第 39 题所在段的 \"feel uncertain\"。但空前 \"a negative cycle which gains strength\" 要接循环变强的后果，选项退回去讲原因，自信心后文也没人接。放进第 40 题也接不上：空后 \"It’s a natural response\" 要的是人的反应，选项说的不是反应。",
+          "quotes": [
+            "Uncertainty",
+            "feel uncertain",
+            "a negative cycle which gains strength",
+            "It’s a natural response"
+          ]
+        },
+        "D": {
+          "target": 40,
+          "secondary": 39,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项的 \"loss\"、\"can also\" 复现第 40 题空前的 \"the loss of a loved one\" 和 \"can also disrupt\"。但空后 \"It’s a natural response\" 要前面有一种反应，选项只讲原因。放进第 39 题也接不上：那段用焦虑解释控制欲，空前已讲到循环变强，段里也没提失去。",
+          "quotes": [
+            "loss",
+            "can also",
+            "the loss of a loved one",
+            "can also disrupt",
+            "It’s a natural response"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 119,
+              "quote": "专横、强势、爱控制——当你想到别人或自己时，脑海里是否浮现过这些标签？或者，别人是否用这些词形容过你？然而，控制并非全然是负面的。事实上，控制并不能被简单地归进“好”或“坏”的格子里。它在我们生活中的作用要复杂得多。让我们来细细剖析一下。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2"
+              ],
+              "start": 121,
+              "end": 220,
+              "quote": "控制有着明显的积极用途。空中交通管制员确保飞机安全航行。善于管理班级的教师营造出蓬勃向上的环境。自我控制同样是个人成长的基石，帮助我们追求长远目标。这些都表明，控制可以成为一种带来秩序与进步的力量。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3"
+              ],
+              "start": 222,
+              "end": 358,
+              "quote": "但当控制变成一种想要时时掌控一切、让别人完全按你的意愿行事的强烈欲望时，许多问题就会开始出现。有些人使用威胁甚至武力来强行贯彻自己的意志。这可能是一种虐待。如果你在别人身上发现这种行为，或者自己亲身经历了它，向值得信赖的成年人寻求帮助至关重要——他们能帮助处理所受的伤害。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4"
+              ],
+              "start": 360,
+              "end": 474,
+              "quote": "心理学家把控制欲与潜在的焦虑联系在一起。当我们感到不确定，或觉得自己不知道人生该怎么走时，想要掌控每一件小事的需求就成了应对自身情绪的一种方式。渐渐地，它会变成一个越来越强的恶性循环。如果不加约束，它会破坏人际关系，并带来压力。"
+            },
+            {
+              "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5"
+              ],
+              "start": 476,
+              "end": 595,
+              "quote": "生活中的变化常常激发控制的冲动。身体或情绪上的变化、家庭矛盾或失去亲人，都会引发无力感。像升入新学校、搬到另一座城市这样的过渡阶段，也会扰乱我们的稳定感。在这样的时刻，重新获得掌控的需求会变得十分强烈。这是对生活不可预测性的一种自然反应。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+            "text": "Bossy, dominant, controlling – have these labels ever come to mind when you think of others or yourself? Or have others used these terms to describe you? However, control isn’t purely negative. Actually, control doesn’t fit neatly into “good” or “bad” boxes. Its role in our lives is far more complicated. Let’s unpack it."
+          },
+          {
+            "textId": "completed:block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+            "text": "Control has clear positive applications. Air traffic controllers ensure planes’ safe navigation. Teachers who manage classes effectively create a thriving environment. Self-control, too, is a cornerstone (基石) of personal growth, helping us pursue long term goals. These all show how control can be a force for order and progress."
+          },
+          {
+            "textId": "completed:block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+            "text": "But when control changes into a strong desire to be in charge all the time and make others do exactly what you want, many problems will start to appear. Some individuals use threats, or even force to impose (强制实行) their will. This can be a form of abuse. If you recognize such behavior in others or experience it yourself, seeking support from trusted adults is crucial – they can help address the harm."
+          },
+          {
+            "textId": "completed:block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4",
+            "text": "Psychologists link the desire for control to underlying anxiety. When we feel uncertain or that we don't know what to do in life, the need to manage every little thing becomes a way to deal with our feelings. And gradually, it becomes a negative cycle which gains strength. If left unchecked, it can damage relationships and generate stress."
+          },
+          {
+            "textId": "completed:block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+            "text": "Life's changes often spark control urges. Physical or emotional changes, family conflicts, or the loss of a loved one trigger(引发) feelings of powerlessness. Transitions like starting a new school or moving to a different city can also disrupt(扰乱) our sense of stability. In such moments, the need to regain control becomes intense. It’s a natural response to life’s unpredictability."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+                "start": 163,
+                "end": 192,
+                "quote": "control isn’t purely negative"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+                "start": 201,
+                "end": 246,
+                "quote": "Its role in our lives is far more complicated"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+                "start": 54,
+                "end": 64,
+                "quote": "控制并非全然是负面的"
+              },
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+                "start": 92,
+                "end": 107,
+                "quote": "它在我们生活中的作用要复杂得多"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+                "start": 7,
+                "end": 61,
+                "quote": "Air traffic controllers ensure planes’ safe navigation"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+                "start": 230,
+                "end": 294,
+                "quote": "These all show how control can be a force for order and progress"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+                "start": 12,
+                "end": 27,
+                "quote": "空中交通管制员确保飞机安全航行"
+              },
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+                "start": 80,
+                "end": 98,
+                "quote": "控制可以成为一种带来秩序与进步的力量"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "start": 170,
+                "end": 224,
+                "quote": "use threats, or even force to impose (强制实行) their will"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "start": 250,
+                "end": 263,
+                "quote": "such behavior"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "start": 364,
+                "end": 380,
+                "quote": "address the harm"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "start": 50,
+                "end": 68,
+                "quote": "使用威胁甚至武力来强行贯彻自己的意志"
+              },
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "start": 88,
+                "end": 92,
+                "quote": "这种行为"
+              },
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "start": 128,
+                "end": 135,
+                "quote": "处理所受的伤害"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4",
+                "start": 224,
+                "end": 272,
+                "quote": "it becomes a negative cycle which gains strength"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4",
+                "start": 76,
+                "end": 91,
+                "quote": "它会变成一个越来越强的恶性循环"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+                "start": 157,
+                "end": 269,
+                "quote": "Transitions like starting a new school or moving to a different city can also disrupt(扰乱) our sense of stability"
+              },
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+                "start": 278,
+                "end": 328,
+                "quote": "It’s a natural response to life’s unpredictability"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+                "start": 44,
+                "end": 76,
+                "quote": "像升入新学校、搬到另一座城市这样的过渡阶段，也会扰乱我们的稳定感"
+              },
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+                "start": 101,
+                "end": 118,
+                "quote": "这是对生活不可预测性的一种自然反应"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:36"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+                "start": 194,
+                "end": 258,
+                "quote": "Actually, control doesn’t fit neatly into “good” or “bad” boxes."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+                "start": 65,
+                "end": 92,
+                "quote": "事实上，控制并不能被简单地归进“好”或“坏”的格子里。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:37"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+                "start": 0,
+                "end": 40,
+                "quote": "Control has clear positive applications."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+                "start": 0,
+                "end": 12,
+                "quote": "控制有着明显的积极用途。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:38"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "start": 226,
+                "end": 254,
+                "quote": "This can be a form of abuse."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "start": 69,
+                "end": 78,
+                "quote": "这可能是一种虐待。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:39"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4",
+                "start": 274,
+                "end": 341,
+                "quote": "If left unchecked, it can damage relationships and generate stress."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4",
+                "start": 92,
+                "end": 114,
+                "quote": "如果不加约束，它会破坏人际关系，并带来压力。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:40"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+                "start": 271,
+                "end": 331,
+                "quote": "In such moments, the need to regain control becomes intense."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+                "start": 77,
+                "end": 101,
+                "quote": "在这样的时刻，重新获得掌控的需求会变得十分强烈。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:sentence:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "start": 0,
+                "end": 152,
+                "quote": "But when control changes into a strong desire to be in charge all the time and make others do exactly what you want, many problems will start to appear."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices",
+                "paragraphId": "translation-paragraph:group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+                "start": 0,
+                "end": 47,
+                "quote": "但当控制变成一种想要时时掌控一切、让别人完全按你的意愿行事的强烈欲望时，许多问题就会开始出现。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:36": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion",
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "Bossy, dominant, controlling",
+        "these labels",
+        "control isn’t purely negative",
+        "far more complicated"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:1",
+        "beforeQuote": "However, control isn’t purely negative.",
+        "afterQuote": "Its role in our lives is far more complicated."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Actually",
+          "signalSide": "option",
+          "targetText": "However, control isn’t purely negative",
+          "relation": "However 先否定“控制全是坏事”，Actually 接着把话推进一步：好坏两类都装不下它。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "“good” or “bad” boxes",
+          "signalSide": "option",
+          "targetText": "far more complicated",
+          "relation": "分不进好坏两个格子，正是空后说它的作用“复杂得多”的原因。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "Its role",
+          "signalSide": "context-after",
+          "targetText": "control",
+          "relation": "Its 指空里的 control，空后接着谈控制的作用。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "far more complicated",
+          "signalSide": "context-after",
+          "targetText": "doesn’t fit neatly",
+          "relation": "空后用“复杂得多”回应空里“简单归类不了”。"
+        }
+      ],
+      "lock": [
+        "isn’t purely negative",
+        "“good” or “bad”",
+        "far more complicated"
+      ],
+      "find": {
+        "text": "先看空后 \"far more complicated\"：前面要有一句说控制不能简单评价。空前已说 \"isn’t purely negative\"，只有 F 的 \"“good” or “bad”\" 接着否定非好即坏。",
+        "quotes": [
+          "far more complicated",
+          "isn’t purely negative",
+          "“good” or “bad”"
+        ]
+      },
+      "explain": "开头先用三个贬义标签勾起读者的印象，However 一转，说控制不全是坏事；这句再往前推一步，连好坏两分都不成立，空后才顺势说它的作用更复杂，并用 \"Let’s unpack it\" 引出全文。",
+      "distractors": [
+        {
+          "label": "B",
+          "text": "B 也顺着空前说控制有好处，但空后 \"far more complicated\" 要的是“不能简单评价”，B 只讲好的一面，仍是单一评价。",
+          "quotes": [
+            "far more complicated"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "However, control isn’t purely negative",
+            "optionSide": "Actually, control doesn’t fit neatly",
+            "relation": "空前否定“全是坏事”，选项进一步否定“非好即坏”的简单分法。"
+          },
+          {
+            "contextSide": "Its role in our lives is far more complicated",
+            "optionSide": "“good” or “bad” boxes",
+            "relation": "装不进好坏格子，所以作用才复杂。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "开头先用三个贬义标签勾起读者的印象，However 一转，说控制不全是坏事；这句再往前推一步，连好坏两分都不成立，空后才顺势说它的作用更复杂，并用 \"Let’s unpack it\" 引出全文。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "B",
+          "reason": "B 也顺着空前说控制有好处，但空后 \"far more complicated\" 要的是“不能简单评价”，B 只讲好的一面，仍是单一评价。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:37": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:37",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "Air traffic controllers",
+        "safe navigation",
+        "create a thriving environment",
+        "a cornerstone (基石) of personal growth",
+        "a force for order and progress"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:2",
+        "beforeQuote": "",
+        "afterQuote": "These all show how control can be a force for order and progress."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "positive applications",
+          "signalSide": "option",
+          "targetText": "Air traffic controllers / Teachers / Self-control",
+          "relation": "“积极用途”概括后面三个例子：空管保安全、教师管好班级、自控助成长。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "a force for order and progress",
+          "signalSide": "context-after",
+          "targetText": "clear positive applications",
+          "relation": "段尾说控制能带来秩序与进步，和段首“明显的积极用途”首尾呼应。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "These all",
+          "signalSide": "context-after",
+          "targetText": "Air traffic controllers / Teachers / Self-control",
+          "relation": "These all 把前面三个例子收在一起，证明段首的观点。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Control",
+          "signalSide": "option",
+          "targetText": "control",
+          "relation": "段首和段尾的主语都是 control，说的是同一件事。"
+        }
+      ],
+      "lock": [
+        "positive applications",
+        "a force for order and progress"
+      ],
+      "find": {
+        "text": "段首空，看全段：后面三个例子都是控制带来好处，段尾 \"These all show how control can be a force for order and progress\" 收束，B 的 \"positive applications\" 正是这层意思。",
+        "quotes": [
+          "These all show how control can be a force for order and progress",
+          "positive applications"
+        ]
+      },
+      "explain": "上一段说要剖析控制，这一段先讲好的一面：这句亮出观点，接着举空中管制、管理班级、自我控制三例，段尾 \"These all show\" 再回到观点；下一段用 But 转到坏的一面。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Air traffic controllers ensure planes’ safe navigation / Teachers who manage classes effectively / Self-control",
+            "optionSide": "clear positive applications",
+            "relation": "三个例子都是控制的具体好用处，选项先概括。"
+          },
+          {
+            "contextSide": "a force for order and progress",
+            "optionSide": "positive applications",
+            "relation": "段尾的总结与段首观点同义呼应。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "上一段说要剖析控制，这一段先讲好的一面：这句亮出观点，接着举空中管制、管理班级、自我控制三例，段尾 \"These all show\" 再回到观点；下一段用 But 转到坏的一面。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:38": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:38",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "a strong desire to be in charge",
+        "many problems",
+        "use threats, or even force",
+        "such behavior",
+        "address the harm"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:3",
+        "beforeQuote": "Some individuals use threats, or even force to impose (强制实行) their will.",
+        "afterQuote": "If you recognize such behavior in others or experience it yourself, seeking support from trusted adults is crucial – they can help address the harm."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "This",
+          "signalSide": "option",
+          "targetText": "use threats, or even force to impose (强制实行) their will",
+          "relation": "This 回指空前用威胁、武力强加意志的做法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "use threats, or even force",
+          "signalSide": "context-before",
+          "targetText": "This",
+          "relation": "这是 This 所指的具体行为。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "abuse",
+          "signalSide": "option",
+          "targetText": "the harm",
+          "relation": "虐待会造成伤害，空后说找成年人 address the harm。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "such behavior",
+          "signalSide": "context-after",
+          "targetText": "This can be a form of abuse",
+          "relation": "such behavior 指已被定性为虐待的威胁、强迫行为。"
+        }
+      ],
+      "lock": [
+        "threats",
+        "abuse",
+        "the harm"
+      ],
+      "find": {
+        "text": "空前 \"use threats, or even force\" 是具体做法，A 用 \"This\" 回指它，并定性为 \"abuse\"；空后劝人求助、\"address the harm\"，正是对虐待的应对。",
+        "quotes": [
+          "use threats, or even force",
+          "This",
+          "abuse",
+          "address the harm"
+        ]
+      },
+      "explain": "段首说控制变质后问题会冒出来，空前举出威胁、强迫这种做法，这句给它下定性，说明问题有多严重；空后才转向读者，告诉读者遇到这种情况该向可信的成年人求助。",
+      "distractors": [
+        {
+          "label": "G",
+          "text": "G 的 \"If left unchecked\" 说放任才有害，可威胁、强迫本身已经伤人，空后马上劝人 \"seeking support\"，不是等它发展。",
+          "quotes": [
+            "If left unchecked",
+            "seeking support"
+          ]
+        }
+      ],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "use threats, or even force to impose (强制实行) their will",
+            "optionSide": "This",
+            "relation": "This 指这种威胁、强迫的做法。"
+          },
+          {
+            "contextSide": "seeking support from trusted adults / address the harm",
+            "optionSide": "a form of abuse",
+            "relation": "先定性为虐待，空后求助、处理伤害才有了对象。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "段首说控制变质后问题会冒出来，空前举出威胁、强迫这种做法，这句给它下定性，说明问题有多严重；空后才转向读者，告诉读者遇到这种情况该向可信的成年人求助。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "G",
+          "reason": "G 的 \"If left unchecked\" 说放任才有害，可威胁、强迫本身已经伤人，空后马上劝人 \"seeking support\"，不是等它发展。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:39": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:39",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.summary",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "the desire for control",
+        "underlying anxiety",
+        "the need to manage every little thing",
+        "a negative cycle",
+        "gains strength"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:4",
+        "beforeQuote": "And gradually, it becomes a negative cycle which gains strength.",
+        "afterQuote": ""
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "it",
+          "signalSide": "option",
+          "targetText": "a negative cycle",
+          "relation": "选项的 it 和空前的 it 同指，都是这个越转越强的恶性循环。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "a negative cycle",
+          "signalSide": "context-before",
+          "targetText": "it",
+          "relation": "这是选项 it 的所指。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "If left unchecked",
+          "signalSide": "option",
+          "targetText": "gains strength",
+          "relation": "循环会越来越强，所以才有“不加约束会怎样”。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "gains strength",
+          "signalSide": "context-before",
+          "targetText": "damage relationships and generate stress",
+          "relation": "越来越强，最终落到伤人伤己的后果。"
+        }
+      ],
+      "lock": [
+        "negative cycle",
+        "gains strength",
+        "If left unchecked"
+      ],
+      "find": {
+        "text": "空前 \"a negative cycle which gains strength\" 说循环越转越强，接下来该说后果；G 的 \"If left unchecked\" 正接“任它变强会怎样”，句中代词也指这个循环。",
+        "quotes": [
+          "a negative cycle which gains strength",
+          "If left unchecked"
+        ]
+      },
+      "explain": "这一段讲控制欲的来源：焦虑让人想管住每件小事，慢慢形成恶性循环。这句在段尾把循环推到结果，说明不管住它，人际和身心都要受害，下一段再换到另一个诱因：生活变化。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "it becomes a negative cycle which gains strength",
+            "optionSide": "If left unchecked, it",
+            "relation": "循环越来越强，选项说任其发展的后果。"
+          },
+          {
+            "contextSide": "deal with our feelings",
+            "optionSide": "damage relationships and generate stress",
+            "relation": "原本用来应对情绪的方式，最后反而带来压力。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "这一段讲控制欲的来源：焦虑让人想管住每件小事，慢慢形成恶性循环。这句在段尾把循环推到结果，说明不管住它，人际和身心都要受害，下一段再换到另一个诱因：生活变化。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "C",
+          "reason": "选项的 \"Uncertainty\" 复现第 39 题所在段的 \"feel uncertain\"。但空前 \"a negative cycle which gains strength\" 要接循环变强的后果，选项退回去讲原因，自信心后文也没人接。放进第 40 题也接不上：空后 \"It’s a natural response\" 要的是人的反应，选项说的不是反应。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:40": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "spark control urges",
+        "feelings of powerlessness",
+        "starting a new school",
+        "moving to a different city",
+        "our sense of stability"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:seven-choices:5",
+        "beforeQuote": "Transitions like starting a new school or moving to a different city can also disrupt(扰乱) our sense of stability.",
+        "afterQuote": "It’s a natural response to life’s unpredictability."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "such moments",
+          "signalSide": "option",
+          "targetText": "Transitions like starting a new school or moving to a different city",
+          "relation": "such moments 回指空前换学校、搬家这些变动的时刻。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "Transitions like starting a new school",
+          "signalSide": "context-before",
+          "targetText": "such moments",
+          "relation": "这是 such moments 所指的情形。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "regain control",
+          "signalSide": "option",
+          "targetText": "disrupt(扰乱) our sense of stability",
+          "relation": "稳定感被打乱，人才想“重新”掌控。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "It’s a natural response",
+          "signalSide": "context-after",
+          "targetText": "the need to regain control",
+          "relation": "It 指想重新掌控的需求，空后说这是自然反应。"
+        }
+      ],
+      "lock": [
+        "such moments",
+        "regain control",
+        "a natural response"
+      ],
+      "find": {
+        "text": "空后 \"It’s a natural response\" 要前面先有一种反应；E 用 \"such moments\" 接空前换学校、搬家，\"regain control\" 就是这种反应。",
+        "quotes": [
+          "It’s a natural response",
+          "such moments",
+          "regain control"
+        ]
+      },
+      "explain": "本段先说生活变化会激起控制冲动，再列出几种让人失去稳定感的变化；这句回到段首 \"spark control urges\"，说出人在这些时刻的反应，空后再给这种反应定性：它是面对不可预测的生活时的正常反应。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "Transitions like starting a new school or moving to a different city",
+            "optionSide": "In such moments",
+            "relation": "such moments 指这些变动的时刻。"
+          },
+          {
+            "contextSide": "disrupt(扰乱) our sense of stability / feelings of powerlessness",
+            "optionSide": "the need to regain control",
+            "relation": "失去稳定感、感到无力，所以想重新掌控。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "本段先说生活变化会激起控制冲动，再列出几种让人失去稳定感的变化；这句回到段首 \"spark control urges\"，说出人在这些时刻的反应，空后再给这种反应定性：它是面对不可预测的生活时的正常反应。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "D",
+          "reason": "选项的 \"loss\"、\"can also\" 复现第 40 题空前的 \"the loss of a loved one\" 和 \"can also disrupt\"。但空后 \"It’s a natural response\" 要前面有一种反应，选项只讲原因。放进第 39 题也接不上：那段用焦虑解释控制欲，空前已讲到循环变强，段里也没提失去。"
+        }
+      ]
+    }
+  }
+}

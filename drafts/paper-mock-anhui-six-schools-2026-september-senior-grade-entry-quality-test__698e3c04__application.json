@@ -1,0 +1,153 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Richard,\n\nAs chairman of the Student Union at Hongxing High School, I’m writing on behalf of all our students to warmly welcome you this October.\n\nOur school offers a variety of English activities. Every Wednesday afternoon, students practise speaking at the English Corner, and every December we hold an English drama festival. We would be delighted if you could join us.\n\nAs for daily life, here are two tips. You’d better set up a mobile payment app before you come, since most shops here accept payment by phone. Besides, our canteen serves cheap and tasty Chinese food.\n\nPlease let me know when you will arrive, and I’ll show you around our campus. We’re looking forward to meeting you!\n\nYours sincerely,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "给外教的欢迎邮件，沿用题面给出的称呼 Dear Richard 和落款 Yours sincerely, Li Hua",
+        "personTense": "以学生会主席李华的身份用第一人称写；介绍学校活动和生活情况用一般现在时，说到他十月来校用将来时",
+        "readerTone": "写给即将来校的新西兰外教，是第一次联系，语气热情、礼貌，略正式",
+        "goal": "代表学生欢迎 Richard 十月来校任教，让他提前了解学校的英语活动和在这里生活的实用做法"
+      },
+      "taskRequires": [
+        "表示欢迎",
+        "介绍学校的英语活动",
+        "提供生活建议"
+      ],
+      "thisEssayChooses": "标准版以学生会主席的身份代表全体学生表示欢迎；英语活动选每周三下午的英语角和每年十二月的英语戏剧节，并邀请他参加；生活建议选提前装好手机支付软件、去学校食堂吃中国菜；结尾请他告知到校时间，主动提出带他参观校园。"
+    },
+    "standard": {
+      "essay": "Dear Richard,\n\nAs chairman of the Student Union at Hongxing High School, I’m writing on behalf of all our students to warmly welcome you this October.\n\nOur school offers a variety of English activities. Every Wednesday afternoon, students practise speaking at the English Corner, and every December we hold an English drama festival. We would be delighted if you could join us.\n\nAs for daily life, here are two tips. You’d better set up a mobile payment app before you come, since most shops here accept payment by phone. Besides, our canteen serves cheap and tasty Chinese food.\n\nPlease let me know when you will arrive, and I’ll show you around our campus. We’re looking forward to meeting you!\n\nYours sincerely,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "表示欢迎",
+          "quote": "I’m writing on behalf of all our students to warmly welcome you this October."
+        },
+        {
+          "point": "介绍学校的英语活动",
+          "quote": "Every Wednesday afternoon, students practise speaking at the English Corner, and every December we hold an English drama festival."
+        },
+        {
+          "point": "提供生活建议",
+          "quote": "You’d better set up a mobile payment app before you come, since most shops here accept payment by phone."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "交代写信人的身份，并代表全体学生表示欢迎，完成第一个要点。",
+          "items": [
+            {
+              "quote": "As chairman of the Student Union at Hongxing High School",
+              "explain": "外教还不认识写信人，开头用 As 短语交代职务和学校；名字已在落款里，正文不必再写。"
+            },
+            {
+              "quote": "on behalf of all our students",
+              "explain": "题目要求“作为学生代表”，这个短语把身份落到句子里，比只说 I welcome you 更贴合任务。"
+            },
+            {
+              "quote": "this October",
+              "explain": "点出题面给的来校时间，说明我们知道他什么时候来，欢迎显得具体。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "介绍英语活动，并顺势邀请他参加。",
+          "items": [
+            {
+              "quote": "Our school offers a variety of English activities.",
+              "explain": "段首先概括，读者一眼知道这段讲什么，下面再举两个活动。"
+            },
+            {
+              "quote": "Every Wednesday afternoon, students practise speaking at the English Corner, and every December we hold an English drama festival.",
+              "explain": "一个每周、一个每年，时间写清楚，外教能想象活动的样子；用 and 连成一句，不显得在罗列。"
+            },
+            {
+              "quote": "We would be delighted if you could join us.",
+              "explain": "用 would 和 could 委婉邀请，从“介绍”转成“请您参与”，外教读完知道自己能做什么。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "给出两条实用的生活建议。",
+          "items": [
+            {
+              "quote": "As for daily life, here are two tips.",
+              "explain": "用 As for 换到下一个要点，并先说有两条，读者心里有数。"
+            },
+            {
+              "quote": "since most shops here accept payment by phone",
+              "explain": "建议后面紧跟理由，说明为什么要提前装支付软件，建议才站得住。"
+            },
+            {
+              "quote": "our canteen serves cheap and tasty Chinese food",
+              "explain": "第二条建议用陈述句给出信息，告诉他吃饭去哪里、有什么好处，比再用一个 You’d better 更自然。"
+            }
+          ]
+        },
+        {
+          "paragraph": 4,
+          "role": "用一个具体的下一步收尾。",
+          "items": [
+            {
+              "quote": "Please let me know when you will arrive",
+              "explain": "题面只说十月来，具体哪天还不知道，所以请他告知；读者读完知道该回复什么。"
+            },
+            {
+              "quote": "I’ll show you around our campus",
+              "explain": "主动提出带他参观，把欢迎落到行动上，比空喊“欢迎”更真诚。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "I’m writing on behalf of all our students to ...",
+          "function": "以学生代表身份开头写信，一句话交代身份和写信目的。"
+        },
+        {
+          "expression": "We would be delighted if you could ...",
+          "function": "委婉而热情地邀请外教参加活动，比 You must come 得体。"
+        },
+        {
+          "expression": "You’d better ..., since ...",
+          "function": "给出建议并马上说明理由，适合写生活提醒。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Richard,\n\nAs chairman of the Student Union at Hongxing High School, I’m writing on behalf of the students to give you a warm welcome. Since we heard that you will join us this October, everyone has been excited.\n\nYou’ll find plenty of chances to enjoy English here. Every Wednesday afternoon, the English Corner draws dozens of students eager to practise speaking, while each December our drama festival brings classic English stories to the stage. Your stories about New Zealand would make both even more popular.\n\nTo help you settle in, here are some tips. It’s wise to set up a mobile payment app in advance, as most shops and even street stalls here prefer payment by phone. Also, don’t miss the school canteen, where Chinese dishes are tasty and cheap.\n\nPlease let me know when you’ll arrive, and I’ll happily show you around. We can’t wait to see you!\n\nYours sincerely,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "表示欢迎",
+          "quote": "I’m writing on behalf of the students to give you a warm welcome."
+        },
+        {
+          "point": "介绍学校的英语活动",
+          "quote": "Every Wednesday afternoon, the English Corner draws dozens of students eager to practise speaking, while each December our drama festival brings classic English stories to the stage."
+        },
+        {
+          "point": "提供生活建议",
+          "quote": "It’s wise to set up a mobile payment app in advance, as most shops and even street stalls here prefer payment by phone."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "Since we heard that you will join us this October, everyone has been excited.",
+          "explain": "标准版只说“欢迎”，这里补上大家听到消息后的心情，用现在完成时说兴奋一直持续到现在，欢迎更有温度。"
+        },
+        {
+          "quote": "draws dozens of students eager to practise speaking",
+          "explain": "用 draw（吸引）做谓语，加上 dozens of 和 eager to，写出英语角有多热闹，比 students practise speaking 更具体。"
+        },
+        {
+          "quote": "Your stories about New Zealand would make both even more popular.",
+          "explain": "标准版只是邀请；这里从外教能带来的东西说起，让他觉得自己受期待，邀请更有吸引力。"
+        }
+      ]
+    }
+  }
+}

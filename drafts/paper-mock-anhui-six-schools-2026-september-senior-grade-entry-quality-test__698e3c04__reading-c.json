@@ -1,0 +1,757 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c": {
+      "overview": "一项针对蒙特雷湾海獭的研究发现：海胆泛滥吃光海草后失去营养价值，海獭只能改吃坚硬的猎物；常用工具的海獭，尤其是体型较小的雌性，因此吃得到硬猎物，牙齿损伤也更少。",
+      "fullTranslationZh": "面对激烈的食物竞争，海獭借助工具生存——比如石头甚至玻璃瓶——这些工具让它们能砸开更坚硬的猎物，没有工具的话它们是吃不到这些猎物的。\n这是根据一项针对加利福尼亚州蒙特雷湾海獭的新研究得出的结论，该研究考察了海獭个体对工具的使用。研究结果揭示了这种做法可能怎样提高它们在不确定的世界中生存的机会。海獭整天在海草林中四处觅食。它们潜到海底抓取美味的食物，有时还捡起打算用作工具的石头。它们把这些东西带到水面，仰面漂浮着，开始打开并享用它们的点心。“它们最喜欢的食物是海胆，”生物学家克里斯·劳说。他指出，海胆对海獭来说相对容易弄开。但有些区域海胆过多，海胆已经把海草全部吃光了。然而，由于海草没了，这些海胆不再有好的食物来源，给海獭提供的营养价值也很少。这对海獭来说是生死攸关的事，所以它们对吃这些海胆不感兴趣。\n“所以这意味着海獭必须吃别的食物，”劳说，“其中很多是非常坚硬的猎物，确实需要借助某种外力才能弄开。”劳和几位同事分析了加利福尼亚州196只海獭的数据。结果发现，经常使用工具的海獭能够吃到更硬、更大的猎物。这一点对雌性海獭尤其重要，因为它们比雄性小，咬合的力气也没有那么大。\n“它们通常无法弄开更硬的猎物，”劳说，“但它们比雄性更多地使用工具，所以能够获得这些新的食物来源。”此外，使用工具还保护了它们的牙齿。研究人员发现，使用工具的海獭因啃咬坚硬食物而造成的牙齿损伤更少。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-1",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:1",
+          "sourceText": "Facing intense competition for foods, sea otters (海獭) survive with the help of tools – like rocks and even glass bottles – that let them break open tougher prey(猎物) that they wouldn't otherwise be able to eat.",
+          "displayText": "Facing intense competition for foods, sea otters (海獭) survive with the help of tools – like rocks and even glass bottles – that let them break open tougher prey(猎物) that they wouldn't otherwise be able to eat.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:31"
+          ],
+          "translationZh": "面对激烈的食物竞争，海獭借助工具生存——比如石头甚至玻璃瓶——这些工具让它们能砸开更坚硬的猎物，没有工具的话它们是吃不到这些猎物的。",
+          "analysisZh": "主干是 sea otters survive with the help of tools（海獭借助工具生存）。句首现在分词短语 Facing intense competition for foods 作状语，交代海獭面对的处境。两个破折号之间的 like rocks and even glass bottles 是插入的举例。破折号后 that let them break open tougher prey 是定语从句，越过插入语修饰 tools；最后的 that they wouldn't otherwise be able to eat 又是定语从句，修饰 prey，otherwise 指“要是没有工具”。这句先给出全文观点，第31题的标题就要扣住“工具”和“生存”。",
+          "underlineRanges": [
+            {
+              "start": 38,
+              "end": 84,
+              "quote": "sea otters (海獭) survive with the help of tools"
+            },
+            {
+              "start": 123,
+              "end": 164,
+              "quote": "that let them break open tougher prey(猎物)"
+            },
+            {
+              "start": 184,
+              "end": 193,
+              "quote": "otherwise"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-2",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:3",
+          "sourceText": "This was particularly important for female otters, since they’re smaller than males and aren’t able to bite down with as much force.",
+          "displayText": "This was particularly important for female otters, since they’re smaller than males and aren’t able to bite down with as much force.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:30"
+          ],
+          "translationZh": "这一点对雌性海獭尤其重要，因为它们比雄性小，咬合的力气也没有那么大。",
+          "analysisZh": "主干是 This was particularly important for female otters，This 指前一句的发现：常用工具的海獭能吃到更硬更大的猎物。since 引出原因，从句主语 they 指雌海獭，后面是 and 连接的两个并列谓语：are smaller than males（比雄性小）和 aren’t able to bite down with as much force（咬合的力气没那么大），as much force 后省去了 as males。这句把雌雄两方摆在一起比，第30题要从这里接着往下读。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 49,
+              "quote": "This was particularly important for female otters"
+            },
+            {
+              "start": 51,
+              "end": 83,
+              "quote": "since they’re smaller than males"
+            },
+            {
+              "start": 88,
+              "end": 131,
+              "quote": "aren’t able to bite down with as much force"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:1"
+              ],
+              "start": 0,
+              "end": 66,
+              "quote": "面对激烈的食物竞争，海獭借助工具生存——比如石头甚至玻璃瓶——这些工具让它们能砸开更坚硬的猎物，没有工具的话它们是吃不到这些猎物的。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2"
+              ],
+              "start": 67,
+              "end": 354,
+              "quote": "这是根据一项针对加利福尼亚州蒙特雷湾海獭的新研究得出的结论，该研究考察了海獭个体对工具的使用。研究结果揭示了这种做法可能怎样提高它们在不确定的世界中生存的机会。海獭整天在海草林中四处觅食。它们潜到海底抓取美味的食物，有时还捡起打算用作工具的石头。它们把这些东西带到水面，仰面漂浮着，开始打开并享用它们的点心。“它们最喜欢的食物是海胆，”生物学家克里斯·劳说。他指出，海胆对海獭来说相对容易弄开。但有些区域海胆过多，海胆已经把海草全部吃光了。然而，由于海草没了，这些海胆不再有好的食物来源，给海獭提供的营养价值也很少。这对海獭来说是生死攸关的事，所以它们对吃这些海胆不感兴趣。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:3"
+              ],
+              "start": 355,
+              "end": 492,
+              "quote": "“所以这意味着海獭必须吃别的食物，”劳说，“其中很多是非常坚硬的猎物，确实需要借助某种外力才能弄开。”劳和几位同事分析了加利福尼亚州196只海獭的数据。结果发现，经常使用工具的海獭能够吃到更硬、更大的猎物。这一点对雌性海獭尤其重要，因为它们比雄性小，咬合的力气也没有那么大。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:4"
+              ],
+              "start": 493,
+              "end": 592,
+              "quote": "“它们通常无法弄开更硬的猎物，”劳说，“但它们比雄性更多地使用工具，所以能够获得这些新的食物来源。”此外，使用工具还保护了它们的牙齿。研究人员发现，使用工具的海獭因啃咬坚硬食物而造成的牙齿损伤更少。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-sentence-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:31"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:1",
+                "start": 0,
+                "end": 209,
+                "quote": "Facing intense competition for foods, sea otters (海獭) survive with the help of tools – like rocks and even glass bottles – that let them break open tougher prey(猎物) that they wouldn't otherwise be able to eat."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p1",
+                "start": 0,
+                "end": 66,
+                "quote": "面对激烈的食物竞争，海獭借助工具生存——比如石头甚至玻璃瓶——这些工具让它们能砸开更坚硬的猎物，没有工具的话它们是吃不到这些猎物的。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-sentence-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:30"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:3",
+                "start": 320,
+                "end": 452,
+                "quote": "This was particularly important for female otters, since they’re smaller than males and aren’t able to bite down with as much force."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p3",
+                "start": 103,
+                "end": 137,
+                "quote": "这一点对雌性海獭尤其重要，因为它们比雄性小，咬合的力气也没有那么大。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-q28-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+                "start": 696,
+                "end": 733,
+                "quote": "where urchins have eaten all the kelp"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+                "start": 735,
+                "end": 757,
+                "quote": "Since the kelp is gone"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p2",
+                "start": 207,
+                "end": 219,
+                "quote": "海胆已经把海草全部吃光了"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p2",
+                "start": 223,
+                "end": 229,
+                "quote": "由于海草没了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-q29-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+                "start": 735,
+                "end": 864,
+                "quote": "Since the kelp is gone, however, these urchins no longer have a good food supply and provide little nutritional value for otters."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p2",
+                "start": 220,
+                "end": 258,
+                "quote": "然而，由于海草没了，这些海胆不再有好的食物来源，给海獭提供的营养价值也很少。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-q30-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:4",
+                "start": 71,
+                "end": 106,
+                "quote": "“But they use tools more than males"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p4",
+                "start": 20,
+                "end": 33,
+                "quote": "但它们比雄性更多地使用工具"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-q31-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:1",
+                "start": 0,
+                "end": 84,
+                "quote": "Facing intense competition for foods, sea otters (海獭) survive with the help of tools"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:3",
+                "start": 241,
+                "end": 319,
+                "quote": "It turns out that frequent tool users were able to eat harder and larger prey."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p1",
+                "start": 0,
+                "end": 18,
+                "quote": "面对激烈的食物竞争，海獭借助工具生存"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c-p3",
+                "start": 76,
+                "end": 103,
+                "quote": "结果发现，经常使用工具的海獭能够吃到更硬、更大的猎物。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先提出观点：食物竞争激烈，海獭靠工具生存；再交代研究背景，说明海胆泛滥、营养变差迫使海獭改吃硬猎物；最后用研究发现说明工具让海獭吃到硬猎物，对雌性尤其重要，还能保护牙齿。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:1",
+            "summary": "面对激烈的食物竞争，海獭借助石头、玻璃瓶等工具砸开原本吃不到的硬猎物。",
+            "function": "开篇提出中心观点，第31题的依据。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+            "summary": "研究介绍海獭的觅食方式；海胆本是最爱，但海胆过多的区域海草被吃光，海胆没了营养，海獭不再吃它们。",
+            "function": "交代研究和背景，说明海獭为什么要另找食物，第28、29题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:3",
+            "summary": "海獭只得改吃硬猎物；研究发现常用工具的海獭能吃更硬更大的猎物，这对体型小、咬力弱的雌性尤其重要。",
+            "function": "给出研究发现，第30题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:4",
+            "summary": "雌性比雄性更常用工具，因而获得新食物；用工具的海獭牙齿损伤也更少。",
+            "function": "补充工具的另一好处，进一步支撑中心观点。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:28": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据海胆吃光海草的描写，推断两者之间是什么关系。",
+      "stemTranslationZh": "关于海草和海胆，我们可以推断出什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看 where 后海胆对海草做了什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "海胆比海草活得久。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Urchins survive kelp.",
+            "explanation": "原文只说海草没了以后，这些海胆没有了好的食物来源（no longer have a good food supply），没说海胆比海草活得久。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "海胆毁掉了海草林。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+              "quote": "where urchins have eaten all the kelp",
+              "anchor": "海胆吃光海草"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+              "quote": "Since the kelp is gone",
+              "anchor": "海草没了"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "海草和海胆共存。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "But there are areas with an over-abundance of urchins, where urchins have eaten all the kelp.",
+            "sourceHighlight": "eaten all the kelp",
+            "optionText": "Kelp and urchins coexist.",
+            "optionHighlight": "coexist",
+            "explanation": "海胆多的地方已经把海草吃光（eaten all the kelp），海草都没了，谈不上两者共存。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+              "quote": "But there are areas with an over-abundance of urchins, where urchins have eaten all the kelp.",
+              "anchor": "海胆吃光海草"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "海草限制海胆的生长。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Since the kelp is gone, however, these urchins no longer have a good food supply and provide little nutritional value for otters.",
+            "sourceHighlight": "no longer have a good food supply",
+            "optionText": "Kelp restricts urchin’s growth.",
+            "optionHighlight": "restricts",
+            "explanation": "海草一没，海胆就缺了好的食物来源（no longer have a good food supply），可见海草是海胆的食物，不是限制海胆生长的东西。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+              "quote": "Since the kelp is gone, however, these urchins no longer have a good food supply",
+              "anchor": "海草没了，海胆缺食物"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "kelp",
+          "sourceRole": "stem",
+          "targetText": "But there are areas with an over-abundance of urchins, where urchins have eaten all the kelp.",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+          "relationType": "locationCue",
+          "answerText": "urchins have eaten all the kelp",
+          "note": "题干 kelp 原词出现在这句，urchins 也在同句。"
+        },
+        {
+          "sourceText": "Urchins destroy kelp forests",
+          "sourceRole": "correctOption",
+          "targetText": "where urchins have eaten all the kelp",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "原文没用 destroy，只说海胆把海草全吃光了（eaten all the kelp），紧接着又说海草没了（the kelp is gone）；一片海草林被吃得一干二净，就是被毁掉了，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:29": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出海獭不再吃海胆的原因。",
+      "stemTranslationZh": "海獭为什么放弃海胆？",
+      "locateBy": "stem",
+      "locateFindZh": "That 指什么，往前找",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "海胆几乎没有营养。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+              "quote": "Since the kelp is gone, however, these urchins no longer have a good food supply and provide little nutritional value for otters.",
+              "anchor": "海胆营养价值低"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "海獭找到了新的食物。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "causeEffectReversal",
+            "sourceQuote": "“So that means otters have to eat alternative foods,” says Law.",
+            "sourceHighlight": "have to eat alternative foods",
+            "optionText": "Otters find novel food items.",
+            "optionHighlight": "find novel food items",
+            "explanation": "原文是海胆没营养，所以（So that means）海獭只好改吃别的食物；另找食物是放弃海胆的结果，不是原因。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:3",
+              "quote": "“So that means otters have to eat alternative foods,” says Law.",
+              "anchor": "只好吃别的食物"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "海胆很难弄开。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "who notes that urchins are relatively easy for otters to break apart",
+            "sourceHighlight": "relatively easy for otters to break apart",
+            "optionText": "Urchins are hard to break apart.",
+            "optionHighlight": "hard to break apart",
+            "explanation": "Law 说海胆对海獭来说相对容易弄开（relatively easy … to break apart），难弄开的是后来不得不吃的那些硬猎物。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+              "quote": "who notes that urchins are relatively easy for otters to break apart",
+              "anchor": "海胆容易弄开"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "海獭吃腻了海胆。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Otters are tired of eating urchins.",
+            "explanation": "原文没说海獭吃腻了；海胆本是它们最喜欢的食物（preferred food），不吃是因为这些海胆的营养出了问题。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "abandoned",
+          "sourceRole": "stem",
+          "targetText": "That’s a matter of life-and-death to otters, so they aren't interested in consuming them.",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+          "relationType": "locationCue",
+          "sourceZh": "被放弃",
+          "targetCue": "aren't interested in consuming",
+          "targetCueZh": "对吃没兴趣",
+          "answerText": "provide little nutritional value for otters",
+          "bridgeZh": "That 指这些海胆给海獭的营养很少",
+          "note": "题干 abandoned（被放弃）对应原文 aren't interested in consuming（对吃没兴趣）。"
+        },
+        {
+          "sourceText": "Urchins offer little nutrition",
+          "sourceRole": "correctOption",
+          "targetText": "provide little nutritional value for otters",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "海草被吃光后海胆自己也缺吃的，给海獭的营养很少（provide little nutritional value）；选项的“几乎没有营养”（little nutrition）说的就是这个，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:30": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "从雌雄海獭用工具多少的比较中，反推雄性海獭的情况。",
+      "stemTranslationZh": "关于雄性海獭，我们可以知道什么？",
+      "locateBy": "stem",
+      "locateFindZh": "先弄清 they 指谁",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它们更喜欢吃软的食物。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "They prefer to consume soft food.",
+            "explanation": "原文只说雌海獭体型小、咬合力弱（aren’t able to bite down with as much force），没提雄海獭爱吃软食物。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它们较少使用工具获取食物。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:4",
+              "quote": "“But they use tools more than males",
+              "anchor": "雌性比雄性更常用工具"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它们的食物链被打断了。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Since the kelp is gone, however, these urchins no longer have a good food supply and provide little nutritional value for otters.",
+            "sourceEntity": "these urchins",
+            "optionText": "Their food chain has been broken.",
+            "optionEntity": "Their food chain",
+            "explanation": "没了好食物来源的是吃光海草的那些海胆（these urchins），原文没说雄海獭的食物链断了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+              "quote": "Since the kelp is gone, however, these urchins no longer have a good food supply",
+              "anchor": "海胆缺少食物"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它们的牙齿更容易受损。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The researchers found that tool users had less dental damage from biting hard food items.",
+            "sourceEntity": "tool users",
+            "optionText": "Their teeth are easier to get damaged.",
+            "optionEntity": "Their teeth",
+            "explanation": "牙齿损伤比的是用工具和不用工具的海獭（tool users），原文没拿雄海獭和雌海獭比牙齿，也没说雄海獭的牙齿更容易坏。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:4",
+              "quote": "The researchers found that tool users had less dental damage from biting hard food items.",
+              "anchor": "用工具者牙齿损伤少"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "male otters",
+          "sourceRole": "stem",
+          "targetText": "“But they use tools more than males, so they’re able to gain access to these novel sources of food items.”",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:4",
+          "relationType": "locationCue",
+          "sourceZh": "雄性海獭",
+          "targetCue": "males",
+          "targetCueZh": "雄性",
+          "answerText": "they use tools more than males",
+          "note": "题干 male otters（雄性海獭）对应原文 males（雄性）。"
+        },
+        {
+          "sourceText": "They make less use of tools for food",
+          "sourceRole": "correctOption",
+          "targetText": "they use tools more than males",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "原文比的是雌雄两方用工具的多少：they 指雌海獭，它们比雄海獭更常用工具（use tools more than males），反过来说就是雄海獭用工具较少，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:31": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "找出能盖住全文观点和研究发现的标题。",
+      "stemTranslationZh": "下列哪一项最适合作本文的标题？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:1]] 的 survive with the help of tools 读起，看后面几段怎样说明工具帮海獭活下去",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "海獭最爱的食物：海草林中的海胆",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "“Their preferred food is urchins(海胆),” says biologist Chris Law",
+            "sourceHighlight": "Their preferred food is urchins",
+            "optionText": "Sea Otters’ Favorite Food: Urchins in Kelp Forests",
+            "optionHighlight": "Favorite Food: Urchins",
+            "explanation": "太窄：海胆是最爱只在 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2]] 一提，而且那里讲的正是海獭不再吃没营养的海胆；拿它作标题，丢了工具这条主线。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+              "quote": "“Their preferred food is urchins(海胆),” says biologist Chris Law",
+              "anchor": "海胆是最爱"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "海獭的饮食与海草林的关系",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Sea otters spend their days looking around for food in kelp (海草) forests.",
+            "sourceHighlight": "kelp (海草) forests",
+            "optionText": "The Relationship Between Sea Otters’ Diet and Kelp Forests",
+            "optionHighlight": "Kelp Forests",
+            "explanation": "太窄：海草林只在 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2]] 作为觅食地点和海胆泛滥的背景出现，后文讲的是工具帮海獭吃到硬猎物，饮食和海草林的关系不是主线。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2",
+              "quote": "Sea otters spend their days looking around for food in kelp (海草) forests.",
+              "anchor": "海草林是觅食地"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "雄性和雌性海獭在工具使用上的差异",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "“But they use tools more than males",
+            "sourceHighlight": "they use tools more than males",
+            "optionText": "Differences in Tool Use Between Male and Female Sea Otters",
+            "optionHighlight": "Differences in Tool Use Between Male and Female",
+            "explanation": "太窄：雌海獭比雄海獭更常用工具只是 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:3]]、[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:4]] 里的一项发现，用来说明工具对雌性更重要；只写性别差异，漏了工具帮海獭生存这一点。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:4",
+              "quote": "“But they use tools more than males",
+              "anchor": "雌性用工具更多"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "使用工具：海獭在食物竞争中生存的关键",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:1",
+              "quote": "Facing intense competition for foods, sea otters (海獭) survive with the help of tools",
+              "anchor": "靠工具在食物竞争中生存"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:3",
+              "quote": "It turns out that frequent tool users were able to eat harder and larger prey.",
+              "anchor": "常用工具者吃得到硬猎物"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Tool Use: A Key to Sea Otters’ Survival in Competition for Food",
+          "sourceRole": "correctOption",
+          "targetText": "Facing intense competition for foods, sea otters (海獭) survive with the help of tools",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:1",
+          "relationType": "paraphrase",
+          "note": "[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:1]] 开门见山：食物竞争激烈，海獭靠工具活下来。[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:2]] 交代海胆没了营养、海獭只能改吃硬猎物，[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:3]]、[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-c:4]] 用研究说明常用工具的海獭吃得到更硬更大的猎物，牙齿损伤也更少。几段都在说工具帮海獭在抢食中生存，D 正好盖住全文，选 D。"
+        }
+      ]
+    }
+  }
+}

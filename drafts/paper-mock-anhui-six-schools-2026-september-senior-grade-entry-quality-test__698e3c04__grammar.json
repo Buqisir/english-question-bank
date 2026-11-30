@@ -1,0 +1,1012 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill": {
+      "overview": "文章介绍大佛寺：寺内有亚洲最大的卧佛像和讲述丝路故事的清代壁画，建筑文物因年代久远受损；目前正规划文物数字化项目，扫描记录后将建数字展览空间向公众开放。",
+      "fullTranslationZh": "大佛寺以拥有亚洲最大的卧佛像而闻名。这尊佛像长约 35 米，是用黏土在木质骨架上塑成的。陈列这尊佛像的大殿里还展出着清代的壁画，讲述着丝绸之路的故事。\n大佛寺被公认为历史上现存规模最大、保存最完好的佛教遗址之一，寺内的建筑、雕塑和壁画因年代久远而遭受了不同程度的损坏，寺内还藏有一万多件珍贵文物。目前，一个将寺内不可移动文物数字化的项目正在规划之中。其实，这个项目主要是精确地扫描并记录寺庙的细节，然后，记录下来的寺庙建筑细节可以用来打造一个数字展览空间，该空间最迟将于明年十月向公众开放。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "grammar-ls-1",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+          "sourceText": "Recognized as one of the __59__ (exist) largest and best-preserved Buddhist sites in history, Dafo Temple, __60__ buildings, sculptures and murals, due to __61__ (they) advanced age, have suffered varying degrees of damage, is also home to over 10,000 valuable cultural relics.",
+          "displayText": "Recognized as one of the existing largest and best-preserved Buddhist sites in history, Dafo Temple, whose buildings, sculptures and murals, due to their advanced age, have suffered varying degrees of damage, is also home to over 10,000 valuable cultural relics.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:59",
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:60",
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:61"
+          ],
+          "translationZh": "大佛寺被公认为历史上现存规模最大、保存最完好的佛教遗址之一，寺内的建筑、雕塑和壁画因年代久远而遭受了不同程度的损坏，寺内还藏有一万多件珍贵文物。",
+          "analysisZh": "主干是 Dafo Temple is also home to over 10,000 valuable cultural relics（大佛寺还藏有一万多件珍贵文物）。句首的过去分词短语 Recognized as one of ... in history 说明大佛寺被公认为什么，逻辑主语就是大佛寺。主语后面两个逗号之间是 whose 引导的非限制性定语从句：从句主语是并列的 buildings, sculptures and murals，谓语是 have suffered varying degrees of damage，中间插入的 due to their advanced age 说明受损的原因。读的时候跳过这个从句，才能把主语 Dafo Temple 和谓语 is 接上。",
+          "underlineRanges": [
+            {
+              "start": 88,
+              "end": 99,
+              "quote": "Dafo Temple"
+            },
+            {
+              "start": 168,
+              "end": 181,
+              "quote": "have suffered"
+            },
+            {
+              "start": 209,
+              "end": 224,
+              "quote": "is also home to"
+            }
+          ]
+        },
+        {
+          "sentenceId": "grammar-ls-2",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+          "sourceText": "Actually, it’s mainly about __63__ (precise) scanning and recording the details of the temple and then the details __64__ (record) about the temple’s architecture can be used to build a __65__ (digit) exhibition space, which will be open to the public next October at the latest.",
+          "displayText": "Actually, it’s mainly about precisely scanning and recording the details of the temple and then the details recorded about the temple’s architecture can be used to build a digital exhibition space, which will be open to the public next October at the latest.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:63",
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:64",
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:65"
+          ],
+          "translationZh": "其实，这个项目主要是精确地扫描并记录寺庙的细节，然后，记录下来的寺庙建筑细节可以用来打造一个数字展览空间，该空间最迟将于明年十月向公众开放。",
+          "analysisZh": "全句由 and then 连接两个分句。前一分句主干是 it’s mainly about ...，it 指前句的项目，about 后接并列的动名词 scanning and recording，共用宾语 the details of the temple。后一分句主干是 the details can be used to build a digital exhibition space（细节可以用来打造数字展览空间），recorded about the temple’s architecture 是修饰 the details 的后置定语；句末 which 引导非限制性定语从句，修饰 exhibition space，说明它何时开放。",
+          "underlineRanges": [
+            {
+              "start": 10,
+              "end": 27,
+              "quote": "it’s mainly about"
+            },
+            {
+              "start": 87,
+              "end": 95,
+              "quote": "and then"
+            },
+            {
+              "start": 149,
+              "end": 169,
+              "quote": "can be used to build"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src:grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr:grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr:grammar:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 75,
+              "quote": "大佛寺以拥有亚洲最大的卧佛像而闻名。这尊佛像长约 35 米，是用黏土在木质骨架上塑成的。陈列这尊佛像的大殿里还展出着清代的壁画，讲述着丝绸之路的故事。"
+            },
+            {
+              "paragraphId": "tr:grammar:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2"
+              ],
+              "start": 76,
+              "end": 245,
+              "quote": "大佛寺被公认为历史上现存规模最大、保存最完好的佛教遗址之一，寺内的建筑、雕塑和壁画因年代久远而遭受了不同程度的损坏，寺内还藏有一万多件珍贵文物。目前，一个将寺内不可移动文物数字化的项目正在规划之中。其实，这个项目主要是精确地扫描并记录寺庙的细节，然后，记录下来的寺庙建筑细节可以用来打造一个数字展览空间，该空间最迟将于明年十月向公众开放。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done:grammar:1",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+            "text": "The Dafo Temple is well-known for housing Asia’s largest reclining（侧卧）Buddha statue. Measuring some 35 meters long, the statue is made of clay on a wooden frame. Also on show in the hall displaying the statue are murals（壁画）dating from the Qing Dynasty which tell stories of the Silk Road."
+          },
+          {
+            "textId": "done:grammar:2",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+            "text": "Recognized as one of the existing largest and best-preserved Buddhist sites in history, Dafo Temple, whose buildings, sculptures and murals, due to their advanced age, have suffered varying degrees of damage, is also home to over 10,000 valuable cultural relics. At present, a project involving digitizing the temple’s immovable cultural relics is being planned. Actually, it’s mainly about precisely scanning and recording the details of the temple and then the details recorded about the temple’s architecture can be used to build a digital exhibition space, which will be open to the public next October at the latest."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+                "start": 123,
+                "end": 133,
+                "quote": "the statue"
+              },
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+                "start": 134,
+                "end": 141,
+                "quote": "is made"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:1",
+                "start": 18,
+                "end": 22,
+                "quote": "这尊佛像"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+                "start": 134,
+                "end": 141,
+                "quote": "is made"
+              },
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+                "start": 149,
+                "end": 153,
+                "quote": "clay"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:1",
+                "start": 40,
+                "end": 42,
+                "quote": "塑成"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+                "start": 269,
+                "end": 273,
+                "quote": "tell"
+              },
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+                "start": 224,
+                "end": 230,
+                "quote": "murals"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:1",
+                "start": 64,
+                "end": 67,
+                "quote": "讲述着"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 40,
+                "end": 81,
+                "quote": "largest and best-preserved Buddhist sites"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 12,
+                "end": 27,
+                "quote": "规模最大、保存最完好的佛教遗址"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 94,
+                "end": 105,
+                "quote": "Dafo Temple"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 0,
+                "end": 3,
+                "quote": "大佛寺"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 114,
+                "end": 146,
+                "quote": "buildings, sculptures and murals"
+              },
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 169,
+                "end": 181,
+                "quote": "advanced age"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 42,
+                "end": 46,
+                "quote": "年代久远"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 278,
+                "end": 288,
+                "quote": "At present"
+              },
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 290,
+                "end": 299,
+                "quote": "a project"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 72,
+                "end": 74,
+                "quote": "目前"
+              },
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 75,
+                "end": 92,
+                "quote": "一个将寺内不可移动文物数字化的项目"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 420,
+                "end": 442,
+                "quote": "scanning and recording"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 112,
+                "end": 117,
+                "quote": "扫描并记录"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 478,
+                "end": 489,
+                "quote": "the details"
+              },
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 538,
+                "end": 549,
+                "quote": "can be used"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 131,
+                "end": 137,
+                "quote": "寺庙建筑细节"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:grammar",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 576,
+                "end": 592,
+                "quote": "exhibition space"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 147,
+                "end": 151,
+                "quote": "展览空间"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:56"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:56",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:1",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+                "start": 85,
+                "end": 94,
+                "quote": "Measuring"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:1",
+                "start": 22,
+                "end": 24,
+                "quote": "长约"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:57"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:57",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:1",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+                "start": 135,
+                "end": 137,
+                "quote": "of"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:1",
+                "start": 31,
+                "end": 34,
+                "quote": "用黏土"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:58"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:58",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:1",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+                "start": 263,
+                "end": 270,
+                "quote": "stories"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:1",
+                "start": 72,
+                "end": 74,
+                "quote": "故事"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:59"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:59",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 25,
+                "end": 33,
+                "quote": "existing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 10,
+                "end": 12,
+                "quote": "现存"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:60"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:60",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 101,
+                "end": 106,
+                "quote": "whose"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 30,
+                "end": 41,
+                "quote": "寺内的建筑、雕塑和壁画"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:61"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:61",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 148,
+                "end": 153,
+                "quote": "their"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 42,
+                "end": 44,
+                "quote": "年代"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:62"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:62",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 345,
+                "end": 361,
+                "quote": "is being planned"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 92,
+                "end": 98,
+                "quote": "正在规划之中"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:63"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:63",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 391,
+                "end": 400,
+                "quote": "precisely"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 109,
+                "end": 112,
+                "quote": "精确地"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:64"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:64",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 471,
+                "end": 479,
+                "quote": "recorded"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 126,
+                "end": 131,
+                "quote": "记录下来的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:65"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:65",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 535,
+                "end": 542,
+                "quote": "digital"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 145,
+                "end": 147,
+                "quote": "数字"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-grammar-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:59",
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:60",
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:61"
+            ],
+            "selectedSentenceId": "grammar-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 0,
+                "end": 262,
+                "quote": "Recognized as one of the existing largest and best-preserved Buddhist sites in history, Dafo Temple, whose buildings, sculptures and murals, due to their advanced age, have suffered varying degrees of damage, is also home to over 10,000 valuable cultural relics."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 0,
+                "end": 72,
+                "quote": "大佛寺被公认为历史上现存规模最大、保存最完好的佛教遗址之一，寺内的建筑、雕塑和壁画因年代久远而遭受了不同程度的损坏，寺内还藏有一万多件珍贵文物。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-grammar-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:63",
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:64",
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:65"
+            ],
+            "selectedSentenceId": "grammar-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done:grammar:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:2",
+                "start": 363,
+                "end": 621,
+                "quote": "Actually, it’s mainly about precisely scanning and recording the details of the temple and then the details recorded about the temple’s architecture can be used to build a digital exhibition space, which will be open to the public next October at the latest."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:grammar",
+                "paragraphId": "tr:grammar:2",
+                "start": 99,
+                "end": 169,
+                "quote": "其实，这个项目主要是精确地扫描并记录寺庙的细节，然后，记录下来的寺庙建筑细节可以用来打造一个数字展览空间，该空间最迟将于明年十月向公众开放。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:56": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "measure",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "Measuring",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-active",
+        "features": []
+      },
+      "reason": "这句的谓语是后面的「被制成」（is made），空格所在的短语不是谓语，作状语，补充说明主语「佛像」（the statue）的尺寸。佛像自身“长约 35 米”（measure … long），是主动关系，用现在分词；位于句首，首字母大写（Measuring）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "the statue",
+          "signalSide": "passage",
+          "relation": "逗号后的主语佛像就是“长约 35 米”的逻辑主语，二者是主动关系。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "is made",
+          "signalSide": "passage",
+          "relation": "句子已有谓语，句首空格只能用非谓语。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:57": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:57",
+      "blankNo": 57,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "of",
+      "role": null,
+      "similarityProfile": {
+        "route": "fixed-collocation",
+        "features": []
+      },
+      "reason": "空格要把材料「黏土」（clay）接到「被制成」（is made）上，说明佛像是用什么做的。黏土塑在木架上，做成后仍看得出原材料，用介词（of）。",
+      "evidence": [
+        {
+          "type": "collocation",
+          "signalText": "is made",
+          "signalSide": "passage",
+          "relation": "被制成后面接材料，看得出原材料时用介词（of）。"
+        },
+        {
+          "type": "governing-word",
+          "signalText": "clay",
+          "signalSide": "passage",
+          "relation": "黏土是制作佛像的材料，作介词的宾语。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:58": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "story",
+      "facetKey": "grammar-fill.given.noun.number",
+      "answer": "stories",
+      "role": null,
+      "similarityProfile": {
+        "route": "contextual-multiple-generic",
+        "features": []
+      },
+      "reason": "空格作「讲述」（tell）的宾语。故事（story）是可数名词，前面没有冠词或其他限定词，讲述的又是多幅壁画（murals）里的丝路故事，要用复数（stories）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "tell",
+          "signalSide": "passage",
+          "relation": "讲述后面接名词作宾语。"
+        },
+        {
+          "type": "antecedent",
+          "signalText": "murals",
+          "signalSide": "passage",
+          "relation": "讲故事的是多幅壁画，故事不止一个。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:59": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:59",
+      "blankNo": 59,
+      "blankType": "given",
+      "hint": "exist",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "existing",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "preposed",
+          "active-relation"
+        ]
+      },
+      "reason": "空格放在名词短语「规模最大、保存最完好的佛教遗址」（largest and best-preserved Buddhist sites）前作定语，说明是哪些遗址。存在（exist）是不及物动词，没有被动，表示“现存的”用现在分词（existing）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "largest and best-preserved Buddhist sites",
+          "signalSide": "passage",
+          "relation": "空格修饰这组名词短语，说明是现存的遗址。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:60": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:60",
+      "blankNo": 60,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+      "answer": "whose",
+      "role": null,
+      "similarityProfile": {
+        "route": "missing-possessive",
+        "features": [
+          "thing",
+          "non-restrictive"
+        ]
+      },
+      "reason": "空格引导插在主语和谓语之间的非限制性定语从句，修饰先行词「大佛寺」（Dafo Temple）；主句谓语是后面的「是……的所在地」（is also home to）。从句主干是「建筑、雕塑和壁画遭受了损坏」（buildings, sculptures and murals … have suffered），这些建筑属于大佛寺，空格在名词前表示“它的”，用关系词（whose）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "Dafo Temple",
+          "signalSide": "passage",
+          "relation": "先行词是大佛寺，后面的建筑、雕塑和壁画都属于它。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "have suffered varying degrees of damage",
+          "signalSide": "passage",
+          "relation": "从句的主语和谓语都在，缺的是修饰主语的“它的”。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:61": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "they",
+      "facetKey": "grammar-fill.given.pronoun",
+      "answer": "their",
+      "role": null,
+      "similarityProfile": {
+        "route": "possessive-determiner",
+        "features": []
+      },
+      "reason": "空格放在名词「年代」（advanced age）前作限定词，说的是前面建筑、雕塑和壁画（buildings, sculptures and murals）的年代。所指是复数，要用形容词性物主代词（their）。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "buildings, sculptures and murals",
+          "signalSide": "passage",
+          "relation": "所指的是这三样复数事物。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "advanced age",
+          "signalSide": "passage",
+          "relation": "名词前要用物主代词表示“它们的”。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:62": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "plan",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "is being planned",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-progressive-current-action",
+        "features": []
+      },
+      "reason": "空格作主语「一个项目」（a project）的谓语；中间的（involving … relics）只修饰项目，不影响主谓一致。目前（At present）说明规划正在进行，项目是“被规划”的，用现在进行时的被动语态，主语单数，填（is being planned）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "a project",
+          "signalSide": "passage",
+          "relation": "主语是单数的项目，它被规划，用单数助动词（is）和被动语态。"
+        },
+        {
+          "type": "time-marker",
+          "signalText": "At present",
+          "signalSide": "passage",
+          "relation": "目前表示此刻正在进行，用现在进行时。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:63": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:63",
+      "blankNo": 63,
+      "blankType": "given",
+      "hint": "precise",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+      "answer": "precisely",
+      "role": null,
+      "similarityProfile": {
+        "route": "modify-non-finite",
+        "features": []
+      },
+      "reason": "空格修饰动名词「扫描和记录」（scanning and recording），说明扫描、记录得怎样，修饰动作要用副词，精确的（precise）变为（precisely）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "scanning and recording",
+          "signalSide": "passage",
+          "relation": "被修饰的是两个动名词，表示动作的方式要用副词。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:64": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "record",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "recorded",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "这一分句的谓语是「可以被用来」（can be used），空格作后置定语，修饰「细节」（the details），可还原成定语从句（the details that are recorded about …）。细节是“被记录下来的”，用过去分词（recorded）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "the details",
+          "signalSide": "passage",
+          "relation": "被修饰的是细节，细节是被记录的。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "can be used",
+          "signalSide": "passage",
+          "relation": "分句已有谓语，空格只能用非谓语。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:65": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "digit",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "answer": "digital",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格放在冠词（a）和名词短语「展览空间」（exhibition space）之间作定语，要用形容词，数字（digit）变为形容词（digital），意思是“数字的”。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "exhibition space",
+          "signalSide": "passage",
+          "relation": "修饰名词短语要用形容词。"
+        }
+      ]
+    }
+  }
+}

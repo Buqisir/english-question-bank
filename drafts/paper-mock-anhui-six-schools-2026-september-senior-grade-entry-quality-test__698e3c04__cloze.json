@@ -1,0 +1,1866 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze": {
+      "overview": "作者原以为几分钟就能弄走天窗上的大黄蜂，结果折腾一小时才明白爷爷“凡事都不容易”的话；由此谈到人常低估时间和代价，接受不易、做好准备又不苛责自己，生活会显得好应对一些。",
+      "fullTranslationZh": "几周前，爷爷给我讲他最爱说的一句话：“凡事都不容易。”第二天，我正想把当天的活儿干完，碰巧看到天窗上有一只大黄蜂。天窗特别高，但我以为把蜜蜂弄走最多只要五分钟。然而一个小时过去了，蜜蜂还待在那里。\n唯一的变化是客厅一片狼藉，而我因为一直抬头望着阳光而头晕眼花。我没想到会在一只小虫子身上浪费一个小时，但正是这样，我明白了爷爷那句话的意思。\n我们容易低估的不只是时间。我们也不会把意外的代价考虑进去。我们常常设想哪些事会对我们有利，却很少想到所有可能影响我们的不利因素。然而，重要的是要记住，你的一天、一周或一年都可能不按计划进行，这完全正常。感到吃力是完全可以接受的——哪怕是在一件你原以为很简单的事情上——因为这本就是生活的一部分。\n如果你能接受凡事都不会容易，生活也许会显得稍微好应对一些。上初中时，我以为高中可能会轻松些，因为我可以选自己想上的课。上高中时，我以为大学可能会轻松些，因为我可以有一份适合自己的课表。可每一次我都失望了。接受了学业不会轻松之后，我发现自己有了更积极的心态，成绩也提高了。\n当然，应该做好准备，把时间或花费考虑进去。这样做只会帮你更好地实现目标。不过，当有事情挡住我们的路时，我们没必要过分自责。也许我们看不到一只蜜蜂正朝我们飞来，但我们总可以多给自己一些时间去捉住它。",
+      "mainLine": {
+        "theme": {
+          "text": "接受凡事都不会容易（nothing will ever be easy），生活会显得好应对一些。",
+          "quote": "nothing will ever be easy"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:1",
+            "text": "爷爷说凡事不易；作者以为几分钟就能弄走蜜蜂，一小时后它还在。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:2",
+            "text": "白忙一小时还头晕眼花，作者才明白爷爷那句话。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+            "text": "由此说开：人常低估时间和代价，觉得吃力是正常的。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+            "text": "接受不易会稍好应对；作者升学屡屡失望，接受后心态成绩变好。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:5",
+            "text": "当然要为时间和花费做好准备，这有助于实现目标。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:6",
+            "text": "续上句；遇到阻碍不必自责，给自己留出时间就能应对。"
+          }
+        ],
+        "emotion": "轻松自信→受挫头晕→恍然明白→坦然接受"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "cloze-ls-1",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:1",
+          "sourceText": "The skylight was particularly high up, but I thought __41__ the bee would take no more than five minutes.",
+          "displayText": "The skylight was particularly high up, but I thought removing the bee would take no more than five minutes.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:41"
+          ],
+          "translationZh": "天窗特别高，但我以为把蜜蜂弄走最多只要五分钟。",
+          "analysisZh": "全句由 but 连接两个分句：前一句主干是 The skylight was particularly high up（天窗特别高）；后一句主干是 I thought，后面接省略了 that 的宾语从句。从句的主语是动名词短语 removing the bee（把蜜蜂弄走），谓语是 would take，宾语 no more than five minutes 表示“最多五分钟”。but 前后形成反差：天窗明明很高，作者却以为很快就能弄走蜜蜂。",
+          "underlineRanges": [
+            {
+              "start": 39,
+              "end": 52,
+              "quote": "but I thought"
+            },
+            {
+              "start": 53,
+              "end": 69,
+              "quote": "removing the bee"
+            },
+            {
+              "start": 70,
+              "end": 80,
+              "quote": "would take"
+            }
+          ]
+        },
+        {
+          "sentenceId": "cloze-ls-2",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+          "sourceText": "After accepting that school wouldn’t be easy, I found myself __52__ a more positive attitude and improved results.",
+          "displayText": "After accepting that school wouldn’t be easy, I found myself with a more positive attitude and improved results.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:52"
+          ],
+          "translationZh": "接受了学业不会轻松之后，我发现自己有了更积极的心态，成绩也提高了。",
+          "analysisZh": "主干是 I found myself（我发现自己），myself 是 found 的宾语，后面的介词短语 with a more positive attitude and improved results 补充说明“我”具有什么，作宾语补足语；with 后接两个并列宾语 a more positive attitude 和 improved results。句首 After accepting that ... 是介词 after 加动名词短语，作时间状语，accepting 后面又带一个 that 引导的宾语从句 school wouldn’t be easy。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 15,
+              "quote": "After accepting"
+            },
+            {
+              "start": 46,
+              "end": 60,
+              "quote": "I found myself"
+            },
+            {
+              "start": 66,
+              "end": 111,
+              "quote": "a more positive attitude and improved results"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src:cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr:cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:1"
+              ],
+              "start": 0,
+              "end": 98,
+              "quote": "几周前，爷爷给我讲他最爱说的一句话：“凡事都不容易。”第二天，我正想把当天的活儿干完，碰巧看到天窗上有一只大黄蜂。天窗特别高，但我以为把蜜蜂弄走最多只要五分钟。然而一个小时过去了，蜜蜂还待在那里。"
+            },
+            {
+              "paragraphId": "tr:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:2"
+              ],
+              "start": 99,
+              "end": 169,
+              "quote": "唯一的变化是客厅一片狼藉，而我因为一直抬头望着阳光而头晕眼花。我没想到会在一只小虫子身上浪费一个小时，但正是这样，我明白了爷爷那句话的意思。"
+            },
+            {
+              "paragraphId": "tr:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3"
+              ],
+              "start": 170,
+              "end": 317,
+              "quote": "我们容易低估的不只是时间。我们也不会把意外的代价考虑进去。我们常常设想哪些事会对我们有利，却很少想到所有可能影响我们的不利因素。然而，重要的是要记住，你的一天、一周或一年都可能不按计划进行，这完全正常。感到吃力是完全可以接受的——哪怕是在一件你原以为很简单的事情上——因为这本就是生活的一部分。"
+            },
+            {
+              "paragraphId": "tr:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4"
+              ],
+              "start": 318,
+              "end": 453,
+              "quote": "如果你能接受凡事都不会容易，生活也许会显得稍微好应对一些。上初中时，我以为高中可能会轻松些，因为我可以选自己想上的课。上高中时，我以为大学可能会轻松些，因为我可以有一份适合自己的课表。可每一次我都失望了。接受了学业不会轻松之后，我发现自己有了更积极的心态，成绩也提高了。"
+            },
+            {
+              "paragraphId": "tr:cloze:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:5",
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:6"
+              ],
+              "start": 454,
+              "end": 552,
+              "quote": "当然，应该做好准备，把时间或花费考虑进去。这样做只会帮你更好地实现目标。不过，当有事情挡住我们的路时，我们没必要过分自责。也许我们看不到一只蜜蜂正朝我们飞来，但我们总可以多给自己一些时间去捉住它。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done:cloze:1",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:1",
+            "text": "A couple of weeks ago, my grandfather was explaining his favorite expression, “Nothing is ever easy.” The following day, as I tried to complete my day’s work, I happened to notice a bumblebee(大黄蜂) on the skylight(天窗). The skylight was particularly high up, but I thought removing the bee would take no more than five minutes. However, an hour later, the bee still remained."
+          },
+          {
+            "textId": "done:cloze:2",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:2",
+            "text": "All that had changed was that the living room was a mess and that I was dizzy from looking up into the sunlight. I did not expect to waste an hour on a tiny insect, but by doing so, I understood what my grandfather meant."
+          },
+          {
+            "textId": "done:cloze:3",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+            "text": "It is not only time that we tend to underestimate. We don’t take account of unexpected costs, either. We often imagine what can work in our favor, but we seldom think of all the negative things that could affect us. However, it is important to remember that your day or week or year might not go as planned, and that is completely normal. It is perfectly acceptable to feel challenged – even at a task you thought was simple— because that is part of life."
+          },
+          {
+            "textId": "done:cloze:4",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+            "text": "If you can accept that nothing will ever be easy, then life might seem slightly more manageable. In middle school, I thought high school might be easier because I could choose the classes I wanted to take. In high school, I thought college might be easier because I could have a schedule, suitable for myself. Yet I was disappointed each time. After accepting that school wouldn’t be easy, I found myself with a more positive attitude and improved results."
+          },
+          {
+            "textId": "done:cloze:5",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:5",
+            "text": "Of course, there should be preparations made to take account of time or expenses. Doing so can only help you"
+          },
+          {
+            "textId": "done:cloze:6",
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:6",
+            "text": "achieve your goals in a better way. However, there is no need to beat ourselves up（过分自责）when something stands in our path. Maybe we cannot see a bee coming our way, but we can always give ourselves the extra time to catch it."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:1",
+                "start": 297,
+                "end": 322,
+                "quote": "no more than five minutes"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:1",
+                "start": 72,
+                "end": 79,
+                "quote": "最多只要五分钟"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:1",
+                "start": 324,
+                "end": 361,
+                "quote": "However, an hour later, the bee still"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:1",
+                "start": 80,
+                "end": 89,
+                "quote": "然而一个小时过去了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:1",
+                "start": 235,
+                "end": 255,
+                "quote": "particularly high up"
+              },
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:2",
+                "start": 90,
+                "end": 107,
+                "quote": "into the sunlight"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:1",
+                "start": 57,
+                "end": 62,
+                "quote": "天窗特别高"
+              },
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:2",
+                "start": 23,
+                "end": 25,
+                "quote": "阳光"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:2",
+                "start": 129,
+                "end": 142,
+                "quote": "waste an hour"
+              },
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+                "start": 47,
+                "end": 85,
+                "quote": "don’t take account of unexpected costs"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:2",
+                "start": 44,
+                "end": 50,
+                "quote": "浪费一个小时"
+              },
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:3",
+                "start": 16,
+                "end": 28,
+                "quote": "不会把意外的代价考虑进去"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+                "start": 165,
+                "end": 180,
+                "quote": "negative things"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:3",
+                "start": 59,
+                "end": 63,
+                "quote": "不利因素"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+                "start": 307,
+                "end": 324,
+                "quote": "completely normal"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:3",
+                "start": 95,
+                "end": 100,
+                "quote": "这完全正常"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+                "start": 416,
+                "end": 436,
+                "quote": "that is part of life"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:3",
+                "start": 136,
+                "end": 146,
+                "quote": "这本就是生活的一部分"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 78,
+                "end": 93,
+                "quote": "more manageable"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 23,
+                "end": 28,
+                "quote": "好应对一些"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 185,
+                "end": 201,
+                "quote": "I wanted to take"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 52,
+                "end": 57,
+                "quote": "自己想上的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 293,
+                "end": 303,
+                "quote": "for myself"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 86,
+                "end": 91,
+                "quote": "自己的课表"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 305,
+                "end": 314,
+                "quote": "Yet I was"
+              },
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 322,
+                "end": 331,
+                "quote": "each time"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 92,
+                "end": 98,
+                "quote": "可每一次我都"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 379,
+                "end": 393,
+                "quote": "I found myself"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 114,
+                "end": 119,
+                "quote": "我发现自己"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+                "start": 69,
+                "end": 85,
+                "quote": "unexpected costs"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:3",
+                "start": 19,
+                "end": 24,
+                "quote": "意外的代价"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:6",
+                "start": 7,
+                "end": 17,
+                "quote": "your goals"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:5",
+                "start": 33,
+                "end": 35,
+                "quote": "目标"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:cloze",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:6",
+                "start": 102,
+                "end": 115,
+                "quote": "stands in our"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:5",
+                "start": 43,
+                "end": 45,
+                "quote": "挡住"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:41"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:41",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:1",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:1",
+                "start": 271,
+                "end": 279,
+                "quote": "removing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:1",
+                "start": 70,
+                "end": 72,
+                "quote": "弄走"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:42"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:42",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:1",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:1",
+                "start": 364,
+                "end": 372,
+                "quote": "remained"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:1",
+                "start": 93,
+                "end": 97,
+                "quote": "待在那里"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:43"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:43",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:2",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:2",
+                "start": 83,
+                "end": 93,
+                "quote": "looking up"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:2",
+                "start": 19,
+                "end": 23,
+                "quote": "抬头望着"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:44"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:44",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:3",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+                "start": 36,
+                "end": 49,
+                "quote": "underestimate"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:3",
+                "start": 4,
+                "end": 6,
+                "quote": "低估"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:45"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:45",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:3",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+                "start": 133,
+                "end": 145,
+                "quote": "in our favor"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:3",
+                "start": 39,
+                "end": 44,
+                "quote": "对我们有利"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:46"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:46",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:3",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+                "start": 355,
+                "end": 365,
+                "quote": "acceptable"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:3",
+                "start": 108,
+                "end": 112,
+                "quote": "可以接受"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:47"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:47",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:3",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:3",
+                "start": 426,
+                "end": 433,
+                "quote": "because"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:3",
+                "start": 134,
+                "end": 136,
+                "quote": "因为"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:48"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:48",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:4",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 71,
+                "end": 79,
+                "quote": "slightly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 21,
+                "end": 23,
+                "quote": "稍微"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:49"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:49",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:4",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 180,
+                "end": 187,
+                "quote": "classes"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 57,
+                "end": 58,
+                "quote": "课"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:50"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:50",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:4",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 289,
+                "end": 297,
+                "quote": "suitable"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 84,
+                "end": 88,
+                "quote": "适合自己"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:51"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:51",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:4",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 320,
+                "end": 332,
+                "quote": "disappointed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 98,
+                "end": 100,
+                "quote": "失望"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:52"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:52",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:4",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 405,
+                "end": 409,
+                "quote": "with"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 119,
+                "end": 121,
+                "quote": "有了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:53"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:53",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:5",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:5",
+                "start": 72,
+                "end": 80,
+                "quote": "expenses"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:5",
+                "start": 14,
+                "end": 16,
+                "quote": "花费"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:54"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:54",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:6",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:6",
+                "start": 0,
+                "end": 7,
+                "quote": "achieve"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:5",
+                "start": 31,
+                "end": 33,
+                "quote": "实现"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:55"
+            ],
+            "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:55",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:6",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:6",
+                "start": 117,
+                "end": 121,
+                "quote": "path"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:5",
+                "start": 48,
+                "end": 49,
+                "quote": "路"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-cloze-ls-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:41"
+            ],
+            "selectedSentenceId": "cloze-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:1",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:1",
+                "start": 218,
+                "end": 325,
+                "quote": "The skylight was particularly high up, but I thought removing the bee would take no more than five minutes."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:1",
+                "start": 57,
+                "end": 80,
+                "quote": "天窗特别高，但我以为把蜜蜂弄走最多只要五分钟。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-cloze-ls-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:52"
+            ],
+            "selectedSentenceId": "cloze-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done:cloze:4",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:cloze:4",
+                "start": 344,
+                "end": 456,
+                "quote": "After accepting that school wouldn’t be easy, I found myself with a more positive attitude and improved results."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:cloze",
+                "paragraphId": "tr:cloze:4",
+                "start": 102,
+                "end": 135,
+                "quote": "接受了学业不会轻松之后，我发现自己有了更积极的心态，成绩也提高了。"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "轻松自信→受挫头晕→恍然明白→坦然接受"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:41": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:41",
+      "blankNo": 41,
+      "pos": "verb",
+      "role": "main",
+      "context": "作者以为对付天窗上的蜜蜂只要几分钟，这里要的是把蜜蜂弄走的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "空格带宾语蜜蜂（the bee），又说最多五分钟（no more than five minutes），作者打算做的是把它弄走。",
+        "quotes": [
+          "the bee",
+          "no more than five minutes"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "移走",
+        "meaning": "把蜜蜂弄出去",
+        "reason": "作者以为对付天窗上的蜜蜂只要几分钟，这里要的是把蜜蜂弄走的动作。动词看搭配：空格带宾语蜜蜂（the bee），又说最多五分钟（no more than five minutes），作者打算做的是把它弄走。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "flying",
+          "meaning": "放飞；蜜蜂本来就停在天窗上（on the skylight），作者要做的是把它弄走，谈不上放飞它。",
+          "quote": "on the skylight"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "attracting",
+          "meaning": "吸引；蜜蜂已经停在天窗上（on the skylight），不必再把它引来，作者想的是让它离开。",
+          "quote": "on the skylight"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "running",
+          "meaning": "奔跑、经营；放进去成了经营蜜蜂，而作者面对的是停在天窗上（on the skylight）的一只蜜蜂。",
+          "quote": "on the skylight"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "the bee",
+          "signalSide": "context-after",
+          "targetText": "removing the bee",
+          "relation": "动名词后面接宾语蜜蜂，表示把它从天窗上弄走。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "no more than five minutes",
+          "signalSide": "context-after",
+          "relation": "作者以为这件事最多五分钟就能做完，后文却花了一小时。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:42": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:42",
+      "blankNo": 42,
+      "pos": "verb",
+      "role": "main",
+      "context": "一小时过去，蜜蜂依旧没离开，作者的预想落空，这是故事的转折。",
+      "find": {
+        "check": "collocation",
+        "text": "转折（However, an hour later）加仍然（still），说明情况没变，下段又说唯一变了的只是客厅乱了（All that had changed）。",
+        "quotes": [
+          "However, an hour later",
+          "still",
+          "All that had changed"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "留下",
+        "meaning": "仍待在天窗上",
+        "reason": "一小时过去，蜜蜂依旧没离开，作者的预想落空，这是故事的转折。动词看搭配：转折（However, an hour later）加仍然（still），说明情况没变，下段又说唯一变了的只是客厅乱了（All that had changed）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "slept",
+          "meaning": "睡觉；转折句（However, an hour later）要说的是蜜蜂还没被弄走，跟它睡没睡无关。",
+          "quote": "However, an hour later"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "flowed",
+          "meaning": "流动；用于液体或人流，主语是一只蜜蜂（the bee still），搭配不上。",
+          "quote": "the bee still"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "came",
+          "meaning": "到来；蜜蜂一开始就停在天窗上（on the skylight），一小时后再说它来了，前后矛盾。",
+          "quote": "on the skylight"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "still",
+          "signalSide": "context-before",
+          "targetText": "the bee still remained",
+          "relation": "仍然后面接表示保持原状的动词，说明蜜蜂还没离开。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "All that had changed",
+          "signalSide": "context-after",
+          "relation": "下段说唯一变化是客厅乱了，反过来印证蜜蜂还在原处。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:43": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:43",
+      "blankNo": 43,
+      "pos": "phrase",
+      "role": "detail",
+      "context": "作者头晕是因为一直朝高处的天窗望着阳光，要表示抬头看。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "天窗特别高（particularly high up），眩晕又来自对着阳光（into the sunlight），只能是一直抬头往上看。",
+        "quotes": [
+          "particularly high up",
+          "into the sunlight"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "抬头看",
+        "reason": "作者头晕是因为一直朝高处的天窗望着阳光，要表示抬头看。词组看语境义：天窗特别高（particularly high up），眩晕又来自对着阳光（into the sunlight），只能是一直抬头往上看。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "jumping up",
+          "meaning": "跳起来；晃眼的是阳光（into the sunlight），盯着看才会头晕，跳本身与阳光无关。",
+          "quote": "into the sunlight"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "reflecting back",
+          "meaning": "反射回去；这是光被镜面弹回，头晕的是作者本人（I was dizzy），人不会反射阳光。",
+          "quote": "I was dizzy"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "tracking back",
+          "meaning": "往回追踪；作者一直对着天窗和阳光（into the sunlight）看蜜蜂，不是循着来路往回找。",
+          "quote": "into the sunlight"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "into the sunlight",
+          "signalSide": "context-after",
+          "targetText": "looking up into the sunlight",
+          "relation": "抬头看向阳光，所以晃得头晕。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "up",
+          "signalSide": "option",
+          "targetText": "looking up",
+          "relation": "小品词（up）定下向上的方向，对着高处的天窗。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:44": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:44",
+      "blankNo": 44,
+      "pos": "verb",
+      "role": "main",
+      "context": "作者由蜜蜂一事概括出第一层道理：人们常把做事要花的时间估计得太少。",
+      "find": {
+        "check": "echo",
+        "text": "前文以为五分钟、实际白花了一小时（waste an hour），后句又说也不把意外代价算进去（don’t take account of），可见是低估。",
+        "quotes": [
+          "waste an hour",
+          "don’t take account of"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "低估",
+        "reason": "作者由蜜蜂一事概括出第一层道理：人们常把做事要花的时间估计得太少。动词看复现：前文以为五分钟、实际白花了一小时（waste an hour），后句又说也不把意外代价算进去（don’t take account of），可见是低估。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "undergo",
+          "meaning": "经历；时间不是要经受的事，后句并列说不把代价算进去（take account of），两句讲的都是估计不足。",
+          "quote": "take account of"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "undertake",
+          "meaning": "承担、着手做；宾语是时间（not only time），时间谈不上着手去做，后句讲的是没把意外代价算进去。",
+          "quote": "not only time"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "understand",
+          "meaning": "理解；作者恰恰没算准时间，以为五分钟却白花一小时（waste an hour），说理解时间与此相反。",
+          "quote": "waste an hour"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "not only time",
+          "signalSide": "context-before",
+          "targetText": "underestimate time",
+          "relation": "动词的对象是时间，指把要花的时间估少了。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "take account of",
+          "signalSide": "context-after",
+          "relation": "后句用也（either）同向补充：也不把意外代价考虑进去，都是估计不足。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:45": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:45",
+      "blankNo": 45,
+      "pos": "phrase",
+      "role": "detail",
+      "context": "与后面想不到的负面情况相对，这里要的是对我们有利的情况。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "转折（but）后面说很少想到所有不利的事（negative things），空格要和它相反，即对我们有利。",
+        "quotes": [
+          "but",
+          "negative things"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "对我们有利",
+        "reason": "与后面想不到的负面情况相对，这里要的是对我们有利的情况。词组看语境义：转折（but）后面说很少想到所有不利的事（negative things），空格要和它相反，即对我们有利。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "in our opinion",
+          "meaning": "依我们看；这句是说设想哪些事会顺利，与后面的不利因素（negative things）相对，不是在表达看法。",
+          "quote": "negative things"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "in our honor",
+          "meaning": "为向我们致敬；与转折后面说的不利因素（negative things）构不成正反对照。",
+          "quote": "negative things"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "in our absence",
+          "meaning": "我们不在场时；作者说的是只盼好事（what can work）、少想坏事，跟在不在场无关。",
+          "quote": "what can work"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "what can work",
+          "signalSide": "context-before",
+          "targetText": "work in our favor",
+          "relation": "事情朝对我们有利的方向发展。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "negative things",
+          "signalSide": "context-after",
+          "relation": "不利的事与空格的有利情况正好相反。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:46": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:46",
+      "blankNo": 46,
+      "pos": "adjective",
+      "role": "main",
+      "context": "作者在这里给出态度：遇到困难感到吃力是正常的，要一个表示认可的正面词。",
+      "find": {
+        "check": "echo",
+        "text": "前句刚说计划落空完全正常（completely normal），本句完全（perfectly）与之呼应，感到吃力也是可以接受的。",
+        "quotes": [
+          "completely normal",
+          "perfectly"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "可接受的",
+        "reason": "作者在这里给出态度：遇到困难感到吃力是正常的，要一个表示认可的正面词。形容词看复现：前句刚说计划落空完全正常（completely normal），本句完全（perfectly）与之呼应，感到吃力也是可以接受的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "flexible",
+          "meaning": "灵活的；感到吃力谈不上灵活，前句的完全正常（completely normal）要的是对这种感受的认可。",
+          "quote": "completely normal"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "available",
+          "meaning": "可获得的；一种感受谈不上能否得到，前句的完全正常（completely normal）说的是可以接受。",
+          "quote": "completely normal"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "reliable",
+          "meaning": "可靠的；形容人或物值得信任，与感到吃力（feel challenged）搭不上。",
+          "quote": "feel challenged"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "to feel challenged",
+          "signalSide": "context-after",
+          "targetText": "acceptable to feel challenged",
+          "relation": "形式主语（It）指感到吃力这件事，空格是对它的评价。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "completely normal",
+          "signalSide": "context-before",
+          "relation": "前句说完全正常，本句同向说可以接受。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:47": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:47",
+      "blankNo": 47,
+      "pos": "other",
+      "role": "detail",
+      "context": "后半句说这本是生活的一部分，是在解释为什么感到吃力可以接受。",
+      "find": {
+        "check": "logic",
+        "text": "前面说感到吃力完全可以（perfectly），后面给出理由：这是生活的一部分（part of life），前后是因果。",
+        "quotes": [
+          "perfectly",
+          "part of life"
+        ],
+        "posLabel": "连词"
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "因为",
+        "reason": "后半句说这本是生活的一部分，是在解释为什么感到吃力可以接受。连词看逻辑：前面说感到吃力完全可以（perfectly），后面给出理由：这是生活的一部分（part of life），前后是因果。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "while",
+          "meaning": "然而、当……时；后半句（part of life）不是和前面对比，而是在说明原因。",
+          "quote": "part of life"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "if",
+          "meaning": "如果；这是生活的一部分（part of life）是作者肯定的事实，不是假设的条件。",
+          "quote": "part of life"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "unless",
+          "meaning": "除非；放进去成了不属于生活才可以接受，与作者肯定的（part of life）正好相反。",
+          "quote": "part of life"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "that is part of life",
+          "signalSide": "context-after",
+          "relation": "连词后接一个完整分句，说明感到吃力可以接受的原因。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:48": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:48",
+      "blankNo": 48,
+      "pos": "adverb",
+      "role": "detail",
+      "context": "要修饰比较级，说接受凡事不易后生活会好应对一些，程度要轻。",
+      "find": {
+        "check": "direction",
+        "text": "空格修饰比较级（more manageable），句中又用可能（might seem），作者语气留有余地，只说稍好一些。",
+        "quotes": [
+          "more manageable",
+          "might seem"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "稍微",
+        "reason": "要修饰比较级，说接受凡事不易后生活会好应对一些，程度要轻。副词看走向：空格修饰比较级（more manageable），句中又用可能（might seem），作者语气留有余地，只说稍好一些。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "extremely",
+          "meaning": "极其；一般修饰原级，不修饰比较级（more manageable），作者用可能（might seem）也不会说得这么满。",
+          "quote": "more manageable"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "mostly",
+          "meaning": "大部分、主要地；不用来修饰比较级（more manageable），说不出更好应对了多少。",
+          "quote": "more manageable"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "hardly",
+          "meaning": "几乎不；接受之后反而难应对，与后文心态和成绩都变好（improved results）相反。",
+          "quote": "improved results"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "more manageable",
+          "signalSide": "context-after",
+          "targetText": "slightly more manageable",
+          "relation": "程度副词修饰比较级，表示稍微更好应对。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adverb.affective-consistency"
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:49": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:49",
+      "blankNo": 49,
+      "pos": "noun",
+      "role": "detail",
+      "context": "这是高中能自己挑、要去上的东西，即课程。",
+      "find": {
+        "check": "collocation",
+        "text": "空格后有想上的（I wanted to take），能自己挑、能“上”的是课，话题又是升学后学业轻不轻松。",
+        "quotes": [
+          "I wanted to take"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "课",
+        "reason": "这是高中能自己挑、要去上的东西，即课程。名词看搭配：空格后有想上的（I wanted to take），能自己挑、能“上”的是课，话题又是升学后学业轻不轻松。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "books",
+          "meaning": "书；作者比较的是高中学业会不会更轻松（high school might be easier），能自选的是课程。",
+          "quote": "high school might be easier"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "pens",
+          "meaning": "笔；选什么笔与高中学业是否更轻松（high school might be easier）无关。",
+          "quote": "high school might be easier"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "photos",
+          "meaning": "照片；照片虽然也能说“拍”，但与学业是否更轻松（high school might be easier）无关。",
+          "quote": "high school might be easier"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "I wanted to take",
+          "signalSide": "context-after",
+          "targetText": "the classes I wanted to take",
+          "relation": "上课用动词（take），课程是可以自己挑着上的。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "high school",
+          "signalSide": "context-before",
+          "relation": "话题是升学和学业，四个词里只有课程属于这一话题。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:50": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:50",
+      "blankNo": 50,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "大学的好处是课表由自己安排，要表示课表适合自己。",
+      "find": {
+        "check": "collocation",
+        "text": "空格后接为自己（for myself），和课表（a schedule）一起说课表适合自己，这正是以为大学更轻松的理由。",
+        "quotes": [
+          "for myself",
+          "a schedule"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "合适的",
+        "reason": "大学的好处是课表由自己安排，要表示课表适合自己。形容词看搭配：空格后接为自己（for myself），和课表（a schedule）一起说课表适合自己，这正是以为大学更轻松的理由。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "tight",
+          "meaning": "紧凑的；课表排得紧不会让人以为大学更轻松（college might be easier）。",
+          "quote": "college might be easier"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "full",
+          "meaning": "满的；课表排满与以为大学更轻松（college might be easier）相反。",
+          "quote": "college might be easier"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "strict",
+          "meaning": "严格的；严格的课表让人更累，作者期待的是大学更轻松（college might be easier）。",
+          "quote": "college might be easier"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "for myself",
+          "signalSide": "context-after",
+          "targetText": "suitable for myself",
+          "relation": "适合自己，修饰前面的课表。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:51": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:51",
+      "blankNo": 51,
+      "pos": "adjective",
+      "role": "main",
+      "context": "每次以为升学后会轻松，结果都没有，作者的情绪落到低处。",
+      "find": {
+        "check": "affect",
+        "text": "转折（Yet I was）把前面两次以为会更容易（might be easier）翻过来，每一次（each time）都落空，要负面情绪。",
+        "quotes": [
+          "Yet I was",
+          "might be easier",
+          "each time"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "失望的",
+        "reason": "每次以为升学后会轻松，结果都没有，作者的情绪落到低处。形容词看情感：转折（Yet I was）把前面两次以为会更容易（might be easier）翻过来，每一次（each time）都落空，要负面情绪。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "thrilled",
+          "meaning": "非常激动的；转折（Yet I was）说明期待落空，不会激动。",
+          "quote": "Yet I was"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "frightened",
+          "meaning": "害怕的；落空的是对轻松的期待（might be easier），结果是失望，不是受惊。",
+          "quote": "might be easier"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "delighted",
+          "meaning": "高兴的；转折（Yet I was）之后要与前面的期待相反，说高兴就没有转折了。",
+          "quote": "Yet I was"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "affective-cue",
+          "signalText": "Yet",
+          "signalSide": "context-before",
+          "relation": "转折说明前面的期待没有实现。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "each time",
+          "signalSide": "context-after",
+          "targetText": "disappointed each time",
+          "relation": "每一次都失望，期待一再落空。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.adjective.affective-consistency"
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:52": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:52",
+      "blankNo": 52,
+      "pos": "other",
+      "role": "detail",
+      "context": "接受学业不易之后，作者发现自己有了更好的心态和成绩，要表示“带有”。",
+      "find": {
+        "check": "collocation",
+        "text": "发现自己（found myself）后面接的是作者得到的两样东西：更积极的心态和提高了的成绩（improved results）。",
+        "quotes": [
+          "found myself",
+          "improved results"
+        ],
+        "posLabel": "介词"
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "具有",
+        "reason": "接受学业不易之后，作者发现自己有了更好的心态和成绩，要表示“带有”。介词看搭配：发现自己（found myself）后面接的是作者得到的两样东西：更积极的心态和提高了的成绩（improved results）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "beyond",
+          "meaning": "超出；发现自己超出了积极心态说不通，提高了的成绩（improved results）是作者实际得到的。",
+          "quote": "improved results"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "towards",
+          "meaning": "朝向；只表示正往积极心态走，而成绩提高（improved results）是已经得到的结果。",
+          "quote": "improved results"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "under",
+          "meaning": "在……之下；心态和成绩（improved results）不是压在人身上的东西，作者是拥有了它们。",
+          "quote": "improved results"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "found myself",
+          "signalSide": "context-before",
+          "targetText": "found myself with",
+          "relation": "发现自己带有某种状态或结果。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "a more positive attitude and improved results",
+          "signalSide": "context-after",
+          "relation": "介词后接作者得到的两样东西。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:53": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:53",
+      "blankNo": 53,
+      "pos": "noun",
+      "role": "detail",
+      "context": "与时间并列，是要提前考虑进去的另一样东西，即花费。",
+      "find": {
+        "check": "echo",
+        "text": "前文说不只低估时间（not only time），也没算进意外的代价（unexpected costs），这里与时间并列的就是花费。",
+        "quotes": [
+          "not only time",
+          "unexpected costs"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "费用",
+        "reason": "与时间并列，是要提前考虑进去的另一样东西，即花费。名词看复现：前文说不只低估时间（not only time），也没算进意外的代价（unexpected costs），这里与时间并列的就是花费。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "space",
+          "meaning": "空间；前文与时间一起提到的是意外的代价（unexpected costs），不是空间。",
+          "quote": "unexpected costs"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "reasons",
+          "meaning": "理由；要预先算进去的是时间和代价（unexpected costs），理由谈不上预先准备。",
+          "quote": "unexpected costs"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "expectation",
+          "meaning": "期望；与时间并列、要提前算进去的是意外的代价（unexpected costs），期望不用为之预留。",
+          "quote": "unexpected costs"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "unexpected costs",
+          "signalSide": "context-before",
+          "relation": "花费与前文的代价同义复现。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "take account of time or",
+          "signalSide": "context-before",
+          "relation": "把时间和花费两样考虑进去，空格与时间并列。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:54": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:54",
+      "blankNo": 54,
+      "pos": "verb",
+      "role": "detail",
+      "context": "做好准备能帮你把目标完成得更好，要“达成”目标的动作。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是目标（your goals），状语是更好地（in a better way），做好准备的结果是把目标实现得更好。",
+        "quotes": [
+          "your goals",
+          "in a better way"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "实现",
+        "reason": "做好准备能帮你把目标完成得更好，要“达成”目标的动作。动词看搭配：宾语是目标（your goals），状语是更好地（in a better way），做好准备的结果是把目标实现得更好。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "set",
+          "meaning": "设定；目标（your goals）在做准备之前就已定下，准备是为了完成它，不是为了设定它。",
+          "quote": "your goals"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "make",
+          "meaning": "制作、做出；后面接目标（your goals），说制作目标不成搭配。",
+          "quote": "your goals"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "have",
+          "meaning": "拥有；拥有目标（your goals）不需要提前准备，准备是为了把目标做成。",
+          "quote": "your goals"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "your goals",
+          "signalSide": "context-after",
+          "targetText": "achieve your goals",
+          "relation": "实现目标，宾语决定动作。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:55": {
+      "blankId": "blank:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:55",
+      "blankNo": 55,
+      "pos": "noun",
+      "role": "detail",
+      "context": "有事挡在我们前面，要表示前进的路。",
+      "find": {
+        "check": "collocation",
+        "text": "挡在我们的（stands in our）后面接路，表示挡道；后文蜜蜂朝我们飞来（coming our way）也是路上的意外。",
+        "quotes": [
+          "stands in our",
+          "coming our way"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "道路",
+        "meaning": "前进的路",
+        "reason": "有事挡在我们前面，要表示前进的路。名词看搭配：挡在我们的（stands in our）后面接路，表示挡道；后文蜜蜂朝我们飞来（coming our way）也是路上的意外。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "soul",
+          "meaning": "灵魂；有事挡在我们的（stands in our）灵魂里说不通，这里说的是遇到阻碍。",
+          "quote": "stands in our"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "heart",
+          "meaning": "内心；这里说的是有事拦住去路，后文蜜蜂朝我们飞来（coming our way）也是路上的意外。",
+          "quote": "coming our way"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "house",
+          "meaning": "房子；挡在我们的（stands in our）房子里，与追求目标时遇到阻碍不合。",
+          "quote": "stands in our"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "stands in our",
+          "signalSide": "context-before",
+          "targetText": "stands in our path",
+          "relation": "挡在路上，比喻遇到阻碍。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "coming our way",
+          "signalSide": "context-after",
+          "relation": "朝我们飞来的蜜蜂与挡路的事呼应，都是路上的意外。"
+        }
+      ]
+    }
+  }
+}

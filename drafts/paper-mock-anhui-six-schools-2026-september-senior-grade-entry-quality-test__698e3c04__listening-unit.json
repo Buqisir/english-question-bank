@@ -1,0 +1,1107 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "M: Do you like music, Kylie?\nW: Of course! Music is part of my life. I like pop music and country music. How about you?\nM: Well, I just like classical music.",
+      "translationZh": "男：凯莉，你喜欢音乐吗？\n女：当然！音乐是我生活的一部分。我喜欢流行音乐和乡村音乐。你呢？\n男：嗯，我只喜欢古典音乐。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "男士问凯莉喜不喜欢音乐，两人说起各自喜欢的音乐类型。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "凯莉，你喜欢音乐吗？"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "当然！"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "音乐是我生活的一部分。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "我喜欢流行音乐和乡村音乐。"
+        },
+        {
+          "id": "listening-text-1:5",
+          "zh": "你呢？"
+        },
+        {
+          "id": "listening-text-1:6",
+          "zh": "嗯，我只喜欢古典音乐。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "M: Well, if you don’t have further questions, then we are done.\nW: Thank you for taking time out of your busy schedule to interview me.\nM: You’re welcome. I really appreciate your coming. We’ll let you know the result in three days.",
+      "translationZh": "男：好，如果你没有其他问题，我们就到这里。\n女：谢谢您在百忙之中抽时间来面试我。\n男：不客气。非常感谢你能来。我们会在三天内通知你结果。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "个人职业倾向"
+      },
+      "summaryZh": "一次谈话结束时，女士向男士道谢，男士说明何时通知结果。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "好，如果你没有其他问题，我们就到这里。"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "谢谢您在百忙之中抽时间来面试我。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "不客气。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "非常感谢你能来。"
+        },
+        {
+          "id": "listening-text-2:5",
+          "zh": "我们会在三天内通知你结果。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "M: Hey, Laura, are you going to Gary’s party tonight? I can give you a ride if you want.\nW: Yes. Thanks, Joe. That’s very kind of you!\nM: That’s a deal then.",
+      "translationZh": "男：嘿，劳拉，你今晚去加里的派对吗？你愿意的话，我可以载你过去。\n女：去的。谢谢你，乔。你真好！\n男：那就这么说定了。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "乔问劳拉今晚去不去加里的派对，劳拉向他道谢。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "嘿，劳拉，你今晚去加里的派对吗？"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "你愿意的话，我可以载你过去。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "去的。"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "谢谢你，乔。"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "你真好！"
+        },
+        {
+          "id": "listening-text-3:6",
+          "zh": "那就这么说定了。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "W: What a terrible washing machine! It’s getting worse today. Look! Now it doesn’t work at all. I think I need a new one.\nM: Calm down, please. I heard there’s a big sale in Star Mall today.",
+      "translationZh": "女：这台洗衣机太糟糕了！今天它变得更糟了。你看！现在它完全不转了。我想我得买台新的。\n男：请冷静一下。我听说今天星光商场有大促销。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "女士家的洗衣机彻底坏了，男士劝她冷静，并提到商场促销。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "这台洗衣机太糟糕了！"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "今天它变得更糟了。"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "你看！"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "现在它完全不转了。"
+        },
+        {
+          "id": "listening-text-4:5",
+          "zh": "我想我得买台新的。"
+        },
+        {
+          "id": "listening-text-4:6",
+          "zh": "请冷静一下。"
+        },
+        {
+          "id": "listening-text-4:7",
+          "zh": "我听说今天星光商场有大促销。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "M: I climbed several mountains with my family during the winter holidays. We had a great time. What about you?\nW: Well, I spent most of my holiday time learning to swim.\nM: Wow, cool.",
+      "translationZh": "男：寒假里我和家人爬了好几座山。我们玩得很开心。你呢？\n女：嗯，我假期大部分时间都在学游泳。\n男：哇，真酷。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "男士说起寒假和家人爬山，女士说起自己假期学游泳。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "寒假里我和家人爬了好几座山。"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "我们玩得很开心。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "你呢？"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "嗯，我假期大部分时间都在学游泳。"
+        },
+        {
+          "id": "listening-text-5:5",
+          "zh": "哇，真酷。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "W: Daniel, I am so tired now. Let’s stop and take a break.\nM: OK. I need to catch my breath, too. Oh, I’m afraid we should buy some more water.\nW: We can stop at a store when we see one. Daniel, I really love these new bike paths. They’re not so challenging.\nM: I love them, too. I do think we should do this more often. It can not only help us stay fit, but also help us have a good mood.\nW: I agree. And when our kids are a bit older, we can take them, too. I’m sure they’ll love being outdoors.\nM: That sounds like a good idea.",
+      "translationZh": "女：丹尼尔，我现在好累。我们停下来歇一会儿吧。\n男：好的。我也得喘口气。哦，恐怕我们得再买些水。\n女：看到商店的时候我们可以停一下。丹尼尔，我真喜欢这些新修的自行车道。骑起来不怎么费劲。\n男：我也喜欢。我真觉得我们应该常来骑骑。这不仅能帮我们保持健康，还能让我们心情好。\n女：我同意。等孩子们再大一点，我们也可以带上他们。我相信他们会喜欢待在户外的。\n男：这主意听起来不错。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "健康的生活方式"
+      },
+      "summaryZh": "丹尼尔和女士中途停下歇息，聊起买水、这项运动的好处和以后的打算。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "丹尼尔，我现在好累。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "我们停下来歇一会儿吧。"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "我也得喘口气。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "哦，恐怕我们得再买些水。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "看到商店的时候我们可以停一下。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "丹尼尔，我真喜欢这些新修的自行车道。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "骑起来不怎么费劲。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "我也喜欢。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "我真觉得我们应该常来骑骑。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "这不仅能帮我们保持健康，还能让我们心情好。"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "我同意。"
+        },
+        {
+          "id": "listening-text-6:13",
+          "zh": "等孩子们再大一点，我们也可以带上他们。"
+        },
+        {
+          "id": "listening-text-6:14",
+          "zh": "我相信他们会喜欢待在户外的。"
+        },
+        {
+          "id": "listening-text-6:15",
+          "zh": "这主意听起来不错。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9",
+        "question:listening:10"
+      ],
+      "transcript": "M: Excuse me, could you gift-wrap this mirror, please?\nW: Yes, sir. What color of gift-wrapping would you like? We have blue, yellow and pink.\nM: It’s for my daughter. She dreams of the life of a princess, so the last color you mentioned, please.\nW: OK.\nM: I’ll be sending it to New York. May I have a look at the packaging, please?\nW: Certainly. As you can see, the mirror is well protected. It won’t break when it’s packed this way.\nM: Well, I don’t think it’s strong enough. I’m afraid I need to mail it inside a larger and stronger box. I’ll deal with it myself after I get home. Now where should I pay, please?\nW: Over there, sir.",
+      "translationZh": "男：打扰一下，能帮我把这面镜子包成礼品吗？\n女：好的，先生。您想要什么颜色的包装？我们有蓝色、黄色和粉色。\n男：这是送给我女儿的。她梦想过公主一样的生活，所以就要您最后说的那种颜色吧。\n女：好的。\n男：我要把它寄到纽约。我能看看包装吗？\n女：当然可以。您看，镜子保护得很好。这样包装它不会碎。\n男：嗯，我觉得这不够结实。恐怕我得把它装进一个更大更结实的箱子里再寄。我回家后自己处理吧。那么请问我该在哪儿付款？\n女：在那边，先生。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "男士请女士为送给女儿的镜子做礼品包装，并查看包装效果。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "打扰一下，能帮我把这面镜子包成礼品吗？"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "好的，先生。"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "您想要什么颜色的包装？"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "我们有蓝色、黄色和粉色。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "这是送给我女儿的。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "她梦想过公主一样的生活，所以就要您最后说的那种颜色吧。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "好的。"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "我要把它寄到纽约。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "我能看看包装吗？"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "当然可以。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "您看，镜子保护得很好。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "这样包装它不会碎。"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "嗯，我觉得这不够结实。"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "恐怕我得把它装进一个更大更结实的箱子里再寄。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "我回家后自己处理吧。"
+        },
+        {
+          "id": "listening-text-7:16",
+          "zh": "那么请问我该在哪儿付款？"
+        },
+        {
+          "id": "listening-text-7:17",
+          "zh": "在那边，先生。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:11",
+        "question:listening:12",
+        "question:listening:13"
+      ],
+      "transcript": "W: Mark, I called you this afternoon, but nobody answered the phone. Did you go out with your family?\nM: Oh, my father was out of town and my mother took me to my dentist. But my sister was at home. I don’t know why she didn’t answer the phone. So why did you call?\nW: I wanted to invite you to my home for dinner tonight. My mother will cook some very delicious spicy Chinese food.\nM: Thanks, Jennifer, but I don’t think I’ll go.\nW: Why?\nM: One of my teeth has got damaged all the way to the root. It needs filling. And the treatment requires three visits. I’ve already received the first treatment today.\nW: Now I see. I’m afraid you can’t eat any spicy food for a long time.\nM: You’re right. I need to visit my dentist on April 11th and again on April 18th.\nW: Oh, the day after your last visit to the dentist is my birthday. Will you come to my birthday party?\nM: I guess so. See you then.",
+      "translationZh": "女：马克，我今天下午给你打电话，可是没人接。你和家人出去了吗？\n男：哦，我爸爸出城了，我妈妈带我去看牙医了。不过我姐姐在家。我不知道她为什么没接电话。那你打电话有什么事？\n女：我想邀请你今晚来我家吃晚饭。我妈妈会做一些非常好吃的川味中国菜。\n男：谢谢你，詹妮弗，不过我想我去不了。\n女：为什么？\n男：我有一颗牙一直坏到了牙根。需要补牙。而且治疗要去三次。今天我已经做了第一次治疗。\n女：这下我明白了。恐怕你很长时间都不能吃辣了。\n男：你说得对。我要在 4 月 11 日再去看牙医，4 月 18 日还要再去一次。\n女：哦，你最后一次看牙的第二天是我的生日。你会来参加我的生日派对吗？\n男：我想会的。到时候见。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "詹妮弗下午打电话找马克没人接，邀请他吃饭，马克说起自己看牙的安排。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "马克，我今天下午给你打电话，可是没人接。"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "你和家人出去了吗？"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "哦，我爸爸出城了，我妈妈带我去看牙医了。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "不过我姐姐在家。"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "我不知道她为什么没接电话。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "那你打电话有什么事？"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "我想邀请你今晚来我家吃晚饭。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "我妈妈会做一些非常好吃的川味中国菜。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "谢谢你，詹妮弗，不过我想我去不了。"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "为什么？"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "我有一颗牙一直坏到了牙根。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "需要补牙。"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "而且治疗要去三次。"
+        },
+        {
+          "id": "listening-text-8:14",
+          "zh": "今天我已经做了第一次治疗。"
+        },
+        {
+          "id": "listening-text-8:15",
+          "zh": "这下我明白了。"
+        },
+        {
+          "id": "listening-text-8:16",
+          "zh": "恐怕你很长时间都不能吃辣了。"
+        },
+        {
+          "id": "listening-text-8:17",
+          "zh": "你说得对。"
+        },
+        {
+          "id": "listening-text-8:18",
+          "zh": "我要在 4 月 11 日再去看牙医，4 月 18 日还要再去一次。"
+        },
+        {
+          "id": "listening-text-8:19",
+          "zh": "哦，你最后一次看牙的第二天是我的生日。"
+        },
+        {
+          "id": "listening-text-8:20",
+          "zh": "你会来参加我的生日派对吗？"
+        },
+        {
+          "id": "listening-text-8:21",
+          "zh": "我想会的。"
+        },
+        {
+          "id": "listening-text-8:22",
+          "zh": "到时候见。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: Jason, I heard you’ve made rapid progress in French.\nM: That’s true. One year ago I couldn’t speak much French, but now I could express myself in the language freely.\nW: Amazing! So did you take a French course in a language school?\nM: No. But I’ve taken an online French course on a website. The site helps users learn languages by connecting them with expert tutors through one-on-one live video lessons. To make the most of each lesson, the tutor will create a learning plan that fits the user’s skill level, schedule, and needs.\nW: That sounds great. I think it is really fun and useful. I don’t like learning by using recorded language lessons.\nM: Me, either. So are you learning any foreign language now?\nW: No. But I’m planning to learn French in my spare time, too.\nM: Why do you want to learn this language? Is it for your work, too?\nW: Well, my work doesn’t require me to use French, but I think it may help me much more in the future.\nM: I agree. Well, you can give the site a shot.\nW: I certainly will.",
+      "translationZh": "女：杰森，听说你的法语进步很快。\n男：是的。一年前我说不了几句法语，可现在我能用法语自如地表达自己了。\n女：真了不起！那你是在语言学校上的法语课吗？\n男：不是。不过我在一个网站上上了法语网课。这个网站通过一对一的视频直播课，把学员和专业导师联系起来，帮助他们学语言。为了让每节课发挥最大作用，导师会制订一份适合学员水平、时间安排和需求的学习计划。\n女：听起来很棒。我觉得这真的既有趣又有用。我不喜欢用录好的语言课来学习。\n男：我也不喜欢。那你现在在学什么外语吗？\n女：没有。不过我也打算利用业余时间学法语。\n男：你为什么想学这门语言？也是为了工作吗？\n女：嗯，我的工作不要求我用法语，不过我觉得它将来可能会对我帮助更大。\n男：我同意。嗯，你可以试试那个网站。\n女：我一定会的。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "语言学习的方法"
+      },
+      "summaryZh": "女士听说杰森法语进步很快，两人聊起他怎样学法语和她的学习打算。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "杰森，听说你的法语进步很快。"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "是的。"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "一年前我说不了几句法语，可现在我能用法语自如地表达自己了。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "真了不起！"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "那你是在语言学校上的法语课吗？"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "不是。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "不过我在一个网站上上了法语网课。"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "这个网站通过一对一的视频直播课，把学员和专业导师联系起来，帮助他们学语言。"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "为了让每节课发挥最大作用，导师会制订一份适合学员水平、时间安排和需求的学习计划。"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "听起来很棒。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "我觉得这真的既有趣又有用。"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "我不喜欢用录好的语言课来学习。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "我也不喜欢。"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "那你现在在学什么外语吗？"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "没有。"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "不过我也打算利用业余时间学法语。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "你为什么想学这门语言？"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "也是为了工作吗？"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "嗯，我的工作不要求我用法语，不过我觉得它将来可能会对我帮助更大。"
+        },
+        {
+          "id": "listening-text-9:20",
+          "zh": "我同意。"
+        },
+        {
+          "id": "listening-text-9:21",
+          "zh": "嗯，你可以试试那个网站。"
+        },
+        {
+          "id": "listening-text-9:22",
+          "zh": "我一定会的。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "W: Good evening, my friends! Welcome to Animal House! There’s news about elephants. Thirty-five Asian elephants have been performing every night in a circus. Now they’re ready to retire. The Asian elephants were formerly under the care of the Ringling Bros. and Barnum& and Bailey Circus. They’re now being welcomed to a 2, 500-acre Florida Reserve. There they can wander among their favorite habitats – wetlands, grasslands, and a forest – and play with water in 11 different waterholes. The White Oak Conservation refuge, located in Yulee, was set up to give a home to the retired elephants. They will become the largest herd of Asian elephants in the Western Hemisphere. The 4-square-mile refuge is the best place for these elephants because they’ve been raised by humans and are not equipped to survive in the wild. The first group of elephants will be transported in pairs from the circus to their new home next Monday. After they arrive there, they will be joined by another group. That’s all for today’s program. Thank you for listening.",
+      "translationZh": "女：朋友们，晚上好！欢迎收听《动物之家》！今天有一条关于大象的新闻。35 头亚洲象一直每晚在一家马戏团表演。现在它们要退休了。这些亚洲象以前由林林兄弟和巴纳姆贝利马戏团照料。现在它们正被迎进佛罗里达一处占地 2500 英亩的保护区。在那里，它们可以在自己最喜欢的栖息地——湿地、草地和一片森林中漫步，还可以在 11 个不同的水坑里玩水。这个位于尤利的白橡树保护区，就是为了给退休的大象一个家而设立的。它们将成为西半球最大的亚洲象群。这片 4 平方英里的保护区是这些大象最好的去处，因为它们由人类养大，没有在野外生存的能力。第一批大象将在下周一被成对地从马戏团运到新家。它们到达之后，还会有另一批大象加入。今天的节目就到这里。感谢收听。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "自然生态",
+        "subtopic": "人与动植物"
+      },
+      "summaryZh": "节目《动物之家》播报一群马戏团亚洲象将迁往佛罗里达保护区的新闻。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "朋友们，晚上好！"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "欢迎收听《动物之家》！"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "今天有一条关于大象的新闻。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "35 头亚洲象一直每晚在一家马戏团表演。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "现在它们要退休了。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "这些亚洲象以前由林林兄弟"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "和巴纳姆贝利马戏团照料。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "现在它们正被迎进佛罗里达一处占地 2500 英亩的保护区。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "在那里，它们可以在自己最喜欢的栖息地——湿地、草地和一片森林中漫步，还可以在 11 个不同的水坑里玩水。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "这个位于尤利的白橡树保护区，就是为了给退休的大象一个家而设立的。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "它们将成为西半球最大的亚洲象群。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "这片 4 平方英里的保护区是这些大象最好的去处，因为它们由人类养大，没有在野外生存的能力。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "第一批大象将在下周一被成对地从马戏团运到新家。"
+        },
+        {
+          "id": "listening-text-10:14",
+          "zh": "它们到达之后，还会有另一批大象加入。"
+        },
+        {
+          "id": "listening-text-10:15",
+          "zh": "今天的节目就到这里。"
+        },
+        {
+          "id": "listening-text-10:16",
+          "zh": "感谢收听。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "男士对哪种音乐感兴趣？",
+      "optionTranslationsZh": {
+        "A": "流行音乐。",
+        "B": "古典音乐。",
+        "C": "乡村音乐。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Well, I just like classical music."
+      },
+      "reasonZh": "男士直接说自己只喜欢古典音乐（classical music），选项沿用原词，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "流行音乐是女士说她喜欢的（I like pop music），不是男士的喜好。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "乡村音乐和流行音乐出自同一句，都是女士自己的喜好，男士只说了古典音乐。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "女士可能在和谁说话？",
+      "optionTranslationsZh": {
+        "A": "面试官。",
+        "B": "生意伙伴。",
+        "C": "记者。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Thank you for taking time out of your busy schedule to interview me."
+      },
+      "reasonZh": "女士感谢对方抽时间面试她（interview me），男士又说三天内通知结果（let you know the result），可见对方是面试官，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "面试（interview）这个词也有“采访”的意思，但这里是对方面试女士（interview me），还要事后通知结果，这是求职面试，不是记者采访。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "男士为什么来找女士？",
+      "optionTranslationsZh": {
+        "A": "请求帮助。",
+        "B": "主动载她一程。",
+        "C": "邀请她参加派对。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I can give you a ride if you want."
+      },
+      "reasonZh": "男士说可以载劳拉去派对（give you a ride），选项的“让她搭车”（offer her a lift）是同一件事换了说法，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "派对是加里办的（Gary’s party），男士只是问劳拉去不去，好顺路载她，并不是他在邀请她。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "女士感觉怎么样？",
+      "optionTranslationsZh": {
+        "A": "疲惫。",
+        "B": "兴奋。",
+        "C": "恼火。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "What a terrible washing machine!"
+      },
+      "reasonZh": "女士抱怨洗衣机太糟糕（terrible），说它现在完全不转了，男士还劝她冷静（Calm down），可见她很恼火，选 C。"
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "说话人主要在谈论什么？",
+      "optionTranslationsZh": {
+        "A": "假期经历。",
+        "B": "他们的家人。",
+        "C": "假期计划。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I climbed several mountains with my family during the winter holidays."
+      },
+      "reasonZh": "男士说寒假和家人爬了山（climbed several mountains），女士说假期大多在学游泳（learning to swim），两人都在讲各自过完的假期，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "家人（my family）只是男士说和谁一起爬山，对话没有谈两人的家庭。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "两人用的都是过去时（climbed, spent），说的是已经过完的寒假，不是将来的计划。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "说话人现在在做什么？",
+      "optionTranslationsZh": {
+        "A": "在户外骑自行车。",
+        "B": "买水。",
+        "C": "野营旅行。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Daniel, I really love these new bike paths."
+      },
+      "reasonZh": "女士说很喜欢“这些”新自行车道（these new bike paths），两人又说累了要停下歇歇，可见正在户外骑车，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "买水是男士的提议（we should buy some more water），女士说看到商店再停，现在还没买。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "说话人之间是什么关系？",
+      "optionTranslationsZh": {
+        "A": "兄妹。",
+        "B": "父女。",
+        "C": "夫妻。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "And when our kids are a bit older, we can take them, too."
+      },
+      "reasonZh": "女士说等“我们的孩子”（our kids）大一点也带他们来骑车，两人有共同的孩子，所以是夫妻，选 C。"
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士选了什么颜色的包装纸？",
+      "optionTranslationsZh": {
+        "A": "蓝色。",
+        "B": "粉色。",
+        "C": "黄色。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "She dreams of the life of a princess, so the last color you mentioned, please."
+      },
+      "reasonZh": "女士依次说了蓝、黄、粉三种颜色（blue, yellow and pink），男士要她最后说的那种（the last color you mentioned），就是粉色，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "蓝色是女士报的第一种颜色，男士要的是最后一种。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "黄色排在第二，也不是男士要的最后一种。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士对镜子的哪方面不满意？",
+      "optionTranslationsZh": {
+        "A": "价格。",
+        "B": "质量。",
+        "C": "包装。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Well, I don’t think it’s strong enough."
+      },
+      "reasonZh": "女士刚说这样包装镜子不会碎，男士看过包装后说不够结实（not strong enough），打算换更大更结实的箱子，他不满的是包装，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "“不够结实”说的是包装，男士没有挑镜子本身的毛病。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "说话人可能在哪里？",
+      "optionTranslationsZh": {
+        "A": "在家里。",
+        "B": "在商店里。",
+        "C": "在邮局。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Now where should I pay, please?"
+      },
+      "reasonZh": "男士请女士包装礼品，又问在哪儿付款（where should I pay），女士称他先生（sir）并指了付款处，可见是在商店，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "男士说回家后（after I get home）再自己处理包装，回家是之后的事，现在不在家。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "寄往纽约（sending it to New York）是男士之后的打算，他要先回家换箱子再寄。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "今天下午谁在家？",
+      "optionTranslationsZh": {
+        "A": "马克的父亲。",
+        "B": "马克的姐姐。",
+        "C": "马克的母亲。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "But my sister was at home."
+      },
+      "reasonZh": "马克直接说姐姐在家（my sister was at home），选项沿用原词，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "马克说父亲出城了（out of town），不在家。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "母亲带马克去看牙医了（took me to my dentist），也不在家。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "马克为什么拒绝了詹妮弗的第一次邀请？",
+      "optionTranslationsZh": {
+        "A": "他已经有安排了。",
+        "B": "他不喜欢辣的食物。",
+        "C": "他刚补过牙。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’ve already received the first treatment today."
+      },
+      "reasonZh": "马克说一颗牙坏到牙根，需要补（It needs filling），今天刚做完第一次治疗，所以去不了晚饭，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "录音里的“已经”说的是今天已经做完第一次治疗（already received the first treatment），不是他晚上另有安排。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "辣菜是詹妮弗的母亲要做的（spicy Chinese food），詹妮弗说他很久不能吃辣是因为治牙，马克没说不喜欢辣。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "詹妮弗的生日是哪天？",
+      "optionTranslationsZh": {
+        "A": "4 月 11 日。",
+        "B": "4 月 18 日。",
+        "C": "4 月 19 日。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Oh, the day after your last visit to the dentist is my birthday."
+      },
+      "reasonZh": "马克最后一次看牙是 4 月 18 日（again on April 18th），詹妮弗的生日在这之后一天（the day after），18 日 + 1 天 = 19 日，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "4 月 11 日是马克第二次去看牙，不是最后一次，更不是生日。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "4 月 18 日是最后一次看牙本身，生日是它的后一天。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "杰森现在法语说得怎么样？",
+      "optionTranslationsZh": {
+        "A": "很差。",
+        "B": "流利。",
+        "C": "一般。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "One year ago I couldn’t speak much French, but now I could express myself in the language freely."
+      },
+      "reasonZh": "杰森说现在能用法语自如地表达自己（express myself … freely），这就是说得流利，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "说不了几句法语（couldn’t speak much French）是一年前的情况，转折之后（but now）说的才是现在。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "杰森是怎样学法语的？",
+      "optionTranslationsZh": {
+        "A": "在语言学校学习。",
+        "B": "用录播的教学视频。",
+        "C": "上一对一的在线直播课。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "The site helps users learn languages by connecting them with expert tutors through one-on-one live video lessons."
+      },
+      "reasonZh": "杰森在网站上上法语网课，网站让学员通过一对一视频直播课（one-on-one live video lessons）跟导师学，就是 C 说的一对一在线直播课，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "语言学校是女士问的（in a language school），杰森直接否定了，说自己上的是网课（an online French course）。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "录好的课（recorded language lessons）是女士说她不喜欢的学法，杰森也说自己不喜欢（Me, either），他用的是直播课。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "女士为什么想学法语？",
+      "optionTranslationsZh": {
+        "A": "为了将来用。",
+        "B": "为了工作。",
+        "C": "为了旅行。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Well, my work doesn’t require me to use French, but I think it may help me much more in the future."
+      },
+      "reasonZh": "女士说觉得法语将来可能对她帮助更大（help me much more in the future），这就是为了将来用，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "“为了工作吗”是男士问的（for your work），女士回答工作不要求她用法语（doesn’t require me to use French）。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "这些大象将会怎样？",
+      "optionTranslationsZh": {
+        "A": "它们将接受治疗。",
+        "B": "它们将不再给人们表演。",
+        "C": "它们将继续待在马戏团。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Now they’re ready to retire."
+      },
+      "reasonZh": "前一句说这些象每晚在马戏团表演，这句说它们要退休了（ready to retire），也就是不再表演娱乐观众，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "马戏团（circus）是它们过去表演的地方，下周一它们就要从马戏团运往新家。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "佛罗里达保护区有什么？",
+      "optionTranslationsZh": {
+        "A": "一片 500 英亩的土地。",
+        "B": "35 个不同的水坑。",
+        "C": "湿地、草地和一片森林。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "There they can wander among their favorite habitats – wetlands, grasslands, and a forest – and play with water in 11 different waterholes."
+      },
+      "reasonZh": "前一句说象被迎进佛罗里达保护区，这句的“在那里”（There）就指保护区，里面有湿地、草地和一片森林（wetlands, grasslands, and a forest），选项沿用，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "保护区占地 2500 英亩（2, 500-acre），选项只截取了后面的 500。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "35 是大象的头数（Thirty-five Asian elephants），水坑是 11 个（11 different waterholes）。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "这些大象为什么必须住在保护区？",
+      "optionTranslationsZh": {
+        "A": "为了有其他动物作伴。",
+        "B": "为了让它们学习生存技能。",
+        "C": "为了防止它们在野外死去。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "The 4-square-mile refuge is the best place for these elephants because they’ve been raised by humans and are not equipped to survive in the wild."
+      },
+      "reasonZh": "播报说这些象由人养大，没有在野外生存的能力（not equipped to survive in the wild），所以保护区最适合它们；住进来是为了不让它们在野外活不下去，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "原话说它们不具备野外生存能力（not equipped to survive），保护区是给它们一个家，并没说要教它们生存技能。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "说话人是做什么的？",
+      "optionTranslationsZh": {
+        "A": "教师。",
+        "B": "电台女主持人。",
+        "C": "动物学家。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "That’s all for today’s program."
+      },
+      "reasonZh": "说话人开头欢迎听众收听《动物之家》（Welcome to Animal House），结尾说今天的节目到此为止、感谢收听，可见是电台女主持人，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "内容虽然是大象，但她是在节目里播报新闻（There’s news about elephants），不是动物学家讲研究。"
+        }
+      ]
+    }
+  }
+}

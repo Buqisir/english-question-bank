@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d": {
+      "overview": "斯坦福医学院研究人员开发出人工智能程序SEQUOIA，能根据肿瘤切片的染色图像预测上万个基因的活动，有望减少耗时又昂贵的基因检测，不过目前还不能用于临床。",
+      "fullTranslationZh": "为了确定癌症的类型和严重程度，科学家通常会在显微镜下分析肿瘤的薄切片。但要弄清肿瘤该怎样治疗，科学家必须对从肿瘤中分离出的RNA进行基因测序，这一过程可能耗时数周，花费数千美元。\n但如今，斯坦福医学院的研究人员开发出一款人工智能驱动的计算程序，能够预测肿瘤细胞内数千个基因的活动。这一工具是利用7000多份不同的肿瘤样本数据创建的。研究团队证明，它可以常规地用于预测乳腺癌的基因变异，以及预测患者的治疗结果。\n“这类软件可以用来快速识别患者肿瘤中的基因特征，加快临床决策，并为医疗保健系统节省数千美元。”奥利维尔·热瓦尔博士说。\n研究人员从16种不同癌症类型的7584份癌症活检样本入手。每份活检样本都已切成薄片并做好处理。研究人员把新的癌症活检样本以及其他数据集（包括数千个健康细胞的图像）整合起来之后，这个被他们命名为SEQUOIA的人工智能程序能够根据染色图像预测15000多个不同基因的表达模式。\n为了检验SEQUOIA在临床决策中的效果，热瓦尔和同事们找出了一些乳腺癌基因：模型能准确预测这些基因的表达，而且它们已被用于商业化的乳腺癌基因组检测。\n这一人工智能模型目前还不能用于临床，但热瓦尔说，他的团队正在研究它的潜在应用。他说，将来SEQUOIA可能会减少对昂贵的基因表达检测的需求。“我们已经证明了它对乳腺癌能有多大用处，现在我们可以把它用于所有癌症，”他说，“这是我们以前从未有过的全新数据来源。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-1",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1",
+          "sourceText": "But to tell how the tumor is treated, scientists must perform genetic sequencing (排序) of the RNA isolated from the tumor, a process that can take weeks and costs thousands of dollars.",
+          "displayText": "But to tell how the tumor is treated, scientists must perform genetic sequencing (排序) of the RNA isolated from the tumor, a process that can take weeks and costs thousands of dollars.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:32"
+          ],
+          "translationZh": "但要弄清肿瘤该怎样治疗，科学家必须对从肿瘤中分离出的RNA进行基因测序，这一过程可能耗时数周，花费数千美元。",
+          "analysisZh": "主干是 scientists must perform genetic sequencing（科学家必须做基因测序）。句首 to tell how the tumor is treated 是不定式作目的状语，how 引导的宾语从句作 tell 的宾语。of the RNA 说明测的是什么，过去分词短语 isolated from the tumor 修饰 RNA（从肿瘤中分离出来的）。逗号后 a process 是同位语，指前面整个测序过程；that 引导的定语从句修饰 a process，带 and 连接的两个并列谓语 can take weeks 和 costs thousands of dollars。这句的耗时费钱，正是后文新工具要解决的问题。",
+          "underlineRanges": [
+            {
+              "start": 38,
+              "end": 80,
+              "quote": "scientists must perform genetic sequencing"
+            },
+            {
+              "start": 97,
+              "end": 120,
+              "quote": "isolated from the tumor"
+            },
+            {
+              "start": 122,
+              "end": 182,
+              "quote": "a process that can take weeks and costs thousands of dollars"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-2",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:4",
+          "sourceText": "After the researchers integrated their new cancer biopsies as well as other datasets, including images from thousands of healthy cells, the AI program – which they named SEQUOIA – was able to predict the expression patterns of more than 15,000 different genes from the stained images.",
+          "displayText": "After the researchers integrated their new cancer biopsies as well as other datasets, including images from thousands of healthy cells, the AI program – which they named SEQUOIA – was able to predict the expression patterns of more than 15,000 different genes from the stained images.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:33"
+          ],
+          "translationZh": "研究人员把新的癌症活检样本以及其他数据集（包括数千个健康细胞的图像）整合起来之后，这个被他们命名为SEQUOIA的人工智能程序能够根据染色图像预测15000多个不同基因的表达模式。",
+          "analysisZh": "主干是 the AI program was able to predict the expression patterns（人工智能程序能够预测表达模式）。句首 After 引导时间状语从句，从句的宾语是 as well as 连接的两部分：their new cancer biopsies 和 other datasets，including images from thousands of healthy cells 补充说明 other datasets 包括什么。两个破折号之间 which they named SEQUOIA 是非限制性定语从句，插在主语和谓语之间，交代程序的名字。of more than 15,000 different genes 说明预测的是哪些基因的表达，from the stained images 说明根据什么来预测。第33题 B 项说“所有基因”，这里写的是 15000 多个。",
+          "underlineRanges": [
+            {
+              "start": 136,
+              "end": 150,
+              "quote": "the AI program"
+            },
+            {
+              "start": 180,
+              "end": 223,
+              "quote": "was able to predict the expression patterns"
+            },
+            {
+              "start": 227,
+              "end": 259,
+              "quote": "more than 15,000 different genes"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1"
+              ],
+              "start": 0,
+              "end": 89,
+              "quote": "为了确定癌症的类型和严重程度，科学家通常会在显微镜下分析肿瘤的薄切片。但要弄清肿瘤该怎样治疗，科学家必须对从肿瘤中分离出的RNA进行基因测序，这一过程可能耗时数周，花费数千美元。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:2"
+              ],
+              "start": 90,
+              "end": 204,
+              "quote": "但如今，斯坦福医学院的研究人员开发出一款人工智能驱动的计算程序，能够预测肿瘤细胞内数千个基因的活动。这一工具是利用7000多份不同的肿瘤样本数据创建的。研究团队证明，它可以常规地用于预测乳腺癌的基因变异，以及预测患者的治疗结果。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:3"
+              ],
+              "start": 205,
+              "end": 264,
+              "quote": "“这类软件可以用来快速识别患者肿瘤中的基因特征，加快临床决策，并为医疗保健系统节省数千美元。”奥利维尔·热瓦尔博士说。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:4"
+              ],
+              "start": 265,
+              "end": 402,
+              "quote": "研究人员从16种不同癌症类型的7584份癌症活检样本入手。每份活检样本都已切成薄片并做好处理。研究人员把新的癌症活检样本以及其他数据集（包括数千个健康细胞的图像）整合起来之后，这个被他们命名为SEQUOIA的人工智能程序能够根据染色图像预测15000多个不同基因的表达模式。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:5"
+              ],
+              "start": 403,
+              "end": 478,
+              "quote": "为了检验SEQUOIA在临床决策中的效果，热瓦尔和同事们找出了一些乳腺癌基因：模型能准确预测这些基因的表达，而且它们已被用于商业化的乳腺癌基因组检测。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6"
+              ],
+              "start": 479,
+              "end": 608,
+              "quote": "这一人工智能模型目前还不能用于临床，但热瓦尔说，他的团队正在研究它的潜在应用。他说，将来SEQUOIA可能会减少对昂贵的基因表达检测的需求。“我们已经证明了它对乳腺癌能有多大用处，现在我们可以把它用于所有癌症，”他说，“这是我们以前从未有过的全新数据来源。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-sentence-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:32"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1",
+                "start": 122,
+                "end": 305,
+                "quote": "But to tell how the tumor is treated, scientists must perform genetic sequencing (排序) of the RNA isolated from the tumor, a process that can take weeks and costs thousands of dollars."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p1",
+                "start": 35,
+                "end": 89,
+                "quote": "但要弄清肿瘤该怎样治疗，科学家必须对从肿瘤中分离出的RNA进行基因测序，这一过程可能耗时数周，花费数千美元。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-sentence-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:33"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:4",
+                "start": 147,
+                "end": 431,
+                "quote": "After the researchers integrated their new cancer biopsies as well as other datasets, including images from thousands of healthy cells, the AI program – which they named SEQUOIA – was able to predict the expression patterns of more than 15,000 different genes from the stained images."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p4",
+                "start": 47,
+                "end": 137,
+                "quote": "研究人员把新的癌症活检样本以及其他数据集（包括数千个健康细胞的图像）整合起来之后，这个被他们命名为SEQUOIA的人工智能程序能够根据染色图像预测15000多个不同基因的表达模式。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-q32-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1",
+                "start": 122,
+                "end": 202,
+                "quote": "But to tell how the tumor is treated, scientists must perform genetic sequencing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p1",
+                "start": 35,
+                "end": 70,
+                "quote": "但要弄清肿瘤该怎样治疗，科学家必须对从肿瘤中分离出的RNA进行基因测序"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-q33-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+                "start": 120,
+                "end": 210,
+                "quote": "In the future, he said, SEQUOIA could reduce the need for expensive gene expression tests."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p6",
+                "start": 39,
+                "end": 70,
+                "quote": "他说，将来SEQUOIA可能会减少对昂贵的基因表达检测的需求。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-q34-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+                "start": 54,
+                "end": 118,
+                "quote": "but Gevaert said his team is studying its potential applications"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+                "start": 144,
+                "end": 209,
+                "quote": "SEQUOIA could reduce the need for expensive gene expression tests"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p6",
+                "start": 18,
+                "end": 38,
+                "quote": "但热瓦尔说，他的团队正在研究它的潜在应用"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p6",
+                "start": 42,
+                "end": 69,
+                "quote": "将来SEQUOIA可能会减少对昂贵的基因表达检测的需求"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-q35-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:2",
+                "start": 54,
+                "end": 181,
+                "quote": "an artificial intelligence-powered computational program that can predict the activity of thousands of genes within tumor cells"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:4",
+                "start": 283,
+                "end": 430,
+                "quote": "the AI program – which they named SEQUOIA – was able to predict the expression patterns of more than 15,000 different genes from the stained images"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p2",
+                "start": 18,
+                "end": 49,
+                "quote": "一款人工智能驱动的计算程序，能够预测肿瘤细胞内数千个基因的活动"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d-p4",
+                "start": 88,
+                "end": 136,
+                "quote": "这个被他们命名为SEQUOIA的人工智能程序能够根据染色图像预测15000多个不同基因的表达模式"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先说传统做法：看切片判断癌症类型，要知道怎么治还得做费时费钱的基因测序；再引出能预测肿瘤基因活动的人工智能程序，介绍它怎样训练、怎样检验；最后说明它尚未用于临床，但前景被看好。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1",
+            "summary": "科学家通常靠切片判断癌症类型，弄清治疗方式则要做费时费钱的基因测序。",
+            "function": "交代传统做法及其不足，第32题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:2",
+            "summary": "斯坦福团队开发出能预测肿瘤细胞内数千个基因活动的人工智能程序。",
+            "function": "引出新工具，是全文的中心。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:3",
+            "summary": "Gevaert 说这类软件能加快临床决策、节省费用。",
+            "function": "借专家的话说明新工具的价值。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:4",
+            "summary": "研究人员用大量活检样本和其他数据训练出 SEQUOIA，它能从染色图像预测15000多个基因的表达。",
+            "function": "说明工具怎样建成、能做到什么，第33题要用。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:5",
+            "summary": "团队用已用于商业检测的乳腺癌基因检验 SEQUOIA 的效果。",
+            "function": "说明对工具的检验。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+            "summary": "模型尚不能用于临床，但团队在研究其潜在应用，认为它将来可减少昂贵检测，并可用于所有癌症。",
+            "function": "展望前景，第33、34题出自这里。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "分清看切片和做测序各解决什么问题，找出弄清治疗方式的办法。",
+      "stemTranslationZh": "科学家通常如何弄清肿瘤的治疗方式？",
+      "locateBy": "stem",
+      "locateFindZh": "看 But 后讲的是治疗",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "通过分析它的薄切片。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "analyze thin slices of a tumor",
+            "optionText": "analyzing its thin slices",
+            "matchType": "wordFamily",
+            "relationNote": "analyze thin slices 和题干的 usually 都在 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1|To determine the type and severity]]，那句说的是判断癌症类型和严重程度（type and severity），不是弄清怎么治疗。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1",
+              "quote": "To determine the type and severity of a cancer, scientists usually analyze thin slices of a tumor(肿瘤) under a microscope.",
+              "anchor": "看切片判断类型"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "通过使用计算程序。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "But now, Stanford Medicine researchers have developed an artificial intelligence-powered computational program",
+            "sourceEntity": "Stanford Medicine researchers",
+            "optionText": "By using a computational program.",
+            "optionEntity": "a computational program",
+            "explanation": "计算程序是斯坦福团队如今（But now）新开发的工具，[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6|can’t yet be used in a clinical setting]] 还说它尚不能用于临床，不是科学家通常的做法。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:2",
+              "quote": "But now, Stanford Medicine researchers have developed an artificial intelligence-powered computational program",
+              "anchor": "新开发的程序"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "通过进行基因测序。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1",
+              "quote": "But to tell how the tumor is treated, scientists must perform genetic sequencing",
+              "anchor": "要弄清治疗须做基因测序"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "通过参考常规收集的数据。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "routinely",
+            "optionText": "routinely",
+            "matchType": "exact",
+            "relationNote": "routinely 出自 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:2|could be used routinely]]，说的是新程序可以常规地用来预测，不是科学家靠常规收集的数据来判断治疗方式。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:2",
+              "quote": "The team showed that it could be used routinely to predict genetic variations in breast cancers and to predict patient outcomes.",
+              "anchor": "新程序可常规使用"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "the treatment",
+          "sourceRole": "stem",
+          "targetText": "But to tell how the tumor is treated, scientists must perform genetic sequencing (排序) of the RNA isolated from the tumor, a process that can take weeks and costs thousands of dollars.",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1",
+          "relationType": "locationCue",
+          "sourceZh": "治疗方式",
+          "targetCue": "how the tumor is treated",
+          "targetCueZh": "肿瘤怎样治疗",
+          "answerText": "scientists must perform genetic sequencing",
+          "note": "题干 the treatment（治疗方式）对应原文 how the tumor is treated（肿瘤怎样治疗）。"
+        },
+        {
+          "sourceText": "By performing genetic sequencing",
+          "sourceRole": "correctOption",
+          "targetText": "scientists must perform genetic sequencing",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1",
+          "relationType": "paraphrase",
+          "note": "选项沿用原文的 perform genetic sequencing：要弄清怎么治，科学家必须做基因测序，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:33": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "核对关于 SEQUOIA 的四种说法，注意现状和将来、数量多少的区别。",
+      "stemTranslationZh": "从文中我们可以了解到关于 SEQUOIA 的什么信息？",
+      "locateBy": "stem",
+      "locateFindZh": "注意 could：说的是将来可能",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它已被广泛使用。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "The AI model can’t yet be used in a clinical setting",
+            "sourceHighlight": "can’t yet be used",
+            "optionText": "It has been widely used.",
+            "optionHighlight": "has been widely used",
+            "explanation": "原文说这个模型目前还不能用于临床（can’t yet be used），团队还在研究它能用在哪里，谈不上已被广泛使用。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+              "quote": "The AI model can’t yet be used in a clinical setting",
+              "anchor": "尚不能用于临床"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它能预测所有基因的活动。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "was able to predict the expression patterns of more than 15,000 different genes from the stained images",
+            "sourceHighlight": "more than 15,000 different genes",
+            "optionText": "It can predict all genes’ activity.",
+            "optionHighlight": "all genes’ activity",
+            "explanation": "太宽：原文说它能预测 15000 多个基因的表达（more than 15,000 different genes），没说所有基因；[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6|we can now use it for all cancers]] 里的 all 说的是各种癌症。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:4",
+              "quote": "was able to predict the expression patterns of more than 15,000 different genes from the stained images",
+              "anchor": "预测15000多个基因"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它已经降低了基因检测的成本。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "In the future, he said, SEQUOIA could reduce the need for expensive gene expression tests.",
+            "sourceHighlight": "could reduce",
+            "optionText": "It has reduced the cost of gene tests.",
+            "optionHighlight": "has reduced",
+            "explanation": "原文说的是将来可能减少（In the future … could reduce）对昂贵检测的需求，选项写成已经降低了成本；模型目前连临床都还没用上。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+              "quote": "In the future, he said, SEQUOIA could reduce the need for expensive gene expression tests.",
+              "anchor": "将来可能减少需求"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它很可能减少对昂贵基因检测的需求。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+              "quote": "In the future, he said, SEQUOIA could reduce the need for expensive gene expression tests.",
+              "anchor": "将来可能减少对昂贵检测的需求"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "SEQUOIA",
+          "sourceRole": "stem",
+          "targetText": "In the future, he said, SEQUOIA could reduce the need for expensive gene expression tests.",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+          "relationType": "locationCue",
+          "answerText": "could reduce the need for expensive gene expression tests",
+          "note": "题干 SEQUOIA 原词出现在这句。"
+        },
+        {
+          "sourceText": "It’s likely to lessen the requirement for costly genetic tests",
+          "sourceRole": "correctOption",
+          "targetText": "could reduce the need for expensive gene expression tests",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+          "relationType": "paraphrase",
+          "note": "选项的“很可能”（likely）对应 could，“减少需求”（lessen the requirement）对应 reduce the need，“昂贵的基因检测”（costly genetic tests）对应 expensive gene expression tests，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:34": {
+      "skill": {
+        "primary": "attitude"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "从 Gevaert 谈模型用途和将来的话里，判断他对模型前景的态度。",
+      "stemTranslationZh": "热瓦尔如何看待这一人工智能模型的前景？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 but 后",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "有潜力的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+              "quote": "but Gevaert said his team is studying its potential applications",
+              "anchor": "研究其潜在应用"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+              "quote": "SEQUOIA could reduce the need for expensive gene expression tests",
+              "anchor": "将来可能减少昂贵检测"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "无用的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "“We’ve shown how useful this could be for breast cancer, and we can now use it for all cancers,” he said.",
+            "sourceHighlight": "how useful this could be",
+            "optionText": "Useless.",
+            "optionHighlight": "Useless",
+            "explanation": "Gevaert 说已经证明了它对乳腺癌能有多大用处（how useful this could be），和“无用”正相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+              "quote": "“We’ve shown how useful this could be for breast cancer, and we can now use it for all cancers,” he said.",
+              "anchor": "证明它很有用"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "多变的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Changeable.",
+            "explanation": "原文没说他觉得模型的前景会变来变去；他的话一路都是看好，还说现在可以把它用到所有癌症上。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "含糊不清的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "The AI model can’t yet be used in a clinical setting",
+            "sourceHighlight": "can’t yet be used",
+            "optionText": "Ambiguous.",
+            "optionHighlight": "Ambiguous",
+            "explanation": "“还不能用于临床”（can’t yet be used）只是说现状，他接着用 but 转到看好的一面，态度很明确，并不含糊。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+              "quote": "The AI model can’t yet be used in a clinical setting",
+              "anchor": "尚不能用于临床"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "the AI model",
+          "sourceRole": "stem",
+          "targetText": "The AI model can’t yet be used in a clinical setting, but Gevaert said his team is studying its potential applications.",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+          "relationType": "locationCue",
+          "answerText": "his team is studying its potential applications",
+          "note": "题干 the AI model 原词出现在原文。"
+        },
+        {
+          "sourceText": "Potential",
+          "sourceRole": "correctOption",
+          "targetText": "his team is studying its potential applications",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+          "relationType": "paraphrase",
+          "note": "选项沿用原文的 potential：模型虽然还不能用于临床，他却说团队在研究它的潜在应用（potential applications），接着又说它将来可能减少昂贵检测（could reduce the need），可见他看好它的前景，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:35": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "passage-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "看全文围绕什么展开，选出能概括各段内容的主旨。",
+      "stemTranslationZh": "这篇文章的主旨是什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1]] 测序费时费钱读起，看 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:2]] 的新程序能预测什么，再看后文怎样检验、展望它",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一种分析肿瘤切片的新工具。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "analyze thin slices",
+            "optionText": "analyzing tumor slices",
+            "matchType": "wordFamily",
+            "relationNote": "分析切片（analyze thin slices）是 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1]] 里判断癌症类型的老办法；新工具虽然用染色切片图像，要做的却是预测基因活动，A 没说出它的用途。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1",
+              "quote": "scientists usually analyze thin slices of a tumor(肿瘤) under a microscope",
+              "anchor": "看切片是老办法"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一种预测肿瘤基因活动的人工智能工具。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:2",
+              "quote": "an artificial intelligence-powered computational program that can predict the activity of thousands of genes within tumor cells",
+              "anchor": "预测肿瘤细胞基因活动的AI程序"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:4",
+              "quote": "the AI program – which they named SEQUOIA – was able to predict the expression patterns of more than 15,000 different genes from the stained images",
+              "anchor": "SEQUOIA 预测基因表达"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一次进行原始基因测序的尝试。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "scientists must perform genetic sequencing (排序) of the RNA isolated from the tumor, a process that can take weeks and costs thousands of dollars",
+            "sourceHighlight": "perform genetic sequencing",
+            "optionText": "An attempt to perform original genetic sequencing.",
+            "optionHighlight": "perform original genetic sequencing",
+            "explanation": "做基因测序是 [[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1]] 里费时费钱的老办法，新工具要的是不测序也能预测基因活动，[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6|could reduce the need]] 也说它要减少这类昂贵检测。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1",
+              "quote": "scientists must perform genetic sequencing (排序) of the RNA isolated from the tumor, a process that can take weeks and costs thousands of dollars",
+              "anchor": "测序费时费钱"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "将彻底改变癌症治疗的人工智能技术。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "The AI model can’t yet be used in a clinical setting",
+            "sourceHighlight": "can’t yet be used",
+            "optionText": "AI technology to revolutionize the treatment of cancer.",
+            "optionHighlight": "revolutionize the treatment of cancer",
+            "explanation": "说过头了：模型目前还不能用于临床（can’t yet be used），原文只说它将来可能减少昂贵检测，没说要彻底改变癌症治疗。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6",
+              "quote": "The AI model can’t yet be used in a clinical setting",
+              "anchor": "尚不能用于临床"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "An AI tool to predict tumor gene activity",
+          "sourceRole": "correctOption",
+          "targetText": "an artificial intelligence-powered computational program that can predict the activity of thousands of genes within tumor cells",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:2",
+          "relationType": "paraphrase",
+          "note": "[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:1]] 先说弄清治疗要做费时费钱的基因测序；[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:2]] 引出能预测肿瘤细胞基因活动的人工智能程序，[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:4]]、[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:5]] 讲它怎样建成、怎样检验，[[block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:6]] 展望用途。几段都围着这个工具写，B 的“预测肿瘤基因活动的 AI 工具”概括了全文，选 B。"
+        }
+      ]
+    }
+  }
+}

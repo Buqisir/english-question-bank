@@ -1,0 +1,701 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a": {
+      "overview": "这是联合国总部导览的介绍：先说参观能看哪些会议厅、了解联合国怎样应对全球问题，再分入场须知、开放时间和2025年票价三块，列出登记、证件、年龄和费用等要求。",
+      "fullTranslationZh": "联合国总部导览\n到纽约市中心参观联合国吧！导览是探索联合国总部的一种引人入胜的方式。参观安理会会议厅、托管理事会会议厅以及经济及社会理事会（经社理事会）会议厅。了解联合国如何应对气候变化、和平与安全、人权等问题，以及你可以如何支持可持续发展目标。\n由于要召开国家元首和政府首脑的高级别会议，联合国总部及各会议厅有时可能在极短时间内通知后暂停对公众开放。\n入场须知\n在线登记：所有参观联合国总部的访客都必须在抵达前在联合国安全网站上登记。点击此处登记。\n携带有效身份证件：所有16岁及以上的访客都必须携带由联合国会员国或非会员观察员国政府签发的、有效的带照片身份证件原件，在入场时出示。可接受的证件包括护照、驾照和国民身份证。\n请注意：只接受实体证件原件（不接受复印件或电子图像）。出于安全考虑，5岁以下儿童不得参加导览。\n开放时间\n工作日：首场导览9:30出发，末场导览4:45出发。请计划在导览开始前60分钟到达。\n联合国总部周末及公共假日不开放。\n2025年票价\n成人：29.00美元\n学生（13岁及以上）：20.00美元\n儿童（5—12岁）：17.00美元",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-1",
+          "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:2",
+          "sourceText": "Learn about how the United Nations addresses issues such as climate change, peace and security, human rights, and how you can support the Sustainable Development Goals.",
+          "displayText": "Learn about how the United Nations addresses issues such as climate change, peace and security, human rights, and how you can support the Sustainable Development Goals.",
+          "relatedQuestionIds": [
+            "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:21"
+          ],
+          "translationZh": "了解联合国如何应对气候变化、和平与安全、人权等问题，以及你可以如何支持可持续发展目标。",
+          "analysisZh": "这是祈使句，主干是 Learn about（去了解）。about 后面是两个由 and 连起来的 how 宾语从句：一个是 how the United Nations addresses issues（联合国怎样处理各类问题），另一个是 how you can support the Sustainable Development Goals（你能怎样支持可持续发展目标）。第一个从句里 such as 举了三个问题的例子：climate change、peace and security、human rights，其中 peace and security 是一个整体。读的时候先找到第二个 how 前的 and，就能分清两层宾语。第21题的“了解联合国的工作”就落在第一个 how 从句上。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 11,
+              "quote": "Learn about"
+            },
+            {
+              "start": 12,
+              "end": 51,
+              "quote": "how the United Nations addresses issues"
+            },
+            {
+              "start": 114,
+              "end": 133,
+              "quote": "how you can support"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:1"
+              ],
+              "start": 0,
+              "end": 7,
+              "quote": "联合国总部导览"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:2"
+              ],
+              "start": 8,
+              "end": 123,
+              "quote": "到纽约市中心参观联合国吧！导览是探索联合国总部的一种引人入胜的方式。参观安理会会议厅、托管理事会会议厅以及经济及社会理事会（经社理事会）会议厅。了解联合国如何应对气候变化、和平与安全、人权等问题，以及你可以如何支持可持续发展目标。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:3"
+              ],
+              "start": 124,
+              "end": 176,
+              "quote": "由于要召开国家元首和政府首脑的高级别会议，联合国总部及各会议厅有时可能在极短时间内通知后暂停对公众开放。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:4"
+              ],
+              "start": 177,
+              "end": 181,
+              "quote": "入场须知"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:5"
+              ],
+              "start": 182,
+              "end": 225,
+              "quote": "在线登记：所有参观联合国总部的访客都必须在抵达前在联合国安全网站上登记。点击此处登记。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:6",
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:7"
+              ],
+              "start": 226,
+              "end": 312,
+              "quote": "携带有效身份证件：所有16岁及以上的访客都必须携带由联合国会员国或非会员观察员国政府签发的、有效的带照片身份证件原件，在入场时出示。可接受的证件包括护照、驾照和国民身份证。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:8"
+              ],
+              "start": 313,
+              "end": 360,
+              "quote": "请注意：只接受实体证件原件（不接受复印件或电子图像）。出于安全考虑，5岁以下儿童不得参加导览。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:9"
+              ],
+              "start": 361,
+              "end": 365,
+              "quote": "开放时间"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:10"
+              ],
+              "start": 366,
+              "end": 408,
+              "quote": "工作日：首场导览9:30出发，末场导览4:45出发。请计划在导览开始前60分钟到达。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p10",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:11"
+              ],
+              "start": 409,
+              "end": 425,
+              "quote": "联合国总部周末及公共假日不开放。"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p11",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:12"
+              ],
+              "start": 426,
+              "end": 433,
+              "quote": "2025年票价"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p12",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:13"
+              ],
+              "start": 434,
+              "end": 444,
+              "quote": "成人：29.00美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p13",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:14"
+              ],
+              "start": 445,
+              "end": 463,
+              "quote": "学生（13岁及以上）：20.00美元"
+            },
+            {
+              "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p14",
+              "sourceParagraphIds": [
+                "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:15"
+              ],
+              "start": 464,
+              "end": 481,
+              "quote": "儿童（5—12岁）：17.00美元"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-sentence-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:21"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:2",
+                "start": 262,
+                "end": 430,
+                "quote": "Learn about how the United Nations addresses issues such as climate change, peace and security, human rights, and how you can support the Sustainable Development Goals."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p2",
+                "start": 72,
+                "end": 115,
+                "quote": "了解联合国如何应对气候变化、和平与安全、人权等问题，以及你可以如何支持可持续发展目标。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-q21-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:2",
+                "start": 262,
+                "end": 370,
+                "quote": "Learn about how the United Nations addresses issues such as climate change, peace and security, human rights"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p2",
+                "start": 72,
+                "end": 97,
+                "quote": "了解联合国如何应对气候变化、和平与安全、人权等问题"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-q22-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:5",
+                "start": 0,
+                "end": 131,
+                "quote": "Register Online: All visitors to United Nations Headquarters must register on the United Nations Security Website prior to arrival."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p5",
+                "start": 5,
+                "end": 35,
+                "quote": "所有参观联合国总部的访客都必须在抵达前在联合国安全网站上登记"
+              }
+            ]
+          },
+          {
+            "annotationId": "ann-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-q23-evidence",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:13",
+                "start": 0,
+                "end": 13,
+                "quote": "Adult: $29.00"
+              },
+              {
+                "textId": "source-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+                "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:15",
+                "start": 0,
+                "end": 25,
+                "quote": "Child (Ages 5-12): $17.00"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p12",
+                "start": 0,
+                "end": 10,
+                "quote": "成人：29.00美元"
+              },
+              {
+                "textId": "translation-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a",
+                "paragraphId": "zh-group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a-p14",
+                "start": 0,
+                "end": 17,
+                "quote": "儿童（5—12岁）：17.00美元"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先总体介绍导览：能参观哪些会议厅、能了解联合国的哪些工作，并提醒总部可能临时闭馆；再按入场须知、开放时间、2025年票价三块列出参观前要知道的实用信息。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:1",
+            "summary": "点明这是联合国总部的导览介绍。",
+            "function": "标题，交代全文的话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:2",
+            "summary": "导览可参观三个会议厅，并了解联合国如何应对气候变化、和平与安全、人权等问题。",
+            "function": "总体介绍参观内容，第21题出自这里。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:3",
+            "summary": "高级别会议期间，总部和会议厅可能临时不对公众开放。",
+            "function": "补充提醒，交代可能闭馆的原因。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:4",
+            "summary": "引出入场要做的准备。",
+            "function": "分节标题，统领下面的登记和证件要求。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:5",
+            "summary": "所有访客须在抵达前到联合国安全网站在线登记。",
+            "function": "入场要求之一，第22题的答案所在。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:6",
+            "summary": "16岁及以上访客须携带政府签发的带照片证件原件，可用护照、驾照或身份证；这一条跨页接续。",
+            "function": "入场要求之二，说明证件的年龄范围和种类。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:8",
+            "summary": "只收实体原件，不收复印件或电子图像；5岁以下儿童不能参加导览。",
+            "function": "补充说明证件形式和儿童年龄限制。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:9",
+            "summary": "引出参观时间安排。",
+            "function": "分节标题，统领下面的时间信息。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:10",
+            "summary": "工作日首场9:30、末场4:45出发，须提前60分钟到达。",
+            "function": "说明导览场次和到达时间。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:11",
+            "summary": "周末和公共假日总部不开放。",
+            "function": "补充说明闭馆日期。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:12",
+            "summary": "引出2025年的票价。",
+            "function": "分节标题，统领下面三档票价。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:13",
+            "summary": "成人票29美元。",
+            "function": "票价之一，第23题要用。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:14",
+            "summary": "13岁及以上学生票20美元。",
+            "function": "票价之二，说明学生票的年龄条件。"
+          },
+          {
+            "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:15",
+            "summary": "5至12岁儿童票17美元。",
+            "function": "票价之三，第23题要用。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "把四个选项带回开头的总体介绍，核对导览中游客能看到、能了解到什么。",
+      "stemTranslationZh": "导览中可以期待什么？",
+      "locateBy": "options",
+      "locateFindZh": "回开头介绍数会议厅个数，再看参观能了解什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "参观四个会议厅。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Visit the Security Council Chamber（会议厅）, the Trusteeship Council Chamber, and the Economic and Social Council(ECOSOC) Chamber.",
+            "sourceHighlight": "the Security Council Chamber（会议厅）, the Trusteeship Council Chamber, and the Economic and Social Council(ECOSOC) Chamber",
+            "optionText": "A visit to four Chambers.",
+            "optionHighlight": "four Chambers",
+            "explanation": "原文列出的会议厅只有三个：安理会、托管理事会和经社理事会会议厅，选项多算成了四个。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:2",
+              "quote": "Visit the Security Council Chamber（会议厅）, the Trusteeship Council Chamber, and the Economic and Social Council(ECOSOC) Chamber.",
+              "anchor": "三个会议厅"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "参加几场高级别会议。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "high-level meetings",
+            "optionText": "high-level meetings",
+            "matchType": "exact",
+            "relationNote": "high-level meetings 出自提醒闭馆的那句：正因为有国家元首和政府首脑的高级别会议，总部可能临时不对公众开放，游客并不参加这些会议。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:3",
+              "quote": "Due to high-level meetings of Heads of State and Government, United Nations Headquarters and Chambers may sometimes close to the public on very short notice.",
+              "anchor": "高级别会议导致闭馆"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "气候项目的设计。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "climate change",
+            "optionText": "climate",
+            "matchType": "exact",
+            "relationNote": "climate 借自原文的 climate change：导览让人了解联合国怎样应对气候变化这类问题，没说会介绍气候项目怎么设计（design）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:2",
+              "quote": "Learn about how the United Nations addresses issues such as climate change",
+              "anchor": "了解联合国如何应对气候变化"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "了解联合国的日常工作。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:2",
+              "quote": "Learn about how the United Nations addresses issues such as climate change, peace and security, human rights",
+              "anchor": "了解联合国如何应对各类问题"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "A knowledge of the routine work of the UN",
+          "sourceRole": "correctOption",
+          "targetText": "Learn about how the United Nations addresses issues such as climate change, peace and security, human rights",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:2",
+          "relationType": "paraphrase",
+          "note": "选项的“了解”（A knowledge of）对应原文的 Learn about；原文说的是联合国怎样处理气候变化、和平与安全、人权等问题（addresses issues），这些正是它平时在做的事，选项用“日常工作”（routine work）把它们概括起来，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "在入场须知里分清哪条要求管所有访客，哪条只管部分人。",
+      "stemTranslationZh": "参加导览的访客必须做到什么？",
+      "locateBy": "stem",
+      "locateFindZh": "两处 must，看哪处管所有访客",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "年满16岁。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "aged 16 and older",
+            "optionText": "the age of 16",
+            "matchType": "wordFamily",
+            "relationNote": "16 岁出自 Bring Valid Identification 一条：16 岁及以上（aged 16 and older）的人要带证件，这是带证件的年龄线，不是参观门槛；票价里还有 5—12 岁的儿童票，不满 16 岁也能参观。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:6",
+              "quote": "All visitors aged 16 and older must bring a valid, original, government-",
+              "anchor": "16岁及以上须带证件"
+            },
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:15",
+              "quote": "Child (Ages 5-12): $17.00",
+              "anchor": "儿童票"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "抵达前在线登记。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:5",
+              "quote": "Register Online: All visitors to United Nations Headquarters must register on the United Nations Security Website prior to arrival.",
+              "anchor": "所有访客抵达前须在线登记"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "携带护照复印件。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "Only original, physical IDs are accepted (no photocopies or digital images).",
+            "sourceHighlight": "no photocopies",
+            "optionText": "Bringing a passport copy.",
+            "optionHighlight": "copy",
+            "explanation": "护照确实在可接受的证件里，但原文明确不收复印件（no photocopies），要带的是护照原件。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:8",
+              "quote": "Only original, physical IDs are accepted (no photocopies or digital images).",
+              "anchor": "只收原件，不收复印件"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "出示一张原版照片。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "photo ID",
+            "optionText": "photograph",
+            "matchType": "wordFamily",
+            "relationNote": "original、photo、present 都借自证件要求：要出示的是带照片的证件原件（photo ID），不是一张照片；而且这条只管 16 岁及以上的访客。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:7",
+              "quote": "issued photo ID from a UN Member State or Non-Member Observer State to present at entry.",
+              "anchor": "入场出示带照片的证件"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "must",
+          "sourceRole": "stem",
+          "targetText": "Register Online: All visitors to United Nations Headquarters must register on the United Nations Security Website prior to arrival.",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:5",
+          "relationType": "locationCue",
+          "answerText": "must register on the United Nations Security Website prior to arrival",
+          "note": "题干 a must 里的 must 原词出现在 Register Online 这一条。"
+        },
+        {
+          "sourceText": "Registering online before arrival",
+          "sourceRole": "correctOption",
+          "targetText": "must register on the United Nations Security Website prior to arrival",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:5",
+          "relationType": "paraphrase",
+          "note": "选项的“抵达前”（before arrival）就是原文的 prior to arrival，“在线”指在联合国安全网站上登记（Security Website）；这一条写给所有访客（All visitors），选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "calculation",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "按一家三口的身份和年龄在票价表里对上各自的票价，再算总价。",
+      "stemTranslationZh": "一对夫妇带着一个11岁的孩子参加导览，应付多少钱？",
+      "locateBy": "options",
+      "locateFindZh": "按两个大人一个孩子，回 Rates 价目表对票价相加",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "46美元。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "Adult: $29.00",
+            "sourceHighlight": "$29.00",
+            "optionText": "$46.",
+            "optionHighlight": "$46",
+            "explanation": "29＋17＝46，只算了一个大人和孩子，漏掉了夫妇中的另一位。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:13",
+              "quote": "Adult: $29.00",
+              "anchor": "成人票"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "49美元。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Student (Ages 13+): $20.00",
+            "sourceEntity": "Student (Ages 13+)",
+            "optionText": "$49.",
+            "optionEntity": "$49",
+            "explanation": "29＋20＝49，既少算了一个大人，又把孩子按学生票算；学生票只给 13 岁及以上的人（Ages 13+）。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:14",
+              "quote": "Student (Ages 13+): $20.00",
+              "anchor": "学生票"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "75美元。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:13",
+              "quote": "Adult: $29.00",
+              "anchor": "成人票29美元"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:15",
+              "quote": "Child (Ages 5-12): $17.00",
+              "anchor": "5至12岁儿童票17美元"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "78美元。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Student (Ages 13+): $20.00",
+            "sourceEntity": "Student (Ages 13+)",
+            "optionText": "$78.",
+            "optionEntity": "$78",
+            "explanation": "29×2＋20＝78，把 11 岁的孩子按学生票算了；学生票要 13 岁及以上（Ages 13+），11 岁该买 5—12 岁的儿童票。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:14",
+              "quote": "Student (Ages 13+): $20.00",
+              "anchor": "学生票"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "$75",
+          "sourceRole": "correctOption",
+          "targetText": "Adult: $29.00",
+          "targetParagraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-a:13",
+          "relationType": "calculation",
+          "note": "夫妇是两个成人，每人 29 美元（Adult: $29.00）；11 岁落在 5—12 岁之间，买 17 美元的儿童票（Child (Ages 5-12)）。29×2＋17＝75 美元，选 C。"
+        }
+      ]
+    }
+  }
+}
