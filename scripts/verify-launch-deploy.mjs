@@ -8,8 +8,8 @@
  * must stay structurally correct.
  *
  * Slice 3 (R2 backup) has landed: VA6 below covers scripts/backup-to-r2.sh
- * (bash -n, rclone copy-not-sync, and a behavioral integrity_check run with
- * --dry-run against a temp fixture — no rclone binary required).
+ * (bash -n, rclone copy-not-sync, SQLite integrity, and Review copy arguments
+ * with a temp fixture — no rclone binary required).
  * Slice 4 (pull-run-push) has landed: VA5 below covers
  * scripts/pull-run-push.mjs (node --check, a real abort-triggering
  * check-manifest run, and a full fake-remote push round-trip that proves
@@ -23,7 +23,7 @@
  */
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
@@ -247,37 +247,40 @@ try {
   const backupRemote = join(fixtureDir, 'remote')
   const paperAssetRoot = join(fixtureDir, 'paper-assets')
   const userSpaceRoot = join(fixtureDir, 'user-space')
-  const importOpsRoot = join(fixtureDir, 'import-ops-files')
+  const importOpsRoot = join(fixtureDir, 'import ops files')
   const blobRoot = join(fixtureDir, 'private-blobs')
-  mkdirSync(importOpsRoot, { recursive: true })
+  const bin = join(fixtureDir, 'bin')
+  mkdirSync(bin)
+  // Make the no-rclone case deterministic without hiding backup dependencies.
+  for (const command of ['bash', 'date', 'dirname', 'grep', 'mkdir', 'node', 'sort', 'sqlite3']) {
+    const executable = execFileSync('sh', ['-c', 'command -v "$1"', 'sh', command], { encoding: 'utf8' }).trim()
+    symlinkSync(executable, join(bin, command))
+  }
+  for (const dir of [paperAssetRoot, userSpaceRoot, importOpsRoot, blobRoot]) mkdirSync(dir)
   writeFileSync(join(importOpsRoot, 'revision.bin'), 'review fixture')
-  mkdirSync(blobRoot)
   writeFileSync(join(blobRoot, 'blob.bin'), 'immutable object fixture')
 
   const seed = spawnSync('sqlite3', [fixtureDb, 'CREATE TABLE t(x); INSERT INTO t VALUES(1);'], { encoding: 'utf8' })
   assert(seed.status === 0, `fixture sqlite db created for VA6 (${seed.stderr ? seed.stderr.trim() : 'ok'})`)
 
-  const run = spawnSync(
-    backupScriptPath,
-    ['--dry-run'],
-    {
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        PATH: process.env.PATH,
-        QUESTION_BANK_DB: fixtureDb,
-        USER_DATA_DB: fixtureDb,
-        QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetRoot,
-        QUESTION_BANK_USER_SPACE_ROOT: userSpaceRoot,
-        QUESTION_BANK_IMPORT_OPS_DB: fixtureDb,
-        QUESTION_BANK_IMPORT_OPS_ROOT: importOpsRoot,
-        QUESTION_BANK_BLOB_ROOT: blobRoot,
-        QUESTION_BANK_FILE_STORE: 'local',
-        EQB_R2_REMOTE: backupRemote,
-        EQB_SNAPSHOT_DIR: snapshotDir,
-      },
-    },
-  )
+  const backupEnv = {
+    ...process.env,
+    PATH: bin,
+    QUESTION_BANK_DB: fixtureDb,
+    USER_DATA_DB: fixtureDb,
+    QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetRoot,
+    QUESTION_BANK_USER_SPACE_ROOT: userSpaceRoot,
+    QUESTION_BANK_IMPORT_OPS_DB: fixtureDb,
+    QUESTION_BANK_IMPORT_OPS_ROOT: importOpsRoot,
+    QUESTION_BANK_BLOB_ROOT: blobRoot,
+    QUESTION_BANK_FILE_STORE: 'local',
+    QUESTION_BANK_PAPER_STORAGE_UUID: '',
+    QUESTION_BANK_PAPER_STORAGE_MOUNT: '',
+    EQB_R2_REMOTE: backupRemote,
+    EQB_SNAPSHOT_DIR: snapshotDir,
+    EQB_R2_BWLIMIT: '2M',
+  }
+  const run = spawnSync(backupScriptPath, ['--dry-run'], { encoding: 'utf8', env: backupEnv })
   assert(
     run.status === 0,
     `backup-to-r2.sh --dry-run exits 0 against temp fixture (no rclone required)${run.status !== 0 ? ' — stderr: ' + (run.stderr || '').trim() : ''}`,
@@ -286,6 +289,38 @@ try {
     'backup inventory places Review revisions under the shared files prefix')
   assert(run.stdout.includes(`${blobRoot}/ (private immutable blobs) -> ${backupRemote}/files/published-blobs`),
     'backup inventory places the immutable blobs under the shared files prefix')
+  assert(
+    run.stdout.includes('Plan (would run when rclone is present):')
+      && run.stdout.split('\n').some((line) => line.startsWith('  rclone copy ')
+        && line.includes('import\\ ops\\ files ')
+        && line.trimEnd().endsWith(' --exclude /.review-upload-parts/\\*\\*')),
+    'without rclone, the printed Import Ops command quotes the source and root staging exclusion',
+  )
+
+  writeFileSync(join(bin, 'rclone'), String.raw`#!/bin/sh
+{
+  printf '%s\000' "$@"
+  printf '\000'
+} >> "$EQB_TEST_RCLONE_ARGS"
+`, { mode: 0o755 })
+  // Check copy completion independently of the later Bash mapfile retention step.
+  for (const [mode, invocation, copyFlags, completion] of [
+    ['dry run', ['--dry-run'], ['--dry-run'], '==> Dry run complete.'],
+    ['real run', [], ['--bwlimit', '2M'], '==> Push complete.'],
+  ]) {
+    const argsPath = join(fixtureDir, `${mode}.args`)
+    const result = spawnSync(backupScriptPath, invocation, {
+      encoding: 'utf8',
+      env: { ...backupEnv, EQB_TEST_RCLONE_ARGS: argsPath },
+    })
+    assert(result.stdout?.includes(completion), `backup ${mode} completes copies with the fixture rclone`)
+    const calls = existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : []
+    const copies = calls.filter((call) => call.startsWith('copy\0'))
+    const expected = ['copy', importOpsRoot, `${backupRemote}/files/import-ops/files`,
+      '--exclude', '/.review-upload-parts/**', ...copyFlags].join('\0')
+    assert(copies.length === 7 && copies.filter((call) => call.includes('\0--exclude\0')).length === 1
+      && copies.includes(expected), `backup ${mode} passes the exact root-anchored exclusion to only the Import Ops copy`)
+  }
 
   const snapPath = join(snapshotDir, 'question-bank.sqlite')
   const importOpsSnapPath = join(snapshotDir, 'import-ops.sqlite')

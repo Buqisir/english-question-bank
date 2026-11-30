@@ -40,6 +40,8 @@ const rootDir = path.resolve(__dirname, '..')
 const storageScripts = [
   'scripts/verify-published-products-storage.mjs',
   'scripts/verify-import-review-upload-reuse.mjs',
+  'server/import-ops/reviewFileParts.test.mjs',
+  'scripts/import-pipeline/review-upload.test.mjs',
   'scripts/verify-import-review-finalize-worker.mjs',
   'scripts/verify-import-review-bundle-reuse.mjs',
   'scripts/verify-import-review-file-hash.mjs',
