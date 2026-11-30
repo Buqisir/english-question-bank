@@ -1,0 +1,126 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Dear Peter,\n\nI hope you are doing well. I'm writing to share my plan for our three-minute video about the Language Buddy Project.\n\nI suggest we divide the video into three parts. First, we'll introduce ourselves and say how we became buddies. Then, in the main part, we can film a real practice session, where I help you with Chinese tones and you correct my spoken English. Finally, each of us will share what we've learned from each other. If we keep each part to about one minute and add bilingual subtitles, everyone can follow it.\n\nWhat do you think of this plan? If you have other ideas about the content or location, please let me know by Friday, so we can start filming this weekend.\n\nYours,\nLi Hua",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "给交换生 Peter 的邮件，沿用题面给出的称呼、首句和落款",
+        "personTense": "用第一人称；介绍方案多用 we can、we'll 等将来的说法，征求意见用一般现在时的问句",
+        "readerTone": "写给一起参加项目的同龄伙伴，语气友好随和，提方案时用商量的口气",
+        "goal": "讲清这段 3 分钟视频怎么拍，并请 Peter 提意见，好尽快定下方案开拍"
+      },
+      "taskRequires": [
+        "说明你对 3 分钟分享视频的方案",
+        "征求 Peter 的意见"
+      ],
+      "thisEssayChooses": "标准版把视频分成三部分：自我介绍和结成伙伴的经过、拍一次真实的互助练习、各说一点收获；每部分约一分钟并配双语字幕。最后请 Peter 就内容和拍摄地点提意见，并请他周五前回复，好在周末开拍。"
+    },
+    "standard": {
+      "essay": "Dear Peter,\n\nI hope you are doing well. I'm writing to share my plan for our three-minute video about the Language Buddy Project.\n\nI suggest we divide the video into three parts. First, we'll introduce ourselves and say how we became buddies. Then, in the main part, we can film a real practice session, where I help you with Chinese tones and you correct my spoken English. Finally, each of us will share what we've learned from each other. If we keep each part to about one minute and add bilingual subtitles, everyone can follow it.\n\nWhat do you think of this plan? If you have other ideas about the content or location, please let me know by Friday, so we can start filming this weekend.\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "说明视频方案",
+          "quote": "I suggest we divide the video into three parts."
+        },
+        {
+          "point": "征求意见",
+          "quote": "What do you think of this plan?"
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "接在题面给定的问候后面，一句话交代写信目的：分享视频方案。",
+          "items": [
+            {
+              "quote": "I'm writing to share my plan for our three-minute video",
+              "explain": "开门见山说明来意，our 点出这是两人合作的视频，three-minute 把题面的时长要求带进来，Peter 读到这里就知道下面要谈方案。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "主体段，完成第一个要点：把方案讲具体，让 Peter 看得出视频拍什么、按什么顺序拍。",
+          "items": [
+            {
+              "quote": "I suggest we divide the video into three parts.",
+              "explain": "先用一句总说方案的框架，后面三句再展开，读者心里先有个“三部分”的格局。"
+            },
+            {
+              "quote": "First, we'll introduce ourselves and say how we became buddies. Then, in the main part,",
+              "explain": "First、Then、Finally 把三部分排好顺序；in the main part 点明中间一段是重点，篇幅也给得最多。"
+            },
+            {
+              "quote": "where I help you with Chinese tones and you correct my spoken English",
+              "explain": "用 where 从句说清拍的是什么场景：你教我、我教你，正好体现“互助伙伴”这个项目的特点，比空说“展示我们的学习”具体得多。"
+            },
+            {
+              "quote": "If we keep each part to about one minute and add bilingual subtitles, everyone can follow it.",
+              "explain": "用 if 条件句把时长和字幕两个细节连到“大家都看得懂”这个好处上，方案既守住三分钟，也照顾到看视频的中外同学。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "完成第二个要点：征求意见，并给出下一步的时间安排。",
+          "items": [
+            {
+              "quote": "What do you think of this plan?",
+              "explain": "直接用问句请对方表态，对同龄伙伴说话不必绕弯子。"
+            },
+            {
+              "quote": "If you have other ideas about the content or location",
+              "explain": "把可以提意见的方面点出来（content 内容、location 拍摄地点），Peter 回信时知道从哪里说起，比只写“有意见告诉我”更好回应。"
+            },
+            {
+              "quote": "please let me know by Friday, so we can start filming this weekend",
+              "explain": "给出回复的时间和原因，周五回复、周末开拍前后衔接得上，信写完对方就知道下一步做什么。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "I suggest we divide the video into three parts.",
+          "function": "提出方案时先给框架，suggest 后接省略 that 的从句，口气是商量而不是命令。"
+        },
+        {
+          "expression": "If you have other ideas about ..., please let me know by ...",
+          "function": "征求意见时说清对方可以就哪些方面提、何时回复，让请求落到可以行动的一步。"
+        },
+        {
+          "expression": "keep each part to about one minute",
+          "function": "keep ... to ... 表示把时长控制在某个范围，用来回应题面“3 分钟”的限制。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Dear Peter,\n\nI hope you are doing well. I'd like to share my plan for our three-minute Language Buddy video and hear what you think.\n\nMy idea is to tell our story in three short scenes. We could open with a quick self-introduction and explain how the project paired us up. The second scene, the heart of the video, would show a real practice session, with you working on Chinese tones and me practising English idioms. Viewers will see how much we laugh and learn together. To wrap up, each of us would say one thing our buddy has taught us. Each scene would last about a minute, with bilingual subtitles to help viewers follow.\n\nDoes this sound good to you? If you'd prefer a different place to film or have something fun to add, please tell me by Friday so that we can start filming this weekend. I can't wait to work on it with you!\n\nYours,\nLi Hua",
+      "pointMap": [
+        {
+          "point": "说明视频方案",
+          "quote": "My idea is to tell our story in three short scenes."
+        },
+        {
+          "point": "征求意见",
+          "quote": "Does this sound good to you?"
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "The second scene, the heart of the video, would show a real practice session, with you working on Chinese tones and me practising English idioms.",
+          "explain": "用同位语 the heart of the video 点明重点场景，再用 with 复合结构把两人各练什么放进同一句，比标准版的 where 从句更紧凑。"
+        },
+        {
+          "quote": "Viewers will see how much we laugh and learn together.",
+          "explain": "从观众的角度说这段能看到什么，laugh and learn 写出互助的乐趣，让方案的理由更有说服力。"
+        },
+        {
+          "quote": "If you'd prefer a different place to film or have something fun to add",
+          "explain": "用 would prefer 委婉地给对方留出改方案的余地，something fun to add 更像同龄朋友之间的口气。"
+        }
+      ]
+    }
+  }
+}

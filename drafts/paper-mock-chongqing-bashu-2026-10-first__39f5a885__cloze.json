@@ -1,0 +1,1903 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-first:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-first:cloze": {
+      "overview": "儿子破天荒认真打扫客厅，原来做家务能挣钱，他要用这笔钱参加学校的“打破规则日”：每打破一条规则交50便士，他把11条全勾了。父母这才明白他为何突然勤快。",
+      "fullTranslationZh": "我儿子正在认认真真地收拾客厅。这事以前从没发生过，而且他一直面带微笑地干着。\n他做这些活儿是要拿报酬的，但真正让他高兴的是，这笔钱将资助他参加“打破规则日”。\n我们最初知道学校的这个募捐活动，是上周他开始谈起它的时候。\n这件事本身就非常新鲜，因为我儿子通常拒绝透露九点到三点半之间发生的任何事，除非医疗上必须说。\n因此，“打破规则日”显然是件值得兴奋的事。学校的信寄到时，我们才得知原因。这封信读起来像一份菜单，逐条列出了他和同学们可以打破的所有规则，一共11条，每条定价50便士。\n列出的一些条目非常具体，让人对课堂生活中平常的“该做与不该做”有了一种奇特的新认识，比如“自选座位”或“课堂上戴帽子”。我儿子把每一个方框都勾了一次——有些勾得特别用力，笔几乎把纸划破了。这一下子就让他突然愿意做家务变得可以理解了。\n儿子忙活的时候，我提醒他把校服放进洗衣篮。“洗衣篮是什么？”他欢快而又斩钉截铁地回答。",
+      "mainLine": {
+        "theme": {
+          "text": "孩子有了真心想要的东西，连从不做的家务也肯主动去做（his sudden willingness to do chores）。",
+          "quote": "his sudden willingness to do chores"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:1",
+            "text": "儿子破天荒认真收拾客厅，还面带笑容。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+            "text": "原来干活有报酬，钱要用来参加打破规则日。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:3",
+            "text": "上周他谈起学校这个募捐活动，我们才知道。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+            "text": "他平时从不讲学校的事，这次主动谈起很新鲜。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+            "text": "学校来信：每条规则付50便士就能打破。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+            "text": "他把每条都勾上，突然勤快的原因清楚了。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:7",
+            "text": "我提醒他把校服放进洗衣篮，他却问洗衣篮是什么。"
+          }
+        ],
+        "emotion": "惊讶→好奇→恍然→好笑"
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "cloze-ls-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+          "sourceText": "He is to be __42__ for these exercises, but what really delights him is that this money will fund his __43__ in Break The Rules Day.",
+          "displayText": "He is to be paid for these exercises, but what really delights him is that this money will fund his participation in Break The Rules Day.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:42",
+            "question:paper-mock-chongqing-bashu-2026-10-first:43"
+          ],
+          "translationZh": "他做这些活儿是要拿报酬的，但真正让他高兴的是，这笔钱将资助他参加“打破规则日”。",
+          "analysisZh": "but 连接两个分句。前一分句主干是 He is to be paid（他将得到报酬），be to do 表示按约定将要发生，for these exercises 说明为哪些活儿付钱，these exercises 指前文收拾客厅这类家务。后一分句的主语是 what 引导的主语从句 what really delights him（真正让他高兴的事），谓语是系动词 is，表语是 that 引导的表语从句 this money will fund his participation，in Break The Rules Day 修饰 participation，说明参加的是哪个活动。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 16,
+              "quote": "He is to be paid"
+            },
+            {
+              "start": 42,
+              "end": 66,
+              "quote": "what really delights him"
+            },
+            {
+              "start": 70,
+              "end": 113,
+              "quote": "that this money will fund his participation"
+            }
+          ]
+        },
+        {
+          "sentenceId": "cloze-ls-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+          "sourceText": "It read like a menu, itemizing all the rules he and his classmates would be __49__ to break, 11 in all, each priced at 50p.",
+          "displayText": "It read like a menu, itemizing all the rules he and his classmates would be allowed to break, 11 in all, each priced at 50p.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:49"
+          ],
+          "translationZh": "这封信读起来像一份菜单，逐条列出了他和同学们可以打破的所有规则，一共11条，每条定价50便士。",
+          "analysisZh": "主干是 It read like a menu（这封信读起来像一份菜单），It 指上一句里学校的来信。itemizing 引导的现在分词短语作状语，逻辑主语是 It，说明信怎样像菜单：把规则一条条列出来。rules 后面是省略了关系代词 that 的定语从句 he and his classmates would be allowed to break，rules 在从句里作 break 的宾语。11 in all 补充规则的总数；each priced at 50p 是独立主格结构，each 指每条规则，与 priced 是被动关系，说明每条定价 50 便士。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 19,
+              "quote": "It read like a menu"
+            },
+            {
+              "start": 21,
+              "end": 44,
+              "quote": "itemizing all the rules"
+            },
+            {
+              "start": 105,
+              "end": 123,
+              "quote": "each priced at 50p"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:cloze:1"
+              ],
+              "start": 0,
+              "end": 38,
+              "quote": "我儿子正在认认真真地收拾客厅。这事以前从没发生过，而且他一直面带微笑地干着。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2"
+              ],
+              "start": 39,
+              "end": 79,
+              "quote": "他做这些活儿是要拿报酬的，但真正让他高兴的是，这笔钱将资助他参加“打破规则日”。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:cloze:3"
+              ],
+              "start": 80,
+              "end": 109,
+              "quote": "我们最初知道学校的这个募捐活动，是上周他开始谈起它的时候。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:cloze:4"
+              ],
+              "start": 110,
+              "end": 156,
+              "quote": "这件事本身就非常新鲜，因为我儿子通常拒绝透露九点到三点半之间发生的任何事，除非医疗上必须说。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5"
+              ],
+              "start": 157,
+              "end": 241,
+              "quote": "因此，“打破规则日”显然是件值得兴奋的事。学校的信寄到时，我们才得知原因。这封信读起来像一份菜单，逐条列出了他和同学们可以打破的所有规则，一共11条，每条定价50便士。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6"
+              ],
+              "start": 242,
+              "end": 358,
+              "quote": "列出的一些条目非常具体，让人对课堂生活中平常的“该做与不该做”有了一种奇特的新认识，比如“自选座位”或“课堂上戴帽子”。我儿子把每一个方框都勾了一次——有些勾得特别用力，笔几乎把纸划破了。这一下子就让他突然愿意做家务变得可以理解了。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:cloze:7"
+              ],
+              "start": 359,
+              "end": 402,
+              "quote": "儿子忙活的时候，我提醒他把校服放进洗衣篮。“洗衣篮是什么？”他欢快而又斩钉截铁地回答。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:1",
+            "text": "My son is tidying the living room with proper attention. This has never happened before and he's doing it all with a smile on his face."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+            "text": "He is to be paid for these exercises, but what really delights him is that this money will fund his participation in Break The Rules Day."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:3",
+            "text": "We first became aware of this fundraising event for his school when he started talking about it last week."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+            "text": "This, in itself, was extremely novel, since my son usually refuses to reveal anything that goes on between 9 and 3:30 unless medically necessary."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+            "text": "Break The Rules Day was clearly, therefore, something worth getting excited about. When the letter from school arrived, we learned why. It read like a menu, itemizing all the rules he and his classmates would be allowed to break, 11 in all, each priced at 50p."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+            "text": "Some of the listed items were so specific that they cast a strange new light on the usual do's and don'ts of classroom life, like “Choose where you sit” or “Wear a cap in class”. My son had ticked every single box once – some with such force that he’d very nearly torn through the paper with his pen. This makes his sudden willingness to do chores immediately comprehensible."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:7",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:7",
+            "text": "As my son busies himself, I remind him to place his uniform in the laundry basket (洗衣篮). “What's the laundry basket?” comes his cheerful, and definitive, reply."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:1",
+                "start": 124,
+                "end": 135,
+                "quote": "on his face"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:1",
+                "start": 30,
+                "end": 32,
+                "quote": "面带"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 77,
+                "end": 87,
+                "quote": "this money"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 23,
+                "end": 26,
+                "quote": "这笔钱"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 93,
+                "end": 101,
+                "quote": "fund his"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 27,
+                "end": 30,
+                "quote": "资助他"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:3",
+                "start": 64,
+                "end": 96,
+                "quote": "when he started talking about it"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:3",
+                "start": 19,
+                "end": 28,
+                "quote": "他开始谈起它的时候"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+                "start": 52,
+                "end": 86,
+                "quote": "usually refuses to reveal anything"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+                "start": 16,
+                "end": 22,
+                "quote": "通常拒绝透露"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+                "start": 99,
+                "end": 117,
+                "quote": "between 9 and 3:30"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+                "start": 22,
+                "end": 30,
+                "quote": "九点到三点半之间"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 24,
+                "end": 31,
+                "quote": "clearly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 10,
+                "end": 12,
+                "quote": "显然"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 80,
+                "end": 115,
+                "quote": "When the letter from school arrived"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 21,
+                "end": 28,
+                "quote": "学校的信寄到时"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 236,
+                "end": 254,
+                "quote": "each priced at 50p"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 75,
+                "end": 83,
+                "quote": "每条定价50便士"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 153,
+                "end": 162,
+                "quote": "itemizing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 49,
+                "end": 53,
+                "quote": "逐条列出"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 52,
+                "end": 70,
+                "quote": "cast a strange new"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 35,
+                "end": 39,
+                "quote": "奇特的新"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 191,
+                "end": 210,
+                "quote": "ticked every single"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 64,
+                "end": 67,
+                "quote": "每一个"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 257,
+                "end": 291,
+                "quote": "very nearly torn through the paper"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 85,
+                "end": 93,
+                "quote": "笔几乎把纸划破了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 321,
+                "end": 352,
+                "quote": "sudden willingness to do chores"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 101,
+                "end": 108,
+                "quote": "突然愿意做家务"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:7",
+                "start": 49,
+                "end": 82,
+                "quote": "his uniform in the laundry basket"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:7",
+                "start": 13,
+                "end": 20,
+                "quote": "校服放进洗衣篮"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:41",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:1",
+                "start": 117,
+                "end": 122,
+                "quote": "smile"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:1",
+                "start": 32,
+                "end": 34,
+                "quote": "微笑"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:42",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 12,
+                "end": 16,
+                "quote": "paid"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 8,
+                "end": 11,
+                "quote": "拿报酬"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:43",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 100,
+                "end": 113,
+                "quote": "participation"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 30,
+                "end": 32,
+                "quote": "参加"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:44",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:3",
+                "start": 16,
+                "end": 21,
+                "quote": "aware"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:3",
+                "start": 4,
+                "end": 6,
+                "quote": "知道"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:45",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+                "start": 31,
+                "end": 36,
+                "quote": "novel"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+                "start": 8,
+                "end": 10,
+                "quote": "新鲜"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:46",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+                "start": 91,
+                "end": 98,
+                "quote": "goes on"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:4",
+                "start": 30,
+                "end": 32,
+                "quote": "发生"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:47",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 33,
+                "end": 42,
+                "quote": "therefore"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 0,
+                "end": 2,
+                "quote": "因此"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:48",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 123,
+                "end": 130,
+                "quote": "learned"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 32,
+                "end": 34,
+                "quote": "得知"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:49",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 212,
+                "end": 219,
+                "quote": "allowed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 59,
+                "end": 61,
+                "quote": "可以"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:50",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 12,
+                "end": 18,
+                "quote": "listed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 0,
+                "end": 2,
+                "quote": "列出"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:51",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 71,
+                "end": 76,
+                "quote": "light"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 39,
+                "end": 41,
+                "quote": "认识"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:52",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 210,
+                "end": 213,
+                "quote": "box"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 67,
+                "end": 69,
+                "quote": "方框"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:53",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 236,
+                "end": 241,
+                "quote": "force"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 82,
+                "end": 84,
+                "quote": "用力"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:54",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 360,
+                "end": 374,
+                "quote": "comprehensible"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:6",
+                "start": 110,
+                "end": 114,
+                "quote": "可以理解"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:55",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:7",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:7",
+                "start": 42,
+                "end": 47,
+                "quote": "place"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:7",
+                "start": 15,
+                "end": 17,
+                "quote": "放进"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:42",
+              "question:paper-mock-chongqing-bashu-2026-10-first:43"
+            ],
+            "selectedSentenceId": "cloze-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 0,
+                "end": 16,
+                "quote": "He is to be paid"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 42,
+                "end": 66,
+                "quote": "what really delights him"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 70,
+                "end": 113,
+                "quote": "that this money will fund his participation"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:2",
+                "start": 14,
+                "end": 22,
+                "quote": "真正让他高兴的是"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:49"
+            ],
+            "selectedSentenceId": "cloze-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 136,
+                "end": 155,
+                "quote": "It read like a menu"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 157,
+                "end": 180,
+                "quote": "itemizing all the rules"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 241,
+                "end": 259,
+                "quote": "each priced at 50p"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-cloze",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:cloze:5",
+                "start": 40,
+                "end": 48,
+                "quote": "读起来像一份菜单"
+              }
+            ]
+          }
+        ]
+      },
+      "affectiveArc": "惊讶→好奇→恍然→好笑"
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-10-first:41": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:41",
+      "blankNo": 41,
+      "pos": "noun",
+      "role": "main",
+      "context": "儿子破天荒认真干家务，脸上应是高兴的表情。",
+      "find": {
+        "check": "affect",
+        "text": "后文说真正让他高兴（what really delights him），他是乐呵呵地干活，脸上（on his face）带的是笑容。",
+        "quotes": [
+          "what really delights him",
+          "on his face"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "微笑",
+        "reason": "儿子破天荒认真干家务，脸上应是高兴的表情。名词看情感：后文说真正让他高兴（what really delights him），他是乐呵呵地干活，脸上（on his face）带的是笑容。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "tear",
+          "meaning": "眼泪；后文说这件事让他高兴（what really delights him），他不是含着泪干活。",
+          "quote": "what really delights him"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "mask",
+          "meaning": "面具；脸上（on his face）这里写的是他的表情，后文说他很高兴（delights him）。",
+          "quote": "delights him"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "shadow",
+          "meaning": "阴影；脸上带着阴影是愁容，与后文让他高兴（delights him）相反。",
+          "quote": "delights him"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "on his face",
+          "signalSide": "context-after",
+          "targetText": "a smile on his face",
+          "relation": "笑容挂在脸上，写的是他干活时的表情。"
+        },
+        {
+          "type": "affective-cue",
+          "signalText": "what really delights him",
+          "signalSide": "context-after",
+          "relation": "后文点明他很开心，表情应是正面的。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:42": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:42",
+      "blankNo": 42,
+      "pos": "verb",
+      "role": "main",
+      "context": "做家务能拿到钱，这是他肯干活的直接原因。",
+      "find": {
+        "check": "echo",
+        "text": "后文的这笔钱（this money）回指干活得来的报酬，可见做这些活（these exercises）是有酬劳的。",
+        "quotes": [
+          "this money",
+          "these exercises"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "付钱给",
+        "meaning": "干家务拿报酬",
+        "reason": "做家务能拿到钱，这是他肯干活的直接原因。动词看复现：后文的这笔钱（this money）回指干活得来的报酬，可见做这些活（these exercises）是有酬劳的。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "punished",
+          "meaning": "受罚；后文说这笔钱（this money）要用来资助他，受罚不会给他带来钱。",
+          "quote": "this money"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "tested",
+          "meaning": "被测试；他做的是家务，后文说的是这笔钱（this money）的用途，不是考查结果。",
+          "quote": "this money"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "praised",
+          "meaning": "受表扬；表扬不会带来后文所说的这笔钱（this money）。",
+          "quote": "this money"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "this money",
+          "signalSide": "context-after",
+          "relation": "这笔钱回指他做家务得到的报酬。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "for these exercises",
+          "signalSide": "context-after",
+          "targetText": "be paid for these exercises",
+          "relation": "因做这些活而得到报酬。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:43": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:43",
+      "blankNo": 43,
+      "pos": "noun",
+      "role": "main",
+      "context": "说明这笔钱的用处：让他能参加打破规则日。",
+      "find": {
+        "check": "collocation",
+        "text": "钱要资助（fund his）他在打破规则日（in Break The Rules Day）的参与，表示参加某项活动，后接介词（in）。",
+        "quotes": [
+          "fund his",
+          "in Break The Rules Day"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "参加",
+        "reason": "说明这笔钱的用处：让他能参加打破规则日。名词看搭配：钱要资助（fund his）他在打破规则日（in Break The Rules Day）的参与，表示参加某项活动，后接介词（in）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "education",
+          "meaning": "教育；打破规则日（Break The Rules Day）只是一天的活动，钱资助的是参加它，不是他的教育。",
+          "quote": "Break The Rules Day"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "project",
+          "meaning": "项目；打破规则日是学校的募捐活动（fundraising event），不是他自己做的项目。",
+          "quote": "fundraising event"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "research",
+          "meaning": "研究；打破规则日是学校的募捐活动（fundraising event），他是去参加，不是做研究。",
+          "quote": "fundraising event"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "fund his",
+          "signalSide": "context-before",
+          "targetText": "fund his participation",
+          "relation": "钱资助的是他参加这个活动。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "in Break The Rules Day",
+          "signalSide": "context-after",
+          "targetText": "participation in Break The Rules Day",
+          "relation": "参加某项活动，后接活动名。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:44": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:44",
+      "blankNo": 44,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "他上周谈起这个活动，我们才第一次知道有这回事。",
+      "find": {
+        "check": "collocation",
+        "text": "空后的介词短语（of this fundraising event）引出活动，又说是他开始谈起时（when he started talking about it）才知道。",
+        "quotes": [
+          "of this fundraising event",
+          "when he started talking about it"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "知道的",
+        "reason": "他上周谈起这个活动，我们才第一次知道有这回事。形容词看搭配：空后的介词短语（of this fundraising event）引出活动，又说是他开始谈起时（when he started talking about it）才知道。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "proud",
+          "meaning": "自豪的；我们是听他谈起（started talking about it）才第一次知道这个活动，还谈不上为它自豪。",
+          "quote": "started talking about it"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "cautious",
+          "meaning": "谨慎的；他只是开始谈起这个活动（started talking about it），没有需要父母提防的地方。",
+          "quote": "started talking about it"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "tired",
+          "meaning": "厌倦的；他上周（last week）才开始谈起，我们第一次听说，谈不上厌倦。",
+          "quote": "last week"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "of this fundraising event",
+          "signalSide": "context-after",
+          "targetText": "became aware of this fundraising event",
+          "relation": "知道某事，后接所知道的这个募捐活动。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "first became",
+          "signalSide": "context-before",
+          "relation": "第一次变得知道，说的是开始知道这件事。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:45": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:45",
+      "blankNo": 45,
+      "pos": "adjective",
+      "role": "main",
+      "context": "儿子主动谈学校的事极少见，空格要说这件事本身很新奇。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "后文给出原因（since）：他平时不肯透露学校里的任何事（refuses to reveal anything），这次主动谈起就显得新鲜。",
+        "quotes": [
+          "since",
+          "refuses to reveal anything"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "新奇的",
+        "reason": "儿子主动谈学校的事极少见，空格要说这件事本身很新奇。形容词看语境义：后文给出原因（since）：他平时不肯透露学校里的任何事（refuses to reveal anything），这次主动谈起就显得新鲜。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "moving",
+          "meaning": "感人的；原因是他平时不肯透露学校的事（refuses to reveal anything），说的是少见，不是感人。",
+          "quote": "refuses to reveal anything"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "annoying",
+          "meaning": "恼人的；他平时不肯透露（refuses to reveal anything），这次主动谈起是父母乐见的，不会让人心烦。",
+          "quote": "refuses to reveal anything"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "lucky",
+          "meaning": "幸运的；给出的原因是他平常不肯说（usually refuses），强调的是少见，不是运气。",
+          "quote": "usually refuses"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "extremely",
+          "signalSide": "context-before",
+          "targetText": "was extremely novel",
+          "relation": "程度词修饰形容词，说这件事非常新奇。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "since my son usually refuses to reveal anything",
+          "signalSide": "context-after",
+          "relation": "原因（since）是他平时从不讲学校的事，所以这次很新鲜。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:46": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:46",
+      "blankNo": 46,
+      "pos": "phrase",
+      "role": "detail",
+      "context": "他平时不肯讲的，是上学时间里发生的一切事情。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "主语是任何事（anything that），时间是九点到三点半（between 9 and 3:30），合起来指上学时间里发生的事。",
+        "quotes": [
+          "anything that",
+          "between 9 and 3:30"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "发生",
+        "reason": "他平时不肯讲的，是上学时间里发生的一切事情。词组看语境义：主语是任何事（anything that），时间是九点到三点半（between 9 and 3:30），合起来指上学时间里发生的事。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "stands out",
+          "meaning": "突出；他不肯透露的是这段时间里的任何事（anything），不只是突出的事。",
+          "quote": "anything"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "catches up",
+          "meaning": "赶上；主语是事情（anything that），事情发不出赶上的动作。",
+          "quote": "anything that"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "pulls through",
+          "meaning": "渡过难关；说的是上学时间（between 9 and 3:30）里发生的事，没有谁要挺过难关。",
+          "quote": "between 9 and 3:30"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "anything that",
+          "signalSide": "context-before",
+          "targetText": "anything that goes on",
+          "relation": "发生的主语是事情。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "between 9 and 3:30",
+          "signalSide": "context-after",
+          "relation": "九点到三点半是上学时间，指这段时间里发生的事。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:47": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:47",
+      "blankNo": 47,
+      "pos": "adverb",
+      "role": "detail",
+      "context": "由前面他破天荒主动谈起，推出这个活动显然值得兴奋。",
+      "find": {
+        "check": "logic",
+        "text": "前一段说他一反常态主动谈起，这里用显然（clearly）下结论：它值得兴奋（worth getting excited about），由前因推出结论。",
+        "quotes": [
+          "clearly",
+          "worth getting excited about"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "因此",
+        "reason": "由前面他破天荒主动谈起，推出这个活动显然值得兴奋。副词看逻辑：前一段说他一反常态主动谈起，这里用显然（clearly）下结论：它值得兴奋（worth getting excited about），由前因推出结论。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "instead",
+          "meaning": "反而；这里不是用新情况取代前事，而是由他主动谈起推出它值得兴奋（worth getting excited about）。",
+          "quote": "worth getting excited about"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "besides",
+          "meaning": "此外；这里没有补充新理由，显然（clearly）引出的是由前文推出的结论。",
+          "quote": "clearly"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "still",
+          "meaning": "仍然；前后没有让步，他主动谈起与值得兴奋（worth getting excited about）方向一致。",
+          "quote": "worth getting excited about"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "clearly",
+          "signalSide": "context-before",
+          "targetText": "was clearly, therefore, something",
+          "relation": "显然与因此合起来下结论。"
+        },
+        {
+          "type": "logical-connector",
+          "signalText": "worth getting excited about",
+          "signalSide": "context-after",
+          "relation": "结论是这个活动值得兴奋，承接前文的反常。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:48": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:48",
+      "blankNo": 48,
+      "pos": "verb",
+      "role": "main",
+      "context": "信到了，我们才弄清他兴奋的原因，下文随即揭晓。",
+      "find": {
+        "check": "collocation",
+        "text": "学校来信（the letter from school arrived）后对原因（why）怎样，下句马上写信的内容（It read like a menu），即得知。",
+        "quotes": [
+          "the letter from school arrived",
+          "why",
+          "It read like a menu"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "得知",
+        "reason": "信到了，我们才弄清他兴奋的原因，下文随即揭晓。动词看搭配：学校来信（the letter from school arrived）后对原因（why）怎样，下句马上写信的内容（It read like a menu），即得知。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "wondered",
+          "meaning": "想知道；信到之后（the letter from school arrived）答案就揭晓了，下文直接说明原因，不是还在纳闷。",
+          "quote": "the letter from school arrived"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "explained",
+          "meaning": "解释；说明原因的是学校的信（the letter from school），不是我们向别人解释。",
+          "quote": "the letter from school"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "examined",
+          "meaning": "检查；检查原因无从下手，下文直接写信的内容（It read like a menu），是我们读信后得知原因。",
+          "quote": "It read like a menu"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "why",
+          "signalSide": "context-after",
+          "targetText": "learned why",
+          "relation": "得知原因，后接表原因的词（why）。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "When the letter from school arrived",
+          "signalSide": "context-before",
+          "relation": "信到了，于是知道了原因。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:49": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:49",
+      "blankNo": 49,
+      "pos": "verb",
+      "role": "main",
+      "context": "这一天的特点是花钱就能打破规则，空格要表示获准。",
+      "find": {
+        "check": "collocation",
+        "text": "活动名叫打破规则日（Break The Rules Day），每条规则都标了价（each priced at 50p），说明付钱就可以打破（to break）。",
+        "quotes": [
+          "Break The Rules Day",
+          "each priced at 50p",
+          "to break"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "允许",
+        "reason": "这一天的特点是花钱就能打破规则，空格要表示获准。动词看搭配：活动名叫打破规则日（Break The Rules Day），每条规则都标了价（each priced at 50p），说明付钱就可以打破（to break）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "encouraged",
+          "meaning": "被鼓励；每条要付钱（each priced at 50p）才能打破，是花钱换许可，不是学校鼓励破规。",
+          "quote": "each priced at 50p"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "required",
+          "meaning": "被要求；付钱（each priced at 50p）才能打破规则，是自愿选的，不是必须做的。",
+          "quote": "each priced at 50p"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "forbidden",
+          "meaning": "被禁止；被禁止打破规则与活动名打破规则日（Break The Rules Day）相反。",
+          "quote": "Break The Rules Day"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "to break",
+          "signalSide": "context-after",
+          "targetText": "would be allowed to break",
+          "relation": "被允许做某事，后接打破规则（to break）。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "Break The Rules Day",
+          "signalSide": "context-before",
+          "relation": "活动名就说明这一天可以打破规则。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:50": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:50",
+      "blankNo": 50,
+      "pos": "verb",
+      "role": "detail",
+      "context": "指信上一条条列出来的那些规则条目。",
+      "find": {
+        "check": "echo",
+        "text": "前文说信像菜单（like a menu），逐条列出（itemizing）规则，这里的条目（items）就是信上列出的那些。",
+        "quotes": [
+          "like a menu",
+          "itemizing",
+          "items"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "列出",
+        "meaning": "信上列出的",
+        "reason": "指信上一条条列出来的那些规则条目。动词看复现：前文说信像菜单（like a menu），逐条列出（itemizing）规则，这里的条目（items）就是信上列出的那些。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "removed",
+          "meaning": "被删除的；这些条目如自选座位（Choose where you sit）都印在信上，并没有被删掉。",
+          "quote": "Choose where you sit"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "donated",
+          "meaning": "被捐赠的；条目指信上的规则，如课堂上戴帽子（Wear a cap in class），不是捐来的东西。",
+          "quote": "Wear a cap in class"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "invented",
+          "meaning": "编造的；前文说信把规则逐条列出（itemizing），这里指信上列着的条目，与是否编造无关。",
+          "quote": "itemizing"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "repetition-echo",
+          "signalText": "itemizing",
+          "signalSide": "context-before",
+          "relation": "逐条列出与空格的列出相呼应。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "items",
+          "signalSide": "context-after",
+          "targetText": "the listed items",
+          "relation": "修饰条目，指信上列出的那些。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:51": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:51",
+      "blankNo": 51,
+      "pos": "noun",
+      "role": "detail",
+      "context": "这些具体条目让人换个角度看平常的课堂规矩。",
+      "find": {
+        "check": "collocation",
+        "text": "动词投下（cast a strange new）与介词（on）呼应，对象是课堂规矩（the usual do's and don'ts），合起来指让人有新认识。",
+        "quotes": [
+          "cast a strange new",
+          "the usual do's and don'ts"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "眼光",
+        "meaning": "新的认识",
+        "reason": "这些具体条目让人换个角度看平常的课堂规矩。名词看搭配：动词投下（cast a strange new）与介词（on）呼应，对象是课堂规矩（the usual do's and don'ts），合起来指让人有新认识。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "spell",
+          "meaning": "魔咒；条目只是把规矩写得很具体（so specific），不是对课堂规矩施了魔法。",
+          "quote": "so specific"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "doubt",
+          "meaning": "怀疑；原因是条目写得很具体（so specific），写具体只会让人看清规矩，不会让人怀疑规矩。",
+          "quote": "so specific"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "vote",
+          "meaning": "投票；条目是标了价的破规名额（each priced at 50p），勾选是花钱买，不是对规矩投票。",
+          "quote": "each priced at 50p"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "cast a strange new",
+          "signalSide": "context-before",
+          "targetText": "cast a strange new light on",
+          "relation": "投下新的光照在某事上，指让人对它有新的认识。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "the usual do's and don'ts",
+          "signalSide": "context-after",
+          "relation": "照亮的对象是平常的课堂规矩。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:52": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:52",
+      "blankNo": 52,
+      "pos": "noun",
+      "role": "detail",
+      "context": "他在信上逐项打勾，空格要是能打勾的东西。",
+      "find": {
+        "check": "collocation",
+        "text": "空格是打勾（ticked）的对象，后文说笔几乎把纸划破（torn through the paper），可见是在纸上的方框里打勾。",
+        "quotes": [
+          "ticked",
+          "torn through the paper"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "方框",
+        "reason": "他在信上逐项打勾，空格要是能打勾的东西。名词看搭配：空格是打勾（ticked）的对象，后文说笔几乎把纸划破（torn through the paper），可见是在纸上的方框里打勾。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "word",
+          "meaning": "单词；他是逐条给规则打勾（ticked），后文还说笔几乎划破纸，对象是勾选框，不是单词。",
+          "quote": "ticked"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "deadline",
+          "meaning": "截止日期；打勾（ticked）的对象是每一条规则选项，日期没法一个个打勾。",
+          "quote": "ticked"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "role",
+          "meaning": "角色；信列出的是可以打破的规则（rules），不是要分配的角色。",
+          "quote": "rules"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "ticked every single",
+          "signalSide": "context-before",
+          "targetText": "ticked every single box",
+          "relation": "打勾的对象是信上的方框。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "torn through the paper",
+          "signalSide": "context-after",
+          "relation": "用笔在纸上勾选，几乎划破了纸。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:53": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:53",
+      "blankNo": 53,
+      "pos": "noun",
+      "role": "detail",
+      "context": "他勾得有多用力，结果几乎把纸划破。",
+      "find": {
+        "check": "collocation",
+        "text": "如此……以至于（such … that）引出结果：笔几乎把纸划破（very nearly torn through the paper），可见勾时用了很大的力气。",
+        "quotes": [
+          "very nearly torn through the paper"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "力气",
+        "reason": "他勾得有多用力，结果几乎把纸划破。名词看搭配：如此……以至于（such … that）引出结果：笔几乎把纸划破（very nearly torn through the paper），可见勾时用了很大的力气。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "ease",
+          "meaning": "轻松；几乎把纸划破（very nearly torn through the paper）说明他勾得很用力，不是轻轻松松。",
+          "quote": "very nearly torn through the paper"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "care",
+          "meaning": "小心；小心地勾不会差点把纸划破（torn through the paper）。",
+          "quote": "torn through the paper"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "precision",
+          "meaning": "精确；精确是勾得准，与笔几乎划破纸（torn through the paper）这个结果接不上。",
+          "quote": "torn through the paper"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "with such",
+          "signalSide": "context-before",
+          "targetText": "with such force that",
+          "relation": "以如此大的力气，后面接结果。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "very nearly torn through the paper",
+          "signalSide": "context-after",
+          "relation": "结果是纸几乎被划破，说明用力很大。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:54": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:54",
+      "blankNo": 54,
+      "pos": "adjective",
+      "role": "main",
+      "context": "开头他破天荒干家务的疑问，到这里有了答案，变得可以理解。",
+      "find": {
+        "check": "echo",
+        "text": "勾满每项要花不少钱，这就解释了他突然肯做家务（sudden willingness to do chores），开头从没发生过（never happened before）的事有了答案。",
+        "quotes": [
+          "sudden willingness to do chores",
+          "never happened before"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "可理解的",
+        "reason": "开头他破天荒干家务的疑问，到这里有了答案，变得可以理解。形容词看复现：勾满每项要花不少钱，这就解释了他突然肯做家务（sudden willingness to do chores），开头从没发生过（never happened before）的事有了答案。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "suspicious",
+          "meaning": "可疑的；勾满每项要花钱，这就说明了他突然勤快（sudden willingness）的原因，不再可疑。",
+          "quote": "sudden willingness"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "acceptable",
+          "meaning": "可接受的；这句说他突然勤快的原因一下子（immediately）清楚了，不是父母能否接受。",
+          "quote": "immediately"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "surprising",
+          "meaning": "令人惊讶的；惊讶是开头的感受（never happened before），这里勾满每项给出了原因，惊讶已变成明白。",
+          "quote": "never happened before"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "makes his sudden willingness to do chores",
+          "signalSide": "context-before",
+          "targetText": "makes his sudden willingness to do chores immediately comprehensible",
+          "relation": "让他突然肯做家务这件事变得可以理解。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "never happened before",
+          "signalSide": "context-before",
+          "relation": "开头的反常在这里得到解释。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:55": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:55",
+      "blankNo": 55,
+      "pos": "verb",
+      "role": "detail",
+      "context": "我提醒他把校服放到洗衣篮里，空格要表示放置。",
+      "find": {
+        "check": "collocation",
+        "text": "宾语是校服（his uniform），后接放进洗衣篮（in the laundry basket），动词要表示放入。",
+        "quotes": [
+          "his uniform",
+          "in the laundry basket"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "放置",
+        "reason": "我提醒他把校服放到洗衣篮里，空格要表示放置。动词看搭配：宾语是校服（his uniform），后接放进洗衣篮（in the laundry basket），动词要表示放入。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "hide",
+          "meaning": "藏；洗衣篮（the laundry basket）是放脏衣服等着洗的，提醒孩子把校服藏进去不合常理。",
+          "quote": "the laundry basket"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "adjust",
+          "meaning": "调整；调整校服是整理穿着，与后面的放进洗衣篮（in the laundry basket）接不上。",
+          "quote": "in the laundry basket"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "recycle",
+          "meaning": "回收；校服放进洗衣篮（the laundry basket）是要洗，不是回收。",
+          "quote": "the laundry basket"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "his uniform in the laundry basket",
+          "signalSide": "context-after",
+          "targetText": "place his uniform in the laundry basket",
+          "relation": "把校服放进洗衣篮。"
+        }
+      ]
+    }
+  }
+}

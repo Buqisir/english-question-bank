@@ -1,0 +1,813 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-first:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-first:reading-b": {
+      "overview": "文章讲述地质学家 Marie Tharp 的经历：她把声呐数据绘成海底地图，发现大西洋中脊的中央裂谷，为当时遭否定的大陆漂移说提供证据，功劳却长期被男同事掩盖。",
+      "fullTranslationZh": "20世纪中叶，世界地图上的各大洲被广阔而毫无特征的海洋环绕。海浪之下的海底大多不为人知。这一切的改变要归功于开拓性的制图师和地质学家玛丽·撒普的工作。\n20世纪40年代，很少有女性被科学界接纳。然而，撒普决心闯出一番名堂。她与海洋学家布鲁斯·希森合作，希森从横渡大西洋的船只上收集声呐数据。这些数据只是一串串数字和图表——如果没有人把它们转化成直观的形式，就很难解读。这正是撒普发挥作用的地方。她开始标绘数以千计的数据点，这是一个艰苦的过程，需要数学技能与艺术直觉相结合。\n在绘图过程中，撒普发现了大西洋中脊的中央裂谷，那里的海底正在向两侧张裂。这恰恰是能够支持颇具争议的大陆漂移学说的那种证据，而这一学说在当时基本上被科学界否定。\n说服科学界并非易事，因为许多地质学家长期以来一直认为海底平坦、毫无特征。撒普和希森转而借助艺术，绘制海底的直观图像。\n这样做产生了令人惊叹的地图，以任何科学论文都无法做到的方式让撒普的发现鲜活起来。这些地图之美同样激发了科学家和公众的想象。撒普的地图及其提供的证据成为现代地质学认识的基石。她的工作证明，海底不是静止的，而是一片动态变化的地貌。\n多年来，撒普的贡献一直被她的男同事掩盖——科学论文上常常出现的是布鲁斯·希森的名字。撒普在幕后工作，她开创性的工作几乎没有得到认可。\n如今，卫星和声呐技术使我们能够以惊人的精度绘制海底地图，但如果没有撒普的开创性努力，这一切都不可能实现。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-b-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:3",
+          "sourceText": "This was exactly the kind of evidence that could support the controversial (争议的) theory of continental drift, which was largely dismissed by the scientific community at the time.",
+          "displayText": "This was exactly the kind of evidence that could support the controversial (争议的) theory of continental drift, which was largely dismissed by the scientific community at the time.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:25"
+          ],
+          "translationZh": "这恰恰是能够支持颇具争议的大陆漂移学说的那种证据，而这一学说在当时基本上被科学界否定。",
+          "analysisZh": "主干是 This was exactly the kind of evidence（这正是那种证据），This 指上一句说的中央裂谷这一发现。that could support … continental drift 是定语从句，修饰 the kind of evidence，说明这种证据能支持什么。逗号后的 which was largely dismissed … 是非限制性定语从句，修饰的是 the theory of continental drift，不是 evidence；它用被动语态说明这一学说当时被科学界否定。两层从句合起来交代了发现的分量：它支持的是一个当时没人接受的学说。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 37,
+              "quote": "This was exactly the kind of evidence"
+            },
+            {
+              "start": 38,
+              "end": 56,
+              "quote": "that could support"
+            },
+            {
+              "start": 110,
+              "end": 137,
+              "quote": "which was largely dismissed"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-b-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:5",
+          "sourceText": "This produced stunning maps that brought Tharp’s findings to life in a way that no scientific paper could.",
+          "displayText": "This produced stunning maps that brought Tharp’s findings to life in a way that no scientific paper could.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:26"
+          ],
+          "translationZh": "这样做产生了令人惊叹的地图，以任何科学论文都无法做到的方式让撒普的发现鲜活起来。",
+          "analysisZh": "主干是 This produced stunning maps（这样做产生了令人惊叹的地图），This 指上一段两人借助艺术绘制海底图像的做法。that brought Tharp’s findings to life 是定语从句，修饰 maps，bring sth to life 意为“使……鲜活起来”。in a way 作方式状语，后面的 that no scientific paper could 是修饰 way 的定语从句，could 后省略了 bring her findings to life。整句把地图和论文作对比：论文做不到的，地图做到了。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 27,
+              "quote": "This produced stunning maps"
+            },
+            {
+              "start": 28,
+              "end": 40,
+              "quote": "that brought"
+            },
+            {
+              "start": 80,
+              "end": 105,
+              "quote": "no scientific paper could"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:1"
+              ],
+              "start": 0,
+              "end": 75,
+              "quote": "20世纪中叶，世界地图上的各大洲被广阔而毫无特征的海洋环绕。海浪之下的海底大多不为人知。这一切的改变要归功于开拓性的制图师和地质学家玛丽·撒普的工作。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2"
+              ],
+              "start": 76,
+              "end": 236,
+              "quote": "20世纪40年代，很少有女性被科学界接纳。然而，撒普决心闯出一番名堂。她与海洋学家布鲁斯·希森合作，希森从横渡大西洋的船只上收集声呐数据。这些数据只是一串串数字和图表——如果没有人把它们转化成直观的形式，就很难解读。这正是撒普发挥作用的地方。她开始标绘数以千计的数据点，这是一个艰苦的过程，需要数学技能与艺术直觉相结合。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:3"
+              ],
+              "start": 237,
+              "end": 316,
+              "quote": "在绘图过程中，撒普发现了大西洋中脊的中央裂谷，那里的海底正在向两侧张裂。这恰恰是能够支持颇具争议的大陆漂移学说的那种证据，而这一学说在当时基本上被科学界否定。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:4"
+              ],
+              "start": 317,
+              "end": 375,
+              "quote": "说服科学界并非易事，因为许多地质学家长期以来一直认为海底平坦、毫无特征。撒普和希森转而借助艺术，绘制海底的直观图像。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:5"
+              ],
+              "start": 376,
+              "end": 489,
+              "quote": "这样做产生了令人惊叹的地图，以任何科学论文都无法做到的方式让撒普的发现鲜活起来。这些地图之美同样激发了科学家和公众的想象。撒普的地图及其提供的证据成为现代地质学认识的基石。她的工作证明，海底不是静止的，而是一片动态变化的地貌。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:6"
+              ],
+              "start": 490,
+              "end": 556,
+              "quote": "多年来，撒普的贡献一直被她的男同事掩盖——科学论文上常常出现的是布鲁斯·希森的名字。撒普在幕后工作，她开创性的工作几乎没有得到认可。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:7",
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:8"
+              ],
+              "start": 557,
+              "end": 609,
+              "quote": "如今，卫星和声呐技术使我们能够以惊人的精度绘制海底地图，但如果没有撒普的开创性努力，这一切都不可能实现。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-b-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:25"
+            ],
+            "selectedSentenceId": "sentence-reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:3",
+                "start": 143,
+                "end": 321,
+                "quote": "This was exactly the kind of evidence that could support the controversial (争议的) theory of continental drift, which was largely dismissed by the scientific community at the time."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 36,
+                "end": 79,
+                "quote": "这恰恰是能够支持颇具争议的大陆漂移学说的那种证据，而这一学说在当时基本上被科学界否定。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-b-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:26"
+            ],
+            "selectedSentenceId": "sentence-reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:5",
+                "start": 0,
+                "end": 106,
+                "quote": "This produced stunning maps that brought Tharp’s findings to life in a way that no scientific paper could."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p5",
+                "start": 0,
+                "end": 40,
+                "quote": "这样做产生了令人惊叹的地图，以任何科学论文都无法做到的方式让撒普的发现鲜活起来。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+                "start": 50,
+                "end": 98,
+                "quote": "Tharp, however, was determined to make her mark."
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+                "start": 0,
+                "end": 49,
+                "quote": "In the 1940s, few women were accepted in science."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 21,
+                "end": 35,
+                "quote": "然而，撒普决心闯出一番名堂。"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 0,
+                "end": 21,
+                "quote": "20世纪40年代，很少有女性被科学界接纳。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:3",
+                "start": 143,
+                "end": 321,
+                "quote": "This was exactly the kind of evidence that could support the controversial (争议的) theory of continental drift, which was largely dismissed by the scientific community at the time."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 36,
+                "end": 79,
+                "quote": "这恰恰是能够支持颇具争议的大陆漂移学说的那种证据，而这一学说在当时基本上被科学界否定。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:4",
+                "start": 146,
+                "end": 229,
+                "quote": "Tharp and Heezen turned to art to create visual representations of the ocean floor."
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+                "start": 385,
+                "end": 428,
+                "quote": "She began plotting thousands of data points"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 36,
+                "end": 58,
+                "quote": "撒普和希森转而借助艺术，绘制海底的直观图像。"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 121,
+                "end": 134,
+                "quote": "她开始标绘数以千计的数据点"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:6",
+                "start": 81,
+                "end": 148,
+                "quote": "it was Bruce Heezen’s name that often appeared on scientific papers"
+              },
+              {
+                "textId": "source-reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:6",
+                "start": 16,
+                "end": 78,
+                "quote": "Tharp’s contributions were overshadowed by her male colleagues"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p6",
+                "start": 21,
+                "end": 41,
+                "quote": "科学论文上常常出现的是布鲁斯·希森的名字"
+              },
+              {
+                "textId": "translation-reading-b",
+                "paragraphId": "zh-reading-b-p6",
+                "start": 4,
+                "end": 19,
+                "quote": "撒普的贡献一直被她的男同事掩盖"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "按时间顺序讲述 Tharp 的经历：入行、发现中央裂谷、用地图说服学界，再写她长期被埋没，最后回到她的工作对今天的意义。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:1",
+            "summary": "20世纪中叶人们对海底几乎一无所知，Tharp 的工作改变了这一点。",
+            "function": "引出人物和话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+            "summary": "在女性难入科学界的年代，Tharp 决心做出成绩，与 Heezen 合作，把声呐数据标绘成图。",
+            "function": "交代她的起步和工作方式。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:3",
+            "summary": "她在绘图中发现中央裂谷，为当时遭否定的大陆漂移说提供证据。",
+            "function": "写她的关键发现及其意义。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:4",
+            "summary": "学界长期认为海底平坦，两人转而借助艺术绘制海底图像。",
+            "function": "写说服学界的难处和对策。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:5",
+            "summary": "地图打动了科学家和公众，成为现代地质学的基石，证明海底是动态的。",
+            "function": "写地图带来的影响。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:6",
+            "summary": "她的贡献长期被男同事掩盖，论文常署 Heezen 之名。",
+            "function": "写她受到的不公待遇。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:7",
+            "summary": "今天精确的海底测绘离不开她的开创性工作。",
+            "function": "总结她的贡献，收束全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-first:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "从 Tharp 面对的处境和她的决心里找出她投身科学的深层动力。",
+      "stemTranslationZh": "是什么深层原因促使 Tharp 投身科学？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句 however 后她的决心",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "Heezen 的请求。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Bruce Heezen",
+            "optionText": "Heezen",
+            "matchType": "exact",
+            "relationNote": "选项借了合作者 Heezen 的名字；原文只说她与他合作（partnered with），她的决心在合作之前就已写明，没说她是应他的请求才投身科学。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+              "quote": "She partnered with oceanographer Bruce Heezen",
+              "anchor": "与 Heezen 合作"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "储存声呐数据的需要。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "collected sonar(声呐) data",
+            "optionText": "sonar data",
+            "matchType": "exact",
+            "relationNote": "声呐数据（sonar data）是 Heezen 收集、她来标绘成图的材料；原文讲的是把数据画成直观的图，不是储存数据，更不是她投身科学的原因。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+              "quote": "who collected sonar(声呐) data from ships that crossed the Atlantic Ocean",
+              "anchor": "Heezen 收集声呐数据"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "对大陆漂移说的信念。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "timeOrderReversal",
+            "sourceQuote": "This was exactly the kind of evidence that could support the controversial (争议的) theory of continental drift",
+            "sourceHighlight": "evidence that could support",
+            "optionText": "A belief in continental drift.",
+            "optionHighlight": "A belief in",
+            "explanation": "原文说她绘图时发现的中央裂谷能为大陆漂移说提供证据（evidence that could support），这是入行之后的事，没说她起初因相信这一学说才投身科学。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:3",
+              "quote": "This was exactly the kind of evidence that could support the controversial (争议的) theory of continental drift",
+              "anchor": "发现可支持大陆漂移说"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "确立自身地位的渴望。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+              "quote": "Tharp, however, was determined to make her mark.",
+              "anchor": "决心闯出名堂"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+              "quote": "In the 1940s, few women were accepted in science.",
+              "anchor": "女性难被科学界接纳"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "commitment to science",
+          "sourceRole": "stem",
+          "targetText": "Tharp, however, was determined to make her mark.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+          "relationType": "locationCue",
+          "targetCue": "was determined",
+          "sourceZh": "投身科学",
+          "targetCueZh": "下定决心",
+          "answerText": "make her mark",
+          "note": "题干 commitment to science 对应原文 was determined。"
+        },
+        {
+          "sourceText": "A desire to establish herself",
+          "sourceRole": "correctOption",
+          "targetText": "was determined to make her mark",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+          "relationType": "paraphrase",
+          "note": "选项的“想确立自己的地位”（establish herself）就是原文的“闯出名堂”（make her mark）；前面说当时很少有女性被科学界接纳，她偏要在这一行做出成绩，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:25": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "弄清中央裂谷这一发现的意义：它能为哪种学说作证，那种学说当时处境如何。",
+      "stemTranslationZh": "为什么 Tharp 发现中央裂谷意义重大？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看 This 怎样评价它",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它支持了一个当时遭否定的理论。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:3",
+              "quote": "This was exactly the kind of evidence that could support the controversial (争议的) theory of continental drift, which was largely dismissed by the scientific community at the time.",
+              "anchor": "支持当时被否定的大陆漂移说"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它表明声呐数据不可靠。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It showed sonar data was unreliable.",
+            "explanation": "原文只说声呐数据是一串数字，没人转成图就难以解读（difficult to interpret），没说数据不可靠；中央裂谷恰恰是靠这些数据画出来的。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它证实了海底是平坦的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "Her work proved that the ocean floor was not static (静态的) but a dynamic, changing landscape.",
+            "sourceHighlight": "not static (静态的) but a dynamic, changing landscape",
+            "optionText": "It confirmed the ocean floor was flat.",
+            "optionHighlight": "the ocean floor was flat",
+            "explanation": "“海底平坦”是当时许多地质学家的旧看法（flat and featureless），她的发现正好相反：海底在张裂（pulling apart），她的工作证明海底是动态变化的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:5",
+              "quote": "Her work proved that the ocean floor was not static (静态的) but a dynamic, changing landscape.",
+              "anchor": "海底是动态的"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它质疑了一项曾经流行的技术。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It questioned a once-popular technology.",
+            "explanation": "原文没说她质疑过哪种技术；声呐是她依靠的数据来源，结尾还说如今的声呐技术能精确测绘海底。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "central valley",
+          "sourceRole": "stem",
+          "targetText": "In the process of her mapping, Tharp discovered the central valley of the Mid-Atlantic Ridge, a place where the ocean floor was pulling apart.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:3",
+          "relationType": "locationCue",
+          "answerText": "could support the controversial (争议的) theory of continental drift, which was largely dismissed by the scientific community at the time",
+          "bridgeZh": "This 指中央裂谷这一发现，它的分量在于能为一种学说作证",
+          "note": "题干 central valley 原词出现在原文。"
+        },
+        {
+          "sourceText": "It backed a then-dismissed theory",
+          "sourceRole": "correctOption",
+          "targetText": "could support the controversial (争议的) theory of continental drift, which was largely dismissed by the scientific community at the time",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:3",
+          "relationType": "paraphrase",
+          "note": "选项的“支持”（backed）对应原文“能够支持”（could support）；“当时遭否定的理论”就是那个“在当时基本被科学界否定”（largely dismissed … at the time）的大陆漂移说，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:26": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出两人用什么办法让学界和公众接受了 Tharp 的发现。",
+      "stemTranslationZh": "Tharp 和 Heezen 是如何让 Tharp 的发现被广泛接受的？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "通过举办公开讲座。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "the public alike",
+            "optionText": "public",
+            "matchType": "exact",
+            "relationNote": "选项借了 public 一词：原文说地图之美打动了科学家和公众（the public），打动人的是地图本身，没提两人做过公开讲座。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:5",
+              "quote": "The beauty of these maps captured the imaginations of scientists and the public alike.",
+              "anchor": "地图打动公众"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "通过将数据点可视化。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:4",
+              "quote": "Tharp and Heezen turned to art to create visual representations of the ocean floor.",
+              "anchor": "借助艺术绘出直观图像"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2",
+              "quote": "She began plotting thousands of data points",
+              "anchor": "标绘数千个数据点"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "通过咨询地质学专家。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "many geologists had long believed that the ocean floor was flat and featureless",
+            "sourceEntity": "many geologists",
+            "optionText": "By consulting geology experts.",
+            "optionEntity": "geology experts",
+            "explanation": "原文里的地质学家（geologists）是要被说服的一方，他们长期认为海底平坦；两人并没有去请教他们，而是拿地图说服他们。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:4",
+              "quote": "many geologists had long believed that the ocean floor was flat and featureless",
+              "anchor": "地质学家认为海底平坦"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "通过发表科学论文。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "This produced stunning maps that brought Tharp’s findings to life in a way that no scientific paper could.",
+            "sourceHighlight": "no scientific paper could",
+            "optionText": "By publishing scientific papers.",
+            "optionHighlight": "publishing scientific papers",
+            "explanation": "原文恰恰说地图做到了任何科学论文都做不到的事（no scientific paper could），让发现被接受的是地图，不是论文。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:5",
+              "quote": "This produced stunning maps that brought Tharp’s findings to life in a way that no scientific paper could.",
+              "anchor": "论文做不到"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Tharp and Heezen",
+          "sourceRole": "stem",
+          "targetText": "Tharp and Heezen turned to art to create visual representations of the ocean floor.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:4",
+          "relationType": "locationCue",
+          "answerText": "create visual representations of the ocean floor",
+          "note": "题干 Tharp and Heezen 原词出现在原文。"
+        },
+        {
+          "sourceText": "By visualizing data points",
+          "sourceRole": "correctOption",
+          "targetText": "create visual representations of the ocean floor",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "选项的“把数据点可视化”把两处合在一起：先是[[block:paper-mock-chongqing-bashu-2026-10-first:reading-b:2|She began plotting thousands]]说她标绘数千个数据点（data points），接着[[block:paper-mock-chongqing-bashu-2026-10-first:reading-b:4|turned to art]]说两人借助艺术绘出海底的直观图像（visual representations）。这些地图随后打动了科学家和公众，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:27": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "看同时代的人怎样对待 Tharp 的工作，并和选项对上。",
+      "stemTranslationZh": "Tharp 的工作受到同时代人怎样的对待？",
+      "locateBy": "stem",
+      "locateFindZh": "看破折号后论文上署的是谁",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "功劳被记在了别人名下。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:6",
+              "quote": "it was Bruce Heezen’s name that often appeared on scientific papers",
+              "anchor": "论文署 Heezen 之名"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:6",
+              "quote": "Tharp’s contributions were overshadowed by her male colleagues",
+              "anchor": "贡献被男同事掩盖"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "被认为是偶然得来的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It was viewed as accidental.",
+            "explanation": "原文说她的成果来自标绘数千个数据点的艰苦过程（painstaking process），没提同时代人认为这是偶然所得。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "曾短暂地得到认可。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "Tharp worked behind the scenes, receiving little recognition for her groundbreaking work.",
+            "sourceHighlight": "receiving little recognition",
+            "optionText": "It was briefly acknowledged.",
+            "optionHighlight": "briefly acknowledged",
+            "explanation": "原文说她多年（For many years）在幕后工作，几乎没得到认可（little recognition），不是曾经得到过一阵认可。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:6",
+              "quote": "Tharp worked behind the scenes, receiving little recognition for her groundbreaking work.",
+              "anchor": "几乎没得到认可"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "因缺乏证据而被忽视。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "It was ignored as lacking evidence.",
+            "explanation": "原文说她的地图及其提供的证据成了现代地质学的基石（cornerstone）；被埋没的是她本人的署名和功劳，原因不是缺乏证据。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "contemporaries",
+          "sourceRole": "stem",
+          "targetText": "For many years, Tharp’s contributions were overshadowed by her male colleagues – it was Bruce Heezen’s name that often appeared on scientific papers.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:6",
+          "relationType": "locationCue",
+          "targetCue": "her male colleagues",
+          "sourceZh": "同时代的人",
+          "targetCueZh": "她的男同事",
+          "answerText": "it was Bruce Heezen’s name that often appeared on scientific papers",
+          "note": "题干 contemporaries 对应原文 her male colleagues。"
+        },
+        {
+          "sourceText": "It was credited to others",
+          "sourceRole": "correctOption",
+          "targetText": "it was Bruce Heezen’s name that often appeared on scientific papers",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-b:6",
+          "relationType": "paraphrase",
+          "note": "论文上常出现的是 Heezen 的名字（Bruce Heezen’s name … appeared），她的贡献被男同事盖过（overshadowed），这就是“功劳记在别人名下”（credited to others），选 A。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,885 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: You look different, Bill. Did you change your hair?\nM: Yes. My hairdresser was ill, so I had the trainee instead. But I hate it! I am embarrassed now.",
+      "translationZh": "女：比尔，你看起来不一样了。你换发型了吗？\n男：是的。我的理发师病了，所以这次换成了学徒给我剪。可我讨厌这个发型！我现在很难为情。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士发现比尔的样子变了，比尔讲起这次理发的经过和自己的感受。",
+      "sentences": [
+        {
+          "id": "listening-text-1:1",
+          "zh": "比尔，你看起来不一样了。"
+        },
+        {
+          "id": "listening-text-1:2",
+          "zh": "你换发型了吗？"
+        },
+        {
+          "id": "listening-text-1:3",
+          "zh": "是的。"
+        },
+        {
+          "id": "listening-text-1:4",
+          "zh": "我的理发师病了，所以这次换成了学徒给我剪。"
+        },
+        {
+          "id": "listening-text-1:5",
+          "zh": "可我讨厌这个发型！"
+        },
+        {
+          "id": "listening-text-1:6",
+          "zh": "我现在很难为情。"
+        }
+      ]
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "W: How can I help you today?\nM: A family package for the zoo – two adults and two children.\nW: That’ll be 100 dollars. Would you like to add access to the feeding zones for an extra 30?",
+      "translationZh": "女：今天有什么可以帮您？\n男：一份动物园家庭套餐，两个大人、两个孩子。\n女：一共100美元。您要不要再加30美元，增加进入喂食区的项目？",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "男士要为两个大人和两个孩子买动物园家庭套餐，女士报价并推荐加购项目。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "今天有什么可以帮您？"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "一份动物园家庭套餐，两个大人、两个孩子。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "一共100美元。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "您要不要再加30美元，增加进入喂食区的项目？"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "M: When you get to the supermarket, take the second left. You'll pass a cinema. The restaurant is next to it.\nW: Thank you very much.\nM: Drive carefully – there are lots of schools along the way.",
+      "translationZh": "男：到了超市后，走第二个路口左转。你会经过一家电影院，餐馆就在电影院旁边。\n女：非常感谢。\n男：开车小心，沿途有很多学校。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "男士给女士指路，说明沿途要经过的地方，并提醒她开车小心。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "到了超市后，走第二个路口左转。"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "你会经过一家电影院。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "餐馆就在电影院旁边。"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "非常感谢。"
+        },
+        {
+          "id": "listening-text-3:5",
+          "zh": "开车小心，沿途有很多学校。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "W: Good afternoon, sir. How may I assist you today?\nM: The accommodations provided did not meet the promised standards in the travel package. The room was poorly maintained and dirty.",
+      "translationZh": "女：下午好，先生。今天有什么可以帮您？\n男：旅行套餐里提供的住宿没有达到承诺的标准。房间维护得很差，还很脏。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "女士在服务台接待一位男士，男士谈起旅行套餐里的住宿情况。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "下午好，先生。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "今天有什么可以帮您？"
+        },
+        {
+          "id": "listening-text-4:3",
+          "zh": "旅行套餐里提供的住宿没有达到承诺的标准。"
+        },
+        {
+          "id": "listening-text-4:4",
+          "zh": "房间维护得很差，还很脏。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "M: Is it okay if I don't go to school today? I feel sick.\nW: Does your head hurt?\nM: No, but I’ve got a really bad stomachache.\nW: Hmm... I heard you coughing all night. I think we should take you to see a doctor.",
+      "translationZh": "男：我今天不去上学行吗？我觉得不舒服。\n女：你头疼吗？\n男：不疼，但我肚子疼得厉害。\n女：嗯……我听见你咳了一整夜。我想我们应该带你去看医生。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "家庭生活"
+      },
+      "summaryZh": "男孩早上说身体不舒服、不想去上学，女士问了症状后说出自己的打算。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "我今天不去上学行吗？"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "我觉得不舒服。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "你头疼吗？"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "不疼，但我肚子疼得厉害。"
+        },
+        {
+          "id": "listening-text-5:5",
+          "zh": "嗯……"
+        },
+        {
+          "id": "listening-text-5:6",
+          "zh": "我听见你咳了一整夜。"
+        },
+        {
+          "id": "listening-text-5:7",
+          "zh": "我想我们应该带你去看医生。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "W: How was your ride today, Robert?\nM: It was great. We went around the lakes. Look at what we have brought back. We’ll be able to eat them.\nW: Oh, where did you find them?\nM: Next to the first lake. There are lots of apple trees down there. We saw your friend Alice too.\nW: Oh, was she running? She’s a keen runner.\nLee ee ee\nM: No, she was eating a sandwich and taking pictures of one of the lakes. It did look beautiful today.",
+      "translationZh": "女：罗伯特，你今天骑车怎么样？\n男：很棒。我们绕着几个湖骑了一圈。看看我们带回来了什么。这些可以吃。\n女：哦，你们在哪儿找到的？\n男：就在第一个湖旁边。那里有很多苹果树。我们还看见你的朋友爱丽丝了。\n女：哦，她在跑步吗？她很爱跑步。\n男：不是，她在吃三明治，还在给其中一个湖拍照。今天的湖确实很美。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "罗伯特骑车绕湖回来，和女士聊起他带回的东西和路上遇到的朋友。"
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9",
+        "question:listening:10"
+      ],
+      "transcript": "M: Hello madam, welcome to PC World. How may I help you?\nW: Hi there. I’ve brought my laptop. Every time I turn it on, all I get is a blue screen. I cannot use it. Can you fix it?\nM: Sure. This usually happens if some required updates were accidentally canceled.\nW: How much would it cost to fix?\nM: We normally charge by the hour, but that wouldn’t be fair in this case since updating might take time. I'll give you a fixed price of $50. I have seen this issue many times.\nW: That is perfect. When will it be ready?\nM: I am fully booked now. If you can leave it with me, I'll give you a call when it's done.\nW: All right.",
+      "translationZh": "男：您好，女士，欢迎光临PC World。有什么可以帮您？\n女：你好。我带来了我的笔记本电脑。每次开机都只有蓝屏，我没法用。你能修好吗？\n男：当然。如果一些必需的更新被意外取消，通常就会出现这种情况。\n女：修好要多少钱？\n男：我们一般按小时收费，但这次那样不公平，因为更新可能要花些时间。我给您一个50美元的固定价格。这个问题我见过很多次了。\n女：太好了。什么时候能修好？\n男：我现在的活儿都排满了。如果您可以把电脑留在这里，修好后我给您打电话。\n女：好的。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "社会交往"
+      },
+      "summaryZh": "女士把笔记本电脑送到电脑店，店员了解情况后谈了维修费用和取件安排。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "您好，女士，欢迎光临PC World。"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "有什么可以帮您？"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "你好。"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "我带来了我的笔记本电脑。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "每次开机都只有蓝屏。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "我没法用。"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "你能修好吗？"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "当然。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "如果一些必需的更新被意外取消，通常就会出现这种情况。"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "修好要多少钱？"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "我们一般按小时收费，但这次那样不公平，因为更新可能要花些时间。"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "我给您一个50美元的固定价格。"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "这个问题我见过很多次了。"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "太好了。"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "什么时候能修好？"
+        },
+        {
+          "id": "listening-text-7:16",
+          "zh": "我现在的活儿都排满了。"
+        },
+        {
+          "id": "listening-text-7:17",
+          "zh": "如果您可以把电脑留在这里，修好后我给您打电话。"
+        },
+        {
+          "id": "listening-text-7:18",
+          "zh": "好的。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:11",
+        "question:listening:12",
+        "question:listening:13"
+      ],
+      "transcript": "W: It’s so stressful discovering all those emails in the morning. People are suddenly taking days off without any prior warning.\nM: The fairest thing would be to have everyone choose their holiday weeks at the start of the year.\nW: Completely agree. But as usual, parents will be given priority because of school schedules.\nM: I don’t mind taking my holiday at another time to accommodate that. There needs to be some give and take.\nW: But that’s exactly my point. It never works the other way round, does it? Who helps us out when we need support?\nM: True, but we shouldn’t blame our colleagues for wanting to spend time with their families. Everyone deserves time off. Instead, we should be pushing management to give us the support we need.",
+      "translationZh": "女：一早发现那么多邮件，压力真大。大家突然请假，事先一点招呼都不打。\n男：最公平的办法是让每个人在年初就选好自己休假的星期。\n女：完全同意。但和往常一样，因为孩子上学的时间安排，家长会得到优先权。\n男：我不介意把我的假期挪到别的时间来配合他们。大家得互相让一让。\n女：可我要说的正是这个。反过来就从来行不通，对吧？我们需要支持的时候，谁来帮我们？\n男：没错，但我们不应该因为同事想陪家人就责怪他们。每个人都应该有休假。我们反而应该督促管理层给我们提供需要的支持。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "社会服务与人际沟通",
+        "subtopic": "良好的人际关系"
+      },
+      "summaryZh": "两位同事早上说起收到的一批邮件，讨论公司里的假期怎样安排才公平。",
+      "sentences": [
+        {
+          "id": "listening-text-8:1",
+          "zh": "一早发现那么多邮件，压力真大。"
+        },
+        {
+          "id": "listening-text-8:2",
+          "zh": "大家突然请假，事先一点招呼都不打。"
+        },
+        {
+          "id": "listening-text-8:3",
+          "zh": "最公平的办法是让每个人在年初就选好自己休假的星期。"
+        },
+        {
+          "id": "listening-text-8:4",
+          "zh": "完全同意。"
+        },
+        {
+          "id": "listening-text-8:5",
+          "zh": "但和往常一样，因为孩子上学的时间安排，家长会得到优先权。"
+        },
+        {
+          "id": "listening-text-8:6",
+          "zh": "我不介意把我的假期挪到别的时间来配合他们。"
+        },
+        {
+          "id": "listening-text-8:7",
+          "zh": "大家得互相让一让。"
+        },
+        {
+          "id": "listening-text-8:8",
+          "zh": "可我要说的正是这个。"
+        },
+        {
+          "id": "listening-text-8:9",
+          "zh": "反过来就从来行不通，对吧？"
+        },
+        {
+          "id": "listening-text-8:10",
+          "zh": "我们需要支持的时候，谁来帮我们？"
+        },
+        {
+          "id": "listening-text-8:11",
+          "zh": "没错，但我们不应该因为同事想陪家人就责怪他们。"
+        },
+        {
+          "id": "listening-text-8:12",
+          "zh": "每个人都应该有休假。"
+        },
+        {
+          "id": "listening-text-8:13",
+          "zh": "我们反而应该督促管理层给我们提供需要的支持。"
+        }
+      ]
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16",
+        "question:listening:17"
+      ],
+      "transcript": "W: Hello Larry. Your face looks really red.\nM: I’m not surprised. I’ve just been to the gym.\nW: Ah, you've decided to get fit, haven’t you?\nLee ee ee\nM: Yes, I exercise every Thursday and Friday. It’s tough, but I think I can benefit from it, though I didn’t always believe that.\nW: What changed your mind?\nM: One morning I was late for the bus. I saw it pulling away and ran after it. I caught it but I couldn’t speak when I got on. I was completely out of breath. That’s when I began to go to the gym with my friends.\nW: What do you do? Lifting weights, that sort of thing?\nM: Not really. I mostly run, and occasionally cycle.\nW: Sounds good. I enjoy swimming a lot. I go three times a week. It gives me extra energy and keeps my weight down as well.\nM: Did you say it helped you lose weight?\nW: Yes, I've lost 14 pounds since I started a year ago.\nM: Wow, that's amazing. I've only lost half that amount so far.\nW: Keep going, and you'll get there.",
+      "translationZh": "女：你好，拉里。你的脸真红。\n男：不奇怪。我刚去了健身房。\n女：啊，你决定健身了，是吧？\n男：是的，我每周四和周五锻炼。很辛苦，但我觉得能从中受益，虽然我以前并不总这么想。\n女：是什么让你改变了想法？\n男：有一天早上我快赶不上公交车了。我看到它正要开走，就追了上去。我是赶上了，可上车后连话都说不出来，完全喘不过气。从那时起，我就开始和朋友们一起去健身房了。\n女：你都练什么？举重之类的吗？\n男：不完全是。我主要跑步，偶尔骑车。\n女：听起来不错。我很喜欢游泳，每周去三次。游泳让我精力更充沛，也能控制体重。\n男：你是说游泳帮你减了肥？\n女：是的，我一年前开始游泳，到现在已经瘦了14磅。\n男：哇，太厉害了。我到目前为止只瘦了这个数的一半。\n女：坚持下去，你也会做到的。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "健康的生活方式"
+      },
+      "summaryZh": "女士见拉里脸很红，两人聊起他去健身房的缘由和各自的锻炼情况。"
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "M: Let's take a moment to talk about something that affects all of us – waste and its impact on our planet. In 2018, the EPA reported that the United States generated 292.4 million tons of solid waste\n— about 4.9 pounds per person per day.\nGlobally, the UN projected that solid waste generation would grow from about 2.1 billion tons in 2023 to about 3.8 billion tons per year by 2050. In their 2024 Global Waste Management Outlook report, they stated that uncontrolled waste knows no national borders. It is carried by waterways across and between countries. Pollution from waste is associated with a range of negative health and environmental effects, many of which will last for generations.\nIn other words, the waste crisis affects all of us. It’s also tied to the three major crises of biodiversity loss, climate change, and pollution. While addressing such a massive problem may feel unmanageable, reducing your personal footprint doesn’t require perfection – just progress.\nWhether you’re taking up more sustainable habits or purchasing more environmentally friendly products, every small change counts.",
+      "translationZh": "男：我们花点时间谈谈一件影响我们所有人的事：垃圾及其对地球的影响。美国环保署报告，2018年美国产生了2.924亿吨固体垃圾，约合每人每天4.9磅。\n在全球范围内，联合国预计固体垃圾的产生量将从2023年的约21亿吨增加到2050年的每年约38亿吨。联合国在2024年的《全球废物管理展望》报告中指出，失控的垃圾没有国界。它随着水道在各国境内和国与国之间流动。垃圾造成的污染与一系列对健康和环境的负面影响相关，其中很多影响将延续好几代人。\n换句话说，垃圾危机影响着我们所有人。它还和生物多样性丧失、气候变化和污染这三大危机联系在一起。虽然解决这么大的问题可能让人觉得无从下手，但减少你个人的足迹并不需要做到完美，只需要有进步。\n无论你是养成更可持续的习惯，还是购买更环保的产品，每一个小改变都有意义。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "环境保护",
+        "subtopic": "人与环境"
+      },
+      "summaryZh": "讲话人引用美国环保署和联合国的数据，谈垃圾问题及其影响。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "我们花点时间谈谈一件影响我们所有人的事：垃圾及其对地球的影响。"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "美国环保署报告，2018年美国产生了2.924亿吨固体垃圾，"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "约合每人每天4.9磅。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "在全球范围内，联合国预计固体垃圾的产生量将从2023年的约21亿吨增加到2050年的每年约38亿吨。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "联合国在2024年的《全球废物管理展望》报告中指出，失控的垃圾没有国界。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "它随着水道在各国境内和国与国之间流动。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "垃圾造成的污染与一系列对健康和环境的负面影响相关，其中很多影响将延续好几代人。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "换句话说，垃圾危机影响着我们所有人。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "它还和生物多样性丧失、气候变化和污染这三大危机联系在一起。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "虽然解决这么大的问题可能让人觉得无从下手，但减少你个人的足迹并不需要做到完美，只需要有进步。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "无论你是养成更可持续的习惯，还是购买更环保的产品，每一个小改变都有意义。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "男士现在感觉如何？",
+      "optionTranslationsZh": {
+        "A": "自豪的。",
+        "B": "不高兴的。",
+        "C": "好奇的。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I am embarrassed now."
+      },
+      "reasonZh": "比尔先说讨厌这个新发型（I hate it），又说现在很难为情（embarrassed），“不高兴”概括了这两种感受，选 B。"
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "这段对话最可能发生在哪里？",
+      "optionTranslationsZh": {
+        "A": "在售票处。",
+        "B": "在动物园里。",
+        "C": "在餐馆。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "A family package for the zoo – two adults and two children."
+      },
+      "reasonZh": "男士要买动物园的家庭套餐（A family package for the zoo），女士报价100美元，还问要不要加购喂食区（feeding zones），可见是在售票处买票，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "动物园（zoo）是他们要去的地方，男士正在为一家人买进园的套餐，人还没进园。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "女士要去哪里？",
+      "optionTranslationsZh": {
+        "A": "一家餐馆。",
+        "B": "一家电影院。",
+        "C": "一所学校。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "The restaurant is next to it."
+      },
+      "reasonZh": "男士指路的终点是餐馆：经过电影院，餐馆就在它旁边（The restaurant is next to it），选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "电影院（cinema）是途中经过的地标（You'll pass a cinema），餐馆在它旁边。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "学校（schools）是男士提醒她沿途很多（along the way），要她小心开车，不是她要去的地方。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "男士在做什么？",
+      "optionTranslationsZh": {
+        "A": "预订住宿。",
+        "B": "寄送包裹。",
+        "C": "进行投诉。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "The accommodations provided did not meet the promised standards in the travel package."
+      },
+      "reasonZh": "男士说住宿没达到套餐承诺的标准（did not meet the promised standards），又说房间又破又脏（dirty），他是在投诉，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "住宿（accommodations）是他已经住过、正在抱怨的对象，他不是来预订的。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "录音里的套餐（package）指旅行套餐（travel package），不是要寄的包裹。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "两位说话人最可能是什么关系？",
+      "optionTranslationsZh": {
+        "A": "老师和学生。",
+        "B": "母亲和儿子。",
+        "C": "医生和病人。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I heard you coughing all night."
+      },
+      "reasonZh": "女士听见男孩咳了一整夜（coughing all night），说明两人住在一起；男孩向她请求不去上学，她决定带他看医生，可见是母子，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "医生（doctor）是女士打算带男孩去看的人（take you to see a doctor），说明她自己不是医生。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "罗伯特带回了什么？",
+      "optionTranslationsZh": {
+        "A": "苹果。",
+        "B": "照片。",
+        "C": "三明治。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "There are lots of apple trees down there."
+      },
+      "reasonZh": "罗伯特说带回的东西可以吃（We’ll be able to eat them），是在第一个湖边找到的，那里有很多苹果树（lots of apple trees），可见带回的是苹果，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "拍照（taking pictures）是爱丽丝在湖边做的事，不是罗伯特带回来的东西。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "三明治（a sandwich）是爱丽丝当时在吃的，不是罗伯特带回来的。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "罗伯特看见爱丽丝时，她在做什么？",
+      "optionTranslationsZh": {
+        "A": "她在跑步。",
+        "B": "她在做吃的。",
+        "C": "她在拍照。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "No, she was eating a sandwich and taking pictures of one of the lakes."
+      },
+      "reasonZh": "罗伯特说爱丽丝在给一个湖拍照（taking pictures of one of the lakes），选项的拍照片（taking photos）说的是同一件事，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "跑步（running）是女士的猜测（was she running?），罗伯特用“不是”（No）否定了。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "爱丽丝是在吃三明治（eating a sandwich），不是在做吃的。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士的笔记本电脑出了什么问题？",
+      "optionTranslationsZh": {
+        "A": "它出现蓝屏。",
+        "B": "它会随机关机。",
+        "C": "它发出奇怪的噪音。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "Every time I turn it on, all I get is a blue screen."
+      },
+      "reasonZh": "女士说每次开机都只有蓝屏（a blue screen），选项沿用原词，选 A。"
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士的电脑问题是什么引起的？",
+      "optionTranslationsZh": {
+        "A": "系统病毒。",
+        "B": "一些被取消的更新。",
+        "C": "硬件问题。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "This usually happens if some required updates were accidentally canceled."
+      },
+      "reasonZh": "店员说这种情况通常是一些必需的更新被意外取消（updates were accidentally canceled）造成的，选项沿用了更新（updates）和取消（canceled）两个原词，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "店员说这个问题（issue）他见过很多次（I have seen this issue many times），说的是这种故障常见，没说硬件坏了。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士主动提出为女士做什么？",
+      "optionTranslationsZh": {
+        "A": "明天给她打电话。",
+        "B": "今天修好她的电脑。",
+        "C": "给她一个合理的价格。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I'll give you a fixed price of $50."
+      },
+      "reasonZh": "店员说这次按小时收费不公平（wouldn’t be fair），主动给出50美元的固定价格（a fixed price of $50），女士也说很好，这就是合理的价格，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "店员说的是修好后打电话（give you a call when it's done），没有说明天打。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "店员说自己现在已经排满（fully booked now），让女士把电脑留下，没说今天能修好。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士早上为什么感到有压力？",
+      "optionTranslationsZh": {
+        "A": "她的邮件没人回复。",
+        "B": "她的工作日程很难照着做。",
+        "C": "她的同事突然休假。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "People are suddenly taking days off without any prior warning."
+      },
+      "reasonZh": "女士说一早看到那些邮件压力很大，接着说同事事先不打招呼就突然请假（suddenly taking days off），选项的休假（took holidays）就是这里的请假，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "邮件（emails）是她早上收到的，让她有压力的是邮件里说的突然请假，她没说邮件没人回。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "日程（schedules）是说家长因孩子上学的时间安排（school schedules）优先选假，不是她的工作日程难以照着做。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "男士怎么看家长优先的规定？",
+      "optionTranslationsZh": {
+        "A": "不公平。",
+        "B": "可以理解。",
+        "C": "很及时。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "I don’t mind taking my holiday at another time to accommodate that."
+      },
+      "reasonZh": "女士说家长照例优先选假（parents will be given priority），男士说不介意把自己的假挪到别的时候来配合（to accommodate that），还说要互相让一让（give and take），可见他理解这项规定，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "觉得不公平的是女士，她抱怨反过来从来行不通（It never works the other way round），男士说的是不介意。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "男士最后建议什么？",
+      "optionTranslationsZh": {
+        "A": "建立一个预约系统。",
+        "B": "花更多时间陪家人。",
+        "C": "请公司给予更多支持。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Instead, we should be pushing management to give us the support we need."
+      },
+      "reasonZh": "男士最后说应该督促管理层（pushing management）提供员工需要的支持（support），选项里的公司（the company）指的就是这里的管理层，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "陪家人（spend time with their families）是同事想做的事，男士说的是不该因此责怪他们，不是他的建议。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士多久去一次健身房？",
+      "optionTranslationsZh": {
+        "A": "每周一次。",
+        "B": "每周两次。",
+        "C": "每周三次。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Yes, I exercise every Thursday and Friday."
+      },
+      "reasonZh": "拉里说每周四和周五锻炼（every Thursday and Friday），一周两天，就是每周两次，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "拉里锻炼的是周四和周五两天（Thursday and Friday），每周一次少算了一天。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "每周三次（three times a week）是女士去游泳的次数，不是拉里去健身房的次数。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "是什么促使男士开始锻炼的？",
+      "optionTranslationsZh": {
+        "A": "他费了很大劲才赶上公交车。",
+        "B": "他需要减掉一些体重。",
+        "C": "他想和朋友们待在一起。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I caught it but I couldn’t speak when I got on."
+      },
+      "reasonZh": "拉里说追上公交车后连话都说不出来、完全喘不过气（out of breath），从那时起才开始去健身房（That’s when I began），选项把这段经历概括为赶公交很吃力，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "减肥（lose weight）是女士说游泳带来的好处，拉里瘦了一些是后来锻炼的结果，不是他开始锻炼的原因。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "朋友（friends）是他开始健身后和谁一起去（with my friends），不是促使他开始的原因。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士做得最多的是哪种运动？",
+      "optionTranslationsZh": {
+        "A": "跑步。",
+        "B": "骑自行车。",
+        "C": "游泳。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I mostly run, and occasionally cycle."
+      },
+      "reasonZh": "拉里说自己主要跑步（mostly run），骑车只是偶尔，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "游泳（swimming）是女士喜欢的运动（I enjoy swimming a lot），不是拉里的。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士到目前为止瘦了多少磅？",
+      "optionTranslationsZh": {
+        "A": "14磅。",
+        "B": "10磅。",
+        "C": "7磅。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I've only lost half that amount so far."
+      },
+      "reasonZh": "女士说一年来瘦了14磅（lost 14 pounds），拉里说自己只瘦了这个数的一半（half that amount），14 ÷ 2 = 7 磅，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "14磅是女士瘦掉的重量（I've lost 14 pounds），拉里只瘦了它的一半。"
+        }
+      ]
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "预计到2050年每年的固体垃圾量是多少？",
+      "optionTranslationsZh": {
+        "A": "21亿吨。",
+        "B": "38亿吨。",
+        "C": "49亿吨。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Globally, the UN projected that solid waste generation would grow from about 2.1 billion tons in 2023 to about 3.8 billion tons per year by 2050."
+      },
+      "reasonZh": "联合国预计固体垃圾将从2023年的约21亿吨增加到2050年的每年约38亿吨（3.8 billion tons per year by 2050），选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "21亿吨（2.1 billion tons）是2023年的量，是增长的起点，不是2050年的预计量。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "4.9 是2018年美国人均每天产生的垃圾磅数（4.9 pounds per person per day），单位是磅，不是十亿吨。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "关于垃圾危机，讲话人说了什么？",
+      "optionTranslationsZh": {
+        "A": "它可以被完美解决。",
+        "B": "它是由经济增长推动的。",
+        "C": "它与其他环境问题有关。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "It’s also tied to the three major crises of biodiversity loss, climate change, and pollution."
+      },
+      "reasonZh": "讲话人说垃圾危机还和生物多样性丧失、气候变化、污染三大危机相关（tied to），选项的有关（linked to）就是这里的相关，三大危机被概括为其他环境问题，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "讲话人说减少个人足迹不需要做到完美（doesn’t require perfection），说的是个人行动的要求，不是危机能被完美解决。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "讲话人最后想要做什么？",
+      "optionTranslationsZh": {
+        "A": "推广一项新政策。",
+        "B": "鼓励个人行动。",
+        "C": "呼吁政府关注。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "While addressing such a massive problem may feel unmanageable, reducing your personal footprint doesn’t require perfection – just progress."
+      },
+      "reasonZh": "结尾讲话人对听众说，减少你个人的足迹（your personal footprint）不必完美，又说每一个小改变都有意义（every small change counts），是在鼓励个人行动，选 B。"
+    }
+  }
+}

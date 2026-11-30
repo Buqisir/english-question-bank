@@ -1,0 +1,196 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: “She stole my purse! So much for acts of kindness,” I thought. My hands shook on the wheel as the motorcycle roared behind me. Then a traffic light turned red, and I had to stop. Glancing down, I noticed a worn brown purse by the passenger seat. It wasn't mine. Just then, the biker pulled up beside my window and held up a black purse. It was mine! I rolled the window down. “Your purse, ma'am,” he said, still smiling. He explained that his grandma had picked it up by mistake and sent him after me. My face burned as I took my purse and reached for hers.\n\nParagraph 2: I was speechless as I handed him his grandma’s purse. He tucked it safely inside his hoodie and thanked me for driving her home, saying few people ever stopped for her. His words filled me with shame. I had judged him by his bushy hair and the group at the entrance, and I had even taken Ida for a thief. When the light turned green, I finally managed to say, “Please thank her for sending you.” He waved and rode back toward the apartment building. Watching his taillight fade into the dark, I noticed my hands had stopped shaking. Next week, I decided, I would visit the grocery store where she worked and thank Ida in person.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "“我”是顺路搭载老人的司机；Ida 是推着助行器、在杂货店做装袋工的老人；骑摩托的长发青年住在 Ida 那栋楼前，一直跟在“我”车后。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第一人称“我”讲述，一般过去时；句子短，靠动作和“我”的不安推进；直接引语很少，只有两三句短话。续写照样用第一人称过去时，以叙述和转述为主，只在转折处留一两句短的直接引语。",
+          "evidence": [
+            "“Bless you, child,” she said.",
+            "I was getting more and more uncomfortable, but Ida seemed fine."
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在“我”想打电话求助，却发现钱包不见了，而骑车人还在示意“我”停车。续写要解开两件事：钱包到底去了哪里，骑车人为什么一路追来。",
+          "evidence": [
+            "I realized he was waving for me to stop.",
+            "But my purse wasn't there!"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "我",
+          "role": "开车的叙述者，主动让 Ida 搭车",
+          "lines": [
+            {
+              "label": "性格",
+              "text": "热心，看见老人吃力就主动停车帮忙，但到了陌生街区很容易紧张。",
+              "evidence": "It was starting to get dark, and I began to feel uneasy."
+            },
+            {
+              "label": "此刻",
+              "text": "被骑车人一路跟着，又找不到钱包，慌得只想报警。",
+              "evidence": "In a panic, I reached down for my purse to grab my cell phone."
+            }
+          ]
+        },
+        {
+          "name": "Ida",
+          "role": "在附近杂货店做装袋工的老人，有孙辈",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "对“我”的帮助很感激，在楼前那群年轻人中间也神态自若，还能指挥他们帮忙搬东西。",
+              "evidence": "Ida directed a couple of the guys to help with her groceries."
+            }
+          ]
+        },
+        {
+          "name": "骑车青年",
+          "role": "住在 Ida 那栋楼前、穿连帽衫的长发青年",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "在楼前一直盯着“我”笑，后来骑车追上来，一边保持车速一边示意“我”停车。",
+              "evidence": "He didn't pass me but continued to drive at the same speed as me."
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "She had grandchildren.",
+          "use": "第 1 段让青年说出“奶奶”拿错了钱包，正好接上这个伏笔，也让第 2 段段首句里的 his grandma 有了着落。"
+        },
+        {
+          "sourceQuote": "wearing a hoodie (连帽衫) over his bushy, long hair",
+          "use": "第 2 段写他把钱包收进连帽衫，再让“我”反省自己只凭长发和楼前的人群就认定他危险。"
+        },
+        {
+          "sourceQuote": "She worked as a bagger at the nearby grocery store.",
+          "use": "第 2 段结尾“我”决定去这家杂货店当面谢 Ida，用原文给的细节收住故事。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "红灯逼“我”停车，“我”发现脚边有一只别人的旧钱包，骑车青年追上来送回“我”的钱包，“我”把 Ida 的钱包交给他，并为以貌取人感到羞愧。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "段首句定下“我”此刻认定 Ida 偷了钱包。第二段首句写“我”把“他奶奶的钱包”递给他，所以第一段结束时，“我”必须已经停车、和骑车人当面接触，并且已经知道他是 Ida 的孙子、Ida 的钱包就在“我”手边。",
+          "draft": "红灯逼“我”停下；“我”看见副驾驶座旁有一只不是自己的旧钱包；骑车青年追到窗边举起“我”的黑钱包，转述奶奶下车时拿错了、让他追来；“我”红着脸接过钱包，伸手去拿 Ida 那只。",
+          "bridgeQuote": "his grandma’s purse",
+          "bridge": "“我”怎么知道他是 Ida 的孙子，Ida 的钱包又为什么在“我”车上？"
+        },
+        {
+          "paragraph": 2,
+          "must": "段首句定下“我”说不出话，把 Ida 的钱包递给青年。这一段要写完这次交还，并收住“我”误会 Ida 和青年这件事。",
+          "draft": "青年把钱包收进连帽衫，谢“我”送奶奶回家；“我”想起自己凭长发和楼前人群就认定他危险、还把 Ida 当成小偷，满心羞愧；绿灯时“我”请他替“我”谢谢 Ida；他骑车回去，“我”的手不再发抖，决定下周去杂货店当面道谢。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: “She stole my purse! So much for acts of kindness,” I thought. My hands shook on the wheel as the motorcycle roared behind me. Then a traffic light turned red, and I had to stop. Glancing down, I noticed a worn brown purse by the passenger seat. It wasn't mine. Just then, the biker pulled up beside my window and held up a black purse. It was mine! I rolled the window down. “Your purse, ma'am,” he said, still smiling. He explained that his grandma had picked it up by mistake and sent him after me. My face burned as I took my purse and reached for hers.\n\nParagraph 2: I was speechless as I handed him his grandma’s purse. He tucked it safely inside his hoodie and thanked me for driving her home, saying few people ever stopped for her. His words filled me with shame. I had judged him by his bushy hair and the group at the entrance, and I had even taken Ida for a thief. When the light turned green, I finally managed to say, “Please thank her for sending you.” He waved and rode back toward the apartment building. Watching his taillight fade into the dark, I noticed my hands had stopped shaking. Next week, I decided, I would visit the grocery store where she worked and thank Ida in person.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "先接住“我”的惊慌，再一步步揭开钱包的真相，结束时把第二段需要的人、物、身份都摆到位。",
+          "items": [
+            {
+              "quote": "Then a traffic light turned red, and I had to stop.",
+              "explain": "原文说“我”绝不会为陌生人停车，这里用红灯逼“我”停下，停车有了外在原因，人物没有突然变胆大。"
+            },
+            {
+              "quote": "I noticed a worn brown purse by the passenger seat. It wasn't mine.",
+              "explain": "Ida 刚坐过副驾驶，座位旁多出一只别人的钱包合情合理，读者和“我”同时起疑：会不会是拿错了？短句 It wasn't mine. 把这一下停顿写出来。"
+            },
+            {
+              "quote": "He explained that his grandma had picked it up by mistake and sent him after me.",
+              "explain": "用转述交代真相，和原文少用直接引语的写法一致；his grandma 接上原文 She had grandchildren，也为第二段的 his grandma’s purse 铺好路。"
+            },
+            {
+              "quote": "My face burned as I took my purse and reached for hers.",
+              "explain": "用脸发烫这个动作写羞愧，不直接说“我很惭愧”；reached for hers 让第二段一开头递钱包顺理成章。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "写完交还钱包，让“我”看清自己误会了谁，再用一个具体打算收尾。",
+          "items": [
+            {
+              "quote": "He tucked it safely inside his hoodie",
+              "explain": "接住段首句的递钱包动作，又把原文的 hoodie 用回来：先前让“我”害怕的连帽衫，现在用来小心护住奶奶的钱包。"
+            },
+            {
+              "quote": "I had judged him by his bushy hair and the group at the entrance, and I had even taken Ida for a thief.",
+              "explain": "过去完成时回看前面的误会，点名长发和楼前人群这两个原文细节，说明“我”错在哪里，而不是空喊“不要以貌取人”。"
+            },
+            {
+              "quote": "Watching his taillight fade into the dark, I noticed my hands had stopped shaking.",
+              "explain": "和第一段开头 My hands shook 前后呼应，用手不再发抖写出“我”已经放下戒心。"
+            },
+            {
+              "quote": "I would visit the grocery store where she worked and thank Ida in person.",
+              "explain": "结尾落在一个具体打算上，用回原文 Ida 在杂货店做装袋工的细节，把感谢留给真正的人。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "My hands shook on the wheel",
+          "function": "用握方向盘的手发抖写紧张，比 I was very afraid 更有画面，结尾 my hands had stopped shaking 还能前后呼应。"
+        },
+        {
+          "expression": "pulled up beside my window and held up a black purse",
+          "function": "pull up 是车辆在旁边停下，hold up 是举起来给人看，两个短语动词把青年追上来送钱包的动作写得清清楚楚。"
+        },
+        {
+          "expression": "My face burned as I took my purse",
+          "function": "用“脸发烫”写真相揭开那一刻的羞愧，情绪落在身体反应上。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "把 Ida 真写成小偷，或把骑车青年写成坏人",
+          "why": "第二段首句是“我”把“他奶奶的钱包”递给他，说明两只钱包是拿错了，青年是来送还的；把人写坏就接不上这句。"
+        },
+        {
+          "pitfall": "第一段没交代“我”为什么停车、怎么知道他是 Ida 的孙子，就直接写到递钱包",
+          "why": "原文写明 No way was I going to stop，“我”停车需要一个原因；第二段一开头“我”已经在递 his grandma’s purse，孙子的身份和 Ida 的钱包必须在第一段落实。"
+        },
+        {
+          "pitfall": "结尾大段议论“不要以貌取人”“善有善报”",
+          "why": "这类道理放在任何故事后面都成立，只占词数；用“我”的反省和去杂货店道谢这样的具体动作收尾，意思已经到了。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: “She stole my purse! So much for acts of kindness,” I thought. My heart pounded. I pressed harder on the gas, but the motorcycle clung to my bumper like a shadow. At the next corner, a traffic light flashed red. Trapped, I braked hard and stared straight ahead. That was when I spotted a worn brown purse by the passenger seat, its strap held together with tape. It certainly wasn't mine. A strange thought crept in: had Ida grabbed the wrong one? Just then, an engine idled beside my door, and the young man raised a black purse to the glass. My purse! I cracked the window open. “Ma'am, you left in such a hurry,” he said, grinning. Grandma had scooped up my purse along with her own things, he explained, and had sent him racing after me. With burning cheeks, I took it from his hand and reached down for hers.\n\nParagraph 2: I was speechless as I handed him his grandma’s purse. He slipped it carefully into his hoodie pocket, as if it held something precious. Then he thanked me for giving her a ride, adding quietly that most drivers never even slowed down for an old lady with a walker. Each word stung. I had looked at his bushy hair and his friends by the door and decided he was dangerous; I had even called sweet Ida a thief in my head. When the light turned green, I finally found my voice. “Please thank her for sending you,” I said. He gave a little salute and roared back toward the old apartment building, and this time his smile looked nothing but kind. Next week, I promised myself, I would stop by the grocery store where Ida worked, find her packing bags at the checkout, and thank her properly.",
+      "beyondStandard": [
+        {
+          "quote": "the motorcycle clung to my bumper like a shadow",
+          "explain": "cling to 写出摩托车紧贴车尾甩不掉，比 stayed behind me 更有压迫感，贴合“我”此刻的恐惧。"
+        },
+        {
+          "quote": "its strap held together with tape",
+          "explain": "加一个用胶带缠着的背带，让这只旧钱包一看就不是“我”的，也暗示 Ida 生活并不宽裕，细节更具体。"
+        },
+        {
+          "quote": "Grandma had scooped up my purse along with her own things, he explained",
+          "explain": "把转述动词 he explained 放到句后，保留青年说话的口气；scoop up 写出老人匆忙一把拢走东西的样子，比 picked it up 更生动。"
+        }
+      ]
+    }
+  }
+}

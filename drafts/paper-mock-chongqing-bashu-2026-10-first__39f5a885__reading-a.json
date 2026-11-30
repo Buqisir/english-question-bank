@@ -1,0 +1,770 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-first:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-first:reading-a": {
+      "overview": "文章介绍大学飞访项目：高中生可免费到校参观几天、结识各地同学。文中先说明谁适合申请，再列出申请的四个步骤，最后提醒被录取后要按时交表、提前收拾行李并加入群聊。",
+      "fullTranslationZh": "申请并飞往——大学参观飞访项目\n大学飞访项目让高中生有机会用几天时间参观大学，结识来自世界各地、兴趣各异的学生。参观对学生是免费的。\n如果你真的很想上那所大学，或者不太确定在那里生活会是什么样子，你就应该申请。申请要花时间，所以除非你在认真考虑这所学校，否则不要申请——那些时间最好花在你的大学申请和实习上。\n时间安排与建议：\n1. 尽早调查。列出你的目标大学。它们有飞访项目吗？申请截止日期是什么时候？\n2. 写文书并修改。这样做，你就在向提交高要求的大学申请文书这一过程迈出一小步。\n3. 提交！（最好在截止日期前几天提交，以防万一。）\n4. 等待。一般来说，学生至少会在活动前两周收到结果。\n结果公布日：\n仔细阅读邮件。\n进了候补名单？如果你想留在名单上，可能需要在一定期限内回复邮件（邮件里会写明）来保住名额。\n被录取了！恭喜！一定要做好以下几件事：\n1. 按时提交同意书。不要因为忘了提交而丢掉名额。\n2. 至少提前两天收拾行李！临时收拾会落下东西。\n3. 加入群聊。在群聊里点一下“添加”比互换电话号码更容易、更快。而且，你可能只会拿到少数几个真正会保持联系的同学的号码。谁知道呢，你们最后可能会上同一所大学！",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-a-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:2",
+          "sourceText": "College fly-in programs are opportunities for high school students to visit colleges over the course of a few days and meet students from all around the world with various interests.",
+          "displayText": "College fly-in programs are opportunities for high school students to visit colleges over the course of a few days and meet students from all around the world with various interests.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:21"
+          ],
+          "translationZh": "大学飞访项目让高中生有机会用几天时间参观大学，结识来自世界各地、兴趣各异的学生。",
+          "analysisZh": "主干是 College fly-in programs are opportunities（大学飞访项目是机会）。后面用“for + 人 + to do”说明是谁的什么机会：for high school students 点出动作的执行者是高中生，to visit colleges 和 (to) meet students 是由 and 连接的两个并列不定式，第二个省略了 to。over the course of a few days 修饰 visit，说明参观持续几天；from all around the world 和 with various interests 都修饰 students。两个不定式合起来就是项目的用途：到校参观、结识同龄人。",
+          "underlineRanges": [
+            {
+              "start": 24,
+              "end": 41,
+              "quote": "are opportunities"
+            },
+            {
+              "start": 42,
+              "end": 75,
+              "quote": "for high school students to visit"
+            },
+            {
+              "start": 115,
+              "end": 123,
+              "quote": "and meet"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-a-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:3",
+          "sourceText": "Applying takes time, so don't do it unless you’re seriously considering the school – that time could be better spent on your college applications and internships(实习).",
+          "displayText": "Applying takes time, so don't do it unless you’re seriously considering the school – that time could be better spent on your college applications and internships(实习).",
+          "relatedQuestionIds": [],
+          "translationZh": "申请要花时间，所以除非你在认真考虑这所学校，否则不要申请——那些时间最好花在你的大学申请和实习上。",
+          "analysisZh": "句子分三层。第一层 Applying takes time，动名词 Applying 作主语，说申请费时间。so 引出由此得出的建议 don't do it，这是祈使句，it 指 applying；unless 引导条件状语从句，意思是“除非你在认真考虑这所学校”，否则别申请。破折号后补充理由：that time 指申请要花掉的时间，could be better spent on … 是被动结构 spend time on sth，better 表示“花在……上更值得”，宾语是并列的 college applications 和 internships。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 19,
+              "quote": "Applying takes time"
+            },
+            {
+              "start": 36,
+              "end": 42,
+              "quote": "unless"
+            },
+            {
+              "start": 95,
+              "end": 119,
+              "quote": "could be better spent on"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:1"
+              ],
+              "start": 0,
+              "end": 15,
+              "quote": "申请并飞往——大学参观飞访项目"
+            },
+            {
+              "paragraphId": "zh-reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:2"
+              ],
+              "start": 16,
+              "end": 66,
+              "quote": "大学飞访项目让高中生有机会用几天时间参观大学，结识来自世界各地、兴趣各异的学生。参观对学生是免费的。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:3"
+              ],
+              "start": 67,
+              "end": 154,
+              "quote": "如果你真的很想上那所大学，或者不太确定在那里生活会是什么样子，你就应该申请。申请要花时间，所以除非你在认真考虑这所学校，否则不要申请——那些时间最好花在你的大学申请和实习上。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:4"
+              ],
+              "start": 155,
+              "end": 163,
+              "quote": "时间安排与建议："
+            },
+            {
+              "paragraphId": "zh-reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:5"
+              ],
+              "start": 164,
+              "end": 202,
+              "quote": "1. 尽早调查。列出你的目标大学。它们有飞访项目吗？申请截止日期是什么时候？"
+            },
+            {
+              "paragraphId": "zh-reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:6"
+              ],
+              "start": 203,
+              "end": 243,
+              "quote": "2. 写文书并修改。这样做，你就在向提交高要求的大学申请文书这一过程迈出一小步。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:7"
+              ],
+              "start": 244,
+              "end": 270,
+              "quote": "3. 提交！（最好在截止日期前几天提交，以防万一。）"
+            },
+            {
+              "paragraphId": "zh-reading-a-p8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:8"
+              ],
+              "start": 271,
+              "end": 298,
+              "quote": "4. 等待。一般来说，学生至少会在活动前两周收到结果。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:9"
+              ],
+              "start": 299,
+              "end": 305,
+              "quote": "结果公布日："
+            },
+            {
+              "paragraphId": "zh-reading-a-p10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:10"
+              ],
+              "start": 306,
+              "end": 313,
+              "quote": "仔细阅读邮件。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p11",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:11"
+              ],
+              "start": 314,
+              "end": 359,
+              "quote": "进了候补名单？如果你想留在名单上，可能需要在一定期限内回复邮件（邮件里会写明）来保住名额。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p12",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:12"
+              ],
+              "start": 360,
+              "end": 379,
+              "quote": "被录取了！恭喜！一定要做好以下几件事："
+            },
+            {
+              "paragraphId": "zh-reading-a-p13",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:13"
+              ],
+              "start": 380,
+              "end": 405,
+              "quote": "1. 按时提交同意书。不要因为忘了提交而丢掉名额。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p14",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:14"
+              ],
+              "start": 406,
+              "end": 430,
+              "quote": "2. 至少提前两天收拾行李！临时收拾会落下东西。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p15",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:15"
+              ],
+              "start": 431,
+              "end": 511,
+              "quote": "3. 加入群聊。在群聊里点一下“添加”比互换电话号码更容易、更快。而且，你可能只会拿到少数几个真正会保持联系的同学的号码。谁知道呢，你们最后可能会上同一所大学！"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-a-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:21"
+            ],
+            "selectedSentenceId": "sentence-reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:2",
+                "start": 0,
+                "end": 182,
+                "quote": "College fly-in programs are opportunities for high school students to visit colleges over the course of a few days and meet students from all around the world with various interests."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p2",
+                "start": 0,
+                "end": 40,
+                "quote": "大学飞访项目让高中生有机会用几天时间参观大学，结识来自世界各地、兴趣各异的学生。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-a-2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:3",
+                "start": 119,
+                "end": 285,
+                "quote": "Applying takes time, so don't do it unless you’re seriously considering the school – that time could be better spent on your college applications and internships(实习)."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p3",
+                "start": 38,
+                "end": 87,
+                "quote": "申请要花时间，所以除非你在认真考虑这所学校，否则不要申请——那些时间最好花在你的大学申请和实习上。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-a-21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:2",
+                "start": 70,
+                "end": 158,
+                "quote": "visit colleges over the course of a few days and meet students from all around the world"
+              },
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:3",
+                "start": 61,
+                "end": 117,
+                "quote": "if you’re not quite sure what living there would be like"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p2",
+                "start": 13,
+                "end": 31,
+                "quote": "用几天时间参观大学，结识来自世界各地"
+              },
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p3",
+                "start": 15,
+                "end": 30,
+                "quote": "不太确定在那里生活会是什么样子"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-a-22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:7",
+                "start": 12,
+                "end": 74,
+                "quote": "Preferably a couple of days before the deadline, just in case."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p7",
+                "start": 7,
+                "end": 25,
+                "quote": "最好在截止日期前几天提交，以防万一。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-a-23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:15",
+                "start": 3,
+                "end": 21,
+                "quote": "Join a group chat."
+              },
+              {
+                "textId": "source-reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:15",
+                "start": 22,
+                "end": 100,
+                "quote": "Tapping “add” on group chats is easier and faster than swapping phone numbers."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p15",
+                "start": 3,
+                "end": 8,
+                "quote": "加入群聊。"
+              },
+              {
+                "textId": "translation-reading-a",
+                "paragraphId": "zh-reading-a-p15",
+                "start": 8,
+                "end": 33,
+                "quote": "在群聊里点一下“添加”比互换电话号码更容易、更快。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先介绍飞访项目及谁该申请，再在两个小标题下分别列出申请步骤和结果公布后的注意事项。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:1",
+            "summary": "飞访项目：申请后飞往大学参观。",
+            "function": "点明全文话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:2",
+            "summary": "飞访项目让高中生免费到校参观几天，结识各地同学。",
+            "function": "介绍项目是什么。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:3",
+            "summary": "真心想去或拿不准在那里生活如何的人该申请；不认真考虑就别浪费时间。",
+            "function": "说明谁适合申请。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:4",
+            "summary": "时间安排与建议。",
+            "function": "引出下面的申请步骤。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:5",
+            "summary": "尽早调查目标大学有无飞访项目及截止日期。",
+            "function": "申请第一步。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:6",
+            "summary": "写文书并修改，为正式的大学申请练手。",
+            "function": "申请第二步。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:7",
+            "summary": "提交申请，最好提前几天。",
+            "function": "申请第三步。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:8",
+            "summary": "等待结果，一般活动前至少两周通知。",
+            "function": "申请第四步。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:9",
+            "summary": "结果公布日。",
+            "function": "引出收到结果后的做法。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:10",
+            "summary": "仔细阅读结果邮件。",
+            "function": "总提醒。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:11",
+            "summary": "进了候补名单，要按期限回复邮件保住名额。",
+            "function": "说明候补时怎么做。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:12",
+            "summary": "被录取后还要做好几件事。",
+            "function": "引出录取后的三条提醒。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:13",
+            "summary": "按时提交同意书，别丢了名额。",
+            "function": "录取后第一件事。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:14",
+            "summary": "至少提前两天收拾行李。",
+            "function": "录取后第二件事。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:15",
+            "summary": "加入群聊联系其他参加者，比互换电话更方便。",
+            "function": "录取后第三件事。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-first:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出大学开设飞访项目的用途，并把原文的具体做法归到选项的概括说法上。",
+      "stemTranslationZh": "为什么要开设飞访项目？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了评估学生的水平。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To assess students’ levels.",
+            "explanation": "原文说项目是免费让学生去参观、结识同学；申请时虽要写文书，但没说项目是用来测评学生水平的。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了培养学生的兴趣。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "with various interests",
+            "optionText": "students’ interests",
+            "matchType": "exact",
+            "relationNote": "选项借了 interests 一词，原文的“兴趣各异”（with various interests）是在形容会结识的各地学生，不是说项目要培养兴趣。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:2",
+              "quote": "meet students from all around the world with various interests",
+              "anchor": "结识兴趣各异的学生"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了让学生接触大学生活。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:2",
+              "quote": "visit colleges over the course of a few days and meet students from all around the world",
+              "anchor": "用几天参观大学"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:3",
+              "quote": "if you’re not quite sure what living there would be like",
+              "anchor": "不确定在那里生活如何"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了收集学生对大学的反馈。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To collect student feedback on colleges.",
+            "explanation": "全文讲学生怎样申请、等结果、准备出行，没提学校要借项目向学生收集对大学的意见。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "fly-in programs",
+          "sourceRole": "stem",
+          "targetText": "College fly-in programs are opportunities for high school students to visit colleges over the course of a few days and meet students from all around the world with various interests.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:2",
+          "relationType": "locationCue",
+          "answerText": "visit colleges over the course of a few days",
+          "note": "题干 fly-in programs 原词出现在原文。"
+        },
+        {
+          "sourceText": "expose students to college life",
+          "sourceRole": "correctOption",
+          "targetText": "visit colleges over the course of a few days",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:2",
+          "relationType": "paraphrase",
+          "note": "选项的“让学生接触大学生活”（expose students to college life）概括了原文的“用几天时间参观大学”（visit colleges over the course of a few days）；后文又说拿不准“在那里生活会是什么样”（what living there would be like）的人也该申请，可见项目就是让学生提前体验校园生活，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "在申请步骤里找到对提交时间的建议，并和选项的说法对上。",
+      "stemTranslationZh": "建议飞访项目的申请者做什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为可能产生的费用做打算。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "The visit is at no cost to the student.",
+            "sourceHighlight": "at no cost",
+            "optionText": "Plan for potential fees.",
+            "optionHighlight": "potential fees",
+            "explanation": "原文明说参观对学生免费（at no cost），不存在要提前准备的费用。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:2",
+              "quote": "The visit is at no cost to the student.",
+              "anchor": "参观免费"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "列一份项目清单。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Make a list of your target colleges",
+            "optionText": "Make a list of",
+            "matchType": "exact",
+            "relationNote": "选项照搬了 Make a list of，但原文要列的是目标大学（your target colleges），列好后再去查这些学校有没有飞访项目，不是列项目清单。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:5",
+              "quote": "Make a list of your target colleges.",
+              "anchor": "列出目标大学"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "提供调查研究的证明。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Do your research early",
+            "optionText": "research",
+            "matchType": "exact",
+            "relationNote": "选项借了 research 一词：原文的“尽早调查”（Do your research early）是让学生自己查目标学校和截止日期，没要求向学校交调查证明。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:5",
+              "quote": "Do your research early.",
+              "anchor": "尽早调查"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "避免在最后一刻提交。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:7",
+              "quote": "Preferably a couple of days before the deadline, just in case.",
+              "anchor": "截止前几天提交"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "advised",
+          "sourceRole": "stem",
+          "targetText": "(Preferably a couple of days before the deadline, just in case.)",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:7",
+          "relationType": "locationCue",
+          "targetCue": "Preferably",
+          "sourceZh": "建议",
+          "targetCueZh": "最好",
+          "answerText": "a couple of days before the deadline",
+          "note": "题干 advised（建议）对应原文 Preferably（最好）给出的提醒。"
+        },
+        {
+          "sourceText": "Avoid last-minute submission",
+          "sourceRole": "correctOption",
+          "targetText": "Preferably a couple of days before the deadline",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:7",
+          "relationType": "paraphrase",
+          "note": "原文在 Submit! 一条后补了一句：最好在截止日期前几天提交（a couple of days before the deadline），以防万一。提前几天交，就是不拖到最后一刻（last-minute），选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "在录取后的注意事项里找出文章推荐的联系其他参加者的方式。",
+      "stemTranslationZh": "文章建议用以下哪种方式联系其他参加者？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "电子邮件。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Read the email carefully.",
+            "optionText": "Emails",
+            "matchType": "wordFamily",
+            "relationNote": "原文的邮件（email）出现在 Results Day 部分，是学校通知结果、候补者回复确认用的，不是用来联系其他参加者。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:10",
+              "quote": "Read the email carefully.",
+              "anchor": "仔细读结果邮件"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "聊天群。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:15",
+              "quote": "Join a group chat.",
+              "anchor": "加入群聊"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:15",
+              "quote": "Tapping “add” on group chats is easier and faster than swapping phone numbers.",
+              "anchor": "群聊比换号码更快"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "打电话。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "swapping phone numbers",
+            "optionText": "Phone",
+            "matchType": "exact",
+            "relationNote": "原文提到电话号码（phone numbers），是拿“互换号码”和群聊作比较，说群聊更容易更快，并没有建议打电话联系。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:15",
+              "quote": "Tapping “add” on group chats is easier and faster than swapping phone numbers.",
+              "anchor": "群聊比换号码更快"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "当面聚会。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "In-person meetups.",
+            "explanation": "原文只建议加入群聊，结尾说大家以后可能上同一所大学，没提安排见面聚会来结识其他参加者。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "suggest",
+          "sourceRole": "stem",
+          "targetText": "Join a group chat.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:15",
+          "relationType": "locationCue",
+          "targetCue": "Join",
+          "sourceZh": "建议",
+          "targetCueZh": "加入",
+          "answerText": "Join a group chat",
+          "note": "题干 suggest（建议）对应原文祈使句 Join（加入）给出的做法。"
+        },
+        {
+          "sourceText": "Messaging groups",
+          "sourceRole": "correctOption",
+          "targetText": "Join a group chat",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-a:15",
+          "relationType": "paraphrase",
+          "note": "选项的“聊天群”（Messaging groups）就是原文的“群聊”（a group chat）；原文还说在群里点“添加”比互换电话号码更容易、更快（easier and faster），选 B。"
+        }
+      ]
+    }
+  }
+}

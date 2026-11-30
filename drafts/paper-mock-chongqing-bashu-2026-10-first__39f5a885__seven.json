@@ -1,0 +1,1029 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-first:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-first:seven-choices": {
+      "overview": "文章由日常听到的声音引出“声景”，指出城市化带来的噪音污染危害人与动物，介绍城市设计、树木缓冲带、土堤和树篱等降噪办法，呼吁改善环境时同样重视减少噪音。",
+      "fullTranslationZh": "想象一下你梦想中的客厅。你坐在沙发上，窗户开着。你听到了什么？是河水流淌的声音吗？是附近咖啡馆传来的嗡嗡声吗？这些声音的组合被称为“声景”，研究人员说，它会影响你的身心健康。\n\n过去，声景大概由大自然的声音组成，比如鸟鸣和海浪拍岸的声音。遗憾的是，到了21世纪，情况已不再如此。随着城市化快速推进，飞机、施工和交通噪音如今都混了进来，而农业噪音意味着就连乡村生活也不得安宁。噪音污染会使人压力升高、患病风险增加。不仅如此，它还会影响依靠声音生存的物种的行为和生命周期。\n\n那么，能做些什么呢？城市设计就是一个办法。在西班牙巴塞罗那，城市规划者建造了“超级街区”：车辆绕着大片建筑群行驶，内部街道则改为步行街。2025年《BMC公共卫生》上的一篇文章报道，这些区域的居民幸福感提升，睡眠质量改善，受到的噪音也减少了。\n\n其他方法还包括树木缓冲带，即在城市地区种植树木来吸收声能。\n\n在德国，人们在机场旁边修筑了土堤。英格兰有庞大的树篱网络，而事实证明，树篱是极好的隔音屏障。\n\n改善环境往往从减少垃圾开始。但减少噪音污染同样重要，它有助于营造一个适合每个人的声景。更美好的世界不只是更干净，听起来也应该更美好。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4",
+          "sourceText": "In Barcelona, Spain, city planners built “superblocks”, where traffic goes around big groups of buildings and the inner streets are pedestrianised.",
+          "displayText": "In Barcelona, Spain, city planners built “superblocks”, where traffic goes around big groups of buildings and the inner streets are pedestrianised.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:38"
+          ],
+          "translationZh": "在西班牙巴塞罗那，城市规划者建造了“超级街区”：车辆绕着大片建筑群行驶，内部街道则改为步行街。",
+          "analysisZh": "主干是 city planners built “superblocks”（城市规划者建造了超级街区），句首 In Barcelona, Spain 交代地点。逗号后 where 引导非限制性定语从句，修饰 “superblocks”，说明这种街区是什么样子。从句里有两个由 and 连接的并列分句：traffic goes around big groups of buildings 说车绕着建筑群走，the inner streets are pedestrianised 用被动语态说内部街道被改成步行街。两个分句合起来，正是“城市设计”降噪的具体做法。",
+          "underlineRanges": [
+            {
+              "start": 21,
+              "end": 54,
+              "quote": "city planners built “superblocks”"
+            },
+            {
+              "start": 56,
+              "end": 61,
+              "quote": "where"
+            },
+            {
+              "start": 110,
+              "end": 146,
+              "quote": "the inner streets are pedestrianised"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7",
+          "sourceText": "But cutting noise pollution is just as important, helping to create a soundscape that works for everyone.",
+          "displayText": "But cutting noise pollution is just as important, helping to create a soundscape that works for everyone.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:40"
+          ],
+          "translationZh": "但减少噪音污染同样重要，它有助于营造一个适合每个人的声景。",
+          "analysisZh": "主干是 cutting noise pollution is just as important，动名词短语 cutting noise pollution（减少噪音污染）作主语。just as important 省略了比较的另一方，要从前一句补出：和“减少垃圾”一样重要，所以这句前面必须先有一件同样重要的事。逗号后的现在分词短语 helping to create a soundscape 补充说明减噪带来的结果，它的逻辑主语仍是 cutting noise pollution；that works for everyone 是定语从句，修饰 a soundscape。",
+          "underlineRanges": [
+            {
+              "start": 4,
+              "end": 48,
+              "quote": "cutting noise pollution is just as important"
+            },
+            {
+              "start": 50,
+              "end": 80,
+              "quote": "helping to create a soundscape"
+            },
+            {
+              "start": 81,
+              "end": 104,
+              "quote": "that works for everyone"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "全文按“引出概念 → 提出问题 → 介绍办法 → 总结呼吁”展开：先由日常听到的声音引出声景，再说现代噪音污染的危害，接着列举三类降噪做法，最后把减噪与环境清洁并列提出。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1"
+            ],
+            "summary": "请读者想象客厅里听到的声音，引出“声景”这一概念，并指出它会影响人的身心健康。"
+          },
+          {
+            "unitId": "unit-2",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+              "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:3"
+            ],
+            "summary": "过去的声景以自然声为主，如今城市化和农业带来各种噪音；噪音污染会增加人的压力和患病风险，也会影响依靠声音生存的物种。"
+          },
+          {
+            "unitId": "unit-3",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4",
+              "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:5",
+              "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:6"
+            ],
+            "summary": "介绍降噪办法：巴塞罗那用“超级街区”改造城市设计，城市里种树作缓冲带，德国在机场旁筑土堤，英格兰的树篱也能隔音。"
+          },
+          {
+            "unitId": "unit-4",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7"
+            ],
+            "summary": "总结：改善环境常从减少垃圾做起，但减少噪音同样重要，更好的世界还应当听起来更美好。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "C": {
+          "target": 40,
+          "secondary": 38,
+          "kind": "context",
+          "shadowOf": null,
+          "shared": [],
+          "text": "选项的 \"silence the chaos\" 和第 40 题空后的 \"cutting noise pollution\" 都是让环境安静，看似能并列。但 \"just as important\" 要前面是另一类事，C 本身就在讲降噪，最后一句 \"isn't just cleaner\" 也没了着落。放进第 38 题也接不上：它虽能回答 \"what can be done\"，空后却是 \"city planners\" 改造街区，不是个人心态。",
+          "quotes": [
+            "silence the chaos",
+            "cutting noise pollution",
+            "just as important",
+            "isn't just cleaner",
+            "what can be done",
+            "city planners"
+          ]
+        },
+        "G": {
+          "target": 36,
+          "secondary": 37,
+          "kind": "shadow",
+          "shadowOf": "D",
+          "shared": [
+            "soundscape"
+          ],
+          "text": "选项也谈 soundscape，放进第 36 题，空后 \"it can influence your wellbeing\" 似乎能接。但空前列了河水声、咖啡馆声，要的是给这些声音一个统称，它却只说 \"Noise\" 是其中一部分，下一段的 \"soundscapes\" 就没了来历。放进第 37 题也接不上：空后 \"are now in the mix\" 要的是从过去到现在的变化，它说的是常态。",
+          "quotes": [
+            "it can influence your wellbeing",
+            "Noise",
+            "soundscapes",
+            "are now in the mix"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tp-1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 87,
+              "quote": "想象一下你梦想中的客厅。你坐在沙发上，窗户开着。你听到了什么？是河水流淌的声音吗？是附近咖啡馆传来的嗡嗡声吗？这些声音的组合被称为“声景”，研究人员说，它会影响你的身心健康。"
+            },
+            {
+              "paragraphId": "tp-2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+                "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:3"
+              ],
+              "start": 89,
+              "end": 234,
+              "quote": "过去，声景大概由大自然的声音组成，比如鸟鸣和海浪拍岸的声音。遗憾的是，到了21世纪，情况已不再如此。随着城市化快速推进，飞机、施工和交通噪音如今都混了进来，而农业噪音意味着就连乡村生活也不得安宁。噪音污染会使人压力升高、患病风险增加。不仅如此，它还会影响依靠声音生存的物种的行为和生命周期。"
+            },
+            {
+              "paragraphId": "tp-3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4"
+              ],
+              "start": 236,
+              "end": 357,
+              "quote": "那么，能做些什么呢？城市设计就是一个办法。在西班牙巴塞罗那，城市规划者建造了“超级街区”：车辆绕着大片建筑群行驶，内部街道则改为步行街。2025年《BMC公共卫生》上的一篇文章报道，这些区域的居民幸福感提升，睡眠质量改善，受到的噪音也减少了。"
+            },
+            {
+              "paragraphId": "tp-4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:5"
+              ],
+              "start": 359,
+              "end": 388,
+              "quote": "其他方法还包括树木缓冲带，即在城市地区种植树木来吸收声能。"
+            },
+            {
+              "paragraphId": "tp-5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:6"
+              ],
+              "start": 390,
+              "end": 436,
+              "quote": "在德国，人们在机场旁边修筑了土堤。英格兰有庞大的树篱网络，而事实证明，树篱是极好的隔音屏障。"
+            },
+            {
+              "paragraphId": "tp-6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7"
+              ],
+              "start": 438,
+              "end": 504,
+              "quote": "改善环境往往从减少垃圾开始。但减少噪音污染同样重要，它有助于营造一个适合每个人的声景。更美好的世界不只是更干净，听起来也应该更美好。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1",
+            "text": "Picture your dream living room. You're sitting on the sofa with the window open. What do you hear? Is it the sound of a flowing river? The hum from a nearby café? This combination of sounds is referred to as a soundscape, and researchers say it can influence your wellbeing."
+          },
+          {
+            "textId": "completed:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+            "text": "In times gone by, soundscapes would've consisted of the sounds of nature, such as birdcalls and the sound of crashing waves. Sadly, that's no longer the case in the 21st century. With rapid urbanisation, air travel, construction, and traffic noises are now in the mix,"
+          },
+          {
+            "textId": "completed:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4",
+            "text": "So, what can be done? Urban design is one trick. In Barcelona, Spain, city planners built “superblocks”, where traffic goes around big groups of buildings and the inner streets are pedestrianised. A 2025 BMC Public Health article reported that people in these areas experienced improved well-being, better sleep quality, and reduced noise."
+          },
+          {
+            "textId": "completed:paper-mock-chongqing-bashu-2026-10-first:seven-choices:6",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:6",
+            "text": "In Germany, they have created earth banks next to the airport. England has a vast network of hedgerows(树篱). And it turns out they make excellent sound barriers."
+          },
+          {
+            "textId": "completed:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7",
+            "text": "Improving our environment often starts with reducing litter. But cutting noise pollution is just as important, helping to create a soundscape that works for everyone. A better world isn't just cleaner, but it should sound better too."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1",
+                "start": 99,
+                "end": 162,
+                "quote": "Is it the sound of a flowing river? The hum from a nearby café?"
+              },
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1",
+                "start": 191,
+                "end": 222,
+                "quote": "it can influence your wellbeing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-1",
+                "start": 31,
+                "end": 55,
+                "quote": "是河水流淌的声音吗？是附近咖啡馆传来的嗡嗡声吗？"
+              },
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-1",
+                "start": 76,
+                "end": 86,
+                "quote": "它会影响你的身心健康"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+                "start": 0,
+                "end": 72,
+                "quote": "In times gone by, soundscapes would've consisted of the sounds of nature"
+              },
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+                "start": 203,
+                "end": 221,
+                "quote": "are now in the mix"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-2",
+                "start": 0,
+                "end": 16,
+                "quote": "过去，声景大概由大自然的声音组成"
+              },
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-2",
+                "start": 70,
+                "end": 77,
+                "quote": "如今都混了进来"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4",
+                "start": 0,
+                "end": 21,
+                "quote": "So, what can be done?"
+              },
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4",
+                "start": 51,
+                "end": 84,
+                "quote": "city planners built “superblocks”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-3",
+                "start": 0,
+                "end": 10,
+                "quote": "那么，能做些什么呢？"
+              },
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-3",
+                "start": 30,
+                "end": 44,
+                "quote": "城市规划者建造了“超级街区”"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:6",
+                "start": 8,
+                "end": 47,
+                "quote": "England has a vast network of hedgerows"
+              },
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:6",
+                "start": 70,
+                "end": 104,
+                "quote": "they make excellent sound barriers"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-5",
+                "start": 17,
+                "end": 28,
+                "quote": "英格兰有庞大的树篱网络"
+              },
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-5",
+                "start": 35,
+                "end": 45,
+                "quote": "树篱是极好的隔音屏障"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7",
+                "start": 8,
+                "end": 56,
+                "quote": "But cutting noise pollution is just as important"
+              },
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7",
+                "start": 114,
+                "end": 147,
+                "quote": "A better world isn't just cleaner"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-6",
+                "start": 14,
+                "end": 25,
+                "quote": "但减少噪音污染同样重要"
+              },
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-6",
+                "start": 43,
+                "end": 55,
+                "quote": "更美好的世界不只是更干净"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1",
+                "start": 163,
+                "end": 220,
+                "quote": "This combination of sounds is referred to as a soundscape"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-1",
+                "start": 55,
+                "end": 69,
+                "quote": "这些声音的组合被称为“声景”"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+                "start": 125,
+                "end": 177,
+                "quote": "Sadly, that's no longer the case in the 21st century"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-2",
+                "start": 30,
+                "end": 49,
+                "quote": "遗憾的是，到了21世纪，情况已不再如此"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4",
+                "start": 22,
+                "end": 47,
+                "quote": "Urban design is one trick"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-3",
+                "start": 10,
+                "end": 20,
+                "quote": "城市设计就是一个办法"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:paper-mock-chongqing-bashu-2026-10-first:seven-choices:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:6",
+                "start": 0,
+                "end": 61,
+                "quote": "In Germany, they have created earth banks next to the airport"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-5",
+                "start": 0,
+                "end": 16,
+                "quote": "在德国，人们在机场旁边修筑了土堤"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7",
+                "start": 0,
+                "end": 59,
+                "quote": "Improving our environment often starts with reducing litter"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-6",
+                "start": 0,
+                "end": 13,
+                "quote": "改善环境往往从减少垃圾开始"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:38"
+            ],
+            "selectedSentenceId": "sentence:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4",
+                "start": 30,
+                "end": 177,
+                "quote": "In Barcelona, Spain, city planners built “superblocks”, where traffic goes around big groups of buildings and the inner streets are pedestrianised."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-3",
+                "start": 21,
+                "end": 68,
+                "quote": "在西班牙巴塞罗那，城市规划者建造了“超级街区”：车辆绕着大片建筑群行驶，内部街道则改为步行街。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:40"
+            ],
+            "selectedSentenceId": "sentence:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7",
+                "start": 8,
+                "end": 113,
+                "quote": "But cutting noise pollution is just as important, helping to create a soundscape that works for everyone."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:paper-mock-chongqing-bashu-2026-10-first:seven-choices",
+                "paragraphId": "tp-6",
+                "start": 14,
+                "end": 43,
+                "quote": "但减少噪音污染同样重要，它有助于营造一个适合每个人的声景。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-first:36": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:36",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.summary",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "What do you hear?",
+        "the sound of a flowing river",
+        "The hum from a nearby café",
+        "influence your wellbeing"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:1",
+        "beforeQuote": "What do you hear? Is it the sound of a flowing river? The hum from a nearby café?",
+        "afterQuote": "and researchers say it can influence your wellbeing."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "This combination of sounds",
+          "signalSide": "option",
+          "targetText": "the sound of a flowing river / The hum from a nearby café",
+          "relation": "把空前问到的河水声、咖啡馆嗡嗡声合在一起，作为一个整体来称呼。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "The hum from a nearby café",
+          "signalSide": "context-before",
+          "targetText": "sounds",
+          "relation": "空前列出的具体声音，是选项 sounds 的内容。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "it",
+          "signalSide": "context-after",
+          "targetText": "a soundscape",
+          "relation": "空后的 it 指选项刚命名的 soundscape，说声景会影响身心健康。"
+        }
+      ],
+      "lock": [
+        "This combination of sounds",
+        "The hum from a nearby café",
+        "it can influence"
+      ],
+      "find": {
+        "text": "空前连问 \"a flowing river\"、\"The hum from a nearby café\" 几种声音，D 用 \"This combination of sounds\" 归总起名，空后 \"it can influence\" 的 it 就指这个 soundscape。",
+        "quotes": [
+          "a flowing river",
+          "The hum from a nearby café",
+          "This combination of sounds",
+          "it can influence"
+        ]
+      },
+      "explain": "开头先让读者想象开窗听到的各种声音，这句给它们一个统称，空后顺势说它影响身心；下一段讲过去的 soundscapes、后文讲噪音，都建立在这个名称上。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "the sound of a flowing river / The hum from a nearby café",
+            "optionSide": "This combination of sounds",
+            "relation": "选项用“这些声音的组合”收拢空前列出的几种声音。"
+          },
+          {
+            "contextSide": "it can influence your wellbeing",
+            "optionSide": "a soundscape",
+            "relation": "空后的 it 需要一个单数名词作所指，soundscape 正好承担。"
+          }
+        ],
+        "correctOptionLabel": "D",
+        "fitSummary": "开头先让读者想象开窗听到的各种声音，这句给它们一个统称，空后顺势说它影响身心；下一段讲过去的 soundscapes、后文讲噪音，都建立在这个名称上。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "G",
+          "reason": "选项也谈 soundscape，放进第 36 题，空后 \"it can influence your wellbeing\" 似乎能接。但空前列了河水声、咖啡馆声，要的是给这些声音一个统称，它却只说 \"Noise\" 是其中一部分，下一段的 \"soundscapes\" 就没了来历。放进第 37 题也接不上：空后 \"are now in the mix\" 要的是从过去到现在的变化，它说的是常态。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:37": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:37",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "In times gone by",
+        "the sounds of nature",
+        "birdcalls",
+        "With rapid urbanisation",
+        "are now in the mix"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:2",
+        "beforeQuote": "In times gone by, soundscapes would've consisted of the sounds of nature, such as birdcalls and the sound of crashing waves.",
+        "afterQuote": "With rapid urbanisation, air travel, construction, and traffic noises are now in the mix,"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "that",
+          "signalSide": "option",
+          "targetText": "soundscapes would've consisted of the sounds of nature",
+          "relation": "that 指空前“过去的声景只有鸟鸣、浪声这类自然声”这一情形。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "In times gone by",
+          "signalSide": "context-before",
+          "targetText": "no longer / in the 21st century",
+          "relation": "空前说的是过去，选项用 no longer 和 in the 21st century 说现在已经变了。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "in the 21st century",
+          "signalSide": "option",
+          "targetText": "now",
+          "relation": "选项的“21世纪”与空后的 now 指同一个当下。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "are now in the mix",
+          "signalSide": "context-after",
+          "targetText": "no longer the case",
+          "relation": "空后列出现在混进来的噪音，具体说明“情况不再如此”变成了什么样。"
+        }
+      ],
+      "lock": [
+        "In times gone by",
+        "no longer the case",
+        "are now in the mix"
+      ],
+      "find": {
+        "text": "空前 \"In times gone by\" 说过去只有自然声，空后 \"are now in the mix\" 说现在混进噪音；只有 B 的 \"no longer the case\" 把过去转到现在，that 指的正是空前那种情形。",
+        "quotes": [
+          "In times gone by",
+          "are now in the mix",
+          "no longer the case"
+        ]
+      },
+      "explain": "这句是过去和现在的分界：Sadly 先表惋惜，in the 21st century 与空后的 now 对上，引出城市化带来的飞机、施工和交通噪音，全文由此转入噪音污染。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "In times gone by, soundscapes would've consisted of the sounds of nature",
+            "optionSide": "that's no longer the case",
+            "relation": "that 回指空前过去的情形，no longer 否定它延续到今天。"
+          },
+          {
+            "contextSide": "are now in the mix",
+            "optionSide": "in the 21st century",
+            "relation": "选项把时间拉到现在，空后再列出现在的各种噪音。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "这句是过去和现在的分界：Sadly 先表惋惜，in the 21st century 与空后的 now 对上，引出城市化带来的飞机、施工和交通噪音，全文由此转入噪音污染。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:38": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:38",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [],
+      "topicClues": [
+        "what can be done",
+        "city planners",
+        "superblocks",
+        "big groups of buildings",
+        "the inner streets are pedestrianised"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:4",
+        "beforeQuote": "So, what can be done?",
+        "afterQuote": "In Barcelona, Spain, city planners built “superblocks”, where traffic goes around big groups of buildings and the inner streets are pedestrianised."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "Urban design",
+          "signalSide": "option",
+          "targetText": "city planners / superblocks",
+          "relation": "选项提出的办法是城市设计，空后正是城市规划者重新安排街区。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "city planners",
+          "signalSide": "context-after",
+          "targetText": "Urban design",
+          "relation": "规划者建“超级街区”是城市设计的一个实例。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "what can be done",
+          "signalSide": "context-before",
+          "targetText": "one trick",
+          "relation": "空前问有什么办法，选项用 one trick 给出第一个办法。"
+        }
+      ],
+      "lock": [
+        "what can be done",
+        "Urban design",
+        "city planners"
+      ],
+      "find": {
+        "text": "空前问 \"what can be done\"，要一个办法；空后是 \"city planners\" 改造街区的例子，只有 A 的 \"Urban design\" 既回答了问题，又能被巴塞罗那的做法证实。",
+        "quotes": [
+          "what can be done",
+          "city planners",
+          "Urban design"
+        ]
+      },
+      "explain": "这句先亮出第一种办法，空后用“超级街区”的做法和研究结果把它坐实；one trick 暗示办法不止一个，下一段 \"Other techniques\" 接着讲种树等别的办法。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "So, what can be done?",
+            "optionSide": "one trick",
+            "relation": "问句要办法，选项给出“一个办法”。"
+          },
+          {
+            "contextSide": "city planners built “superblocks”",
+            "optionSide": "Urban design",
+            "relation": "规划者建超级街区，就是城市设计的具体做法。"
+          }
+        ],
+        "correctOptionLabel": "A",
+        "fitSummary": "这句先亮出第一种办法，空后用“超级街区”的做法和研究结果把它坐实；one trick 暗示办法不止一个，下一段 \"Other techniques\" 接着讲种树等别的办法。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:39": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:39",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+      "supportingMechanismFacets": [],
+      "topicClues": [
+        "tree buffers",
+        "absorb sound energy",
+        "England",
+        "hedgerows",
+        "sound barriers"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:6",
+        "beforeQuote": "",
+        "afterQuote": "England has a vast network of hedgerows(树篱). And it turns out they make excellent sound barriers."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "In Germany",
+          "signalSide": "option",
+          "targetText": "England",
+          "relation": "选项以国名开头，和空后 England 并列，各举一国的做法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "England",
+          "signalSide": "context-after",
+          "targetText": "In Germany",
+          "relation": "空后换到英格兰，说明前面先说了另一个国家。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "earth banks",
+          "signalSide": "option",
+          "targetText": "hedgerows / sound barriers",
+          "relation": "土堤和树篱都是挡在噪音前面的实物屏障。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "tree buffers",
+          "signalSide": "context-before",
+          "targetText": "earth banks",
+          "relation": "上一段讲种树吸声，这里接着讲另一种实物屏障。"
+        }
+      ],
+      "lock": [
+        "In Germany",
+        "England",
+        "sound barriers"
+      ],
+      "find": {
+        "text": "上一段讲 \"tree buffers\"，空后 \"England has a vast network of hedgerows\" 以国名举实例；F 的 \"In Germany\" 与它并列，土堤和树篱都是 \"sound barriers\"。",
+        "quotes": [
+          "tree buffers",
+          "England has a vast network of hedgerows",
+          "In Germany",
+          "sound barriers"
+        ]
+      },
+      "explain": "上一段讲种树吸声，这一段换成两国的实物屏障：先说德国机场旁的土堤，再说英格兰的树篱，最后一句点出树篱原来也是很好的隔音屏障。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "England has a vast network of hedgerows",
+            "optionSide": "In Germany, they have created earth banks",
+            "relation": "两句都是“某国＋一种挡声的设施”，前后并列。"
+          },
+          {
+            "contextSide": "they make excellent sound barriers",
+            "optionSide": "earth banks next to the airport",
+            "relation": "机场旁的土堤和树篱一样，起的是隔音屏障的作用。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "上一段讲种树吸声，这一段换成两国的实物屏障：先说德国机场旁的土堤，再说英格兰的树篱，最后一句点出树篱原来也是很好的隔音屏障。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:40": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:40",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.summary",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "cutting noise pollution",
+        "just as important",
+        "a better world",
+        "cleaner",
+        "sound better too"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:seven-choices:7",
+        "beforeQuote": "",
+        "afterQuote": "But cutting noise pollution is just as important, helping to create a soundscape that works for everyone. A better world isn't just cleaner, but it should sound better too."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "But",
+          "signalSide": "context-after",
+          "targetText": "Improving our environment often starts with reducing litter",
+          "relation": "But 把话题从前一句的减少垃圾转回减少噪音。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "just as important",
+          "signalSide": "context-after",
+          "targetText": "reducing litter",
+          "relation": "“同样重要”要求前面先有另一件重要的事，即减少垃圾。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "reducing litter",
+          "signalSide": "option",
+          "targetText": "cleaner",
+          "relation": "减少垃圾让环境更干净，与最后一句 cleaner 对应。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "cleaner",
+          "signalSide": "context-after",
+          "targetText": "reducing litter",
+          "relation": "最后一句“不只更干净”回扣选项说的减少垃圾。"
+        }
+      ],
+      "lock": [
+        "just as important",
+        "cleaner",
+        "reducing litter"
+      ],
+      "find": {
+        "text": "空后 \"But cutting noise pollution is just as important\" 要前面先有另一件重要的事，最后一句 \"isn't just cleaner\" 点明它关乎干净，E 的 \"reducing litter\" 正好对上。",
+        "quotes": [
+          "But cutting noise pollution is just as important",
+          "isn't just cleaner",
+          "reducing litter"
+        ]
+      },
+      "explain": "最后一段先承认减少垃圾是改善环境的常见起点，再用 But 把重心拉回噪音；最后一句“不只更干净，还要更好听”与这两层一一对应，收住全文。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "But cutting noise pollution is just as important",
+            "optionSide": "Improving our environment often starts with reducing litter",
+            "relation": "选项先给出常见的环保做法，But 再引出同样重要的减噪。"
+          },
+          {
+            "contextSide": "A better world isn't just cleaner",
+            "optionSide": "reducing litter",
+            "relation": "“更干净”对应减少垃圾，“更好听”对应减少噪音。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "最后一段先承认减少垃圾是改善环境的常见起点，再用 But 把重心拉回噪音；最后一句“不只更干净，还要更好听”与这两层一一对应，收住全文。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "C",
+          "reason": "选项的 \"silence the chaos\" 和第 40 题空后的 \"cutting noise pollution\" 都是让环境安静，看似能并列。但 \"just as important\" 要前面是另一类事，C 本身就在讲降噪，最后一句 \"isn't just cleaner\" 也没了着落。放进第 38 题也接不上：它虽能回答 \"what can be done\"，空后却是 \"city planners\" 改造街区，不是个人心态。"
+        }
+      ]
+    }
+  }
+}

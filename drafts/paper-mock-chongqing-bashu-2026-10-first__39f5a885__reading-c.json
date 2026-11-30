@@ -1,0 +1,787 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-first:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-first:reading-c": {
+      "overview": "文章讨论“表演式阅读”：有人在公共场合或社交媒体上晒书，只为显得有品位。作者交代这一现象的来源和隐患，也承认它带动了图书销量，最后借专栏作者的话劝人别对读书的人指指点点。",
+      "fullTranslationZh": "当你看到有人在火车上沉浸于一本高雅小说，或在社交媒体上捧着一本哲学书摆拍时，你不应该想当然地认为他们在读这本书。\n这被称为“表演式阅读”，因为这位“读者”想让“所有人都知道”自己在读书，艾莉娜·德莫普洛斯在《卫报》上写道。他们是在表明自己有“品味和专注力”去“拿起一本纸质书”。\n莎拉·马纳维斯在《新政治家》上说，这一现象可以追溯到2021年：那一年，名人领衔的读书俱乐部兴起，再加上“BookTok”（TikTok 上专门推荐和讨论商业小说的板块），让受追捧的书变成了一种“追逐潮流的配饰”。\nBookTok 被视为一种表演：“潮流书籍”走红，不是因为“文学品质”，而是因为它暗示着一种“越来越时髦、看起来很有学问的风格”。而当阅读变成一场比赛，“无数用户炫耀”自己一个月读了35本以上的书（据说如此），质量就让位于“证明自己是个如饥似渴的‘读者’”。\n借书来摆姿态并不新鲜。新鲜的是社交媒体以一种“毫无愧意”的方式给“书是配饰而非艺术”这一观念“盖章认可”。而且这还存在一种危险：它可能导致出版商把精力集中在“适合刷屏”的书上。\n但令人尴尬的事实是，文学作品走红带动了图书销量上涨。2023年，纸质书售出6.69亿册，创下有记录以来的最高总量，英国图书馆的到访人数也有所增加。\n德莫普洛斯说，生活中“最简单的乐趣”之一仍然是“沉浸在故事里”、“把世界关在门外”，而不必“担心别人会怎么看你”。享受故事吧。许多人仍在这样做，所以与其对表演式阅读“指指点点”，下次你在咖啡馆或公园看到有人拿着书时，就别去打扰他们，因为“这不是做给你看的”，他们只是在“享受当下”。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-c-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:3",
+          "sourceText": "The phenomenon has its roots in 2021, when a boom in book clubs led by celebrities along with “BookTok”, the section of TikTok dedicated to promoting and discussing commercial fiction, turned favoured books into a “trend-driven accessory”, said Sarah Manavis in The New Statesman.",
+          "displayText": "The phenomenon has its roots in 2021, when a boom in book clubs led by celebrities along with “BookTok”, the section of TikTok dedicated to promoting and discussing commercial fiction, turned favoured books into a “trend-driven accessory”, said Sarah Manavis in The New Statesman.",
+          "relatedQuestionIds": [],
+          "translationZh": "莎拉·马纳维斯在《新政治家》上说，这一现象可以追溯到2021年：那一年，名人领衔的读书俱乐部兴起，再加上“BookTok”（TikTok 上专门推荐和讨论商业小说的板块），让受追捧的书变成了一种“追逐潮流的配饰”。",
+          "analysisZh": "主干是 The phenomenon has its roots in 2021（这一现象源于2021年），句末的 said Sarah Manavis in The New Statesman 是主谓倒装的引述语，交代说法出处。when 引导非限制性定语从句，修饰 2021。从句的主语核心是 a boom（热潮），in book clubs 说明是什么热潮，led by celebrities 是过去分词短语修饰 book clubs；along with “BookTok” 带出另一个推手，它不改变主语，谓语仍跟着 a boom。两个逗号之间的 the section of TikTok dedicated to … 是 BookTok 的同位语，dedicated to doing 说明这个板块专门做什么。从句谓语是 turned … into …（把……变成……），宾语 favoured books，结果是 a “trend-driven accessory”。",
+          "underlineRanges": [
+            {
+              "start": 15,
+              "end": 36,
+              "quote": "has its roots in 2021"
+            },
+            {
+              "start": 38,
+              "end": 42,
+              "quote": "when"
+            },
+            {
+              "start": 185,
+              "end": 211,
+              "quote": "turned favoured books into"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-c-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:5",
+          "sourceText": "What is new is the “uniquely unapologetic” way social media “rubber-stamps” the idea of books as “an accessory, rather than an art”.",
+          "displayText": "What is new is the “uniquely unapologetic” way social media “rubber-stamps” the idea of books as “an accessory, rather than an art”.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:30"
+          ],
+          "translationZh": "新鲜的是社交媒体以一种“毫无愧意”的方式给“书是配饰而非艺术”这一观念“盖章认可”。",
+          "analysisZh": "主干是 What is new is the … way（新鲜的是那种方式）：What is new 是主语从句，is 是系动词，the way 作表语。way 后面接定语从句 social media “rubber-stamps” the idea …，省略了引导词 in which 或 that。rubber-stamp 原指盖橡皮图章，这里指不加思考地认可。the idea of books as … 中 of 引出观念的内容，as 表示“把书看作”，rather than 把“配饰”和“艺术”放在一起对比。整句的意思落在：社交媒体在为“书只是配饰”的看法背书，这正是下一句所说危险的来源。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 14,
+              "quote": "What is new is"
+            },
+            {
+              "start": 43,
+              "end": 75,
+              "quote": "way social media “rubber-stamps”"
+            },
+            {
+              "start": 112,
+              "end": 123,
+              "quote": "rather than"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:1"
+              ],
+              "start": 0,
+              "end": 56,
+              "quote": "当你看到有人在火车上沉浸于一本高雅小说，或在社交媒体上捧着一本哲学书摆拍时，你不应该想当然地认为他们在读这本书。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:2"
+              ],
+              "start": 57,
+              "end": 139,
+              "quote": "这被称为“表演式阅读”，因为这位“读者”想让“所有人都知道”自己在读书，艾莉娜·德莫普洛斯在《卫报》上写道。他们是在表明自己有“品味和专注力”去“拿起一本纸质书”。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:3"
+              ],
+              "start": 140,
+              "end": 247,
+              "quote": "莎拉·马纳维斯在《新政治家》上说，这一现象可以追溯到2021年：那一年，名人领衔的读书俱乐部兴起，再加上“BookTok”（TikTok 上专门推荐和讨论商业小说的板块），让受追捧的书变成了一种“追逐潮流的配饰”。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4"
+              ],
+              "start": 248,
+              "end": 377,
+              "quote": "BookTok 被视为一种表演：“潮流书籍”走红，不是因为“文学品质”，而是因为它暗示着一种“越来越时髦、看起来很有学问的风格”。而当阅读变成一场比赛，“无数用户炫耀”自己一个月读了35本以上的书（据说如此），质量就让位于“证明自己是个如饥似渴的‘读者’”。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:5"
+              ],
+              "start": 378,
+              "end": 466,
+              "quote": "借书来摆姿态并不新鲜。新鲜的是社交媒体以一种“毫无愧意”的方式给“书是配饰而非艺术”这一观念“盖章认可”。而且这还存在一种危险：它可能导致出版商把精力集中在“适合刷屏”的书上。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:6"
+              ],
+              "start": 467,
+              "end": 540,
+              "quote": "但令人尴尬的事实是，文学作品走红带动了图书销量上涨。2023年，纸质书售出6.69亿册，创下有记录以来的最高总量，英国图书馆的到访人数也有所增加。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:7"
+              ],
+              "start": 541,
+              "end": 682,
+              "quote": "德莫普洛斯说，生活中“最简单的乐趣”之一仍然是“沉浸在故事里”、“把世界关在门外”，而不必“担心别人会怎么看你”。享受故事吧。许多人仍在这样做，所以与其对表演式阅读“指指点点”，下次你在咖啡馆或公园看到有人拿着书时，就别去打扰他们，因为“这不是做给你看的”，他们只是在“享受当下”。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-c-1",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:3",
+                "start": 0,
+                "end": 280,
+                "quote": "The phenomenon has its roots in 2021, when a boom in book clubs led by celebrities along with “BookTok”, the section of TikTok dedicated to promoting and discussing commercial fiction, turned favoured books into a “trend-driven accessory”, said Sarah Manavis in The New Statesman."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 17,
+                "end": 107,
+                "quote": "这一现象可以追溯到2021年：那一年，名人领衔的读书俱乐部兴起，再加上“BookTok”（TikTok 上专门推荐和讨论商业小说的板块），让受追捧的书变成了一种“追逐潮流的配饰”。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-c-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:30"
+            ],
+            "selectedSentenceId": "sentence-reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:5",
+                "start": 42,
+                "end": 174,
+                "quote": "What is new is the “uniquely unapologetic” way social media “rubber-stamps” the idea of books as “an accessory, rather than an art”."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p5",
+                "start": 11,
+                "end": 53,
+                "quote": "新鲜的是社交媒体以一种“毫无愧意”的方式给“书是配饰而非艺术”这一观念“盖章认可”。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:2",
+                "start": 40,
+                "end": 87,
+                "quote": "the “reader” wants “everyone to know” they read"
+              },
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:2",
+                "start": 130,
+                "end": 219,
+                "quote": "They're signalling they have the “taste and attention span” to “pick up a physical book”."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 14,
+                "end": 35,
+                "quote": "这位“读者”想让“所有人都知道”自己在读书"
+              },
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 54,
+                "end": 82,
+                "quote": "他们是在表明自己有“品味和专注力”去“拿起一本纸质书”。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4",
+                "start": 276,
+                "end": 324,
+                "quote": "having read more than 35 books in a single month"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 86,
+                "end": 98,
+                "quote": "一个月读了35本以上的书"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:5",
+                "start": 175,
+                "end": 281,
+                "quote": "And there's a danger it could lead to publishers focusing their efforts on books that are “feed-friendly”."
+              },
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4",
+                "start": 338,
+                "end": 362,
+                "quote": "quality takes a backseat"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p5",
+                "start": 53,
+                "end": 88,
+                "quote": "而且这还存在一种危险：它可能导致出版商把精力集中在“适合刷屏”的书上。"
+              },
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 105,
+                "end": 111,
+                "quote": "质量就让位于"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:7",
+                "start": 361,
+                "end": 382,
+                "quote": "just leave them alone"
+              },
+              {
+                "textId": "source-reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:7",
+                "start": 236,
+                "end": 291,
+                "quote": "rather than “finger-wagging” about performative reading"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p7",
+                "start": 108,
+                "end": 115,
+                "quote": "就别去打扰他们"
+              },
+              {
+                "textId": "translation-reading-c",
+                "paragraphId": "zh-reading-c-p7",
+                "start": 74,
+                "end": 88,
+                "quote": "与其对表演式阅读“指指点点”"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "先点出“表演式阅读”现象，再追溯其来源、分析其表现和隐患，接着用销量数据作让步，最后引用观点劝人尊重读书者。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:1",
+            "summary": "公开场合捧着书的人未必真在读。",
+            "function": "引出话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:2",
+            "summary": "这被称为表演式阅读，读书是为了让别人知道自己有品味。",
+            "function": "给现象下定义，说明动机。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:3",
+            "summary": "这一现象源于2021年名人读书俱乐部和 BookTok 的走红，书成了潮流配饰。",
+            "function": "追溯现象的来源。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4",
+            "summary": "BookTok 上书因显得有学问而走红，阅读变成比赛，质量让位于炫耀。",
+            "function": "描述现象的表现。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:5",
+            "summary": "社交媒体为“书是配饰”的观念背书，可能让出版商只盯适合刷屏的书。",
+            "function": "指出现象的隐患。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:6",
+            "summary": "文学走红也带来了图书销量和图书馆访客的增长。",
+            "function": "让步，说明现象的好处。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:7",
+            "summary": "享受故事仍是简单的乐趣，别对公开读书的人指指点点。",
+            "function": "给出作者的态度，收束全文。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-first:28": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "从“表演式阅读”的定义里找出这些人晒书的动机，再概括成选项的说法。",
+      "stemTranslationZh": "为什么有些人会进行表演式阅读？",
+      "locateBy": "stem",
+      "locateFindZh": "看同句第二个 as 后的原因",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "为了推广读书俱乐部。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "a boom in book clubs",
+            "optionText": "book clubs",
+            "matchType": "exact",
+            "relationNote": "读书俱乐部（book clubs）在原文里是这一现象兴起的背景，是名人带起的潮流，不是表演式阅读者想要推广的东西。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:3",
+              "quote": "a boom in book clubs led by celebrities",
+              "anchor": "名人读书俱乐部兴起"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "为了推广阅读习惯。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To promote reading habits.",
+            "explanation": "这些人在意的是别人怎么看自己，原文没说他们想推广阅读；图书销量上涨是走红带来的结果，不是他们的目的。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为了改善自己的社交形象。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:2",
+              "quote": "the “reader” wants “everyone to know” they read",
+              "anchor": "想让所有人知道自己在读书"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:2",
+              "quote": "They're signalling they have the “taste and attention span” to “pick up a physical book”.",
+              "anchor": "表明有品味和专注力"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "为了强调文学的重要性。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "quality of the literature",
+            "optionText": "literature",
+            "matchType": "exact",
+            "relationNote": "选项借了 literature 一词，原文却说潮流书走红“不是因为文学品质”（not because of the “quality of the literature”），这些人看重的是形象，不是文学本身。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4",
+              "quote": "going viral not because of the “quality of the literature”",
+              "anchor": "走红不是因为文学品质"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "performative reading",
+          "sourceRole": "stem",
+          "targetText": "It's known as “performative reading” as the “reader” wants “everyone to know” they read, wrote Alaina Demopoulos in The Guardian.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:2",
+          "relationType": "locationCue",
+          "answerText": "the “reader” wants “everyone to know” they read",
+          "note": "题干 performative reading 原词出现在原文。"
+        },
+        {
+          "sourceText": "To improve their social image",
+          "sourceRole": "correctOption",
+          "targetText": "the “reader” wants “everyone to know” they read",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:2",
+          "relationType": "paraphrase",
+          "note": "选项是一步概括：这类“读者”想让“所有人都知道”自己在读书（wants “everyone to know”），还借书表明自己有“品味和专注力”（taste and attention span），都是为了让别人觉得自己有品位、有学识，也就是“改善社交形象”，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:29": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "借同句里一个月读三十多本书的炫耀，推出 voracious 在这里的意思。",
+      "stemTranslationZh": "第4段中画线词“voracious”最可能是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "慢的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "having read more than 35 books in a single month",
+            "sourceHighlight": "more than 35 books in a single month",
+            "optionText": "Slow.",
+            "optionHighlight": "Slow",
+            "explanation": "放进去就成了“证明自己是个读得慢的读者”，可这些人炫耀的是一个月读完35本以上，要显示的是快和多。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4",
+              "quote": "having read more than 35 books in a single month",
+              "anchor": "一个月读35本以上"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "渴望的；热切的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4",
+              "quote": "having read more than 35 books in a single month",
+              "anchor": "一个月读35本以上"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "有选择的；挑剔的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Selective.",
+            "explanation": "放进去就成了“证明自己是个挑剔的读者”，但同句说比的是数量，质量被放到一边（quality takes a backseat），挑书恰恰不是这些人在意的。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "偶尔的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Occasional.",
+            "explanation": "放进去就成了“证明自己是个偶尔读读书的读者”，而一个月读35本以上的人要炫耀的是读得多，偶尔读书拿不出手。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "voracious",
+          "sourceRole": "stem",
+          "targetText": "And when reading becomes a competition, with “countless users showing off” about having read more than 35 books in a single month, supposedly, quality takes a backseat to “demonstrating yourself to be a voracious ‘reader””.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4",
+          "relationType": "locationCue",
+          "answerText": "having read more than 35 books in a single month",
+          "note": "题干 voracious 原词出现在原文。"
+        },
+        {
+          "sourceText": "Eager",
+          "sourceRole": "correctOption",
+          "targetText": "having read more than 35 books in a single month",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4",
+          "relationType": "paraphrase",
+          "note": "同句说有人炫耀一个月读了35本以上（more than 35 books in a single month），他们要证明的是自己读得多、读得勤，所以 voracious 必须是形容读书胃口大的词。放回去：证明自己是个如饥似渴的“读者”，正好对上一个月读三十多本的炫耀，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:30": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "找到书被当成配饰后可能带来的危险，再推出它对书的内容意味着什么。",
+      "stemTranslationZh": "把书变成配饰会带来什么风险？",
+      "locateBy": "stem",
+      "locateFindZh": "看 lead to 后的结果",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "网络阅读可能会占据主导。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Online reading could take over.",
+            "explanation": "原文说的是在网上晒纸质书，担心的是出版方向，没说网络阅读会取代纸质阅读。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "纸质书销量将会下降。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeTrend",
+            "sourceQuote": "But the inconvenient truth is that the virality of literature has led to an uptick in book sales.",
+            "sourceHighlight": "an uptick in book sales",
+            "optionText": "Physical book sales will decline.",
+            "optionHighlight": "decline",
+            "explanation": "原文说文学走红反而带来图书销量上涨（an uptick in book sales），2023年纸质书卖出6.69亿册，创了纪录。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:6",
+              "quote": "But the inconvenient truth is that the virality of literature has led to an uptick in book sales.",
+              "anchor": "图书销量上涨"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "读书俱乐部可能变得排外。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "a boom in book clubs",
+            "optionText": "Book clubs",
+            "matchType": "exact",
+            "relationNote": "读书俱乐部（book clubs）只在讲这股风气的起源时出现过，原文没说它们会变得排外。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:3",
+              "quote": "a boom in book clubs led by celebrities",
+              "anchor": "读书俱乐部兴起"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "有意义的内容可能会被边缘化。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:5",
+              "quote": "And there's a danger it could lead to publishers focusing their efforts on books that are “feed-friendly”.",
+              "anchor": "出版商只盯适合刷屏的书"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4",
+              "quote": "quality takes a backseat",
+              "anchor": "质量让位"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "risk",
+          "sourceRole": "stem",
+          "targetText": "And there's a danger it could lead to publishers focusing their efforts on books that are “feed-friendly”.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:5",
+          "relationType": "locationCue",
+          "targetCue": "danger",
+          "sourceZh": "风险",
+          "targetCueZh": "危险",
+          "answerText": "publishers focusing their efforts on books that are “feed-friendly”",
+          "note": "题干 risk（风险）对应原文 danger（危险）。"
+        },
+        {
+          "sourceText": "Meaningful content might get sidelined",
+          "sourceRole": "correctOption",
+          "targetText": "publishers focusing their efforts on books that are “feed-friendly”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:5",
+          "relationType": "paraphrase",
+          "note": "选项要往前推一步：出版商若把精力都放在“适合刷屏”的书上（feed-friendly），真正有内容的书自然受冷落；前面[[block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4|quality takes a backseat]]也说阅读成了比拼后质量要让位（takes a backseat），正是“被边缘化”（sidelined），选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:31": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 Demopoulos 对在公共场合读书的人的态度，并和选项的概括对上。",
+      "stemTranslationZh": "在 Demopoulos 看来，对在公共场合读书的人应该______。",
+      "locateBy": "stem",
+      "locateFindZh": "看 rather than 后的做法",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "被劝去私下阅读",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "just leave them alone",
+            "sourceHighlight": "leave them alone",
+            "optionText": "urged to read privately",
+            "optionHighlight": "urged",
+            "explanation": "劝人回家私下读本身就是一种干预，原文要的却是别打扰他们（leave them alone），也没说公开读书有什么不妥。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:7",
+              "quote": "just leave them alone",
+              "anchor": "别去打扰"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "被引导去挑选更好的读物",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "guided to select better materials",
+            "explanation": "文中虽谈到书的品质，但德莫普洛斯主张不去评判别人读什么，没说要引导他们挑更好的书。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "被劝阻在网上发帖",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "discouraged from posting online",
+            "explanation": "开头提到有人在社交媒体上捧书摆拍（posing … on social media），但德莫普洛斯并没建议劝阻他们发帖，她主张的是别去管。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "得到尊重，不受直接干预",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:7",
+              "quote": "just leave them alone",
+              "anchor": "别去打扰他们"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:7",
+              "quote": "rather than “finger-wagging” about performative reading",
+              "anchor": "别指指点点"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "in public",
+          "sourceRole": "stem",
+          "targetText": "Many people are still doing exactly that, so rather than “finger-wagging” about performative reading, next time you see someone with a book at a coffee shop or the park, just leave them alone, because “this is not for you”, they're simply “enjoying the moment”.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:7",
+          "relationType": "locationCue",
+          "targetCue": "at a coffee shop",
+          "sourceZh": "在公共场合",
+          "targetCueZh": "在咖啡馆",
+          "answerText": "just leave them alone",
+          "note": "题干 in public（在公共场合）对应原文 at a coffee shop（在咖啡馆）。"
+        },
+        {
+          "sourceText": "respected without direct intervention",
+          "sourceRole": "correctOption",
+          "targetText": "just leave them alone",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:7",
+          "relationType": "paraphrase",
+          "note": "“尊重、不直接干预”概括了原文的“别去打扰他们”（just leave them alone）；同句还劝人别“指指点点”（finger-wagging），因为“这不是做给你看的”，选 D。"
+        }
+      ]
+    }
+  }
+}

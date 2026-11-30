@@ -1,0 +1,831 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-first:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-first:reading-d": {
+      "overview": "文章借麻省理工学院的一项研究讨论 AI 会不会让人变笨：用 AI 写作的人脑活动更低，但研究样本小、结论未定。作者用文字、计算器等类比说明，真正的担忧是人会依赖 AI、把思考过程交出去。",
+      "fullTranslationZh": "任何参加过标准化考试的人都知道，在20分钟或更短的时间内写一篇文章需要耗费大量脑力。能用上人工智能（AI）当然会减轻脑力负担。但正如麻省理工学院（MIT）研究人员最近的一项研究所表明的，这种帮助可能是有代价的。\n在一系列写作环节中，研究人员测量了借助和不借助AI聊天机器人写作的学生的大脑活动。总体来看，AI使用者在与创造性功能和注意力相关的脑区，大脑活动明显更低。\nAI是否会让人的大脑长期变弱，仍是一个悬而未决的问题。这项研究背后的研究人员强调，要确定AI使用增多与大脑变弱之间存在明确的因果关系，还需要进一步研究。毕竟，这项研究的样本量很小，而且只关注了一项单一、狭窄的任务。\n此外，生成式AI工具显然旨在减轻人们的脑力负担，许多其他技术也是如此。\n对这种把脑力活交给工具的担忧并不新鲜。早在公元前5世纪，就有人引述苏格拉底的抱怨，说文字不是“帮助记忆的神药，而只是帮助提醒的神药”。计算器让收银员免于计算账单。导航应用让人不再需要看地图。然而，很少有人会说人们因此变得不那么能干了。\n几乎没有证据表明，让机器处理用户的脑力任务会改变大脑的思考能力。但令人担忧的是，生成式AI让人可以把整个思考过程交出去。而一旦大脑尝到了“交出去”的甜头，这个习惯就很难改掉。正如一位用户所说：“我太依赖AI了，我觉得没有它，我都不知道该怎么解决某些问题。”\n这项技术还非常新，在许多任务上，人脑仍是工具箱里最锋利的工具。但假以时日，AI的使用者和监管者都必须评估，它更广泛的好处是否大于任何认知上的代价。如果出现更有力的证据表明AI会让人变笨，他们会在意吗？",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-reading-d-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+          "sourceText": "Researchers behind this study have stressed that further work is needed to establish a definitive causal link between elevated AI use and weakened brains.",
+          "displayText": "Researchers behind this study have stressed that further work is needed to establish a definitive causal link between elevated AI use and weakened brains.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:32"
+          ],
+          "translationZh": "这项研究背后的研究人员强调，要确定AI使用增多与大脑变弱之间存在明确的因果关系，还需要进一步研究。",
+          "analysisZh": "主干是 Researchers … have stressed that …（研究人员强调……），behind this study 是介词短语作后置定语，说明是哪项研究的研究人员。that 引导宾语从句：further work is needed（还需要进一步研究），用被动表示“需要”；to establish a definitive causal link 是不定式，表示研究的目的，即确立明确的因果关系；between elevated AI use and weakened brains 修饰 link，用 between A and B 说明是哪两者之间的因果。整句说明：研究只看到了相关现象，还不能断定 AI 导致大脑变弱。",
+          "underlineRanges": [
+            {
+              "start": 30,
+              "end": 48,
+              "quote": "have stressed that"
+            },
+            {
+              "start": 62,
+              "end": 84,
+              "quote": "is needed to establish"
+            },
+            {
+              "start": 110,
+              "end": 153,
+              "quote": "between elevated AI use and weakened brains"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-reading-d-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5",
+          "sourceText": "As long ago as the 5th century BC, Socrates was quoted as complaining that writing is not “a potion(神药) for remembering, but for reminding”.",
+          "displayText": "As long ago as the 5th century BC, Socrates was quoted as complaining that writing is not “a potion(神药) for remembering, but for reminding”.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:33"
+          ],
+          "translationZh": "早在公元前5世纪，就有人引述苏格拉底的抱怨，说文字不是“帮助记忆的神药，而只是帮助提醒的神药”。",
+          "analysisZh": "主干是 Socrates was quoted as complaining（据引述，苏格拉底曾抱怨），be quoted as doing 意为“被引述说过……”。句首 As long ago as the 5th century BC 是时间状语，as long ago as 强调时间之早。that 引导宾语从句，作 complaining 的内容：writing is not … but …，用 not A but B 对比两种作用，A 是 a potion for remembering（帮人记住的神药），B 是 for reminding，后面省略了 a potion。意思是文字只能提醒人，不能让人真正记住。",
+          "underlineRanges": [
+            {
+              "start": 44,
+              "end": 69,
+              "quote": "was quoted as complaining"
+            },
+            {
+              "start": 86,
+              "end": 119,
+              "quote": "not “a potion(神药) for remembering"
+            },
+            {
+              "start": 121,
+              "end": 138,
+              "quote": "but for reminding"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:1"
+              ],
+              "start": 0,
+              "end": 105,
+              "quote": "任何参加过标准化考试的人都知道，在20分钟或更短的时间内写一篇文章需要耗费大量脑力。能用上人工智能（AI）当然会减轻脑力负担。但正如麻省理工学院（MIT）研究人员最近的一项研究所表明的，这种帮助可能是有代价的。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:2"
+              ],
+              "start": 106,
+              "end": 183,
+              "quote": "在一系列写作环节中，研究人员测量了借助和不借助AI聊天机器人写作的学生的大脑活动。总体来看，AI使用者在与创造性功能和注意力相关的脑区，大脑活动明显更低。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3"
+              ],
+              "start": 184,
+              "end": 291,
+              "quote": "AI是否会让人的大脑长期变弱，仍是一个悬而未决的问题。这项研究背后的研究人员强调，要确定AI使用增多与大脑变弱之间存在明确的因果关系，还需要进一步研究。毕竟，这项研究的样本量很小，而且只关注了一项单一、狭窄的任务。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:4"
+              ],
+              "start": 292,
+              "end": 327,
+              "quote": "此外，生成式AI工具显然旨在减轻人们的脑力负担，许多其他技术也是如此。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5"
+              ],
+              "start": 328,
+              "end": 445,
+              "quote": "对这种把脑力活交给工具的担忧并不新鲜。早在公元前5世纪，就有人引述苏格拉底的抱怨，说文字不是“帮助记忆的神药，而只是帮助提醒的神药”。计算器让收银员免于计算账单。导航应用让人不再需要看地图。然而，很少有人会说人们因此变得不那么能干了。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6"
+              ],
+              "start": 446,
+              "end": 574,
+              "quote": "几乎没有证据表明，让机器处理用户的脑力任务会改变大脑的思考能力。但令人担忧的是，生成式AI让人可以把整个思考过程交出去。而一旦大脑尝到了“交出去”的甜头，这个习惯就很难改掉。正如一位用户所说：“我太依赖AI了，我觉得没有它，我都不知道该怎么解决某些问题。”"
+            },
+            {
+              "paragraphId": "zh-reading-d-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:7"
+              ],
+              "start": 575,
+              "end": 675,
+              "quote": "这项技术还非常新，在许多任务上，人脑仍是工具箱里最锋利的工具。但假以时日，AI的使用者和监管者都必须评估，它更广泛的好处是否大于任何认知上的代价。如果出现更有力的证据表明AI会让人变笨，他们会在意吗？"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-d-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:32"
+            ],
+            "selectedSentenceId": "sentence-reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+                "start": 86,
+                "end": 240,
+                "quote": "Researchers behind this study have stressed that further work is needed to establish a definitive causal link between elevated AI use and weakened brains."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p3",
+                "start": 27,
+                "end": 76,
+                "quote": "这项研究背后的研究人员强调，要确定AI使用增多与大脑变弱之间存在明确的因果关系，还需要进一步研究。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-d-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:33"
+            ],
+            "selectedSentenceId": "sentence-reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5",
+                "start": 51,
+                "end": 191,
+                "quote": "As long ago as the 5th century BC, Socrates was quoted as complaining that writing is not “a potion(神药) for remembering, but for reminding”."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 19,
+                "end": 67,
+                "quote": "早在公元前5世纪，就有人引述苏格拉底的抱怨，说文字不是“帮助记忆的神药，而只是帮助提醒的神药”。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+                "start": 252,
+                "end": 320,
+                "quote": "the study had a tiny sample size and focused on a single narrow task"
+              },
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+                "start": 135,
+                "end": 195,
+                "quote": "further work is needed to establish a definitive causal link"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p3",
+                "start": 79,
+                "end": 106,
+                "quote": "这项研究的样本量很小，而且只关注了一项单一、狭窄的任务"
+              },
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p3",
+                "start": 41,
+                "end": 75,
+                "quote": "要确定AI使用增多与大脑变弱之间存在明确的因果关系，还需要进一步研究"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5",
+                "start": 126,
+                "end": 190,
+                "quote": "writing is not “a potion(神药) for remembering, but for reminding”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p5",
+                "start": 42,
+                "end": 66,
+                "quote": "文字不是“帮助记忆的神药，而只是帮助提醒的神药”"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+                "start": 208,
+                "end": 291,
+                "quote": "once the brain has developed a taste for offloading, it can be a hard habit to kick"
+              },
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+                "start": 314,
+                "end": 404,
+                "quote": "I rely so much on AI that I don't think I'd know how to solve certain problems without it."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p6",
+                "start": 61,
+                "end": 86,
+                "quote": "一旦大脑尝到了“交出去”的甜头，这个习惯就很难改掉"
+              },
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p6",
+                "start": 97,
+                "end": 127,
+                "quote": "我太依赖AI了，我觉得没有它，我都不知道该怎么解决某些问题。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:7",
+                "start": 246,
+                "end": 329,
+                "quote": "If stronger evidence emerges that AI makes people less intelligent, will they care?"
+              },
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+                "start": 0,
+                "end": 85,
+                "quote": "Whether AI will leave people's brains weak in the long term remains an open question."
+              },
+              {
+                "textId": "source-reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:1",
+                "start": 302,
+                "end": 330,
+                "quote": "that help may come at a cost"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p7",
+                "start": 73,
+                "end": 100,
+                "quote": "如果出现更有力的证据表明AI会让人变笨，他们会在意吗？"
+              },
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p3",
+                "start": 0,
+                "end": 27,
+                "quote": "AI是否会让人的大脑长期变弱，仍是一个悬而未决的问题。"
+              },
+              {
+                "textId": "translation-reading-d",
+                "paragraphId": "zh-reading-d-p1",
+                "start": 93,
+                "end": 104,
+                "quote": "这种帮助可能是有代价的"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "以 MIT 研究开篇提出问题，再交代研究的局限，接着借历史类比讨论“把脑力活交出去”，最后指出真正的担忧并以问句收尾。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:1",
+            "summary": "AI 能减轻写作的脑力负担，但 MIT 研究表明这种帮助可能有代价。",
+            "function": "引出话题。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:2",
+            "summary": "实验中用 AI 写作的学生，与创造力和注意力相关的脑区活动明显更低。",
+            "function": "介绍研究的做法和发现。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+            "summary": "AI 是否会长期削弱大脑仍无定论，研究样本小、任务单一。",
+            "function": "指出研究的局限。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:4",
+            "summary": "生成式 AI 和许多技术一样，意在减轻脑力负担。",
+            "function": "把 AI 和以往的技术放到一起。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5",
+            "summary": "对把脑力活交给工具的担忧古已有之，文字、计算器、导航都没让人变得无能。",
+            "function": "用历史类比说明这类担忧不新。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+            "summary": "没证据表明交给机器会改变思考能力，但 AI 让人交出整个思考过程，且容易成瘾。",
+            "function": "提出真正的担忧，并用用户的话作例证。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:7",
+            "summary": "人脑目前仍最好用，但人们终须权衡 AI 的利弊；若证据表明 AI 让人变笨，人们会在意吗？",
+            "function": "总结并以问句收尾。"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-first:32": {
+      "skill": {
+        "primary": "mainIdea"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "paragraph-main-idea",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括指定段落对 MIT 研究的态度重点：它强调的是研究的哪一方面。",
+      "stemTranslationZh": "第3段强调了 MIT 研究的什么？",
+      "locateBy": "passage",
+      "locateFindZh": "从[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3]]开头的“仍无定论”读起，看 After all 后交代的原因",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它遵循的流程。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "students working with as well as without an AI chatbot had their brain activity measured",
+            "sourceEntity": "had their brain activity measured",
+            "optionText": "The procedures it followed.",
+            "optionEntity": "The procedures",
+            "explanation": "研究怎么做（写作时测大脑活动）交代在[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:2]]；[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3]]讲的是这项研究的不足，不是它的步骤。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:2",
+              "quote": "students working with as well as without an AI chatbot had their brain activity measured",
+              "anchor": "测量大脑活动"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它在设计上的局限。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+              "quote": "the study had a tiny sample size and focused on a single narrow task",
+              "anchor": "样本小、任务窄"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+              "quote": "further work is needed to establish a definitive causal link",
+              "anchor": "因果关系有待确立"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它得出的结论。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "Whether AI will leave people's brains weak in the long term remains an open question.",
+            "sourceHighlight": "remains an open question",
+            "optionText": "The conclusion it has drawn.",
+            "optionHighlight": "The conclusion it has drawn",
+            "explanation": "研究的发现（大脑活动更低）写在[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:2]]；[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3]]恰恰强调这个发现还下不了长期结论（an open question），因果关系有待证实。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+              "quote": "Whether AI will leave people's brains weak in the long term remains an open question.",
+              "anchor": "仍无定论"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "参与者的多样性。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "the study had a tiny sample size",
+            "sourceEntity": "a tiny sample size",
+            "optionText": "The diversity among its participants.",
+            "optionEntity": "diversity",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3]]谈到参与者，只说样本量很小（tiny sample size），指的是人数少，没谈参与者是否多样。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+              "quote": "the study had a tiny sample size",
+              "anchor": "样本量小"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "The limitations in its design",
+          "sourceRole": "correctOption",
+          "targetText": "the study had a tiny sample size and focused on a single narrow task",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+          "relationType": "paraphrase",
+          "note": "[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3]]先说 AI 是否会长期削弱大脑仍无定论（an open question），再说要确立因果还需更多研究，最后用 After all 点明原因：样本量很小（tiny sample size），只看了一项狭窄的任务（a single narrow task）。三句都落在研究设计的不足上，选项的“设计上的局限”正好概括了它们，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:33": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "读懂苏格拉底对文字的抱怨，推出文字会给人的记忆带来什么影响。",
+      "stemTranslationZh": "在苏格拉底看来，文字可能带来什么负面后果？",
+      "locateBy": "stem",
+      "locateFindZh": "看 not 和 but 两头的对比",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "人们会避免使用提醒物。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "As long ago as the 5th century BC, Socrates was quoted as complaining that writing is not “a potion(神药) for remembering, but for reminding”.",
+            "sourceHighlight": "but for reminding",
+            "optionText": "People would avoid using reminders.",
+            "optionHighlight": "avoid using reminders",
+            "explanation": "苏格拉底说文字是用来提醒的（for reminding），有了文字人们只会更依赖这种提醒，不会回避它。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5",
+              "quote": "As long ago as the 5th century BC, Socrates was quoted as complaining that writing is not “a potion(神药) for remembering, but for reminding”.",
+              "anchor": "文字只是提醒"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "人们会停止独立思考。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overgeneralization",
+            "sourceQuote": "As long ago as the 5th century BC, Socrates was quoted as complaining that writing is not “a potion(神药) for remembering, but for reminding”.",
+            "sourceHighlight": "for remembering",
+            "optionText": "People would stop thinking independently.",
+            "optionHighlight": "stop thinking independently",
+            "explanation": "苏格拉底担心的只是记忆（remembering），选项把它扩大成“不再独立思考”；交出思考过程是[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6]]对生成式 AI 的担忧。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5",
+              "quote": "As long ago as the 5th century BC, Socrates was quoted as complaining that writing is not “a potion(神药) for remembering, but for reminding”.",
+              "anchor": "担心的是记忆"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "人们会更少依靠自己的记忆。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5",
+              "quote": "writing is not “a potion(神药) for remembering, but for reminding”",
+              "anchor": "文字只提醒不助记"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "人们会不那么重视口头语言。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "People would care less about the spoken word.",
+            "explanation": "原文只拿文字和记忆作对比，没提口头语言会不会受冷落。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Socrates",
+          "sourceRole": "stem",
+          "targetText": "As long ago as the 5th century BC, Socrates was quoted as complaining that writing is not “a potion(神药) for remembering, but for reminding”.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5",
+          "relationType": "locationCue",
+          "answerText": "not “a potion(神药) for remembering, but for reminding”",
+          "note": "题干 Socrates 原词出现在原文。"
+        },
+        {
+          "sourceText": "People would rely less on their own memory",
+          "sourceRole": "correctOption",
+          "targetText": "not “a potion(神药) for remembering, but for reminding”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5",
+          "relationType": "paraphrase",
+          "note": "选项是一步推断：苏格拉底说文字不能帮人记住（for remembering），只能提醒（for reminding）；有了文字就靠它来提醒，自己不必再记，也就是更少依靠自己的记忆，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:34": {
+      "skill": {
+        "primary": "structure"
+      },
+      "similarityProfile": {
+        "family": "writing-method",
+        "subtype": "writing-method",
+        "detailScope": null,
+        "technique": "example"
+      },
+      "questionFocus": "看清用户这句话是给哪个观点作例子，再判断它印证了什么。",
+      "stemTranslationZh": "第5段中用户的话说明了什么观点？",
+      "locateBy": "stem",
+      "locateFindZh": "往前一句找它印证的观点",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "AI 能改变用户的脑力。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "There is little evidence to suggest that letting machines handle users' mental tasks alters the brain's capacity for thinking.",
+            "sourceHighlight": "little evidence",
+            "optionText": "AI can change users’ mental capacity.",
+            "optionHighlight": "can change users’ mental capacity",
+            "explanation": "[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6|There is little evidence]]说几乎没有证据表明交给机器做会改变大脑的思考能力（alters the brain's capacity）；用户的话说的是依赖成了习惯，不是能力已被改变。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+              "quote": "There is little evidence to suggest that letting machines handle users' mental tasks alters the brain's capacity for thinking.",
+              "anchor": "没证据表明能力被改变"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "AI 尚未向公众广泛普及。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "AI is not widely available to the public.",
+            "explanation": "这位用户说自己太依赖 AI，恰恰说明随手就能用上；原文没谈 AI 普及与否。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "AI 会助长用户脑力上的懒惰。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+              "quote": "once the brain has developed a taste for offloading, it can be a hard habit to kick",
+              "anchor": "交出思考难戒掉"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+              "quote": "I rely so much on AI that I don't think I'd know how to solve certain problems without it.",
+              "anchor": "离了 AI 不会解题"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "AI 不能解决所有问题。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "how to solve certain problems without it",
+            "optionText": "solving every problem",
+            "matchType": "wordFamily",
+            "relationNote": "选项借了“解决问题”（solve problems）：用户说的是离开 AI 自己不会解某些题，解不了题的是人，不是 AI。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+              "quote": "how to solve certain problems without it",
+              "anchor": "离了 AI 不会解题"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "user",
+          "sourceRole": "stem",
+          "targetText": "As one user put it, “I rely so much on AI that I don't think I'd know how to solve certain problems without it.”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+          "relationType": "locationCue",
+          "answerText": "once the brain has developed a taste for offloading, it can be a hard habit to kick",
+          "bridgeZh": "这位用户的话是个例子，印证交出思考会成为戒不掉的习惯",
+          "note": "题干 user 原词出现在原文。"
+        },
+        {
+          "sourceText": "AI can encourage users’ mental laziness",
+          "sourceRole": "correctOption",
+          "targetText": "once the brain has developed a taste for offloading, it can be a hard habit to kick",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+          "relationType": "paraphrase",
+          "note": "选项要把例子和观点合起来：用户说自己太依赖 AI，离了它都不知道怎么解题（rely so much on AI），印证的正是大脑尝到交出思考的甜头后就难改（a hard habit to kick）。越来越不愿自己动脑，就是“脑力上的懒惰”，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:35": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "找出贯穿全文的那个问题，选出既扣住话题又保留未定语气的标题。",
+      "stemTranslationZh": "哪一项适合作本文的标题？",
+      "locateBy": "passage",
+      "locateFindZh": "从[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:1]]的“帮助可能有代价”读起，看各段怎样讨论 AI 会不会削弱大脑，再看[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:7]]结尾的问句",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "AI 会让你变笨吗？",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:7",
+              "quote": "If stronger evidence emerges that AI makes people less intelligent, will they care?",
+              "anchor": "AI 会让人变笨吗"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+              "quote": "Whether AI will leave people's brains weak in the long term remains an open question.",
+              "anchor": "是否削弱大脑仍无定论"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:1",
+              "quote": "that help may come at a cost",
+              "anchor": "帮助可能有代价"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "AI 如何让你卸下任务",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "generative AI allows one to offload a thought process",
+            "optionText": "Offload Tasks",
+            "matchType": "exact",
+            "relationNote": "把事情交给 AI（offload）只是文中讨论的现象，文章关心的是这样做会不会伤害思考能力，并不是介绍 AI 怎样帮人卸下任务。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+              "quote": "generative AI allows one to offload a thought process",
+              "anchor": "交出思考过程"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为什么 AI 会影响你的思考能力",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Whether AI will leave people's brains weak in the long term remains an open question.",
+            "sourceHighlight": "remains an open question",
+            "optionText": "Why AI Affects Your Thinking Abilities",
+            "optionHighlight": "Why AI Affects",
+            "explanation": "这个标题默认 AI 已经影响了思考能力，只待解释原因；原文却说会不会长期削弱大脑仍无定论（an open question），也几乎没有证据表明能力被改变。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3",
+              "quote": "Whether AI will leave people's brains weak in the long term remains an open question.",
+              "anchor": "仍无定论"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "AI 是你能轻易戒掉的脑力捷径吗？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "And once the brain has developed a taste for offloading, it can be a hard habit to kick.",
+            "sourceHighlight": "a hard habit to kick",
+            "optionText": "Is AI a Mental Shortcut You Can Easily Quit?",
+            "optionHighlight": "Easily Quit",
+            "explanation": "“戒不戒得掉”只对应[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6|a hard habit to kick]]这一处细节，原文还说的是很难戒（hard）；它撑不起全文对 AI 是否伤脑的讨论。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6",
+              "quote": "And once the brain has developed a taste for offloading, it can be a hard habit to kick.",
+              "anchor": "很难戒掉"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Will AI Make You Stupid?",
+          "sourceRole": "correctOption",
+          "targetText": "If stronger evidence emerges that AI makes people less intelligent, will they care?",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:7",
+          "relationType": "paraphrase",
+          "note": "全文围着一个还没答案的问题转：[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:1]]说 AI 的帮助可能有代价，[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:3]]说是否会长期削弱大脑仍无定论，[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:5]]拿文字、计算器作类比，[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:6]]担心人会依赖成习惯，[[block:paper-mock-chongqing-bashu-2026-10-first:reading-d:7]]以“AI 会不会让人变笨”（makes people less intelligent）收尾。选项用问句点出“会不会变笨”，既扣住话题，又保留了未定的语气，选 A。"
+        }
+      ]
+    }
+  }
+}

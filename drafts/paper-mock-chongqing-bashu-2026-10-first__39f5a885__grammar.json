@@ -1,0 +1,1058 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-first:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-first:grammar-fill": {
+      "overview": "文章介绍防水服装中的“永久化学物质”PFAS：它们难以分解，在环境和人体中累积。瑞典品牌Fjällräven等率先推出无PFAS服装，欧盟也将立法禁用，不少品牌借机转向“清洁时尚”。",
+      "fullTranslationZh": "由于20世纪30年代研发出的化学涂层，轻便、透气、价格实惠的防水服装早已随处可得。但事实证明，这种舒适与便利让环境和我们自己都付出了代价。\n这些涂层往往依赖PFAS，这是一类被广泛用于各种产品的化学物质。这些化学物质移动性很强，会从产品中浸出，在水系、食物链和人体中累积，而且要花数百到数千年才能分解，因此得名“永久化学物质”。\n“我们和服装的生产环节变得如此脱节，以至于不再去想是什么让那件衣服防水的，”环境科学家帕特里克·格兰特说，“这不是魔法，而是化学。”\n在引领清洁时尚潮流的公司中，就有瑞典品牌Fjällräven。过去一年里，该品牌一直在教顾客如何护理价格更高的无PFAS服装。与几乎能防护一切（包括油污）的早期防水服装不同，新式服装需要更频繁地清洗。\n欧盟正在通过一项将于2026年生效的法律，禁止在消费品中使用PFAS，这意味着所有服装品牌都必须进行检测，并公开声明其产品不含PFAS。许多品牌正把这当作一个机会，将自己重新定位为“清洁时尚”。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "grammar-ls-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+          "sourceText": "Highly mobile, the chemicals leach (浸出) out of products and accumulate in the water system, food chain and human bodies, and take hundreds to thousands of years __59__ (break) down, hence the name “forever chemicals”.",
+          "displayText": "Highly mobile, the chemicals leach (浸出) out of products and accumulate in the water system, food chain and human bodies, and take hundreds to thousands of years to break down, hence the name “forever chemicals”.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:59"
+          ],
+          "translationZh": "这些化学物质移动性很强，会从产品中浸出，在水系、食物链和人体中累积，而且要花数百到数千年才能分解，因此得名“永久化学物质”。",
+          "analysisZh": "主语是 the chemicals，后面接三个并列谓语：leach out of products（从产品中浸出）、accumulate in the water system, food chain and human bodies（在水系、食物链和人体中累积）、take hundreds to thousands of years to break down（要花数百到数千年才能分解）。accumulate in 后面是三个并列的名词。句首 Highly mobile 是形容词短语作状语，逻辑主语就是 the chemicals，交代它们移动性强的特点。句末 hence the name “forever chemicals” 是省略说法，意思是由此得名“永久化学物质”。",
+          "underlineRanges": [
+            {
+              "start": 29,
+              "end": 34,
+              "quote": "leach"
+            },
+            {
+              "start": 60,
+              "end": 70,
+              "quote": "accumulate"
+            },
+            {
+              "start": 125,
+              "end": 174,
+              "quote": "take hundreds to thousands of years to break down"
+            }
+          ]
+        },
+        {
+          "sentenceId": "grammar-ls-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+          "sourceText": "The EU is in the process of banning PFAS in consumer products through __64__ law due to come into effect in 2026, meaning all clothing brands will have to test and __65__ (public) state that they are PFAS-free.",
+          "displayText": "The EU is in the process of banning PFAS in consumer products through a law due to come into effect in 2026, meaning all clothing brands will have to test and publicly state that they are PFAS-free.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-first:64",
+            "question:paper-mock-chongqing-bashu-2026-10-first:65"
+          ],
+          "translationZh": "欧盟正在通过一项将于2026年生效的法律，禁止在消费品中使用PFAS，这意味着所有服装品牌都必须进行检测，并公开声明其产品不含PFAS。",
+          "analysisZh": "主干是 The EU is in the process of banning PFAS（欧盟正在禁用 PFAS）。in consumer products 说明禁用范围，through a law 说明通过什么手段，due to come into effect in 2026 是形容词短语作后置定语，修饰 law，说明它定于 2026 年生效。meaning 引导的现在分词短语作状语，逻辑主语是前面欧盟立法禁用这整件事，说明它带来的结果。meaning 后接省略了 that 的宾语从句 all clothing brands will have to test and publicly state…，从句里 test 和 state 是并列谓语，共用 will have to；state 又带 that 引导的宾语从句 that they are PFAS-free。",
+          "underlineRanges": [
+            {
+              "start": 7,
+              "end": 40,
+              "quote": "is in the process of banning PFAS"
+            },
+            {
+              "start": 76,
+              "end": 107,
+              "quote": "due to come into effect in 2026"
+            },
+            {
+              "start": 109,
+              "end": 173,
+              "quote": "meaning all clothing brands will have to test and publicly state"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src-grammar",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr-grammar",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 69,
+              "quote": "由于20世纪30年代研发出的化学涂层，轻便、透气、价格实惠的防水服装早已随处可得。但事实证明，这种舒适与便利让环境和我们自己都付出了代价。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2"
+              ],
+              "start": 70,
+              "end": 164,
+              "quote": "这些涂层往往依赖PFAS，这是一类被广泛用于各种产品的化学物质。这些化学物质移动性很强，会从产品中浸出，在水系、食物链和人体中累积，而且要花数百到数千年才能分解，因此得名“永久化学物质”。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:3"
+              ],
+              "start": 165,
+              "end": 231,
+              "quote": "“我们和服装的生产环节变得如此脱节，以至于不再去想是什么让那件衣服防水的，”环境科学家帕特里克·格兰特说，“这不是魔法，而是化学。”"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4"
+              ],
+              "start": 232,
+              "end": 332,
+              "quote": "在引领清洁时尚潮流的公司中，就有瑞典品牌Fjällräven。过去一年里，该品牌一直在教顾客如何护理价格更高的无PFAS服装。与几乎能防护一切（包括油污）的早期防水服装不同，新式服装需要更频繁地清洗。"
+            },
+            {
+              "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5"
+              ],
+              "start": 333,
+              "end": 430,
+              "quote": "欧盟正在通过一项将于2026年生效的法律，禁止在消费品中使用PFAS，这意味着所有服装品牌都必须进行检测，并公开声明其产品不含PFAS。许多品牌正把这当作一个机会，将自己重新定位为“清洁时尚”。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+            "text": "Due to chemical coatings developed in the 1930s, lightweight, breathable and affordable waterproof clothing has been widely available. But it turns out that the comfort and convenience have come at a cost both to the environment and to us."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+            "text": "These coatings often rely on PFAS, a class of chemicals used in a wide range of products. Highly mobile, the chemicals leach (浸出) out of products and accumulate in the water system, food chain and human bodies, and take hundreds to thousands of years to break down, hence the name “forever chemicals”."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:3",
+            "text": "“We’ve become so disengaged with the production side of clothing that we are no longer thinking about what is making that garment (服装) waterproof,” says Patrick Grant, an environmental scientist. “It's not magic; it's chemistry.”"
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+            "text": "Among the companies leading the charge towards clean fashion is Swedish brand Fjällräven. Over the past year, the brand has been educating customers on how to care for the more expensive PFAS-free garments. Unlike earlier waterproof clothing that protected against almost everything, including oils, newer garments require more frequent washing."
+          },
+          {
+            "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+            "text": "The EU is in the process of banning PFAS in consumer products through a law due to come into effect in 2026, meaning all clothing brands will have to test and publicly state that they are PFAS-free. Many brands are seizing this as an opportunity to reposition themselves as “clean fashion”."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev-56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+                "start": 49,
+                "end": 76,
+                "quote": "lightweight, breathable and"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+                "start": 19,
+                "end": 25,
+                "quote": "轻便、透气、"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+                "start": 193,
+                "end": 212,
+                "quote": "have come at a cost"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+                "start": 63,
+                "end": 68,
+                "quote": "付出了代价"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 35,
+                "end": 55,
+                "quote": "a class of chemicals"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 15,
+                "end": 17,
+                "quote": "一类"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 223,
+                "end": 258,
+                "quote": "take hundreds to thousands of years"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 68,
+                "end": 76,
+                "quote": "要花数百到数千年"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:3",
+                "start": 87,
+                "end": 101,
+                "quote": "thinking about"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:3",
+                "start": 23,
+                "end": 25,
+                "quote": "去想"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 73,
+                "end": 97,
+                "quote": "Swedish brand Fjällräven"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 16,
+                "end": 30,
+                "quote": "瑞典品牌Fjällräven"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 99,
+                "end": 117,
+                "quote": "Over the past year"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 31,
+                "end": 36,
+                "quote": "过去一年里"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 307,
+                "end": 351,
+                "quote": "newer garments require more frequent washing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 87,
+                "end": 99,
+                "quote": "新式服装需要更频繁地清洗"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 77,
+                "end": 112,
+                "quote": "law due to come into effect in 2026"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 8,
+                "end": 20,
+                "quote": "将于2026年生效的法律"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev-65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src-grammar",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 180,
+                "end": 209,
+                "quote": "state that they are PFAS-free"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 56,
+                "end": 67,
+                "quote": "声明其产品不含PFAS"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:56",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+                "start": 77,
+                "end": 87,
+                "quote": "affordable"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+                "start": 25,
+                "end": 29,
+                "quote": "价格实惠"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:57",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+                "start": 135,
+                "end": 138,
+                "quote": "But"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:1",
+                "start": 41,
+                "end": 42,
+                "quote": "但"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:58",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 56,
+                "end": 60,
+                "quote": "used"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 17,
+                "end": 22,
+                "quote": "被广泛用于"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:59",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 251,
+                "end": 259,
+                "quote": "to break"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 76,
+                "end": 80,
+                "quote": "才能分解"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:60",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:3",
+                "start": 102,
+                "end": 106,
+                "quote": "what"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:3",
+                "start": 25,
+                "end": 28,
+                "quote": "是什么"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:61",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 61,
+                "end": 63,
+                "quote": "is"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 14,
+                "end": 16,
+                "quote": "就有"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:62",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 120,
+                "end": 138,
+                "quote": "has been educating"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 40,
+                "end": 44,
+                "quote": "一直在教"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:63",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 207,
+                "end": 213,
+                "quote": "Unlike"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:4",
+                "start": 63,
+                "end": 86,
+                "quote": "与几乎能防护一切（包括油污）的早期防水服装不同"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:64",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 70,
+                "end": 71,
+                "quote": "a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 6,
+                "end": 8,
+                "quote": "一项"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins-65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:65",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 159,
+                "end": 167,
+                "quote": "publicly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 54,
+                "end": 56,
+                "quote": "公开"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:59"
+            ],
+            "selectedSentenceId": "grammar-ls-1",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 119,
+                "end": 124,
+                "quote": "leach"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 150,
+                "end": 160,
+                "quote": "accumulate"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 215,
+                "end": 264,
+                "quote": "take hundreds to thousands of years to break down"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 44,
+                "end": 51,
+                "quote": "会从产品中浸出"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 63,
+                "end": 65,
+                "quote": "累积"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:2",
+                "start": 68,
+                "end": 80,
+                "quote": "要花数百到数千年才能分解"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-first:64",
+              "question:paper-mock-chongqing-bashu-2026-10-first:65"
+            ],
+            "selectedSentenceId": "grammar-ls-2",
+            "sourceRanges": [
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 7,
+                "end": 40,
+                "quote": "is in the process of banning PFAS"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 76,
+                "end": 107,
+                "quote": "due to come into effect in 2026"
+              },
+              {
+                "textId": "done-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 109,
+                "end": 173,
+                "quote": "meaning all clothing brands will have to test and publicly state"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 8,
+                "end": 20,
+                "quote": "将于2026年生效的法律"
+              },
+              {
+                "textId": "tr-grammar",
+                "paragraphId": "tr-block:paper-mock-chongqing-bashu-2026-10-first:grammar-fill:5",
+                "start": 35,
+                "end": 39,
+                "quote": "这意味着"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-10-first:56": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "afford",
+      "facetKey": "grammar-fill.given.conversion.verb-to-adjective",
+      "answer": "affordable",
+      "role": null,
+      "similarityProfile": {
+        "route": "true-derived-adjective",
+        "features": []
+      },
+      "reason": "空格和轻便的（lightweight）、透气的（breathable）由并列连词（and）连接，共同修饰名词短语「防水服装」（waterproof clothing），要用形容词。动词（afford）加形容词后缀（-able），得到（affordable），意为「价格实惠的」。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "lightweight, breathable and",
+          "signalSide": "passage",
+          "relation": "三个形容词并列，空格也要是形容词。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "waterproof clothing",
+          "signalSide": "passage",
+          "relation": "空格和前两个形容词一起修饰防水服装。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:57": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:57",
+      "blankNo": 57,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.coordinating",
+      "answer": "But",
+      "role": null,
+      "similarityProfile": {
+        "route": "contrast",
+        "features": []
+      },
+      "reason": "空格连接前后两句：前一句说这种衣服轻便透气、价格实惠，早已随处可得，后一句说这份舒适和便利是付出了代价的（come at a cost），意思转折，句首用（But）。",
+      "evidence": [
+        {
+          "type": "connector",
+          "signalText": "have come at a cost",
+          "signalSide": "passage",
+          "relation": "后一句讲代价，与前一句讲的好处形成转折。"
+        },
+        {
+          "type": "connector",
+          "signalText": "has been widely available",
+          "signalSide": "passage",
+          "relation": "前一句讲这类衣服的普及和好处。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:58": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:58",
+      "blankNo": 58,
+      "blankType": "given",
+      "hint": "use",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "used",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "postposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "空格引出的短语修饰名词「化学物质」（chemicals），作后置定语，所在句已有谓语（rely on）。化学物质是被用于各种产品的，与动词（use）是被动关系，用过去分词（used），相当于（that are used）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "a class of chemicals",
+          "signalSide": "passage",
+          "relation": "空格短语修饰这类化学物质，说明它们被用在哪里。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "in a wide range of products",
+          "signalSide": "passage",
+          "relation": "被用于各种产品，化学物质是被使用的一方。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:59": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:59",
+      "blankNo": 59,
+      "blankType": "given",
+      "hint": "break",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to break",
+      "role": "adverbial",
+      "similarityProfile": {
+        "route": "adverbial-active",
+        "features": []
+      },
+      "reason": "空格接在「花上数百到数千年」（take hundreds to thousands of years）后面，说明这段时间花在什么动作上，作状语。「某物要花多长时间才能做某事」用不定式，化学物质自己分解（break down），填（to break）。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "take hundreds to thousands of years",
+          "signalSide": "passage",
+          "relation": "花多长时间后接不定式，说明花时间做什么。"
+        },
+        {
+          "type": "subject",
+          "signalText": "the chemicals",
+          "signalSide": "passage",
+          "relation": "分解的是这些化学物质本身，用主动形式。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:60": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:60",
+      "blankNo": 60,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+      "answer": "what",
+      "role": null,
+      "similarityProfile": {
+        "route": "what",
+        "features": [
+          "object-clause"
+        ]
+      },
+      "reason": "空格引出的从句作介词「关于」（about）的宾语。从句（is making that garment waterproof）缺主语，前面也没有先行词，指的是「让衣服防水的东西」，后文说这是化学（it’s chemistry），所以用（what）。",
+      "evidence": [
+        {
+          "type": "clause-frame",
+          "signalText": "thinking about",
+          "signalSide": "passage",
+          "relation": "介词后接宾语从句，空格引导这个从句。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "is making that garment",
+          "signalSide": "passage",
+          "relation": "从句缺主语，空格在从句里作主语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:61": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "be",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "is",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-stable-description",
+        "features": []
+      },
+      "reason": "空格作全句的谓语。句子把介词短语（Among the companies…）提到句首，主谓完全倒装，还原后是（Swedish brand Fjällräven is among the companies…），主语是单数的品牌名（Fjällräven），说的是现状，用一般现在时（is）。不要受句首复数的「公司」（companies）影响写成（are）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "Swedish brand Fjällräven",
+          "signalSide": "passage",
+          "relation": "倒装句的真正主语是这个品牌，为单数。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "Among the companies",
+          "signalSide": "passage",
+          "relation": "介词短语提前，引起主谓倒装。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:62": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "educate",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "has been educating",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-progressive-current-action",
+        "features": []
+      },
+      "reason": "空格作谓语，主语是「该品牌」（the brand）。时间状语「过去一年来」（Over the past year）表示从过去延续到现在，教顾客护理衣服是这一年里一直在做的事，用现在完成进行时（has been educating）。",
+      "evidence": [
+        {
+          "type": "time-marker",
+          "signalText": "Over the past year",
+          "signalSide": "passage",
+          "relation": "从过去一直到现在，用完成时，强调持续则用完成进行时。"
+        },
+        {
+          "type": "subject",
+          "signalText": "the brand",
+          "signalSide": "passage",
+          "relation": "主语是单数，助动词用（has）。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:63": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:63",
+      "blankNo": 63,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "Unlike",
+      "role": null,
+      "similarityProfile": {
+        "route": "contextual-relation",
+        "features": []
+      },
+      "reason": "空格把名词短语「早期的防水服装」（earlier waterproof clothing，后带定语从句 that protected…）接到主句上，这部分没有自己的主句谓语，要用介词。它和主句的「新式服装」（newer garments）对比：早期几乎什么都防，新式要更勤洗，所以用（Unlike）表示「与……不同」。",
+      "evidence": [
+        {
+          "type": "comparison",
+          "signalText": "earlier waterproof clothing",
+          "signalSide": "passage",
+          "relation": "早期的防水服装，是对比的一方。"
+        },
+        {
+          "type": "comparison",
+          "signalText": "newer garments require more frequent washing",
+          "signalSide": "passage",
+          "relation": "新式服装需要更勤洗，与早期的形成对比。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:64": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:64",
+      "blankNo": 64,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "answer": "a",
+      "role": null,
+      "similarityProfile": {
+        "route": "indefinite-first-mention",
+        "features": [
+          "a-consonant-sound"
+        ]
+      },
+      "reason": "空格限定单数可数名词「法律」（law）。这里第一次提到欧盟一项将于2026年生效的法律（due to come into effect in 2026），指的是一项，用不定冠词；「法律」（law）以辅音音素开头，所以用（a）。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "law due to come into effect in 2026",
+          "signalSide": "passage",
+          "relation": "单数可数名词前要有限定词，这里首次提到这项法律。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-first:65": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-first:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "public",
+      "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+      "answer": "publicly",
+      "role": null,
+      "similarityProfile": {
+        "route": "modify-predicate",
+        "features": []
+      },
+      "reason": "空格修饰动词「声明」（state），说明品牌以什么方式声明自己不含（PFAS），要用副词。形容词（public）变副词为（publicly）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "state that they are PFAS-free",
+          "signalSide": "passage",
+          "relation": "空格修饰动词（state），说明怎样声明。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "have to test and",
+          "signalSide": "passage",
+          "relation": "检测（test）和声明（state）并列，共用（will have to）。"
+        }
+      ]
+    }
+  }
+}
