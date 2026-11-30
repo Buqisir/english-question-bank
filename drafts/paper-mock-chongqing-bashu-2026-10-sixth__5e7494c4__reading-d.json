@@ -1,0 +1,832 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d": {
+      "overview": "作者试用人工智能邮件应用 Cora 清理收件箱：它能挡掉垃圾邮件、为简单邮件起草回复，却处理不了需要权衡人情背景的深层邮件；作者仍对这类工具的前景充满期待。",
+      "fullTranslationZh": "上个月的一个早上，我决定用人工智能解决一个紧迫的问题：我的收件箱。我有几百封邮件，虽然大多是垃圾邮件，但也有几封确实值得一看。于是我求助于 Cora，这是一款用人工智能帮用户挡掉无需真正回复的邮件的应用。在设置过程中，它读取了我最近的邮件，以了解我是谁。\n通常，处理邮件需要把邮件按复杂程度分成不同的层级。最浅的一层是可以放心删除的邮件。下一层是简单回复一句就能应付的邮件：“收到！”或“谢谢。”最深的一层则是读起来很快、却需要认真思考的邮件。\n看看这封邮件：“嗨，卡尔！我是约翰·多伊的兄弟……我正在做一家新的科技初创公司……很想和你一起喝杯咖啡。哪几天比较方便？”在回复之前，我需要评估这个请求在人情和实际层面意味着什么。约翰·多伊对我是否重要到我需要帮他兄弟这个忙？如果我答应，该提议什么时间、什么地点？可以说，这项任务同时包含了筛选、解读、规划和分析。\n启用 Cora 后的第二天早上，我忐忑地登录了邮箱。我发现需要我处理的邮件只有五封，而不是三四十封。虽然这一刻看起来可能很平淡，但我不确定人工智能是否曾让我比那时更兴奋过。\nCora 的判断似乎相当不错——除两封以外，它筛掉的邮件确实都可以删除（被误筛的邮件我可以直接在简报网页上看到）。这款应用甚至为第二层的邮件起草了可用的回复。它没有尝试处理的，是第三层的邮件。\n迈克尔·波兰尼在《默会维度》中提出，我们的决定在很大程度上依赖未言明的背景。他写道：“……我们知道的比我们能说出来的多。”人工智能对这种“默会知识”一无所知，所以它无法可靠地判断是否该对那个喝咖啡的邀请说“好”。\n尽管如此，人工智能邮件工具仍能产生深远的影响。现在，我已迫不及待想看看接下来会出现什么。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+          "sourceText": "Boring as the moment might seem, I’m not sure that A. I. has ever made me more excited than I was then.",
+          "displayText": "Boring as the moment might seem, I’m not sure that A. I. has ever made me more excited than I was then.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:34"
+          ],
+          "translationZh": "虽然这一刻看起来可能很平淡，但我不确定人工智能是否曾让我比那时更兴奋过。",
+          "analysisZh": "句首 Boring as the moment might seem 是 as 引导的让步状语从句，表语 Boring 提到 as 前，相当于 Although the moment might seem boring。主干是 I’m not sure + that 宾语从句；从句 A. I. has ever made me more excited than I was then 是比较：AI 让我兴奋的程度从没超过那时，也就是那一刻最兴奋。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 31,
+              "quote": "Boring as the moment might seem"
+            },
+            {
+              "start": 33,
+              "end": 50,
+              "quote": "I’m not sure that"
+            },
+            {
+              "start": 74,
+              "end": 102,
+              "quote": "more excited than I was then"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5",
+          "sourceText": "The deepest layer consists of messages that are quick to read but require significant thought.",
+          "displayText": "The deepest layer consists of messages that are quick to read but require significant thought.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:33"
+          ],
+          "translationZh": "最深的一层则是读起来很快、却需要认真思考的邮件。",
+          "analysisZh": "主干是 The deepest layer consists of messages（最深一层由……的邮件构成）。that 引导定语从句修饰 messages，从句里 but 连接两个并列谓语：are quick to read（读起来快）和 require significant thought（需要认真思考），前后形成转折。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 38,
+              "quote": "The deepest layer consists of messages"
+            },
+            {
+              "start": 44,
+              "end": 61,
+              "quote": "are quick to read"
+            },
+            {
+              "start": 66,
+              "end": 93,
+              "quote": "require significant thought"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-d-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:1"
+              ],
+              "start": 0,
+              "end": 127,
+              "quote": "上个月的一个早上，我决定用人工智能解决一个紧迫的问题：我的收件箱。我有几百封邮件，虽然大多是垃圾邮件，但也有几封确实值得一看。于是我求助于 Cora，这是一款用人工智能帮用户挡掉无需真正回复的邮件的应用。在设置过程中，它读取了我最近的邮件，以了解我是谁。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5"
+              ],
+              "start": 128,
+              "end": 222,
+              "quote": "通常，处理邮件需要把邮件按复杂程度分成不同的层级。最浅的一层是可以放心删除的邮件。下一层是简单回复一句就能应付的邮件：“收到！”或“谢谢。”最深的一层则是读起来很快、却需要认真思考的邮件。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:9"
+              ],
+              "start": 223,
+              "end": 380,
+              "quote": "看看这封邮件：“嗨，卡尔！我是约翰·多伊的兄弟……我正在做一家新的科技初创公司……很想和你一起喝杯咖啡。哪几天比较方便？”在回复之前，我需要评估这个请求在人情和实际层面意味着什么。约翰·多伊对我是否重要到我需要帮他兄弟这个忙？如果我答应，该提议什么时间、什么地点？可以说，这项任务同时包含了筛选、解读、规划和分析。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13"
+              ],
+              "start": 381,
+              "end": 467,
+              "quote": "启用 Cora 后的第二天早上，我忐忑地登录了邮箱。我发现需要我处理的邮件只有五封，而不是三四十封。虽然这一刻看起来可能很平淡，但我不确定人工智能是否曾让我比那时更兴奋过。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:16"
+              ],
+              "start": 468,
+              "end": 564,
+              "quote": "Cora 的判断似乎相当不错——除两封以外，它筛掉的邮件确实都可以删除（被误筛的邮件我可以直接在简报网页上看到）。这款应用甚至为第二层的邮件起草了可用的回复。它没有尝试处理的，是第三层的邮件。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:19"
+              ],
+              "start": 565,
+              "end": 671,
+              "quote": "迈克尔·波兰尼在《默会维度》中提出，我们的决定在很大程度上依赖未言明的背景。他写道：“……我们知道的比我们能说出来的多。”人工智能对这种“默会知识”一无所知，所以它无法可靠地判断是否该对那个喝咖啡的邀请说“好”。"
+            },
+            {
+              "paragraphId": "zh-reading-d-p7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:22"
+              ],
+              "start": 672,
+              "end": 716,
+              "quote": "尽管如此，人工智能邮件工具仍能产生深远的影响。现在，我已迫不及待想看看接下来会出现什么。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-d-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:34"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+                "start": 145,
+                "end": 248,
+                "quote": "Boring as the moment might seem, I’m not sure that A. I. has ever made me more excited than I was then."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 50,
+                "end": 86,
+                "quote": "虽然这一刻看起来可能很平淡，但我不确定人工智能是否曾让我比那时更兴奋过。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-d-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:33"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5",
+                "start": 254,
+                "end": 348,
+                "quote": "The deepest layer consists of messages that are quick to read but require significant thought."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "zh-reading-d-p2",
+                "start": 70,
+                "end": 94,
+                "quote": "最深的一层则是读起来很快、却需要认真思考的邮件。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-q32",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:32"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:1",
+                "start": 233,
+                "end": 303,
+                "quote": "to protect users from messages that don’t genuinely require a response"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:1",
+                "start": 131,
+                "end": 152,
+                "quote": "though most were junk"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "zh-reading-d-p1",
+                "start": 84,
+                "end": 98,
+                "quote": "帮用户挡掉无需真正回复的邮件"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "zh-reading-d-p1",
+                "start": 41,
+                "end": 50,
+                "quote": "虽然大多是垃圾邮件"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-q33",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:33"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:9",
+                "start": 178,
+                "end": 247,
+                "quote": "I need to assess the social and practical implications of the request"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5",
+                "start": 320,
+                "end": 347,
+                "quote": "require significant thought"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "zh-reading-d-p3",
+                "start": 67,
+                "end": 89,
+                "quote": "我需要评估这个请求在人情和实际层面意味着什么"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "zh-reading-d-p2",
+                "start": 83,
+                "end": 93,
+                "quote": "却需要认真思考的邮件"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-q34",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:34"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+                "start": 178,
+                "end": 247,
+                "quote": "I’m not sure that A. I. has ever made me more excited than I was then"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "zh-reading-d-p4",
+                "start": 64,
+                "end": 85,
+                "quote": "但我不确定人工智能是否曾让我比那时更兴奋过"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-d-q35",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:35"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:19",
+                "start": 159,
+                "end": 196,
+                "quote": "is ignorant of this “tacit knowledge”"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:19",
+                "start": 52,
+                "end": 100,
+                "quote": "our decisions depend heavily on unstated context"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "zh-reading-d-p6",
+                "start": 61,
+                "end": 78,
+                "quote": "人工智能对这种“默会知识”一无所知"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
+                "paragraphId": "zh-reading-d-p6",
+                "start": 18,
+                "end": 37,
+                "quote": "我们的决定在很大程度上依赖未言明的背景"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章按“问题—尝试—效果—局限—期待”展开：作者用 Cora 处理收件箱，先说明邮件的三个层级并举例，再写使用效果，最后借波兰尼的观点指出 AI 的短板，并表达对未来的期待。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:1",
+            "summary": "作者收件箱邮件堆积，于是试用能挡掉无需回复的邮件的 AI 应用 Cora。",
+            "function": "交代问题和试用起因"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5",
+            "summary": "处理邮件通常分三层：可删除的、简单回复的、需要深思的。",
+            "function": "提出邮件分层的框架"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:9",
+            "summary": "以一封约喝咖啡的邮件为例，说明深层邮件需要权衡人情和安排。",
+            "function": "举例说明最深一层邮件"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+            "summary": "启用 Cora 后，需处理的邮件只剩五封，作者兴奋不已。",
+            "function": "写使用后的直接感受"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:16",
+            "summary": "Cora 判断大多准确，还能为第二层邮件起草回复，但不处理第三层邮件。",
+            "function": "评价 Cora 的表现"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:19",
+            "summary": "借波兰尼的“默会知识”说明 AI 不懂未言明的背景，难以判断如何回复邀请。",
+            "function": "分析 AI 的局限"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:22",
+            "summary": "AI 邮件工具仍影响深远，作者期待后续发展。",
+            "function": "总结并表达期待"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:32": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "behavior-reason",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出作者试用 Cora 想达到的主要目的。",
+      "stemTranslationZh": "作者试用 Cora 的主要目的是什么？",
+      "locateBy": "stem",
+      "locateFindZh": "看 So 前交代的难题",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "筛选收件箱里的邮件。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:1",
+              "quote": "So I turned to Cora, an app that uses A. I. to protect users from messages that don’t genuinely require a response.",
+              "anchor": "挡掉无需回复的邮件"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:1",
+              "quote": "I had hundreds. of messages, and though most were junk, a handful were of actual interest.",
+              "anchor": "多是垃圾邮件"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "研究邮件的规律。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Typically, engaging with e-mail involves sorting messages into different layers of complexity.",
+            "sourceEntity": "engaging with e-mail",
+            "optionText": "To study e-mail patterns.",
+            "optionEntity": "e-mail patterns",
+            "explanation": "邮件分层是作者在解释处理邮件为何费神，不是试用 Cora 的目的；他试用 Cora 是因为收件箱塞满了垃圾邮件。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5",
+              "quote": "Typically, engaging with e-mail involves sorting messages into different layers of complexity.",
+              "anchor": "邮件分层"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "清除收件箱的旧记录。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To erase old inbox history.",
+            "explanation": "原文没说要清除旧邮件；Cora 读取最近的邮件（read my latest e-mails）只是为了了解他是谁。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "拦截陌生发件人。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "To block unknown senders.",
+            "explanation": "Cora 挡的是无需回复的邮件，不按发件人认不认识来拦；原文从没提过拦截陌生人。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "trying Cora",
+          "sourceRole": "stem",
+          "targetText": "So I turned to Cora, an app that uses A. I. to protect users from messages that don’t genuinely require a response.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:1",
+          "relationType": "locationCue",
+          "targetCue": "turned to Cora",
+          "sourceZh": "试用这款应用",
+          "targetCueZh": "转而求助这款应用",
+          "answerText": "to protect users from messages that don’t genuinely require a response",
+          "note": "题干 trying Cora 对应原文 turned to Cora。"
+        },
+        {
+          "sourceText": "To screen inbox e-mails",
+          "sourceRole": "correctOption",
+          "targetText": "So I turned to Cora, an app that uses A. I. to protect users from messages that don’t genuinely require a response.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:1",
+          "relationType": "paraphrase",
+          "note": "选项的“筛选收件箱邮件”（screen inbox e-mails）是对原文的概括：邮件几百封、大多是垃圾（most were junk），Cora 的作用是挡掉无需回复的邮件（protect users from messages），也就是替他筛一遍，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:33": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "把“喝咖啡”邮件的特点和作者对邮件层级的划分对应起来。",
+      "stemTranslationZh": "那封“喝咖啡”的邮件可以被看作什么？",
+      "locateBy": "stem",
+      "locateFindZh": "往后看回复前要想什么",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一封可快速回复的短信。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "quick",
+            "optionText": "quick",
+            "matchType": "exact",
+            "relationNote": "原文的 quick 说的是这类邮件读起来快（quick to read），回复却要深思；选项把 quick 挪到回复上，成了一句话就能应付的第二层邮件。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5",
+              "quote": "The deepest layer consists of messages that are quick to read but require significant thought.",
+              "anchor": "读起来快"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一封可直接删除的邮件。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The shallowest layer includes e-mails you can confidently delete.",
+            "sourceEntity": "The shallowest layer",
+            "optionText": "A delete-level item.",
+            "optionEntity": "delete-level item",
+            "explanation": "可以放心删除的是最浅一层的邮件；这封邮件作者还要想答不答应、约在何时何地，不能一删了之。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5",
+              "quote": "The shallowest layer includes e-mails you can confidently delete.",
+              "anchor": "可删除的一层"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一封无关紧要的信。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "A low-priority letter.",
+            "explanation": "原文没给邮件排轻重缓急；这封邮件要掂量人情和安排，作者正因为它费神才拿来举例，看不出它不重要。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "一封第三层的邮件。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:9",
+              "quote": "Before I can respond, I need to assess the social and practical implications of the request.",
+              "anchor": "回复前要评估"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5",
+              "quote": "The deepest layer consists of messages that are quick to read but require significant thought.",
+              "anchor": "最深一层"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:16",
+              "quote": "What it didn’t try to tackle were the layer-three ones.",
+              "anchor": "第三层"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "coffee",
+          "sourceRole": "stem",
+          "targetText": "Consider this e-mail: “Hi Cal! I’m John Doe’s brother… I’m working on a new tech startup… I’d love to grab coffee with you. Any particular days work best?”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:9",
+          "relationType": "locationCue",
+          "answerText": "I need to assess the social and practical implications of the request",
+          "bridgeZh": "这封邮件是例子，要看作者说回它得考虑什么",
+          "note": "题干 coffee 原词出现在原文。"
+        },
+        {
+          "sourceText": "A layer-three message",
+          "sourceRole": "correctOption",
+          "targetText": "The deepest layer consists of messages that are quick to read but require significant thought.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5",
+          "relationType": "paraphrase",
+          "note": "选项要两处合起来看：[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:9|Before I can respond]]说回复前得权衡人情和实际安排；[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:5|The deepest layer consists]]把“读着快、却要认真思考”（require significant thought）的邮件归为最深一层，而[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:16|The app even drafted]]用 layer-two 指简单回复那层，最深一层就是第三层（layer-three），选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:34": {
+      "skill": {
+        "primary": "attitude"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "attitude",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据作者看到只剩五封邮件后的描述判断他的心情。",
+      "stemTranslationZh": "作者看到只有五封邮件后感觉如何？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看他的心情",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "无聊的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "Boring",
+            "optionText": "Bored",
+            "matchType": "wordFamily",
+            "relationNote": "原文的 Boring 在 as 让步从句里，只是说这一刻看起来也许平淡，后面的主句才是他的真实感受。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+              "quote": "Boring as the moment might seem, I’m not sure that A. I. has ever made me more excited than I was then.",
+              "anchor": "看似平淡"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "怀疑的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "Boring as the moment might seem, I’m not sure that A. I. has ever made me more excited than I was then.",
+            "sourceHighlight": "I’m not sure",
+            "optionText": "Doubtful.",
+            "optionHighlight": "Doubtful",
+            "explanation": "I’m not sure 后接“AI 是否曾让我比那时更兴奋”，整句是说从没这么兴奋过，不是对 Cora 起疑。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+              "quote": "Boring as the moment might seem, I’m not sure that A. I. has ever made me more excited than I was then.",
+              "anchor": "不确定"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "兴奋的。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+              "quote": "Boring as the moment might seem, I’m not sure that A. I. has ever made me more excited than I was then.",
+              "anchor": "更兴奋"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "紧张的。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "timeOrderReversal",
+            "sourceQuote": "The morning after I activated Cora, I logged in with nervousness.",
+            "sourceHighlight": "logged in with nervousness",
+            "optionText": "Nervous.",
+            "optionHighlight": "Nervous",
+            "explanation": "紧张（nervousness）是他登录邮箱时、还没看到结果的心情；看到只剩五封邮件之后，他转为兴奋。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+              "quote": "The morning after I activated Cora, I logged in with nervousness.",
+              "anchor": "登录时紧张"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "only five",
+          "sourceRole": "stem",
+          "targetText": "Instead of thirty or forty messages, I found only five requiring my attention.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+          "relationType": "locationCue",
+          "answerText": "I’m not sure that A. I. has ever made me more excited than I was then",
+          "bridgeZh": "as 引出让步，主句才说出他当时的心情",
+          "note": "题干 only five 原词出现在原文。"
+        },
+        {
+          "sourceText": "Excited",
+          "sourceRole": "correctOption",
+          "targetText": "Boring as the moment might seem, I’m not sure that A. I. has ever made me more excited than I was then.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+          "relationType": "wordFamily",
+          "note": "选项 Excited 就是原文的 excited。“不确定 AI 是否让我比那时更兴奋过”（not sure… ever… more excited than I was then），意思是那一刻是 AI 带给他的最兴奋的时刻，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:35": {
+      "skill": {
+        "primary": "detail",
+        "secondary": "inference"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出 AI 邮件工具难以做好的事，并弄清原因。",
+      "stemTranslationZh": "人工智能邮件工具可能在哪方面有困难？",
+      "locateBy": "stem",
+      "locateFindZh": "this 指什么，往前找",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "判断背景。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:19",
+              "quote": "A. I. is ignorant of this “tacit knowledge”, so it can’t reliably figure out whether to say “yes” to that coffee invitation.",
+              "anchor": "不懂默会知识"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:19",
+              "quote": "In The Tacit Dimension, Michael Polanyi argued that our decisions depend heavily on unstated context.",
+              "anchor": "未言明的背景"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "识别垃圾邮件。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "all but two were indeed deletable",
+            "sourceHighlight": "all but two were indeed deletable",
+            "optionText": "Spotting junk mail.",
+            "optionHighlight": "Spotting junk mail",
+            "explanation": "Cora 筛掉的邮件除两封外都确实该删（all but two were indeed deletable），认出垃圾邮件它做得不错。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:16",
+              "quote": "Cora’s decisions seemed pretty good – all but two were indeed deletable",
+              "anchor": "判断准确"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "撰写简短回复。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "The app even drafted possible replies for layer-two messages.",
+            "sourceHighlight": "drafted possible replies",
+            "optionText": "Writing short replies.",
+            "optionHighlight": "Writing short replies",
+            "explanation": "Cora 还为第二层邮件起草了回复（drafted possible replies），写简短回复正是它能做的。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:16",
+              "quote": "The app even drafted possible replies for layer-two messages.",
+              "anchor": "起草回复"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "给邮件分类。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Instead of thirty or forty messages, I found only five requiring my attention.",
+            "sourceHighlight": "only five requiring my attention",
+            "optionText": "Classifying messages.",
+            "optionHighlight": "Classifying messages",
+            "explanation": "Cora 已把邮件分好，只留下五封需要作者处理（only five requiring my attention），给邮件分类它做到了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:13",
+              "quote": "Instead of thirty or forty messages, I found only five requiring my attention.",
+              "anchor": "只剩五封"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "struggle with",
+          "sourceRole": "stem",
+          "targetText": "A. I. is ignorant of this “tacit knowledge”, so it can’t reliably figure out whether to say “yes” to that coffee invitation.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:19",
+          "relationType": "locationCue",
+          "targetCue": "can’t reliably figure out",
+          "sourceZh": "难以应对",
+          "targetCueZh": "无法可靠判断",
+          "answerText": "is ignorant of this “tacit knowledge”",
+          "note": "题干 struggle with 对应原文 can’t reliably figure out。"
+        },
+        {
+          "sourceText": "Judging context",
+          "sourceRole": "correctOption",
+          "targetText": "In The Tacit Dimension, Michael Polanyi argued that our decisions depend heavily on unstated context.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:19",
+          "relationType": "paraphrase",
+          "note": "原文说 AI 不懂这种默会知识（ignorant of this “tacit knowledge”），而[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:19|In The Tacit Dimension]]讲的正是决定依赖未言明的背景（unstated context）。AI 看不懂这层背景，所以拿不准该不该答应喝咖啡的邀请，难在“判断背景”（Judging context），选 A。"
+        }
+      ]
+    }
+  }
+}

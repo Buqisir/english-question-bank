@@ -1,0 +1,1926 @@
+{
+  "schemaVersion": "cloze-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:cloze"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "cloze-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:cloze": {
+      "overview": "本文介绍活雕像表演者伊莎贝拉：她谈这门艺术由静到动的难处与魅力，讲自己二十岁入行、毕业后以此为业、如今身兼数职，以及街头表演时与路人的互动和一次制止男孩扔蛋糕的趣事。",
+      "fullTranslationZh": "“当一个活雕像，远不只是一动不动地站着那么简单。”在世界各地做过活雕像表演的伊莎贝拉·拉德克利夫透露道。\n“除了呼吸时不让任何人察觉，动起来可能是当活雕像最棘手的一环。有些活雕像完全不动，这激起观众的好奇心，让他们一直盯着看。然而，在我看来，这门艺术真正的魔力，出现在活雕像由静转动的那一刻。动作能让雕像瞬间活起来。”\n伊莎贝拉二十岁那年在伦敦打暑期工时，第一次做起了活雕像表演。2019 年完成学业后，她决定让活雕像艺术成为她职业生涯的一部分。\n如今，伊莎贝拉把活雕像工作与筹办节庆、制作戏剧服装、开办活雕像工作坊、经营一家活雕像公司结合在一起，同时还是一位妈妈。\n“如果没有特别活动的演出预约，我就喜欢在爱丁堡街头表演。每场表演都会不同，这取决于我从三十个角色中选了哪一个，也取决于我的雕像与路人之间产生的即兴互动。他们可能会拍张照，或者讲个笑话，希望逗我笑。有时人们会靠在我身上，误以为我是一尊真的雕像！”\n有一次，一个小男孩扬言要把他那块生日蛋糕扔向伊莎贝拉扮的居里夫人雕像。“我用居里夫人那种严厉、不容胡闹的声音说：‘这样做可不合适。’他马上就把蛋糕吃了！”她笑着说。",
+      "mainLine": {
+        "theme": {
+          "text": "当活雕像远不只是站着不动（much more to being a living statue than simply standing still），动静变化和与观众的互动才是魅力。",
+          "quote": "much more to being a living statue than simply standing still"
+        },
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:1",
+            "text": "伊莎贝拉点题：当活雕像远不只是站着不动。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+            "text": "她讲这门艺术的难处：动最难，由静到动才见魔力。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+            "text": "她二十岁开始做活雕像，毕业后决定以此为业。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+            "text": "如今她把活雕像表演和多项工作结合，还要当妈妈。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+            "text": "她常在街头表演，每场因角色和与路人的互动而不同。"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+            "text": "一个男孩要朝她扔蛋糕，她用居里夫人的口吻制止了他。"
+          }
+        ],
+        "emotion": ""
+      },
+      "selectedLongSentences": [
+        {
+          "sentenceId": "cloze-sentence-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+          "sourceText": "Some moving statues don’t move at all, which fuels the audience’s __42__ and keeps them watching closely.",
+          "displayText": "Some moving statues don’t move at all, which fuels the audience’s curiosity and keeps them watching closely.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:42"
+          ],
+          "translationZh": "有些活雕像完全不动，这激起观众的好奇心，让他们一直盯着看。",
+          "analysisZh": "主干是 Some moving statues don’t move at all（有些活雕像完全不动）。逗号后的 which 引导非限制性定语从句，指代前面“完全不动”这整件事，不是单指 statues。从句里有两个并列谓语：fuels the audience’s curiosity（激起观众的好奇心）和 keeps them watching closely（让他们一直盯着看），后一个用 keep sb doing 说明观众持续在看。",
+          "underlineRanges": [
+            {
+              "start": 39,
+              "end": 50,
+              "quote": "which fuels"
+            },
+            {
+              "start": 76,
+              "end": 107,
+              "quote": "and keeps them watching closely"
+            }
+          ]
+        },
+        {
+          "sentenceId": "cloze-sentence-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+          "sourceText": "Today, Izabela __47__ working as a living statue with producing festivals, making theatrical costumes, __48__ living statue workshops, running a living statue company – and being a mum.",
+          "displayText": "Today, Izabela combines working as a living statue with producing festivals, making theatrical costumes, delivering living statue workshops, running a living statue company – and being a mum.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:47",
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:48"
+          ],
+          "translationZh": "如今，伊莎贝拉把活雕像工作与筹办节庆、制作戏剧服装、开办活雕像工作坊、经营一家活雕像公司结合在一起，同时还是一位妈妈。",
+          "analysisZh": "主干是 Izabela combines A with B（伊莎贝拉把 A 和 B 结合起来）。A 是动名词短语 working as a living statue；with 后面的 B 是五个并列的动名词短语：producing festivals、making theatrical costumes、delivering living statue workshops、running a living statue company，以及破折号后由 and 引出的 being a mum。破折号把“当妈妈”单独隔开，突出她在这些工作之外还要兼顾家庭。",
+          "underlineRanges": [
+            {
+              "start": 15,
+              "end": 23,
+              "quote": "combines"
+            },
+            {
+              "start": 51,
+              "end": 55,
+              "quote": "with"
+            },
+            {
+              "start": 175,
+              "end": 190,
+              "quote": "and being a mum"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:1"
+              ],
+              "start": 0,
+              "end": 52,
+              "quote": "“当一个活雕像，远不只是一动不动地站着那么简单。”在世界各地做过活雕像表演的伊莎贝拉·拉德克利夫透露道。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3"
+              ],
+              "start": 53,
+              "end": 159,
+              "quote": "“除了呼吸时不让任何人察觉，动起来可能是当活雕像最棘手的一环。有些活雕像完全不动，这激起观众的好奇心，让他们一直盯着看。然而，在我看来，这门艺术真正的魔力，出现在活雕像由静转动的那一刻。动作能让雕像瞬间活起来。”"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7"
+              ],
+              "start": 160,
+              "end": 223,
+              "quote": "伊莎贝拉二十岁那年在伦敦打暑期工时，第一次做起了活雕像表演。2019 年完成学业后，她决定让活雕像艺术成为她职业生涯的一部分。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9"
+              ],
+              "start": 224,
+              "end": 283,
+              "quote": "如今，伊莎贝拉把活雕像工作与筹办节庆、制作戏剧服装、开办活雕像工作坊、经营一家活雕像公司结合在一起，同时还是一位妈妈。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11"
+              ],
+              "start": 284,
+              "end": 406,
+              "quote": "“如果没有特别活动的演出预约，我就喜欢在爱丁堡街头表演。每场表演都会不同，这取决于我从三十个角色中选了哪一个，也取决于我的雕像与路人之间产生的即兴互动。他们可能会拍张照，或者讲个笑话，希望逗我笑。有时人们会靠在我身上，误以为我是一尊真的雕像！”"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15"
+              ],
+              "start": 407,
+              "end": 489,
+              "quote": "有一次，一个小男孩扬言要把他那块生日蛋糕扔向伊莎贝拉扮的居里夫人雕像。“我用居里夫人那种严厉、不容胡闹的声音说：‘这样做可不合适。’他马上就把蛋糕吃了！”她笑着说。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+            "text": "“Aside from breathing without anyone noticing, moving can be the trickiest aspect of being a living statue. Some moving statues don’t move at all, which fuels the audience’s curiosity and keeps them watching closely. However, for me, the true magic of this art happens when a living statue goes from stillness to movement. Movement instantly brings a statue to life.”"
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+            "text": "Izabela first took up living-statue performance at twenty when she had a summer job in London. After she completed her studies in 2019, she decided living statue art would be part of her professional life."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+            "text": "Today, Izabela combines working as a living statue with producing festivals, making theatrical costumes, delivering living statue workshops, running a living statue company – and being a mum."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+            "text": "“If I don’t have a booking at a special event, I like to perform on the streets of Edinburgh. Every performance varies depending on which of my thirty characters I’ve chosen to be – and the impromptu (即兴的) connections that develop between my statue and passers-by. They might take a photo or tell me a joke hoping I’ll laugh. Sometimes people lean on me, mistakenly thinking I’m a real statue!”"
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+            "text": "On one occasion, a little boy threatened to throw his slice of birthday cake at Izabela’s Marie Curie statue. “I said in my severe, no-nonsense Marie Curie voice, ‘That would not be appropriate ’—and he promptly ate his cake!” she says, laughing."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev:41",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:41"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 12,
+                "end": 45,
+                "quote": "breathing without anyone noticing"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 3,
+                "end": 13,
+                "quote": "呼吸时不让任何人察觉"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:42",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:42"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 182,
+                "end": 209,
+                "quote": "keeps them watching closely"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 51,
+                "end": 59,
+                "quote": "让他们一直盯着看"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:43",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:43"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 125,
+                "end": 142,
+                "quote": "don’t move at all"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 288,
+                "end": 314,
+                "quote": "from stillness to movement"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 36,
+                "end": 40,
+                "quote": "完全不动"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 84,
+                "end": 88,
+                "quote": "由静转动"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:44",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:44"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 335,
+                "end": 353,
+                "quote": "brings a statue to"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 96,
+                "end": 101,
+                "quote": "让雕像瞬间"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:45",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:45"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "start": 8,
+                "end": 13,
+                "quote": "first"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "start": 174,
+                "end": 185,
+                "quote": "part of her"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "start": 18,
+                "end": 21,
+                "quote": "第一次"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "start": 51,
+                "end": 54,
+                "quote": "成为她"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:46",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:46"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "start": 104,
+                "end": 125,
+                "quote": "completed her studies"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "start": 36,
+                "end": 40,
+                "quote": "完成学业"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:47",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:47"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "start": 22,
+                "end": 53,
+                "quote": "working as a living statue with"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "start": 7,
+                "end": 14,
+                "quote": "把活雕像工作与"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:48",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:48"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "start": 110,
+                "end": 133,
+                "quote": "living statue workshops"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "start": 28,
+                "end": 34,
+                "quote": "活雕像工作坊"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:49",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:49"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 17,
+                "end": 26,
+                "quote": "a booking"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 58,
+                "end": 93,
+                "quote": "perform on the streets of Edinburgh"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 10,
+                "end": 14,
+                "quote": "演出预约"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 19,
+                "end": 27,
+                "quote": "在爱丁堡街头表演"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:50",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:50"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 120,
+                "end": 162,
+                "quote": "depending on which of my thirty characters"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 37,
+                "end": 54,
+                "quote": "这取决于我从三十个角色中选了哪一个"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:51",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:51"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 58,
+                "end": 93,
+                "quote": "perform on the streets of Edinburgh"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 273,
+                "end": 303,
+                "quote": "take a photo or tell me a joke"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 19,
+                "end": 27,
+                "quote": "在爱丁堡街头表演"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 81,
+                "end": 91,
+                "quote": "拍张照，或者讲个笑话"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:52",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:52"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 359,
+                "end": 385,
+                "quote": "thinking I’m a real statue"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 110,
+                "end": 120,
+                "quote": "以为我是一尊真的雕像"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:53",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:53"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 37,
+                "end": 75,
+                "quote": "to throw his slice of birthday cake at"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 194,
+                "end": 215,
+                "quote": "promptly ate his cake"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 12,
+                "end": 22,
+                "quote": "把他那块生日蛋糕扔向"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 67,
+                "end": 75,
+                "quote": "马上就把蛋糕吃了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:54",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:54"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 128,
+                "end": 139,
+                "quote": "no-nonsense"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 47,
+                "end": 51,
+                "quote": "不容胡闹"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:55",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:55"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 160,
+                "end": 177,
+                "quote": "That would not be"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 194,
+                "end": 215,
+                "quote": "promptly ate his cake"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 57,
+                "end": 62,
+                "quote": "这样做可不"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 67,
+                "end": 75,
+                "quote": "马上就把蛋糕吃了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:41",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:41"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:41",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 65,
+                "end": 74,
+                "quote": "trickiest"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 24,
+                "end": 28,
+                "quote": "最棘手的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:42",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:42"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:42",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 174,
+                "end": 183,
+                "quote": "curiosity"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 47,
+                "end": 50,
+                "quote": "好奇心"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:43",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:43"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:43",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 217,
+                "end": 224,
+                "quote": "However"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 60,
+                "end": 62,
+                "quote": "然而"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:44",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:44"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:44",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 361,
+                "end": 365,
+                "quote": "life"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 101,
+                "end": 104,
+                "quote": "活起来"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:45",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:45"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:45",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "start": 14,
+                "end": 21,
+                "quote": "took up"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "start": 21,
+                "end": 24,
+                "quote": "做起了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:46",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:46"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:46",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "start": 187,
+                "end": 199,
+                "quote": "professional"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:7",
+                "start": 54,
+                "end": 56,
+                "quote": "职业"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:47",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:47"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:47",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "start": 15,
+                "end": 23,
+                "quote": "combines"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "start": 44,
+                "end": 49,
+                "quote": "结合在一起"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:48",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:48"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:48",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "start": 105,
+                "end": 115,
+                "quote": "delivering"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "start": 26,
+                "end": 28,
+                "quote": "开办"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:49",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:49"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:49",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 40,
+                "end": 45,
+                "quote": "event"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 7,
+                "end": 9,
+                "quote": "活动"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:50",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:50"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:50",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 112,
+                "end": 118,
+                "quote": "varies"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 34,
+                "end": 36,
+                "quote": "不同"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:51",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:51"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:51",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 253,
+                "end": 263,
+                "quote": "passers-by"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 64,
+                "end": 66,
+                "quote": "路人"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:52",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:52"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:52",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 355,
+                "end": 365,
+                "quote": "mistakenly"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:11",
+                "start": 109,
+                "end": 110,
+                "quote": "误"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:53",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:53"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:53",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 30,
+                "end": 40,
+                "quote": "threatened"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 9,
+                "end": 11,
+                "quote": "扬言"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:54",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:54"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:54",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 124,
+                "end": 130,
+                "quote": "severe"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 44,
+                "end": 46,
+                "quote": "严厉"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:55",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:55"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:55",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 182,
+                "end": 193,
+                "quote": "appropriate"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:15",
+                "start": 62,
+                "end": 64,
+                "quote": "合适"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss:cloze-sentence-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:42"
+            ],
+            "selectedSentenceId": "cloze-sentence-1",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 108,
+                "end": 216,
+                "quote": "Some moving statues don’t move at all, which fuels the audience’s curiosity and keeps them watching closely."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:3",
+                "start": 31,
+                "end": 60,
+                "quote": "有些活雕像完全不动，这激起观众的好奇心，让他们一直盯着看。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss:cloze-sentence-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:47",
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:48"
+            ],
+            "selectedSentenceId": "cloze-sentence-2",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "start": 0,
+                "end": 191,
+                "quote": "Today, Izabela combines working as a living statue with producing festivals, making theatrical costumes, delivering living statue workshops, running a living statue company – and being a mum."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:cloze",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:cloze:9",
+                "start": 0,
+                "end": 59,
+                "quote": "如今，伊莎贝拉把活雕像工作与筹办节庆、制作戏剧服装、开办活雕像工作坊、经营一家活雕像公司结合在一起，同时还是一位妈妈。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:41": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:41",
+      "blankNo": 41,
+      "pos": "adjective",
+      "role": "main",
+      "context": "不被察觉地呼吸已是难事，这里要说“动”是当活雕像最难做好的一环。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "“除了”（Aside from）引出的不被察觉地呼吸（breathing without anyone noticing）是难事，“动”与它并列，也是难处。",
+        "quotes": [
+          "Aside from",
+          "breathing without anyone noticing"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "最棘手的",
+        "reason": "不被察觉地呼吸已是难事，这里要说“动”是当活雕像最难做好的一环。形容词看语境义：“除了”（Aside from）引出的不被察觉地呼吸（breathing without anyone noticing）是难事，“动”与它并列，也是难处。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "funniest",
+          "meaning": "最好笑的；与它并列的不被察觉地呼吸（breathing without anyone noticing）是技术难点，不是笑点。",
+          "quote": "breathing without anyone noticing"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "sweetest",
+          "meaning": "最讨人喜欢的；“除了”（Aside from）把它和呼吸这种难事并列，比的是难度，不是讨喜。",
+          "quote": "Aside from"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "simplest",
+          "meaning": "最简单的；“除了”（Aside from）把它和不被察觉地呼吸这件难事并列，不会是最简单的。",
+          "quote": "Aside from"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "aspect of being a living statue",
+          "signalSide": "context-after",
+          "targetText": "the trickiest aspect of being a living statue",
+          "relation": "空格修饰“方面”（aspect），说当活雕像哪一方面最难。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "breathing without anyone noticing",
+          "signalSide": "context-before",
+          "relation": "不被察觉地呼吸是前面提到的难事，“动”与它并列，同样是难处。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:42": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:42",
+      "blankNo": 42,
+      "pos": "noun",
+      "role": "detail",
+      "context": "雕像一动不动，观众想看它到底会不会动，空格要一种让人盯着看的心理。",
+      "find": {
+        "check": "collocation",
+        "text": "空格作“激起”（fuels）的宾语，后面又说观众因此一直盯着看（keeps them watching closely），要的是好奇心。",
+        "quotes": [
+          "fuels",
+          "keeps them watching closely"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "好奇心",
+        "reason": "雕像一动不动，观众想看它到底会不会动，空格要一种让人盯着看的心理。名词看搭配：空格作“激起”（fuels）的宾语，后面又说观众因此一直盯着看（keeps them watching closely），要的是好奇心。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "addiction",
+          "meaning": "上瘾；观众只是一直盯着看（keeps them watching closely），想看个究竟，谈不上沉迷成瘾。",
+          "quote": "keeps them watching closely"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "imagination",
+          "meaning": "想象力；观众盯着看（watching closely）是想知道雕像会不会动，被激起的是想弄清楚的好奇。",
+          "quote": "watching closely"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "concern",
+          "meaning": "担忧；观众是被吸引着一直盯着看（keeps them watching closely），不是在为雕像担心。",
+          "quote": "keeps them watching closely"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "fuels the audience’s",
+          "signalSide": "context-before",
+          "targetText": "fuels the audience’s curiosity",
+          "relation": "激起（fuels）观众的某种心理，这种心理让他们一直盯着看。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "keeps them watching closely",
+          "signalSide": "context-after",
+          "relation": "一直盯着看，正是好奇心的表现。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:43": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:43",
+      "blankNo": 43,
+      "pos": "adverb",
+      "role": "main",
+      "context": "前面说完全不动也能吸引观众，这里转到她本人看重由静到动，要一个转折。",
+      "find": {
+        "check": "logic",
+        "text": "前句完全不动（don’t move at all）也能留住观众，后句她却说真正的魔力在由静到动（from stillness to movement），前后相对。",
+        "quotes": [
+          "don’t move at all",
+          "from stillness to movement"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "然而",
+        "reason": "前面说完全不动也能吸引观众，这里转到她本人看重由静到动，要一个转折。副词看逻辑：前句完全不动（don’t move at all）也能留住观众，后句她却说真正的魔力在由静到动（from stillness to movement），前后相对。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "Besides",
+          "meaning": "此外；后句不是再补一条不动的好处，而是转向由静到动（from stillness to movement）。",
+          "quote": "from stillness to movement"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "Instead",
+          "meaning": "反而，代替前者；前句没有否定什么，只说不动也能留住观众（keeps them watching closely），没有要替换的做法。",
+          "quote": "keeps them watching closely"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "Therefore",
+          "meaning": "因此；完全不动（don’t move at all）吸引观众，推不出魔力在于动起来，两句是对照不是因果。",
+          "quote": "don’t move at all"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "logical-connector",
+          "signalText": "from stillness to movement",
+          "signalSide": "context-after",
+          "relation": "由静到动和前句的完全不动相对，两句之间是转折。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "for me, the true magic of this art",
+          "signalSide": "context-after",
+          "relation": "“在我看来”（for me）引出她自己的看法，与前面别人的做法形成对照。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:44": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:44",
+      "blankNo": 44,
+      "pos": "noun",
+      "role": "main",
+      "context": "动作一出现，雕像瞬间像活了一样，这就是前句说的由静到动的魔力。",
+      "find": {
+        "check": "collocation",
+        "text": "空格接在使雕像（brings a statue to）后面，合成“使活起来”，呼应活雕像（living statue）这个名字。",
+        "quotes": [
+          "brings a statue to",
+          "living statue"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "生命",
+        "meaning": "活起来的状态",
+        "reason": "动作一出现，雕像瞬间像活了一样，这就是前句说的由静到动的魔力。名词看搭配：空格接在使雕像（brings a statue to）后面，合成“使活起来”，呼应活雕像（living statue）这个名字。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "fame",
+          "meaning": "名声；一个动作只能让雕像瞬间（instantly）变样，带不来名气，前句说的是由静到动的魔力。",
+          "quote": "instantly"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "mind",
+          "meaning": "使人想起；前句说的是雕像自己由静到动（from stillness to movement），不是让人想起它。",
+          "quote": "from stillness to movement"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "light",
+          "meaning": "使曝光；雕像由静到动（from stillness to movement）并没有把什么隐情揭出来。",
+          "quote": "from stillness to movement"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "brings a statue to",
+          "signalSide": "context-before",
+          "targetText": "brings a statue to life",
+          "relation": "和介词（to）一起构成“使活起来”。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "from stillness to movement",
+          "signalSide": "context-before",
+          "relation": "由静到动，就是让静止的雕像活过来。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:45": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:45",
+      "blankNo": 45,
+      "pos": "phrase",
+      "role": "main",
+      "context": "二十岁打暑期工时，她第一次开始做活雕像表演，这是她入行的起点。",
+      "find": {
+        "check": "contextual-meaning",
+        "text": "第一次（first）接触活雕像表演（living-statue performance），后来又让它成为生活的一部分（part of her），要“开始从事”。",
+        "quotes": [
+          "first",
+          "living-statue performance",
+          "part of her"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "开始从事",
+        "reason": "二十岁打暑期工时，她第一次开始做活雕像表演，这是她入行的起点。词组看语境义：第一次（first）接触活雕像表演（living-statue performance），后来又让它成为生活的一部分（part of her），要“开始从事”。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "turned down",
+          "meaning": "拒绝；她后来决定让这门艺术成为生活的一部分（part of her），起点不会是拒绝。",
+          "quote": "part of her"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "called for",
+          "meaning": "需要，呼吁；她是在暑期工（a summer job）里亲自表演，不是呼吁别人表演。",
+          "quote": "a summer job"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "picked out",
+          "meaning": "挑选出；第一次（first）说的是开始做这件事，不是从几样东西里挑一样。",
+          "quote": "first"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "living-statue performance",
+          "signalSide": "context-after",
+          "targetText": "took up living-statue performance",
+          "relation": "开始从事（took up）一项活动，宾语是活雕像表演。"
+        },
+        {
+          "type": "collocation-partner",
+          "signalText": "took",
+          "signalSide": "option",
+          "targetText": "took up",
+          "relation": "两词合起来（took up）表示开始从事某项活动。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.phrase.contextual-composition"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:46": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:46",
+      "blankNo": 46,
+      "pos": "adjective",
+      "role": "main",
+      "context": "完成学业后，她要把活雕像变成谋生的事业，空格说明是哪一种生活。",
+      "find": {
+        "check": "echo",
+        "text": "学业结束（completed her studies）后做的决定，下段又写她以活雕像为工作（working as a living statue），是职业生活。",
+        "quotes": [
+          "completed her studies",
+          "working as a living statue"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "职业的",
+        "reason": "完成学业后，她要把活雕像变成谋生的事业，空格说明是哪一种生活。形容词看复现：学业结束（completed her studies）后做的决定，下段又写她以活雕像为工作（working as a living statue），是职业生活。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "social",
+          "meaning": "社交的；下段写她是以活雕像为工作（working as a living statue），不只是社交生活的一部分。",
+          "quote": "working as a living statue"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "academic",
+          "meaning": "学业的；她已经完成学业（completed her studies），这个决定是关于学业之后的生活。",
+          "quote": "completed her studies"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "private",
+          "meaning": "私人的；下段写她以活雕像为工作（working as a living statue），还在街头公开表演，不是私生活。",
+          "quote": "working as a living statue"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "life",
+          "signalSide": "context-after",
+          "targetText": "professional life",
+          "relation": "空格修饰“生活”（life），说明是哪一方面的生活。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "working as a living statue",
+          "signalSide": "context-after",
+          "relation": "下段的以活雕像为工作，复现了这里的职业生活。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:47": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:47",
+      "blankNo": 47,
+      "pos": "verb",
+      "role": "main",
+      "context": "她如今同时做好几件事，空格要把活雕像表演和其他工作放在一起做。",
+      "find": {
+        "check": "collocation",
+        "text": "空格后的介词（with）把活雕像工作（working as a living statue）和后面一串工作连起来，要“把甲与乙结合”。",
+        "quotes": [
+          "working as a living statue",
+          "with"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "结合",
+        "meaning": "兼顾",
+        "reason": "她如今同时做好几件事，空格要把活雕像表演和其他工作放在一起做。动词看搭配：空格后的介词（with）把活雕像工作（working as a living statue）和后面一串工作连起来，要“把甲与乙结合”。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "compares",
+          "meaning": "比较；后面列的是她同时在做的事（producing festivals, making theatrical costumes），不是拿来比高下。",
+          "quote": "producing festivals, making theatrical costumes"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "replaces",
+          "meaning": "取代；成了用办节等代替表演，可下段她仍在街头表演（perform on the streets of Edinburgh）。",
+          "quote": "perform on the streets of Edinburgh"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "matches",
+          "meaning": "使相配；后面是一串并行的工作（running a living statue company），说的是同时去做，不是配成对。",
+          "quote": "running a living statue company"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "with producing festivals",
+          "signalSide": "context-after",
+          "targetText": "combines working as a living statue with producing festivals",
+          "relation": "和后面的介词（with）搭配，把表演和其他工作结合起来。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:48": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:48",
+      "blankNo": 48,
+      "pos": "verb",
+      "role": "detail",
+      "context": "和办节、做戏服并列，空格要表示她开设并主讲活雕像工作坊。",
+      "find": {
+        "check": "collocation",
+        "text": "空格的宾语是工作坊（workshops），要“开课讲授”，与筹办（producing）、制作（making）、经营（running）同是她做的工作。",
+        "quotes": [
+          "workshops",
+          "producing",
+          "making",
+          "running"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "讲授",
+        "meaning": "开办并主讲",
+        "reason": "和办节、做戏服并列，空格要表示她开设并主讲活雕像工作坊。动词看搭配：空格的宾语是工作坊（workshops），要“开课讲授”，与筹办（producing）、制作（making）、经营（running）同是她做的工作。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "ruining",
+          "meaning": "毁掉；与它并列的经营公司（running a living statue company）都是她在做的事业，不会是搞砸工作坊。",
+          "quote": "running a living statue company"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "avoiding",
+          "meaning": "回避；这一串是她和表演结合起来做的工作（producing festivals），不会是她躲开的事。",
+          "quote": "producing festivals"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "picturing",
+          "meaning": "想象；并列的制作戏服（making theatrical costumes）是实际在做的事，工作坊也是真办，不是想象。",
+          "quote": "making theatrical costumes"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "living statue workshops",
+          "signalSide": "context-after",
+          "targetText": "delivering living statue workshops",
+          "relation": "讲授（deliver）的对象是工作坊，指开课教人。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "running a living statue company",
+          "signalSide": "context-after",
+          "relation": "并列的几项都是她实际在做的工作，空格也要一个实际操办的动作。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:49": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:49",
+      "blankNo": 49,
+      "pos": "noun",
+      "role": "detail",
+      "context": "和街头表演相对，空格要一种事先约她去演出的场合。",
+      "find": {
+        "check": "collocation",
+        "text": "预约（a booking）和在街头表演（perform on the streets of Edinburgh）相对，受邀演出的场合是特别活动。",
+        "quotes": [
+          "a booking",
+          "perform on the streets of Edinburgh"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "活动",
+        "reason": "和街头表演相对，空格要一种事先约她去演出的场合。名词看搭配：预约（a booking）和在街头表演（perform on the streets of Edinburgh）相对，受邀演出的场合是特别活动。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "hotel",
+          "meaning": "酒店；这里的预约（a booking）是请她去演出，和街头表演相对，不是订房间住。",
+          "quote": "a booking"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "seat",
+          "meaning": "座位；预约座位（a booking）是看演出的人做的事，她是表演者（perform）。",
+          "quote": "perform"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "flight",
+          "meaning": "航班；没订到航班和接下来在街头表演（perform on the streets of Edinburgh）接不上，这里说的是有没有演出邀约。",
+          "quote": "perform on the streets of Edinburgh"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "a booking at a special",
+          "signalSide": "context-before",
+          "targetText": "a booking at a special event",
+          "relation": "有在某个特别场合的演出预约，场合是特别活动。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "perform on the streets of Edinburgh",
+          "signalSide": "context-after",
+          "relation": "没有活动邀约时才去街头表演，两种演出场合相对。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:50": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:50",
+      "blankNo": 50,
+      "pos": "verb",
+      "role": "detail",
+      "context": "每场演出取决于选的角色和与路人的即兴互动，所以场场不一样。",
+      "find": {
+        "check": "collocation",
+        "text": "空格后接“取决于”（depending on），选哪一个角色（which of my thirty characters）和即兴的（impromptu）互动都让演出随之变化。",
+        "quotes": [
+          "depending on",
+          "which of my thirty characters",
+          "impromptu"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "变化",
+        "meaning": "各不相同",
+        "reason": "每场演出取决于选的角色和与路人的即兴互动，所以场场不一样。动词看搭配：空格后接“取决于”（depending on），选哪一个角色（which of my thirty characters）和即兴的（impromptu）互动都让演出随之变化。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "relates",
+          "meaning": "有关联；后面说按所选角色而定（depending on），要的是随之变化，说“有关联”没有落到演出本身。",
+          "quote": "depending on"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "improves",
+          "meaning": "改进；取决于选哪个角色（which of my thirty characters），演出只会不同，不会因此越来越好。",
+          "quote": "which of my thirty characters"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "repeats",
+          "meaning": "重复；三十个角色加上即兴的（impromptu）互动，每场都不一样，正好不会重复。",
+          "quote": "impromptu"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "depending on",
+          "signalSide": "context-after",
+          "targetText": "varies depending on",
+          "relation": "和“取决于”（depending on）连用，表示随之变化。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "impromptu",
+          "signalSide": "context-after",
+          "relation": "即兴的互动每次都不同，所以演出各不相同。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:51": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:51",
+      "blankNo": 51,
+      "pos": "noun",
+      "role": "detail",
+      "context": "她在街头表演，空格要与雕像发生即兴互动的那些人。",
+      "find": {
+        "check": "topic",
+        "text": "前文在街头表演（perform on the streets of Edinburgh），后文他们拍照、讲笑话（take a photo or tell me a joke），是路过的行人。",
+        "quotes": [
+          "perform on the streets of Edinburgh",
+          "take a photo or tell me a joke"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "过路人",
+        "reason": "她在街头表演，空格要与雕像发生即兴互动的那些人。名词看话题：前文在街头表演（perform on the streets of Edinburgh），后文他们拍照、讲笑话（take a photo or tell me a joke），是路过的行人。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "party-goers",
+          "meaning": "参加聚会的人；她这时在街头（on the streets）表演，面对的不是聚会宾客。",
+          "quote": "on the streets"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "performers",
+          "meaning": "表演者；她自己才是表演者，后文拍照、逗她笑（tell me a joke hoping I’ll laugh）的是观看的人。",
+          "quote": "tell me a joke hoping I’ll laugh"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "employers",
+          "meaning": "雇主；街头表演的前提是没有演出预约（don’t have a booking），面前没有雇她的人。",
+          "quote": "don’t have a booking"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "between my statue and",
+          "signalSide": "context-before",
+          "targetText": "between my statue and passers-by",
+          "relation": "在我的雕像和某些人之间产生互动，这些人是路人。"
+        },
+        {
+          "type": "semantic-field",
+          "signalText": "on the streets of Edinburgh",
+          "signalSide": "context-before",
+          "relation": "街头表演，身边来来往往的是路人。"
+        }
+      ],
+      "signatureFacet": "cloze.signature.noun.semantic-field"
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:52": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:52",
+      "blankNo": 52,
+      "pos": "adverb",
+      "role": "detail",
+      "context": "人们靠在她身上，是把真人当成了真雕像，空格要表示弄错了。",
+      "find": {
+        "check": "collocation",
+        "text": "空格修饰以为我是真雕像（thinking I’m a real statue），她本是扮雕像的真人，这样以为就是弄错了。",
+        "quotes": [
+          "thinking I’m a real statue"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "A",
+        "dictMeaning": "错误地",
+        "reason": "人们靠在她身上，是把真人当成了真雕像，空格要表示弄错了。副词看搭配：空格修饰以为我是真雕像（thinking I’m a real statue），她本是扮雕像的真人，这样以为就是弄错了。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "B",
+          "optionText": "intentionally",
+          "meaning": "故意地；人们靠上来是以为她是真雕像（thinking I’m a real statue），不知道她是人，谈不上故意。",
+          "quote": "thinking I’m a real statue"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "secretly",
+          "meaning": "偷偷地；靠在她身上（lean on me）是当面的动作，原因是认错了，与偷偷无关。",
+          "quote": "lean on me"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "foolishly",
+          "meaning": "愚蠢地；以为她是真雕像（thinking I’m a real statue）是被扮相骗过，这里点出的是认错，不是说人笨。",
+          "quote": "thinking I’m a real statue"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "thinking I’m a real statue",
+          "signalSide": "context-after",
+          "targetText": "mistakenly thinking I’m a real statue",
+          "relation": "副词修饰“以为”（thinking），说明这个以为是错的。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:53": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:53",
+      "blankNo": 53,
+      "pos": "verb",
+      "role": "main",
+      "context": "小男孩摆出要朝雕像扔蛋糕的架势，这引出她出声制止的一幕。",
+      "find": {
+        "check": "collocation",
+        "text": "空格后接要把蛋糕扔向雕像（to throw his slice of birthday cake at），是捣乱的举动，她随后出声制止（That would not be）。",
+        "quotes": [
+          "to throw his slice of birthday cake at",
+          "That would not be"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "B",
+        "dictMeaning": "扬言要",
+        "reason": "小男孩摆出要朝雕像扔蛋糕的架势，这引出她出声制止的一幕。动词看搭配：空格后接要把蛋糕扔向雕像（to throw his slice of birthday cake at），是捣乱的举动，她随后出声制止（That would not be）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "promised",
+          "meaning": "答应；朝雕像扔蛋糕（throw his slice of birthday cake at）是捣乱，不是答应别人的事，她随后还出声制止。",
+          "quote": "throw his slice of birthday cake at"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "offered",
+          "meaning": "主动提出；这是好意的表示，可朝雕像扔蛋糕（throw his slice of birthday cake at）是捣乱，所以她出声制止。",
+          "quote": "throw his slice of birthday cake at"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "hesitated",
+          "meaning": "犹豫；他若犹豫没扔，就用不着她出声制止，后文是她开口后他才吃掉蛋糕（promptly ate his cake）。",
+          "quote": "promptly ate his cake"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "to throw his slice of birthday cake at",
+          "signalSide": "context-after",
+          "targetText": "threatened to throw his slice of birthday cake",
+          "relation": "“扬言要做”后接不定式，这里接扔蛋糕的意图。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "That would not be",
+          "signalSide": "context-after",
+          "relation": "她随即出声制止，说明男孩先摆出了要扔的架势。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:54": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:54",
+      "blankNo": 54,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "她要用居里夫人的口吻震住男孩，空格和后面的不容胡闹一样是严肃的语气。",
+      "find": {
+        "check": "echo",
+        "text": "与并列的不容胡闹的（no-nonsense）意思相近，又要让男孩马上（promptly）听话，是严厉的声音。",
+        "quotes": [
+          "no-nonsense",
+          "promptly"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "C",
+        "dictMeaning": "严厉的",
+        "reason": "她要用居里夫人的口吻震住男孩，空格和后面的不容胡闹一样是严肃的语气。形容词看复现：与并列的不容胡闹的（no-nonsense）意思相近，又要让男孩马上（promptly）听话，是严厉的声音。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "strange",
+          "meaning": "奇怪的；与它并列的不容胡闹的（no-nonsense）是严肃，不是古怪。",
+          "quote": "no-nonsense"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "faint",
+          "meaning": "微弱的；男孩听后马上（promptly）吃掉蛋糕，这声音要有威慑力，不会是微弱的。",
+          "quote": "promptly"
+        },
+        {
+          "optionLabel": "D",
+          "optionText": "pleasing",
+          "meaning": "悦耳的；与不容胡闹的（no-nonsense）并列，要的是严厉，好听的语气震不住要扔蛋糕的男孩。",
+          "quote": "no-nonsense"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "Marie Curie voice",
+          "signalSide": "context-after",
+          "targetText": "severe, no-nonsense Marie Curie voice",
+          "relation": "空格和不容胡闹的（no-nonsense）一起修饰她的嗓音（voice）。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "no-nonsense",
+          "signalSide": "context-after",
+          "relation": "不容胡闹与严厉意思相近，并列修饰同一个声音。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:55": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:55",
+      "blankNo": 55,
+      "pos": "adjective",
+      "role": "detail",
+      "context": "她用严厉的口吻告诉男孩，朝雕像扔蛋糕这种做法不妥。",
+      "find": {
+        "check": "collocation",
+        "text": "“那样”指朝雕像扔蛋糕，她用否定（That would not be）说这样做不得体，男孩随即吃掉蛋糕（promptly ate his cake）。",
+        "quotes": [
+          "That would not be",
+          "promptly ate his cake"
+        ]
+      },
+      "correctFit": {
+        "optionLabel": "D",
+        "dictMeaning": "恰当的",
+        "reason": "她用严厉的口吻告诉男孩，朝雕像扔蛋糕这种做法不妥。形容词看搭配：“那样”指朝雕像扔蛋糕，她用否定（That would not be）说这样做不得体，男孩随即吃掉蛋糕（promptly ate his cake）。"
+      },
+      "distractorGlosses": [
+        {
+          "optionLabel": "A",
+          "optionText": "necessary",
+          "meaning": "必要的；说没必要只是轻轻一劝，配不上她不容胡闹的（no-nonsense）口吻，她是在指出这样做不妥。",
+          "quote": "no-nonsense"
+        },
+        {
+          "optionLabel": "B",
+          "optionText": "convenient",
+          "meaning": "方便的；朝雕像扔蛋糕（throw his slice of birthday cake）的问题在于不得体，不在于方不方便。",
+          "quote": "throw his slice of birthday cake"
+        },
+        {
+          "optionLabel": "C",
+          "optionText": "possible",
+          "meaning": "可能的；蛋糕就在他手里，扔出去办得到，她要说的是不该这样做，他才马上吃掉蛋糕（promptly ate his cake）。",
+          "quote": "promptly ate his cake"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "collocation-partner",
+          "signalText": "That would not be",
+          "signalSide": "context-before",
+          "targetText": "That would not be appropriate",
+          "relation": "空格作表语，说扔蛋糕这件事不恰当。"
+        },
+        {
+          "type": "repetition-echo",
+          "signalText": "promptly ate his cake",
+          "signalSide": "context-after",
+          "relation": "男孩听后马上吃掉蛋糕，说明她是在告诉他这样做不得体。"
+        }
+      ]
+    }
+  }
+}

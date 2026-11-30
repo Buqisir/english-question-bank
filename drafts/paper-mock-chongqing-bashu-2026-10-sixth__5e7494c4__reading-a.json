@@ -1,0 +1,587 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a": {
+      "overview": "文章介绍天气预报中的“体感温度”——风寒指数：它把风力计入，反映皮肤实际感到的冷暖，能帮人决定穿着和是否出门；风寒还会让植物失水，文末附风寒指数图表。",
+      "fullTranslationZh": "什么是风寒指数？\n查看预报气温时，你有时会看到两个数值：气温和“体感”温度。主温度值表示空气有多热或多冷，而第二个温度把风力也考虑了进去。这个数值被称为风寒指数，它表示你走到户外时，气温在你皮肤上感觉如何。风越大，你身上的热量散失得越快，风寒温度也就越低。\n在预报中显示这个数值，意味着人们能更明智地决定穿什么，甚至决定要不要出门。当风寒把温度降到远低于零度时，皮肤温度会迅速下降，随后体内温度也会下降。这会增加体温过低和冻伤的几率。\n风寒不仅影响人类，也影响其他动物和植物。对植物来说，风寒带来的压力并非来自热量散失。相反，风寒会加快叶片的水分流失，使植物干枯。无论是让植物干枯还是冻结，风寒指数的计算都表明，风对你周围环境的温度影响很大。\n看看这张图表，了解风是如何改变你身体感受到的温度的。\n（图表）1 风的影响：风速达到每小时62英里（100千米）时，5摄氏度的气温在皮肤上感觉像零下3摄氏度。2 三十分钟：皮肤暴露在低至零下30摄氏度的风寒温度中，仅半小时就会开始冻伤。3 十分钟：要在十分钟内冻伤，气温至少需要低至零下20摄氏度。4 高风险：在风寒温度至少达到零下50度的极端气候中，皮肤只需暴露五分钟就可能冻伤。风寒指数表（摄氏度）：横向为气温（℃），纵向为风速（千米/小时）；冻伤时间图例：30分钟、10分钟、5分钟。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7",
+          "sourceText": "Displaying this value on forecasts means that people can make a more informed decision on what to wear and even whether to go outside.",
+          "displayText": "Displaying this value on forecasts means that people can make a more informed decision on what to wear and even whether to go outside.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:21"
+          ],
+          "translationZh": "在预报中显示这个数值，意味着人们能更明智地决定穿什么，甚至决定要不要出门。",
+          "analysisZh": "主语是动名词短语 Displaying this value on forecasts（在预报中显示这个数值），谓语 means 后接 that 宾语从句。从句主干是 people can make a more informed decision，decision on 后面并列两个“疑问词+不定式”：what to wear 和 whether to go outside，even 表示递进：连出不出门都能据此决定。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 34,
+              "quote": "Displaying this value on forecasts"
+            },
+            {
+              "start": 35,
+              "end": 45,
+              "quote": "means that"
+            },
+            {
+              "start": 90,
+              "end": 133,
+              "quote": "what to wear and even whether to go outside"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:2",
+          "sourceText": "Called wind chill, this value indicates how the air temperature will feel on your skin when you step outside.",
+          "displayText": "Called wind chill, this value indicates how the air temperature will feel on your skin when you step outside.",
+          "relatedQuestionIds": [],
+          "translationZh": "这个数值被称为风寒指数，它表示你走到户外时，气温在你皮肤上感觉如何。",
+          "analysisZh": "主干是 this value indicates + how 引导的宾语从句。句首 Called wind chill 是过去分词短语，补充说明主语 this value 被叫作风寒指数；宾语从句 how the air temperature will feel on your skin 说气温在皮肤上感觉如何，句末 when you step outside 是从句里的时间状语。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 17,
+              "quote": "Called wind chill"
+            },
+            {
+              "start": 19,
+              "end": 39,
+              "quote": "this value indicates"
+            },
+            {
+              "start": 40,
+              "end": 86,
+              "quote": "how the air temperature will feel on your skin"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-a-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:1"
+              ],
+              "start": 0,
+              "end": 8,
+              "quote": "什么是风寒指数？"
+            },
+            {
+              "paragraphId": "zh-reading-a-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:2"
+              ],
+              "start": 9,
+              "end": 128,
+              "quote": "查看预报气温时，你有时会看到两个数值：气温和“体感”温度。主温度值表示空气有多热或多冷，而第二个温度把风力也考虑了进去。这个数值被称为风寒指数，它表示你走到户外时，气温在你皮肤上感觉如何。风越大，你身上的热量散失得越快，风寒温度也就越低。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7"
+              ],
+              "start": 129,
+              "end": 217,
+              "quote": "在预报中显示这个数值，意味着人们能更明智地决定穿什么，甚至决定要不要出门。当风寒把温度降到远低于零度时，皮肤温度会迅速下降，随后体内温度也会下降。这会增加体温过低和冻伤的几率。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:11"
+              ],
+              "start": 218,
+              "end": 321,
+              "quote": "风寒不仅影响人类，也影响其他动物和植物。对植物来说，风寒带来的压力并非来自热量散失。相反，风寒会加快叶片的水分流失，使植物干枯。无论是让植物干枯还是冻结，风寒指数的计算都表明，风对你周围环境的温度影响很大。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:15"
+              ],
+              "start": 322,
+              "end": 348,
+              "quote": "看看这张图表，了解风是如何改变你身体感受到的温度的。"
+            },
+            {
+              "paragraphId": "zh-reading-a-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:15"
+              ],
+              "start": 349,
+              "end": 567,
+              "quote": "（图表）1 风的影响：风速达到每小时62英里（100千米）时，5摄氏度的气温在皮肤上感觉像零下3摄氏度。2 三十分钟：皮肤暴露在低至零下30摄氏度的风寒温度中，仅半小时就会开始冻伤。3 十分钟：要在十分钟内冻伤，气温至少需要低至零下20摄氏度。4 高风险：在风寒温度至少达到零下50度的极端气候中，皮肤只需暴露五分钟就可能冻伤。风寒指数表（摄氏度）：横向为气温（℃），纵向为风速（千米/小时）；冻伤时间图例：30分钟、10分钟、5分钟。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-a-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:21"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7",
+                "start": 0,
+                "end": 134,
+                "quote": "Displaying this value on forecasts means that people can make a more informed decision on what to wear and even whether to go outside."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "zh-reading-a-p3",
+                "start": 0,
+                "end": 37,
+                "quote": "在预报中显示这个数值，意味着人们能更明智地决定穿什么，甚至决定要不要出门。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-a-2",
+            "kind": "sentence-structure",
+            "questionIds": [],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:2",
+                "start": 280,
+                "end": 389,
+                "quote": "Called wind chill, this value indicates how the air temperature will feel on your skin when you step outside."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "zh-reading-a-p2",
+                "start": 60,
+                "end": 94,
+                "quote": "这个数值被称为风寒指数，它表示你走到户外时，气温在你皮肤上感觉如何。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-a-q21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7",
+                "start": 57,
+                "end": 102,
+                "quote": "make a more informed decision on what to wear"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "zh-reading-a-p3",
+                "start": 17,
+                "end": 26,
+                "quote": "更明智地决定穿什么"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-a-q22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:22"
+            ],
+            "sourceRanges": [
+              {
+                "figureId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:figure-b0b60bec24d655a1",
+                "regionId": "explanation-4",
+                "quote": "where the wind chill temperature reaches at least -50 degrees, just five minutes of skin exposure can cause frostbite"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "zh-reading-a-p6",
+                "start": 128,
+                "end": 163,
+                "quote": "在风寒温度至少达到零下50度的极端气候中，皮肤只需暴露五分钟就可能冻伤"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-a-q23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:2",
+                "start": 0,
+                "end": 40,
+                "quote": "When you check the predicted temperature"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:15",
+                "start": 0,
+                "end": 16,
+                "quote": "Check this chart"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "zh-reading-a-p2",
+                "start": 0,
+                "end": 7,
+                "quote": "查看预报气温时"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-a",
+                "paragraphId": "zh-reading-a-p5",
+                "start": 0,
+                "end": 6,
+                "quote": "看看这张图表"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章以标题 WHAT IS WIND CHILL? 发问，先解释风寒指数的含义，再讲预报它对人的用处和风险，接着把影响扩展到动植物，最后用图表展示风如何改变体感温度。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:2",
+            "summary": "预报中有气温和体感温度两个值，体感温度即风寒指数，把风力计入；风越大，散热越快，风寒温度越低。",
+            "function": "回答标题之问，给风寒指数下定义"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7",
+            "summary": "预报风寒指数能帮人决定穿什么、是否出门；风寒极低时体温骤降，增加体温过低和冻伤的风险。",
+            "function": "说明风寒指数对人的实际用途"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:11",
+            "summary": "风寒也影响动植物：植物受影响不是因为散热，而是叶片失水变干。",
+            "function": "把影响范围扩展到动植物"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:15",
+            "summary": "引导读者查看图表，看风怎样改变体感温度。",
+            "function": "引出图表，提供具体数据"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出预报里加入风寒指数能帮人做什么。",
+      "stemTranslationZh": "在天气预报中加入风寒指数有助于做什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "追踪冻伤病例。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "frostbite",
+            "optionText": "frostbite",
+            "matchType": "exact",
+            "relationNote": "选项借用[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7|This increases the chances]]里的 frostbite（冻伤）；原文说风寒极低会增加冻伤几率，没说预报用来统计冻伤病例。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7",
+              "quote": "This increases the chances of developing hypothermia(体温过低) and frostbite.",
+              "anchor": "冻伤风险"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "预测道路安全。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Predict road safety.",
+            "explanation": "原文只说体感温度帮人决定穿什么、出不出门，从没谈到道路和交通安全。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "指导穿衣选择。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7",
+              "quote": "Displaying this value on forecasts means that people can make a more informed decision on what to wear and even whether to go outside.",
+              "anchor": "决定穿什么"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "判断风向。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "The main temperature value represents how hot or cold the air is, but the second temperature takes the strength of the wind into account.",
+            "sourceEntity": "the strength of the wind",
+            "optionText": "Judge wind direction.",
+            "optionEntity": "wind direction",
+            "explanation": "风寒指数计入的是风力大小（the strength of the wind），用来反映体感冷暖，全文没讲风向。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:2",
+              "quote": "The main temperature value represents how hot or cold the air is, but the second temperature takes the strength of the wind into account.",
+              "anchor": "风力"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "forecasts",
+          "sourceRole": "stem",
+          "targetText": "Displaying this value on forecasts means that people can make a more informed decision on what to wear and even whether to go outside.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7",
+          "relationType": "locationCue",
+          "answerText": "make a more informed decision on what to wear",
+          "note": "题干 forecasts 原词出现在原文。"
+        },
+        {
+          "sourceText": "Guide clothing choices",
+          "sourceRole": "correctOption",
+          "targetText": "Displaying this value on forecasts means that people can make a more informed decision on what to wear and even whether to go outside.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7",
+          "relationType": "paraphrase",
+          "note": "选项的“指导穿衣选择”（Guide clothing choices）就是原文的“更明智地决定穿什么”（decision on what to wear），选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "situation-match",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "按选项给的气温和风速查风寒指数表，判断哪种情况落在“5 分钟”冻伤区。",
+      "stemTranslationZh": "哪种情况属于“5分钟”冻伤区？",
+      "locateBy": "options",
+      "locateFindZh": "按选项气温和风速在表中查交叉值，看是否低至 -50",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "气温零下35摄氏度，风速每小时20千米。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Check this chart to see how the wind alters the temperature your body feels.",
+            "sourceHighlight": "Check this chart",
+            "optionText": "-35°C with a 20 km/h wind.",
+            "optionHighlight": "20 km/h",
+            "explanation": "-35°C 一列和 20 km/h 一行相交是 -49°C，差一度没到 -50，图中落在 10 分钟区。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "气温零下30摄氏度，风速每小时60千米。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:15",
+              "quote": "Check this chart to see how the wind alters the temperature your body feels.",
+              "anchor": "查图表"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "气温零下15摄氏度，风速每小时70千米。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Check this chart to see how the wind alters the temperature your body feels.",
+            "sourceHighlight": "Check this chart",
+            "optionText": "-15°C with a 70 km/h wind.",
+            "optionHighlight": "70 km/h",
+            "explanation": "-15°C 一列和 70 km/h 一行相交是 -30°C，只到图上方说明 2 的“30 分钟”冻伤线。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "气温零下10摄氏度，风速每小时100千米。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "overstatement",
+            "sourceQuote": "Check this chart to see how the wind alters the temperature your body feels.",
+            "sourceHighlight": "Check this chart",
+            "optionText": "-10°C with a 100 km/h wind.",
+            "optionHighlight": "100 km/h",
+            "explanation": "风速虽然最大，但 -10°C 一列和 100 km/h 一行相交只有 -25°C，连说明 2 的 -30 都没到。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "-30°C with a 60 km/h wind",
+          "sourceRole": "correctOption",
+          "targetText": "Check this chart to see how the wind alters the temperature your body feels.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:15",
+          "relationType": "calculation",
+          "note": "选项只给气温和风速，要先在图表里查出体感温度：-30°C 一列与 60 km/h 一行相交是 -50°C；图上方说明 4（HIGH RISK）写明风寒温度低至 -50 度（at least -50 degrees）时，皮肤暴露五分钟就可能冻伤，所以它落在“5 分钟”区，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:23": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "source",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据文章的写法、对象和内容判断它最可能的出处。",
+      "stemTranslationZh": "这篇文章最可能出自哪里？",
+      "locateBy": "passage",
+      "locateFindZh": "看 [[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:2]] 怎样对读者“你”讲解概念，再看文末附的图表",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "物理课本。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "In a physics textbook.",
+            "explanation": "文末虽附了计算公式，但全文用“你”和读者聊天，讲穿衣、出门和植物失水，没有课本式的推导和练习。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "植物养护手册。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "plants",
+            "optionText": "plant",
+            "matchType": "wordFamily",
+            "relationNote": "植物（plants）只在[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:11]]作为风寒影响的对象之一出现，全文主要讲人的体感，也没教怎样养护植物。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:11",
+              "quote": "Wind chill not only impacts humans, but other animals and plants as well.",
+              "anchor": "影响植物"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "每日天气预报。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "forecasts",
+            "optionText": "forecast",
+            "matchType": "wordFamily",
+            "relationNote": "原文提到预报（forecasts）是说预报里会显示体感温度；本文在解释这个数值是什么，并没有播报哪一天的天气。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:7",
+              "quote": "Displaying this value on forecasts means that people can make a more informed decision on what to wear and even whether to go outside.",
+              "anchor": "预报"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "大众科普杂志。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:2",
+              "quote": "When you check the predicted temperature, you may sometimes be greeted with two values: the air temperature and the “feels like” temperature.",
+              "anchor": "从读者经历引入"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:11",
+              "quote": "Wind chill not only impacts humans, but other animals and plants as well.",
+              "anchor": "扩展到动植物"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:15",
+              "quote": "Check this chart to see how the wind alters the temperature your body feels.",
+              "anchor": "附图表"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "In a popular science magazine",
+          "sourceRole": "correctOption",
+          "targetText": "When you check the predicted temperature, you may sometimes be greeted with two values: the air temperature and the “feels like” temperature.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-a:2",
+          "relationType": "paraphrase",
+          "note": "文章从读者查看天气预报的日常经历引出话题（When you check the predicted temperature），接着解释风寒是什么、对人和植物有什么影响，最后附图表让读者自己查。用通俗的话向普通读者讲清一个科学概念，正是科普杂志（popular science magazine）的写法，选 D。"
+        }
+      ]
+    }
+  }
+}

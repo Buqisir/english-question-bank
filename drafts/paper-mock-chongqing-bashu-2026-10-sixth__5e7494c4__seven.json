@@ -1,0 +1,1057 @@
+{
+  "schemaVersion": "seven-choices-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "seven-choices-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices": {
+      "overview": "文章介绍几种环保又省钱的搬家办法：先清理杂物，少用箱子和车；向本地商店讨旧纸箱；用行李箱、洗衣袋代替纸箱；用旧报纸、毛巾和衣服包好易碎品。",
+      "fullTranslationZh": "搬家不浪费\n\n如果你即将搬家，那你一定知道，搬家可能是一段让人压力很大的经历。千头万绪之中，减少搬家对环境的影响也许排不上你的优先事项。然而，搬家可能是一个相当浪费的过程。幸好，有几个巧妙的办法能让你的搬家更环保，还能省些钱。\n\n首先，最好在开始考虑打包之前就先清理杂物。扔掉不需要的东西，意味着你需要的箱子和包装材料都会更少。这也可能意味着你只需要一辆更小的搬家卡车，既省钱又减少污染。\n\n清理完杂物，就可以进入打包阶段了。许多搬家公司会提供自家的全新箱子，但要额外收费。为了节约资源（也省点钱），最好和本地商店搞好关系。大多数商店不会存放纸箱，因为这有火灾隐患。不过，你可以问问店员哪天到货，然后在那天顺路过去，在纸箱被送去回收之前拿一些。\n\n或者，你也可以巧妙利用身边现有的物品——用行李箱代替箱子。问问亲友能不能借你几个。洗衣袋也是很好的选择。它们通常能装很多东西，而且比箱子好搬得多。\n\n最后，光靠纸箱是搬不了家当的。易碎物品在搬运途中需要某种保护。你可以提前留下旧报纸或充气包装。如果你发现可回收再用的材料不够，还可以用干净的毛巾和衣服把易碎品包起来。这也是一个节省空间的巧妙办法！",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+          "sourceText": "However, you can ask the staff when the delivery day is and then pop in that day to collect some cardboard boxes before they are sent to recycling.",
+          "displayText": "However, you can ask the staff when the delivery day is and then pop in that day to collect some cardboard boxes before they are sent to recycling.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:38"
+          ],
+          "translationZh": "不过，你可以问问店员哪天到货，然后在那天顺路过去，在纸箱被送去回收之前拿一些。",
+          "analysisZh": "主干是 you can ask … and then pop in …：两个并列谓语 ask 和 pop in 共用情态动词 can，用 and then 连接，表示先问、后去。ask 带两个宾语，人是 the staff，事是宾语从句 when the delivery day is；从句用陈述语序，所以 is 放在末尾。to collect some cardboard boxes 是不定式，说明去的目的；before 引导时间状语从句，they 指 cardboard boxes，are sent 是被动，纸箱是被人送去回收的。句首 However 和前一句商店不存纸箱形成转折。",
+          "underlineRanges": [
+            {
+              "start": 17,
+              "end": 55,
+              "quote": "ask the staff when the delivery day is"
+            },
+            {
+              "start": 65,
+              "end": 80,
+              "quote": "pop in that day"
+            },
+            {
+              "start": 113,
+              "end": 146,
+              "quote": "before they are sent to recycling"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+          "sourceText": "If you find yourself short on recycled materials, you can also use clean towels and clothes to wrap breakables in.",
+          "displayText": "If you find yourself short on recycled materials, you can also use clean towels and clothes to wrap breakables in.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:40"
+          ],
+          "translationZh": "如果你发现可回收再用的材料不够，还可以用干净的毛巾和衣服把易碎品包起来。",
+          "analysisZh": "主干是 you can also use clean towels and clothes：use 的宾语是并列的 towels 和 clothes。前面的 If 从句里，find yourself short on recycled materials 是“find + 反身代词 + 形容词短语”，yourself 和主语 you 是同一个人，意思是发现自己缺这些材料。句末 to wrap breakables in 是不定式，说明用毛巾和衣服来做什么；in 的宾语就是前面的 towels and clothes（wrap breakables in towels and clothes），所以句末的 in 不能省。also 表示在前一句的旧报纸、充气包装之外再补一种办法。",
+          "underlineRanges": [
+            {
+              "start": 7,
+              "end": 48,
+              "quote": "find yourself short on recycled materials"
+            },
+            {
+              "start": 63,
+              "end": 91,
+              "quote": "use clean towels and clothes"
+            },
+            {
+              "start": 92,
+              "end": 113,
+              "quote": "to wrap breakables in"
+            }
+          ]
+        }
+      ],
+      "discourseStructure": {
+        "summary": "标题点出主题“搬家不浪费”。首段先承认搬家忙乱、环保顾不上，再转而指出搬家很浪费，并预告有省钱又环保的办法；接下来按 Firstly、打包阶段、替代办法、And finally 的顺序，依次讲清理杂物、向商店要旧纸箱、用行李箱和洗衣袋代替纸箱、用旧材料保护易碎品。",
+        "units": [
+          {
+            "unitId": "unit-1",
+            "heading": "Move House Without the Waste",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:1",
+              "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2"
+            ],
+            "summary": "标题点题；首段由搬家压力大、顾不上环保，转到搬家其实很浪费，再预告有巧妙办法让搬家更环保、更省钱。"
+          },
+          {
+            "unitId": "unit-2",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5"
+            ],
+            "summary": "第一个办法是打包前先清理杂物，东西少了，箱子、包装材料和卡车都能更少更小，省钱又减污。"
+          },
+          {
+            "unitId": "unit-3",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8"
+            ],
+            "summary": "打包阶段不买搬家公司的新箱子，而是和本地商店搞好关系，赶在到货日去拿要送去回收的纸箱。"
+          },
+          {
+            "unitId": "unit-4",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:12"
+            ],
+            "summary": "另一条路是就地取材：借行李箱、用洗衣袋代替纸箱，装得多又好搬。"
+          },
+          {
+            "unitId": "unit-5",
+            "paragraphIds": [
+              "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14"
+            ],
+            "summary": "最后讲保护易碎品：提前留旧报纸和充气包装，不够时用干净的毛巾和衣服包裹，还能节省空间。"
+          }
+        ]
+      },
+      "extraOptions": {
+        "A": {
+          "target": 38,
+          "secondary": null,
+          "kind": "shadow",
+          "shadowOf": "E",
+          "shared": [
+            "boxes"
+          ],
+          "text": "选项的 \"They\" 能指第 38 题空前的 \"local shops\"，\"boxes\" 也贴着纸箱话题。但空后 \"However\" 转出赶在到货日去拿的变通，前面应是拿不到箱子的难处；商店箱子充足，就不必挑日子去拿。",
+          "quotes": [
+            "They",
+            "local shops",
+            "boxes",
+            "However"
+          ]
+        },
+        "D": {
+          "target": 39,
+          "secondary": 37,
+          "kind": "shadow",
+          "shadowOf": "G",
+          "shared": [
+            "items you"
+          ],
+          "text": "选项的 \"get creative with items\" 很像第 39 题空后用行李箱代替箱子的巧办法。但空后 \"borrow some\" 说行李箱是向亲友借的，不是 \"items you are clearing out\"；\"Moreover\" 也只表递进。放进第 37 题也接不上：\"clearing out\" 虽贴着清理杂物，但空后 \"saving money and reducing pollution\" 要接一个结果，这里却是新建议。",
+          "quotes": [
+            "get creative with items",
+            "borrow some",
+            "items you are clearing out",
+            "Moreover",
+            "clearing out",
+            "saving money and reducing pollution"
+          ]
+        }
+      },
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:1"
+              ],
+              "start": 0,
+              "end": 5,
+              "quote": "搬家不浪费"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2"
+              ],
+              "start": 7,
+              "end": 113,
+              "quote": "如果你即将搬家，那你一定知道，搬家可能是一段让人压力很大的经历。千头万绪之中，减少搬家对环境的影响也许排不上你的优先事项。然而，搬家可能是一个相当浪费的过程。幸好，有几个巧妙的办法能让你的搬家更环保，还能省些钱。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5"
+              ],
+              "start": 115,
+              "end": 194,
+              "quote": "首先，最好在开始考虑打包之前就先清理杂物。扔掉不需要的东西，意味着你需要的箱子和包装材料都会更少。这也可能意味着你只需要一辆更小的搬家卡车，既省钱又减少污染。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8"
+              ],
+              "start": 196,
+              "end": 322,
+              "quote": "清理完杂物，就可以进入打包阶段了。许多搬家公司会提供自家的全新箱子，但要额外收费。为了节约资源（也省点钱），最好和本地商店搞好关系。大多数商店不会存放纸箱，因为这有火灾隐患。不过，你可以问问店员哪天到货，然后在那天顺路过去，在纸箱被送去回收之前拿一些。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:12",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:12"
+              ],
+              "start": 324,
+              "end": 397,
+              "quote": "或者，你也可以巧妙利用身边现有的物品——用行李箱代替箱子。问问亲友能不能借你几个。洗衣袋也是很好的选择。它们通常能装很多东西，而且比箱子好搬得多。"
+            },
+            {
+              "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14"
+              ],
+              "start": 399,
+              "end": 497,
+              "quote": "最后，光靠纸箱是搬不了家当的。易碎物品在搬运途中需要某种保护。你可以提前留下旧报纸或充气包装。如果你发现可回收再用的材料不够，还可以用干净的毛巾和衣服把易碎品包起来。这也是一个节省空间的巧妙办法！"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "completed:blank:paper-mock-chongqing-bashu-2026-10-sixth:36",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+            "text": "If you’ve got a house move coming up, then you’ll know that it can be a stressful experience. With everything going on, reducing the environmental impact of moving may not be high on your list of priorities. Yet moving can be quite a wasteful process. Thankfully, there are a few clever ways to green your move and save some money."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-bashu-2026-10-sixth:37",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5",
+            "text": "Firstly, it’s always best to declutter(清理) before you even start thinking about packing. Getting rid of stuff you don’t need means you need fewer boxes and fewer packaging materials. It may also mean you need a smaller removal truck, saving money and reducing pollution."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-bashu-2026-10-sixth:38",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+            "text": "Once you’ve decluttered, you can move on to the packing stage. Many removal companies supply their own brand-new boxes at an additional cost. To save resources (and a bit of cash), it’s best to foster (培养) a good relationship with local shops. Most of them won’t store cardboard boxes as it’s a fire risk. However, you can ask the staff when the delivery day is and then pop in that day to collect some cardboard boxes before they are sent to recycling."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-bashu-2026-10-sixth:39",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:12",
+            "text": "Alternatively, you can get crafty with the items you have around you —using suitcases instead of boxes. Ask your friends and family if you can borrow some. Laundry bags are also an excellent option. You can generally fit a lot in them and they are much easier to carry than boxes."
+          },
+          {
+            "textId": "completed:blank:paper-mock-chongqing-bashu-2026-10-sixth:40",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+            "text": "And finally, you can’t move your goods with cardboard boxes alone. Delicate items need some form of protection during the move. You can keep old newspapers or air-filled packaging beforehand. If you find yourself short on recycled materials, you can also use clean towels and clothes to wrap breakables in. This is also a clever space-saving technique!"
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-sixth:36",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:36"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+                "start": 164,
+                "end": 206,
+                "quote": "may not be high on your list of priorities"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+                "start": 216,
+                "end": 274,
+                "quote": "Thankfully, there are a few clever ways to green your move"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+                "start": 49,
+                "end": 60,
+                "quote": "也许排不上你的优先事项"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+                "start": 79,
+                "end": 99,
+                "quote": "幸好，有几个巧妙的办法能让你的搬家更环保"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-sixth:37",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:37"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5",
+                "start": 125,
+                "end": 181,
+                "quote": "means you need fewer boxes and fewer packaging materials"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5",
+                "start": 191,
+                "end": 226,
+                "quote": "saving money and reducing pollution"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5",
+                "start": 30,
+                "end": 48,
+                "quote": "意味着你需要的箱子和包装材料都会更少"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5",
+                "start": 70,
+                "end": 78,
+                "quote": "既省钱又减少污染"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-sixth:38",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:38"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+                "start": 231,
+                "end": 242,
+                "quote": "local shops"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+                "start": 252,
+                "end": 307,
+                "quote": "However, you can ask the staff when the delivery day is"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+                "start": 57,
+                "end": 61,
+                "quote": "本地商店"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+                "start": 87,
+                "end": 101,
+                "quote": "不过，你可以问问店员哪天到货"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-sixth:39",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:39"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:12",
+                "start": 8,
+                "end": 40,
+                "quote": "using suitcases instead of boxes"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:12",
+                "start": 20,
+                "end": 28,
+                "quote": "用行李箱代替箱子"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-mock-chongqing-bashu-2026-10-sixth:40",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:40"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+                "start": 67,
+                "end": 110,
+                "quote": "Delicate items need some form of protection"
+              },
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+                "start": 136,
+                "end": 202,
+                "quote": "If you find yourself short on recycled materials, you can also use"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+                "start": 15,
+                "end": 30,
+                "quote": "易碎物品在搬运途中需要某种保护"
+              },
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+                "start": 47,
+                "end": 67,
+                "quote": "如果你发现可回收再用的材料不够，还可以用"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-sixth:36",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:36"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:36",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-bashu-2026-10-sixth:36",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+                "start": 208,
+                "end": 250,
+                "quote": "Yet moving can be quite a wasteful process"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+                "start": 61,
+                "end": 79,
+                "quote": "然而，搬家可能是一个相当浪费的过程。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-sixth:37",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:37"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:37",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-bashu-2026-10-sixth:37",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5",
+                "start": 183,
+                "end": 232,
+                "quote": "It may also mean you need a smaller removal truck"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5",
+                "start": 49,
+                "end": 69,
+                "quote": "这也可能意味着你只需要一辆更小的搬家卡车"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-sixth:38",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:38"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:38",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-bashu-2026-10-sixth:38",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+                "start": 244,
+                "end": 304,
+                "quote": "Most of them won’t store cardboard boxes as it’s a fire risk"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+                "start": 66,
+                "end": 87,
+                "quote": "大多数商店不会存放纸箱，因为这有火灾隐患。"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-sixth:39",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:39"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:39",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-bashu-2026-10-sixth:39",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:12",
+                "start": 0,
+                "end": 68,
+                "quote": "Alternatively, you can get crafty with the items you have around you"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:12",
+                "start": 0,
+                "end": 18,
+                "quote": "或者，你也可以巧妙利用身边现有的物品"
+              }
+            ]
+          },
+          {
+            "annotationId": "insertion:question:paper-mock-chongqing-bashu-2026-10-sixth:40",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:40"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:40",
+            "sourceRanges": [
+              {
+                "textId": "completed:blank:paper-mock-chongqing-bashu-2026-10-sixth:40",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+                "start": 128,
+                "end": 190,
+                "quote": "You can keep old newspapers or air-filled packaging beforehand"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+                "start": 31,
+                "end": 47,
+                "quote": "你可以提前留下旧报纸或充气包装。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:38"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:1",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+                "start": 252,
+                "end": 399,
+                "quote": "However, you can ask the staff when the delivery day is and then pop in that day to collect some cardboard boxes before they are sent to recycling."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+                "start": 87,
+                "end": 126,
+                "quote": "不过，你可以问问店员哪天到货，然后在那天顺路过去，在纸箱被送去回收之前拿一些。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:40"
+            ],
+            "selectedSentenceId": "sentence:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+                "start": 136,
+                "end": 250,
+                "quote": "If you find yourself short on recycled materials, you can also use clean towels and clothes to wrap breakables in."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+                "paragraphId": "translation-paragraph:block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+                "start": 47,
+                "end": 83,
+                "quote": "如果你发现可回收再用的材料不够，还可以用干净的毛巾和衣服把易碎品包起来。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:36": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:36",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.bridge",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "environmental impact of moving",
+        "list of priorities",
+        "green your move",
+        "save some money"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:2",
+        "beforeQuote": "reducing the environmental impact of moving may not be high on your list of priorities",
+        "afterQuote": "Thankfully, there are a few clever ways to green your move and save some money"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Yet",
+          "signalSide": "option",
+          "targetText": "may not be high on your list of priorities",
+          "relation": "Yet 表示转折：空前说环保排不上号，选项转而指出搬家本身就很浪费。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "may not be high on your list of priorities",
+          "signalSide": "context-before",
+          "targetText": "Yet",
+          "relation": "空前先承认读者顾不上环保，给 Yet 的转折提供了相反的一面。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Thankfully",
+          "signalSide": "context-after",
+          "targetText": "a wasteful process",
+          "relation": "Thankfully 表示庆幸，庆幸之前要先有一个麻烦，就是选项说的浪费。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "wasteful",
+          "signalSide": "option",
+          "targetText": "green your move",
+          "relation": "wasteful 摆出浪费的问题，空后的 green your move 正是针对它的解决方向。"
+        }
+      ],
+      "lock": [
+        "Yet",
+        "wasteful",
+        "Thankfully"
+      ],
+      "find": {
+        "text": "先看空后 \"Thankfully\"：庆幸有办法，前面得先摆出麻烦；空前说环保 \"may not be high\"，只有 \"Yet\" 开头、点出 \"wasteful\" 的 B 能转过来。",
+        "quotes": [
+          "Thankfully",
+          "may not be high",
+          "Yet",
+          "wasteful"
+        ]
+      },
+      "explain": "空前先体谅读者忙得顾不上环保，这句马上转过来亮出问题，让人觉得这事不能不管；空后用 \"Thankfully\" 接上解决办法，后面几段的做法都从这里展开。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "may not be high on your list of priorities",
+            "optionSide": "Yet",
+            "relation": "空前让步，选项用 Yet 转折，两句一退一进。"
+          },
+          {
+            "contextSide": "Thankfully, there are a few clever ways to green your move",
+            "optionSide": "quite a wasteful process",
+            "relation": "选项提出浪费问题，空后庆幸有办法让搬家更环保，问题和办法前后对应。"
+          }
+        ],
+        "correctOptionLabel": "B",
+        "fitSummary": "空前先体谅读者忙得顾不上环保，这句马上转过来亮出问题，让人觉得这事不能不管；空后用 \"Thankfully\" 接上解决办法，后面几段的做法都从这里展开。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:37": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:37",
+      "positionFacet": "seven-choices.position.paragraph-end",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "declutter",
+        "Getting rid of stuff",
+        "fewer boxes",
+        "fewer packaging materials",
+        "saving money",
+        "reducing pollution"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5",
+        "beforeQuote": "Getting rid of stuff you don’t need means you need fewer boxes and fewer packaging materials.",
+        "afterQuote": "saving money and reducing pollution."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "also",
+          "signalSide": "option",
+          "targetText": "means you need fewer boxes and fewer packaging materials",
+          "relation": "also 表示再补一个结果，和空前 means 引出的少用箱子并列。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "It",
+          "signalSide": "option",
+          "targetText": "Getting rid of stuff you don’t need",
+          "relation": "It 指空前的动名词主语 Getting rid of stuff you don’t need，即清理掉用不着的东西。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "means you need fewer boxes",
+          "signalSide": "context-before",
+          "targetText": "may also mean you need",
+          "relation": "空前先说清理杂物的第一个结果，选项用同样的 mean you need 说第二个。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "saving money and reducing pollution",
+          "signalSide": "context-after",
+          "targetText": "a smaller removal truck",
+          "relation": "车小了花费和排放都少，空后的省钱、减污正是用小车带来的结果。"
+        }
+      ],
+      "lock": [
+        "means you need",
+        "also mean",
+        "reducing pollution"
+      ],
+      "find": {
+        "text": "空前 \"means you need fewer boxes\" 说了清理杂物的一个结果，空后 \"saving money and reducing pollution\" 还缺一个能省钱减污的结果；C 用 \"also mean\" 补上小卡车。",
+        "quotes": [
+          "means you need fewer boxes",
+          "saving money and reducing pollution",
+          "also mean"
+        ]
+      },
+      "explain": "这句的 \"It\" 接着说空前的清理杂物，把它的好处从箱子少推进到车也小；空后的分词短语接在这句后面，说明用小车带来的实际好处，本段到此收住。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "means you need fewer boxes and fewer packaging materials",
+            "optionSide": "It may also mean you need",
+            "relation": "两句都是“清理杂物意味着你需要……”，also 把第二个结果并列上去。"
+          },
+          {
+            "contextSide": "saving money and reducing pollution",
+            "optionSide": "a smaller removal truck",
+            "relation": "换小卡车花钱少、排放少，空后的分词短语正好说明这个结果。"
+          }
+        ],
+        "correctOptionLabel": "C",
+        "fitSummary": "这句的 \"It\" 接着说空前的清理杂物，把它的好处从箱子少推进到车也小；空后的分词短语接在这句后面，说明用小车带来的实际好处，本段到此收住。"
+      },
+      "keyDistractors": []
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:38": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:38",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.grammatical.referential-cohesion"
+      ],
+      "topicClues": [
+        "local shops",
+        "brand-new boxes",
+        "the staff",
+        "delivery day",
+        "cardboard boxes",
+        "sent to recycling"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:8",
+        "beforeQuote": "To save resources (and a bit of cash), it’s best to foster (培养) a good relationship with local shops",
+        "afterQuote": "However, you can ask the staff when the delivery day is"
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "However",
+          "signalSide": "context-after",
+          "targetText": "won’t store cardboard boxes",
+          "relation": "However 后面是去拿纸箱的变通办法，前面必须先有拿不到纸箱的难处。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "won’t store",
+          "signalSide": "option",
+          "targetText": "However, you can ask the staff",
+          "relation": "商店不存纸箱是难处，空后 However 转出赶在到货日去拿的办法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "them",
+          "signalSide": "option",
+          "targetText": "local shops",
+          "relation": "Most of them 里的 them 指空前的 local shops，说的是大多数商店。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.referential-cohesion",
+          "signalText": "local shops",
+          "signalSide": "context-before",
+          "targetText": "Most of them",
+          "relation": "空前刚提到本地商店，给选项的 them 提供了所指对象。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "cardboard boxes",
+          "signalSide": "option",
+          "targetText": "collect some cardboard boxes",
+          "relation": "选项和空后都说纸箱，空后的 collect 正是绕开“不存放”的拿法。"
+        }
+      ],
+      "lock": [
+        "local shops",
+        "won’t store",
+        "However"
+      ],
+      "find": {
+        "text": "先看空后 \"However\"：后面是去问到货日的变通，空里得是个难处；\"Most of them\" 指 \"local shops\"，\"won’t store\" 正是这个难处。",
+        "quotes": [
+          "However",
+          "Most of them",
+          "local shops",
+          "won’t store"
+        ]
+      },
+      "explain": "空前建议和本地商店搞好关系，这句先泼冷水，说明为什么不能指望随时上门要箱子；空后 \"However\" 再给出变通：赶在到货日去，趁纸箱被送去回收之前拿走。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "local shops",
+            "optionSide": "Most of them",
+            "relation": "them 回指本地商店。"
+          },
+          {
+            "contextSide": "However, you can ask the staff when the delivery day is",
+            "optionSide": "won’t store cardboard boxes as it’s a fire risk",
+            "relation": "商店不存纸箱是难处，However 引出的到货日去拿是解决办法，一抑一扬。"
+          }
+        ],
+        "correctOptionLabel": "E",
+        "fitSummary": "空前建议和本地商店搞好关系，这句先泼冷水，说明为什么不能指望随时上门要箱子；空后 \"However\" 再给出变通：赶在到货日去，趁纸箱被送去回收之前拿走。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "A",
+          "reason": "选项的 \"They\" 能指第 38 题空前的 \"local shops\"，\"boxes\" 也贴着纸箱话题。但空后 \"However\" 转出赶在到货日去拿的变通，前面应是拿不到箱子的难处；商店箱子充足，就不必挑日子去拿。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:39": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:39",
+      "positionFacet": "seven-choices.position.paragraph-start",
+      "roleFacet": "seven-choices.role.topic",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "suitcases",
+        "instead of boxes",
+        "borrow some",
+        "Laundry bags",
+        "easier to carry than boxes"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:12",
+        "beforeQuote": "",
+        "afterQuote": "—using suitcases instead of boxes. Ask your friends and family if you can borrow some."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "Alternatively",
+          "signalSide": "option",
+          "targetText": "instead of boxes",
+          "relation": "Alternatively 提出另一种选择，和空后的 instead of boxes 都是换一种东西代替纸箱。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "instead of boxes",
+          "signalSide": "context-after",
+          "targetText": "Alternatively",
+          "relation": "破折号后的 instead of boxes 说明空里那句讲的是替代办法。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "the items you have around you",
+          "signalSide": "option",
+          "targetText": "suitcases / Laundry bags",
+          "relation": "手边现成的物品，空后具体说成行李箱和洗衣袋。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "suitcases",
+          "signalSide": "context-after",
+          "targetText": "the items you have around you",
+          "relation": "行李箱是家里或亲友手边就有的东西，坐实选项说的就地取材。"
+        }
+      ],
+      "lock": [
+        "Alternatively",
+        "instead of boxes"
+      ],
+      "find": {
+        "text": "先看空后破折号 \"using suitcases instead of boxes\"，它在解释空里那句：\"instead of\" 要的是替代，只有 \"Alternatively\" 开头的 G 能接，行李箱正是 \"the items you have around you\"。",
+        "quotes": [
+          "using suitcases instead of boxes",
+          "instead of",
+          "Alternatively",
+          "the items you have around you"
+        ]
+      },
+      "explain": "上一段教人去商店讨纸箱，这句另起一条路：干脆不用纸箱，就地取材；空后先举行李箱，再补洗衣袋，都是家里或亲友手边现成的东西，本段就围绕这条展开。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "instead of boxes",
+            "optionSide": "Alternatively",
+            "relation": "两处都表示换一种办法代替纸箱。"
+          },
+          {
+            "contextSide": "suitcases / Laundry bags",
+            "optionSide": "the items you have around you",
+            "relation": "行李箱、洗衣袋是手边现成的物品，是选项的具体例子。"
+          }
+        ],
+        "correctOptionLabel": "G",
+        "fitSummary": "上一段教人去商店讨纸箱，这句另起一条路：干脆不用纸箱，就地取材；空后先举行李箱，再补洗衣袋，都是家里或亲友手边现成的东西，本段就围绕这条展开。"
+      },
+      "keyDistractors": [
+        {
+          "optionLabel": "D",
+          "reason": "选项的 \"get creative with items\" 很像第 39 题空后用行李箱代替箱子的巧办法。但空后 \"borrow some\" 说行李箱是向亲友借的，不是 \"items you are clearing out\"；\"Moreover\" 也只表递进。放进第 37 题也接不上：\"clearing out\" 虽贴着清理杂物，但空后 \"saving money and reducing pollution\" 要接一个结果，这里却是新建议。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:40": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:40",
+      "positionFacet": "seven-choices.position.paragraph-middle",
+      "roleFacet": "seven-choices.role.cohesion",
+      "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+      "supportingMechanismFacets": [
+        "seven-choices.cohesion.lexical.topic-field-alignment"
+      ],
+      "topicClues": [
+        "Delicate items",
+        "some form of protection",
+        "recycled materials",
+        "clean towels and clothes",
+        "wrap breakables"
+      ],
+      "contextEvidence": {
+        "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:14",
+        "beforeQuote": "Delicate items need some form of protection during the move.",
+        "afterQuote": "If you find yourself short on recycled materials, you can also use clean towels and clothes to wrap breakables in."
+      },
+      "mechanismSignals": [
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "also use",
+          "signalSide": "context-after",
+          "targetText": "You can keep old newspapers",
+          "relation": "also 表示再补一种做法，前面要先有一种：选项的 You can keep 和空后的 you can also use 并列。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+          "signalText": "You can keep",
+          "signalSide": "option",
+          "targetText": "you can also use",
+          "relation": "选项先给第一种保护办法，空后用 also 补第二种。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "old newspapers or air-filled packaging",
+          "signalSide": "option",
+          "targetText": "recycled materials",
+          "relation": "旧报纸、充气包装都是留下来再用的材料，空后用 recycled materials 回指它们。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "short on recycled materials",
+          "signalSide": "context-after",
+          "targetText": "old newspapers or air-filled packaging",
+          "relation": "说旧材料不够，前面必须已经提过用旧材料。"
+        },
+        {
+          "mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment",
+          "signalText": "protection",
+          "signalSide": "context-before",
+          "targetText": "air-filled packaging",
+          "relation": "空前说易碎品需要保护，选项给出具体的保护材料。"
+        }
+      ],
+      "lock": [
+        "protection",
+        "recycled materials",
+        "also use"
+      ],
+      "find": {
+        "text": "先看空后 \"short on recycled materials\" 和 \"also use\"：前面得先提到一种旧材料，F 的 \"old newspapers or air-filled packaging\" 正是，也回应空前的 \"protection\"。",
+        "quotes": [
+          "short on recycled materials",
+          "also use",
+          "old newspapers or air-filled packaging",
+          "protection"
+        ]
+      },
+      "explain": "空前提出易碎品要保护，这句先给首选的包装办法；空后退一步，说旧材料不够时还能拿毛巾和衣服顶上，两层建议一主一备，最后再点出用衣物包裹还能顺带省空间。",
+      "distractors": [],
+      "optionFit": {
+        "matchedClues": [
+          {
+            "contextSide": "some form of protection",
+            "optionSide": "old newspapers or air-filled packaging",
+            "relation": "选项给出空前所说保护的具体材料。"
+          },
+          {
+            "contextSide": "short on recycled materials, you can also use",
+            "optionSide": "You can keep old newspapers",
+            "relation": "recycled materials 回指旧报纸和充气包装，also 在此基础上再补一种。"
+          }
+        ],
+        "correctOptionLabel": "F",
+        "fitSummary": "空前提出易碎品要保护，这句先给首选的包装办法；空后退一步，说旧材料不够时还能拿毛巾和衣服顶上，两层建议一主一备，最后再点出用衣物包裹还能顺带省空间。"
+      },
+      "keyDistractors": []
+    }
+  }
+}

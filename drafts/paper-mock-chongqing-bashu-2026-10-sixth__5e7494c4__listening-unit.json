@@ -1,0 +1,945 @@
+{
+  "schemaVersion": "listening-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+  "sourceAssetVersion": 1,
+  "materials": {
+    "listening-text-1": {
+      "segmentId": "listening-text-1",
+      "questionIds": [
+        "question:listening:1"
+      ],
+      "transcript": "W: Are you free on Saturday evening? We are having a party for Jimmy’s graduation.\nM: Let me check. I’ve got a conference at 4 that should last about an hour and a half. I can come right after that.",
+      "translationZh": "女：你周六晚上有空吗？我们要为吉米毕业办个聚会。\n男：我看一下。我 4 点有个会，大概要开一个半小时。会一结束我就过来。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士邀请男士周六晚上参加吉米的毕业聚会，男士查看自己当天的安排后答复。"
+    },
+    "listening-text-2": {
+      "segmentId": "listening-text-2",
+      "questionIds": [
+        "question:listening:2"
+      ],
+      "transcript": "M: How’s life treating you?\nW: Pretty busy. I’m training hard for the upcoming marathon in our city. And you?\nM: Well, I’m busy with some reports during the day and dance classes at night.",
+      "translationZh": "男：最近过得怎么样？\n女：挺忙的。我正在为我们城市即将举行的马拉松刻苦训练。你呢？\n男：嗯，我白天忙着写一些报告，晚上还要上舞蹈课。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "两位熟人见面寒暄，互相问起对方近来的生活状况，各自说起手头在做的事。",
+      "sentences": [
+        {
+          "id": "listening-text-2:1",
+          "zh": "最近过得怎么样？"
+        },
+        {
+          "id": "listening-text-2:2",
+          "zh": "挺忙的。"
+        },
+        {
+          "id": "listening-text-2:3",
+          "zh": "我正在为我们城市即将举行的马拉松刻苦训练。"
+        },
+        {
+          "id": "listening-text-2:4",
+          "zh": "你呢？"
+        },
+        {
+          "id": "listening-text-2:5",
+          "zh": "嗯，我白天忙着写一些报告，晚上还要上舞蹈课。"
+        }
+      ]
+    },
+    "listening-text-3": {
+      "segmentId": "listening-text-3",
+      "questionIds": [
+        "question:listening:3"
+      ],
+      "transcript": "W: Can you drive at top speed, please? I have a flight to catch at 2 : 30.\nM: I’m afraid traffic at this time of day is heavy. You should take the subway.",
+      "translationZh": "女：请你开到最快好吗？我要赶 2:30 的航班。\n男：恐怕这个时段路上很堵。你应该去坐地铁。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "女士要赶飞机，请司机把车开到最快，司机根据眼下的路况给她出主意。",
+      "sentences": [
+        {
+          "id": "listening-text-3:1",
+          "zh": "请你开到最快好吗？"
+        },
+        {
+          "id": "listening-text-3:2",
+          "zh": "我要赶 2:30 的航班。"
+        },
+        {
+          "id": "listening-text-3:3",
+          "zh": "恐怕这个时段路上很堵。"
+        },
+        {
+          "id": "listening-text-3:4",
+          "zh": "你应该去坐地铁。"
+        }
+      ]
+    },
+    "listening-text-4": {
+      "segmentId": "listening-text-4",
+      "questionIds": [
+        "question:listening:4"
+      ],
+      "transcript": "M: If you are interested in gymnastics, the university has an outstanding team.\nW: I can’t even climb the stairs without having to stop and catch my breath.",
+      "translationZh": "男：如果你对体操感兴趣，学校有一支很出色的队伍。\n女：我连爬楼梯都得停下来喘口气。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "文学、艺术与体育",
+        "subtopic": "日常体育活动"
+      },
+      "summaryZh": "男士向女士推荐学校里出色的体操队，女士谈起自己平时爬楼梯时的身体感受。",
+      "sentences": [
+        {
+          "id": "listening-text-4:1",
+          "zh": "如果你对体操感兴趣，学校有一支很出色的队伍。"
+        },
+        {
+          "id": "listening-text-4:2",
+          "zh": "我连爬楼梯都得停下来喘口气。"
+        }
+      ]
+    },
+    "listening-text-5": {
+      "segmentId": "listening-text-5",
+      "questionIds": [
+        "question:listening:5"
+      ],
+      "transcript": "W: Have you handed in your monthly report yet?\nM: No, I haven’t. I was planning to hand it in tomorrow.\nW: Well, the monthly report is supposed to be handed in by lunch.\nM: I'm sorry. I didn’t know that. I'll do it right away.",
+      "translationZh": "女：你的月度报告交了吗？\n男：还没有。我本来打算明天交。\n女：嗯，月度报告应该在午饭前交上来。\n男：对不起，我不知道这一点。我马上去交。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "劳动实践"
+      },
+      "summaryZh": "女士询问男士月度报告交了没有，两人谈起交报告的时间，男士答应马上去办。",
+      "sentences": [
+        {
+          "id": "listening-text-5:1",
+          "zh": "你的月度报告交了吗？"
+        },
+        {
+          "id": "listening-text-5:2",
+          "zh": "还没有。"
+        },
+        {
+          "id": "listening-text-5:3",
+          "zh": "我本来打算明天交。"
+        },
+        {
+          "id": "listening-text-5:4",
+          "zh": "嗯，月度报告应该在午饭前交上来。"
+        },
+        {
+          "id": "listening-text-5:5",
+          "zh": "对不起。"
+        },
+        {
+          "id": "listening-text-5:6",
+          "zh": "我不知道这一点。"
+        },
+        {
+          "id": "listening-text-5:7",
+          "zh": "我马上去交。"
+        }
+      ]
+    },
+    "listening-text-6": {
+      "segmentId": "listening-text-6",
+      "questionIds": [
+        "question:listening:6",
+        "question:listening:7"
+      ],
+      "transcript": "M: Hey, Katherine, I’m going to grab some coffee. Do you want one?\nW: Yes, please! I really need some – I’m so sleepy.\nM: The café downstairs has a special promotion, 20% off. You can check the menu on your phone.\nW: OK, cool. Just get me a large Americano with two sugar packets on the side, please. The original price is 10 dollars.\nM: Large Americano, two sugars – got it. Anything else?\nW: Could you also grab me a cake? It’s the same price as the Americano.\nM: No problem.",
+      "translationZh": "男：嘿，凯瑟琳，我要去买杯咖啡。你要来一杯吗？\n女：好啊，麻烦你了！我真的需要来一杯，我太困了。\n男：楼下的咖啡馆在搞特别促销，打八折。你可以在手机上看看菜单。\n女：好，太棒了。给我带一杯大杯美式就行，另外附两包糖，谢谢。原价是 10 美元。\n男：大杯美式，两包糖，记下了。还要别的吗？\n女：你能再帮我带一块蛋糕吗？它和美式一个价。\n男：没问题。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "生活与学习",
+        "subtopic": "个人生活"
+      },
+      "summaryZh": "男士要去楼下咖啡馆买咖啡，顺便问同事凯瑟琳要不要，凯瑟琳点了咖啡和蛋糕。",
+      "sentences": [
+        {
+          "id": "listening-text-6:1",
+          "zh": "嘿，凯瑟琳，我要去买杯咖啡。"
+        },
+        {
+          "id": "listening-text-6:2",
+          "zh": "你要来一杯吗？"
+        },
+        {
+          "id": "listening-text-6:3",
+          "zh": "好啊，麻烦你了！"
+        },
+        {
+          "id": "listening-text-6:4",
+          "zh": "我真的需要来一杯，我太困了。"
+        },
+        {
+          "id": "listening-text-6:5",
+          "zh": "楼下的咖啡馆在搞特别促销，打八折。"
+        },
+        {
+          "id": "listening-text-6:6",
+          "zh": "你可以在手机上看看菜单。"
+        },
+        {
+          "id": "listening-text-6:7",
+          "zh": "好，太棒了。"
+        },
+        {
+          "id": "listening-text-6:8",
+          "zh": "给我带一杯大杯美式就行，另外附两包糖，谢谢。"
+        },
+        {
+          "id": "listening-text-6:9",
+          "zh": "原价是 10 美元。"
+        },
+        {
+          "id": "listening-text-6:10",
+          "zh": "大杯美式，两包糖，记下了。"
+        },
+        {
+          "id": "listening-text-6:11",
+          "zh": "还要别的吗？"
+        },
+        {
+          "id": "listening-text-6:12",
+          "zh": "你能再帮我带一块蛋糕吗？"
+        },
+        {
+          "id": "listening-text-6:13",
+          "zh": "它和美式一个价。"
+        },
+        {
+          "id": "listening-text-6:14",
+          "zh": "没问题。"
+        }
+      ]
+    },
+    "listening-text-7": {
+      "segmentId": "listening-text-7",
+      "questionIds": [
+        "question:listening:8",
+        "question:listening:9",
+        "question:listening:10"
+      ],
+      "transcript": "W: Hi, George! I didn’t expect to see you here. Are you selling furniture now?\nM: No, Chloe. My friend and I are starting our own business, and I’m here to buy some office tables and chairs.\nW: That’s great! What kind of business?\nM: We design clothing for customers.\nW: So you quit selling cars, right?\nM: Yeah, I just couldn’t see myself doing that forever.\nW: But do you know anything about clothing design? I remember you majored in marketing in college.\nM: Well, my friend has been in the field for over a decade, and we make a great team.\nW: I really admire you! I’ve been wanting to write a book for a long time, but I just haven’t had the courage to start.",
+      "translationZh": "女：嗨，乔治！没想到会在这儿见到你。你现在在卖家具吗？\n男：不是，克洛伊。我和朋友正在自己创业，我来这儿买些办公桌椅。\n女：太好了！做什么生意？\n男：我们为顾客设计服装。\n女：这么说你不卖车了，对吧？\n男：是的，我实在没法想象自己一辈子干那个。\n女：可你懂服装设计吗？我记得你大学学的是市场营销。\n男：嗯，我朋友在这一行干了十多年了，我们俩搭档得很好。\n女：我真佩服你！我一直想写一本书，想了很久，可就是没有勇气开始。",
+      "topic": {
+        "theme": "人与自我",
+        "themeGroup": "做人与做事",
+        "subtopic": "创业意识"
+      },
+      "summaryZh": "克洛伊在家具店偶遇老朋友乔治，两人聊起乔治换工作、和朋友创业，以及克洛伊自己的心愿。",
+      "sentences": [
+        {
+          "id": "listening-text-7:1",
+          "zh": "嗨，乔治！"
+        },
+        {
+          "id": "listening-text-7:2",
+          "zh": "没想到会在这儿见到你。"
+        },
+        {
+          "id": "listening-text-7:3",
+          "zh": "你现在在卖家具吗？"
+        },
+        {
+          "id": "listening-text-7:4",
+          "zh": "不是，克洛伊。"
+        },
+        {
+          "id": "listening-text-7:5",
+          "zh": "我和朋友正在自己创业，我来这儿买些办公桌椅。"
+        },
+        {
+          "id": "listening-text-7:6",
+          "zh": "太好了！"
+        },
+        {
+          "id": "listening-text-7:7",
+          "zh": "做什么生意？"
+        },
+        {
+          "id": "listening-text-7:8",
+          "zh": "我们为顾客设计服装。"
+        },
+        {
+          "id": "listening-text-7:9",
+          "zh": "这么说你不卖车了，对吧？"
+        },
+        {
+          "id": "listening-text-7:10",
+          "zh": "是的，我实在没法想象自己一辈子干那个。"
+        },
+        {
+          "id": "listening-text-7:11",
+          "zh": "可你懂服装设计吗？"
+        },
+        {
+          "id": "listening-text-7:12",
+          "zh": "我记得你大学学的是市场营销。"
+        },
+        {
+          "id": "listening-text-7:13",
+          "zh": "嗯，我朋友在这一行干了十多年了，我们俩搭档得很好。"
+        },
+        {
+          "id": "listening-text-7:14",
+          "zh": "我真佩服你！"
+        },
+        {
+          "id": "listening-text-7:15",
+          "zh": "我一直想写一本书，想了很久，可就是没有勇气开始。"
+        }
+      ]
+    },
+    "listening-text-8": {
+      "segmentId": "listening-text-8",
+      "questionIds": [
+        "question:listening:11",
+        "question:listening:12",
+        "question:listening:13"
+      ],
+      "transcript": "M:\nW:\nWhat a great city! It’s as beautiful as Amsterdam.\nI think I’m going to like it, too. Can we just drive around before we check into a hotel?\nM: Sure. While in Amsterdam, I phoned ahead to make a reservation at a hotel on Gother Street. It’s in the center of the city.\nW: Good! I hope it’s not too far from the shopping district. I didn’t buy that much in Amsterdam, so I have some extra money to spend here.\nM: Look at all the parks. It’s wonderful to see how clean and green these European cities are. And look! There’s the Royal Factory. It has been making world-class silk for hundreds of years.\nW: I see. And what’s over there? Look at all the people!\nM: That’s the Central Station next to the Central Garden. The Central Garden is famous around the world as an amusement park.\nW: Will we have time to go there?\nM: Of course! We’re on vacation, remember?",
+      "translationZh": "男：多美的城市啊！和阿姆斯特丹一样漂亮。\n女：我想我也会喜欢这里。我们入住酒店之前能先开车转转吗？\n男：当然。还在阿姆斯特丹的时候，我就提前打电话在戈特街的一家酒店订了房。那里在市中心。\n女：好！希望它离购物区不太远。我在阿姆斯特丹没买多少东西，所以还有些余钱可以在这儿花。\n男：看这些公园。看到这些欧洲城市这么干净、这么绿，真是太好了。你看！那是皇家工厂。它生产世界一流的丝绸已经有几百年了。\n女：看到了。那边是什么？看那么多人！\n男：那是中央车站，旁边是中央花园。中央花园作为游乐园闻名世界。\n女：我们会有时间去那儿吗？\n男：当然！我们是在度假，记得吗？",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "自然生态",
+        "subtopic": "不同国家地理概况"
+      },
+      "summaryZh": "一对度假的游客刚到一座欧洲城市，开车在城里转，边看边聊住宿、购物和沿途景点。"
+    },
+    "listening-text-9": {
+      "segmentId": "listening-text-9",
+      "questionIds": [
+        "question:listening:14",
+        "question:listening:15",
+        "question:listening:16"
+      ],
+      "transcript": "W: Oh, check out that piece on the table! It’s stunning!\nM: That’s actually a gold cup from the Tang Dynasty – probably used by the wealthy.\nW: I saw a silver soup bowl earlier. Do you think this one was used for tea?\nM: Probably not. It was mainly used for drinking wine, especially during toasts with people of higher status.\nW: So it was a kind of status symbol?\nM: Exactly! And surprisingly, it’s considered even more valuable today than it was back then.\nW: Why’s that?\nM: Well, only a few gold cups like this still exist in the world.\nW: Amazing! Jim, could you take a picture of me pretending to drink from it?\nM: Sorry, dear, but photography isn’t allowed in this museum.\nW: Oh, right. Maybe I’ll buy a postcard of that gold cup from the souvenir shop later.\nM: That’s a good idea.\nW: Come on, let’s go and see what else they have here.",
+      "translationZh": "女：哦，快看桌上那件东西！太惊艳了！\n男：那其实是一只唐代的金杯，可能是富人用的。\n女：我刚才看到一只银汤碗。你觉得这只是用来喝茶的吗？\n男：大概不是。它主要用来喝酒，尤其是和地位更高的人敬酒的时候。\n女：所以它算是一种身份象征？\n男：没错！而且出人意料的是，它如今被认为比当年还要值钱。\n女：为什么呢？\n男：嗯，像这样的金杯世界上只剩下几只了。\n女：太神奇了！吉姆，你能给我拍张假装用它喝东西的照片吗？\n男：抱歉，亲爱的，这家博物馆不允许拍照。\n女：哦，对。也许我待会儿去纪念品店买一张那只金杯的明信片。\n男：好主意。\n女：走吧，我们去看看这里还有什么。",
+      "topic": {
+        "theme": "人与社会",
+        "themeGroup": "历史、社会与文化",
+        "subtopic": "物质文化遗产"
+      },
+      "summaryZh": "女士和吉姆在博物馆参观一只唐代金杯，聊起它的用途和价值，女士还想拍照留念。",
+      "sentences": [
+        {
+          "id": "listening-text-9:1",
+          "zh": "哦，快看桌上那件东西！"
+        },
+        {
+          "id": "listening-text-9:2",
+          "zh": "太惊艳了！"
+        },
+        {
+          "id": "listening-text-9:3",
+          "zh": "那其实是一只唐代的金杯，可能是富人用的。"
+        },
+        {
+          "id": "listening-text-9:4",
+          "zh": "我刚才看到一只银汤碗。"
+        },
+        {
+          "id": "listening-text-9:5",
+          "zh": "你觉得这只是用来喝茶的吗？"
+        },
+        {
+          "id": "listening-text-9:6",
+          "zh": "大概不是。"
+        },
+        {
+          "id": "listening-text-9:7",
+          "zh": "它主要用来喝酒，尤其是和地位更高的人敬酒的时候。"
+        },
+        {
+          "id": "listening-text-9:8",
+          "zh": "所以它算是一种身份象征？"
+        },
+        {
+          "id": "listening-text-9:9",
+          "zh": "没错！"
+        },
+        {
+          "id": "listening-text-9:10",
+          "zh": "而且出人意料的是，它如今被认为比当年还要值钱。"
+        },
+        {
+          "id": "listening-text-9:11",
+          "zh": "为什么呢？"
+        },
+        {
+          "id": "listening-text-9:12",
+          "zh": "嗯，像这样的金杯世界上只剩下几只了。"
+        },
+        {
+          "id": "listening-text-9:13",
+          "zh": "太神奇了！"
+        },
+        {
+          "id": "listening-text-9:14",
+          "zh": "吉姆，你能给我拍张假装用它喝东西的照片吗？"
+        },
+        {
+          "id": "listening-text-9:15",
+          "zh": "抱歉，亲爱的，这家博物馆不允许拍照。"
+        },
+        {
+          "id": "listening-text-9:16",
+          "zh": "哦，对。"
+        },
+        {
+          "id": "listening-text-9:17",
+          "zh": "也许我待会儿去纪念品店买一张那只金杯的明信片。"
+        },
+        {
+          "id": "listening-text-9:18",
+          "zh": "好主意。"
+        },
+        {
+          "id": "listening-text-9:19",
+          "zh": "走吧，我们去看看这里还有什么。"
+        }
+      ]
+    },
+    "listening-text-10": {
+      "segmentId": "listening-text-10",
+      "questionIds": [
+        "question:listening:17",
+        "question:listening:18",
+        "question:listening:19",
+        "question:listening:20"
+      ],
+      "transcript": "W: Take care of your plants! They may “scream” if you treat them badly. According to an article published in a magazine Cell, plants can make sounds when they are stressed. “Plants interact with insects and other animals all the time, and many of these insects and animals use sounds for communication, so it would be very inconvenient for plants not to use sounds at all,” Lilach Hadany told BBC Science Focus.\nWith this in mind, the research team started by recording plants’ sounds. They divided the plants into three groups. One group wasn’t watered for five days. Another group had the stems cut off and the last group remained untouched. The microphones caught sounds at a frequency of 40 to 80 kilohertz from the first two groups. The sounds grew louder and louder during the five days of water stress. They then began to decline as the plants dried out. The researchers haven’t yet discovered how the sounds are made. After the experiment, the team gathered the data and made software that could tell how plants “feel”. It could be useful for farmers in monitoring the conditions of their crops.",
+      "translationZh": "女：好好照顾你的植物吧！如果你对它们不好，它们可能会“尖叫”。《细胞》杂志上发表的一篇文章说，植物在受到压力时会发出声音。“植物一直在和昆虫及其他动物互动，而这些昆虫和动物中有许多用声音交流，所以植物要是完全不用声音，会非常不便。”莉拉赫·哈达尼对《BBC 科学焦点》这样说。\n基于这一想法，研究团队首先录下植物发出的声音。他们把植物分成三组。一组五天不浇水，另一组的茎被剪掉，最后一组保持原样。麦克风从前两组植物那里捕捉到了频率为 40 到 80 千赫的声音。在缺水的五天里，声音越来越大。随着植物干枯，声音又开始减弱。研究人员还没有弄清这些声音是怎样产生的。实验结束后，团队整理数据，制作了一款能分辨植物“感受”的软件。它可以帮助农民监测作物的状况。",
+      "topic": {
+        "theme": "人与自然",
+        "themeGroup": "自然生态",
+        "subtopic": "自然科学研究成果"
+      },
+      "summaryZh": "女士介绍一项关于植物在受到压力时会发出声音的研究，讲到实验做法和研究成果的用处。",
+      "sentences": [
+        {
+          "id": "listening-text-10:1",
+          "zh": "好好照顾你的植物吧！"
+        },
+        {
+          "id": "listening-text-10:2",
+          "zh": "如果你对它们不好，它们可能会“尖叫”。"
+        },
+        {
+          "id": "listening-text-10:3",
+          "zh": "《细胞》杂志上发表的一篇文章说，植物在受到压力时会发出声音。"
+        },
+        {
+          "id": "listening-text-10:4",
+          "zh": "“植物一直在和昆虫及其他动物互动，而这些昆虫和动物中有许多用声音交流，所以植物要是完全不用声音，会非常不便。”莉拉赫·哈达尼对《BBC 科学焦点》这样说。"
+        },
+        {
+          "id": "listening-text-10:5",
+          "zh": "基于这一想法，研究团队首先录下植物发出的声音。"
+        },
+        {
+          "id": "listening-text-10:6",
+          "zh": "他们把植物分成三组。"
+        },
+        {
+          "id": "listening-text-10:7",
+          "zh": "一组五天不浇水。"
+        },
+        {
+          "id": "listening-text-10:8",
+          "zh": "另一组的茎被剪掉，最后一组保持原样。"
+        },
+        {
+          "id": "listening-text-10:9",
+          "zh": "麦克风从前两组植物那里捕捉到了频率为 40 到 80 千赫的声音。"
+        },
+        {
+          "id": "listening-text-10:10",
+          "zh": "在缺水的五天里，声音越来越大。"
+        },
+        {
+          "id": "listening-text-10:11",
+          "zh": "随着植物干枯，声音又开始减弱。"
+        },
+        {
+          "id": "listening-text-10:12",
+          "zh": "研究人员还没有弄清这些声音是怎样产生的。"
+        },
+        {
+          "id": "listening-text-10:13",
+          "zh": "实验结束后，团队整理数据，制作了一款能分辨植物“感受”的软件。"
+        },
+        {
+          "id": "listening-text-10:14",
+          "zh": "它可以帮助农民监测作物的状况。"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "question:listening:1": {
+      "questionId": "question:listening:1",
+      "segmentId": "listening-text-1",
+      "stemTranslationZh": "男士什么时候动身去参加聚会？",
+      "optionTranslationsZh": {
+        "A": "大约下午 4:00。",
+        "B": "大约下午 4:30。",
+        "C": "大约下午 5:30。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’ve got a conference at 4 that should last about an hour and a half."
+      },
+      "reasonZh": "会议 4 点开始，要开一个半小时左右，男士又说会一结束就过来（right after that），4:00 + 1.5 小时 = 5:30 动身，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "4 点是会议开始的时间（a conference at 4），这时男士才刚进会场，还走不了。"
+        }
+      ]
+    },
+    "question:listening:2": {
+      "questionId": "question:listening:2",
+      "segmentId": "listening-text-2",
+      "stemTranslationZh": "说话人主要在谈论什么？",
+      "optionTranslationsZh": {
+        "A": "他们的爱好。",
+        "B": "他们的日程安排。",
+        "C": "他们的旅行计划。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Well, I’m busy with some reports during the day and dance classes at night."
+      },
+      "reasonZh": "女士说自己很忙，在为马拉松刻苦训练（training hard），男士说白天忙报告、晚上上舞蹈课，两人都在讲各自的时间怎么排，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "马拉松和舞蹈课听起来像爱好，但两人提它们是为了说明自己有多忙（Pretty busy），说的是时间安排。"
+        }
+      ]
+    },
+    "question:listening:3": {
+      "questionId": "question:listening:3",
+      "segmentId": "listening-text-3",
+      "stemTranslationZh": "男士建议做什么？",
+      "optionTranslationsZh": {
+        "A": "坐地铁。",
+        "B": "改签航班。",
+        "C": "换一条路线。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "You should take the subway."
+      },
+      "reasonZh": "男士直接建议女士坐地铁（take the subway），选项沿用，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "航班（a flight to catch）是女士要赶的那班飞机，男士没有劝她改签，而是让她换乘地铁去赶。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "男士说这个时段路上很堵（traffic … is heavy），所以干脆不建议坐车，并没有说换条路开。"
+        }
+      ]
+    },
+    "question:listening:4": {
+      "questionId": "question:listening:4",
+      "segmentId": "listening-text-4",
+      "stemTranslationZh": "女士的言外之意是什么？",
+      "optionTranslationsZh": {
+        "A": "她身体状况不佳。",
+        "B": "她不喜欢运动。",
+        "C": "她想试试体操。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I can’t even climb the stairs without having to stop and catch my breath."
+      },
+      "reasonZh": "女士说她连爬楼梯都得停下来喘口气（catch my breath），可见她体能很差、身体状况不好，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士只说自己体力跟不上，没有说她讨厌运动。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "体操（gymnastics）是男士提起的校队，女士用爬楼都喘来回应，是在说自己做不了，并没有想去试。"
+        }
+      ]
+    },
+    "question:listening:5": {
+      "questionId": "question:listening:5",
+      "segmentId": "listening-text-5",
+      "stemTranslationZh": "男士遇到了什么问题？",
+      "optionTranslationsZh": {
+        "A": "他错过了会议。",
+        "B": "他把报告忘在家里了。",
+        "C": "他不知道截止时间。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I didn’t know that."
+      },
+      "reasonZh": "女士说月度报告应在午饭前交（by lunch），男士本想明天交，听后说不知道这一点（didn’t know that），可见他不清楚截止时间，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "报告（report）确实还没交，但男士说的是打算明天再交（planning to hand it in tomorrow），不是把它忘在了家里。"
+        }
+      ]
+    },
+    "question:listening:6": {
+      "questionId": "question:listening:6",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "男士为什么选楼下的咖啡馆？",
+      "optionTranslationsZh": {
+        "A": "因为价格更低。",
+        "B": "因为味道更好。",
+        "C": "因为距离更近。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "The café downstairs has a special promotion, 20% off."
+      },
+      "reasonZh": "男士说楼下的咖啡馆在搞特别促销、打八折（20% off），选它图的是价格更低，选 A。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "楼下（downstairs）只是交代咖啡馆的位置，男士介绍它时给出的理由是正在打折。"
+        }
+      ]
+    },
+    "question:listening:7": {
+      "questionId": "question:listening:7",
+      "segmentId": "listening-text-6",
+      "stemTranslationZh": "女士要付多少钱？",
+      "optionTranslationsZh": {
+        "A": "12 美元。",
+        "B": "16 美元。",
+        "C": "20 美元。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "It’s the same price as the Americano."
+      },
+      "reasonZh": "女士说美式原价 10 美元，蛋糕和美式同价，合计 20 美元；男士说咖啡馆打八折（20% off），20 × 80% = 16 美元，选 B。",
+      "distractors": [
+        {
+          "label": "C",
+          "explanationZh": "20 美元是咖啡加蛋糕的原价合计，还没有打八折；录音里的 20 是折扣（20% off），不是要付的钱数。"
+        }
+      ]
+    },
+    "question:listening:8": {
+      "questionId": "question:listening:8",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "乔治为什么在这家店里？",
+      "optionTranslationsZh": {
+        "A": "为服装设计找灵感。",
+        "B": "为新办公室购买家具。",
+        "C": "和朋友一起卖桌椅。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "My friend and I are starting our own business, and I’m here to buy some office tables and chairs."
+      },
+      "reasonZh": "乔治说他和朋友在创业，来这里是买些办公桌椅（buy some office tables and chairs），也就是给新办公室添置家具，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "服装设计（design clothing）是他们新公司做的业务，不是他来这家店的目的。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "女士问他是不是在卖家具（selling furniture），乔治先回答了不是（No），他是来买桌椅的；朋友（friend）是和他一起创业的人。"
+        }
+      ]
+    },
+    "question:listening:9": {
+      "questionId": "question:listening:9",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "男士的上一份工作是什么？",
+      "optionTranslationsZh": {
+        "A": "市场推广员。",
+        "B": "服装设计师。",
+        "C": "汽车销售员。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "So you quit selling cars, right?"
+      },
+      "reasonZh": "女士问乔治是不是不卖车了（quit selling cars），乔治答“是的”（Yeah），说他不想一辈子干这个，可见他上一份工作是卖车，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "市场营销（marketing）是女士记得的乔治大学所学专业（majored in marketing），不是他做过的工作。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "服装设计是乔治现在和朋友创业要做的事，在这一行干了十多年的是他的朋友（my friend）。"
+        }
+      ]
+    },
+    "question:listening:10": {
+      "questionId": "question:listening:10",
+      "segmentId": "listening-text-7",
+      "stemTranslationZh": "女士想做什么？",
+      "optionTranslationsZh": {
+        "A": "创业。",
+        "B": "学习市场营销。",
+        "C": "写一本书。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "I’ve been wanting to write a book for a long time, but I just haven’t had the courage to start."
+      },
+      "reasonZh": "女士说她很久以来一直想写一本书（write a book），选项沿用，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "创业（starting our own business）是乔治正在做的事；女士嘴里的“开始”是说一直没有勇气动笔（haven’t had the courage to start）。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "市场营销（marketing）是女士提到的乔治大学所学专业，不是她自己想做的事。"
+        }
+      ]
+    },
+    "question:listening:11": {
+      "questionId": "question:listening:11",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "男士在阿姆斯特丹时做了什么？",
+      "optionTranslationsZh": {
+        "A": "买了礼物。",
+        "B": "预订了酒店。",
+        "C": "租了一辆车。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "While in Amsterdam, I phoned ahead to make a reservation at a hotel on Gother Street."
+      },
+      "reasonZh": "男士说在阿姆斯特丹时就提前打电话，在戈特街的一家酒店订了房（make a reservation at a hotel），就是预订酒店，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "在阿姆斯特丹买东西说的是女士，而且她说自己没买多少（didn’t buy that much）。"
+        }
+      ]
+    },
+    "question:listening:12": {
+      "questionId": "question:listening:12",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "女士希望怎样？",
+      "optionTranslationsZh": {
+        "A": "酒店靠近商店。",
+        "B": "房间便宜些。",
+        "C": "有一位城市导游。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "I hope it’s not too far from the shopping district."
+      },
+      "reasonZh": "女士希望酒店离购物区不太远（not too far from the shopping district），也就是酒店靠近商店，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "女士提到钱，是说自己还有余钱想在这里花（extra money to spend），不是想要便宜的房间。"
+        }
+      ]
+    },
+    "question:listening:13": {
+      "questionId": "question:listening:13",
+      "segmentId": "listening-text-8",
+      "stemTranslationZh": "中央花园是什么？",
+      "optionTranslationsZh": {
+        "A": "一座博物馆。",
+        "B": "一片购物区。",
+        "C": "一座游乐园。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "The Central Garden is famous around the world as an amusement park."
+      },
+      "reasonZh": "男士直接说中央花园是闻名世界的游乐园（amusement park），选项沿用，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "购物区（shopping district）是女士希望酒店靠近的地方；男士介绍中央花园时说的是游乐园。"
+        }
+      ]
+    },
+    "question:listening:14": {
+      "questionId": "question:listening:14",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "男士说这只金杯是做什么用的？",
+      "optionTranslationsZh": {
+        "A": "盛茶。",
+        "B": "喝酒。",
+        "C": "盛汤。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "It was mainly used for drinking wine, especially during toasts with people of higher status."
+      },
+      "reasonZh": "男士说金杯主要用来喝酒（drinking wine），选项沿用，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "喝茶（tea）是女士的猜测，男士先回答“大概不是”（Probably not），否定了这个说法。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "汤碗（soup bowl）是女士之前看到的另一件银器，不是这只金杯。"
+        }
+      ]
+    },
+    "question:listening:15": {
+      "questionId": "question:listening:15",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "这只金杯为什么如今更值钱？",
+      "optionTranslationsZh": {
+        "A": "它曾被富人使用。",
+        "B": "它已经变得极其稀少。",
+        "C": "它代表一种社会特权。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Well, only a few gold cups like this still exist in the world."
+      },
+      "reasonZh": "女士问金杯为什么如今更值钱，男士说像这样的金杯世上只剩几只（only a few … still exist），就是变得极其稀少，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "富人使用（used by the wealthy）是男士最初介绍金杯来历时说的，女士追问为什么现在更值钱，他给的理由是存世极少。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "身份象征（status symbol）说的是金杯当年在敬酒时的意义，不是它如今更值钱的原因。"
+        }
+      ]
+    },
+    "question:listening:16": {
+      "questionId": "question:listening:16",
+      "segmentId": "listening-text-9",
+      "stemTranslationZh": "说话人接下来打算做什么？",
+      "optionTranslationsZh": {
+        "A": "买一只金杯。",
+        "B": "给金杯拍照。",
+        "C": "看看其他展品。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "Come on, let’s go and see what else they have here."
+      },
+      "reasonZh": "女士最后提议去看看馆里还有什么（see what else they have here），就是去看其他展品，选 C。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "女士打算买的是一张印着金杯的明信片（buy a postcard of that gold cup），不是金杯本身。"
+        },
+        {
+          "label": "B",
+          "explanationZh": "女士想让吉姆给她拍照，男士说馆内禁止拍照（photography isn’t allowed），这件事没有做成。"
+        }
+      ]
+    },
+    "question:listening:17": {
+      "questionId": "question:listening:17",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "植物为什么会发出声音？",
+      "optionTranslationsZh": {
+        "A": "为了交流。",
+        "B": "为了加快生长。",
+        "C": "为了保护自己。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "“Plants interact with insects and other animals all the time, and many of these insects and animals use sounds for communication, so it would be very inconvenient for plants not to use sounds at all,” Lilach Hadany told BBC Science Focus."
+      },
+      "reasonZh": "哈达尼说，与植物打交道的昆虫和动物中有许多用声音交流（use sounds for communication），植物完全不用声音会很不便，把这两层合起来，植物发声是为了交流，选 A。"
+    },
+    "question:listening:18": {
+      "questionId": "question:listening:18",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "研究人员是怎样做这项实验的？",
+      "optionTranslationsZh": {
+        "A": "通过追踪植物的生长。",
+        "B": "通过测试植物对噪音的反应。",
+        "C": "通过以不同方式给植物施加压力。"
+      },
+      "officialAnswer": "C",
+      "evidence": {
+        "quote": "One group wasn’t watered for five days."
+      },
+      "reasonZh": "研究人员把植物分成三组，一组五天不浇水（wasn’t watered），一组剪掉茎（had the stems cut off），最后一组不动，就是用不同方式给植物施压，选 C。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "实验录的是植物自己发出的声音（recording plants’ sounds），研究人员没有拿噪音去测植物。"
+        }
+      ]
+    },
+    "question:listening:19": {
+      "questionId": "question:listening:19",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "第二组植物怎么了？",
+      "optionTranslationsZh": {
+        "A": "它们没有被浇水。",
+        "B": "它们的茎被剪掉了。",
+        "C": "它们没有被动过。"
+      },
+      "officialAnswer": "B",
+      "evidence": {
+        "quote": "Another group had the stems cut off and the last group remained untouched."
+      },
+      "reasonZh": "先说的一组是不浇水，接着说的另一组（Another group）被剪掉了茎（had the stems cut off），这就是第二组，选 B。",
+      "distractors": [
+        {
+          "label": "A",
+          "explanationZh": "不浇水（wasn’t watered）的是最先说到的第一组（One group）。"
+        },
+        {
+          "label": "C",
+          "explanationZh": "保持原样（remained untouched）的是最后一组（the last group）。"
+        }
+      ]
+    },
+    "question:listening:20": {
+      "questionId": "question:listening:20",
+      "segmentId": "listening-text-10",
+      "stemTranslationZh": "这款新软件可能帮助农民做什么？",
+      "optionTranslationsZh": {
+        "A": "监测作物健康状况。",
+        "B": "减少虫害。",
+        "C": "提供种植方法。"
+      },
+      "officialAnswer": "A",
+      "evidence": {
+        "quote": "It could be useful for farmers in monitoring the conditions of their crops."
+      },
+      "reasonZh": "女士说软件可以帮农民监测作物的状况（monitoring the conditions of their crops），选项把“状况”说成“健康状况”，选 A。",
+      "distractors": [
+        {
+          "label": "B",
+          "explanationZh": "昆虫（insects）出现在解释植物为何发声的那句话里，说的是植物和昆虫的互动，与软件的用途无关。"
+        }
+      ]
+    }
+  }
+}

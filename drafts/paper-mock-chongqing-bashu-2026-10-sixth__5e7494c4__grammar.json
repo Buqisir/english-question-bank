@@ -1,0 +1,1112 @@
+{
+  "schemaVersion": "grammar-fill-analysis-v2",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "grammar-fill-analysis-v2",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill": {
+      "overview": "本文介绍广西河池一座深 326 米天坑崖壁上的书店：它开业后不久成为地标，设计上让读者亲近自然；景区开发改善了棉花村的设施，吸引村民返乡开民宿，书店也迎来十万余名游客。",
+      "fullTranslationZh": "在广西壮族自治区河池市，一个深达 326 米的天坑崖壁上建有一家悬崖边书店，它以极富戏剧性的环境和与众不同的阅读体验引发了广泛关注。\n这家书店 5 月在棉花天坑景区内开业，此后不久便成了当地的地标。夜晚，灯光照亮了沿崖壁陈列的一万多本书，营造出许多人所说的“知识峡谷”。游客必须走下 1000 多级栈道台阶才能到达书店。\n景区运营负责人何志坚说，陡峭的喀斯特地形需要专门的锚固技术，因此施工难度很大。“这家书店一个相当独特的地方是，无论风雨多大，它都从来不会被淋湿。天坑就像一个天然的遮蔽所。”他说，“这一设计旨在让读者与周围的景观相连，而不是追求图书销量最大化。”\n这个项目助力重塑了当地的旅游经济。书店所在的棉花村曾经与世隔绝、饱受缺水之苦，自 2019 年当地政府开始开发景区以来，这里发生了明显的变化。得到改善的公共设施吸引村民返乡，开起了民宿和餐馆。\n迄今为止，这家书店已经迎来了 10 万多名游客，并成为一处网红打卡地。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "grammar-sentence-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+          "sourceText": "Quite __60__ unique feature of the bookstore is that no matter how heavy the wind and rain become, it never gets wet.",
+          "displayText": "Quite a unique feature of the bookstore is that no matter how heavy the wind and rain become, it never gets wet.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:60"
+          ],
+          "translationZh": "这家书店一个相当独特的地方是，无论风雨多大，它都从来不会被淋湿。",
+          "analysisZh": "主干是 Quite a unique feature of the bookstore is that …（书店一个相当独特的地方是……），系动词 is 后由 that 引导表语从句，交代这个特色的内容。表语从句里，no matter how heavy the wind and rain become 是让步状语从句（无论风雨多大），how 后紧跟形容词 heavy，主语是并列的 the wind and rain；从句的主干是 it never gets wet，it 指书店。",
+          "underlineRanges": [
+            {
+              "start": 40,
+              "end": 47,
+              "quote": "is that"
+            },
+            {
+              "start": 48,
+              "end": 67,
+              "quote": "no matter how heavy"
+            },
+            {
+              "start": 94,
+              "end": 111,
+              "quote": "it never gets wet"
+            }
+          ]
+        },
+        {
+          "sentenceId": "grammar-sentence-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+          "sourceText": "Once isolated and limited by water shortages, Mianhua village, where the bookstore __62__ (locate), has seen noticeable changes since authorities began developing the scenic area in 2019.",
+          "displayText": "Once isolated and limited by water shortages, Mianhua village, where the bookstore is located, has seen noticeable changes since authorities began developing the scenic area in 2019.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:62"
+          ],
+          "translationZh": "书店所在的棉花村曾经与世隔绝、饱受缺水之苦，自 2019 年当地政府开始开发景区以来，这里发生了明显的变化。",
+          "analysisZh": "主干是 Mianhua village has seen noticeable changes（棉花村发生了明显的变化）。句首 Once isolated and limited by water shortages 由两个并列的过去分词 isolated 和 limited 构成，作状语，逻辑主语就是棉花村，交代它过去的处境；两个逗号之间的 where the bookstore is located 是非限制性定语从句，修饰 Mianhua village；句末 since 引导时间状语从句，变化从 2019 年延续到现在，所以主句用现在完成时 has seen。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 44,
+              "quote": "Once isolated and limited by water shortages"
+            },
+            {
+              "start": 95,
+              "end": 103,
+              "quote": "has seen"
+            },
+            {
+              "start": 123,
+              "end": 146,
+              "quote": "since authorities began"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1"
+              ],
+              "start": 0,
+              "end": 66,
+              "quote": "在广西壮族自治区河池市，一个深达 326 米的天坑崖壁上建有一家悬崖边书店，它以极富戏剧性的环境和与众不同的阅读体验引发了广泛关注。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3"
+              ],
+              "start": 67,
+              "end": 160,
+              "quote": "这家书店 5 月在棉花天坑景区内开业，此后不久便成了当地的地标。夜晚，灯光照亮了沿崖壁陈列的一万多本书，营造出许多人所说的“知识峡谷”。游客必须走下 1000 多级栈道台阶才能到达书店。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6"
+              ],
+              "start": 161,
+              "end": 283,
+              "quote": "景区运营负责人何志坚说，陡峭的喀斯特地形需要专门的锚固技术，因此施工难度很大。“这家书店一个相当独特的地方是，无论风雨多大，它都从来不会被淋湿。天坑就像一个天然的遮蔽所。”他说，“这一设计旨在让读者与周围的景观相连，而不是追求图书销量最大化。”"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10"
+              ],
+              "start": 284,
+              "end": 380,
+              "quote": "这个项目助力重塑了当地的旅游经济。书店所在的棉花村曾经与世隔绝、饱受缺水之苦，自 2019 年当地政府开始开发景区以来，这里发生了明显的变化。得到改善的公共设施吸引村民返乡，开起了民宿和餐馆。"
+            },
+            {
+              "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13"
+              ],
+              "start": 381,
+              "end": 416,
+              "quote": "迄今为止，这家书店已经迎来了 10 万多名游客，并成为一处网红打卡地。"
+            }
+          ]
+        },
+        "completedSourceTexts": [
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1",
+            "text": "A cliffside (悬崖边) bookstore in the walls of a 326-meter-deep sinkhole in Hechi, Guangxi Zhuang autonomous region, is drawing widespread attention for its dramatic setting and unusual reading experience."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+            "text": "Shortly after its opening in May inside the Mianhua Tiankeng Scenic Area, the bookstore became a landmark. At night, lights illuminate (照亮) more than 10,000 books arranged along the cliff, creating what many call a “knowledge canyon”. Visitors must descend over 1,000 plank-road steps to reach it."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+            "text": "He Zhijian, operator of the scenic area, said construction was highly challenging due to the steep karst terrain (地形) that required specialized anchoring technology. “Quite a unique feature of the bookstore is that no matter how heavy the wind and rain become, it never gets wet. The sinkhole acts as a natural shelter,” he said. “The design aims to connect readers with the surrounding landscape rather than maximize book sales.”"
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+            "text": "The project has helped reshape the local tourism economy. Once isolated and limited by water shortages, Mianhua village, where the bookstore is located, has seen noticeable changes since authorities began developing the scenic area in 2019. Improved public facilities have encouraged villagers to return and open homestays and restaurants."
+          },
+          {
+            "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13",
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13",
+            "text": "To date, the bookstore has welcomed over 100,000 visitors and become a viral photo spot."
+          }
+        ],
+        "annotations": [
+          {
+            "annotationId": "ev:56",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:56"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1",
+                "start": 169,
+                "end": 176,
+                "quote": "setting"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1",
+                "start": 181,
+                "end": 207,
+                "quote": "unusual reading experience"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1",
+                "start": 46,
+                "end": 48,
+                "quote": "环境"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1",
+                "start": 49,
+                "end": 58,
+                "quote": "与众不同的阅读体验"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:57",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:57"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 0,
+                "end": 7,
+                "quote": "Shortly"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 15,
+                "end": 26,
+                "quote": "its opening"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 21,
+                "end": 23,
+                "quote": "不久"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 16,
+                "end": 18,
+                "quote": "开业"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:58",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:58"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 190,
+                "end": 198,
+                "quote": "creating"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 206,
+                "end": 236,
+                "quote": "many call a “knowledge canyon”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 52,
+                "end": 55,
+                "quote": "营造出"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 55,
+                "end": 67,
+                "quote": "许多人所说的“知识峡谷”"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:59",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:59"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 0,
+                "end": 10,
+                "quote": "He Zhijian"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 29,
+                "end": 47,
+                "quote": "of the scenic area"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 7,
+                "end": 10,
+                "quote": "何志坚"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 0,
+                "end": 2,
+                "quote": "景区"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:60",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:60"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 175,
+                "end": 180,
+                "quote": "Quite"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 188,
+                "end": 202,
+                "quote": "unique feature"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 46,
+                "end": 48,
+                "quote": "相当"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 48,
+                "end": 53,
+                "quote": "独特的地方"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:61",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:61"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 344,
+                "end": 359,
+                "quote": "The design aims"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 416,
+                "end": 436,
+                "quote": "rather than maximize"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 90,
+                "end": 96,
+                "quote": "这一设计旨在"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 108,
+                "end": 113,
+                "quote": "而不是追求"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:62",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:62"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 121,
+                "end": 140,
+                "quote": "where the bookstore"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 17,
+                "end": 22,
+                "quote": "书店所在的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:63",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:63"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 263,
+                "end": 280,
+                "quote": "public facilities"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 76,
+                "end": 80,
+                "quote": "公共设施"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:64",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:64"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 344,
+                "end": 359,
+                "quote": "and restaurants"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 92,
+                "end": 95,
+                "quote": "和餐馆"
+              }
+            ]
+          },
+          {
+            "annotationId": "ev:65",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:65"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13",
+                "start": 0,
+                "end": 7,
+                "quote": "To date"
+              },
+              {
+                "textId": "src:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13",
+                "start": 62,
+                "end": 72,
+                "quote": "and become"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13",
+                "start": 0,
+                "end": 4,
+                "quote": "迄今为止"
+              },
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13",
+                "start": 24,
+                "end": 27,
+                "quote": "并成为"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:56",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:56"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:56",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1",
+                "start": 154,
+                "end": 162,
+                "quote": "dramatic"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:1",
+                "start": 42,
+                "end": 46,
+                "quote": "戏剧性的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:57",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:57"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:57",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 8,
+                "end": 13,
+                "quote": "after"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 19,
+                "end": 21,
+                "quote": "此后"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:58",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:58"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:58",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 198,
+                "end": 202,
+                "quote": "what"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:3",
+                "start": 55,
+                "end": 61,
+                "quote": "许多人所说的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:59",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:59"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:59",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 12,
+                "end": 20,
+                "quote": "operator"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 2,
+                "end": 7,
+                "quote": "运营负责人"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:60",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:60"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:60",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 173,
+                "end": 174,
+                "quote": "a"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 44,
+                "end": 46,
+                "quote": "一个"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:61",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:61"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:61",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 347,
+                "end": 357,
+                "quote": "to connect"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 96,
+                "end": 107,
+                "quote": "让读者与周围的景观相连"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:62",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:62"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:62",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 141,
+                "end": 151,
+                "quote": "is located"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 19,
+                "end": 21,
+                "quote": "所在"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:63",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:63"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:63",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 241,
+                "end": 249,
+                "quote": "Improved"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 71,
+                "end": 76,
+                "quote": "得到改善的"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:64",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:64"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:64",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 313,
+                "end": 322,
+                "quote": "homestays"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 90,
+                "end": 92,
+                "quote": "民宿"
+              }
+            ]
+          },
+          {
+            "annotationId": "ins:65",
+            "kind": "answer-insertion",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:65"
+            ],
+            "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:65",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13",
+                "start": 23,
+                "end": 35,
+                "quote": "has welcomed"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:13",
+                "start": 9,
+                "end": 14,
+                "quote": "已经迎来了"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss:grammar-sentence-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:60"
+            ],
+            "selectedSentenceId": "grammar-sentence-1",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 167,
+                "end": 279,
+                "quote": "Quite a unique feature of the bookstore is that no matter how heavy the wind and rain become, it never gets wet."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:6",
+                "start": 40,
+                "end": 72,
+                "quote": "这家书店一个相当独特的地方是，无论风雨多大，它都从来不会被淋湿。"
+              }
+            ]
+          },
+          {
+            "annotationId": "ss:grammar-sentence-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:62"
+            ],
+            "selectedSentenceId": "grammar-sentence-2",
+            "sourceRanges": [
+              {
+                "textId": "done:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 58,
+                "end": 240,
+                "quote": "Once isolated and limited by water shortages, Mianhua village, where the bookstore is located, has seen noticeable changes since authorities began developing the scenic area in 2019."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "tr:group:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill",
+                "paragraphId": "tr:block:paper-mock-chongqing-bashu-2026-10-sixth:grammar-fill:10",
+                "start": 17,
+                "end": 71,
+                "quote": "书店所在的棉花村曾经与世隔绝、饱受缺水之苦，自 2019 年当地政府开始开发景区以来，这里发生了明显的变化。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blanks": {
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:56": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:56",
+      "blankNo": 56,
+      "blankType": "given",
+      "hint": "drama",
+      "facetKey": "grammar-fill.given.conversion.noun-to-adjective",
+      "answer": "dramatic",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-adjective",
+        "features": []
+      },
+      "reason": "空格修饰名词“环境”（setting），作定语，要用形容词；它与“不寻常的阅读体验”（unusual reading experience）并列，形容词对形容词。名词（drama）变为形容词（dramatic）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "setting",
+          "signalSide": "passage",
+          "relation": "空格修饰名词 setting，作定语需要形容词。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "unusual reading experience",
+          "signalSide": "passage",
+          "relation": "并列的另一项也是“形容词 + 名词”，印证空格用形容词。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:57": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:57",
+      "blankNo": 57,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.preposition",
+      "answer": "after",
+      "role": null,
+      "similarityProfile": {
+        "route": "contextual-relation",
+        "features": []
+      },
+      "reason": "空格要把名词短语“它的开业”（its opening）接进句子，作时间状语，交代书店何时成为地标。先开业、后成地标，“开业后不久”用介词（after），与前面的（Shortly）连用。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "its opening",
+          "signalSide": "passage",
+          "relation": "空格后是名词短语，需要介词把它接成时间状语。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "Shortly",
+          "signalSide": "passage",
+          "relation": "Shortly 修饰后面的介词短语，表示“……之后不久”。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:58": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:58",
+      "blankNo": 58,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+      "answer": "what",
+      "role": null,
+      "similarityProfile": {
+        "route": "what",
+        "features": [
+          "object-clause"
+        ]
+      },
+      "reason": "空格引导的从句作“营造出”（creating）的宾语。从句里“称作”（call … a “knowledge canyon”）缺了被称作的对象，前面又没有先行词，要用既引导从句、又在从句中作宾语的（what），意为“许多人称为‘知识峡谷’的景象”。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "creating",
+          "signalSide": "passage",
+          "relation": "空格引导的从句作 creating 的宾语。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "many call a “knowledge canyon”",
+          "signalSide": "passage",
+          "relation": "call sth sth 少了第一个宾语，由连接词在从句中充当。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:59": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:59",
+      "blankNo": 59,
+      "blankType": "given",
+      "hint": "operate",
+      "facetKey": "grammar-fill.given.conversion.verb-to-noun",
+      "answer": "operator",
+      "role": null,
+      "similarityProfile": {
+        "route": "derived-noun",
+        "features": []
+      },
+      "reason": "空格和“景区的”（of the scenic area）一起作“何志坚”（He Zhijian）的同位语，说明他的身份，需要表示人的名词。动词（operate）加后缀（-or）变为（operator），指景区的运营者。",
+      "evidence": [
+        {
+          "type": "antecedent",
+          "signalText": "He Zhijian",
+          "signalSide": "passage",
+          "relation": "空格所在短语说明何志坚的身份，要表示人的名词。"
+        },
+        {
+          "type": "collocation",
+          "signalText": "of the scenic area",
+          "signalSide": "passage",
+          "relation": "of 短语修饰前面的名词，说明他是哪里的运营者。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:60": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:60",
+      "blankNo": 60,
+      "blankType": "no-hint",
+      "hint": null,
+      "facetKey": "grammar-fill.no-hint.article",
+      "answer": "a",
+      "role": null,
+      "similarityProfile": {
+        "route": "indefinite-structural",
+        "features": [
+          "a-consonant-sound",
+          "spelling-sound-exception"
+        ]
+      },
+      "reason": "空格限定单数可数名词“特色”（feature），说的是书店相当独特的“一个”特色，要用不定冠词，并放在（Quite）之后（quite a + 形容词 + 名词）。“独特的”（unique）虽以元音字母（u）开头，读音却以辅音音素（/j/）开头，所以用（a）。",
+      "evidence": [
+        {
+          "type": "determiner",
+          "signalText": "Quite",
+          "signalSide": "passage",
+          "relation": "quite 放在不定冠词前，构成 quite a + 形容词 + 名词。"
+        },
+        {
+          "type": "modified-word",
+          "signalText": "unique feature",
+          "signalSide": "passage",
+          "relation": "单数可数名词 feature 前要冠词，unique 以辅音音素开头。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:61": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:61",
+      "blankNo": 61,
+      "blankType": "given",
+      "hint": "connect",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "to connect",
+      "role": "object",
+      "similarityProfile": {
+        "route": "object-verb-to-infinitive",
+        "features": []
+      },
+      "reason": "句子已有谓语“旨在”（aims），空格作它的宾语；“旨在”（aim）后接不定式，表示设计想做到的事，填（to connect）。后面与它并列的（maximize）就是“而不是”（rather than）后省去（to）的不定式，可作验证。",
+      "evidence": [
+        {
+          "type": "governing-word",
+          "signalText": "The design aims",
+          "signalSide": "passage",
+          "relation": "谓语 aims 后接不定式作宾语。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "rather than maximize",
+          "signalSide": "passage",
+          "relation": "rather than 后的 maximize 与空格并列，同为不定式。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:62": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:62",
+      "blankNo": 62,
+      "blankType": "given",
+      "hint": "locate",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "is located",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-stable-description",
+        "features": []
+      },
+      "reason": "空格作（where）引导的定语从句的谓语，主语是“书店”（the bookstore）。书店是被建在村里的，“位于”要用被动（be located）；说的是现在一直如此的事实，用一般现在时，主语单数，填（is located）。",
+      "evidence": [
+        {
+          "type": "subject",
+          "signalText": "where the bookstore",
+          "signalSide": "passage",
+          "relation": "定语从句的主语是单数的 the bookstore，谓语用 is。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "Mianhua village, where",
+          "signalSide": "passage",
+          "relation": "where 引导定语从句，修饰棉花村，从句缺谓语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:63": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:63",
+      "blankNo": 63,
+      "blankType": "given",
+      "hint": "improve",
+      "facetKey": "grammar-fill.given.verb.non-finite",
+      "answer": "Improved",
+      "role": "attributive",
+      "similarityProfile": {
+        "route": "attributive-participle",
+        "features": [
+          "preposed",
+          "passive-relation"
+        ]
+      },
+      "reason": "句子的谓语是（have encouraged），空格修饰名词“公共设施”（public facilities），作前置定语。设施是被改善的，用过去分词表被动，位于句首首字母大写，填（Improved）。",
+      "evidence": [
+        {
+          "type": "modified-word",
+          "signalText": "public facilities",
+          "signalSide": "passage",
+          "relation": "空格修饰 public facilities，设施与 improve 是被动关系。"
+        },
+        {
+          "type": "clause-frame",
+          "signalText": "have encouraged",
+          "signalSide": "passage",
+          "relation": "句子已有谓语 have encouraged，空格只能用非谓语。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:64": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:64",
+      "blankNo": 64,
+      "blankType": "given",
+      "hint": "homestay",
+      "facetKey": "grammar-fill.given.noun.number",
+      "answer": "homestays",
+      "role": null,
+      "similarityProfile": {
+        "route": "parallel-structure",
+        "features": []
+      },
+      "reason": "空格作“开办”（open）的宾语，与复数名词“餐馆”（restaurants）并列。民宿是可数名词，这里泛指返乡村民开的多家民宿，用复数（homestays）。",
+      "evidence": [
+        {
+          "type": "parallel",
+          "signalText": "and restaurants",
+          "signalSide": "passage",
+          "relation": "与复数名词 restaurants 并列，空格也用复数。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:65": {
+      "blankId": "blank:paper-mock-chongqing-bashu-2026-10-sixth:65",
+      "blankNo": 65,
+      "blankType": "given",
+      "hint": "welcome",
+      "facetKey": "grammar-fill.given.verb.finite",
+      "answer": "has welcomed",
+      "role": null,
+      "similarityProfile": {
+        "route": "present-perfect-explicit-marker",
+        "features": []
+      },
+      "reason": "空格作主语“书店”（the bookstore）的谓语。“迄今为止”（To date）表示从过去到现在累计的结果，用现在完成时；后面并列的（become）是与（has）共用的过去分词，可作验证。主语单数，填（has welcomed）。",
+      "evidence": [
+        {
+          "type": "time-marker",
+          "signalText": "To date",
+          "signalSide": "passage",
+          "relation": "To date 表示到现在为止，谓语用现在完成时。"
+        },
+        {
+          "type": "parallel",
+          "signalText": "and become",
+          "signalSide": "passage",
+          "relation": "并列谓语 become 与 has 共用，是过去分词。"
+        },
+        {
+          "type": "subject",
+          "signalText": "the bookstore",
+          "signalSide": "passage",
+          "relation": "主语是单数，助动词用 has。"
+        }
+      ]
+    }
+  }
+}

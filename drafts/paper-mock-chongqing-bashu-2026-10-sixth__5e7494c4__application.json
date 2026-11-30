@@ -1,0 +1,136 @@
+{
+  "taskType": "application",
+  "modelAnswer": "Good afternoon, listeners. This is Li Hua on Campus Highlights. Our school is holding a Creative Writing Contest, and I’d like to tell you how to join in.\n\nFirst, keep a few things in mind. Your entry can be a short story, a poem or a short play, but it must be in English and your own work. Keep it under 600 words, and each student may hand in only one piece.\n\nTo take part, write your name and class on your work and drop it into the red box outside the broadcasting room, Room 302. The deadline is 5 p.m. next Friday.\n\nThe best pieces will be read on this program next month, so pick up your pen and give it a try. Thanks for listening!",
+  "applicationAnalysis": {
+    "schemaVersion": "application-analysis-v4",
+    "taskCard": {
+      "basics": {
+        "form": "校广播站英语节目的广播稿，沿用题面给出的问候和自我介绍开头",
+        "personTense": "以节目负责人的第一人称向听众介绍，一般现在时为主，说评选和播出安排时用一般将来时",
+        "readerTone": "听众是全校同学，语气热情、口语化，句子短，让人一遍就能听清",
+        "goal": "让同学们清楚投稿要求和参赛办法，并愿意动笔参加创意写作大赛"
+      },
+      "taskRequires": [
+        "介绍投稿须知",
+        "说明参赛方式"
+      ],
+      "thisEssayChooses": "标准版把投稿须知落在体裁、英文原创、600 词以内、每人一篇四条上；参赛方式写成写上姓名班级，投进 302 室广播站门外的红色投稿箱，截止时间是下周五下午 5 点；结尾用优秀作品下个月在本节目播出鼓励大家参加。"
+    },
+    "standard": {
+      "essay": "Good afternoon, listeners. This is Li Hua on Campus Highlights. Our school is holding a Creative Writing Contest, and I’d like to tell you how to join in.\n\nFirst, keep a few things in mind. Your entry can be a short story, a poem or a short play, but it must be in English and your own work. Keep it under 600 words, and each student may hand in only one piece.\n\nTo take part, write your name and class on your work and drop it into the red box outside the broadcasting room, Room 302. The deadline is 5 p.m. next Friday.\n\nThe best pieces will be read on this program next month, so pick up your pen and give it a try. Thanks for listening!",
+      "pointMap": [
+        {
+          "point": "介绍投稿须知",
+          "quote": "Your entry can be a short story, a poem or a short play, but it must be in English and your own work."
+        },
+        {
+          "point": "说明参赛方式",
+          "quote": "To take part, write your name and class on your work and drop it into the red box outside the broadcasting room, Room 302."
+        }
+      ],
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "接在题面给定的问候后，一句话交代活动和本次广播要讲什么。",
+          "items": [
+            {
+              "quote": "Our school is holding a Creative Writing Contest",
+              "explain": "用现在进行时说比赛正在进行，和题面“正在举办”对上，听众马上知道这是眼下就能参加的事。"
+            },
+            {
+              "quote": "I’d like to tell you how to join in",
+              "explain": "先预告广播的内容是“怎么参加”，听众知道接下来该留意什么；广播稿听过就没了，提前给路标更重要。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "完成第一个要点：投稿须知，按体裁、语言与原创、篇幅、数量逐条说。",
+          "items": [
+            {
+              "quote": "First, keep a few things in mind.",
+              "explain": "用一句短提示把话题转到“须知”上，听众知道下面是要记住的规则；First 表示先讲规则，再讲怎么交稿。"
+            },
+            {
+              "quote": "it must be in English and your own work",
+              "explain": "用 must 说硬性要求，语气明确；英文节目办的比赛，要求英文写、自己原创，合情合理。"
+            },
+            {
+              "quote": "each student may hand in only one piece",
+              "explain": "用 may … only 说数量限制，比 can’t hand in two 更委婉；hand in 是学生交作业、交稿最常用的说法。"
+            }
+          ]
+        },
+        {
+          "paragraph": 3,
+          "role": "完成第二个要点：参赛方式，按写信息、交稿地点、截止时间的顺序说。",
+          "items": [
+            {
+              "quote": "write your name and class on your work and drop it into the red box",
+              "explain": "两个祈使动词 write 和 drop 按先后排开，听众照着做就能交稿；“红色投稿箱”加上门牌号，听一遍就找得到。"
+            },
+            {
+              "quote": "The deadline is 5 p.m. next Friday.",
+              "explain": "截止时间单独一句放在段尾，短句好记，听众最容易漏掉的信息不会淹没在长句里。"
+            }
+          ]
+        },
+        {
+          "paragraph": 4,
+          "role": "用评选结果吸引大家参加，然后礼貌结束广播。",
+          "items": [
+            {
+              "quote": "The best pieces will be read on this program next month",
+              "explain": "说清好作品的去向，给听众一个参加的理由，也和本节目自然挂钩。"
+            },
+            {
+              "quote": "so pick up your pen and give it a try",
+              "explain": "结尾落在“动笔试试”这个具体动作上，比空喊“机会难得”更能推动听众行动。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "keep a few things in mind",
+          "function": "广播或讲话里引出注意事项的口语说法，比 the rules are as follows 更像对听众说话。"
+        },
+        {
+          "expression": "drop it into the red box",
+          "function": "drop … into 说“把稿件投进箱子”，动作具体，替代笼统的 give your work to us。"
+        },
+        {
+          "expression": "give it a try",
+          "function": "鼓励对方尝试的常用短语，用在结尾号召同学参赛，轻松不说教。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Good afternoon, listeners. This is Li Hua on Campus Highlights. Have you ever had a story in your head that you couldn’t stop thinking about? Now is your chance to share it: our school’s Creative Writing Contest has begun.\n\nFirst, a few rules. You are free to write a short story, a poem or even a short play, as long as it is in English and entirely your own work. Keep it under 600 words. Each person can submit only one piece, so make it your best.\n\nEntering is simple. Put your name and class on your work, then drop it into the red box outside the broadcasting room, Room 302, or hand it to us at the station. Entries must reach us by 5 p.m. next Friday; late ones won’t be accepted.\n\nThe best pieces will be read aloud on this program next month. Don’t wait for the perfect idea. Start writing today! Thanks for listening!",
+      "pointMap": [
+        {
+          "point": "介绍投稿须知",
+          "quote": "You are free to write a short story, a poem or even a short play, as long as it is in English and entirely your own work."
+        },
+        {
+          "point": "说明参赛方式",
+          "quote": "Put your name and class on your work, then drop it into the red box outside the broadcasting room, Room 302, or hand it to us at the station."
+        }
+      ],
+      "beyondStandard": [
+        {
+          "quote": "Have you ever had a story in your head that you couldn’t stop thinking about?",
+          "explain": "开头用一个问题把听众拉进来，先让人想到自己心里的故事，再引出比赛，比直接报活动名更有广播味。"
+        },
+        {
+          "quote": "as long as it is in English and entirely your own work",
+          "explain": "as long as 把“可以随便写”和“必须英文原创”放进一句：先给自由，再划底线，语气比 must 更亲切。"
+        },
+        {
+          "quote": "late ones won’t be accepted",
+          "explain": "在截止时间后补一句后果，提醒更有分量；标准版只报了时间。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,830 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b": {
+      "overview": "文章介绍娜奥米·沙阿：她从理工背景转做投资，再亲手创办短篇有声浪漫喜剧公司 Meet Cute；公司紧跟潮流、填补零碎时间，后被福克斯收购并继续发展。",
+      "fullTranslationZh": "有声故事有一种历久弥新的沉浸感——娜奥米·沙阿深知这一点。24岁时，她创办了 Meet Cute，一家专做短篇有声浪漫喜剧的娱乐公司。公司已制作约250部作品，在各流媒体平台的下载量达860万次。\n沙阿说，从创立第一天起，Meet Cute 的使命就是“以文化变化的速度打造故事”。“如果社交媒体上有什么正在流行，我们就能把它融入故事。”沙阿说，行动迅速、在受众“所在之处”与他们相遇，让 Meet Cute 能够成为“话题的一部分”。\n沙阿在俄勒冈州波特兰长大，热爱创意写作，却被认定为“理工科孩子”。她主修机械工程。她想做更有创意、更贴近创业者的工作，于是加入了联合广场风投的投资团队。雇主希望提高胜算，但团队找不到一位提案令人信服的创业者。于是沙阿自己写了一份，为这样一家公司画出了蓝图。后来，联合广场投入了930万美元融资中的第一笔。\n虽然沙阿是浪漫喜剧迷，但她设想 Meet Cute 的吸引力不在于特定的体裁套路，而在于普遍的、令人愉快的、不给人设框框的逃离现实的感受。“浪漫喜剧代表希望、人与人的联结和爱，”沙阿说。但为什么采用这种简短、可听、轻松愉快的方式呢？沙阿认为，当你无法花几个小时盯着屏幕时，Meet Cute 能把娱乐“带进日常事务和零碎时间”。而且，没有具体画面，听众的想象力可以尽情驰骋。“每个人都坐在导演的位置上，”她说。\n今年早些时候，公司被福克斯娱乐收购，沙阿现任福克斯战略与运营高级副总裁。Meet Cute 如今可以利用福克斯旗下丰富的故事资源并把它们改编成音频，还拥有多个全球平台来发行作品。\n“这还没有结束，”沙阿说。“这是我非常自豪的一点：我打造了一样会一直延续下去的东西。”",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+          "sourceText": "While Shah is a rom-com fan, she envisions Meet Cute’s appeal lying not in specific genre(体裁) conventions, but in general feel-good, nonprescriptive escapism.",
+          "displayText": "While Shah is a rom-com fan, she envisions Meet Cute’s appeal lying not in specific genre(体裁) conventions, but in general feel-good, nonprescriptive escapism.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:26"
+          ],
+          "translationZh": "虽然沙阿是浪漫喜剧迷，但她设想 Meet Cute 的吸引力不在于特定的体裁套路，而在于普遍的、令人愉快的、不给人设框框的逃离现实的感受。",
+          "analysisZh": "While 引导让步状语从句（虽然她是浪漫喜剧迷）。主干是 she envisions + 宾语 Meet Cute’s appeal + 宾补 lying…，即 envision sth doing（设想某物处于某种状态）。lying 后用 not in A, but in B 对比两处：吸引力不在特定体裁套路，而在普遍的愉快、不设框框的逃离感；feel-good 和 nonprescriptive 并列修饰 escapism。",
+          "underlineRanges": [
+            {
+              "start": 29,
+              "end": 67,
+              "quote": "she envisions Meet Cute’s appeal lying"
+            },
+            {
+              "start": 68,
+              "end": 105,
+              "quote": "not in specific genre(体裁) conventions"
+            },
+            {
+              "start": 107,
+              "end": 157,
+              "quote": "but in general feel-good, nonprescriptive escapism"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+          "sourceText": "Wanting something more creative and founder-facing, she joined the investment team at Union Square Ventures.",
+          "displayText": "Wanting something more creative and founder-facing, she joined the investment team at Union Square Ventures.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:25"
+          ],
+          "translationZh": "她想做更有创意、更贴近创业者的工作，于是加入了联合广场风投的投资团队。",
+          "analysisZh": "主干是 she joined the investment team（她加入了投资团队），at Union Square Ventures 说明是哪家公司。句首 Wanting something more creative and founder-facing 是现在分词短语作原因状语，逻辑主语就是 she：因为想要更有创意、更贴近创业者的工作；creative 和 founder-facing 并列修饰 something。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 50,
+              "quote": "Wanting something more creative and founder-facing"
+            },
+            {
+              "start": 52,
+              "end": 82,
+              "quote": "she joined the investment team"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-b-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1"
+              ],
+              "start": 0,
+              "end": 98,
+              "quote": "有声故事有一种历久弥新的沉浸感——娜奥米·沙阿深知这一点。24岁时，她创办了 Meet Cute，一家专做短篇有声浪漫喜剧的娱乐公司。公司已制作约250部作品，在各流媒体平台的下载量达860万次。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4"
+              ],
+              "start": 99,
+              "end": 218,
+              "quote": "沙阿说，从创立第一天起，Meet Cute 的使命就是“以文化变化的速度打造故事”。“如果社交媒体上有什么正在流行，我们就能把它融入故事。”沙阿说，行动迅速、在受众“所在之处”与他们相遇，让 Meet Cute 能够成为“话题的一部分”。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7"
+              ],
+              "start": 219,
+              "end": 371,
+              "quote": "沙阿在俄勒冈州波特兰长大，热爱创意写作，却被认定为“理工科孩子”。她主修机械工程。她想做更有创意、更贴近创业者的工作，于是加入了联合广场风投的投资团队。雇主希望提高胜算，但团队找不到一位提案令人信服的创业者。于是沙阿自己写了一份，为这样一家公司画出了蓝图。后来，联合广场投入了930万美元融资中的第一笔。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12"
+              ],
+              "start": 372,
+              "end": 577,
+              "quote": "虽然沙阿是浪漫喜剧迷，但她设想 Meet Cute 的吸引力不在于特定的体裁套路，而在于普遍的、令人愉快的、不给人设框框的逃离现实的感受。“浪漫喜剧代表希望、人与人的联结和爱，”沙阿说。但为什么采用这种简短、可听、轻松愉快的方式呢？沙阿认为，当你无法花几个小时盯着屏幕时，Meet Cute 能把娱乐“带进日常事务和零碎时间”。而且，没有具体画面，听众的想象力可以尽情驰骋。“每个人都坐在导演的位置上，”她说。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:17"
+              ],
+              "start": 578,
+              "end": 667,
+              "quote": "今年早些时候，公司被福克斯娱乐收购，沙阿现任福克斯战略与运营高级副总裁。Meet Cute 如今可以利用福克斯旗下丰富的故事资源并把它们改编成音频，还拥有多个全球平台来发行作品。"
+            },
+            {
+              "paragraphId": "zh-reading-b-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:20"
+              ],
+              "start": 668,
+              "end": 711,
+              "quote": "“这还没有结束，”沙阿说。“这是我非常自豪的一点：我打造了一样会一直延续下去的东西。”"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-b-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:26"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+                "start": 0,
+                "end": 158,
+                "quote": "While Shah is a rom-com fan, she envisions Meet Cute’s appeal lying not in specific genre(体裁) conventions, but in general feel-good, nonprescriptive escapism."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 0,
+                "end": 69,
+                "quote": "虽然沙阿是浪漫喜剧迷，但她设想 Meet Cute 的吸引力不在于特定的体裁套路，而在于普遍的、令人愉快的、不给人设框框的逃离现实的感受。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-b-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:25"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+                "start": 133,
+                "end": 241,
+                "quote": "Wanting something more creative and founder-facing, she joined the investment team at Union Square Ventures."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 41,
+                "end": 76,
+                "quote": "她想做更有创意、更贴近创业者的工作，于是加入了联合广场风投的投资团队。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-q24",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:24"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4",
+                "start": 39,
+                "end": 79,
+                "quote": "to build stories at the speed of culture"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4",
+                "start": 194,
+                "end": 231,
+                "quote": "meeting audiences “where they’re at,”"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 28,
+                "end": 40,
+                "quote": "以文化变化的速度打造故事"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p2",
+                "start": 79,
+                "end": 93,
+                "quote": "在受众“所在之处”与他们相遇"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-q25",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:25"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+                "start": 94,
+                "end": 132,
+                "quote": "She majored in mechanical engineering."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+                "start": 185,
+                "end": 215,
+                "quote": "she joined the investment team"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1",
+                "start": 98,
+                "end": 149,
+                "quote": "she established Meet Cute, an entertainment company"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 33,
+                "end": 41,
+                "quote": "她主修机械工程。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p3",
+                "start": 61,
+                "end": 75,
+                "quote": "加入了联合广场风投的投资团队"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p1",
+                "start": 34,
+                "end": 66,
+                "quote": "她创办了 Meet Cute，一家专做短篇有声浪漫喜剧的娱乐公司"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-q26",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:26"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+                "start": 315,
+                "end": 370,
+                "quote": "entertainment into day-to-day tasks and pockets of time"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 147,
+                "end": 163,
+                "quote": "把娱乐“带进日常事务和零碎时间”"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-b-q27",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:27"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1",
+                "start": 91,
+                "end": 201,
+                "quote": "At 24, she established Meet Cute, an entertainment company specializing in short-form audio romantic comedies."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+                "start": 0,
+                "end": 27,
+                "quote": "While Shah is a rom-com fan"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:20",
+                "start": 71,
+                "end": 119,
+                "quote": "I’ve built something that’s going to keep going."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p1",
+                "start": 29,
+                "end": 67,
+                "quote": "24岁时，她创办了 Meet Cute，一家专做短篇有声浪漫喜剧的娱乐公司。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p4",
+                "start": 0,
+                "end": 10,
+                "quote": "虽然沙阿是浪漫喜剧迷"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+                "paragraphId": "zh-reading-b-p6",
+                "start": 25,
+                "end": 42,
+                "quote": "我打造了一样会一直延续下去的东西。"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章以人物经历为线：先介绍沙阿创办的 Meet Cute，再讲公司紧跟潮流的使命、她从理工到投资再到创业的经历和产品定位，最后写公司被收购后的发展和她的自豪。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1",
+            "summary": "沙阿24岁创办专做短篇有声浪漫喜剧的 Meet Cute，作品约250部、下载量860万次。",
+            "function": "引出人物和公司"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4",
+            "summary": "公司的使命是紧跟文化潮流，把社交媒体热点编进故事，成为话题的一部分。",
+            "function": "说明内容定位"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+            "summary": "沙阿被视为理工科孩子、学机械工程，后转做风投，自己写方案创业并获得融资。",
+            "function": "回顾她的创业经历"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+            "summary": "Meet Cute 的魅力在于轻松愉快、不设框框，可填补零碎时间，还让听众自由想象。",
+            "function": "解释产品的吸引力"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:17",
+            "summary": "公司被福克斯收购，可改编福克斯的故事并借全球平台发行。",
+            "function": "交代公司的新发展"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:20",
+            "summary": "沙阿自豪于打造了能持续下去的事业。",
+            "function": "以人物感言收尾"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:24": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "根据公司的使命和做法，概括 Meet Cute 想做什么样的内容。",
+      "stemTranslationZh": "Meet Cute 力求制作什么样的内容？",
+      "locateBy": "stem",
+      "locateFindZh": "往后两句看她怎么解释",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "冗长而厚重。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAttitude",
+            "sourceQuote": "But why this approach – brief, audible, and upbeat?",
+            "sourceHighlight": "brief, audible, and upbeat",
+            "optionText": "Long and weighty.",
+            "optionHighlight": "Long and weighty",
+            "explanation": "公司做的是短篇（short-form）作品，[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12|But why this approach]]也说内容简短、轻松（brief… upbeat），与“冗长厚重”正相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+              "quote": "But why this approach – brief, audible, and upbeat?",
+              "anchor": "简短轻松"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "经典而正式。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "There’s something timelessly immersive about audio storytelling – and Naomi Shah knows it.",
+            "sourceEntity": "audio storytelling",
+            "optionText": "Classic and formal.",
+            "optionEntity": "Classic",
+            "explanation": "“历久弥新”（timelessly）说的是有声讲故事这种形式；Meet Cute 的内容紧追潮流，也不拘泥体裁套路，谈不上经典、正式。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1",
+              "quote": "There’s something timelessly immersive about audio storytelling – and Naomi Shah knows it.",
+              "anchor": "有声故事"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "准确而精选。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Accurate and select.",
+            "explanation": "原文强调的是快（Moving quickly）和紧跟热点，没提内容要追求准确、精挑细选。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "紧跟时事且贴近受众。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4",
+              "quote": "From day one, Meet Cute’s mission was “to build stories at the speed of culture,” Shah says.",
+              "anchor": "使命"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4",
+              "quote": "“If something is trending on socials, we’re able to incorporate it into a story.”",
+              "anchor": "融入热点"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4",
+              "quote": "Moving quickly and meeting audiences “where they’re at,” Shah says, enables Meet Cute to be “part of the conversation.”",
+              "anchor": "贴近受众"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "seek to produce",
+          "sourceRole": "stem",
+          "targetText": "From day one, Meet Cute’s mission was “to build stories at the speed of culture,” Shah says.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4",
+          "relationType": "locationCue",
+          "targetCue": "mission",
+          "sourceZh": "力求制作",
+          "targetCueZh": "使命",
+          "answerText": "to build stories at the speed of culture",
+          "note": "题干 seek to produce 对应原文 mission。"
+        },
+        {
+          "sourceText": "Timely and relatable",
+          "sourceRole": "correctOption",
+          "targetText": "Moving quickly and meeting audiences “where they’re at,” Shah says, enables Meet Cute to be “part of the conversation.”",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4",
+          "relationType": "paraphrase",
+          "note": "选项有两层意思。“紧跟时事”（Timely）落在[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4|If something is trending on socials]]：网上一流行就编进故事，即以文化变化的速度出作品；“贴近受众”（relatable）落在[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4|meeting audiences]]：在听众所在之处与他们相遇，成为“话题的一部分”（part of the conversation）。选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:25": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "把沙阿的求学、工作和创业经历合起来，概括她的职业道路。",
+      "stemTranslationZh": "下列哪项最能描述沙阿的职业道路？",
+      "locateBy": "options",
+      "locateFindZh": "逐项对照她的专业、工作和创业经历",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "一条预设好的轨道。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "Wanting something more creative and founder-facing, she joined the investment team at Union Square Ventures.",
+            "sourceHighlight": "Wanting something more creative",
+            "optionText": "A preset track.",
+            "optionHighlight": "preset",
+            "explanation": "她被认定为“理工科孩子”（STEM kid），看似路已定好，但她没沿着工程走下去，而是为求更有创意（more creative）转去投资、再去创业。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+              "quote": "Wanting something more creative and founder-facing, she joined the investment team at Union Square Ventures.",
+              "anchor": "转做投资"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "一段艰难的攀登。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "A tough climb.",
+            "explanation": "原文没写她吃了多少苦：24 岁就创业，拿到 930 万美元融资，后来公司被福克斯收购，看不出“艰难攀登”。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一次跨领域的跳跃。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+              "quote": "She majored in mechanical engineering.",
+              "anchor": "学机械工程"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+              "quote": "Wanting something more creative and founder-facing, she joined the investment team at Union Square Ventures.",
+              "anchor": "转做投资"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1",
+              "quote": "At 24, she established Meet Cute, an entertainment company specializing in short-form audio romantic comedies.",
+              "anchor": "创办娱乐公司"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "一个待在舒适区的选择。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "oppositeAction",
+            "sourceQuote": "So Shah wrote one herself, drawing up the blueprints for such a company.",
+            "sourceHighlight": "wrote one herself",
+            "optionText": "A comfort-zone choice.",
+            "optionHighlight": "comfort-zone",
+            "explanation": "团队找不到靠谱的创业者，她就自己写方案（wrote one herself）、自己创业，这是主动走出熟悉的领域，不是待在舒适区。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+              "quote": "So Shah wrote one herself, drawing up the blueprints for such a company.",
+              "anchor": "自己写方案"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "A cross-field leap",
+          "sourceRole": "correctOption",
+          "targetText": "She majored in mechanical engineering.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+          "relationType": "paraphrase",
+          "note": "选项的“跨领域跳跃”是把几段经历合起来概括：先在[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7|She majored in mechanical engineering]]学机械工程，接着为求更有创意转做风投（the investment team），后来又在[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1|At 24, she established Meet Cute]]创办有声娱乐公司（an entertainment company）。工程、投资、娱乐三个行当一路跨过来，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:26": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "multiple",
+        "technique": null
+      },
+      "questionFocus": "从沙阿对产品的解释中找出她看重的优点。",
+      "stemTranslationZh": "沙阿强调 Meet Cute 的哪一个可取之处？",
+      "locateBy": "options",
+      "locateFindZh": "四项都回 [[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12]] 对照 Shah 的原话",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它能嵌入零碎的时间段。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+              "quote": "According to Shah, Meet Cute “[brings] entertainment into day-to-day tasks and pockets of time” when you can’t dedicate hours to a screen.",
+              "anchor": "零碎时间"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它恪守浪漫喜剧的套路。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "While Shah is a rom-com fan, she envisions Meet Cute’s appeal lying not in specific genre(体裁) conventions, but in general feel-good, nonprescriptive escapism.",
+            "sourceHighlight": "not in specific genre(体裁) conventions",
+            "optionText": "It sticks to rom-com conventions.",
+            "optionHighlight": "sticks to rom-com conventions",
+            "explanation": "沙阿虽是浪漫喜剧迷，却明说吸引力不在特定体裁套路（not in specific genre… conventions），选项把 not 拿掉，成了恪守套路。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+              "quote": "While Shah is a rom-com fan, she envisions Meet Cute’s appeal lying not in specific genre(体裁) conventions, but in general feel-good, nonprescriptive escapism.",
+              "anchor": "不在套路"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它扶持独立导演。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "director’s",
+            "optionText": "directors",
+            "matchType": "wordFamily",
+            "relationNote": "选项借 director’s seat 里的“导演”：那是说没有画面，每个听众都在脑中自己“导戏”，不是扶持独立导演。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+              "quote": "“Every single person is in the director’s seat,” she says.",
+              "anchor": "导演的位置"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它提供分步指导。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "While Shah is a rom-com fan, she envisions Meet Cute’s appeal lying not in specific genre(体裁) conventions, but in general feel-good, nonprescriptive escapism.",
+            "sourceHighlight": "nonprescriptive escapism",
+            "optionText": "It provides step-by-step instructions.",
+            "optionHighlight": "step-by-step instructions",
+            "explanation": "原文说吸引力在于不设框框的放松（nonprescriptive escapism），也就是不给人规定该怎么做，和“提供分步指导”正相反。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+              "quote": "While Shah is a rom-com fan, she envisions Meet Cute’s appeal lying not in specific genre(体裁) conventions, but in general feel-good, nonprescriptive escapism.",
+              "anchor": "不设框框"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "fits into small time windows",
+          "sourceRole": "correctOption",
+          "targetText": "According to Shah, Meet Cute “[brings] entertainment into day-to-day tasks and pockets of time” when you can’t dedicate hours to a screen.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+          "relationType": "paraphrase",
+          "note": "选项的“零碎的时间段”（small time windows）就是原文的“零碎时间”（pockets of time）：没空花几个小时看屏幕时，做日常杂事也能顺带听，所以说它能嵌进零碎时间，选 A。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:27": {
+      "skill": {
+        "primary": "title"
+      },
+      "similarityProfile": {
+        "family": "main-idea",
+        "subtype": "best-title",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "概括全文围绕沙阿和她的公司写了什么，选出最贴切的标题。",
+      "stemTranslationZh": "哪一项适合作本文的标题？",
+      "locateBy": "passage",
+      "locateFindZh": "从 [[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1]] 看 Shah 做的是什么生意，再看后文公司怎样起步、融资、被收购",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "有声故事的兴起",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "audio storytelling",
+            "optionText": "Audio Storytelling",
+            "matchType": "exact",
+            "relationNote": "选项照搬[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1|There’s something timelessly immersive]]里的 audio storytelling（有声讲故事），但全文写的是沙阿和她的一家公司，没讲整个有声故事行业怎样兴起。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1",
+              "quote": "There’s something timelessly immersive about audio storytelling – and Naomi Shah knows it.",
+              "anchor": "有声故事"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "把生意和乐趣融为一体",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1",
+              "quote": "At 24, she established Meet Cute, an entertainment company specializing in short-form audio romantic comedies.",
+              "anchor": "创办娱乐公司"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+              "quote": "While Shah is a rom-com fan, she envisions Meet Cute’s appeal lying not in specific genre(体裁) conventions, but in general feel-good, nonprescriptive escapism.",
+              "anchor": "浪漫喜剧迷"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:20",
+              "quote": "I’ve built something that’s going to keep going.",
+              "anchor": "事业延续"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "一个理工科孩子的文学之旅",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "STEM kid",
+            "optionText": "STEM Kid",
+            "matchType": "exact",
+            "relationNote": "“理工科孩子”（STEM kid）只是[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7|Growing up in Portland]]交代的出身，她后来走的是投资和创业，不是文学创作之路。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:7",
+              "quote": "Growing up in Portland, Ore., Shah loved creative writing but was identified as a “STEM kid.”",
+              "anchor": "理工科孩子"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "我们为何喜爱浪漫喜剧",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "scopeShift",
+            "subtype": "understatement",
+            "sourceQuote": "“Rom-coms stand for hope, human connection and love,” says Shah.",
+            "sourceHighlight": "hope, human connection and love",
+            "optionText": "Why We Love Romantic Comedies",
+            "optionHighlight": "Love Romantic Comedies",
+            "explanation": "浪漫喜剧为什么动人只在[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12|Rom-coms stand for hope]]一句带过，全文主线是沙阿怎样创业、经营公司。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:12",
+              "quote": "“Rom-coms stand for hope, human connection and love,” says Shah.",
+              "anchor": "浪漫喜剧的意义"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "Mixing Business with Pleasure",
+          "sourceRole": "correctOption",
+          "targetText": "At 24, she established Meet Cute, an entertainment company specializing in short-form audio romantic comedies.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:1",
+          "relationType": "paraphrase",
+          "note": "全文都在写沙阿把自己喜欢的东西做成了生意：她爱创意写作、是浪漫喜剧迷，于是创办专做有声浪漫喜剧的公司，写方案拉到融资，被福克斯收购后公司还在发展，她也为此自豪。标题里的 Pleasure 是她喜爱的娱乐内容，Business 是公司经营，“把生意和乐趣融为一体”正好把这几部分都包进去，选 B。"
+        }
+      ]
+    }
+  }
+}

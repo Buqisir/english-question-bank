@@ -1,0 +1,786 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c"
+  ],
+  "meta": {
+    "generatedBy": "external-ai",
+    "promptVersion": "reading-choice-analysis-v1",
+    "reviewStatus": "reviewed"
+  },
+  "groups": {
+    "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c": {
+      "overview": "文章介绍一项新研究：研究者让狗在家中通过“拉”“扔”游戏学会按用途给玩具分类，狗还能把分类用到没见过的新玩具上；这是首个在自然环境中、只靠社交提示完成的此类研究。",
+      "fullTranslationZh": "“你那个吱吱响的球在哪儿？把你的熊猫玩偶拿过来！”狗学会自己最喜欢的玩具的名字并不稀奇。但研究人员最新报告称，有些狗能根据玩具在游戏中的用法给玩具分类。它们甚至能根据一个新玩具的用法，判断它该归入哪一类。而且这一切不需要任何言语或肢体提示。\n由罗兰大学的克劳迪娅·富加扎带领的团队招募了11只狗及其主人参与这项新研究。每只狗都在家中接受研究。首先，主人和狗玩游戏：要么是“拉”（拔河），要么是“扔”（捡回）。每次游戏中，主人都反复大声说出类别名称。玩具被随机分到某一类。换句话说，玩具的外形特征并不决定它会被怎样使用。游戏一直进行到狗把每个玩具都和“拉”或“扔”联系起来为止。\n接着，主人和狗用狗以前没见过的玩具玩同样的拉或扔的游戏。这一次，主人没有大声说出活动名称。\n然后，主人让狗从一堆玩具中“给我拿一个拉的”或“给我拿一个扔的”。这检验的是狗是否会根据自己和那个玩具玩耍的方式来运用这些类别标签。这些狗大多数时候都能选对新玩具。\n以往按用途给事物分类的动物研究都依赖实验室环境和正式训练。“这是第一项在动物的自然环境中探索这种认知能力、同时确保狗只得到社交提示的研究，”富加扎说。\n富加扎说，这项新研究并不能表明所有狗都具备这种按功能贴标签的能力。“但是，”她补充说，“我也不排除这种可能。”接下来，研究人员可能会想探究这些狗还能学会哪些其他心理类别，以及这些能力背后有怎样的大脑活动。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c-1",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+          "sourceText": "This is the first study exploring this cognitive skill in animals in their natural environment while making sure the dogs got only social cues (提示)",
+          "displayText": "This is the first study exploring this cognitive skill in animals in their natural environment while making sure the dogs got only social cues (提示)",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:30"
+          ],
+          "translationZh": "这是第一项在动物的自然环境中探索这种认知能力、同时确保狗只得到社交提示的研究。",
+          "analysisZh": "引号里的主干是 This is the first study。exploring this cognitive skill in animals 是现在分词短语作后置定语，修饰 study（探索这种认知能力的研究），in their natural environment 交代在哪里做；while making sure the dogs got only social cues 说研究同时做到的另一点，make sure 后接省略了 that 的宾语从句。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 23,
+              "quote": "This is the first study"
+            },
+            {
+              "start": 24,
+              "end": 54,
+              "quote": "exploring this cognitive skill"
+            },
+            {
+              "start": 95,
+              "end": 112,
+              "quote": "while making sure"
+            }
+          ]
+        },
+        {
+          "sentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c-2",
+          "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:17",
+          "sourceText": "Next, researchers may want to explore what other mental categories these dogs can learn, and what brain activities underlie these abilities.",
+          "displayText": "Next, researchers may want to explore what other mental categories these dogs can learn, and what brain activities underlie these abilities.",
+          "relatedQuestionIds": [
+            "question:paper-mock-chongqing-bashu-2026-10-sixth:31"
+          ],
+          "translationZh": "接下来，研究人员可能会想探究这些狗还能学会哪些其他心理类别，以及这些能力背后有怎样的大脑活动。",
+          "analysisZh": "主干是 researchers may want to explore（研究人员可能想探究）。explore 后接两个由 and 连接的并列 what 宾语从句：一个问这些狗还能学会哪些其他心理类别，一个问是什么大脑活动支撑这些能力；underlie 意为“构成……的基础”。",
+          "underlineRanges": [
+            {
+              "start": 6,
+              "end": 37,
+              "quote": "researchers may want to explore"
+            },
+            {
+              "start": 38,
+              "end": 87,
+              "quote": "what other mental categories these dogs can learn"
+            },
+            {
+              "start": 93,
+              "end": 139,
+              "quote": "what brain activities underlie these abilities"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "zh-reading-c-p1",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:1"
+              ],
+              "start": 0,
+              "end": 120,
+              "quote": "“你那个吱吱响的球在哪儿？把你的熊猫玩偶拿过来！”狗学会自己最喜欢的玩具的名字并不稀奇。但研究人员最新报告称，有些狗能根据玩具在游戏中的用法给玩具分类。它们甚至能根据一个新玩具的用法，判断它该归入哪一类。而且这一切不需要任何言语或肢体提示。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p2",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:5"
+              ],
+              "start": 121,
+              "end": 288,
+              "quote": "由罗兰大学的克劳迪娅·富加扎带领的团队招募了11只狗及其主人参与这项新研究。每只狗都在家中接受研究。首先，主人和狗玩游戏：要么是“拉”（拔河），要么是“扔”（捡回）。每次游戏中，主人都反复大声说出类别名称。玩具被随机分到某一类。换句话说，玩具的外形特征并不决定它会被怎样使用。游戏一直进行到狗把每个玩具都和“拉”或“扔”联系起来为止。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p3",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:10"
+              ],
+              "start": 289,
+              "end": 334,
+              "quote": "接着，主人和狗用狗以前没见过的玩具玩同样的拉或扔的游戏。这一次，主人没有大声说出活动名称。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p4",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:12"
+              ],
+              "start": 335,
+              "end": 417,
+              "quote": "然后，主人让狗从一堆玩具中“给我拿一个拉的”或“给我拿一个扔的”。这检验的是狗是否会根据自己和那个玩具玩耍的方式来运用这些类别标签。这些狗大多数时候都能选对新玩具。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p5",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14"
+              ],
+              "start": 418,
+              "end": 493,
+              "quote": "以往按用途给事物分类的动物研究都依赖实验室环境和正式训练。“这是第一项在动物的自然环境中探索这种认知能力、同时确保狗只得到社交提示的研究，”富加扎说。"
+            },
+            {
+              "paragraphId": "zh-reading-c-p6",
+              "sourceParagraphIds": [
+                "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:17"
+              ],
+              "start": 494,
+              "end": 596,
+              "quote": "富加扎说，这项新研究并不能表明所有狗都具备这种按功能贴标签的能力。“但是，”她补充说，“我也不排除这种可能。”接下来，研究人员可能会想探究这些狗还能学会哪些其他心理类别，以及这些能力背后有怎样的大脑活动。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "structure-reading-c-1",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:30"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c-1",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+                "start": 106,
+                "end": 253,
+                "quote": "This is the first study exploring this cognitive skill in animals in their natural environment while making sure the dogs got only social cues (提示)"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "zh-reading-c-p5",
+                "start": 30,
+                "end": 68,
+                "quote": "这是第一项在动物的自然环境中探索这种认知能力、同时确保狗只得到社交提示的研究"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure-reading-c-2",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:31"
+            ],
+            "selectedSentenceId": "sentence-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c-2",
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:17",
+                "start": 135,
+                "end": 275,
+                "quote": "Next, researchers may want to explore what other mental categories these dogs can learn, and what brain activities underlie these abilities."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "zh-reading-c-p6",
+                "start": 55,
+                "end": 102,
+                "quote": "接下来，研究人员可能会想探究这些狗还能学会哪些其他心理类别，以及这些能力背后有怎样的大脑活动。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-q28",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:28"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:5",
+                "start": 317,
+                "end": 360,
+                "quote": "Toys were assigned to a category at random."
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:5",
+                "start": 406,
+                "end": 442,
+                "quote": "did not dictate how it would be used"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 103,
+                "end": 114,
+                "quote": "玩具被随机分到某一类。"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "zh-reading-c-p2",
+                "start": 126,
+                "end": 137,
+                "quote": "并不决定它会被怎样使用"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-q29",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:29"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:12",
+                "start": 115,
+                "end": 167,
+                "quote": "applied the labels based on their play with that toy"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:10",
+                "start": 62,
+                "end": 95,
+                "quote": "toys the dogs had not seen before"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "zh-reading-c-p4",
+                "start": 42,
+                "end": 65,
+                "quote": "根据自己和那个玩具玩耍的方式来运用这些类别标签"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "zh-reading-c-p3",
+                "start": 7,
+                "end": 17,
+                "quote": "用狗以前没见过的玩具"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-q30",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:30"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+                "start": 61,
+                "end": 83,
+                "quote": "relied on lab settings"
+              },
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+                "start": 172,
+                "end": 200,
+                "quote": "in their natural environment"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "zh-reading-c-p5",
+                "start": 16,
+                "end": 23,
+                "quote": "依赖实验室环境"
+              },
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "zh-reading-c-p5",
+                "start": 35,
+                "end": 44,
+                "quote": "在动物的自然环境中"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence-reading-c-q31",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-mock-chongqing-bashu-2026-10-sixth:31"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:17",
+                "start": 173,
+                "end": 222,
+                "quote": "what other mental categories these dogs can learn"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation-group:paper-mock-chongqing-bashu-2026-10-sixth:reading-c",
+                "paragraphId": "zh-reading-c-p6",
+                "start": 69,
+                "end": 84,
+                "quote": "这些狗还能学会哪些其他心理类别"
+              }
+            ]
+          }
+        ]
+      },
+      "discourseStructure": {
+        "summary": "文章按“发现—实验—对比—展望”展开：先报道狗能按用途给玩具分类，再分步介绍实验，然后与以往研究对比突出新意，最后说明结论的边界和下一步研究。",
+        "paragraphs": [
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:1",
+            "summary": "狗不仅能记住玩具名字，还能按玩法给玩具分类，并给新玩具归类。",
+            "function": "引出研究发现"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:5",
+            "summary": "团队在家中让主人与11只狗玩“拉”“扔”游戏，玩具随机分类，直到狗把玩具与类别联系起来。",
+            "function": "介绍实验第一步：学习分类"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:10",
+            "summary": "主人用狗没见过的玩具玩同样的游戏，但不再说出类别名。",
+            "function": "介绍实验第二步：接触新玩具"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:12",
+            "summary": "主人让狗从玩具堆里按类别取玩具，检验狗能否运用标签，结果多数选对。",
+            "function": "介绍检验方式和结果"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+            "summary": "以往研究靠实验室和正式训练，这项研究首次在自然环境中、只靠社交提示进行。",
+            "function": "对比以往研究，突出新意"
+          },
+          {
+            "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:17",
+            "summary": "研究不能证明所有狗都有此能力，下一步可探究其他心理类别和背后的大脑活动。",
+            "function": "说明局限并展望后续研究"
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:28": {
+      "skill": {
+        "primary": "wordMeaning"
+      },
+      "similarityProfile": {
+        "family": "word-meaning",
+        "subtype": "word",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据前一句“随机分类”的语境推断 dictate 在句中的意思。",
+      "stemTranslationZh": "第2段中画线词 dictate 最可能是什么意思？",
+      "locateBy": "stem",
+      "locateFindZh": "往前一句看玩具怎么分类",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "隐藏。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Hide.",
+            "explanation": "放进去成了“外形特征没有隐藏它的用法”，可前文讲的是玩具随机分类，跟藏不藏没有关系。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "改变。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Change.",
+            "explanation": "放进去成了“外形特征没有改变它的用法”，可用法本来就是随机指定的，这句要说的是由谁来定，不是改不改。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "决定。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:5",
+              "quote": "Toys were assigned to a category at random. In other words, a toy’s physical traits (特征) did not dictate how it would be used.",
+              "anchor": "随机分类"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "与……相矛盾。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "Contradict.",
+            "explanation": "放进去成了“外形特征与用法不矛盾”，意思反倒像外形和用法对得上，与随机分类相背。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "dictate",
+          "sourceRole": "stem",
+          "targetText": "In other words, a toy’s physical traits (特征) did not dictate how it would be used.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:5",
+          "relationType": "locationCue",
+          "answerText": "Toys were assigned to a category at random",
+          "bridgeZh": "In other words 表明两句说的是同一件事",
+          "note": "题干 dictate 原词出现在原文。"
+        },
+        {
+          "sourceText": "Determine",
+          "sourceRole": "correctOption",
+          "targetText": "In other words, a toy’s physical traits (特征) did not dictate how it would be used.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:5",
+          "relationType": "paraphrase",
+          "note": "玩具是随机分类的（at random），外形和用法之间没有联系，所以 dictate 必须是“决定、左右”一类的意思。放回去：玩具的外形特征并不决定它怎么被使用，正好重述了随机分类，选 C。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:29": {
+      "skill": {
+        "primary": "inference"
+      },
+      "similarityProfile": {
+        "family": "inference",
+        "subtype": "detail-inference",
+        "detailScope": null,
+        "technique": null
+      },
+      "questionFocus": "根据新玩具环节检验的内容，推断它考查狗的哪种能力。",
+      "stemTranslationZh": "新玩具游戏主要是为了检验狗的____。",
+      "locateBy": "stem",
+      "locateFindZh": "This 指什么，往前找",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "情感敏感度",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "emotional sensitivity",
+            "explanation": "实验只看狗能否按玩法给玩具归类，没涉及狗对情绪的感知。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "可迁移的能力",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:12",
+              "quote": "This tested if the dogs: applied the labels based on their play with that toy.",
+              "anchor": "运用标签"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:10",
+              "quote": "Then, owners and dogs played the same pull or throw game with toys the dogs had not seen before.",
+              "anchor": "没见过的玩具"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:1",
+              "quote": "They can even decide what category a new toy should be in, based on how it’s used.",
+              "anchor": "给新玩具归类"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "解决问题的速度",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "These dogs picked a new toy right most of the time.",
+            "sourceEntity": "right",
+            "optionText": "problem-solving speed",
+            "optionEntity": "speed",
+            "explanation": "结果只报告狗大多数时候选对了（right most of the time），看的是对不对，没记录快慢。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:12",
+              "quote": "These dogs picked a new toy right most of the time.",
+              "anchor": "选对"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "抗干扰能力",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "unsupportedClaim",
+            "claim": "resistance to distractions",
+            "explanation": "主人不再说出类别名、让狗从一堆玩具里挑，是看狗能否自己运用分类，原文没把这当作抗干扰测试。"
+          }
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "designed to test",
+          "sourceRole": "stem",
+          "targetText": "This tested if the dogs: applied the labels based on their play with that toy.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:12",
+          "relationType": "locationCue",
+          "targetCue": "This tested",
+          "sourceZh": "旨在检验",
+          "targetCueZh": "这检验了",
+          "answerText": "applied the labels based on their play with that toy",
+          "note": "题干 designed to test 对应原文 This tested。"
+        },
+        {
+          "sourceText": "transferable abilities",
+          "sourceRole": "correctOption",
+          "targetText": "Then, owners and dogs played the same pull or throw game with toys the dogs had not seen before.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:10",
+          "relationType": "paraphrase",
+          "note": "选项的“可迁移的能力”（transferable abilities）要推一步：狗先在旧玩具上学会“拉”“扔”两类，再面对[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:10|toys the dogs had not seen before]]时把这套标签用上去（applied the labels）。把学到的本领搬到新情境里用，就是迁移，选 B。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:30": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "comparison-integration",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "比较新研究与以往研究在做法上的不同。",
+      "stemTranslationZh": "这项新研究与以往的研究有何不同？",
+      "locateBy": "stem",
+      "locateFindZh": "往后一句看新研究有什么不同",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "它用到了新玩具。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "new toy",
+            "optionText": "new toys",
+            "matchType": "exact",
+            "relationNote": "新玩具（new toy）是本实验的一个步骤，原文没说以往研究不用新物品；富加扎讲新研究的不同时只提了环境和提示方式。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:12",
+              "quote": "These dogs picked a new toy right most of the time.",
+              "anchor": "新玩具"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "它排除了社交提示。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "polarityReversal",
+            "subtype": "negationReversal",
+            "sourceQuote": "in their natural environment while making sure the dogs got only social cues (提示)",
+            "sourceHighlight": "got only social cues",
+            "optionText": "It excluded social cues.",
+            "optionHighlight": "excluded social cues",
+            "explanation": "新研究确保狗只得到社交提示（got only social cues），排除的是别的提示，社交提示恰恰保留着。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+              "quote": "in their natural environment while making sure the dogs got only social cues (提示)",
+              "anchor": "只有社交提示"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "它要求更严格的训练。",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "Previous animal studies that categorized things by their use relied on lab settings and formal training.",
+            "sourceEntity": "Previous animal studies",
+            "optionText": "It required stricter drills.",
+            "optionEntity": "It",
+            "explanation": "正式训练（formal training）是以往研究的做法；新研究是主人在家陪狗玩游戏，谈不上更严格的训练。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+              "quote": "Previous animal studies that categorized things by their use relied on lab settings and formal training.",
+              "anchor": "以往研究"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "它避开了不自然的环境。",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+              "quote": "“This is the first study exploring this cognitive skill in animals in their natural environment while making sure the dogs got only social cues (提示),” Fugazza says.",
+              "anchor": "自然环境"
+            },
+            {
+              "role": "supporting",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+              "quote": "Previous animal studies that categorized things by their use relied on lab settings and formal training.",
+              "anchor": "实验室环境"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "earlier ones",
+          "sourceRole": "stem",
+          "targetText": "Previous animal studies that categorized things by their use relied on lab settings and formal training.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+          "relationType": "locationCue",
+          "targetCue": "Previous animal studies",
+          "sourceZh": "早先的研究",
+          "targetCueZh": "以往的动物研究",
+          "answerText": "in their natural environment",
+          "bridgeZh": "Fugazza 接着用 first study 点出新研究的不同",
+          "note": "题干 earlier ones 对应原文 Previous animal studies。"
+        },
+        {
+          "sourceText": "It avoided unnatural settings",
+          "sourceRole": "correctOption",
+          "targetText": "“This is the first study exploring this cognitive skill in animals in their natural environment while making sure the dogs got only social cues (提示),” Fugazza says.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:14",
+          "relationType": "paraphrase",
+          "note": "选项的“避开了不自然的环境”（avoided unnatural settings）是两句对比出来的：以往研究靠实验室（lab settings），新研究放在动物的自然环境里做（natural environment），也就是避开了实验室这种人为环境，选 D。"
+        }
+      ]
+    },
+    "question:paper-mock-chongqing-bashu-2026-10-sixth:31": {
+      "skill": {
+        "primary": "detail"
+      },
+      "similarityProfile": {
+        "family": "detail",
+        "subtype": "general-detail",
+        "detailScope": "single",
+        "technique": null
+      },
+      "questionFocus": "找出研究人员下一步可能探究的问题。",
+      "stemTranslationZh": "研究人员接下来可能会探究什么？",
+      "locateBy": "stem",
+      "locateFindZh": "",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "狗还能以什么别的方式给玩具分类？",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:17",
+              "quote": "Next, researchers may want to explore what other mental categories these dogs can learn, and what brain activities underlie these abilities.",
+              "anchor": "其他类别"
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "哪类狗能给玩具贴标签？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "functional-labeling",
+            "optionText": "label",
+            "matchType": "wordFamily",
+            "relationNote": "富加扎只说研究不能证明所有狗都有按功能贴标签（functional-labeling）的本领，也不排除；下一步列的是其他类别和大脑活动，没说要查哪类狗。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:17",
+              "quote": "Fugazza says the new study doesn’t show that all dogs have this functional-labeling skill.",
+              "anchor": "并非所有狗"
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "为什么有些狗能学会玩具的名字？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "sourceLexicalTrap",
+            "sourceText": "names",
+            "optionText": "names",
+            "matchType": "exact",
+            "relationNote": "狗学会玩具名字（learn the names）在[[block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:1|It’s not unusual for dogs]]被说成并不稀奇，只用来引出话题，不是下一步的研究方向。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:1",
+              "quote": "It’s not unusual for dogs to learn the names of their favorite toys.",
+              "anchor": "玩具名字"
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "还有哪些提示会影响狗的大脑活动？",
+          "status": "wrong",
+          "trap": {
+            "primaryType": "entityMismatch",
+            "sourceQuote": "what brain activities underlie these abilities",
+            "sourceEntity": "these abilities",
+            "optionText": "What other cues affect dogs’ brain activities?",
+            "optionEntity": "other cues",
+            "explanation": "原文要研究的是什么大脑活动支撑这些能力（underlie these abilities），选项改成哪些提示影响大脑活动，研究对象换了。"
+          },
+          "trapEvidence": [
+            {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:17",
+              "quote": "Next, researchers may want to explore what other mental categories these dogs can learn, and what brain activities underlie these abilities.",
+              "anchor": "大脑活动"
+            }
+          ]
+        }
+      ],
+      "locationParaphrases": [
+        {
+          "sourceText": "explore",
+          "sourceRole": "stem",
+          "targetText": "Next, researchers may want to explore what other mental categories these dogs can learn, and what brain activities underlie these abilities.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:17",
+          "relationType": "locationCue",
+          "answerText": "what other mental categories these dogs can learn",
+          "note": "题干 explore 原词出现在原文。"
+        },
+        {
+          "sourceText": "How else can dogs sort toys",
+          "sourceRole": "correctOption",
+          "targetText": "Next, researchers may want to explore what other mental categories these dogs can learn, and what brain activities underlie these abilities.",
+          "targetParagraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-c:17",
+          "relationType": "paraphrase",
+          "note": "原文说下一步要看这些狗还能学会哪些其他类别（what other mental categories）。本研究里的类别就是按玩法给玩具分的“拉”和“扔”，选项问狗还能怎样给玩具分类，问的正是这两类之外的其他类别，选 A。"
+        }
+      ]
+    }
+  }
+}

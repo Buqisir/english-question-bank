@@ -1,0 +1,200 @@
+{
+  "taskType": "continuation",
+  "modelAnswer": "Paragraph 1: Last weekend, someone floated the idea of a 20-year high school reunion. The plan came together fast, and by Saturday night most of the old Snow Bowlers had flown back to Spokane. We met in the gym of our old school. Matt Moore had gray hair now, but he still walked like a captain, and Jimmy White still talked the most. They asked me for updates on home, as they always did on the phone. As usual, I steered the talk back to the weather and complained that the city had almost forgotten what snow looked like. Then Jimmy, who was standing by the window, went quiet and waved us over.\n\nParagraph 2: We hurried outside, and sure enough, snow was coming down in thick sheets. It already covered the field behind the school. Jimmy ran to his car and came back with a football. He had brought it just in case. He and Matt picked the teams, just like before. We were too old to tackle, so we pushed, slipped and fell, laughing until we could hardly breathe. Someone switched on the field lights, and the falling snow covered our footprints almost as soon as we made them. We played until our fingers went numb. When I got home, I stood at my window, watching the snow fill the empty park across the street.",
+  "continuationAnalysis": {
+    "schemaVersion": "continuation-analysis-v3",
+    "reading": {
+      "questions": [
+        {
+          "question": "人物",
+          "answer": "“我”是当年雪地橄榄球（Snow Bowl）伙伴里唯一还留在斯波坎的人，怀念下雪的童年；Matt Moore 和 Jimmy White 是当年固定的两位队长，其余伙伴都已搬走。"
+        },
+        {
+          "question": "视角与风格",
+          "answer": "第一人称“我”回忆往事，现实部分用一般现在时，回忆部分用一般过去时；两个段首句都是过去时，续写就用过去时讲上周末的事。原文没有一句直接引语，人物的话全是转述，句子中等长短，写景简洁而有画面，续写也以转述为主。",
+          "evidence": [
+            "The ones who moved away like to ask me for updates on home",
+            "covering our tracks and silencing the world around us"
+          ]
+        },
+        {
+          "question": "待解决问题",
+          "answer": "原文停在“我”和搬走的伙伴通电话时，总把话题引到今冬几乎不下雪上：城市变了，雪没了，童年的伙伴也散了。续写要让伙伴重聚，并让雪回来，给“我”对雪和童年的怀念一个落点。",
+          "evidence": [
+            "especially the startling lack of snow this winter"
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "name": "I",
+          "role": "叙述者，唯一还住在斯波坎的前 Snow Bowl 队员",
+          "lines": [
+            {
+              "label": "此刻",
+              "text": "伙伴们只能从“我”这里打听家乡，“我”像守着病人的唯一照料者。",
+              "evidence": "I’m the only former Snow Bowler who still resides in Spokane"
+            },
+            {
+              "label": "表现",
+              "text": "一聊家乡就把话题引到天气上，尤其是今冬不下雪。",
+              "evidence": "I always steer(引导) our conversations back to the weather"
+            },
+            {
+              "label": "想要",
+              "text": "梦里还是能埋住月亮的深雪，想念的是雪地里和伙伴们疯玩的童年。",
+              "evidence": "I see drifts of snow that are deep and blue enough to bury the moon"
+            }
+          ]
+        },
+        {
+          "name": "Matt Moore",
+          "role": "当年的队长之一",
+          "lines": [
+            {
+              "label": "性格",
+              "text": "比大家跑得快、力气大，还打过正规橄榄球，天生是队长。",
+              "evidence": "he was faster and stronger than the rest of us"
+            }
+          ]
+        },
+        {
+          "name": "Jimmy White",
+          "role": "当年的另一位队长",
+          "lines": [
+            {
+              "label": "表现",
+              "text": "因为球是他带来的，就认定自己该当队长，有点自以为是，也有点可爱。",
+              "evidence": "he believed supplying the equipment somehow gave him the right"
+            }
+          ]
+        }
+      ],
+      "sourceLinks": [
+        {
+          "sourceQuote": "Jimmy White was the other because he brought the football",
+          "use": "第 2 段让 Jimmy 又从车里拿出一只橄榄球，他和 Matt 照旧当队长，一下子把当年的比赛找回来。"
+        },
+        {
+          "sourceQuote": "I always steer(引导) our conversations back to the weather",
+          "use": "第 1 段聚会时“我”又把话题扯到不下雪上，正好引出窗外下雪，让段尾自然接到第 2 段的“冲出去”。"
+        },
+        {
+          "sourceQuote": "The park across the street is empty, a mess of dead-brown grass and dry leaves.",
+          "use": "第 2 段结尾“我”回到家，看着雪落满对面那片空荡荡的公园，和原文开头的枯草呼应。"
+        }
+      ]
+    },
+    "taskCard": {
+      "route": "伙伴们回斯波坎聚会，“我”照旧抱怨不下雪时窗外飘起大雪，大家冲到学校后面的大操场重打一场雪地橄榄球，最后“我”回家看着雪落满对面的公园。",
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "must": "写出重聚真的办成了：老伙伴回到斯波坎聚在一起；段尾要让大家待在室内并得知外面在下雪，第 2 段才能“冲出去”，sure enough 才有“果然”的对象。",
+          "draft": "计划很快成形，伙伴们周六晚上在母校体育馆相聚；Matt 和 Jimmy 还是老样子；大家照例问“我”家乡近况，“我”又抱怨不下雪；站在窗边的 Jimmy 忽然安静下来，招手叫大家过去。",
+          "bridgeQuote": "sure enough, snow was coming down in thick sheets",
+          "bridge": "第 1 段结尾得让大家先听到或看到什么，第 2 段的“果然下着大雪”才说得通？"
+        },
+        {
+          "paragraph": 2,
+          "must": "从冲到室外、看到大雪写起，写出雪带来的变化，收住原文“缺雪”和伙伴离散的问题。",
+          "draft": "雪已经盖住学校后面的操场；Jimmy 从车里拿出橄榄球，和 Matt 照旧挑人分队；年纪大了不敢冲撞，只是推搡、滑倒、大笑；有人打开场灯，大家玩到手指冻僵；“我”回家后站在窗前，看雪落满对面的公园。"
+        }
+      ]
+    },
+    "standard": {
+      "essay": "Paragraph 1: Last weekend, someone floated the idea of a 20-year high school reunion. The plan came together fast, and by Saturday night most of the old Snow Bowlers had flown back to Spokane. We met in the gym of our old school. Matt Moore had gray hair now, but he still walked like a captain, and Jimmy White still talked the most. They asked me for updates on home, as they always did on the phone. As usual, I steered the talk back to the weather and complained that the city had almost forgotten what snow looked like. Then Jimmy, who was standing by the window, went quiet and waved us over.\n\nParagraph 2: We hurried outside, and sure enough, snow was coming down in thick sheets. It already covered the field behind the school. Jimmy ran to his car and came back with a football. He had brought it just in case. He and Matt picked the teams, just like before. We were too old to tackle, so we pushed, slipped and fell, laughing until we could hardly breathe. Someone switched on the field lights, and the falling snow covered our footprints almost as soon as we made them. We played until our fingers went numb. When I got home, I stood at my window, watching the snow fill the empty park across the street.",
+      "notes": [
+        {
+          "paragraph": 1,
+          "role": "让重聚落地，并把段尾停在“有人发现下雪”上，给第 2 段的冲出去做准备。",
+          "items": [
+            {
+              "quote": "most of the old Snow Bowlers had flown back to Spokane",
+              "explain": "用过去完成时说聚会前大家已经飞回来，一句话交代了重聚办成；Snow Bowlers 和 Spokane 都是原文的词，续写和原文是同一群人、同一座城。"
+            },
+            {
+              "quote": "Matt Moore had gray hair now, but he still walked like a captain",
+              "explain": "用 now 和 still 对照，一边写二十年的变化，一边写没变的队长样子；人物性格从样子里看出来，不贴标签。"
+            },
+            {
+              "quote": "As usual, I steered the talk back to the weather",
+              "explain": "直接照应原文 “I always steer(引导) our conversations back to the weather”，As usual 说明这是“我”的老习惯，正好为下雪铺路。"
+            },
+            {
+              "quote": "Then Jimmy, who was standing by the window, went quiet and waved us over.",
+              "explain": "只写 Jimmy 安静下来、招手，不说他看见了什么，把“下雪”留给第 2 段的 sure enough 去揭开，两段接得上又不重复。"
+            }
+          ]
+        },
+        {
+          "paragraph": 2,
+          "role": "让雪重现当年的 Snow Bowl，再用回家看雪收住全文。",
+          "items": [
+            {
+              "quote": "Jimmy ran to his car and came back with a football.",
+              "explain": "借原文 Jimmy 带球当队长的细节，让他又一次“提供装备”，比赛就有了现成的起点，不需要外人帮忙。"
+            },
+            {
+              "quote": "We were too old to tackle, so we pushed, slipped and fell",
+              "explain": "原文的比赛又野又凶，现在老了不敢冲撞，too … to 加三个连续动词，写出“还是那场游戏，人却变了”。"
+            },
+            {
+              "quote": "the falling snow covered our footprints almost as soon as we made them",
+              "explain": "化用原文 “covering our tracks” 的画面，告诉读者最好的 Snow Bowl 又回来了，却没有整句照抄。"
+            },
+            {
+              "quote": "watching the snow fill the empty park across the street",
+              "explain": "回到原文开头那片“空荡荡、满是枯草”的公园，用一个看雪的动作结尾，变化不说出来，读者也看得到。"
+            }
+          ]
+        }
+      ],
+      "expressions": [
+        {
+          "expression": "steered the talk back to the weather",
+          "function": "借原文的 steer … back to，写“我”又把话题拐到天气上，既是人物习惯，也为下雪铺垫。"
+        },
+        {
+          "expression": "went quiet and waved us over",
+          "function": "用两个动作代替“他看到了下雪”，留下悬念，让第 2 段的 sure enough 有东西可“果然”。"
+        },
+        {
+          "expression": "laughing until we could hardly breathe",
+          "function": "用笑到喘不过气这个身体反应写重聚的快乐，不用 very happy 这类空话。"
+        }
+      ],
+      "pitfalls": [
+        {
+          "pitfall": "第 1 段就让大家跑到外面看雪或开始比赛",
+          "why": "第 2 段首句是 “We hurried outside”，第 1 段结束时大家必须还在室内；提前写到外面，两段就接不上。"
+        },
+        {
+          "pitfall": "第 1 段不交代有人发现下雪",
+          "why": "sure enough 表示“果然如此”，前面得有人先说或先看到下雪，否则“果然”落空。"
+        },
+        {
+          "pitfall": "让雪中比赛和当年一样野蛮，或加新人物来组织比赛",
+          "why": "原文说当年会把人撞晕、弄断手腕，二十年后的中年人照样硬拼不合情理；比赛该由 Matt、Jimmy 这些原文人物发起。"
+        }
+      ]
+    },
+    "advanced": {
+      "essay": "Paragraph 1: Last weekend, someone floated the idea of a 20-year high school reunion. To my surprise, the plan snowballed. Within days the group chat was buzzing, flights were booked, and by Saturday night most of the old Snow Bowlers were crowded around a table in our old school gym. Matt Moore had gone gray at the temples but still carried himself like a captain. Jimmy White still had an opinion about everything. They did what they always did on the phone: they asked me how the old neighborhood was holding up. And I did what I always did. I steered the conversation back to the weather, grumbling about the rain and a winter that had barely managed three inches of snow. Halfway through my complaint, Jimmy, who had drifted over to the window, stopped laughing and waved us over.\n\nParagraph 2: We hurried outside, and sure enough, snow was coming down in thick sheets. It had already buried the parking lot and was fast turning the field behind the school into the white battleground we remembered. For a moment we stood there, faces tipped up, catching flakes like kids. Then Jimmy jogged to his rental car and came back with a football tucked under his arm. He had packed it just in case, he explained, because somebody had to supply the equipment. Nobody argued when he and Matt picked teams. Our knees were too stiff for real tackles, so we settled for shoves and bear hugs, slipping, sliding and laughing until our ribs ached. Someone found the switch for the field lights, and the snow kept coming, hushing the city around us. We played until we could no longer feel our fingers. Then I drove home through the white streets and stood at my window, watching the snow bury the empty park across Spofford Avenue.",
+      "beyondStandard": [
+        {
+          "quote": "To my surprise, the plan snowballed.",
+          "explain": "snowball 本义是“滚雪球”，这里指计划越滚越大，一个词既写重聚办成，又暗暗扣住“雪”。"
+        },
+        {
+          "quote": "They did what they always did on the phone: they asked me how the old neighborhood was holding up. And I did what I always did.",
+          "explain": "两次 did what … always did 前后对照，写出这是大家和“我”的老套路，口吻更贴原文那种带点自嘲的叙述。"
+        },
+        {
+          "quote": "He had packed it just in case, he explained, because somebody had to supply the equipment.",
+          "explain": "supply the equipment 直接回扣原文 Jimmy “带了球就该当队长”的逻辑，人物还是那个人物，幽默也更足。"
+        }
+      ]
+    }
+  }
+}
