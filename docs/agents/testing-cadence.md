@@ -75,6 +75,7 @@ keep final outputs bound to the exact revision.
 | Job | 失败签名 | 已知原因与记录 |
 | --- | --- | --- |
 | `e2e-seams-2` | `persistent overlay button clusters render in A3 mode` | A3 切换后卷面再次重排，断言在 iframe 重载期间运行的竞态。近期 3 次（runs 43612487119、43792168923、43824750536）。修复 `aa413f1e0` 在 `claude/dreamy-thompson-296ayb`，待合入；合入后连续两周未再出现则移除登记。 |
+| `verify-2` | `scripts/verify-import-review-ocr-worker.mjs`：`OCR confirmation event-loop delay must stay below 1 second` | CI 上一次性停顿：run 46342258919（`8883fcd69`）最大间隔 3791.96 ms，此前 18 次 main 通过为 16–157 ms，本地 5 次约 11.8 ms；1 秒门槛不变。再出现就对比同规格 runner 单跑与并跑，再定是否隔离调度；两周未再出现则移除登记。 |
 
 失败不在本次改动影响范围内，且签名已经登记时，允许整个 workflow 重跑一次，
 并在 Linear 记录 SHA、run/attempt、签名和结果；不只重跑失败 job。
