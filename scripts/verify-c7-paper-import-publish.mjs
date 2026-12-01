@@ -307,23 +307,20 @@ try {
   const aliasDb = new DatabaseSync(path.join(tempRoot, 'alias.sqlite'))
   aliasDb.exec(readFileSync(path.join(rootDir, 'data/sql/schema.sql'), 'utf8'))
   const aliasAssetsDir = path.join(tempRoot, 'alias-paper-assets')
-  let aliasError = null
-  try {
-    publishPaperImportPackage({
-      files: aliasFiles,
-      db: aliasDb,
-      paperAssetsDir: aliasAssetsDir,
-      canonicalRequest: makeCanonicalImportAdmissionRequest({
-        paperId,
-        paperAssetBytes: aliasFilesByName['paper-asset.json'],
-        answerKeyBytes: aliasFilesByName['answer-key.json'],
-      }),
-    })
-  } catch (error) {
-    aliasError = error
-  }
-  assert('scoped and unscoped aliases of one listening ID are rejected by name',
-    aliasError?.code === 'PAPER_IMPORT_BANK_QUESTION_ID_ALIAS', String(aliasError))
+  const alias = publishPaperImportPackage({
+    files: aliasFiles,
+    db: aliasDb,
+    paperAssetsDir: aliasAssetsDir,
+    canonicalRequest: makeCanonicalImportAdmissionRequest({
+      paperId,
+      paperAssetBytes: aliasFilesByName['paper-asset.json'],
+      answerKeyBytes: aliasFilesByName['answer-key.json'],
+    }),
+  })
+  // Review promotion marks structured failures failed and releases its slot; a throw would leave it UNKNOWN.
+  assert('scoped and unscoped aliases of one listening ID return a structured failure',
+    alias.ok === false && alias.canonicalAdmission?.diagnostics?.[0]?.code === 'PAPER_IMPORT_BANK_QUESTION_ID_ALIAS',
+    JSON.stringify(alias, null, 2))
   assert('alias rejection happens before any version or bank write',
     !existsSync(path.join(aliasAssetsDir, paperId, 'versions'))
       && aliasDb.prepare('SELECT COUNT(*) AS count FROM questions').get().count === 0)

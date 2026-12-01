@@ -115,7 +115,7 @@ export function bankQuestionId(paperId, questionId) {
   return `question:${paperId}:${id.slice('question:'.length)}`
 }
 
-function assertUniqueBankQuestionIds(paperAsset) {
+function bankQuestionIdAlias(paperAsset) {
   const sourceByRowId = new Map()
   for (const group of Object.values(paperAsset.content.groups)) {
     for (const questionId of group.questionIds || []) {
@@ -124,12 +124,20 @@ function assertUniqueBankQuestionIds(paperAsset) {
       const rowId = bankQuestionId(paperAsset.paper.paperId, question.questionId)
       const previous = sourceByRowId.get(rowId)
       if (previous !== undefined && previous !== question.questionId) {
-        throw Object.assign(new Error(`Question IDs ${previous} and ${question.questionId} map to the same bank row ${rowId}`),
-          { code: 'PAPER_IMPORT_BANK_QUESTION_ID_ALIAS' })
+        return {
+          code: 'PAPER_IMPORT_BANK_QUESTION_ID_ALIAS',
+          message: `Question IDs ${previous} and ${question.questionId} map to the same bank row ${rowId}`,
+        }
       }
       sourceByRowId.set(rowId, question.questionId)
     }
   }
+  return null
+}
+
+function assertUniqueBankQuestionIds(paperAsset) {
+  const alias = bankQuestionIdAlias(paperAsset)
+  if (alias) throw Object.assign(new Error(alias.message), { code: alias.code })
 }
 
 function findSectionTitleForGroup(asset, groupId) {
@@ -1776,7 +1784,10 @@ function publishPreparedPaperImport({
   if (!['staff', 'public'].includes(targetVisibility)) throw new Error('Invalid publication visibility')
   const staff = targetVisibility === 'staff'
   assertPaperImportVisibility(db, paperId, targetVisibility)
-  assertUniqueBankQuestionIds(packageData.paperAsset)
+  // A structured failure (not a throw) lets Review promotion mark this
+  // deterministic input error failed and release its guard and slot.
+  const alias = bankQuestionIdAlias(packageData.paperAsset)
+  if (alias) return canonicalAdmissionFailure({ disposition: 'unsupported', diagnostics: [alias] })
   if (staff && existsSync(path.join(paperAssetsDir, paperId, '.latest-swap.json'))) {
     throw new Error(`Interrupted publication must be reconciled before writing ${paperId}`)
   }
