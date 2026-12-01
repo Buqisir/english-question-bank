@@ -241,6 +241,71 @@ test('whole-turn admission binds the original turn and only changes transcript t
   assert.throws(() => applyWithInsertion('I agree.'), /overlapping listening edits/)
 })
 
+test('speaker declarations preserve exact speech after replaying existing listening edits', () => {
+  const source = 'M: Hello.\nW: Can you help?\nM: Is it broken?\nW: I did not touch it.'
+  const before = source.replace('did not', "didn't")
+  const after = 'M: Hello.\nW: Can you help? Is it broken?\nM: I didn\'t touch it.'
+  const bytes = Buffer.from(JSON.stringify({ listening: { state: 'captured',
+    transcript: [{ segmentId: 'listening-text-1', questionNumbers: [1], text: source }] } }))
+  const report = { ...prepareSpellingReview(bytes), reviewedBy: 'import_agent', reviewedAt: '2026-11-20T00:00:00Z' }
+  report.targets[0].decision = 'unchanged'
+  const audio = { sha256: `sha256:${'a'.repeat(64)}`, durationSeconds: 60 }
+  const binding = { segmentId: 'listening-text-1', audioSha256: audio.sha256,
+    occurrence: { startSeconds: 10, endSeconds: 30 }, startSeconds: 14, endSeconds: 19 }
+  const wordEdit = { ...binding, start: source.indexOf('did not'), before: 'did not', after: "didn't",
+    evidence: { apple: before, 'parakeet-v2': before }, reason: '录音措辞。' }
+  const evidence = { path: 'listening-review-evidence/reviewed.json', sha256: `sha256:${'b'.repeat(64)}` }
+  const speaker = { ...binding, scope: 'speaker', start: 0, before, after, evidence, reason: '核对原音说话人。' }
+  const encode = (...listeningEdits) => Buffer.from(JSON.stringify({ ...report, listeningEdits }))
+  const apply = (...edits) => applySpellingReview(bytes, encode(wordEdit, ...edits), audio)
+  const replay = apply()
+  assert.equal(replay.listening.transcript[0].text, before)
+  assert.deepEqual(apply(speaker).listening.transcript, [{ ...replay.listening.transcript[0], text: after }])
+  assert.equal(apply({ ...speaker, after: after.replace(' Is it broken?', '\nW: Is it broken?') })
+    .listening.transcript[0].text.split('\n').length, 4)
+
+  for (const [changes, error] of [
+    [{ before: source }, /before does not match/],
+    [{ audioSha256: evidence.sha256 }, /playback hash/],
+    [{ segmentId: 'listening-text-2' }, /before does not match/],
+    [{ endSeconds: 31 }, /outside the reviewed occurrence/],
+    [{ start: 1 }, /anchor or evidence/],
+    [{ evidence: { ...evidence, path: '../reviewed.json' } }, /anchor or evidence/],
+    [{ after: after.replace('broken', 'damaged') }, /only speaker labels/],
+    [{ after: after.replace('Can you help? Is it broken?', 'Is it broken? Can you help?') }, /only speaker labels/],
+    [{ after: after.replace('help? Is', 'help?\nIs') }, /only speaker labels/],
+    [{ after: after.replace('M: Hello.', 'Hello.') }, /only speaker labels/],
+    [{ after: after.replace("I didn't", "I  didn't") }, /only speaker labels/],
+    [{ after: before.replace('M: Hello.', 'M:Hello.') }, /only speaker labels/],
+  ]) {
+    assert.throws(() => apply({ ...speaker, ...changes }), error)
+  }
+  assert.throws(() => apply(speaker, speaker), /duplicate listening speaker edit/)
+})
+
+test('speaker declarations bind a digested evidence window to the exact reviewed occurrence', () => {
+  const audioSha256 = `sha256:${'a'.repeat(64)}`
+  const evidence = { path: 'listening-review-evidence/reviewed.json', sha256: `sha256:${'b'.repeat(64)}` }
+  const occurrence = { startSeconds: 10, endSeconds: 30 }
+  const edit = { scope: 'speaker', audioSha256, segmentId: 'listening-text-1',
+    startSeconds: 14, endSeconds: 19, occurrence, evidence }
+  const review = { subject: { playbackAudioSha256: audioSha256 },
+    evidence: [{ ...evidence, kind: 'asr_window', window: { startSeconds: 9, endSeconds: 31 } }],
+    groups: [{ segmentId: edit.segmentId, decision: 'usable',
+      occurrences: [{ ...occurrence, evidencePaths: [evidence.path] }] }] }
+  const verify = (change, reviewed = review) => verifyListeningEditOccurrences(
+    Buffer.from(JSON.stringify({ listeningEdits: [{ ...edit, ...change }] })), reviewed, () => null, true)
+  verify()
+  for (const change of [
+    { audioSha256: evidence.sha256 },
+    { occurrence: { ...occurrence, endSeconds: 31 } },
+    { evidence: { ...evidence, sha256: audioSha256 } },
+    { evidence: { ...evidence, path: 'listening-review-evidence/other.json' } },
+  ]) assert.throws(() => verify(change), /match a reviewed occurrence/)
+  assert.throws(() => verify({}, { ...review, evidence: [{ ...review.evidence[0],
+    window: { startSeconds: 15, endSeconds: 31 } }] }), /match a reviewed occurrence/)
+})
+
 test('retained listening edits must overlap a matching reviewed occurrence within 50 ms', () => {
   const audioSha256 = `sha256:${'a'.repeat(64)}`
   const segmentId = 'text-1'

@@ -201,6 +201,12 @@ export function verifyListeningInsertionOccurrences(reportBytes, readReview) {
 
 const listeningEditEngines = new Set(['apple', 'parakeet-v2', 'gpt-transcribe'])
 export const listeningEditSpeakerLabels = /^[ \t]*([A-Z]\d?|[MW]\/[MW]|Speaker \d+|Man|Woman)[ \t]*[:：][ \t]*/gimu
+const speakerEditLabel = /(^|\n)([A-Z]\d?|Speaker \d+|Man|Woman):[ \t]?(?=\S)/gu
+const speakerEditSpeech = text => text.replace(speakerEditLabel, (_, boundary) => boundary ? ' ' : '')
+const speakerEditTurnsText = text => text.replace(speakerEditLabel, '$1$2: ')
+const validSpeakerEvidence = evidence => exactKeys(evidence, ['path', 'sha256'])
+  && typeof evidence.path === 'string' && /^listening-review-evidence\/[a-zA-Z0-9._-]+\.json$/u.test(evidence.path)
+  && typeof evidence.sha256 === 'string' && /^sha256:[a-f0-9]{64}$/u.test(evidence.sha256)
 
 export function touchesListeningSpeakerBoundary(text, { start, before }) {
   const labels = [...text.matchAll(listeningEditSpeakerLabels)]
@@ -258,10 +264,16 @@ export function verifyListeningEditOccurrences(reportBytes, current, readBaseRev
   if (!listeningEdits?.length) return
   const retainedWindowToleranceSeconds = 0.05
   let base
-  for (const { segmentId, audioSha256, occurrence, startSeconds, endSeconds } of listeningEdits) {
+  for (const { segmentId, audioSha256, occurrence, startSeconds, endSeconds, scope, evidence } of listeningEdits) {
     const matches = review => audioSha256 === review?.subject?.playbackAudioSha256
       && review.groups?.some(group => group.segmentId === segmentId && group.decision === 'usable'
-        && group.occurrences?.some(item => retainedReport
+        && group.occurrences?.some(item => scope === 'speaker'
+          ? item.startSeconds === occurrence?.startSeconds && item.endSeconds === occurrence?.endSeconds
+            && validSpeakerEvidence(evidence) && item.evidencePaths?.includes(evidence.path)
+            && review.evidence?.some(file => file.path === evidence.path && file.sha256 === evidence.sha256
+              && file.kind === 'asr_window' && file.window?.startSeconds <= startSeconds
+              && endSeconds <= file.window?.endSeconds)
+          : retainedReport
           ? Math.max(item.startSeconds, startSeconds) < Math.min(item.endSeconds, endSeconds)
             && startSeconds >= item.startSeconds - retainedWindowToleranceSeconds
             && endSeconds <= item.endSeconds + retainedWindowToleranceSeconds
@@ -376,10 +388,12 @@ function applyListeningEdits(materialization, edits, audio, original, spelling, 
     transcript: listening.transcript.map(({ text, ...segment }) => segment) } })
   const unchangedDigest = untouched()
   const bySegment = new Map()
+  const speakerEdits = new Map()
   for (const edit of edits) {
     const turn = edit?.scope === 'turn'
+    const speaker = edit?.scope === 'speaker'
     if (!exactKeys(edit, ['segmentId', 'start', 'before', 'after', 'audioSha256', 'occurrence',
-      'startSeconds', 'endSeconds', 'evidence', 'reason', ...(turn ? ['scope', 'turnIndex'] : [])])
+      'startSeconds', 'endSeconds', 'evidence', 'reason', ...(turn ? ['scope', 'turnIndex'] : speaker ? ['scope'] : [])])
       || turn && (!Number.isSafeInteger(edit.turnIndex) || edit.turnIndex < 0)
       || typeof edit.segmentId !== 'string' || typeof edit.before !== 'string' || typeof edit.after !== 'string'
       || edit.before === edit.after || !Number.isSafeInteger(edit.start) || edit.start < 0
@@ -398,6 +412,12 @@ function applyListeningEdits(materialization, edits, audio, original, spelling, 
     const segments = listening.transcript.filter(segment => segment.segmentId === segmentId)
     const text = segments[0]?.text
     if (segments.length !== 1 || typeof text !== 'string') fail(`listening edit before does not match ${segmentId}`)
+    if (speaker) {
+      if (start !== 0 || !validSpeakerEvidence(evidence)) fail('invalid listening speaker edit anchor or evidence')
+      if (speakerEdits.has(segments[0])) fail(`duplicate listening speaker edit for ${segmentId}`)
+      speakerEdits.set(segments[0], edit)
+      continue
+    }
     let resolved = edit
     if (turn) {
       const baseline = original.listening.transcript.find(segment => segment.segmentId === segmentId).text
@@ -428,6 +448,16 @@ function applyListeningEdits(materialization, edits, audio, original, spelling, 
       segment.text = segment.text.slice(0, start) + after + segment.text.slice(start + before.length)
       next = edit
     }
+  }
+  // Speaker declarations anchor the effective segment after existing text corrections.
+  for (const [segment, { before, after }] of speakerEdits) {
+    if (before !== segment.text) fail(`listening speaker edit before does not match ${segment.segmentId}`)
+    if (after.matchAll(speakerEditLabel).next().value?.index !== 0
+      || speakerEditTurnsText(before) === speakerEditTurnsText(after)
+      || speakerEditSpeech(before) !== speakerEditSpeech(after)) {
+      fail('listening speaker edit must change only speaker labels and their line breaks')
+    }
+    segment.text = after
   }
   if (untouched() !== unchangedDigest) fail('listening edits changed material outside transcript text')
 }

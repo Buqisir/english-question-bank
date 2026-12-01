@@ -129,6 +129,23 @@ remain intact. Legacy opening checks are available only with explicit
 Successful historical receipts retain their original scope. Missing formal
 boundaries yield an extended-check request, not a transcript mismatch.
 
+## Correct speaker labels in a sealed transcript
+
+For a recording-confirmed speaker error, add a `scope: "speaker"` entry to
+`listeningEdits` with the transcript's `segmentId`, `start: 0`, the full effective
+`before` and `after`, the playback hash, exact reviewed `occurrence`, listened
+interval, `reason`, and `evidence: { path, sha256 }`. The reference must name a
+retained ASR window covering that interval and listed for the occurrence. Record
+the human listening finding in `reason`. Replay ordinary text edits first.
+Speaker edits preserve the speech verbatim and allow only recognized line-leading
+labels and the adjacent turn separator to change. Use one declaration per segment.
+
+Use `repair-listening-transcript.mjs --dry-run` against the exact sealed revision.
+Supply updated listening teaching text with `--analysis` and, when needed, an
+`--analysis-dir` containing only the non-listening analysis files to replace. The
+tool stages these files before validation and finalizes them with the corrected
+transcript in one candidate. Retain the source bytes and reviewed navigation.
+
 ## Correct repetition instructions without rewriting sources
 
 The Owner's `verified-recording-count-v1` policy permits only changing the

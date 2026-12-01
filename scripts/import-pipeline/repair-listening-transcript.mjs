@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 import { deepStrictEqual } from 'node:assert'
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
-import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
+import { NCK1_STAGED_ANALYSIS_FILES } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { buildNck1ProductRefreshProjection, buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { LISTENING_STAGED_ANALYSIS_FILE_NAME, mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, RETAINED_LISTENING_NAVIGATION } from '../../server/paper-import/listeningReview.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
@@ -63,7 +64,7 @@ function refreshAnalysis(bundle, materialization, aligned, changedSegments, repl
   writeJson(file, merged)
 }
 
-async function prepare({ paper, revision, edits, analysis, 'work-dir': workDir, 'sealed-dir': sealedDir }) {
+async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analysisDir, 'work-dir': workDir, 'sealed-dir': sealedDir }) {
   const work = path.resolve(workDir)
   const sealed = sealedDir ? path.resolve(sealedDir) : path.join(work, 'sealed')
   const bundle = path.join(work, 'bundle')
@@ -73,15 +74,30 @@ async function prepare({ paper, revision, edits, analysis, 'work-dir': workDir, 
     if (latest?.id !== revision) throw new Error(`最新 Candidate 为 ${latest?.id ?? '无'}，请重新核对更正`)
     await hydrateReviewRevision(latest, sealed)
   }
-  const base = hydratedEvidenceBase(sealed)?.revision
+  const evidenceBase = hydratedEvidenceBase(sealed)
+  const base = evidenceBase?.revision
   if (base?.id !== revision || base.paperId !== paper) throw new Error('封存基线与指定卷或 revision 不符')
   for (const file of base.manifest.files) {
     const bytes = readFileSync(path.join(sealed, file.path))
     if (bytes.length !== file.byteLength || sha256(bytes) !== file.sha256) throw new Error(`封存文件已变化：${file.path}`)
   }
-  const before = buildNck1SealedReviewProjection(sealed, base, { requireAnalyses: true })
+  cpSync(sealed, bundle, { recursive: true, force: false, errorOnExist: true })
+  if (analysisDir) {
+    const allowed = new Set(NCK1_STAGED_ANALYSIS_FILES.map(({ path }) => path))
+    for (const name of readdirSync(analysisDir)) {
+      const input = path.join(analysisDir, name)
+      if (!allowed.has(name) || !base.manifest.files.some(file => file.path === name) || !lstatSync(input).isFile()) {
+        throw new Error(`只接受封存基线已有的非听力讲评文件：${name}`)
+      }
+      copyFileSync(input, path.join(bundle, name))
+    }
+  }
+  const before = analysisDir
+    ? buildNck1ProductRefreshProjection(bundle, {
+        requireAnalyses: true, expectedCandidateDigest: base.candidateDigest, replayReferencesFromRevisionId: base.id,
+      }, evidenceBase)
+    : buildNck1SealedReviewProjection(sealed, base, { requireAnalyses: true })
   if (!before.reviewedListening) throw new Error('封存基线缺少已审听力段界')
-  cpSync(sealed, bundle, { recursive: true })
   const { listeningEdits } = readJson(edits)
   if (!Array.isArray(listeningEdits) || !listeningEdits.length) throw new Error('缺少 listeningEdits')
   const spellingPath = path.join(bundle, SPELLING_REVIEW_FILE)
@@ -121,6 +137,11 @@ async function prepare({ paper, revision, edits, analysis, 'work-dir': workDir, 
       ? { materializationDigest: digestJson(loaded.materialization) } : {}) })
   }
   const aligned = alignReviewedListeningSentences(loaded.materialization, review, file => readJson(path.join(bundle, file)))
+  for (const { scope, segmentId } of newEdits) {
+    if (scope === 'speaker' && !aligned.some(segment => segment.segment === segmentId && !segment.degraded)) {
+      throw new Error(`说话人更正后无法重建逐句时标：${segmentId}`)
+    }
+  }
   writeJson(path.join(work, 'alignment.json'), aligned)
   const changedSegments = new Set(newEdits.map(({ segmentId }) => segmentId))
   refreshAnalysis(bundle, loaded.materialization, aligned, changedSegments, analysis)
@@ -152,11 +173,12 @@ async function prepare({ paper, revision, edits, analysis, 'work-dir': workDir, 
 async function main() {
   const { values: options } = parseArgs({ options: {
     paper: { type: 'string' }, revision: { type: 'string' }, edits: { type: 'string' },
-    analysis: { type: 'string' }, 'work-dir': { type: 'string' }, 'sealed-dir': { type: 'string' },
+    analysis: { type: 'string' }, 'analysis-dir': { type: 'string' },
+    'work-dir': { type: 'string' }, 'sealed-dir': { type: 'string' },
     'dry-run': { type: 'boolean' }, push: { type: 'boolean' },
   } })
   if (!options['work-dir'] || Boolean(options.push) === Boolean(options['dry-run'])) {
-    throw new Error('用法：repair-listening-transcript.mjs --work-dir DIR (--dry-run --paper ID --revision REV --edits JSON [--analysis JSON] [--sealed-dir DIR] | --push)')
+    throw new Error('用法：repair-listening-transcript.mjs --work-dir DIR (--dry-run --paper ID --revision REV --edits JSON [--analysis JSON] [--analysis-dir DIR] [--sealed-dir DIR] | --push)')
   }
   if (options.push) {
     const work = path.resolve(options['work-dir'])
