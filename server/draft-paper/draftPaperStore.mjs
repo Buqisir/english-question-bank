@@ -814,14 +814,14 @@ export function createDraftPaperStore({
     return blocks
   }
 
-  function buildDraftPaperExportInput(draftPaper, { versionType = 'student', printStyle = 'exam', questionNumberStart = 1 } = {}) {
+  function buildDraftPaperExportInput(draftPaper, { versionType = 'student', printStyle = 'exam', questionNumberStart = 1, includeMissingCards = false } = {}) {
     return {
       title: draftPaper.title || '未命名英语练习卷',
       versionType: versionType === 'teacher' ? 'teacher' : 'student',
       printStyle: printStyle === 'handout' ? 'handout' : 'exam',
       questionNumberStart: Number.isInteger(Number(questionNumberStart)) && Number(questionNumberStart) >= 1 ? Number(questionNumberStart) : 1,
       items: draftPaper.items
-        .filter((item) => !item.groupMissing)
+        .filter((item) => includeMissingCards || !item.groupMissing)
         .map((item) => ({
           questionGroupId: item.groupId,
           sourcePaperId: item.sourcePaperId,
@@ -1000,17 +1000,21 @@ export function createDraftPaperStore({
 
   function validateDraftItems(draftPaper, { allowMissing = false, firstGroup = null } = {}) {
     if (!draftPaper?.items.length) return draftPaper
-    // Reads preserve the orphan item for recovery. Writes check the remaining
-    // draft, so removing a missing item can still repair it.
-    if (!allowMissing && resolveCanonicalConsumption) {
-      const missing = draftPaper.items.find(item => item.groupMissing)
-      if (missing) throw new Error(`questionGroupId not found: ${missing.groupId}`)
-    }
-    const input = buildDraftPaperExportInput(draftPaper)
+    // A historical item can lose its bank card while its published detail
+    // remains readable. Writes still check that detail for admission. The
+    // print projection continues to skip items without cards.
+    const includeMissingCards = !allowMissing && Boolean(resolveCanonicalConsumption)
+    const input = buildDraftPaperExportInput(draftPaper, { includeMissingCards })
     if (!input.items.length) return draftPaper
-    const exportItems = resolveDraftExportItems(input, null, firstGroup?.detail)
-    const canonicalConsumption = firstGroup
+    const admissionItems = resolveDraftExportItems(input, null, firstGroup?.detail)
+    const admission = firstGroup
       ? firstGroup.canonicalConsumption
+      : resolveDraftCanonicalConsumption(draftPaper, admissionItems)
+    const missingCardIds = new Set(draftPaper.items.filter(item => item.groupMissing).map(item => item.groupId))
+    const exportItems = admissionItems.filter(({ detail }) => !missingCardIds.has(detail.id))
+    if (!exportItems.length) return draftPaper
+    const canonicalConsumption = exportItems.length === admissionItems.length
+      ? admission
       : resolveDraftCanonicalConsumption(draftPaper, exportItems)
     const { blocks, grammarFillChrome } = prepareDraftPrintData(exportItems, canonicalConsumption, input.blocks, 'student')
     assertDraftPrintData({ items: exportItems, blocks, canonicalConsumption, grammarFillChrome, paperAssetsDir })

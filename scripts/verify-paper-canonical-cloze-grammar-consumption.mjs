@@ -155,11 +155,15 @@ async function assertMaterializedDraftRoutes() {
       assert.deepEqual(sorted.items.map(item => item.groupId), groupIds)
       assert.equal(sorted.title, 'Renamed canonical draft')
       assert.deepEqual((await requestDraft('GET', draftPath, 200)).draftPaper, sorted)
+      const continuationId = groupFor('continuation-writing')
+      await requestDraft('POST', '/api/draft-papers/current/items', 201, { groupId: continuationId })
       const preview = await fetch(`${baseUrl}/api/draft-papers/${draftPaperId}/print-html?edition=largeNoListening`, { signal: AbortSignal.timeout(90_000) })
       const html = await preview.text()
       assert.equal(preview.status, 200, html)
       assert(html.includes('data-canonical-blank-id='), 'grammar blanks remain canonical')
       assert(html.includes('Write a short notice for the reading club.'), 'application prompt survives')
+      const publishedGroupOrder = [...new Set([...html.matchAll(/data-canonical-group-id="([^"]+)"/g)].map(match => match[1]))]
+      assert.deepEqual(publishedGroupOrder, [...groupIds, continuationId])
       writeFileSync('/tmp/eqb-materialized-draft-print.html', html)
       if (process.argv.includes('--materialization-draft-only')) {
         const { chromium } = await import('../app/node_modules/playwright/index.mjs')
@@ -238,6 +242,80 @@ async function assertMaterializedDraftRoutes() {
         const reordered = failingStore.updateDraftPaper('local', 'mapping-target', { items: [...inserted.items].reverse() })
         assert.deepEqual(reordered.items.map(item => item.groupId), [groupIds[2], newGroupId])
         assert.deepEqual(resolvedOrder.splice(0), [[groupIds[2], newGroupId]], 'resolve once in saved reorder')
+
+        const applicationId = groupFor('application-writing')
+        const newDraft = before.prepare(`
+          INSERT INTO draft_papers (id, user_id, title, subject, status, current_marker)
+          VALUES (?, 'local', ?, 'english', 'active', ?)
+        `)
+        const currentItems = '/api/draft-papers/current/items'
+        before.exec('UPDATE draft_papers SET current_marker = 0')
+        newDraft.run('writing-append', 'Writing append', 1)
+        await requestDraft('POST', currentItems, 201, { groupId: continuationId })
+        let previous = snapshot()
+        const writingOrderError = /Rendered canonical writing Group order is invalid/
+        assert.match((await requestDraft('POST', currentItems, 400, { groupId: applicationId })).error, writingOrderError)
+        assert.deepEqual(snapshot(), previous, 'reverse writing append rolls back')
+
+        newDraft.run('writing-order', 'Writing order', 0)
+        const writingPath = '/api/draft-papers/writing-order'
+        const { draftPaper: firstWriting } = await requestDraft('POST', `${writingPath}/items`, 201, { groupId: applicationId })
+        previous = snapshot()
+        assert.match((await requestDraft('POST', `${writingPath}/items`, 400, {
+          groupId: continuationId, insertIndex: 0,
+        })).error, writingOrderError)
+        assert.deepEqual(snapshot(), previous, 'reverse positioned writing insert rolls back')
+
+        const { draftPaper: bothWriting } = await requestDraft('POST', `${writingPath}/items`, 201, { groupId: continuationId })
+        assert.deepEqual(bothWriting.items.map(item => item.groupId), [applicationId, continuationId])
+        assert.equal(bothWriting.items[0].id, firstWriting.items[0].id)
+        // An unrelated current draft exposes a leaked marker change.
+        before.exec("UPDATE draft_papers SET current_marker = 0 WHERE id = 'writing-order'; UPDATE draft_papers SET current_marker = 1 WHERE id = 'writing-append'")
+        previous = snapshot()
+        assert.match((await requestDraft('PATCH', writingPath, 400, {
+          title: 'Should not persist', items: [...bothWriting.items].reverse(),
+        })).error, writingOrderError)
+        assert.deepEqual(snapshot(), previous, 'reverse writing reorder rolls back order, title and current marker')
+
+        const { draftPaper: crossSourceWriting } = await requestDraft('POST', '/api/draft-papers/writing-append/items', 201, {
+          groupId: 'group-2026-i-writing-application',
+        })
+        assert.deepEqual(crossSourceWriting.items.map(item => item.groupId), [continuationId, 'group-2026-i-writing-application'])
+
+        const historicalGroupId = 'group-2026-i-reading-b'
+        const bank = new DatabaseSync(bankDbPath, { enableForeignKeyConstraints: true })
+        try {
+          bank.prepare('DELETE FROM question_groups WHERE id = ?').run(historicalGroupId)
+          const detail = await fetchPublic(`${baseUrl}/api/question-groups/${historicalGroupId}`)
+          assert.equal(detail.status, 200, 'published detail remains readable after bank card removal')
+          assert.equal((await detail.json()).questionGroup.id, historicalGroupId)
+        } finally { bank.close() }
+        newDraft.run('history', 'History', 0)
+        const historyPath = '/api/draft-papers/history'
+        const seedItem = before.prepare(`
+          INSERT INTO draft_paper_items (id, draft_paper_id, group_id, order_index)
+          VALUES ('draft-item-history', 'history', ?, 1)
+        `)
+        seedItem.run(historicalGroupId)
+        const { draftPaper: history } = await requestDraft('GET', historyPath, 200)
+        assert.equal(history.items[0].groupMissing, true)
+        const { draftPaper: renamed } = await requestDraft('PATCH', historyPath, 200, { title: 'Renamed history' })
+        assert.equal(renamed.title, 'Renamed history')
+        assert.deepEqual(renamed.items, history.items)
+        assert.equal(before.prepare("SELECT current_marker FROM draft_papers WHERE id = 'history'").get().current_marker, 1)
+
+        previous = snapshot()
+        assert.match((await requestDraft('POST', `${writingPath}/items`, 400, { groupId: historicalGroupId })).error, /questionGroupId not found/)
+        assert.deepEqual(snapshot(), previous, 'asset-only detail does not admit a new bank item')
+        const { draftPaper: emptyHistory } = await requestDraft('DELETE', `${historyPath}/items/draft-item-history`, 200)
+        assert.deepEqual(emptyHistory.items, [])
+
+        seedItem.run('missing-historical-group')
+        previous = snapshot()
+        assert.match((await requestDraft('PATCH', historyPath, 400, { title: 'Unavailable history' })).error, /questionGroupId not found/)
+        assert.deepEqual(snapshot(), previous, 'missing detail still rejects edits')
+        const { draftPaper: repairedHistory } = await requestDraft('DELETE', `${historyPath}/items/draft-item-history`, 200)
+        assert.deepEqual(repairedHistory.items, [])
       } finally {
         before.close()
         sourceRuntimeDb.close()

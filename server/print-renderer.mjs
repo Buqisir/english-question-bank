@@ -1175,6 +1175,15 @@ function resolveCanonicalPrintGroup(canonicalConsumption, groupId, detail) {
   return null
 }
 
+function resolveCanonicalPrintWritingChrome(canonicalConsumption, canonicalGroup, renderedGroupIds) {
+  if (!['writing', 'continuation'].includes(canonicalGroup?.groupType)) return null
+  return projectCanonicalWritingChrome({
+    consumption: canonicalSourceConsumptionForGroup(canonicalConsumption, canonicalGroup.groupId),
+    groupId: canonicalGroup.groupId,
+    renderedGroupIds,
+  })
+}
+
 // Draft mutations use the same data gates as the Print blocks path. Layout
 // checks, font loading and HTML serialization belong to the print entry points.
 export function assertDraftPrintData({ items, blocks, canonicalConsumption, grammarFillChrome, paperAssetsDir }) {
@@ -1189,6 +1198,7 @@ export function assertDraftPrintData({ items, blocks, canonicalConsumption, gram
   for (const { detail } of items) {
     const canonicalGroup = resolveCanonicalPrintGroup(canonicalConsumption, detail.id, detail)?.group
     if (canonicalGroup) {
+      resolveCanonicalPrintWritingChrome(canonicalConsumption, canonicalGroup, groupIds)
       // Only the canonical passage branch renders these numbered blank nodes.
       if (['cloze', 'sevenChoices', 'grammarFill'].includes(canonicalGroup.groupType)) {
         const source = canonicalSourceConsumptionForGroup(canonicalConsumption, detail.id)
@@ -1905,18 +1915,9 @@ export function buildPrintHtml({
         const hasBlockScore = Number.isFinite(Number(block.score))
         const groupHeaderScoreSuffix = hasBlockScore ? `（每题 ${score} 分）` : ''
         const groupHeaderLabel = groupTypeLabels[detail.groupType] || detail.groupType
-        const canonicalWritingChrome =
-          canonicalGroup
-          && ['writing', 'continuation'].includes(canonicalGroup.groupType)
-            ? projectCanonicalWritingChrome({
-                consumption: canonicalSourceConsumptionForGroup(
-                  canonicalConsumption,
-                  canonicalGroup.groupId,
-                ),
-                groupId: canonicalGroup.groupId,
-                renderedGroupIds,
-              })
-            : null
+        const canonicalWritingChrome = resolveCanonicalPrintWritingChrome(
+          canonicalConsumption, canonicalGroup, renderedGroupIds,
+        )
 
         const collapsedSevenChoicesBoundaryAttr =
           canonicalGroup?.groupType === 'sevenChoices'
