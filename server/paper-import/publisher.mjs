@@ -106,6 +106,15 @@ function stableTail(id) {
   return String(id || '').replace(/^group-/, '').replace(/[^a-zA-Z0-9-]/g, '-')
 }
 
+// Canonical question IDs are only unique within one paper (listening uses
+// `question:listening:N` in every paper), but questions.id is a bank-wide key.
+// Already scoped IDs and legacy non-canonical IDs keep their existing row IDs.
+export function bankQuestionId(paperId, questionId) {
+  const id = String(questionId)
+  if (!id.startsWith('question:') || id.startsWith(`question:${paperId}:`)) return id
+  return `question:${paperId}:${id.slice('question:'.length)}`
+}
+
 function findSectionTitleForGroup(asset, groupId) {
   for (const part of asset.layoutTree?.parts || []) {
     for (const section of part.sections || []) {
@@ -571,13 +580,14 @@ function upsertPaperAssetToDb(db, packageData, version, options = {}) {
       const answer = effectiveAnswer(corrections, questionId,
         answers[questionId]?.answer || paperAsset.answerKey?.answers?.[questionId]?.answer || '')
       const score = Number(answers[questionId]?.score || defaultScore || 0)
+      const rowId = bankQuestionId(paper.paperId, question.questionId)
       db.prepare(
         `
         INSERT INTO questions (id, group_id, question_no, question_type, stem, answer, explanation, difficulty, score, display_order, note)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `,
       ).run(
-        question.questionId,
+        rowId,
         group.groupId,
         group.groupType === 'errorCorrection' && question.questionNo === null ? '' : String(question.questionNo),
         getQuestionType(group.groupType),
@@ -595,7 +605,7 @@ function upsertPaperAssetToDb(db, packageData, version, options = {}) {
           INSERT INTO options (id, question_id, label, content, display_order)
           VALUES (?, ?, ?, ?, ?)
           `,
-        ).run(`${question.questionId}-${option.label}`, question.questionId, option.label, option.text || '', optionIndex + 1)
+        ).run(`${rowId}-${option.label}`, rowId, option.label, option.text || '', optionIndex + 1)
       }
     }
 

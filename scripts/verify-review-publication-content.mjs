@@ -14,7 +14,7 @@ import { importCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs
 import { nck1MaterializationHistoricalAuthorityRef58 } from '../shared/paper-canonical/authority.mjs'
 import { createSinglePaperPromotionService } from '../server/import-review/singlePaperPromotion.mjs'
 import { createReviewCompatibilityStore } from '../server/import-review/reviewCompatibilityStore.mjs'
-import { publishUniversalNck1Import } from '../server/paper-import/publisher.mjs'
+import { bankQuestionId, publishUniversalNck1Import } from '../server/paper-import/publisher.mjs'
 import { buildPaperImportOutputInventory, readPaperAssetNormalizationBundle, writePaperImportVersion } from '../server/paper-import/storage.mjs'
 import { materializeNck1CanonicalRequest } from '../server/paper-canonical/nck1MaterializationCanonicalRequest.mjs'
 import { archiveReviewFiles, createBlobStore } from '../server/paper-import/blobStore.mjs'
@@ -610,8 +610,10 @@ try {
     const html = buildAnswerOnlyHtml(frozen)
     assert.match(html, /data-answer-number="20" aria-label="第20题 B">B</u)
     assert.match(html, /data-answer-number="56">had written</u)
-    assert.equal(publishedDb.prepare('SELECT answer FROM questions WHERE id = ?').get(questionId).answer, 'B')
-    assert.equal(publishedDb.prepare('SELECT answer FROM questions WHERE id = ?').get(grammarAnswer.questionId).answer,
+    assert.equal(publishedDb.prepare('SELECT answer FROM questions WHERE id = ?')
+      .get(bankQuestionId(projection.paperId, questionId)).answer, 'B')
+    assert.equal(publishedDb.prepare('SELECT answer FROM questions WHERE id = ?')
+      .get(bankQuestionId(projection.paperId, grammarAnswer.questionId)).answer,
       grammarCorrection.correctedAnswer)
     const groupId = `group:${projection.paperId}:listening.long-form`
     const questions = projection.paperAsset.content.groups[groupId].questionIds.map(questionId => ({ questionId }))

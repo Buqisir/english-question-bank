@@ -211,6 +211,63 @@ try {
   assert('cleanup removes stale latest temp dirs', !existsSync(staleLatestTmp) && !existsSync(staleLatestPrev))
   assert('cleanup removes stale version temp dirs', !existsSync(staleVersionTmp))
   assert('cleanup reports removed temp artifacts', removed.length >= 3)
+
+  // Canonical listening IDs repeat across papers; another paper's rows must not block this one.
+  const listeningIds = new Map()
+  const fixtureAsset = readJson(path.join(fixtureDir, 'paper-asset.json'))
+  for (const group of Object.values(fixtureAsset.content.groups)) {
+    if (group.groupType !== 'listening') continue
+    for (const questionId of group.questionIds) listeningIds.set(questionId, `question:listening:${listeningIds.size + 1}`)
+  }
+  const renameListening = (buffer) => {
+    let text = buffer.toString('utf8')
+    for (const [from, to] of listeningIds) text = text.replace(new RegExp(`"${from}"`, 'g'), `"${to}"`)
+    return Buffer.from(text)
+  }
+  const canonicalFiles = files.map((file) => ['paper-asset.json', 'answer-key.json'].includes(file.fileName)
+    ? { ...file, buffer: renameListening(file.buffer) }
+    : file)
+  const canonicalFilesByName = Object.fromEntries(canonicalFiles.map((file) => [file.fileName, file.buffer]))
+  const sharedDb = new DatabaseSync(path.join(tempRoot, 'shared-listening.sqlite'))
+  sharedDb.exec(readFileSync(path.join(rootDir, 'data/sql/schema.sql'), 'utf8'))
+  sharedDb.exec(`
+    INSERT INTO sources (id, source_type, paper_name) VALUES ('src-other', 'real_exam', 'other');
+    INSERT INTO passages (id, source_id, title, material_text, difficulty) VALUES ('passage-other', 'src-other', 'other', '', 'medium');
+    INSERT INTO question_groups (id, passage_id, group_type, title, difficulty)
+      VALUES ('group:paper-other:listening.short-dialogue', 'passage-other', 'listening', 'other', 'medium');
+    INSERT INTO questions (id, group_id, difficulty, note)
+      VALUES ('question:listening:1', 'group:paper-other:listening.short-dialogue', 'medium', 'paperId=paper-other; assetVersion=1');
+  `)
+  const shared = publishPaperImportPackage({
+    files: canonicalFiles,
+    db: sharedDb,
+    paperAssetsDir: path.join(tempRoot, 'shared-listening-paper-assets'),
+    canonicalRequest: makeCanonicalImportAdmissionRequest({
+      paperId,
+      paperAssetBytes: canonicalFilesByName['paper-asset.json'],
+      answerKeyBytes: canonicalFilesByName['answer-key.json'],
+    }),
+  })
+  assert('publish succeeds when another paper already owns question:listening:1', shared.ok, JSON.stringify(shared, null, 2))
+  assert(
+    'other paper listening row is untouched',
+    sharedDb.prepare("SELECT group_id FROM questions WHERE id = 'question:listening:1'").get()?.group_id
+      === 'group:paper-other:listening.short-dialogue',
+  )
+  assert(
+    'listening rows are stored under paper-scoped bank IDs',
+    sharedDb.prepare(`SELECT COUNT(*) AS count FROM questions WHERE id LIKE 'question:${paperId}:listening:%'`).get().count
+      === listeningIds.size,
+  )
+  assert(
+    'listening options follow the paper-scoped bank IDs',
+    sharedDb.prepare(`SELECT COUNT(*) AS count FROM options WHERE question_id = 'question:${paperId}:listening:1'`).get().count > 0,
+  )
+  assert(
+    'legacy non-canonical question IDs are unchanged',
+    sharedDb.prepare("SELECT COUNT(*) AS count FROM questions WHERE id = 'q-2024-jslk-021'").get().count === 1,
+  )
+  sharedDb.close()
 } finally {
   db.close()
   rmSync(tempRoot, { recursive: true, force: true })
