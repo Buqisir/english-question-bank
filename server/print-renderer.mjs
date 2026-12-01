@@ -1188,6 +1188,7 @@ function resolveCanonicalPrintWritingChrome(canonicalConsumption, canonicalGroup
 // checks, font loading and HTML serialization belong to the print entry points.
 export function assertDraftPrintData({ items, blocks, canonicalConsumption, grammarFillChrome, paperAssetsDir }) {
   assertPrintVisibleStructure(canonicalConsumption)
+  grammarFillRenderMappingForConsumption({ consumption: canonicalConsumption, items })
   assertCanonicalGrammarFillSourceBinding({ canonicalConsumption, grammarFillChrome, items, teacher: false })
 
   const groupIds = blocks.filter(block => block.type === 'question_group').map(block => block.questionGroupId)
@@ -1258,17 +1259,10 @@ export function buildPrintHtml({
   const startNum = Number.isInteger(questionNumberStart) && questionNumberStart >= 1 ? questionNumberStart : 1
   const isExam = printStyle === 'exam'
   const isTeacher = versionType === 'teacher'
-  const hasCanonicalGrammarFill = canonicalConsumption?.selections?.some(
-    (selection) => selection.familyContractId === 'grammar-fill'
-      && selection.mode === 'canonical'
-      && selection.groupIds.some((groupId) => items.some((item) => item.detail.id === groupId)),
-  )
-  const grammarFillRenderMapping = hasCanonicalGrammarFill
-    ? grammarFillRenderMappingForConsumption({
-        consumption: canonicalConsumption,
-        items,
-      })
-    : { rhythm: grammarFillRhythm, ruling: paperBlankRuling.cloze }
+  const grammarFillRenderMapping = grammarFillRenderMappingForConsumption({
+    consumption: canonicalConsumption,
+    items,
+  })
   const activeGrammarFillRhythm = grammarFillRenderMapping.rhythm
   const sharedInlineBlankRuling = grammarFillRenderMapping.ruling
   if (

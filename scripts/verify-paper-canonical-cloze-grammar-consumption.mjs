@@ -157,13 +157,20 @@ async function assertMaterializedDraftRoutes() {
       assert.deepEqual((await requestDraft('GET', draftPath, 200)).draftPaper, sorted)
       const continuationId = groupFor('continuation-writing')
       await requestDraft('POST', '/api/draft-papers/current/items', 201, { groupId: continuationId })
+      const historicalGrammarId = 'group-2026-i-grammar-fill'
+      const { draftPaper: compatibleGrammar } = await requestDraft('POST', '/api/draft-papers/current/items', 201, {
+        groupId: historicalGrammarId,
+      })
+      const compatibleOrder = [...groupIds, continuationId, historicalGrammarId]
+      assert.deepEqual(compatibleGrammar.items.map(item => item.groupId), compatibleOrder,
+        'v45 and the materialized Grammar Fill have compatible print mappings')
       const preview = await fetch(`${baseUrl}/api/draft-papers/${draftPaperId}/print-html?edition=largeNoListening`, { signal: AbortSignal.timeout(90_000) })
       const html = await preview.text()
       assert.equal(preview.status, 200, html)
       assert(html.includes('data-canonical-blank-id='), 'grammar blanks remain canonical')
       assert(html.includes('Write a short notice for the reading club.'), 'application prompt survives')
       const publishedGroupOrder = [...new Set([...html.matchAll(/data-canonical-group-id="([^"]+)"/g)].map(match => match[1]))]
-      assert.deepEqual(publishedGroupOrder, [...groupIds, continuationId])
+      assert.deepEqual(publishedGroupOrder, compatibleOrder)
       writeFileSync('/tmp/eqb-materialized-draft-print.html', html)
       if (process.argv.includes('--materialization-draft-only')) {
         const { chromium } = await import('../app/node_modules/playwright/index.mjs')
@@ -175,11 +182,7 @@ async function assertMaterializedDraftRoutes() {
           await page.pdf({ path: '/tmp/eqb-materialized-draft.pdf', format: 'A4' })
         } finally { await browser.close() }
       }
-      for (const groupId of ['group-2026-i-grammar-fill', 'group-2026-i-writing-application']) {
-        const response = await fetchPublic(`${baseUrl}/api/draft-papers/current/items`, {
-          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ groupId }) })
-        assert.equal(response.ok, true, `legacy ${groupId}: ${await response.text()}`)
-      }
+      await requestDraft('POST', '/api/draft-papers/current/items', 201, { groupId: 'group-2026-i-writing-application' })
       const sourceRuntimeDb = new DatabaseSync(bankDbPath)
       const before = new DatabaseSync(userDbPath)
       try {
@@ -316,6 +319,41 @@ async function assertMaterializedDraftRoutes() {
         assert.deepEqual(snapshot(), previous, 'missing detail still rejects edits')
         const { draftPaper: repairedHistory } = await requestDraft('DELETE', `${historyPath}/items/draft-item-history`, 200)
         assert.deepEqual(repairedHistory.items, [])
+
+        // The archived v43 publication is readable, but its historical rule
+        // cannot supply the bottom alignment required by the Print renderer.
+        const historicalBank = new DatabaseSync(bankDbPath)
+        try {
+          const ref = historicalBank.prepare(`
+            SELECT paper_id AS paperId, version_name AS versionName,
+                   source_asset_version AS sourceAssetVersion, publication_digest AS publicationDigest
+            FROM canonical_paper_publications WHERE paper_id = 'paper-2026-i' AND version_name = 'v2'
+          `).get()
+          assert(ref)
+          historicalBank.exec(`
+            UPDATE canonical_paper_publications SET is_current = (version_name = 'v2')
+            WHERE paper_id = 'paper-2026-i';
+            UPDATE sources SET file_ref = replace(file_ref, '/versions/v4/', '/versions/v2/')
+            WHERE file_ref LIKE 'paper-assets/paper-2026-i/%';
+          `)
+          writeFileSync(path.join(temp, 'assets', ref.paperId, 'latest', 'canonical-paper-publication-ref-v1.json'), JSON.stringify(ref))
+          assert.equal(runtime.load({ paperId: ref.paperId, consumerId: 'print_pdf' }).authorityRef.manifestVersion, '43')
+        } finally { historicalBank.close() }
+
+        newDraft.run('grammar-mapping', 'Grammar mapping', 0)
+        const grammarPath = '/api/draft-papers/grammar-mapping'
+        await requestDraft('POST', `${grammarPath}/items`, 201, { groupId: groupIds[0] })
+        before.exec("UPDATE draft_papers SET current_marker = 0 WHERE id = 'grammar-mapping'; UPDATE draft_papers SET current_marker = 1 WHERE id = 'history'")
+        previous = snapshot()
+        const rulingError = /Grammar Fill blank ruling requires a bound bottom-rule authority/
+        assert.match((await requestDraft('POST', `${grammarPath}/items`, 400, {
+          groupId: historicalGrammarId, insertIndex: 0, pageBreakBefore: true,
+        })).error, rulingError)
+        assert.deepEqual(snapshot(), previous, 'rejected grammar mapping preserves order, page break and current marker')
+        assert.match((await requestDraft('POST', `${grammarPath}/items/restore`, 400, {
+          groupId: historicalGrammarId, orderIndex: 1, pageBreakBefore: true,
+        })).error, rulingError)
+        assert.deepEqual(snapshot(), previous, 'rejected historical grammar restore rolls back')
       } finally {
         before.close()
         sourceRuntimeDb.close()
