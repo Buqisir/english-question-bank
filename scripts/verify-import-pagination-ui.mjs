@@ -23,6 +23,8 @@ const initial = {
   revisionNumber: 2, state: 'awaiting_review', reviewKind: 'candidate',
   bundleDigest: `sha256:${'a'.repeat(64)}`, rendererBuildId: 'fixture-renderer',
   rendererStale: false, unresolvedCount: 0, promotionState: null,
+  year: 2026, region: 'Fixture', sourceType: '模拟',
+  analysisCoverage: { listening: 'no', reading: 'no', sevenChoice: 'no', cloze: 'no', grammar: 'no', writing: 'no' },
   compatibility: { result: 'equal', pending: false, reasonCode: 'CONTENT_EQUAL' },
 }
 const previewAsset = {
@@ -31,6 +33,13 @@ const previewAsset = {
   content: { blocks: [], groups: {}, questions: {} },
   answerKey: { answers: {} },
 }
+const manifestMessage = '找不到该版本的发布清单。请联系维护者核对本版发布文件及格式支持。'
+const other = { ...initial, paperId: 'paper-owner-review-other', latestRevisionId: 'revision-owner-review-other',
+  paperName: '引用冲突演示卷', promotionState: 'failed', promotionFailure: '题库版本与生效记录不一致。' }
+const otherPublicationUrl = `/?${new URLSearchParams({ view: 'ops-review', paper: other.paperId, rev: other.latestRevisionId })}`
+const otherPreviewPath = `/api/import-review-preview/revisions/${other.latestRevisionId}`
+let includeOther = false
+let beforeManifestFailure
 let paper = { ...initial }
 let issues = []
 let publishCount = 0
@@ -59,12 +68,18 @@ const server = createServer(async (request, response) => {
   if (url.pathname === '/api/auth/me') return send(response, { authRequired: true, user: { username: '演示账号', role: 'owner' } })
   if (url.pathname === '/api/import-reviews') return failList
     ? send(response, { error: '演示网络中断' }, 'application/json', 503)
-    : send(response, { papers: [paper] })
+    : send(response, { papers: includeOther ? [paper, other] : [paper] })
   if (url.pathname === `${reviewPath}/answer-corrections`) return send(response, { corrections: [], listeningEdits: [{
     segmentId: 'listening-text-7', start: 10, before: '', after: 'The room was quieter.',
     startSeconds: 20.1, endSeconds: 21.25, evidence: { apple: 'The room was quieter.', 'parakeet-v2': 'The room was quieter.' },
     reason: '两个引擎转写一致。',
   }] })
+  if (url.pathname === `${otherPreviewPath}/consumption`) {
+    return send(response, { disposition: 'ready', paperId: other.paperId, sourceAssetVersion: 1, selections: [] })
+  }
+  if (url.pathname === `${otherPreviewPath}/asset/paper-asset.json`) {
+    return send(response, { ...previewAsset, paper: { ...previewAsset.paper, paperId: other.paperId, title: other.paperName } })
+  }
   if (url.pathname === `${previewPath}/consumption`) {
     return send(response, { disposition: 'ready', paperId, sourceAssetVersion: 1, selections: [] })
   }
@@ -90,9 +105,9 @@ const server = createServer(async (request, response) => {
         }, 'application/json', different ? 409 : 503)
       }
       if (publishOutcome === 'manifest-missing') {
-        const error = '找不到该版本的发布清单。请联系维护者核对本版发布文件及格式支持。'
-        paper = { ...paper, promotionState: 'failed', promotionFailure: error }
-        return send(response, { code: 'PUBLICATION_MANIFEST_MISSING', error }, 'application/json', 409)
+        await beforeManifestFailure
+        paper = { ...paper, promotionState: 'failed', promotionFailure: manifestMessage }
+        return send(response, { code: 'PUBLICATION_MANIFEST_MISSING', error: manifestMessage }, 'application/json', 409)
       }
       if (publishOutcome === 'lost') {
         paper.promotionState = 'publishing'
@@ -300,16 +315,37 @@ if (process.argv.includes('--serve')) {
     }
 
     paper = { ...initial }
+    includeOther = true
     publishOutcome = 'manifest-missing'
-    await page.goto(`${origin}${publicationUrl}`)
+    const resumeFailure = Promise.withResolvers()
+    beforeManifestFailure = resumeFailure.promise
+    await page.goto(`${origin}/?view=ops-review`)
+    await page.getByText('全部试卷', { exact: true }).click()
+    await page.getByRole('button', { name: initial.paperName, exact: true }).click()
     const previousPublishes = publishCount
-    await confirmPublication()
-    const manifestFailure = page.getByRole('alert').filter({ hasText: '找不到该版本的发布清单' })
+    const pendingResponse = page.waitForResponse(response => isPublish(response.request()))
+    try {
+      await Promise.all([page.waitForRequest(isPublish), confirmPublication()])
+      await page.goBack()
+      await page.getByRole('button', { name: other.paperName, exact: true }).click()
+      await page.waitForURL(`${origin}${otherPublicationUrl}`)
+    } finally {
+      resumeFailure.resolve()
+    }
+    assert.equal((await pendingResponse).status(), 409)
+    await page.getByRole('button', { name: '刷新状态' }).and(page.locator(':enabled')).waitFor()
+    const manifestFailure = page.getByRole('alert').filter({ hasText: manifestMessage })
+    const otherFailure = page.getByRole('alert').filter({ hasText: other.promotionFailure })
+    const failureShownOnOtherPaper = [await manifestFailure.count(), await otherFailure.count()]
+    await page.goBack()
+    const failureShownOnList = await manifestFailure.count()
+    await page.getByRole('button', { name: initial.paperName, exact: true }).click()
     await manifestFailure.waitFor()
     await page.getByRole('button', { name: '刷新状态' }).click()
     await manifestFailure.waitFor()
     assert.equal(await publishButton.isDisabled(), true)
     assert.equal(publishCount, previousPublishes + 1)
+    includeOther = false
 
     paper = { ...initial }
     publishOutcome = 'lost'
@@ -323,12 +359,21 @@ if (process.argv.includes('--serve')) {
     await page.getByRole('button', { name: '刷新状态' }).click()
     await page.getByText('服务器正在发布，请刷新查看状态。').waitFor()
     assert.equal(await publishButton.isDisabled(), true)
+    paper = { ...paper, promotionState: 'failed', promotionFailure: manifestMessage }
+    await page.getByRole('button', { name: '刷新状态' }).click()
+    await page.getByRole('button', { name: '刷新状态' }).and(page.locator(':enabled')).waitFor()
+    const failureShownAfterLostResponse = await manifestFailure.count()
+    assert.equal(await page.getByRole('alert').filter({ hasText: '发布结果待确认' }).count(), 1)
+    assert.equal(await publishButton.isDisabled(), true)
     await page.reload()
-    await page.getByText('服务器正在发布，请刷新查看状态。').waitFor()
+    await manifestFailure.waitFor()
+    assert.equal(await publishButton.isDisabled(), true)
     assert.equal(browserPublishes, 1)
     assert.equal(publishCount, before + 1)
     assert.deepEqual(errors, [])
-    console.log('PASS review workspace: 409 and 503 show rejection, a manifest failure survives refresh, and refreshing a lost response never resubmits')
+    assert.deepEqual({ failureShownOnOtherPaper, failureShownOnList, failureShownAfterLostResponse },
+      { failureShownOnOtherPaper: [0, 1], failureShownOnList: 0, failureShownAfterLostResponse: 1 })
+    console.log('PASS review workspace: publication errors stay on their exact candidate, and refreshing a lost response exposes failure without resubmitting')
   } finally {
     await browser?.close()
     await new Promise(resolve => server.close(resolve))

@@ -41,7 +41,7 @@ const emptyFilters = { year: '', sourceType: '', region: '', status: '', coverag
 type ListPosition = { view: ListView; query: string; filters: typeof emptyFilters; page: number; top: number; tableLeft: number }
 type PaperRoute = { paperId: string; revisionId: string | null }
 type PublicationTarget = 'staff' | 'public'
-type UnverifiedPublication = { revisionId: string; targetVisibility: PublicationTarget; message: string }
+type UnverifiedPublication = { key: string; revisionId: string; targetVisibility: PublicationTarget; message: string }
 type AnswerCorrectionChange = { questionId: string; label: string; from: string; to: string; reason: string; withdrawn: boolean }
 type ListeningEdit = { segmentId: string; start: number; before: string; after: string; startSeconds: number;
   endSeconds: number; evidence: Record<string, string>; reason: string }
@@ -109,6 +109,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
   const [fresh, setFresh] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [publicationError, setPublicationError] = useState<{ key: string; message: string }>()
   const [notice, setNotice] = useState<string | null>(null)
   const [feedbackKey, setFeedbackKey] = useState<string | null>(null)
   const [publicationBlock, setPublicationBlock] = useState<{ key: string; error: ReviewRequestError }>()
@@ -128,6 +129,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
     setFresh(false)
     setLoading(true)
     setError('')
+    setPublicationError(undefined)
     try {
       const result = await request<{ papers: ReviewPaper[] }>('/api/import-reviews', { signal })
       if (signal?.aborted) return
@@ -176,17 +178,19 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
 
   async function mutate(paper: ReviewPaper, url: string, body: object, success: string, method?: 'PATCH',
     publication?: PublicationTarget) {
-    if (!canAct || reviewKey(paper) !== selectedKey || writing.current) return
+    const key = reviewKey(paper)
+    if (!canAct || key !== selectedKey || writing.current) return
     writing.current = true
     setBusy(true)
     setPublicationBusy(publication ?? null)
     setError('')
+    setPublicationError(undefined)
     setPublicationBlock(undefined)
     setNotice(null)
     const markUnverified = (detail: string) => {
       if (!publication) return
       setUnverifiedPublications(current => ({ ...current, [paper.paperId]: {
-        revisionId: paper.latestRevisionId, targetVisibility: publication,
+        key, revisionId: paper.latestRevisionId, targetVisibility: publication,
         message: `发布结果待确认。请刷新状态核实。${detail}`,
       } }))
     }
@@ -202,7 +206,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
     } catch (failure) {
       if (failure instanceof ReviewRequestError
         && failure.code === 'IMPORT_REVIEW_PUBLICATION_COMPATIBILITY_REJECTED' && failure.compatibility) {
-        setPublicationBlock({ key: reviewKey(paper), error: failure })
+        setPublicationBlock({ key, error: failure })
       } else if (publication && (!(failure instanceof ReviewRequestError) || (failure.status ?? 500) >= 500
         || (failure.status ?? 200) < 400 || failure.code === 'IMPORT_REVIEW_PROMOTION_UNKNOWN')) {
         const operationId = failure instanceof ReviewRequestError ? failure.operationId : undefined
@@ -210,8 +214,8 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
         markUnverified(operationId ? `操作编号 ${operationId}。` : code ? `错误编号 ${code}。` : '')
       } else if (publication) {
         uncertain.current.add(paper.paperId)
-        setError(failure instanceof ReviewRequestError && failure.code ? failure.message
-          : '发布请求失败。请刷新状态，并联系维护者核实。')
+        setPublicationError({ key, message: failure instanceof ReviewRequestError && failure.code ? failure.message
+          : '发布请求失败。请刷新状态，并联系维护者核实。' })
       } else {
         uncertain.current.add(paper.paperId)
         setError(`操作结果需核实。${(failure as Error).message} 先刷新状态。若仍未确认，请联系维护者核实。`)
@@ -269,9 +273,13 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
   const staffIsSelected = selected && staffCurrent?.revisionId === selected.latestRevisionId
   const publicIsSelected = (current?.visibility === 'public' && selected && current.revisionId === selected.latestRevisionId)
     || (current === undefined && selected?.promotionState === 'published')
-  const unverifiedPublication = selected && unverifiedPublications[selected.paperId]
+  // The unresolved operation gates the paper until read-back confirms it.
+  // Its notice belongs to the exact candidate that initiated the operation.
+  const pendingPublication = selected && unverifiedPublications[selected.paperId]
+  const unverifiedPublication = pendingPublication?.key === selectedKey ? pendingPublication : undefined
+  const selectedPublicationError = publicationError?.key === selectedKey ? publicationError?.message : undefined
   const canAct = Boolean(selected && sameRevision && readyScreenKey === selectedKey && tab === 'screen'
-    && fresh && !busy && !uncertain.current.has(selected.paperId) && !unverifiedPublication)
+    && fresh && !busy && !uncertain.current.has(selected.paperId) && !pendingPublication)
   const canWrite = canAct && !selected?.promotionState
   const canPublish = canWrite && Boolean(selected && answerChanges && selected.unresolvedCount === 0
     && ['awaiting_review', 'changes_requested', 'approved'].includes(selected.state))
@@ -465,6 +473,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
         </div>
       </div>
       {error && <Notice kind="error" className="ops-review-operation-notice">{error}</Notice>}
+      {selectedPublicationError && <Notice kind="error" className="ops-review-operation-notice">{selectedPublicationError}</Notice>}
       {unverifiedPublication && <Notice kind="error" className="ops-review-operation-notice">{unverifiedPublication.message}</Notice>}
       {routeError && <Notice kind="error">{routeError}</Notice>}
       {selected && latest && !sameRevision && <Notice kind="info" action={{
@@ -476,7 +485,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
         <ListeningCorrectionSummary changes={correctionState?.listeningEdits} />
         {selected.hasMediaCandidates && <ButtonLink href="/ops/?view=review">到旧审卷页核对候选图</ButtonLink>}
         {selected.promotionState === 'publishing' && <Notice kind="waiting">服务器正在发布，请刷新查看状态。</Notice>}
-        {selected.promotionState === 'failed' && !error && !unverifiedPublication && <Notice kind="error">
+        {selected.promotionState === 'failed' && !selectedPublicationError && <Notice kind="error">
           {selected.promotionFailure || '发布失败。请保留原发布记录，并联系维护者核实。'}
         </Notice>}
         {selectedBlock && <>

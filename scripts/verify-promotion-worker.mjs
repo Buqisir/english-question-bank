@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
 import { createPromotionWorkerService } from '../server/import-review/runPromotionWorker.mjs'
 import { createPromotionOperationStore, ensurePromotionOperationShape } from '../server/import-review/promotionOperationStore.mjs'
-import { closedPromotionSlot, inspectPromotionReservation } from '../server/import-review/reviewCompatibilityScheduling.mjs'
+import { acquireReviewCompatibilityLeader, beginReviewCompatibilityWork, closedPromotionSlot, inspectPromotionReservation } from '../server/import-review/reviewCompatibilityScheduling.mjs'
 import { reviewProcessIdentity, matchingReviewProcess, reviewProcessGroupMembers } from '../server/import-review/reviewProcessTree.mjs'
 import { freezeReviewFixture, finalizeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 import { sha256 } from '../shared/paper-canonical/stable.mjs'
@@ -101,6 +101,39 @@ try {
     availability.invalidate()
     facets.invalidate()
   } })
+  {
+    const { paperId, id: revisionId, bundleDigest, rendererBuildId } = reviewed.revision
+    const input = { intent: 'publish', bundleDigest, rendererBuildId, targetVisibility: 'public' }
+    const expected = store.preparePromotionOperation(paperId, 'owner_publish', { ...input, revisionId }, 'synthetic-owner')
+    const operations = createPromotionOperationStore({ dbPath: process.env.QUESTION_BANK_IMPORT_OPS_DB })
+    const { server, origin } = await startPromotionServer({ reviewStore: store }, service)
+    try {
+      const leader = acquireReviewCompatibilityLeader()
+      assert(leader)
+      const compatibility = beginReviewCompatibilityWork(leader.lease)
+      try {
+        assert(compatibility)
+        const response = await fetch(`${origin}/api/import-reviews/papers/${paperId}/revisions/${revisionId}/publish`, {
+          method: 'POST', headers: { 'content-type': 'application/json', 'x-synthetic-owner': '1',
+            'x-eqb-csrf': 'owner-review', origin }, body: JSON.stringify(input),
+        })
+        assert.equal(response.status, 409)
+        const result = await response.json()
+        assert.equal(result.code, 'IMPORT_REVIEW_PROMOTION_BUSY')
+        assert.equal(result.operationId, undefined)
+        assert.equal(operations.find('owner_publish', 'synthetic-owner', expected), null)
+        assert.equal(store.latestPromotion(paperId), null)
+        assert.equal(inspectPromotionReservation().state, 'missing')
+        assert.equal(result.error, '发布服务正忙，请稍后刷新状态。')
+      } finally {
+        if (compatibility) assert(await compatibility.finish({ notStarted: true }))
+        leader.release()
+      }
+    } finally {
+      await new Promise(resolve => server.close(resolve))
+    }
+    console.log('PASS Owner publication busy during compatibility occupancy leaves no operation or reservation')
+  }
   {
     const invalidFixture = makeReviewRoot(path.join(root, 'source-invalid'), 'paper-promotion-worker-invalid-seal')
     const invalidProjection = freezeReviewFixture(invalidFixture.reviewRoot)

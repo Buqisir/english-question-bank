@@ -64,7 +64,7 @@ const ownerPublicationErrors = new Map([
   ['CANONICAL_PUBLICATION_SCHEMA_INVALID', '发布清单未通过格式校验。请联系维护者核对该版本的发布文件。'],
   ['IMPORT_REVIEW_PROMOTION_STALE', '发布涉及的版本已变化。请刷新状态并核对当前版本。'],
   ['IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT', '本次发布范围与原发布记录冲突。请刷新状态并核对当前发布范围。'],
-  ['IMPORT_REVIEW_PROMOTION_BUSY', '服务器正在处理发布。请刷新查看状态。'],
+  ['IMPORT_REVIEW_PROMOTION_BUSY', '发布服务正忙，请稍后刷新状态。'],
   ['IMPORT_REVIEW_PUBLICATION_CONTENT_REJECTED', '发布内容与已审核内容不一致。请联系维护者核对原审核记录。'],
   ['IMPORT_REVIEW_APPROVAL_IDENTITY_MISMATCH', '发布内容未能匹配原审核记录。请刷新状态并联系维护者核对。'],
   ['IMPORT_REVIEW_SEALED_PUBLICATION_INVALID', '原审核内容未通过发布校验。请联系维护者核对原审核记录。'],
