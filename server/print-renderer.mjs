@@ -91,7 +91,6 @@ import {
   projectCanonicalConsumerGroup,
   projectCanonicalWritingChrome,
   selectedFamilyContractIdForGroup,
-  selectConsumerGroupMode,
 } from '../shared/paper-canonical/consumerProjection.mjs'
 import {
   assertCanonicalConsumptionVisibleStructure,
@@ -280,12 +279,7 @@ function renderCanonicalParagraph(canonicalGroup, paragraph, displayNumberByQues
     if (node.type === 'text') return node.marks
       ? `<span data-source-marks="${escapeHtml(node.marks.join(' '))}">${escapeHtml(node.text)}</span>`
       : escapeHtml(node.text)
-    const displayNumber = displayNumberByQuestionId.get(node.questionId)
-    if (displayNumber === undefined) {
-      throw new Error(
-        `Canonical Print HTML blank references missing question ${node.questionId}`,
-      )
-    }
+    const displayNumber = canonicalPrintBlankNumber(node, displayNumberByQuestionId)
     const isGrammarFill = canonicalGroup.groupType === 'grammarFill'
     const hint = node.hint
       ? `<span class="print-blank-hint"${isGrammarFill ? ' data-canonical-grammar-fill-rhythm-role="prompt_text"' : ''}>(${escapeHtml(node.hint)})</span>`
@@ -1094,6 +1088,129 @@ function renderTeacherOfficialModelAnswer(detail) {
   return `<aside class="teacher-official-model-answer" data-model-answer-source="official"><h4>【官方范文】</h4>${paragraphs}</aside>`
 }
 
+function assertPrintVisibleStructure(canonicalConsumption) {
+  if (
+    Array.isArray(canonicalConsumption?.visibleStructure)
+    || (
+      canonicalConsumption?.composition?.kind !== 'draft-paper'
+      && Number(canonicalConsumption?.authorityRef?.manifestVersion) >= 30
+    )
+  ) {
+    assertCanonicalConsumptionVisibleStructure(canonicalConsumption)
+  }
+}
+
+function canonicalPrintBlankNumber(node, displayNumberByQuestionId) {
+  const displayNumber = displayNumberByQuestionId.get(node.questionId)
+  if (displayNumber === undefined) {
+    throw new Error(
+      `Canonical Print HTML blank references missing question ${node.questionId}`,
+    )
+  }
+  return displayNumber
+}
+
+function assertLegacyPrintBlankCount(detail, blanksFound) {
+  // The passage and the question list must assign the same numbers.
+  if (blanksFound !== detail.questions.length) {
+    throw new Error(
+      `draft-numbering-style: in-text blank count (${blanksFound}) does not match question count `
+      + `(${detail.questions.length}) for question_group "${detail.id}" (${detail.groupType}) `
+      + `— refusing to render a paper where the passage blanks and the question list would not line up. `
+      + `Likely cause: source materialText has extra/missing paperBlankPattern-shaped markers (stray `
+      + `numbers, OCR noise, or an unsupported blank format like "NN._____") — check the source text for `
+      + `this group.`,
+    )
+  }
+}
+
+function printPassageText(detail) {
+  return (detail.passage.materialText || detail.passage.summary || '').trim()
+}
+
+function resolveCanonicalPrintGroup(canonicalConsumption, groupId, detail) {
+  if (canonicalConsumption) {
+    const sourceConsumption = canonicalSourceConsumptionForGroup(
+      canonicalConsumption,
+      groupId,
+    )
+    const selectedFamilyContractId =
+      selectedFamilyContractIdForGroup({
+        consumption: sourceConsumption,
+        groupId,
+      })
+    const familyContractId = canonicalFamilyForPrintDetail(
+      detail,
+      selectedFamilyContractId,
+    )
+    if (!familyContractId) {
+      if (requiresCanonicalPrintConsumption(detail)) {
+        rejectCanonicalPrint(
+          `Canonical Print consumption does not select ${groupId}`,
+        )
+      }
+      return null
+    }
+    const canonicalGroup = projectCanonicalConsumerGroup({
+      consumption: sourceConsumption,
+      familyContractId,
+      groupId,
+    })
+    if (!canonicalGroupMatchesPrintDetail(canonicalGroup, detail)) {
+      const error = new Error(`Canonical Print input does not match ${groupId}`)
+      error.code = 'CANONICAL_CONSUMPTION_REJECTED'
+      throw error
+    }
+    return {
+      status: 'ready',
+      group: canonicalGroup,
+      diagnostic: {
+        status: 'ready',
+        source: 'whole-paper-consumption',
+        paperId: sourceConsumption.paperId,
+        groupId,
+      },
+    }
+  }
+  return null
+}
+
+// Draft mutations use the same data gates as the Print blocks path. Layout
+// checks, font loading and HTML serialization belong to the print entry points.
+export function assertDraftPrintData({ items, blocks, canonicalConsumption, grammarFillChrome, paperAssetsDir }) {
+  assertPrintVisibleStructure(canonicalConsumption)
+  assertCanonicalGrammarFillSourceBinding({ canonicalConsumption, grammarFillChrome, items, teacher: false })
+
+  const groupIds = blocks.filter(block => block.type === 'question_group').map(block => block.questionGroupId)
+  if (groupIds.length !== items.length || new Set(groupIds).size !== groupIds.length
+    || items.some(({ detail }, index) => detail.id !== groupIds[index])) {
+    rejectCanonicalPrint('Draft Print groups do not match the selected Group order')
+  }
+  for (const { detail } of items) {
+    const canonicalGroup = resolveCanonicalPrintGroup(canonicalConsumption, detail.id, detail)?.group
+    if (canonicalGroup) {
+      // Only the canonical passage branch renders these numbered blank nodes.
+      if (['cloze', 'sevenChoices', 'grammarFill'].includes(canonicalGroup.groupType)) {
+        const source = canonicalSourceConsumptionForGroup(canonicalConsumption, detail.id)
+        const numbers = new Map(canonicalGroup.questions.map(question => [question.questionId, question.questionNo]))
+        for (const paragraph of blankPresentationParagraphs(canonicalGroup, source.consumerContractRef)) {
+          for (const node of paragraph.nodes) {
+            if (node.type !== 'text') canonicalPrintBlankNumber(node, numbers)
+          }
+        }
+      }
+    } else if (BLANK_BEARING_GROUP_TYPES.has(detail.groupType)) {
+      const figures = paperAssetsDir && resolveGroupFigures(paperAssetsDir, detail.id)
+      const count = printPassageText(detail).split(/\n/).reduce((total, line) => {
+        // The Print branch replaces the entire figure or placeholder line.
+        if (figures && resolveFigureMarker(line, figures.figures)) return total
+        return total + (line.match(paperBlankPattern)?.length ?? 0)
+      }, 0)
+      assertLegacyPrintBlankCount(detail, count)
+    }
+  }
+}
+
 export function buildPrintHtml({
   title,
   versionType,
@@ -1123,15 +1240,7 @@ export function buildPrintHtml({
   // 时仍印 Canonical 投影自带的源卷字母。
   readingPassageLetterByGroupId = null,
 }) {
-  if (
-    Array.isArray(canonicalConsumption?.visibleStructure)
-    || (
-      canonicalConsumption?.composition?.kind !== 'draft-paper'
-      && Number(canonicalConsumption?.authorityRef?.manifestVersion) >= 30
-    )
-  ) {
-    assertCanonicalConsumptionVisibleStructure(canonicalConsumption)
-  }
+  assertPrintVisibleStructure(canonicalConsumption)
   // draft-numbering-style v2 (owner 拍板 2026-07-10 二轮改判): small-question
   // numbering in the `blocks`-array path is WHOLE-PAPER continuous again
   // (round-1's per-group reset to `(1)` is retired — owner QA verdict B).
@@ -1597,58 +1706,6 @@ export function buildPrintHtml({
     return figuresCache.get(groupId)
   }
 
-  function getCanonicalGroup(groupId, detail) {
-    if (canonicalConsumption) {
-      const sourceConsumption = canonicalSourceConsumptionForGroup(
-        canonicalConsumption,
-        groupId,
-      )
-      const selectedFamilyContractId =
-        selectedFamilyContractIdForGroup({
-          consumption: sourceConsumption,
-          groupId,
-        })
-      const familyContractId = canonicalFamilyForPrintDetail(
-        detail,
-        selectedFamilyContractId,
-      )
-      if (!familyContractId) {
-        if (requiresCanonicalPrintConsumption(detail)) {
-          rejectCanonicalPrint(
-            `Canonical Print consumption does not select ${groupId}`,
-          )
-        }
-        return null
-      }
-      const selection = selectConsumerGroupMode({
-        consumption: sourceConsumption,
-        familyContractId,
-        groupId,
-      })
-      const canonicalGroup = projectCanonicalConsumerGroup({
-        consumption: sourceConsumption,
-        familyContractId,
-        groupId,
-      })
-      if (!canonicalGroupMatchesPrintDetail(canonicalGroup, detail)) {
-        const error = new Error(`Canonical Print input does not match ${groupId}`)
-        error.code = 'CANONICAL_CONSUMPTION_REJECTED'
-        throw error
-      }
-      return {
-        status: 'ready',
-        group: canonicalGroup,
-        diagnostic: {
-          status: 'ready',
-          source: 'whole-paper-consumption',
-          paperId: sourceConsumption.paperId,
-          groupId,
-        },
-      }
-    }
-    return null
-  }
-
   const sections = []
 
   function roleLayoutAttribute(groupId) {
@@ -1832,38 +1889,11 @@ export function buildPrintHtml({
         const item = itemByGroupId.get(block.questionGroupId)
         if (!item) continue
         const { detail } = item
-        const canonicalResolution = getCanonicalGroup(
-          block.questionGroupId,
-          detail,
-        )
-        let canonicalGroup =
-          canonicalResolution?.status === 'ready'
-            ? canonicalResolution.group
-            : null
-        if (
-          canonicalGroup
-          && !canonicalGroupMatchesPrintDetail(canonicalGroup, detail)
-        ) {
-          if (canonicalConsumption) {
-            const error = new Error(
-              `Canonical Print input does not match ${block.questionGroupId}`,
-            )
-            error.code = 'CANONICAL_CONSUMPTION_REJECTED'
-            throw error
-          }
-          normalizationDiagnostics.push({
-            status: 'legacy',
-            source: 'legacy',
-            paperId: canonicalResolution.diagnostic.paperId,
-            groupId: block.questionGroupId,
-            reason: 'canonical_print_input_mismatch',
-          })
-          canonicalGroup = null
-        } else if (canonicalResolution?.diagnostic) {
-          normalizationDiagnostics.push(canonicalResolution.diagnostic)
-        }
+        const canonicalResolution = resolveCanonicalPrintGroup(canonicalConsumption, block.questionGroupId, detail)
+        const canonicalGroup = canonicalResolution?.group ?? null
+        if (canonicalResolution?.diagnostic) normalizationDiagnostics.push(canonicalResolution.diagnostic)
         const score = Number.isFinite(Number(block.score)) ? Number(block.score) : item.score
-        const passage = (detail.passage.materialText || detail.passage.summary || '').trim()
+        const passage = printPassageText(detail)
 
         // draft-depassage-letter (docs/cuts/draft-depassage-letter/plan.md):
         // retires the paper-passage-letter cut's A-D letter derivation —
@@ -2024,30 +2054,8 @@ export function buildPrintHtml({
           groupHtml += groupLeadHtml
         }
 
-        // Hard consistency assertion (plan.md 连带硬需求): the count of
-        // in-text blank markers found in this group's passage MUST equal
-        // the count of small questions in the group — otherwise the number
-        // shown in-text and the number shown in the question list would not
-        // refer to the same blank, and a student could not match them up.
-        // Fail LOUD (throw, aborting the whole export) rather than emit a
-        // silently-misaligned paper — plan.md: "宁可导出红也不出对不上的卷子".
-        // Scoped to the three blank-bearing group types only (reading /
-        // writing never carry these markers — see BLANK_BEARING_GROUP_TYPES).
-        // v2: base is `questionNum` (this group's first continuous number,
-        // captured BEFORE the assertion — blankCounter was seeded to it),
-        // not the round-1 constant `1`.
         if (!canonicalGroup && BLANK_BEARING_GROUP_TYPES.has(detail.groupType)) {
-          const blanksFound = blankCounter.next - questionNum
-          if (blanksFound !== detail.questions.length) {
-            throw new Error(
-              `draft-numbering-style: in-text blank count (${blanksFound}) does not match question count `
-              + `(${detail.questions.length}) for question_group "${block.questionGroupId}" (${detail.groupType}) `
-              + `— refusing to render a paper where the passage blanks and the question list would not line up. `
-              + `Likely cause: source materialText has extra/missing paperBlankPattern-shaped markers (stray `
-              + `numbers, OCR noise, or an unsupported blank format like "NN._____") — check the source text for `
-              + `this group.`,
-            )
-          }
+          assertLegacyPrintBlankCount(detail, blankCounter.next - questionNum)
         }
 
         if (
@@ -2336,7 +2344,7 @@ export function buildPrintHtml({
     let questionNum = startNum
     for (const item of items) {
       const { detail } = item
-      const passage = (detail.passage.materialText || detail.passage.summary || '').trim()
+      const passage = printPassageText(detail)
       let groupHtml = '<section class="question-group">'
       if (passage) {
         const figuresInfo = getFiguresInfo(detail.id)

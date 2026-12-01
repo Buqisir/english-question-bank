@@ -8,7 +8,7 @@ import { createPublicationReader, groupHidden, matchesReadablePublication, paper
 import { existsSync, readFileSync } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import path from 'node:path'
-import { buildPrintHtml } from '../print-renderer.mjs'
+import { assertDraftPrintData, buildPrintHtml } from '../print-renderer.mjs'
 import { buildAnswerOnlyHtml, buildAssembledAnswerOnlyHtml } from '../answer-renderer.mjs'
 import { PAPER_PDF_EDITIONS, PAPER_PDF_PRODUCTS, requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
 import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerRuntime.mjs'
@@ -380,14 +380,15 @@ export function createDraftPaperStore({
   // this store carries its own idempotent, PRAGMA-guarded ALTER instead — same
   // pattern (existence check before ALTER), just scoped to this one column and
   // this one store. Guarded by a module-level flag so the PRAGMA check only runs
-  // once per process after the column is confirmed present.
+  // once per process after the column is confirmed present outside a
+  // transaction. A rolled-back lazy ALTER must not set the cache.
   let studentLabelColumnReady = false
   function ensureStudentLabelColumn(userDb) {
     if (studentLabelColumnReady) return
     const hasStudentLabelColumn = (db) =>
       db.prepare('PRAGMA table_info(draft_papers)').all().some((row) => row.name === 'student_label')
     if (hasStudentLabelColumn(userDb)) {
-      studentLabelColumnReady = true
+      studentLabelColumnReady = !userDb.isTransaction
       return
     }
     try {
@@ -408,7 +409,7 @@ export function createDraftPaperStore({
         migrationDb.close()
       }
     }
-    studentLabelColumnReady = true
+    studentLabelColumnReady = !userDb.isTransaction
   }
 
   // print-form (plan.md "Must Do 1"): same additive, lazy-ALTER pattern as
@@ -422,7 +423,7 @@ export function createDraftPaperStore({
     const hasPrintFormColumn = (db) =>
       db.prepare('PRAGMA table_info(draft_papers)').all().some((row) => row.name === 'print_form')
     if (hasPrintFormColumn(userDb)) {
-      printFormColumnReady = true
+      printFormColumnReady = !userDb.isTransaction
       return
     }
     try {
@@ -438,7 +439,7 @@ export function createDraftPaperStore({
         migrationDb.close()
       }
     }
-    printFormColumnReady = true
+    printFormColumnReady = !userDb.isTransaction
   }
 
   function normalizePrintForm(value) {
@@ -857,13 +858,13 @@ export function createDraftPaperStore({
     return detail
   }
 
-  function resolveDraftExportItems(input, teacherConsumption = null) {
+  function resolveDraftExportItems(input, teacherConsumption = null, firstDetail = null) {
     return input.items.map((item) => {
       // getQuestionGroupDetail currently returns a fresh object. Teacher
       // Analysis below mutates its question explanations, so a future cache
       // must add a clone at this boundary.
       const detail = resolveBoundTeacherDetail(item.questionGroupId, teacherConsumption, item.sourcePaperId)
-        || getQuestionGroupDetail(item.questionGroupId)
+        || (firstDetail?.id === item.questionGroupId ? firstDetail : getQuestionGroupDetail(item.questionGroupId))
       if (!detail) throw new Error(`questionGroupId not found: ${item.questionGroupId}`)
       return {
         detail,
@@ -954,25 +955,7 @@ export function createDraftPaperStore({
         }
       }
     }
-    const grammarFillChrome = loadCanonicalGrammarFillPrintChrome({
-      exportItems,
-      canonicalConsumption,
-      paperAssetsDir,
-      versionType: input.versionType,
-    })
-    const canonicalPageBreakAfterGroupIds =
-      Array.isArray(canonicalConsumption?.visibleStructure)
-        ? loadCanonicalPageBreakAfterGroupIds(
-            exportItems,
-            canonicalConsumption,
-          )
-        : new Set()
-    const canonicalBlocks = buildCanonicalVisibleBlocks(
-      exportItems,
-      canonicalConsumption,
-      canonicalPageBreakAfterGroupIds,
-    )
-    const blocks = canonicalBlocks || input.blocks
+    const { blocks, grammarFillChrome } = prepareDraftPrintData(exportItems, canonicalConsumption, input.blocks, input.versionType)
     return buildPrintHtml({
       title: input.title,
       versionType: input.versionType,
@@ -991,6 +974,51 @@ export function createDraftPaperStore({
       canonicalConsumption,
       grammarFillChrome,
     })
+  }
+
+  function prepareDraftPrintData(exportItems, canonicalConsumption, fallbackBlocks, versionType) {
+    const grammarFillChrome = loadCanonicalGrammarFillPrintChrome({
+      exportItems,
+      canonicalConsumption,
+      paperAssetsDir,
+      versionType,
+    })
+    const canonicalPageBreakAfterGroupIds =
+      Array.isArray(canonicalConsumption?.visibleStructure)
+        ? loadCanonicalPageBreakAfterGroupIds(
+            exportItems,
+            canonicalConsumption,
+          )
+        : new Set()
+    const canonicalBlocks = buildCanonicalVisibleBlocks(
+      exportItems,
+      canonicalConsumption,
+      canonicalPageBreakAfterGroupIds,
+    )
+    return { blocks: canonicalBlocks || fallbackBlocks, grammarFillChrome }
+  }
+
+  function validateDraftItems(draftPaper, { allowMissing = false, firstGroup = null } = {}) {
+    if (!draftPaper?.items.length) return draftPaper
+    // Reads preserve the orphan item for recovery. Writes check the remaining
+    // draft, so removing a missing item can still repair it.
+    if (!allowMissing && resolveCanonicalConsumption) {
+      const missing = draftPaper.items.find(item => item.groupMissing)
+      if (missing) throw new Error(`questionGroupId not found: ${missing.groupId}`)
+    }
+    const input = buildDraftPaperExportInput(draftPaper)
+    if (!input.items.length) return draftPaper
+    const exportItems = resolveDraftExportItems(input, null, firstGroup?.detail)
+    const canonicalConsumption = firstGroup
+      ? firstGroup.canonicalConsumption
+      : resolveDraftCanonicalConsumption(draftPaper, exportItems)
+    const { blocks, grammarFillChrome } = prepareDraftPrintData(exportItems, canonicalConsumption, input.blocks, 'student')
+    assertDraftPrintData({ items: exportItems, blocks, canonicalConsumption, grammarFillChrome, paperAssetsDir })
+    return draftPaper
+  }
+
+  function openDraftPaper(databases, userId, draftPaperId) {
+    return validateDraftItems(getDraftPaper(databases, userId, draftPaperId), { allowMissing: true })
   }
 
   function resolveDraftCanonicalConsumption(draftPaper, exportItems) {
@@ -1104,7 +1132,7 @@ export function createDraftPaperStore({
     })
   }
 
-  function getDraftPaper({ userDb, bankDb }, userId, draftPaperId, { includePrintHtml = true, versionType = 'student' } = {}) {
+  function getDraftPaper({ userDb, bankDb }, userId, draftPaperId) {
     requireUserId(userId)
     ensureStudentLabelColumn(userDb)
     ensurePrintFormColumn(userDb)
@@ -1128,13 +1156,10 @@ export function createDraftPaperStore({
     // longer part of the draft GET response (it had zero front-end consumers;
     // see plan.md 侦察事实). The real, pagination-derived replacement is computed
     // in getDraftPaperPagination below, from the actual rendered page layout.
-    const draftPaper = {
+    return {
       ...rowToDraftPaperSummary(row, items),
       items,
-    }
-    return {
-      ...draftPaper,
-      printHtml: includePrintHtml && items.length > 0 ? buildDraftPrintHtml(draftPaper, { versionType }) : '',
+      printHtml: '',
     }
   }
 
@@ -1180,7 +1205,7 @@ export function createDraftPaperStore({
           throw error
         }
       }
-      return current ? getDraftPaper({ userDb, bankDb }, userId, current.id) : null
+      return current ? openDraftPaper({ userDb, bankDb }, userId, current.id) : null
     } finally {
       userDb.close()
       bankDb.close()
@@ -1199,36 +1224,8 @@ export function createDraftPaperStore({
     rows.forEach((row, index) => update.run(index + 1, row.id))
   }
 
-  // Canonical Paper is the only active source for printable families. Resolve
-  // the whole prospective draft before its first write so an unavailable,
-  // corrupt, wrong-family, or legacy-only group cannot leave a draft mutation
-  // behind when the public route rejects it.
-  function assertCanonicalProspectiveDraft(userDb, draftPaperId, {
-    addGroupId = null,
-    removeItemId = null,
-  } = {}) {
-    if (!resolveCanonicalConsumption) return
-    const existingItems = draftPaperId
-      ? userDb
-        .prepare('SELECT id, group_id FROM draft_paper_items WHERE draft_paper_id = ? ORDER BY order_index ASC, created_at ASC')
-        .all(draftPaperId)
-      : []
-    const groupIds = existingItems
-      .filter((item) => item.id !== removeItemId)
-      .map((item) => item.group_id)
-    if (addGroupId) groupIds.push(addGroupId)
-    const items = groupIds.map((candidateGroupId) => {
-      if (groupHidden(candidateGroupId)) throw publicationNotFound()
-      const detail = getQuestionGroupDetail(candidateGroupId)
-      if (!detail) throw new Error(`questionGroupId not found: ${candidateGroupId}`)
-      return { detail }
-    })
-    resolveCanonicalConsumption({ consumerId: 'print_pdf', items })
-  }
-
-  // Write-side guard preserved (plan.md decision 8): adding a group that no longer
-  // exists in the bank still throws. Orphan tolerance only applies to the read side
-  // (a group already in a draft that later disappears from the bank).
+  // The caller validates the resulting ordered draft before committing the
+  // transaction. The candidate itself must still be present and print-ready.
   //
   // M0-4 (plan.md decision 3, "子表规则"): draft_paper_items has no user_id column, so
   // this is the entry point that must hit draft_papers on (id, user_id) BEFORE touching
@@ -1249,7 +1246,6 @@ export function createDraftPaperStore({
       .prepare('SELECT id FROM draft_paper_items WHERE draft_paper_id = ? AND group_id = ?')
       .get(draftPaperId, groupId)
     if (existing) return existing.id
-    assertCanonicalProspectiveDraft(userDb, draftPaperId, { addGroupId: groupId })
     const count = userDb
       .prepare('SELECT COUNT(*) AS count FROM draft_paper_items WHERE draft_paper_id = ?')
       .get(draftPaperId)?.count || 0
@@ -1280,27 +1276,58 @@ export function createDraftPaperStore({
     return itemId
   }
 
-  // Render before COMMIT so a rejected response cannot persist a broken draft.
   function addGroupToCurrentDraftPaper(userId, groupId) {
     requireUserId(userId)
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
     try {
-      let current = getCurrentDraftPaperRow(userDb, userId)
-      // `createDraftPaper` may add old-shape SQLite columns. Reject a raw
-      // active-family input before that transaction begins, so a rollback
-      // cannot leave its schema-presence cache out of sync with the database.
-      if (!current) assertCanonicalProspectiveDraft(userDb, null, { addGroupId: groupId })
       userDb.exec('BEGIN')
       try {
-        current = getCurrentDraftPaperRow(userDb, userId)
+        let current = getCurrentDraftPaperRow(userDb, userId)
+        let firstGroup = null
         if (!current) {
-          createDraftPaper({ userDb, bankDb }, userId)
-          current = getCurrentDraftPaperRow(userDb, userId)
+          // Keep the first-group admission check before creating the draft, and
+          // reuse that resolution in this transaction's final validation.
+          if (resolveCanonicalConsumption) {
+            if (groupHidden(groupId)) throw publicationNotFound()
+            const detail = getQuestionGroupDetail(groupId)
+            if (!detail) throw new Error(`questionGroupId not found: ${groupId}`)
+            firstGroup = { detail, canonicalConsumption: resolveCanonicalConsumption({
+              consumerId: 'print_pdf',
+              items: [{ detail }],
+            }) }
+          }
+          current = createDraftPaper({ userDb, bankDb }, userId)
         }
         addGroupToDraftPaper({ userDb, bankDb }, userId, current.id, groupId)
-        markCurrentDraftPaper(userDb, userId, current.id)
-        const draftPaper = getDraftPaper({ userDb, bankDb }, userId, current.id)
+        const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, current.id, { firstGroup })
+        userDb.exec('COMMIT')
+        return draftPaper
+      } catch (error) {
+        userDb.exec('ROLLBACK')
+        throw error
+      }
+    } finally {
+      userDb.close()
+      bankDb.close()
+    }
+  }
+
+  function finishDraftEdit({ userDb, bankDb }, userId, draftPaperId, options) {
+    markCurrentDraftPaper(userDb, userId, draftPaperId)
+    // Build the response from the same rows we validate, before COMMIT.
+    return validateDraftItems(getDraftPaper({ userDb, bankDb }, userId, draftPaperId), options)
+  }
+
+  function insertDraftPaperItem(userId, draftPaperId, groupId, options) {
+    requireUserId(userId)
+    const userDb = openUserDatabase({ readOnly: false })
+    const bankDb = openDatabase()
+    try {
+      userDb.exec('BEGIN')
+      try {
+        addGroupToDraftPaper({ userDb, bankDb }, userId, draftPaperId, groupId, options)
+        const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
         userDb.exec('COMMIT')
         return draftPaper
       } catch (error) {
@@ -1324,9 +1351,8 @@ export function createDraftPaperStore({
           .prepare("SELECT id FROM draft_papers WHERE id = ? AND user_id = ? AND status = 'active'")
           .get(draftPaperId, userId)
         if (!ownedDraft) throw new Error('Draft paper not found')
-        assertCanonicalProspectiveDraft(userDb, draftPaperId)
-        const existing = getDraftPaper({ userDb, bankDb }, userId, draftPaperId, { includePrintHtml: false })
-        if (!existing) throw new Error('Draft paper not found')
+        ensureStudentLabelColumn(userDb)
+        ensurePrintFormColumn(userDb)
         if (Object.prototype.hasOwnProperty.call(input, 'title')) {
           const title = String(input.title || '').trim() || makeDraftPaperTitle()
           userDb.prepare('UPDATE draft_papers SET title = ?, updated_at = datetime(\'now\') WHERE id = ? AND user_id = ?').run(title, draftPaperId, userId)
@@ -1364,16 +1390,13 @@ export function createDraftPaperStore({
           normalizeDraftItemOrder(userDb, draftPaperId)
           touchDraftPaper(userDb, userId, draftPaperId)
         }
-        markCurrentDraftPaper(userDb, userId, draftPaperId)
+        const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
         userDb.exec('COMMIT')
+        return draftPaper
       } catch (error) {
         userDb.exec('ROLLBACK')
         throw error
       }
-      // Post-COMMIT render call moved outside the try/catch above — see the
-      // doc comment on addGroupToCurrentDraftPaper for why (no rollback
-      // attempted after a successful commit, no swallowed render error).
-      return getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
     } finally {
       userDb.close()
       bankDb.close()
@@ -1398,23 +1421,19 @@ export function createDraftPaperStore({
           .prepare('SELECT id FROM draft_paper_items WHERE id = ? AND draft_paper_id = ?')
           .get(itemId, draftPaperId)
         if (!existing) throw new Error('Draft item not found')
-        assertCanonicalProspectiveDraft(userDb, draftPaperId)
         if (Object.prototype.hasOwnProperty.call(input, 'pageBreakBefore')) {
           userDb.prepare(
             'UPDATE draft_paper_items SET page_break_before = ?, updated_at = datetime(\'now\') WHERE id = ? AND draft_paper_id = ?',
           ).run(input.pageBreakBefore ? 1 : 0, itemId, draftPaperId)
         }
         touchDraftPaper(userDb, userId, draftPaperId)
-        markCurrentDraftPaper(userDb, userId, draftPaperId)
+        const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
         userDb.exec('COMMIT')
+        return draftPaper
       } catch (error) {
         userDb.exec('ROLLBACK')
         throw error
       }
-      // Post-COMMIT render call moved outside the try/catch above — see the
-      // doc comment on addGroupToCurrentDraftPaper for why (no rollback
-      // attempted after a successful commit, no swallowed render error).
-      return getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
     } finally {
       userDb.close()
       bankDb.close()
@@ -1433,7 +1452,6 @@ export function createDraftPaperStore({
     requireUserId(userId)
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
-    let row
     try {
       userDb.exec('BEGIN')
       try {
@@ -1441,7 +1459,7 @@ export function createDraftPaperStore({
           .prepare("SELECT id FROM draft_papers WHERE id = ? AND user_id = ? AND status = 'active'")
           .get(draftPaperId, userId)
         if (!ownedDraft) throw new Error('Draft paper not found')
-        row = userDb
+        const row = userDb
           .prepare(
             `
             SELECT *
@@ -1451,29 +1469,23 @@ export function createDraftPaperStore({
           )
           .get(itemId, draftPaperId)
         if (!row) throw new Error('Draft item not found')
-        assertCanonicalProspectiveDraft(userDb, draftPaperId, {
-          removeItemId: itemId,
-        })
         userDb.prepare('DELETE FROM draft_paper_items WHERE id = ? AND draft_paper_id = ?').run(itemId, draftPaperId)
         normalizeDraftItemOrder(userDb, draftPaperId)
         touchDraftPaper(userDb, userId, draftPaperId)
-        markCurrentDraftPaper(userDb, userId, draftPaperId)
+        const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
         userDb.exec('COMMIT')
+        return {
+          draftPaper,
+          removed: {
+            itemId: row.id,
+            groupId: row.group_id,
+            orderIndex: Number(row.order_index || 1),
+            pageBreakBefore: Number(row.page_break_before || 0) === 1,
+          },
+        }
       } catch (error) {
         userDb.exec('ROLLBACK')
         throw error
-      }
-      // Post-COMMIT render call moved outside the try/catch above — see the
-      // doc comment on addGroupToCurrentDraftPaper for why (no rollback
-      // attempted after a successful commit, no swallowed render error).
-      return {
-        draftPaper: getDraftPaper({ userDb, bankDb }, userId, draftPaperId),
-        removed: {
-          itemId: row.id,
-          groupId: row.group_id,
-          orderIndex: Number(row.order_index || 1),
-          pageBreakBefore: Number(row.page_break_before || 0) === 1,
-        },
       }
     } finally {
       userDb.close()
@@ -1482,33 +1494,13 @@ export function createDraftPaperStore({
   }
 
   function restoreDraftPaperItem(userId, draftPaperId, input) {
-    requireUserId(userId)
-    const userDb = openUserDatabase({ readOnly: false })
-    const bankDb = openDatabase()
-    try {
-      userDb.exec('BEGIN')
-      try {
-        const groupId = String(input.groupId || '').trim()
-        if (!groupId) throw new Error('groupId is required')
-        const insertIndex = Number.isInteger(Number(input.orderIndex)) ? Number(input.orderIndex) - 1 : null
-        addGroupToDraftPaper({ userDb, bankDb }, userId, draftPaperId, groupId, {
-          insertIndex,
-          pageBreakBefore: input.pageBreakBefore === true,
-        })
-        markCurrentDraftPaper(userDb, userId, draftPaperId)
-        userDb.exec('COMMIT')
-      } catch (error) {
-        userDb.exec('ROLLBACK')
-        throw error
-      }
-      // Post-COMMIT render call moved outside the try/catch above — see the
-      // doc comment on addGroupToCurrentDraftPaper for why (no rollback
-      // attempted after a successful commit, no swallowed render error).
-      return getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
-    } finally {
-      userDb.close()
-      bankDb.close()
-    }
+    const groupId = String(input.groupId || '').trim()
+    if (!groupId) throw new Error('groupId is required')
+    const insertIndex = Number.isInteger(Number(input.orderIndex)) ? Number(input.orderIndex) - 1 : null
+    return insertDraftPaperItem(userId, draftPaperId, groupId, {
+      insertIndex,
+      pageBreakBefore: input.pageBreakBefore === true,
+    })
   }
 
   function migrateAssemblyBasketToDraftPaper(userId, input) {
@@ -1517,46 +1509,35 @@ export function createDraftPaperStore({
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
     try {
-      // ROLLBACK-after-COMMIT fix (draft-numbering-style, same pattern as
-      // d51eab2's fix to this file's five sibling functions): both
-      // post-COMMIT getDraftPaper calls below (which re-render print HTML,
-      // and can throw — e.g. the print-renderer consistency assertion) must
-      // sit OUTSIDE the BEGIN/COMMIT try-block, or a render failure there
-      // would be caught by this try-block's own catch and attempt a SECOND
-      // ROLLBACK on an already-committed transaction ("cannot rollback - no
-      // transaction is active"), masking the real error. `outcome` captures
-      // which branch committed so the deferred getDraftPaper call can run
-      // against the right draft id with the right counts.
-      let outcome
       userDb.exec('BEGIN')
       try {
-        let current = getCurrentDraftPaperRow(userDb, userId)
+        const current = getCurrentDraftPaperRow(userDb, userId)
         if (current) {
+          const draftPaper = openDraftPaper({ userDb, bankDb }, userId, current.id)
           userDb.exec('COMMIT')
-          outcome = { draftPaperId: current.id, migratedCount: 0, skippedCount: groupIds.length }
-        } else {
-          const draft = createDraftPaper({ userDb, bankDb }, userId)
-          let migratedCount = 0
-          let skippedCount = 0
-          for (const groupId of groupIds) {
-            try {
-              addGroupToDraftPaper({ userDb, bankDb }, userId, draft.id, groupId)
-              migratedCount += 1
-            } catch {
-              skippedCount += 1
-            }
-          }
-          userDb.exec('COMMIT')
-          outcome = { draftPaperId: draft.id, migratedCount, skippedCount }
+          return { draftPaper, migratedCount: 0, skippedCount: groupIds.length }
         }
+        let draftPaper = createDraftPaper({ userDb, bankDb }, userId)
+        let migratedCount = 0
+        let skippedCount = 0
+        for (const groupId of groupIds) {
+          userDb.exec('SAVEPOINT migrate_draft_item')
+          try {
+            addGroupToDraftPaper({ userDb, bankDb }, userId, draftPaper.id, groupId)
+            const candidate = validateDraftItems(getDraftPaper({ userDb, bankDb }, userId, draftPaper.id))
+            userDb.exec('RELEASE migrate_draft_item')
+            draftPaper = candidate
+            migratedCount += 1
+          } catch {
+            userDb.exec('ROLLBACK TO migrate_draft_item; RELEASE migrate_draft_item')
+            skippedCount += 1
+          }
+        }
+        userDb.exec('COMMIT')
+        return { draftPaper, migratedCount, skippedCount }
       } catch (error) {
         userDb.exec('ROLLBACK')
         throw error
-      }
-      return {
-        draftPaper: getDraftPaper({ userDb, bankDb }, userId, outcome.draftPaperId),
-        migratedCount: outcome.migratedCount,
-        skippedCount: outcome.skippedCount,
       }
     } finally {
       userDb.close()
@@ -1630,7 +1611,7 @@ export function createDraftPaperStore({
       const userDb = openUserDatabase({ readOnly: false })
       const bankDb = openDatabase()
       try {
-        const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId, { includePrintHtml: false })
+        const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
         if (!draftPaper?.items.length) throw new Error(draftPaper ? '请先添加题组' : 'Draft paper not found')
         const listeningCount = draftPaper.items.filter((item) => !item.groupMissing && item.questionGroup?.groupType === 'listening').length
         const canonicalConsumption = resolveDraftCanonicalConsumption(draftPaper)
@@ -1709,7 +1690,7 @@ export function createDraftPaperStore({
     const userDb = openUserDatabase({ readOnly: true })
     const bankDb = openDatabase({ readOnly: true })
     try {
-      const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId, { includePrintHtml: false })
+      const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
       if (!draftPaper) throw new Error('Draft paper not found')
       return await renderPaperProduct(draftPaper, bankDb, edition)
     } finally {
@@ -1839,7 +1820,7 @@ export function createDraftPaperStore({
     const userDb = openUserDatabase({ readOnly: true })
     const bankDb = openDatabase({ readOnly: true })
     try {
-      const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId, { includePrintHtml: false })
+      const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
       if (!draftPaper) throw new Error('Draft paper not found')
       return { editions: PAPER_PDF_EDITIONS.map(edition => {
         try {
@@ -1936,7 +1917,7 @@ export function createDraftPaperStore({
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
     try {
-      const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId, { includePrintHtml: false })
+      const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
       if (!draftPaper) throw new Error('Draft paper not found')
       if (!draftPaper.items.length) throw new Error('请先添加题组')
 
@@ -2033,7 +2014,7 @@ export function createDraftPaperStore({
 
   return {
     addGroupToCurrentDraftPaper,
-    addGroupToDraftPaper,
+    insertDraftPaperItem,
     buildDraftPrintHtml,
     deleteDraftPaperItem,
     exportDraftPaperPdf,
@@ -2048,7 +2029,7 @@ export function createDraftPaperStore({
     getOrCreateCurrentDraftPaper,
     getReorderSuggestion,
     listDraftPapers,
-    markCurrentDraftPaper,
+    openDraftPaper,
     migrateAssemblyBasketToDraftPaper,
     patchDraftPaperItem,
     restoreDraftPaperItem,

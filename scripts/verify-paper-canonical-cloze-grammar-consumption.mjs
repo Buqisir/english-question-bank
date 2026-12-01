@@ -116,15 +116,45 @@ async function assertMaterializedDraftRoutes() {
         } finally { db.close() }
       },
     }, async ({ baseUrl, draftPaperId, bankDbPath, userDbPath }) => {
-      for (const family of ['grammar-fill', 'application-writing', 'reading']) {
-        const group = produced.materialization.groups.find(g => g.family === family)
-        const response = await fetchPublic(`${baseUrl}/api/draft-papers/current/items`, {
-          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ groupId: group.groupId }) })
-        const body = await response.text()
-        assert.equal(response.ok, true, `${family} add: ${response.status} ${body}`)
-        const get = await fetchPublic(`${baseUrl}/api/draft-papers/${draftPaperId}`)
-        assert.equal(get.status, 200, `${family} GET: ${await get.text()}`)
+      const draftPath = `/api/draft-papers/${draftPaperId}`
+      const groupFor = family => produced.materialization.groups.find(group => group.family === family).groupId
+      const groupIds = ['grammar-fill', 'application-writing', 'reading'].map(groupFor)
+      async function requestDraft(method, pathname, status, body) {
+        const response = await fetchPublic(`${baseUrl}${pathname}`, {
+          method,
+          headers: body ? { 'content-type': 'application/json' } : undefined,
+          body: body ? JSON.stringify(body) : undefined,
+        })
+        const text = await response.text()
+        assert.equal(response.status, status, `${method} ${pathname}: ${text}`)
+        const payload = JSON.parse(text)
+        if (payload.draftPaper) {
+          assert.equal(payload.draftPaper.printHtml, '')
+          assert(Buffer.byteLength(text) < 100 * 1024, 'fixture drafts fit the lightweight response budget')
+          assert(payload.draftPaper.items.every(item => item.id.startsWith('draft-item-')))
+        }
+        return payload
       }
+      let draft
+      for (const groupId of groupIds) {
+        draft = (await requestDraft('POST', '/api/draft-papers/current/items', 201, { groupId })).draftPaper
+      }
+      assert.deepEqual(draft.items.map(item => item.groupId), groupIds)
+      const moved = draft.items[2]
+      const { removed } = await requestDraft('DELETE', `${draftPath}/items/${moved.id}`, 200)
+      assert.deepEqual(removed, { itemId: moved.id, groupId: moved.groupId, orderIndex: 3, pageBreakBefore: false })
+      const { draftPaper: restored } = await requestDraft('POST', `${draftPath}/items/restore`, 200, {
+        groupId: moved.groupId, orderIndex: 1, pageBreakBefore: true,
+      })
+      assert.deepEqual(restored.items.map(item => item.groupId), [groupIds[2], ...groupIds.slice(0, 2)])
+      assert.equal(restored.items[0].pageBreakBefore, true)
+      const { draftPaper: sorted } = await requestDraft('PATCH', draftPath, 200, {
+        title: 'Renamed canonical draft',
+        items: [...restored.items.slice(1), restored.items[0]],
+      })
+      assert.deepEqual(sorted.items.map(item => item.groupId), groupIds)
+      assert.equal(sorted.title, 'Renamed canonical draft')
+      assert.deepEqual((await requestDraft('GET', draftPath, 200)).draftPaper, sorted)
       const preview = await fetch(`${baseUrl}/api/draft-papers/${draftPaperId}/print-html?edition=largeNoListening`, { signal: AbortSignal.timeout(90_000) })
       const html = await preview.text()
       assert.equal(preview.status, 200, html)
@@ -146,27 +176,72 @@ async function assertMaterializedDraftRoutes() {
           method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ groupId }) })
         assert.equal(response.ok, true, `legacy ${groupId}: ${await response.text()}`)
       }
-      let resolutions = 0
-      const failingStore = createDraftPaperStore({
-        groupTypeLabels: { reading: '阅读理解' },
-        openDatabase: () => new DatabaseSync(bankDbPath),
-        openUserDatabase: () => new DatabaseSync(userDbPath),
-        getQuestionGroupDetail: id => ({ id, groupType: 'reading', defaultScore: 1, questions: [] }),
-        selectQuestionGroupCards: (db, _where, ids) => ids.map(id => db.prepare(
-          'SELECT id, group_type AS groupType, default_score AS defaultScore FROM question_groups WHERE id = ?').get(id)),
-        isGroupPrintReady: () => ({ ok: true }),
-        resolveCanonicalConsumption: () => {
-          if (++resolutions === 2) throw new Error('injected print render failure')
-          return {}
-        },
-      })
+      const sourceRuntimeDb = new DatabaseSync(bankDbPath)
       const before = new DatabaseSync(userDbPath)
-      const snapshot = () => before.prepare('SELECT * FROM draft_paper_items ORDER BY id').all()
-      const original = snapshot()
-      assert.throws(() => failingStore.addGroupToCurrentDraftPaper('local',
-        produced.materialization.groups.filter(g => g.family === 'reading')[1].groupId), /injected print render failure/)
-      assert.deepEqual(snapshot(), original, 'render failure rolls back the addition and ordering')
-      before.close()
+      try {
+        const runtime = createCanonicalConsumerRuntime({ rootDir: path.join(temp, 'assets'), db: sourceRuntimeDb })
+        const newGroupId = produced.materialization.groups.filter(g => g.family === 'reading')[1].groupId
+        const canonical = runtime.load({ paperId: source.paperId, consumerId: 'print_pdf' })
+        let fault = 'questions'
+        const resolvedOrder = []
+        // Bind the real Consumption Plan but corrupt the detail order for the new
+        // group. Resolution succeeds, then the shared Print data gate must reject.
+        // Snapshot both parents and children because a failed insertion can also
+        // shift indices, update timestamps or change which draft is current.
+        const failingStore = createDraftPaperStore({
+          groupTypeLabels: { reading: '阅读理解' },
+          openDatabase: () => new DatabaseSync(bankDbPath),
+          openUserDatabase: () => new DatabaseSync(userDbPath),
+          getQuestionGroupDetail: id => {
+            const detail = mixedDraftDetail(canonical, id)
+            if (fault === 'questions' && id === newGroupId) detail.questions.reverse()
+            return detail
+          },
+          selectQuestionGroupCards: (db, _where, ids) => ids.map(id => db.prepare(
+            'SELECT id, group_type AS groupType, default_score AS defaultScore FROM question_groups WHERE id = ?').get(id)),
+          isGroupPrintReady: () => ({ ok: true }),
+          paperAssetsDir: path.join(temp, 'assets'),
+          resolveCanonicalConsumption: input => {
+            resolvedOrder.push(input.items.map(item => item.detail.id))
+            const result = runtime.resolveForItems(input)
+            if (fault !== 'visible') return result
+            return { ...result, visibleStructure: result.visibleStructure.filter(node => node.groupId !== newGroupId) }
+          },
+        })
+        before.prepare("UPDATE draft_papers SET current_marker = 0 WHERE id = ?").run(draftPaperId)
+        before.prepare("INSERT INTO draft_papers (id, user_id, title, subject, status, current_marker) VALUES ('other-draft', 'local', 'Other', 'english', 'active', 1)").run()
+        const snapshot = () => ({
+          drafts: before.prepare('SELECT * FROM draft_papers ORDER BY id').all(),
+          items: before.prepare('SELECT * FROM draft_paper_items ORDER BY id').all(),
+        })
+        // A different current draft and an occupied target expose changes to
+        // both the current marker and an existing item's position on failure.
+        before.prepare("INSERT INTO draft_papers (id, user_id, title, subject, status, current_marker) VALUES ('mapping-target', 'local', 'Mapping target', 'english', 'active', 0)").run()
+        before.prepare("INSERT INTO draft_paper_items (id, draft_paper_id, group_id, order_index) VALUES ('mapping-first', 'mapping-target', ?, 1)").run(groupIds[2])
+        const original = snapshot()
+        assert.throws(() => failingStore.insertDraftPaperItem('local', 'mapping-target', newGroupId, { insertIndex: 0 }),
+          error => error.code === 'CANONICAL_CONSUMPTION_REJECTED' && error.message === `Canonical Print input does not match ${newGroupId}`)
+        assert.deepEqual(snapshot(), original, 'mapping rejection rolls back the inserted item and the current marker')
+        assert.deepEqual(resolvedOrder.splice(0), [[newGroupId, groupIds[2]]], 'resolve once in inserted order')
+
+        fault = 'visible'
+        assert.throws(() => failingStore.restoreDraftPaperItem('local', 'mapping-target', {
+          groupId: newGroupId, orderIndex: 1, pageBreakBefore: true,
+        }), error => error.code === 'CANONICAL_CONSUMPTION_REJECTED')
+        assert.deepEqual(snapshot(), original, 'visible structure rejection rolls back the restored item')
+        assert.deepEqual(resolvedOrder.splice(0), [[newGroupId, groupIds[2]]])
+
+        fault = null
+        const inserted = failingStore.insertDraftPaperItem('local', 'mapping-target', newGroupId, { insertIndex: 0 })
+        assert.deepEqual(inserted.items.map(item => item.groupId), [newGroupId, groupIds[2]])
+        assert.deepEqual(resolvedOrder.splice(0), [[newGroupId, groupIds[2]]])
+        const reordered = failingStore.updateDraftPaper('local', 'mapping-target', { items: [...inserted.items].reverse() })
+        assert.deepEqual(reordered.items.map(item => item.groupId), [groupIds[2], newGroupId])
+        assert.deepEqual(resolvedOrder.splice(0), [[groupIds[2], newGroupId]], 'resolve once in saved reorder')
+      } finally {
+        before.close()
+        sourceRuntimeDb.close()
+      }
     })
     console.log('PASS materialized grammar, application and reading draft HTTP routes')
   } finally { rmSync(temp, { recursive: true, force: true }) }

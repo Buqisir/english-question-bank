@@ -120,14 +120,13 @@ export function createDraftPaperRoutes() {
       const bankDb = context.openDatabase({ readOnly: true })
       try {
         const id = decodeURIComponent(match[1])
-        let versionType
         try {
-          versionType = versionTypeFromQuery(url)
+          versionTypeFromQuery(url)
         } catch (error) {
           context.sendJson(response, 400, { error: routeError(error) })
           return
         }
-        const draftPaper = context.draftPaperStore.getDraftPaper({ userDb, bankDb }, userId, id, { versionType })
+        const draftPaper = context.draftPaperStore.openDraftPaper({ userDb, bankDb }, userId, id)
         if (!draftPaper) {
           context.sendJson(response, 404, { error: 'Draft paper not found' })
           return
@@ -153,38 +152,16 @@ export function createDraftPaperRoutes() {
     defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/items$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request)
-      const userDb = context.openUserDatabase({ readOnly: false })
-      const bankDb = context.openDatabase({ readOnly: true })
       try {
-        const draftPaperId = decodeURIComponent(match[1])
-        userDb.exec('BEGIN')
-        try {
-          try {
-            context.draftPaperStore.addGroupToDraftPaper({ userDb, bankDb }, userId, draftPaperId, String(input.groupId || ''), {
-              insertIndex: input.insertIndex,
-              pageBreakBefore: input.pageBreakBefore === true,
-            })
-            context.draftPaperStore.markCurrentDraftPaper(userDb, userId, draftPaperId)
-            userDb.exec('COMMIT')
-          } catch (error) {
-            userDb.exec('ROLLBACK')
-            throw error
-          }
-          // ROLLBACK-after-COMMIT fix (draft-numbering-style, same pattern as
-          // d51eab2's fix to draftPaperStore.mjs's five sibling functions):
-          // this post-COMMIT getDraftPaper call re-renders print HTML and can
-          // throw (e.g. the print-renderer consistency assertion) — it must
-          // sit OUTSIDE the BEGIN/COMMIT try-block above, or a render failure
-          // here would hit the outer catch below and attempt a SECOND
-          // ROLLBACK on an already-committed transaction ("cannot rollback -
-          // no transaction is active"), masking the real error.
-          context.sendJson(response, 201, { draftPaper: context.draftPaperStore.getDraftPaper({ userDb, bankDb }, userId, draftPaperId) })
-        } catch (error) {
-          sendDraftMutationError(response, context, error)
-        }
-      } finally {
-        userDb.close()
-        bankDb.close()
+        const draftPaper = context.draftPaperStore.insertDraftPaperItem(
+          userId, decodeURIComponent(match[1]), String(input.groupId || ''), {
+            insertIndex: input.insertIndex,
+            pageBreakBefore: input.pageBreakBefore === true,
+          },
+        )
+        context.sendJson(response, 201, { draftPaper })
+      } catch (error) {
+        sendDraftMutationError(response, context, error)
       }
     }),
 
@@ -254,7 +231,7 @@ export function createDraftPaperRoutes() {
           const bankDb = context.openDatabase({ readOnly: true })
           let html
           try {
-            const draft = context.draftPaperStore.getDraftPaper({ userDb, bankDb }, userId, draftPaperId, { includePrintHtml: false })
+            const draft = context.draftPaperStore.getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
             if (!draft) throw new Error('Draft paper not found')
             if (draft.items.some(item => item.groupMissing)) throw new Error('选中的题组已缺失')
             if (!draft.items.length) { context.sendJson(response, 200, { insufficient: true }); return }

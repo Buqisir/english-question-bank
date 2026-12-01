@@ -132,54 +132,21 @@ async function runPagination(storeThrows) {
 }
 
 // --- POST /:id/items route helpers -------------------------------------------
-// The items route is the one throw site where raw request-body text reaches the
-// error message: addGroupToDraftPaper (draftPaperStore.mjs:1106) throws
-// `questionGroupId not found: ${groupId}` with the request body's `groupId`
-// echoed verbatim (a plain Error with no `code`). The route also has a
-// post-COMMIT getDraftPaper call (draftPaperRoutes.mjs line ~168) that re-renders
-// print HTML and can throw a genuine filesystem ENOENT from inlineFigureImages'
-// readFileSync (draftPaperStore.mjs:72) — a legitimate renderer-toolchain
-// failure the 503 lane is meant to catch on this route. `addGroup` stubs the
-// pre-commit throw site; `getDraftPaper` stubs the post-commit one (only reached
-// when `addGroup` succeeds).
-
-function createDbStub() {
-  return {
-    exec() {},
-    close() {},
-    prepare() {
-      return { get: () => undefined, all: () => [], run: () => {} }
-    },
-  }
-}
-
-function createItemsContext({ addGroup, getDraftPaper = () => ({ id: 'draft-stub' }) }) {
+// The items route echoes an unavailable group ID as a plain validation
+// error. The store now owns the transaction and returns the lightweight draft.
+function createItemsContext(insertDraftPaperItem) {
   return {
     resolveDataUserId() {
       return 'user-self'
     },
     async readJsonBody() {
-      return { groupId: 'ENOENT-xyz' }
-    },
-    openUserDatabase() {
-      return createDbStub()
-    },
-    openDatabase() {
-      return createDbStub()
+      return { groupId: 'ENOENT-xyz', insertIndex: 0, pageBreakBefore: true }
     },
     sendJson(response, statusCode, body) {
       response.writeHead(statusCode)
       response.end(JSON.stringify(body))
     },
-    draftPaperStore: {
-      addGroupToDraftPaper() {
-        return addGroup()
-      },
-      markCurrentDraftPaper() {},
-      getDraftPaper() {
-        return getDraftPaper()
-      },
-    },
+    draftPaperStore: { insertDraftPaperItem },
   }
 }
 
@@ -187,9 +154,9 @@ const itemsPath = '/api/draft-papers/draft-enoent/items'
 const itemsRoute = findRoute(routes, 'POST', itemsPath)
 assert('POST /:id/items route is registered', Boolean(itemsRoute))
 
-async function runItems({ addGroup, getDraftPaper }) {
+async function runItems(insertDraftPaperItem) {
   const response = createResponse()
-  const context = createItemsContext({ addGroup, getDraftPaper })
+  const context = createItemsContext(insertDraftPaperItem)
   const match = itemsPath.match(itemsRoute.pattern)
   const url = new URL(`http://localhost${itemsPath}`)
   await itemsRoute.handle({ request: {}, response, url, match, context })
@@ -369,7 +336,7 @@ const enoentGroupIdThrow = () => {
   throw new Error('questionGroupId not found: ENOENT-xyz')
 }
 
-const caseJ = await runItems({ addGroup: enoentGroupIdThrow })
+const caseJ = await runItems(enoentGroupIdThrow)
 const caseJBody = decodeBody(caseJ)
 assert(
   'J. POST /:id/items maps "questionGroupId not found: ENOENT-xyz" data error to 400 (regression fixed)',
@@ -388,30 +355,26 @@ const plainGroupIdThrow = () => {
   throw new Error('questionGroupId not found: g-missing')
 }
 
-const caseK = await runItems({ addGroup: plainGroupIdThrow })
+const caseK = await runItems(plainGroupIdThrow)
 assert(
   'K. POST /:id/items maps a non-ENOENT bad groupId data error to 400 (no regression)',
   caseK.statusCode === 400,
   `expected 400, got ${caseK.statusCode}`,
 )
 
-// --- Case L: a genuine renderer ENOENT from the post-commit re-render -> 503
-// addGroupToDraftPaper succeeds; the post-COMMIT getDraftPaper call re-renders
-// print HTML and throws a real filesystem ENOENT (inlineFigureImages'
-// readFileSync at draftPaperStore.mjs:72, carrying `error.code === 'ENOENT'`).
-// This is a legitimate renderer-toolchain failure the 503 lane is MEANT to
-// catch on this route — confirming the typed-code fix keeps the genuine ENOENT
-// fallback reachable (it did not silently drop the 503 lane for item routes).
-const itemsRendererEnoent = () => {
-  const error = new Error("ENOENT: no such file or directory, open '/srv/figure.png'")
+// --- Case L: a typed filesystem error from source validation stays 503 ----
+// Draft insert no longer renders a print document. The route still preserves
+// the typed ENOENT classification if a source read throws it.
+const itemsSourceEnoent = () => {
+  const error = new Error("ENOENT: no such file or directory, open '/srv/source.json'")
   error.code = 'ENOENT'
   throw error
 }
 
-const caseL = await runItems({ addGroup: () => 'draft-item-stub', getDraftPaper: itemsRendererEnoent })
+const caseL = await runItems(itemsSourceEnoent)
 const caseLBody = decodeBody(caseL)
 assert(
-  'L. POST /:id/items maps a genuine post-commit ENOENT (renderer toolchain) to 503',
+  'L. POST /:id/items maps a typed source ENOENT to 503',
   caseL.statusCode === 503,
   `expected 503, got ${caseL.statusCode} body=${JSON.stringify(caseLBody)}`,
 )
@@ -429,23 +392,29 @@ const itemsDraftNotFoundThrow = () => {
   throw new Error('Draft paper not found')
 }
 
-const caseM = await runItems({ addGroup: itemsDraftNotFoundThrow })
+const caseM = await runItems(itemsDraftNotFoundThrow)
 assert(
   'M. POST /:id/items maps "Draft paper not found" (ownership miss) to 404',
   caseM.statusCode === 404,
   `expected 404, got ${caseM.statusCode}`,
 )
 
-// --- Case N: happy path returns 201 (stub wiring + success-path guard) -------
-// addGroupToDraftPaper succeeds and the post-commit getDraftPaper returns a
-// draft → 201. Guards against a broken stub that always throws (which would
-// make the error-classification cases vacuously pass) and confirms the fix does
-// not disturb the success path.
-const caseN = await runItems({ addGroup: () => 'draft-item-stub', getDraftPaper: () => ({ id: 'draft-stub' }) })
+// --- Case N: successful inserts preserve positioning options and payload ----
+const insertedDraft = { id: 'draft-enoent', items: [{ id: 'draft-item-stub' }], printHtml: '' }
+let insertArgs
+const caseN = await runItems((...args) => {
+  insertArgs = args
+  return insertedDraft
+})
 assert(
-  'N. POST /:id/items happy path returns 201 (success path unaffected)',
-  caseN.statusCode === 201,
-  `expected 201, got ${caseN.statusCode}`,
+  'N. POST /:id/items returns 201 and the lightweight draft from the store',
+  caseN.statusCode === 201 && JSON.stringify(decodeBody(caseN)) === JSON.stringify({ draftPaper: insertedDraft }),
+  `status=${caseN.statusCode} body=${caseN.body}`,
+)
+assert(
+  'N. POST /:id/items forwards the caller, draft, group and positioning options',
+  JSON.stringify(insertArgs) === JSON.stringify(['user-self', 'draft-enoent', 'ENOENT-xyz', { insertIndex: 0, pageBreakBefore: true }]),
+  JSON.stringify(insertArgs),
 )
 
 if (failed > 0) {

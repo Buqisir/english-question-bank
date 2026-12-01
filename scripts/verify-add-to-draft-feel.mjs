@@ -22,7 +22,8 @@
 //      store.getDraftPaper() invokes the injected selectQuestionGroupCards /
 //      getPrintReadyByGroupId mocks exactly ONCE each (not once per item), and
 //      returns the same per-item printReady/questionGroup shape as before.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import assertStrict from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -143,7 +144,7 @@ try {
   })
 
   const dummyBankDb = {}
-  const draftPaper = store.getDraftPaper({ userDb, bankDb: dummyBankDb }, userId, draftPaperId, { includePrintHtml: false })
+  const draftPaper = store.getDraftPaper({ userDb, bankDb: dummyBankDb }, userId, draftPaperId)
 
   assert('getDraftPaper returned a draft paper', Boolean(draftPaper), JSON.stringify(draftPaper))
   assert('getDraftPaper returned all 5 items', draftPaper?.items?.length === 5, JSON.stringify(draftPaper?.items?.length))
@@ -167,6 +168,63 @@ try {
   )
 
   userDb.close()
+
+  const legacyDbPath = path.join(tempRoot, 'legacy-draft.sqlite')
+  const legacyDb = new DatabaseSync(legacyDbPath)
+  try {
+    ensureUserDatabaseShape(legacyDb)
+    const drafts = () => legacyDb.prepare('SELECT * FROM draft_papers ORDER BY id').all()
+    const items = () => legacyDb.prepare('SELECT * FROM draft_paper_items ORDER BY id').all()
+    const group = {
+      id: 'legacy-cloze', groupType: 'cloze', defaultScore: 1, questionCount: 2,
+      passage: { materialText: 'First __41__.' },
+      questions: [{ id: 'q41' }, { id: 'q42' }],
+    }
+    let detailReads = 0
+    let resolutions = 0
+    const legacyStore = createDraftPaperStore({
+      getQuestionGroupDetail: () => {
+        detailReads += 1
+        return group
+      },
+      groupTypeLabels: { cloze: '完形填空' },
+      isGroupPrintReady: () => ({ ok: true }),
+      openDatabase: () => ({ close() {} }),
+      openUserDatabase: () => new DatabaseSync(legacyDbPath),
+      resolveCanonicalConsumption: () => {
+        resolutions += 1
+        return null
+      },
+      selectQuestionGroupCards: (_db, _where, ids) => ids.filter(id => id === group.id).map(() => group),
+    })
+    // Force the legacy renderer branch so its actual pattern check runs, even
+    // though live Canonical-only active families are rejected earlier.
+    assertStrict.throws(() => legacyStore.addGroupToCurrentDraftPaper(userId, group.id), /in-text blank count/)
+    assertStrict.deepEqual(drafts(), [], 'bad first add creates no current draft')
+    assertStrict.deepEqual(items(), [], 'bad first add inserts no item')
+    assertStrict.equal(detailReads, 1)
+    assertStrict.equal(resolutions, 1, 'reuse the first-group admission result')
+
+    group.passage.materialText += ' Second __42__.'
+    const valid = legacyStore.addGroupToCurrentDraftPaper(userId, group.id)
+    assertStrict.equal(valid.printHtml, '')
+    assertStrict.equal(valid.items.length, 1)
+    group.passage.materialText = 'Invalid legacy source with no blanks'
+    const original = drafts()
+    assertStrict.throws(() => legacyStore.updateDraftPaper(userId, valid.id, { title: 'Invalid rename' }), /in-text blank count/)
+    assertStrict.deepEqual(drafts(), original, 'invalid metadata edit rolls back')
+    const result = legacyStore.deleteDraftPaperItem(userId, valid.id, valid.items[0].id)
+    assertStrict.deepEqual(result.draftPaper.items, [], 'deleting invalid data leaves a legal empty draft')
+    assertStrict.equal(result.removed.itemId, valid.items[0].id)
+
+    const migrated = legacyStore.migrateAssemblyBasketToDraftPaper('migration-test', { groupIds: [group.id] })
+    assertStrict.equal(migrated.migratedCount, 0)
+    assertStrict.equal(migrated.skippedCount, 1)
+    assertStrict.deepEqual(migrated.draftPaper.items, [])
+    assert('legacy blank mismatch rolls back, schema retry succeeds, deletion and basket skip preserve empty drafts', true)
+  } finally {
+    legacyDb.close()
+  }
 } finally {
   rmSync(tempRoot, { recursive: true, force: true })
 }
