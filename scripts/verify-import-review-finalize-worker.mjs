@@ -484,12 +484,12 @@ try {
   })
   const editsFile = path.join(root, 'speaker-edits.json')
   writeJson(root, 'speaker-edits.json', { listeningEdits: [edit] })
-  const runRepair = (name, args) => {
+  const runRepair = (name, args, { timeout = 90_000 } = {}) => {
     const work = path.join(root, `repair-${name}`)
     const result = spawnSync(process.execPath, [path.join(import.meta.dirname, 'import-pipeline/repair-listening-transcript.mjs'),
       '--dry-run', '--paper', speakerBaseRevision.paperId, '--revision', speakerBaseRevision.id,
       '--edits', editsFile, '--sealed-dir', speakerBase, '--work-dir', work, ...args],
-    { encoding: 'utf8', env: { ...process.env, QUESTION_BANK_IMPORT_OPS_ORIGIN: origin }, timeout: 90_000 })
+    { encoding: 'utf8', env: { ...process.env, QUESTION_BANK_IMPORT_OPS_ORIGIN: origin }, timeout })
     return { work, result }
   }
   const rejectRepair = (name, args, error) => {
@@ -547,8 +547,9 @@ try {
     return path.join(root, `${name}.json`)
   }
   const [first, { utf16Start, utf16End, ...legacyUnique }, third, last] = translated
+  // The successful repair renders and validates the full PDF product set.
   const { work, result } = runRepair('repeated-utterance', ['--analysis',
-    draftPath('speaker-analysis-positioned', [last, legacyUnique, first, third])])
+    draftPath('speaker-analysis-positioned', [last, legacyUnique, first, third])], { timeout: 180_000 })
   assert.equal(result.status, 0, result.error ?? result.stderr)
   assert.match(result.stdout, /"status": "local_finalized"/)
   assert.deepEqual(readJson(path.join(work, 'bundle'), listeningAnalysisPath).materials[openingId].sentences.map(({ zh }) => zh),
