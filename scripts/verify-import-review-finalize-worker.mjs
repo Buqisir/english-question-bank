@@ -215,18 +215,17 @@ try {
   syncPreview.consumption.listeningAudio.url = syncPreview.consumption.listeningAudio.url
     .replace(syncResult.id, asyncResult.id)
   assert.deepEqual(asyncPreview, syncPreview)
-  const sealedSource = makeReviewRoot(path.join(root, 'sealed-source'), 'paper-finalize-sealed', undefined, { listening: true })
+  const opening = 'Yes. Where will you meet your sister tomorrow morning? I will meet her beside the central library before lunch. Yes.'
+  const sealedSource = makeReviewRoot(path.join(root, 'sealed-source'), 'paper-finalize-sealed', undefined,
+    { listening: true, openingListeningText: opening })
   const initial = freezeReviewFixture(sealedSource.reviewRoot)
-  const opening = initial.materialization.listening.transcript[0].text
-  const [openingQuestion, openingAnswer] = opening.split(/(?<=\?) /u)
+  const spokenSentences = opening.split(/(?<=[.?]) /u)
   const readJson = (directory, file) => JSON.parse(readFileSync(path.join(directory, file)))
   const writeJson = (directory, file, value) => writeFileSync(path.join(directory, file), JSON.stringify(value))
   const listeningPath = 'listening-review-v1.json'
   const windowPath = 'listening-review-evidence/window.json'
-  const asr = { startSeconds: 0, endSeconds: 8, segments: [
-    { start: 1.1, end: 1.9, text: openingQuestion },
-    { start: 2.1, end: 2.9, text: openingAnswer },
-  ] }
+  const asr = { startSeconds: 0, endSeconds: 8, segments: spokenSentences.map((text, index) =>
+    ({ start: 1.1 + index * 0.45, end: 1.5 + index * 0.45, text })) }
   const windowBytes = Buffer.from(JSON.stringify(asr))
   mkdirSync(path.join(sealedSource.reviewRoot, path.dirname(windowPath)))
   writeFileSync(path.join(sealedSource.reviewRoot, windowPath), windowBytes)
@@ -439,7 +438,7 @@ try {
   const speakerEvidence = { revision: speakerBaseRevision, directory: speakerBase }
   const occurrence = originalListening.groups[0].playback
   const edit = { scope: 'speaker', segmentId: openingId, start: 0, before: opening,
-    after: `M: ${openingQuestion}\nW: ${openingAnswer}`, ...occurrence, occurrence,
+    after: `W: ${spokenSentences[0]}\nM: ${spokenSentences[1]}\nW: ${spokenSentences.slice(2).join(' ')}`, ...occurrence, occurrence,
     audioSha256: originalListening.subject.playbackAudioSha256,
     evidence: { path: windowPath, sha256: sha256(windowBytes) }, reason: 'Synthetic speaker check' }
   const speakerDir = path.join(root, 'speaker-candidate')
@@ -485,11 +484,16 @@ try {
   })
   const editsFile = path.join(root, 'speaker-edits.json')
   writeJson(root, 'speaker-edits.json', { listeningEdits: [edit] })
-  const rejectRepair = (name, args, error) => {
+  const runRepair = (name, args) => {
+    const work = path.join(root, `repair-${name}`)
     const result = spawnSync(process.execPath, [path.join(import.meta.dirname, 'import-pipeline/repair-listening-transcript.mjs'),
       '--dry-run', '--paper', speakerBaseRevision.paperId, '--revision', speakerBaseRevision.id,
-      '--edits', editsFile, '--sealed-dir', speakerBase, '--work-dir', path.join(root, `repair-${name}`), ...args],
-    { encoding: 'utf8', env: { ...process.env, QUESTION_BANK_IMPORT_OPS_ORIGIN: origin }, timeout: 30_000 })
+      '--edits', editsFile, '--sealed-dir', speakerBase, '--work-dir', work, ...args],
+    { encoding: 'utf8', env: { ...process.env, QUESTION_BANK_IMPORT_OPS_ORIGIN: origin }, timeout: 90_000 })
+    return { work, result }
+  }
+  const rejectRepair = (name, args, error) => {
+    const { result } = runRepair(name, args)
     assert.equal(result.status, 1, `${name}: ${result.error ?? result.stderr}`)
     assert.match(result.stderr, error, name)
   }
@@ -530,11 +534,37 @@ try {
   rejectRepair('invalid-analysis', ['--analysis-dir', invalidAnalysis], /Reading analysis schema invalid/)
   rejectRepair('missing-analysis', [], /更正说话人时请用 --analysis/)
   const draft = readJson(speakerDir, listeningAnalysisPath)
-  const draftPath = path.join(root, 'speaker-analysis-incomplete.json')
-  writeJson(root, 'speaker-analysis-incomplete.json', draft)
-  rejectRepair('missing-sentence-zh', ['--analysis', draftPath], /修订讲评缺少逐句译文/)
+  const correctedAlignment = alignReviewedListeningSentences(speakerLoaded.materialization, speakerReview, () => asr)
+  assert.equal(correctedAlignment[0].degraded, false, correctedAlignment[0].reasons.join(', '))
+  const expectedZh = ['是的，我会去。', '你明早在哪里见你姐姐？', '午饭前我会在中央图书馆附近见她。', '对，就在那里。']
+  const translated = correctedAlignment[0].sentences.map((sentence, index) => ({ ...sentence, zh: expectedZh[index] }))
+  assert.equal(translated.length, expectedZh.length)
+  assert.deepEqual(translated.filter(({ en, speaker }) => en === 'Yes.' && speaker === 'W').map(({ zh }) => zh),
+    [expectedZh[0], expectedZh[3]])
+  const draftPath = (name, entries, transcript = edit.after) => {
+    draft.materials[openingId] = { ...draft.materials[openingId], transcript, sentences: entries }
+    writeJson(root, `${name}.json`, draft)
+    return path.join(root, `${name}.json`)
+  }
+  const [first, { utf16Start, utf16End, ...legacyUnique }, third, last] = translated
+  const { work, result } = runRepair('repeated-utterance', ['--analysis',
+    draftPath('speaker-analysis-positioned', [last, legacyUnique, first, third])])
+  assert.equal(result.status, 0, result.error ?? result.stderr)
+  assert.match(result.stdout, /"status": "local_finalized"/)
+  assert.deepEqual(readJson(path.join(work, 'bundle'), listeningAnalysisPath).materials[openingId].sentences.map(({ zh }) => zh),
+    expectedZh)
+  for (const [name, entries, transcript] of [
+    ['missing-sentence-zh', [first, legacyUnique, third, { ...last, zh: '' }]],
+    ['wrong-span', [first, legacyUnique, third, { ...last, utf16Start: first.utf16Start, utf16End: first.utf16End }]],
+    ['wrong-id', [first, legacyUnique, third, { ...last, id: first.id }]],
+    ['wrong-speaker', [first, legacyUnique, third, { ...last, speaker: 'M' }]],
+    ['wrong-english', [first, legacyUnique, third, { ...last, en: 'No.' }]],
+    ['duplicate-anchor', [...translated, { ...last, zh: first.zh }]],
+    ['stale-transcript', translated, opening],
+  ]) rejectRepair(name, ['--analysis', draftPath(`speaker-analysis-${name}`, entries, transcript)], /修订讲评缺少逐句译文/)
   console.log('PASS repair CLI rejects disallowed, unlisted, linked, empty or invalid analysis inputs and preserves the linked original')
   console.log('PASS repair CLI requires replacement listening analysis and retains sentence translations for speaker edits')
+  console.log('PASS repair CLI binds repeated translations to their new sentence spans and rejects missing or ambiguous anchors')
 
   // A valid hash with an invalid inventory must never partially finalize.
   writeFileSync(path.join(directory, 'extra.json'), '{}')

@@ -43,15 +43,25 @@ function refreshAnalysis(bundle, materialization, aligned, changedSegments, spea
     if (speakerSegments.has(segmentId) && material.sentences?.some(sentence => sentence.zh?.trim())) {
       translatedSpeakerSegments.add(segmentId)
     }
-    // Sentence IDs are positional. Preserve a translation only when its
-    // English text and speaker identify a single sentence in both versions.
+    // A sentence ID and span are meaningful only within their exact transcript.
     const sentences = aligned.find(segment => segment.segment === segmentId)?.sentences ?? []
     const same = (a, b) => a.en === b.en && a.speaker === b.speaker
     const translated = next.sentences ?? []
+    const currentTranscript = next.transcript === text
     next.sentences = sentences.flatMap(sentence => {
-      const matches = translated.filter(old => same(old, sentence))
-      return matches.length === 1 && matches[0].zh && sentences.filter(other => same(other, sentence)).length === 1
-        ? [{ id: sentence.id, zh: matches[0].zh }] : []
+      const matches = translated.filter(row => same(row, sentence))
+      const positioned = currentTranscript ? matches.filter(row => row.id === sentence.id
+        && row.utf16Start === sentence.utf16Start && row.utf16End === sentence.utf16End) : []
+      if (positioned.length) return positioned.length === 1 && positioned[0].zh
+        ? [{ id: sentence.id, zh: positioned[0].zh }] : []
+
+      // Older drafts can omit offsets or refer to a previous transcript.
+      // Only carry over translations with a unique text and speaker on both sides.
+      const [row] = matches
+      return matches.length === 1 && row.zh
+        && (!currentTranscript || (row.utf16Start === undefined && row.utf16End === undefined))
+        && sentences.filter(other => same(other, sentence)).length === 1
+        ? [{ id: sentence.id, zh: row.zh }] : []
     })
     analysis.materials[segmentId] = { ...next, transcript: text }
     for (const id of material.questionIds) {
