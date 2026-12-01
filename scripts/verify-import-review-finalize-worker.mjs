@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import './lib/reviewTestLockRoot.mjs'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -8,18 +9,22 @@ import { performance } from 'node:perf_hooks'
 import { DatabaseSync } from 'node:sqlite'
 import { createImportReviewStore, reviewBundleDigest } from '../server/import-review/importReviewStore.mjs'
 import { buildImportReviewProjection, buildNck1SealedReviewProjection, reviewBundleFilePaths,
-  reviewBundleFilePathsForProjection } from '../server/import-review/revisionProjection.mjs'
-import { finalizeContentSubject, finalizeInventory } from '../server/import-review/finalizeComputation.mjs'
+  reviewBundleFilePathsForProjection, loadNck1ReviewSource } from '../server/import-review/revisionProjection.mjs'
+import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../server/import-review/finalizeComputation.mjs'
 import { runFinalizeWorker } from '../server/import-review/runFinalizeWorker.mjs'
 import { digestJson, sha256 } from '../shared/paper-canonical/stable.mjs'
+import { importCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
 import { freezeReviewFixture, reviewFixtureManifest } from './lib/reviewPublicationFixture.mjs'
 import { buildProductPreviewPayload } from '../server/import-review/reviewSubject.mjs'
 import { saveProductPreview as legacySaveProductPreview } from '../test-fixtures/review-compatibility/legacy-preview-6dc7530b.mjs'
 import { prebindReviewFixtureReferences, removeOwnedReviewReferences } from './lib/syntheticReviewAnswerFixture.mjs'
-import { listeningReviewSubject } from '../server/paper-import/listeningReview.mjs'
+import { listeningReviewSubject, RETAINED_LISTENING_NAVIGATION } from '../server/paper-import/listeningReview.mjs'
+import { prepareSpellingReview, SPELLING_REVIEW_FILE } from '../server/paper-import/spellingReview.mjs'
 import { LISTENING_AUDIO_PATHS } from '../server/paper-import/listeningAudioEvidence.mjs'
 import { configuredBlobStore } from '../server/paper-import/blobStore.mjs'
 import { productInputDigest, PRODUCT_MANIFEST } from '../server/paper-import/frozenProducts.mjs'
+import { alignReviewedListeningSentences } from './import-pipeline/listening-sentence-align.mjs'
+import { mergeListeningSentenceAnalysis } from '../server/paper-import-ai/analyzeListening.mjs'
 
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 let makeReviewRoot, writeStagedAnalyses
@@ -212,11 +217,17 @@ try {
   assert.deepEqual(asyncPreview, syncPreview)
   const sealedSource = makeReviewRoot(path.join(root, 'sealed-source'), 'paper-finalize-sealed', undefined, { listening: true })
   const initial = freezeReviewFixture(sealedSource.reviewRoot)
+  const opening = initial.materialization.listening.transcript[0].text
+  const [openingQuestion, openingAnswer] = opening.split(/(?<=\?) /u)
   const readJson = (directory, file) => JSON.parse(readFileSync(path.join(directory, file)))
   const writeJson = (directory, file, value) => writeFileSync(path.join(directory, file), JSON.stringify(value))
   const listeningPath = 'listening-review-v1.json'
   const windowPath = 'listening-review-evidence/window.json'
-  const windowBytes = Buffer.from(JSON.stringify({ segments: [] }))
+  const asr = { startSeconds: 0, endSeconds: 8, segments: [
+    { start: 1.1, end: 1.9, text: openingQuestion },
+    { start: 2.1, end: 2.9, text: openingAnswer },
+  ] }
+  const windowBytes = Buffer.from(JSON.stringify(asr))
   mkdirSync(path.join(sealedSource.reviewRoot, path.dirname(windowPath)))
   writeFileSync(path.join(sealedSource.reviewRoot, windowPath), windowBytes)
   const originalListening = {
@@ -226,10 +237,10 @@ try {
     scope: { purpose: 'teacher_navigation', verbatim: 'not_certified', wholeRecordingContent: 'not_certified' },
     evidence: [{ path: windowPath, sha256: sha256(windowBytes), byteLength: windowBytes.length,
       kind: 'asr_window', window: { startSeconds: 0, endSeconds: 8 },
-      settings: { engine: 'fixture', model: 'fixture', language: 'en', vad: false, computeType: 'fixture' } }],
+      settings: { engine: 'apple', model: 'fixture', language: 'en', vad: false, computeType: 'fixture' } }],
     groups: initial.materialization.listening.transcript.map(({ segmentId, questionNumbers }, index) => ({
       segmentId, questionNumbers, decision: index < 2 ? 'usable' : 'review_required',
-      reason: 'Synthetic navigation check', limits: [],
+      reason: index === 0 ? 'listening-segment-rule-v8：原文为准，观察遍数 1，synthetic check' : 'Synthetic navigation check', limits: [],
       playback: index < 2 ? { startSeconds: 1 + index * 3, endSeconds: 3 + index * 3 } : null,
       occurrences: index < 2 ? [{ startSeconds: 1 + index * 3, endSeconds: 3 + index * 3,
         evidencePaths: [windowPath] }] : [],
@@ -404,6 +415,126 @@ try {
     assert.deepEqual(sealedReplay.materialization.answers, edited.materialization.answers)
   } finally { process.env.PATH = originalPath }
   console.log('PASS sealed answer repair, raster fallback on changed evidence and source, and selective listening changes')
+
+  const speakerBase = path.join(root, 'speaker-base')
+  cpSync(sealedSource.reviewRoot, speakerBase, { recursive: true })
+  const spelling = prepareSpellingReview(readFileSync(path.join(speakerBase, sourceManifest.materializationPath)))
+  spelling.reviewedBy = 'import_agent'
+  spelling.reviewedAt = '2026-09-02T00:00:00Z'
+  for (const target of spelling.targets) target.decision = 'unchanged'
+  writeJson(speakerBase, SPELLING_REVIEW_FILE, spelling)
+  const listeningAnalysisPath = 'analysis-listening.json'
+  const baseAnalysis = readJson(speakerBase, listeningAnalysisPath)
+  const openingId = originalListening.groups[0].segmentId
+  const openingAlignment = alignReviewedListeningSentences(initial.materialization, originalListening, () => asr)
+  assert.equal(openingAlignment[0].degraded, false, openingAlignment[0].reasons.join(', '))
+  baseAnalysis.materials[openingId].sentences = openingAlignment[0].sentences.map(({ id }) => ({ id, zh: '逐句译文' }))
+  writeJson(speakerBase, listeningAnalysisPath, mergeListeningSentenceAnalysis(baseAnalysis, openingAlignment))
+  const speakerBaseLoaded = loadNck1ReviewSource(speakerBase)
+  const baseCandidate = importCanonicalCandidate(speakerBaseLoaded.sourceInput).candidate
+  writeJson(speakerBase, listeningPath, { ...originalListening, subject: listeningReviewSubject(speakerBaseLoaded, baseCandidate) })
+  const speakerBaseProjection = freezeReviewFixture(speakerBase)
+  const speakerBaseManifest = reviewFixtureManifest(speakerBase, speakerBaseProjection)
+  const speakerBaseRevision = { ...originalRevision, ...speakerBaseManifest, manifest: speakerBaseManifest }
+  const speakerEvidence = { revision: speakerBaseRevision, directory: speakerBase }
+  const occurrence = originalListening.groups[0].playback
+  const edit = { scope: 'speaker', segmentId: openingId, start: 0, before: opening,
+    after: `M: ${openingQuestion}\nW: ${openingAnswer}`, ...occurrence, occurrence,
+    audioSha256: originalListening.subject.playbackAudioSha256,
+    evidence: { path: windowPath, sha256: sha256(windowBytes) }, reason: 'Synthetic speaker check' }
+  const speakerDir = path.join(root, 'speaker-candidate')
+  cpSync(speakerBase, speakerDir, { recursive: true })
+  writeJson(speakerDir, SPELLING_REVIEW_FILE, { ...spelling, listeningEdits: [edit] })
+  const speakerLoaded = loadNck1ReviewSource(speakerDir)
+  const { candidate: speakerCandidate } = importCanonicalCandidate(speakerLoaded.sourceInput)
+  writeStagedAnalyses(speakerDir, speakerLoaded.materialization)
+  const speakerReview = { ...originalListening, subject: listeningReviewSubject(speakerLoaded, speakerCandidate) }
+  writeJson(speakerDir, listeningPath, speakerReview)
+  freezeReviewFixture(speakerDir)
+  const speakerProducts = readJson(speakerDir, PRODUCT_MANIFEST)
+  const finalizeSpeaker = review => {
+    writeJson(speakerDir, listeningPath, review)
+    rmSync(path.join(speakerDir, PRODUCT_MANIFEST), { force: true })
+    const projection = buildImportReviewProjection(speakerDir, options, speakerEvidence)
+    speakerProducts.inputDigest = productInputDigest(speakerDir, reviewBundleFilePathsForProjection(speakerDir, projection),
+      projection.reviewedListening)
+    writeJson(speakerDir, PRODUCT_MANIFEST, speakerProducts)
+    const manifest = { ...reviewFixtureManifest(speakerDir, projection), expectedBaseRevisionId: speakerBaseRevision.id }
+    manifest.bundleDigest = reviewBundleDigest(manifest)
+    return finalizeProjection(speakerDir, { ...manifest, manifest, reviewKind: 'candidate', evidenceBase: speakerEvidence })
+  }
+  assert.equal(finalizeSpeaker(speakerReview).materialization.listening.transcript[0].text, edit.after)
+  const unusable = structuredClone(speakerReview)
+  Object.assign(unusable.groups[0], { decision: 'review_required', playback: null, occurrences: [] })
+  const moved = structuredClone(speakerReview)
+  moved.groups[0].playback.endSeconds -= 0.2
+  moved.groups[0].occurrences[0].endSeconds -= 0.2
+  assert.throws(() => finalizeSpeaker(unusable), /listening edit must match a reviewed occurrence/)
+  assert.throws(() => finalizeSpeaker(moved), /listening edit must match a reviewed occurrence/)
+  assert.throws(() => finalizeSpeaker({ ...moved, method: RETAINED_LISTENING_NAVIGATION }),
+    /retained navigation must match the finalized base exactly/)
+  writeFileSync(path.join(speakerDir, windowPath), Buffer.from('{}'))
+  assert.throws(() => finalizeSpeaker(speakerReview), /Listening review/)
+  console.log('PASS speaker finalize rejects a revoked or moved current occurrence, altered retained navigation and changed evidence bytes')
+
+  const origin = 'http://127.0.0.1:8787'
+  mkdirSync(path.join(speakerBase, 'signals'), { recursive: true })
+  writeJson(speakerBase, 'signals/review-restore.json', {
+    schemaVersion: 'review-restore-v1', origin, paperId: speakerBaseRevision.paperId,
+    revisionId: speakerBaseRevision.id, bundleDigest: speakerBaseRevision.bundleDigest, sealedRevision: speakerBaseRevision,
+  })
+  const editsFile = path.join(root, 'speaker-edits.json')
+  writeJson(root, 'speaker-edits.json', { listeningEdits: [edit] })
+  const rejectRepair = (name, args, error) => {
+    const result = spawnSync(process.execPath, [path.join(import.meta.dirname, 'import-pipeline/repair-listening-transcript.mjs'),
+      '--dry-run', '--paper', speakerBaseRevision.paperId, '--revision', speakerBaseRevision.id,
+      '--edits', editsFile, '--sealed-dir', speakerBase, '--work-dir', path.join(root, `repair-${name}`), ...args],
+    { encoding: 'utf8', env: { ...process.env, QUESTION_BANK_IMPORT_OPS_ORIGIN: origin }, timeout: 30_000 })
+    assert.equal(result.status, 1, `${name}: ${result.error ?? result.stderr}`)
+    assert.match(result.stderr, error, name)
+  }
+  const shard = 'analysis-reading-a.json'
+  const omitted = 'analysis-reading-b.json'
+  const replacements = (name, file) => {
+    const directory = path.join(root, name)
+    mkdirSync(directory)
+    if (file) writeJson(directory, file, {})
+    return directory
+  }
+  for (const [name, file] of [['listening', listeningAnalysisPath], ['config', 'config.json'], ['spelling', SPELLING_REVIEW_FILE]]) {
+    rejectRepair(name, ['--analysis-dir', replacements(`analysis-${name}`, file)], /只接受封存基线已有的非听力讲评/)
+  }
+  const omittedReceipt = readJson(speakerBase, 'signals/review-restore.json')
+  const manifestWithoutShard = { ...speakerBaseManifest, files: speakerBaseManifest.files.filter(file => file.path !== omitted) }
+  assert.notEqual(manifestWithoutShard.files.length, speakerBaseManifest.files.length)
+  manifestWithoutShard.bundleDigest = reviewBundleDigest(manifestWithoutShard)
+  writeJson(speakerBase, 'signals/review-restore.json', { ...omittedReceipt, bundleDigest: manifestWithoutShard.bundleDigest,
+    sealedRevision: { ...speakerBaseRevision, bundleDigest: manifestWithoutShard.bundleDigest, manifest: manifestWithoutShard } })
+  rejectRepair('not-in-manifest', ['--analysis-dir', replacements('analysis-omitted', omitted)], /只接受封存基线已有的非听力讲评/)
+  writeJson(speakerBase, 'signals/review-restore.json', omittedReceipt)
+  rejectRepair('empty', ['--analysis-dir', replacements('analysis-empty')], /不能为空目录/)
+  const shardPath = path.join(speakerBase, shard)
+  const originalShard = path.join(root, 'original-shard.json')
+  writeFileSync(originalShard, readFileSync(shardPath))
+  const originalDigest = sha256(readFileSync(originalShard))
+  const invalidAnalysis = replacements('analysis-invalid', shard)
+  rmSync(shardPath)
+  symlinkSync(originalShard, shardPath)
+  rejectRepair('linked-target', ['--analysis-dir', invalidAnalysis], /待覆盖讲评必须是副本目录内的普通文件/)
+  assert.equal(sha256(readFileSync(originalShard)), originalDigest)
+  rmSync(shardPath)
+  writeFileSync(shardPath, readFileSync(originalShard))
+  const linkedInput = replacements('analysis-linked-input')
+  symlinkSync(originalShard, path.join(linkedInput, shard))
+  rejectRepair('linked-input', ['--analysis-dir', linkedInput], /只接受封存基线已有的非听力讲评/)
+  rejectRepair('invalid-analysis', ['--analysis-dir', invalidAnalysis], /Reading analysis schema invalid/)
+  rejectRepair('missing-analysis', [], /更正说话人时请用 --analysis/)
+  const draft = readJson(speakerDir, listeningAnalysisPath)
+  const draftPath = path.join(root, 'speaker-analysis-incomplete.json')
+  writeJson(root, 'speaker-analysis-incomplete.json', draft)
+  rejectRepair('missing-sentence-zh', ['--analysis', draftPath], /修订讲评缺少逐句译文/)
+  console.log('PASS repair CLI rejects disallowed, unlisted, linked, empty or invalid analysis inputs and preserves the linked original')
+  console.log('PASS repair CLI requires replacement listening analysis and retains sentence translations for speaker edits')
 
   // A valid hash with an invalid inventory must never partially finalize.
   writeFileSync(path.join(directory, 'extra.json'), '{}')

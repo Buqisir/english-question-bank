@@ -71,7 +71,7 @@ export function finalizeProjection(directory, revision, {
   if (revision.manifest?.files?.some(file => file.path === SPELLING_REVIEW_FILE)) {
     const spellingReview = readFileSync(resolveReviewFile(directory, SPELLING_REVIEW_FILE))
     verifyListeningInsertionOccurrences(spellingReview, readBaseReview)
-    // A new Candidate can bind to its own validated navigation sidecar.
+    // Speaker edits must match both the current navigation and the sealed base.
     const baseReport = baseManifest?.files?.find(file => file.path === SPELLING_REVIEW_FILE)
     const retainedReport = baseReport?.sha256 === sha256(spellingReview) && baseReport.byteLength === spellingReview.length
     verifyListeningEditOccurrences(spellingReview, listening, () => {

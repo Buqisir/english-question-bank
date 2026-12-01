@@ -132,6 +132,21 @@ function escapeHtml(value) {
   })[character])
 }
 
+function renderListeningEdit(edit) {
+  const heading = `${escapeHtml(edit.segmentId)} · ${edit.startSeconds.toFixed(2)}–${edit.endSeconds.toFixed(2)} 秒`
+  const reason = escapeHtml(edit.reason)
+  if (edit.scope === 'speaker') {
+    return `<li><strong>${heading} · 说话人更正</strong><dl>
+<dt>更正前</dt><dd><pre class="transcript">${escapeHtml(edit.before)}</pre></dd>
+<dt>更正后</dt><dd><pre class="transcript">${escapeHtml(edit.after)}</pre></dd>
+<dt>证据路径</dt><dd><code>${escapeHtml(edit.evidence.path)}</code></dd>
+<dt>SHA-256</dt><dd><code>${escapeHtml(edit.evidence.sha256)}</code></dd>
+</dl><p>${reason}</p></li>`
+  }
+  return `<li><strong>${heading}</strong><p>${escapeHtml(edit.before || '（缺文）')} → ${escapeHtml(edit.after || '（删除）')}</p><p>${reason}</p><ul>${Object.entries(edit.evidence).map(([engine, words]) =>
+    `<li>${escapeHtml(engine)}：${escapeHtml(words)}</li>`).join('')}</ul></li>`
+}
+
 function requireSameOrigin(request, response, context, trustedPublicOrigin, csrf = 'scoped-publication') {
   const origin = String(request.headers.origin || '')
   const host = String(request.headers.host || '')
@@ -376,15 +391,14 @@ export function createImportReviewRoutes({
     sendHtml(response, `<!doctype html><html lang="zh-CN"><head>
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>确认试卷与发布</title>
 <style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#F3F6F0;color:#191D18;font:14px/1.55 Inter,'PingFang SC',system-ui,sans-serif}.page{max-width:680px;margin:0 auto;padding:64px 24px 80px}.eyebrow{font-size:12px;color:#60665C}.sheet{margin-top:16px;padding:32px;background:#FAFCF8;border:1px solid #D5DACF;border-radius:12px}h1{font-size:24px;line-height:1.25;margin:8px 0}a{color:#191D18;text-underline-offset:3px}.steps{display:grid;gap:24px;margin-top:32px}.step{padding-top:24px;border-top:1px solid #E3E8DF}.step h2{font-size:16px;margin:0 0 8px}.muted{color:#60665C}button{font:inherit;font-weight:600;padding:9px 16px;border:1px solid #191D18;border-radius:8px;background:#191D18;color:#FAFCF8}button:disabled{border-color:#D5DACF;background:#E5EAE1;color:#60665C}details{margin-top:28px;color:#60665C}code{font-size:12px;overflow-wrap:anywhere}.state{margin-top:20px}#revoke{background:transparent;color:#60665C;border-color:#D5DACF}@media(max-width:560px){.page{padding:24px 16px}.sheet{padding:24px 20px}}</style>
+<style>.transcript{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}</style>
 </head><body><main class="page"><div class="eyebrow">单卷确认</div><section class="sheet">
 <h1>${escapeHtml(request.paperName || request.paperId)}</h1>
 <p>R${escapeHtml(request.revisionNumber || request.revisionId)} · <a href="${escapeHtml(preview)}" target="_blank" rel="noopener">查看这个精确预览</a></p>
 <p class="muted">查看不会写入。审阅认可与发布委托是两项独立确认。</p>
 ${corrections.length ? `<section class="step"><h2>答案更正</h2><ul>${corrections.map(change =>
   `<li><strong>${change.withdrawn ? '撤销更正 · ' : ''}${escapeHtml(change.label)}：${escapeHtml(change.from)} → ${escapeHtml(change.to)}</strong><p>${escapeHtml(change.reason)}</p></li>`).join('')}</ul></section>` : ''}
-${listeningEdits.length ? `<section class="step"><h2>听力原文更正</h2><p>请核对涉及这些句子的译文和讲解。</p><ul>${listeningEdits.map(edit =>
-  `<li><strong>${escapeHtml(edit.segmentId)} · ${edit.startSeconds.toFixed(2)}–${edit.endSeconds.toFixed(2)} 秒</strong><p>${escapeHtml(edit.before || '（缺文）')} → ${escapeHtml(edit.after || '（删除）')}</p><p>${escapeHtml(edit.reason)}</p><ul>${Object.entries(edit.evidence).map(([engine, words]) =>
-    `<li>${escapeHtml(engine)}：${escapeHtml(words)}</li>`).join('')}</ul></li>`).join('')}</ul></section>` : ''}
+${listeningEdits.length ? `<section class="step"><h2>听力原文更正</h2><p>请核对涉及这些句子的译文和讲解。</p><ul>${listeningEdits.map(renderListeningEdit).join('')}</ul></section>` : ''}
 ${hasAnalyses ? `<p><a href="${escapeHtml(preview)}&amp;lecture=1" target="_blank" rel="noopener">查看这版讲评</a>。认可时一并将讲评选为精选官方参考。</p>` : ''}
 <div class="steps"><section class="step"><h2>1. ${hasAnalyses ? '认可版式与讲评' : '认可版式'}</h2><p>确认网页预览与 PDF 中的这一版布局${hasAnalyses ? '，并已审阅附带讲评' : ''}。</p>
 <button id="approve" ${request.approvalId || disabled ? 'disabled' : ''}>${hasAnalyses ? '认可版式与讲评' : '认可这个版式'}</button></section>

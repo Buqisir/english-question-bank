@@ -201,9 +201,12 @@ export function verifyListeningInsertionOccurrences(reportBytes, readReview) {
 
 const listeningEditEngines = new Set(['apple', 'parakeet-v2', 'gpt-transcribe'])
 export const listeningEditSpeakerLabels = /^[ \t]*([A-Z]\d?|[MW]\/[MW]|Speaker \d+|Man|Woman)[ \t]*[:：][ \t]*/gimu
-const speakerEditLabel = /(^|\n)([A-Z]\d?|Speaker \d+|Man|Woman):[ \t]?(?=\S)/gu
+// Keep this subset in sync with the labels recognized by listeningSourceTurns.
+const speakerEditLabel = /(^|\n)(M|W|Speaker \d+):[ \t]?(?=\S)/gu
 const speakerEditSpeech = text => text.replace(speakerEditLabel, (_, boundary) => boundary ? ' ' : '')
 const speakerEditTurnsText = text => text.replace(speakerEditLabel, '$1$2: ')
+const hasUnsupportedSpeakerLabels = text => [...text.matchAll(listeningEditSpeakerLabels)]
+  .some(([label]) => !/^(?:M|W|Speaker \d+): $/u.test(label))
 const validSpeakerEvidence = evidence => exactKeys(evidence, ['path', 'sha256'])
   && typeof evidence.path === 'string' && /^listening-review-evidence\/[a-zA-Z0-9._-]+\.json$/u.test(evidence.path)
   && typeof evidence.sha256 === 'string' && /^sha256:[a-f0-9]{64}$/u.test(evidence.sha256)
@@ -264,21 +267,27 @@ export function verifyListeningEditOccurrences(reportBytes, current, readBaseRev
   if (!listeningEdits?.length) return
   const retainedWindowToleranceSeconds = 0.05
   let base
+  const baseReview = () => {
+    if (base === undefined) base = readBaseReview() ?? null
+    return base
+  }
   for (const { segmentId, audioSha256, occurrence, startSeconds, endSeconds, scope, evidence } of listeningEdits) {
+    const speaker = scope === 'speaker'
     const matches = review => audioSha256 === review?.subject?.playbackAudioSha256
       && review.groups?.some(group => group.segmentId === segmentId && group.decision === 'usable'
-        && group.occurrences?.some(item => scope === 'speaker'
+        && group.occurrences?.some(item => speaker
           ? item.startSeconds === occurrence?.startSeconds && item.endSeconds === occurrence?.endSeconds
+            && startSeconds === item.startSeconds && endSeconds === item.endSeconds
             && validSpeakerEvidence(evidence) && item.evidencePaths?.includes(evidence.path)
             && review.evidence?.some(file => file.path === evidence.path && file.sha256 === evidence.sha256
-              && file.kind === 'asr_window' && file.window?.startSeconds <= startSeconds
-              && endSeconds <= file.window?.endSeconds)
+              && file.kind === 'asr_window' && file.window?.startSeconds <= item.startSeconds
+              && item.endSeconds <= file.window?.endSeconds)
           : retainedReport
           ? Math.max(item.startSeconds, startSeconds) < Math.min(item.endSeconds, endSeconds)
             && startSeconds >= item.startSeconds - retainedWindowToleranceSeconds
             && endSeconds <= item.endSeconds + retainedWindowToleranceSeconds
           : item.startSeconds === occurrence.startSeconds && item.endSeconds === occurrence.endSeconds))
-    if (!matches(current) && !matches(base ??= readBaseReview())) {
+    if (!(speaker ? matches(current) && matches(baseReview()) : matches(current) || matches(baseReview()))) {
       fail(`listening edit must match a reviewed occurrence of ${segmentId}`)
     }
   }
@@ -414,6 +423,9 @@ function applyListeningEdits(materialization, edits, audio, original, spelling, 
     if (segments.length !== 1 || typeof text !== 'string') fail(`listening edit before does not match ${segmentId}`)
     if (speaker) {
       if (start !== 0 || !validSpeakerEvidence(evidence)) fail('invalid listening speaker edit anchor or evidence')
+      if (startSeconds !== occurrence.startSeconds || endSeconds !== occurrence.endSeconds) {
+        fail('listening speaker edit must cover the entire reviewed occurrence')
+      }
       if (speakerEdits.has(segments[0])) fail(`duplicate listening speaker edit for ${segmentId}`)
       speakerEdits.set(segments[0], edit)
       continue
@@ -452,8 +464,13 @@ function applyListeningEdits(materialization, edits, audio, original, spelling, 
   // Speaker declarations anchor the effective segment after existing text corrections.
   for (const [segment, { before, after }] of speakerEdits) {
     if (before !== segment.text) fail(`listening speaker edit before does not match ${segment.segmentId}`)
+    const beforeTurns = speakerEditTurnsText(before)
+    if (after.includes('\r') || speakerEditTurnsText(after) !== after
+      || hasUnsupportedSpeakerLabels(beforeTurns) || hasUnsupportedSpeakerLabels(after)) {
+      fail('listening speaker edit requires supported labels with a single space after the colon')
+    }
     if (after.matchAll(speakerEditLabel).next().value?.index !== 0
-      || speakerEditTurnsText(before) === speakerEditTurnsText(after)
+      || beforeTurns === after
       || speakerEditSpeech(before) !== speakerEditSpeech(after)) {
       fail('listening speaker edit must change only speaker labels and their line breaks')
     }

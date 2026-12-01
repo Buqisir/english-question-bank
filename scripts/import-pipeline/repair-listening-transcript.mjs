@@ -29,15 +29,20 @@ const transcriptText = ({ listening, ...source }) => ({
 const boundSidecars = ['paragraph-summaries-v1.json', 'public-search-metadata-v1.json',
   'agent-ocr-correction-report-v2.json', 'pagination-plan.json', SOURCE_REFERENCES_FILE]
 
-function refreshAnalysis(bundle, materialization, aligned, changedSegments, replacement) {
+function refreshAnalysis(bundle, materialization, aligned, changedSegments, speakerSegments, replacement) {
   const file = path.join(bundle, LISTENING_STAGED_ANALYSIS_FILE_NAME)
   if (!existsSync(file)) return
   const analysis = readJson(file)
   const authored = replacement ? readJson(replacement) : analysis
+  const translatedSpeakerSegments = new Set()
   for (const { segmentId, text } of materialization.listening.transcript) {
     const material = analysis.materials[segmentId]
     if (!changedSegments.has(segmentId) || !material) continue
-    const next = structuredClone(authored.materials[segmentId])
+    const next = structuredClone(authored.materials?.[segmentId])
+    if (!next) throw new Error(`${segmentId} 缺少修订后的听力讲评`)
+    if (speakerSegments.has(segmentId) && material.sentences?.some(sentence => sentence.zh?.trim())) {
+      translatedSpeakerSegments.add(segmentId)
+    }
     // Sentence IDs are positional. Preserve a translation only when its
     // English text and speaker identify a single sentence in both versions.
     const sentences = aligned.find(segment => segment.segment === segmentId)?.sentences ?? []
@@ -58,6 +63,12 @@ function refreshAnalysis(bundle, materialization, aligned, changedSegments, repl
     }
   }
   const merged = mergeListeningSentenceAnalysis(analysis, aligned)
+  for (const id of translatedSpeakerSegments) {
+    const sentences = merged.materials[id].sentences
+    if (!sentences?.length || sentences.some(sentence => !sentence.zh)) {
+      throw new Error(`${id} 的修订讲评缺少逐句译文。请通过 --analysis 补齐。`)
+    }
+  }
   for (const [id, material] of Object.entries(analysis.materials)) {
     if (!changedSegments.has(id) && !material.sentences) delete merged.materials[id].sentences
   }
@@ -83,13 +94,21 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   }
   cpSync(sealed, bundle, { recursive: true, force: false, errorOnExist: true })
   if (analysisDir) {
+    if (!lstatSync(bundle).isDirectory()) throw new Error('讲评覆盖必须在副本目录内进行')
     const allowed = new Set(NCK1_STAGED_ANALYSIS_FILES.map(({ path }) => path))
-    for (const name of readdirSync(analysisDir)) {
-      const input = path.join(analysisDir, name)
-      if (!allowed.has(name) || !base.manifest.files.some(file => file.path === name) || !lstatSync(input).isFile()) {
+    const names = readdirSync(analysisDir)
+    if (!names.length) throw new Error('--analysis-dir 不能为空目录')
+    for (const name of names) {
+      if (!allowed.has(name) || !base.manifest.files.some(file => file.path === name)
+        || !lstatSync(path.join(analysisDir, name)).isFile()) {
         throw new Error(`只接受封存基线已有的非听力讲评文件：${name}`)
       }
-      copyFileSync(input, path.join(bundle, name))
+      if (!lstatSync(path.join(bundle, name)).isFile()) {
+        throw new Error(`待覆盖讲评必须是副本目录内的普通文件：${name}`)
+      }
+    }
+    for (const name of names) {
+      copyFileSync(path.join(analysisDir, name), path.join(bundle, name))
     }
   }
   const before = analysisDir
@@ -106,7 +125,12 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   const existing = new Set((spelling.listeningEdits ?? []).map(editKey))
   const newEdits = listeningEdits.filter(edit => !existing.has(editKey(edit)))
   if (!newEdits.length) throw new Error('这些更正已经存在于封存基线')
-  verifyListeningEditOccurrences(Buffer.from(JSON.stringify({ listeningEdits: newEdits })), before.reviewedListening.review)
+  const speakerSegments = new Set(newEdits.filter(edit => edit.scope === 'speaker').map(edit => edit.segmentId))
+  if (speakerSegments.size && existsSync(path.join(bundle, LISTENING_STAGED_ANALYSIS_FILE_NAME)) && !analysis) {
+    throw new Error('更正说话人时请用 --analysis 提供修订后的完整听力讲评')
+  }
+  const baseReview = before.reviewedListening.review
+  verifyListeningEditOccurrences(Buffer.from(JSON.stringify({ listeningEdits: newEdits })), baseReview, () => baseReview)
   spelling.listeningEdits = [...(spelling.listeningEdits ?? []), ...newEdits]
   writeJson(spellingPath, spelling)
   const loaded = loadNck1ReviewSource(bundle)
@@ -137,14 +161,14 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
       ? { materializationDigest: digestJson(loaded.materialization) } : {}) })
   }
   const aligned = alignReviewedListeningSentences(loaded.materialization, review, file => readJson(path.join(bundle, file)))
-  for (const { scope, segmentId } of newEdits) {
-    if (scope === 'speaker' && !aligned.some(segment => segment.segment === segmentId && !segment.degraded)) {
+  for (const segmentId of speakerSegments) {
+    if (!aligned.some(segment => segment.segment === segmentId && !segment.degraded)) {
       throw new Error(`说话人更正后无法重建逐句时标：${segmentId}`)
     }
   }
   writeJson(path.join(work, 'alignment.json'), aligned)
   const changedSegments = new Set(newEdits.map(({ segmentId }) => segmentId))
-  refreshAnalysis(bundle, loaded.materialization, aligned, changedSegments, analysis)
+  refreshAnalysis(bundle, loaded.materialization, aligned, changedSegments, speakerSegments, analysis)
   if (existsSync(path.join(bundle, 'products'))) renameSync(path.join(bundle, 'products'), path.join(work, 'previous-products'))
   execFileSync(process.execPath, [fileURLToPath(new URL('./freeze-products.mjs', import.meta.url)),
     '--paper-dir', bundle, '--parallel'], { stdio: 'inherit' })

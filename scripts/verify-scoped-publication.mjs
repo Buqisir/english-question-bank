@@ -138,6 +138,37 @@ try {
   assert.throws(() => store.registerPublicationRequest('paper-scoped-a', { ...input(approval, 'bad-ttl'), ttlSeconds: Number.NaN }, 'agent-a'),
     (error) => error.code === 'IMPORT_REVIEW_PUBLICATION_TTL_INVALID')
   const awaitingRequest = store.registerPublicationRequest('paper-scoped-awaiting', input(awaiting, 'awaiting-secret'), 'import-agent-token')
+  const spellingPath = 'spelling-review-v1.json'
+  const evidencePath = 'listening-review-evidence/reviewed.json'
+  const evidenceDigest = sha256('speaker evidence')
+  const summaryFile = path.join(root, spellingPath)
+  const anchor = { segmentId: 'listening-text-5', start: 0, startSeconds: 12, endSeconds: 20, reason: '核对原音' }
+  writeFileSync(summaryFile, JSON.stringify({ listeningEdits: [
+    { ...anchor, scope: 'speaker', before: 'M: Hello.\nW: Yes & goodbye.', after: 'W: Hello.\nM: Yes & goodbye.',
+      evidence: { path: evidencePath, sha256: evidenceDigest } },
+    { ...anchor, before: 'old', after: 'new', evidence: { apple: 'Heard words.' } },
+  ] }))
+  const summaryRoutes = createImportReviewRoutes({
+    scopedPublicationEnabled: true, buildPrintHtml() {},
+    getStore: () => ({
+      publicationRequest: id => store.publicationRequest(id),
+      paperDetail: paper => ({ revisions: store.paperDetail(paper, { includeProjection: false }).revisions.map(revision =>
+        revision.id === awaitingRequest.revisionId ? { ...revision, manifest: { ...revision.manifest,
+          files: [...revision.manifest.files, { path: spellingPath }] } } : revision) }),
+      verifiedFileForRead: () => ({ filePath: summaryFile }),
+    }),
+  })
+  const correctionPage = await routeRequest(summaryRoutes,
+    `/api/import-reviews/publication-requests/${awaitingRequest.requestId}/confirmation`,
+    { method: 'GET', session: { role: 'owner', username: 'owner' } })
+  assert.equal(correctionPage.status, 200)
+  assert.ok(correctionPage.body.includes('<pre class="transcript">M: Hello.\nW: Yes &amp; goodbye.</pre>'))
+  assert.ok(correctionPage.body.includes('<pre class="transcript">W: Hello.\nM: Yes &amp; goodbye.</pre>'))
+  assert.ok(correctionPage.body.includes(`<dt>证据路径</dt><dd><code>${evidencePath}</code></dd>`))
+  assert.ok(correctionPage.body.includes(`<dt>SHA-256</dt><dd><code>${evidenceDigest}</code></dd>`))
+  assert.ok(correctionPage.body.includes('<p>old → new</p>'))
+  assert.ok(correctionPage.body.includes('<li>apple：Heard words.</li>'))
+  console.log('PASS Owner confirmation preserves speaker transcript line breaks and labels its evidence')
   if (process.env.CAPTURE_SCOPED_PUBLICATION_HTML) {
     const page = await routeRequest(enabledRoutes, `/api/import-reviews/publication-requests/${awaitingRequest.requestId}/confirmation`, {
       method: 'GET', session: { role: 'owner', username: 'owner' },

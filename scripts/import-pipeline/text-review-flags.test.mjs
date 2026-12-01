@@ -5,8 +5,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findSourceFlagTargets } from './text-review-parts.mjs'
-import { applySpellingReview, isSourceMarkCorrection, listeningEditTurns, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
+import { applySpellingReview, isSourceMarkCorrection, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { mapSourceEmphasisEdits } from '../../server/paper-canonical/sourceEmphasis.mjs'
+import { listeningSourceTurns } from './lib-listening-segment-rule.mjs'
 
 const at = (text, flag) => findSourceFlagTargets([{ before: text }], flag).flatMap(hit => hit.at)
 
@@ -251,7 +252,7 @@ test('speaker declarations preserve exact speech after replaying existing listen
   report.targets[0].decision = 'unchanged'
   const audio = { sha256: `sha256:${'a'.repeat(64)}`, durationSeconds: 60 }
   const binding = { segmentId: 'listening-text-1', audioSha256: audio.sha256,
-    occurrence: { startSeconds: 10, endSeconds: 30 }, startSeconds: 14, endSeconds: 19 }
+    occurrence: { startSeconds: 10, endSeconds: 30 }, startSeconds: 10, endSeconds: 30 }
   const wordEdit = { ...binding, start: source.indexOf('did not'), before: 'did not', after: "didn't",
     evidence: { apple: before, 'parakeet-v2': before }, reason: '录音措辞。' }
   const evidence = { path: 'listening-review-evidence/reviewed.json', sha256: `sha256:${'b'.repeat(64)}` }
@@ -261,6 +262,8 @@ test('speaker declarations preserve exact speech after replaying existing listen
   const replay = apply()
   assert.equal(replay.listening.transcript[0].text, before)
   assert.deepEqual(apply(speaker).listening.transcript, [{ ...replay.listening.transcript[0], text: after }])
+  const numbered = after.replace('M: Hello.', 'Speaker 12: Hello.')
+  assert.equal(apply({ ...speaker, after: numbered }).listening.transcript[0].text, numbered)
   assert.equal(apply({ ...speaker, after: after.replace(' Is it broken?', '\nW: Is it broken?') })
     .listening.transcript[0].text.split('\n').length, 4)
 
@@ -276,34 +279,59 @@ test('speaker declarations preserve exact speech after replaying existing listen
     [{ after: after.replace('help? Is', 'help?\nIs') }, /only speaker labels/],
     [{ after: after.replace('M: Hello.', 'Hello.') }, /only speaker labels/],
     [{ after: after.replace("I didn't", "I  didn't") }, /only speaker labels/],
-    [{ after: before.replace('M: Hello.', 'M:Hello.') }, /only speaker labels/],
+    [{ after: after.replace('M: Hello.', 'W:Hello.') }, /single space after the colon/],
+    [{ after: after.replace('M: Hello.', 'W:\tHello.') }, /single space after the colon/],
+    [{ after: after.replaceAll('\n', '\r\n') }, /single space after the colon/],
+    [{ after: after.replace('M: Hello.', 'Woman: Hello.') }, /supported labels/],
+    [{ after: after.replace('M: Hello.', 'M1: Hello.') }, /supported labels/],
+    [{ endSeconds: 12, after: before.replace('W: I', 'M: I') }, /cover the entire reviewed occurrence/],
   ]) {
     assert.throws(() => apply({ ...speaker, ...changes }), error)
   }
   assert.throws(() => apply(speaker, speaker), /duplicate listening speaker edit/)
+  const crossing = { ...wordEdit, start: source.indexOf('\nM: Is'), before: '\nM: ', after: ' ' }
+  assert.throws(() => apply(speaker, crossing), /touches a speaker change/)
 })
 
-test('speaker declarations bind a digested evidence window to the exact reviewed occurrence', () => {
+test('supported speaker labels yield the same speech words in spelling and segment review', () => {
+  const text = 'M: Hello there.\nW: Yes please.\nSpeaker 12: Tell me more.'
+  const words = ['hello', 'there', 'yes', 'please', 'tell', 'me', 'more']
+  assert.deepEqual(listeningEditWords(text), words)
+  assert.deepEqual(listeningSourceTurns(text).flat(), words)
+})
+
+test('speaker evidence covers the entire exact occurrence in both current review and sealed base', () => {
   const audioSha256 = `sha256:${'a'.repeat(64)}`
   const evidence = { path: 'listening-review-evidence/reviewed.json', sha256: `sha256:${'b'.repeat(64)}` }
   const occurrence = { startSeconds: 10, endSeconds: 30 }
   const edit = { scope: 'speaker', audioSha256, segmentId: 'listening-text-1',
-    startSeconds: 14, endSeconds: 19, occurrence, evidence }
+    ...occurrence, occurrence, evidence }
   const review = { subject: { playbackAudioSha256: audioSha256 },
     evidence: [{ ...evidence, kind: 'asr_window', window: { startSeconds: 9, endSeconds: 31 } }],
     groups: [{ segmentId: edit.segmentId, decision: 'usable',
       occurrences: [{ ...occurrence, evidencePaths: [evidence.path] }] }] }
-  const verify = (change, reviewed = review) => verifyListeningEditOccurrences(
-    Buffer.from(JSON.stringify({ listeningEdits: [{ ...edit, ...change }] })), reviewed, () => null, true)
+  const verify = (change, current = review, base = review) => verifyListeningEditOccurrences(
+    Buffer.from(JSON.stringify({ listeningEdits: [{ ...edit, ...change }] })), current, () => base)
   verify()
   for (const change of [
     { audioSha256: evidence.sha256 },
     { occurrence: { ...occurrence, endSeconds: 31 } },
     { evidence: { ...evidence, sha256: audioSha256 } },
     { evidence: { ...evidence, path: 'listening-review-evidence/other.json' } },
+    { startSeconds: 14, endSeconds: 19 },
   ]) assert.throws(() => verify(change), /match a reviewed occurrence/)
-  assert.throws(() => verify({}, { ...review, evidence: [{ ...review.evidence[0],
-    window: { startSeconds: 15, endSeconds: 31 } }] }), /match a reviewed occurrence/)
+  const entry = review.evidence[0]
+  for (const bad of [
+    null,
+    { ...review, evidence: [{ ...entry, kind: 'review_notes' }] },
+    { ...review, evidence: [{ ...entry, window: { startSeconds: 15, endSeconds: 31 } }] },
+    { ...review, evidence: [{ ...entry, window: { startSeconds: 9, endSeconds: 29 } }] },
+    { ...review, evidence: [{ ...entry, sha256: audioSha256 }] },
+    { ...review, groups: [{ ...review.groups[0], decision: 'review_required' }] },
+  ]) {
+    assert.throws(() => verify({}, bad, review), /match a reviewed occurrence/)
+    assert.throws(() => verify({}, review, bad), /match a reviewed occurrence/)
+  }
 })
 
 test('retained listening edits must overlap a matching reviewed occurrence within 50 ms', () => {

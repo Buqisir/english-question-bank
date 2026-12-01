@@ -134,15 +134,21 @@ boundaries yield an extended-check request, not a transcript mismatch.
 For a recording-confirmed speaker error, add a `scope: "speaker"` entry to
 `listeningEdits` with the transcript's `segmentId`, `start: 0`, the full effective
 `before` and `after`, the playback hash, exact reviewed `occurrence`, listened
-interval, `reason`, and `evidence: { path, sha256 }`. The reference must name a
-retained ASR window covering that interval and listed for the occurrence. Record
+interval, `reason`, and `evidence: { path, sha256 }`. The listened interval
+must equal the full occurrence. The playback hash, usable occurrence and its
+ASR evidence must match both the sealed base and the candidate. The retained ASR
+window must cover the occurrence in full. Record
 the human listening finding in `reason`. Replay ordinary text edits first.
 Speaker edits preserve the speech verbatim and allow only recognized line-leading
-labels and the adjacent turn separator to change. Use one declaration per segment.
+labels and the adjacent turn separator to change. Use `M: `, `W: ` or `Speaker N: `
+with a single ASCII space after the colon and LF line endings. Use one declaration
+per segment.
 
 Use `repair-listening-transcript.mjs --dry-run` against the exact sealed revision.
-Supply updated listening teaching text with `--analysis` and, when needed, an
-`--analysis-dir` containing only the non-listening analysis files to replace. The
+If the bundle has listening teaching text, supply its replacement with
+`--analysis` and preserve existing sentence translations. When needed, pass a
+nonempty `--analysis-dir` containing only existing non-listening analysis files
+to replace. Inputs and their copies in the bundle must be regular files. The
 tool stages these files before validation and finalizes them with the corrected
 transcript in one candidate. Retain the source bytes and reviewed navigation.
 
