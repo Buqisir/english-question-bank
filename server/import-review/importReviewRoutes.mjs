@@ -54,6 +54,32 @@ function sendError(response, context, error) {
   })
 }
 
+const ownerPublicationErrors = new Map([
+  ['PUBLICATION_MANIFEST_MISSING', '找不到该版本的发布清单。请联系维护者核对本版发布文件及格式支持。'],
+  ['PUBLICATION_SOURCE_ASSET_MISSING', '找不到该版本的源文件。请联系维护者核对发布文件。'],
+  ['PUBLICATION_LATEST_REF_MISSING', '当前版本缺少生效记录。请刷新状态，若仍出现请联系维护者核对。'],
+  ['PUBLICATION_VERSION_REF_MISMATCH', '题库版本与生效记录不一致。请刷新状态，若仍出现请联系维护者核对。'],
+  ['CANONICAL_PUBLICATION_DIGEST_INVALID', '发布清单的内容摘要校验失败。请联系维护者核对该版本的发布文件。'],
+  ['CANONICAL_PUBLICATION_AUTHORITY_INVALID', '无法校验该版本的发布格式。请联系维护者核对格式支持。'],
+  ['CANONICAL_PUBLICATION_SCHEMA_INVALID', '发布清单未通过格式校验。请联系维护者核对该版本的发布文件。'],
+  ['IMPORT_REVIEW_PROMOTION_STALE', '发布涉及的版本已变化。请刷新状态并核对当前版本。'],
+  ['IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT', '本次发布范围与原发布记录冲突。请刷新状态并核对当前发布范围。'],
+  ['IMPORT_REVIEW_PROMOTION_BUSY', '服务器正在处理发布。请刷新查看状态。'],
+  ['IMPORT_REVIEW_PUBLICATION_CONTENT_REJECTED', '发布内容与已审核内容不一致。请联系维护者核对原审核记录。'],
+  ['IMPORT_REVIEW_APPROVAL_IDENTITY_MISMATCH', '发布内容未能匹配原审核记录。请刷新状态并联系维护者核对。'],
+  ['IMPORT_REVIEW_SEALED_PUBLICATION_INVALID', '原审核内容未通过发布校验。请联系维护者核对原审核记录。'],
+])
+
+function ownerPublicationErrorCode(code) {
+  return typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,159}$/.test(code) ? code : 'IMPORT_REVIEW_FAILED'
+}
+
+function ownerPublicationFailure(code) {
+  code = ownerPublicationErrorCode(code)
+  return ownerPublicationErrors.get(code)
+    || `发布失败。请保留原发布记录，并将错误编号 ${code} 提供给维护者核实。`
+}
+
 function route(handler) {
   return async (input) => {
     try {
@@ -797,6 +823,10 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     const papers = store.listPapers({ includeMetadata: true })
     const { counts, receipts } = ownerCurrentPublications(store, openDatabase)
     for (const paper of papers) {
+      if (paper.promotionState === 'failed') {
+        paper.promotionFailure = ownerPublicationFailure(paper.promotionFailureCode)
+        delete paper.promotionFailureCode
+      }
       paper.currentPublication = receipts?.get(paper.paperId) ?? null
       if (paper.state === 'awaiting_review' && !paper.promotionState) {
         paper.hasEarlierPublication = counts?.has(paper.paperId) ?? 'unknown'
@@ -831,15 +861,40 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     if (!promotionService?.promoteOwner) {
       throw reviewError('IMPORT_REVIEW_PROMOTION_UNAVAILABLE', '发布服务暂不可用。', 503)
     }
-    const input = await context.readJsonBody(request, { maxBytes: 2_048 })
-    const result = await promotionService.promoteOwner(
-      decodeURIComponent(match[1]), match[2], input, context.session.username,
-    )
-    context.sendJson(response, result.status === 'publishing' ? 202 : result.status === 'failed' ? 409 : 200, {
-      status: result.status, promotion: result.promotion,
-      ...(result.operationId ? { operationId: result.operationId } : {}),
-      ...(result.status === 'failed' ? { error: '发布失败，请在 Amp 核实原因；网页不会自动重试。' } : {}),
-    })
+    try {
+      const input = await context.readJsonBody(request, { maxBytes: 2_048 })
+      const result = await promotionService.promoteOwner(
+        decodeURIComponent(match[1]), match[2], input, context.session.username,
+      )
+      if (result.status === 'failed') {
+        const code = ownerPublicationErrorCode(result.failure?.failureCode ?? result.promotion?.failureCode)
+        const { failureMessage: _internalMessage, ...promotion } = result.promotion ?? {}
+        context.sendJson(response, 409, {
+          status: result.status, promotion: { ...promotion, failureCode: code }, code, error: ownerPublicationFailure(code),
+          ...(result.operationId ? { operationId: result.operationId } : {}),
+        })
+        return
+      }
+      context.sendJson(response, result.status === 'publishing' ? 202 : 200, {
+        status: result.status, promotion: result.promotion,
+        ...(result.operationId ? { operationId: result.operationId } : {}),
+      })
+    } catch (error) {
+      const status = Number(error?.status || 500)
+      const code = ownerPublicationErrorCode(error?.code)
+      const compatibility = code === 'IMPORT_REVIEW_PUBLICATION_COMPATIBILITY_REJECTED' ? error.compatibility : null
+      const message = compatibility
+        ? (error.retryable ? '发布核验尚未完成。请刷新状态后查看审核结果。'
+          : '发布预览有变化。请核对差异后重新送审。')
+        : status >= 500 || code === 'IMPORT_REVIEW_PROMOTION_UNKNOWN'
+          ? `发布结果待确认。请刷新状态核实。错误编号 ${code}。`
+          : ownerPublicationFailure(code)
+      context.sendJson(response, status, {
+        error: message, code,
+        ...(error?.operationId ? { operationId: error.operationId } : {}),
+        ...(compatibility ? { compatibility, retryable: error.retryable } : {}),
+      })
+    }
   })))
 
   routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)$/, route(({

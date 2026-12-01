@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { DatabaseSync } from 'node:sqlite'
 import { makeSyntheticNck1OcrFixture } from '../../test-fixtures/paper-import/nck1-ocr-evidence-v1/fixture.mjs'
 import { produceNck1OcrMaterialization } from '../../server/paper-import/nck1OcrMaterializationProducer.mjs'
 import { applyListeningInstructionCorrection } from '../../server/paper-import/listeningInstructionCorrection.mjs'
@@ -13,18 +14,28 @@ import { importCanonicalCandidate, compileNck1MaterializationCandidatePreview } 
 import { nck1WritingGivenRefsAuthorityRef, nck1ParagraphJoinAuthorityRef, nck1OcrOptionEmphasisAuthorityRef, nck1CrossPageJoinV2AuthorityRef, nck1CrossPageProducerIssueAuthorityRef, nck1MultipleWritingNoticesAuthorityRef, nck1PrintedVocabularyNotesAuthorityRef } from '../../shared/paper-canonical/authority.mjs'
 import { verifyCrossPageParagraphJoinEvidence } from '../../server/paper-import/crossPageParagraphJoinEvidence.mjs'
 import { resolveConfirmedNck1OcrEvidence, retainedParagraphJoinBaseline, withRetainedNck1OcrEvidence } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
-import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { digestJson, sha256, withoutKey } from '../../shared/paper-canonical/stable.mjs'
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { projectCanonicalConsumerGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
-import { buildNck1CompatibilityPaperAsset, buildNck1ReviewConsumption } from '../../server/import-review/revisionProjection.mjs'
+import { buildNck1CompatibilityPaperAsset, buildNck1ReviewConsumption, reviewMediaFileName } from '../../server/import-review/revisionProjection.mjs'
 import { buildNck1AnalysisProjection, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { revisionAnalysisSource } from '../../server/exports/companion-analysis/source.mjs'
 import { renderContextChain } from '../../server/exports/companion-analysis/sevenChoices.mjs'
-import { sealCanonicalPublication, validateCanonicalPublicationBundle } from '../../server/paper-canonical/publication.mjs'
+import {
+  admitCanonicalPaperImport, createFileSystemCanonicalPublicationStore, latestRefFileName, loadPaperForConsumption,
+  loadPaperForConsumptionSync, sealCanonicalPublication,
+  validateCanonicalPublicationBundle,
+} from '../../server/paper-canonical/publication.mjs'
 import { materializeNck1CanonicalRequest, admitLiveConfirmedNck1MaterializationImport,
   isLiveConfirmedNck1MaterializationAdmission } from '../../server/paper-canonical/nck1MaterializationCanonicalRequest.mjs'
 import { planMaterializationParagraphJoin, applyMaterializationParagraphJoinPlan } from './materialization-paragraph-joins.mjs'
 import { buildLectureGroupRequest } from './lecture-redo.mjs'
+import { createImportReviewStore } from '../../server/import-review/importReviewStore.mjs'
+import { createSinglePaperPromotionService } from '../../server/import-review/singlePaperPromotion.mjs'
+import { createBlobStore } from '../../server/paper-import/blobStore.mjs'
+import { prepareSourceReferences, SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
+import { buildSourceReferences } from './ocr-proofread.mjs'
+import { finalizeReviewFixture, freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { buildObjectiveTeachingFixture } from '../lib/objective-teaching-fixture.mjs'
 
 const encode = value => new TextEncoder().encode(JSON.stringify(value))
@@ -226,6 +237,125 @@ test('sealed v2 Reading/cloze/grammar joins preserve blanks, marks, pointers and
   const published = validateCanonicalPublicationBundle({ manifest: sealed.manifest, sourceAsset: sealed.sourceAsset,
     readArtifact: path => sealed.artifacts[path] ?? sealed.sourceEvidence[path] })
   assert.equal(published.manifest.authority.manifestVersion, '79')
+  const admission = admitCanonicalPaperImport({ request: request.request, sourceAssetVersion: 1 })
+  assert.equal(admission.status, 'ready', JSON.stringify(admission.diagnostics))
+  assert.equal(admission.sealed.manifest.publicationDigest, sealed.manifest.publicationDigest)
+
+  const reviewRoot = mkdtempSync(path.join(realpathSync(tmpdir()), 'eqb-v79-review-'))
+  try {
+    const source = path.join(reviewRoot, 'source')
+    const materialization = decode(input.materializationBytes)
+    const materializationPath = 'materialization/nck1-source-materialization-v1.json'
+    const mediaDirectory = 'materialization/media'
+    mkdirSync(path.join(source, mediaDirectory), { recursive: true })
+    const provenance = { paperName: 'Synthetic v79 Cross-page Paper', source: 'Fixture', sourceType: '自编题', year: 2026, month: 10 }
+    writeFileSync(path.join(source, 'config.json'), encode({
+      paperId: m.paperId, format: 'universal-nck1', listening: 'absent-by-exam-design', provenance,
+    }))
+    writeFileSync(path.join(source, 'universal-source-manifest.json'), encode({
+      schemaVersion: 'universal-nck1-source-manifest-v1', paperId: m.paperId, profileId: 'nck1',
+      provenance, materializationPath, mediaDirectory,
+      documents: fixture.sourceDocuments.map(({ bytes, ...document }) => ({
+        ...document, path: `${document.documentId}.pdf`,
+      })),
+    }))
+    for (const document of fixture.sourceDocuments) {
+      writeFileSync(path.join(source, `${document.documentId}.pdf`), document.bytes)
+    }
+    writeFileSync(path.join(source, materializationPath), input.materializationBytes)
+    writeFileSync(path.join(source, 'materialization/nck1-ocr-source-evidence-v1.json'), input.ocrSourceBytes.evidenceBytes)
+    writeFileSync(path.join(source, 'materialization/nck1-ocr-source-confirmation-v1.json'), input.ocrSourceBytes.confirmationBytes)
+    for (const media of input.media) {
+      const descriptor = materialization.media.find(item => item.mediaId === media.mediaId)
+      writeFileSync(path.join(source, mediaDirectory, reviewMediaFileName(descriptor)), media.bytes)
+    }
+
+    const binding = { materialization, sourceDigest: imported.candidate.source.sha256,
+      candidateDigest: imported.candidate.candidateDigest, sourceInput: input }
+    const references = buildSourceReferences(materialization, fixture.evidence, confirmation, {
+      ...binding, sourceDocuments: input.documents,
+    })
+    writeFileSync(path.join(source, SOURCE_REFERENCES_FILE), encode({
+      ...prepareSourceReferences({ ...binding, structuredScoring: references.structuredScoring }),
+      ...(references.schemaVersion ? { schemaVersion: references.schemaVersion } : {}), groups: references.groups,
+    }))
+    const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
+    process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
+    const { usePublicPaperFixtureProfile } = await import('../verify-universal-nck1-publish.mjs').finally(() => {
+      if (previous === undefined) delete process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
+      else process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = previous
+    })
+    usePublicPaperFixtureProfile({ reviewRoot: source, projection: { ...binding, paperId: m.paperId } })
+    const projection = freezeReviewFixture(source)
+    assert.equal(projection.consumption.authorityRef.manifestVersion, '79')
+    const store = createImportReviewStore({ dbPath: path.join(reviewRoot, 'review.sqlite'),
+      filesRoot: path.join(reviewRoot, 'files'), rendererBuildId: 'fixture-original-renderer' })
+    await store.ready()
+    const { approval } = finalizeReviewFixture({ directory: source, output: reviewRoot, projection, store })
+    const openDatabase = ({ readOnly = false } = {}) => new DatabaseSync(path.join(reviewRoot, 'bank.sqlite'), { readOnly })
+    const bank = openDatabase()
+    bank.exec(readFileSync(new URL('../../data/sql/schema.sql', import.meta.url), 'utf8'))
+    bank.close()
+    const paperAssetsDir = path.join(reviewRoot, 'assets')
+    const service = createSinglePaperPromotionService({
+      getStore: () => store, openDatabase, paperAssetsDir,
+      blobStore: createBlobStore({ rootDir: path.join(reviewRoot, 'blobs') }),
+    })
+    const result = await service.promote(m.paperId, { ...approval, intent: 'ship' }, 'synthetic-owner')
+    assert.equal(result.status, 'published', JSON.stringify(result.failure))
+    assert.equal(result.promotion.approvalId, approval.approvalId)
+    assert.equal(result.promotion.bundleDigest, approval.bundleDigest)
+    assert.equal(result.promotion.revisionId, approval.revisionId)
+    const { versionName, canonicalPublicationDigest } = result.promotion
+    const manifestPath = path.join(paperAssetsDir, m.paperId, 'versions', versionName,
+      'canonical', 'canonical-paper-publication-v79.json')
+    const manifestBytes = readFileSync(manifestPath)
+    const manifest = decode(manifestBytes)
+    const latestRefPath = path.join(paperAssetsDir, m.paperId, 'latest', latestRefFileName)
+    const latestBytes = readFileSync(latestRefPath)
+    const db = openDatabase({ readOnly: true })
+    try {
+      const versionStore = createFileSystemCanonicalPublicationStore({ rootDir: paperAssetsDir, db })
+      for (const load of [loadPaperForConsumptionSync, loadPaperForConsumption]) {
+        for (const consumerId of ['screen', 'print_pdf']) {
+          const loaded = await load({ paperId: m.paperId, version: versionName, consumerId }, versionStore)
+          assert.equal(loaded.disposition, 'ready', JSON.stringify(loaded.diagnostics))
+          assert.equal(loaded.authorityRef.manifestVersion, '79')
+          assert.equal(loaded.visibleStructureDigest, projection.visibleStructureDigest)
+          assert.equal(loaded.publicationDigest, canonicalPublicationDigest)
+          assert(loaded.selections.length > 0)
+          assert(loaded.selections.every(selection => selection.mode === 'canonical'))
+          assert.deepEqual(loaded, result.consumers[consumerId])
+        }
+
+        const screen = { paperId: m.paperId, version: versionName, consumerId: 'screen' }
+        writeFileSync(manifestPath, encode({ ...manifest, publicationDigest: `sha256:${'0'.repeat(64)}` }))
+        const corrupt = await load(screen, versionStore)
+        assert.equal(corrupt.disposition, 'incompatible')
+        assert.equal(corrupt.diagnostics[0].code, 'CANONICAL_PUBLICATION_DIGEST_INVALID')
+
+        const unknown = { ...manifest, authority: { ...manifest.authority, manifestVersion: '9999' } }
+        unknown.publicationDigest = digestJson(withoutKey(unknown, 'publicationDigest'))
+        writeFileSync(manifestPath, encode(unknown))
+        const current = { ...versionStore.readPublishedRefs(m.paperId, versionName).current,
+          publicationDigest: unknown.publicationDigest }
+        const unregistered = await load(screen, { ...versionStore, readPublishedRefs: () => ({ current, latest: current }) })
+        assert.equal(unregistered.disposition, 'incompatible')
+        assert.equal(unregistered.diagnostics[0].code, 'CANONICAL_PUBLICATION_AUTHORITY_INVALID')
+        writeFileSync(manifestPath, manifestBytes)
+
+        writeFileSync(latestRefPath, encode({ ...decode(latestBytes), versionName: 'v2' }))
+        const conflict = await load({ paperId: m.paperId, consumerId: 'screen' }, versionStore)
+        assert.equal(conflict.disposition, 'retryable_unavailable')
+        assert.equal(conflict.diagnostics[0].code, 'PUBLICATION_VERSION_REF_MISMATCH')
+        writeFileSync(latestRefPath, latestBytes)
+      }
+    } finally {
+      db.close()
+    }
+  } finally {
+    rmSync(reviewRoot, { recursive: true, force: true })
+  }
   // The multiple-notice successor inherits exact OCR/joins/marks and sealed
   // publication semantics; no new source shape or producer capability.
   const successor = importCanonicalCandidate(input, undefined, { materializationAuthorityRef: nck1MultipleWritingNoticesAuthorityRef })

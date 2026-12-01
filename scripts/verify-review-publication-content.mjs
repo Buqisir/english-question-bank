@@ -67,6 +67,54 @@ let checks = 0
 const pass = label => { checks++; console.log(`PASS ${label}`) }
 
 try {
+  // The Owner web route exposes only actionable diagnostics. Historical
+  // catch-all codes cannot identify which publication input was missing.
+  const privateMessage = 'synthetic internal file /private/review/bundle.json'
+  const operationId = 'f1000000-0000-4000-8000-000000000001'
+  for (const [code, expected] of [
+    ['PUBLICATION_MANIFEST_MISSING', /找不到该版本的发布清单/u],
+    ['PUBLICATION_VERSION_REF_MISMATCH', /题库版本与生效记录不一致/u],
+    ['PUBLICATION_REF_DISAGREEMENT', /错误编号 PUBLICATION_REF_DISAGREEMENT/u],
+    ['SYNTHETIC_UNKNOWN_FAILURE', /错误编号 SYNTHETIC_UNKNOWN_FAILURE/u],
+    ['IMPORT_REVIEW_PROMOTION_UNKNOWN', /发布结果待确认。请刷新状态核实/u],
+  ]) {
+    const unknown = code === 'IMPORT_REVIEW_PROMOTION_UNKNOWN'
+    const origin = 'https://fixture.test'
+    const routes = createImportReviewRoutes({
+      trustedPublicOrigin: origin,
+      getStore: () => ({ listPapers: () => [{ paperId: 'paper-fixture', promotionState: 'failed', promotionFailureCode: code }] }),
+      promotionService: { promoteOwner() {
+        if (unknown) throw Object.assign(new Error(privateMessage), { code, status: 409, operationId })
+        return { status: 'failed', operationId, promotion: { state: 'failed', failureCode: code, failureMessage: privateMessage } }
+      } },
+    })
+    async function call(method, resource) {
+      let response
+      await runRoutes(routes, {
+        request: { method, headers: { origin, 'x-eqb-csrf': 'owner-review' } },
+        response: {}, url: new URL(resource, origin),
+        context: {
+          session: { role: 'owner', username: 'synthetic-owner' }, readJsonBody: async () => ({}),
+          sendJson: (_response, status, data) => { response = { status, data } },
+        },
+      })
+      return response
+    }
+    const failed = await call('POST', '/api/import-reviews/papers/paper-fixture/revisions/revision/publish')
+    assert.equal(failed.status, 409)
+    assert.equal(failed.data.code, code)
+    assert.equal(failed.data.operationId, operationId)
+    assert.match(failed.data.error, expected)
+    assert.doesNotMatch(JSON.stringify(failed.data), /\/private\/review|未写入|未发布|Amp/u)
+    if (!unknown) {
+      const listed = await call('GET', '/api/import-reviews')
+      assert.equal(listed.status, 200)
+      assert.equal(listed.data.papers[0].promotionFailure, failed.data.error)
+      assert(!Object.hasOwn(listed.data.papers[0], 'promotionFailureCode'))
+    }
+  }
+  pass('Owner sees precise safe publication diagnostics on response and refresh')
+
   // Optional differential acceptance against exact inputs and files captured
   // from the pre-fix writer, including its original report timestamps/receipts.
   const oldOutput = process.env.EQB_REVIEW_PUBLICATION_OUTPUT_BASELINE

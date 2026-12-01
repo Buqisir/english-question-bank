@@ -1709,6 +1709,9 @@ export function createImportReviewStore({
              ) THEN 'uploading' ELSE 'voided' END) AS state, r.bundle_digest, r.manifest_json,
              r.approval_receipt_json, r.renderer_build_id, v.sealed_publication_manifest_digest,
              ${includeMetadata ? `v.payload_digest AS preview_digest,
+             (SELECT pr.failure_code FROM import_review_promotions pr
+              WHERE pr.paper_id = p.paper_id
+              ORDER BY pr.requested_at DESC, pr.rowid DESC LIMIT 1) AS promotion_failure_code,
              EXISTS (SELECT 1 FROM import_review_promotions pr
               WHERE pr.paper_id = p.paper_id AND pr.state = 'published'
                 AND pr.revision_id <> p.latest_revision_id) AS has_earlier_publication,` : ''}
@@ -1743,6 +1746,8 @@ export function createImportReviewStore({
         : eligibility({ rendererBuildId: row.renderer_build_id, reviewKind: kind, manifest },
         kind === 'ocr' ? rawCompatibility : enforceRetainedReviewDifference(db, row.latest_revision_id,
           retainedReviewDifference(db, row.latest_revision_id), rawCompatibility, target))
+      const promotionState = parseJson(row.approval_receipt_json)?.approvalId === row.promotion_approval_id
+        ? row.promotion_state : null
       return {
         paperId: row.paper_id,
         paperName: row.paper_name,
@@ -1757,15 +1762,14 @@ export function createImportReviewStore({
         rendererBuildId: row.renderer_build_id,
         compatibility,
         rendererStale: kind === 'candidate' && !compatibility.eligible,
-        promotionState:
-          parseJson(row.approval_receipt_json)?.approvalId === row.promotion_approval_id
-            ? row.promotion_state
-            : null,
+        promotionState,
         unresolvedCount: Number(row.unresolved_count || 0),
         updatedAt: row.updated_at,
         ...(includeMetadata ? {
           ...paperListMetadata(db, row, manifest),
           hasEarlierPublication: Boolean(row.has_earlier_publication),
+          ...(promotionState === 'failed'
+            ? { promotionFailureCode: row.promotion_failure_code } : {}),
         } : {}),
       }
       })

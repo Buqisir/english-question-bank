@@ -383,7 +383,7 @@ try {
     },
   )
   assert.equal(stale.disposition, 'retryable_unavailable')
-  assert.equal(stale.diagnostics[0].code, 'PUBLICATION_REF_DISAGREEMENT')
+  assert.equal(stale.diagnostics[0].code, 'PUBLICATION_VERSION_REF_MISMATCH')
 } finally {
   db.close()
   rmSync(rootDir, { recursive: true, force: true })

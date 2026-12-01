@@ -22,6 +22,7 @@ import manifestV1 from '../standards/paper-canonical/manifest-v1.json' with { ty
 import {
   createFileSystemCanonicalPublicationStore,
   loadPaperForConsumption,
+  loadPaperForConsumptionSync,
   publishCanonicalPaperPublication,
   recordCanonicalPublicationCurrent,
   recoverCanonicalPaperPublication,
@@ -37,6 +38,35 @@ import { consumerContractRefs } from '../shared/paper-canonical/consumers.mjs'
 import { resolveCanonicalAuthority } from '../shared/paper-canonical/authority.mjs'
 import { digestJson, sha256, stableStringify } from '../shared/paper-canonical/stable.mjs'
 import { makeReadyCanonicalFixture } from '../test-fixtures/paper-canonical/foundationFixture.mjs'
+
+const registeredFileNames = readdirSync('standards/paper-canonical')
+  .map(name => /^manifest-v(\d+)\.json$/.exec(name)?.[1])
+  .filter(Boolean)
+  .sort((left, right) => Number(right) - Number(left))
+  .map(version => `canonical/canonical-paper-publication-v${version}.json`)
+const defaultPath = 'canonical/canonical-paper-publication-v36.json'
+const discoveryOrder = [defaultPath, ...registeredFileNames.filter(name => name !== defaultPath)]
+
+for (const load of [loadPaperForConsumptionSync, loadPaperForConsumption]) {
+  const request = { paperId: 'paper-publication-probe', version: 'v1', consumerId: 'screen' }
+  const ref = { paperId: request.paperId, versionName: 'v1', sourceAssetVersion: 1 }
+  for (const filename of [...discoveryOrder, 'canonical/canonical-paper-publication-v9999.json']) {
+    const probed = []
+    const result = await load(request, {
+      readPublishedRefs: () => ({ current: ref, latest: ref }),
+      readVersionArtifact(_ref, name) {
+        probed.push(name)
+        return name === filename ? Buffer.from('{}') : null
+      },
+      readSourceAsset: () => null,
+    })
+    const index = discoveryOrder.indexOf(filename)
+    assert.deepEqual(probed, Array(2).fill(discoveryOrder.slice(0, index === -1 ? undefined : index + 1)).flat())
+    assert.deepEqual(result.diagnostics, [{
+      code: index === -1 ? 'PUBLICATION_MANIFEST_MISSING' : 'PUBLICATION_SOURCE_ASSET_MISSING',
+    }])
+  }
+}
 
 const fixture = makeReadyCanonicalFixture()
 const compilation = compileCanonicalPaper(fixture.request)

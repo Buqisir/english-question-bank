@@ -23,6 +23,7 @@ export type ReviewPaper = {
   reviewKind: string
   state: string
   promotionState: string | null
+  promotionFailure?: string
   currentPublication?: CurrentPublication | null
   hasEarlierPublication: boolean | 'unknown'
   hasTeachingAnalyses: boolean

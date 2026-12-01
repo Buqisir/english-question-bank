@@ -187,7 +187,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
       if (!publication) return
       setUnverifiedPublications(current => ({ ...current, [paper.paperId]: {
         revisionId: paper.latestRevisionId, targetVisibility: publication,
-        message: `发布结果需核实。请刷新状态，仍未确认时请回 Amp 核实。${detail}`,
+        message: `发布结果待确认。请刷新状态核实。${detail}`,
       } }))
     }
     try {
@@ -206,13 +206,15 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
       } else if (publication && (!(failure instanceof ReviewRequestError) || (failure.status ?? 500) >= 500
         || (failure.status ?? 200) < 400 || failure.code === 'IMPORT_REVIEW_PROMOTION_UNKNOWN')) {
         const operationId = failure instanceof ReviewRequestError ? failure.operationId : undefined
-        markUnverified(operationId ? `操作编号 ${operationId}。` : '')
+        const code = failure instanceof ReviewRequestError && failure.code
+        markUnverified(operationId ? `操作编号 ${operationId}。` : code ? `错误编号 ${code}。` : '')
       } else if (publication) {
         uncertain.current.add(paper.paperId)
-        setError(`发布失败。请刷新状态后核实。${(failure as Error).message}`)
+        setError(failure instanceof ReviewRequestError && failure.code ? failure.message
+          : '发布请求失败。请刷新状态，并联系维护者核实。')
       } else {
         uncertain.current.add(paper.paperId)
-        setError(`操作结果需核实。${(failure as Error).message} 先刷新状态。若仍在发布中或失败，请回 Amp 处理。`)
+        setError(`操作结果需核实。${(failure as Error).message} 先刷新状态。若仍未确认，请联系维护者核实。`)
       }
     } finally {
       writing.current = false
@@ -474,7 +476,9 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
         <ListeningCorrectionSummary changes={correctionState?.listeningEdits} />
         {selected.hasMediaCandidates && <ButtonLink href="/ops/?view=review">到旧审卷页核对候选图</ButtonLink>}
         {selected.promotionState === 'publishing' && <Notice kind="waiting">服务器正在发布，请刷新查看状态。</Notice>}
-        {selected.promotionState === 'failed' && <Notice kind="error">请在 Amp 核实失败原因，保留原发布记录。</Notice>}
+        {selected.promotionState === 'failed' && !error && !unverifiedPublication && <Notice kind="error">
+          {selected.promotionFailure || '发布失败。请保留原发布记录，并联系维护者核实。'}
+        </Notice>}
         {selectedBlock && <>
           <Notice kind="error">{selectedBlock.message}</Notice>
           {selectedBlock.compatibility?.differences?.length ? <ul>

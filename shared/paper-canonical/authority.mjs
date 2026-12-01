@@ -3192,6 +3192,10 @@ const authorities = [
   families: new Map(Object.values(authority.artifacts).filter((artifact) => artifact?.owner === 'family').map((family) => [family.familyContractId, family])),
 }))
 
+export const canonicalAuthorityManifestVersions = Object.freeze(
+  [...new Set(authorities.map(({ manifest }) => manifest.version))],
+)
+
 export const canonicalAuthorityRef = authorities.find((authority) => authority.manifest.version === '36').authorityRef
 // Ticket 25 can derive and confirm source-bound candidates under v37 without
 // advancing publication/current authority beyond the existing v36 closure.

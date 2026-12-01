@@ -23,7 +23,7 @@ import { sealedPublicationProofIdentity } from '../import-review/importReviewSto
 import { isBase64String } from '../../shared/paper-canonical/base64.mjs'
 import { validatedPaperHeaderTitle } from '../../shared/paper-canonical/headerTitle.mjs'
 import { assertListeningPlaybackUi, PUBLISHED_LISTENING_PLAYBACK_UI_FILE } from '../../shared/paper-canonical/listeningPlayback.mjs'
-import { authorityRefForManifestDigest, canonicalAuthorityRef, closureRendersApplicationDrawingArea, resolveCanonicalAuthority, validateJsonSchema } from '../../shared/paper-canonical/authority.mjs'
+import { authorityRefForManifestDigest, canonicalAuthorityManifestVersions, canonicalAuthorityRef, closureRendersApplicationDrawingArea, resolveCanonicalAuthority, validateJsonSchema } from '../../shared/paper-canonical/authority.mjs'
 import {
   compileCanonicalPaper,
   validateExactTransformationRecords,
@@ -72,74 +72,12 @@ import {
   assertCanonicalVisibleStructure,
 } from '../../shared/paper-canonical/visibleStructure.mjs'
 
-const publicationFileName =
-  `canonical-paper-publication-v${canonicalAuthorityRef.manifestVersion}.json`
+const publicationFileName = publicationFileNameFor(canonicalAuthorityRef.manifestVersion)
 const publicationFileNames = [
   publicationFileName,
-  'canonical-paper-publication-v83.json',
-  'canonical-paper-publication-v77.json',
-  'canonical-paper-publication-v73.json',
-  'canonical-paper-publication-v71.json',
-  'canonical-paper-publication-v69.json',
-  'canonical-paper-publication-v68.json',
-  'canonical-paper-publication-v67.json',
-  'canonical-paper-publication-v66.json',
-  'canonical-paper-publication-v64.json',
-  'canonical-paper-publication-v62.json',
-  'canonical-paper-publication-v61.json',
-  'canonical-paper-publication-v59.json',
-  'canonical-paper-publication-v58.json',
-  'canonical-paper-publication-v57.json',
-  'canonical-paper-publication-v55.json',
-  'canonical-paper-publication-v54.json',
-  'canonical-paper-publication-v52.json',
-  'canonical-paper-publication-v51.json',
-  'canonical-paper-publication-v50.json',
-  'canonical-paper-publication-v49.json',
-  'canonical-paper-publication-v48.json',
-  'canonical-paper-publication-v47.json',
-  'canonical-paper-publication-v46.json',
-  'canonical-paper-publication-v45.json',
-  'canonical-paper-publication-v44.json',
-  'canonical-paper-publication-v43.json',
-  'canonical-paper-publication-v42.json',
-  'canonical-paper-publication-v41.json',
-  'canonical-paper-publication-v37.json',
-  'canonical-paper-publication-v35.json',
-  'canonical-paper-publication-v34.json',
-  'canonical-paper-publication-v33.json',
-  'canonical-paper-publication-v32.json',
-  'canonical-paper-publication-v31.json',
-  'canonical-paper-publication-v30.json',
-  'canonical-paper-publication-v29.json',
-  'canonical-paper-publication-v28.json',
-  'canonical-paper-publication-v27.json',
-  'canonical-paper-publication-v26.json',
-  'canonical-paper-publication-v25.json',
-  'canonical-paper-publication-v24.json',
-  'canonical-paper-publication-v23.json',
-  'canonical-paper-publication-v22.json',
-  'canonical-paper-publication-v21.json',
-  'canonical-paper-publication-v20.json',
-  'canonical-paper-publication-v19.json',
-  'canonical-paper-publication-v18.json',
-  'canonical-paper-publication-v17.json',
-  'canonical-paper-publication-v16.json',
-  'canonical-paper-publication-v15.json',
-  'canonical-paper-publication-v14.json',
-  'canonical-paper-publication-v13.json',
-  'canonical-paper-publication-v12.json',
-  'canonical-paper-publication-v11.json',
-  'canonical-paper-publication-v10.json',
-  'canonical-paper-publication-v9.json',
-  'canonical-paper-publication-v8.json',
-  'canonical-paper-publication-v7.json',
-  'canonical-paper-publication-v6.json',
-  'canonical-paper-publication-v5.json',
-  'canonical-paper-publication-v4.json',
-  'canonical-paper-publication-v3.json',
-  'canonical-paper-publication-v2.json',
-  'canonical-paper-publication-v1.json',
+  ...canonicalAuthorityManifestVersions.filter(version => version !== canonicalAuthorityRef.manifestVersion)
+    .sort((left, right) => Number(right) - Number(left))
+    .map(publicationFileNameFor),
 ]
 const latestRefFileName = 'canonical-paper-publication-ref-v1.json'
 const journalFileName = '.canonical-latest-swap-v1.json'
@@ -185,8 +123,8 @@ function artifactPathsFor(authorityRef) {
   }
 }
 
-function publicationFileNameFor(authorityRef) {
-  return `canonical-paper-publication-v${authorityRef.manifestVersion}.json`
+function publicationFileNameFor(manifestVersion) {
+  return `canonical-paper-publication-v${manifestVersion}.json`
 }
 
 function artifactDescriptor(role, value, artifactPaths) {
@@ -1218,7 +1156,7 @@ function runJournaledCanonicalRefSwap({
 }
 
 function candidateStore(sealed, ref) {
-  const manifestFileName = publicationFileNameFor(sealed.manifest.authority)
+  const manifestFileName = publicationFileNameFor(sealed.manifest.authority.manifestVersion)
   return {
     readPublishedRefs() {
       return { current: ref, latest: ref }
@@ -1487,7 +1425,7 @@ export function publishCanonicalPaperPublication({
     writeBytes(path.join(stageDir, 'paper-asset.json'), sealed.sourceAsset)
     for (const [relativePath, bytes] of Object.entries(sealed.artifacts)) writeBytes(path.join(stageDir, relativePath), bytes)
     for (const [relativePath, bytes] of Object.entries(sealed.sourceEvidence)) writeBytes(path.join(stageDir, relativePath), bytes)
-    const manifestFileName = publicationFileNameFor(sealed.manifest.authority)
+    const manifestFileName = publicationFileNameFor(sealed.manifest.authority.manifestVersion)
     writeJson(path.join(stageDir, 'canonical', manifestFileName), sealed.manifest)
     const reopenedManifest = readJsonFile(path.join(stageDir, 'canonical', manifestFileName))
     validateCanonicalPublicationBundle({
@@ -1935,7 +1873,8 @@ function selectPublishedRef(request, refs) {
       || refs.current.publicationDigest !== refs.latest.publicationDigest
       || refs.current.versionName !== refs.latest.versionName
     )
-  ) return { disposition: 'retry' }
+  ) return { disposition: 'retry', code: refs.latest
+    ? 'PUBLICATION_VERSION_REF_MISMATCH' : 'PUBLICATION_LATEST_REF_MISSING' }
   return { disposition: 'selected', ref: refs.current }
 }
 
@@ -2125,11 +2064,15 @@ function consumptionRequestForPublication(request, manifestBytes) {
 export async function loadPaperForConsumption(request, store) {
   const consumer = resolveConsumerContract(request.consumerContract || consumerContractRefs[request.consumerId])
   if (!consumer.ok) return { disposition: 'incompatible', diagnostics: consumer.issues }
+  let code
   for (let attempt = 0; attempt < 2; attempt++) {
     const refs = await store.readPublishedRefs(request.paperId, request.version)
     const selected = selectPublishedRef(request, refs)
     if (selected.disposition === 'not_found') return selected
-    if (selected.disposition === 'retry') continue
+    if (selected.disposition === 'retry') {
+      code = selected.code
+      continue
+    }
     const ref = selected.ref
     let manifestBytes = null
     let manifestFileName = null
@@ -2140,8 +2083,15 @@ export async function loadPaperForConsumption(request, store) {
         break
       }
     }
+    if (!manifestBytes) {
+      code = 'PUBLICATION_MANIFEST_MISSING'
+      continue
+    }
     const sourceAsset = await store.readSourceAsset(ref)
-    if (!manifestBytes || !sourceAsset) continue
+    if (!sourceAsset) {
+      code = 'PUBLICATION_SOURCE_ASSET_MISSING'
+      continue
+    }
     try {
       const selectedRequest = consumptionRequestForPublication(request, manifestBytes)
       const selectedConsumer = resolveConsumerContract(selectedRequest.consumerContract)
@@ -2175,7 +2125,7 @@ export async function loadPaperForConsumption(request, store) {
       return { disposition: 'incompatible', diagnostics: [diagnostic] }
     }
   }
-  return { disposition: 'retryable_unavailable', diagnostics: [{ code: 'PUBLICATION_REF_DISAGREEMENT' }] }
+  return { disposition: 'retryable_unavailable', diagnostics: [{ code }] }
 }
 
 /**
@@ -2187,11 +2137,15 @@ export async function loadPaperForConsumption(request, store) {
 export function loadPaperForConsumptionSync(request, store) {
   const consumer = resolveConsumerContract(request.consumerContract || consumerContractRefs[request.consumerId])
   if (!consumer.ok) return { disposition: 'incompatible', diagnostics: consumer.issues }
+  let code
   for (let attempt = 0; attempt < 2; attempt++) {
     const refs = store.readPublishedRefs(request.paperId, request.version)
     const selected = selectPublishedRef(request, refs)
     if (selected.disposition === 'not_found') return selected
-    if (selected.disposition === 'retry') continue
+    if (selected.disposition === 'retry') {
+      code = selected.code
+      continue
+    }
     const ref = selected.ref
     let manifestBytes = null
     let manifestFileName = null
@@ -2202,8 +2156,15 @@ export function loadPaperForConsumptionSync(request, store) {
         break
       }
     }
+    if (!manifestBytes) {
+      code = 'PUBLICATION_MANIFEST_MISSING'
+      continue
+    }
     const sourceAsset = store.readSourceAsset(ref)
-    if (!manifestBytes || !sourceAsset) continue
+    if (!sourceAsset) {
+      code = 'PUBLICATION_SOURCE_ASSET_MISSING'
+      continue
+    }
     try {
       const selectedRequest = consumptionRequestForPublication(request, manifestBytes)
       const selectedConsumer = resolveConsumerContract(selectedRequest.consumerContract)
@@ -2242,7 +2203,7 @@ export function loadPaperForConsumptionSync(request, store) {
       }
     }
   }
-  return { disposition: 'retryable_unavailable', diagnostics: [{ code: 'PUBLICATION_REF_DISAGREEMENT' }] }
+  return { disposition: 'retryable_unavailable', diagnostics: [{ code }] }
 }
 
 export { canonicalAuthorityRef, latestRefFileName, publicationFileName }

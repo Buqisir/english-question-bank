@@ -83,11 +83,16 @@ const server = createServer(async (request, response) => {
         const different = publishOutcome === 'different'
         return send(response, {
           code: 'IMPORT_REVIEW_PUBLICATION_COMPATIBILITY_REJECTED',
-          error: different ? '预览内容有变化，未发布。' : '本次核验未完成，未发布。请稍后重试。',
+          error: different ? '发布预览有变化。请核对差异后重新送审。' : '发布核验尚未完成。请刷新状态后查看审核结果。',
           retryable: !different,
           compatibility: { result: publishOutcome, differences: different
             ? ['/consumer/paperAsset/content/questions/question~1a/stem'] : [] },
         }, 'application/json', different ? 409 : 503)
+      }
+      if (publishOutcome === 'manifest-missing') {
+        const error = '找不到该版本的发布清单。请联系维护者核对本版发布文件及格式支持。'
+        paper = { ...paper, promotionState: 'failed', promotionFailure: error }
+        return send(response, { code: 'PUBLICATION_MANIFEST_MISSING', error }, 'application/json', 409)
       }
       if (publishOutcome === 'lost') {
         paper.promotionState = 'publishing'
@@ -272,8 +277,8 @@ if (process.argv.includes('--serve')) {
     const publishedLink = page.getByRole('link', { name: '查看已发布', exact: true })
     const isPublish = request => request.method() === 'POST' && new URL(request.url()).pathname === publishPath
     for (const [outcome, status, message] of [
-      ['different', 409, '预览内容有变化，未发布。'],
-      ['unknown', 503, '本次核验未完成，未发布。请稍后重试。'],
+      ['different', 409, '发布预览有变化。请核对差异后重新送审。'],
+      ['unknown', 503, '发布核验尚未完成。请刷新状态后查看审核结果。'],
     ]) {
       paper = { ...initial }
       publishOutcome = outcome
@@ -295,13 +300,25 @@ if (process.argv.includes('--serve')) {
     }
 
     paper = { ...initial }
+    publishOutcome = 'manifest-missing'
+    await page.goto(`${origin}${publicationUrl}`)
+    const previousPublishes = publishCount
+    await confirmPublication()
+    const manifestFailure = page.getByRole('alert').filter({ hasText: '找不到该版本的发布清单' })
+    await manifestFailure.waitFor()
+    await page.getByRole('button', { name: '刷新状态' }).click()
+    await manifestFailure.waitFor()
+    assert.equal(await publishButton.isDisabled(), true)
+    assert.equal(publishCount, previousPublishes + 1)
+
+    paper = { ...initial }
     publishOutcome = 'lost'
     await page.goto(`${origin}${publicationUrl}`)
     const before = publishCount
     let browserPublishes = 0
     page.on('request', request => { if (isPublish(request)) browserPublishes += 1 })
     await confirmPublication()
-    await page.getByRole('alert').filter({ hasText: '发布结果需核实' }).waitFor()
+    await page.getByRole('alert').filter({ hasText: '发布结果待确认' }).waitFor()
     assert.equal(await publishButton.isDisabled(), true)
     await page.getByRole('button', { name: '刷新状态' }).click()
     await page.getByText('服务器正在发布，请刷新查看状态。').waitFor()
@@ -311,7 +328,7 @@ if (process.argv.includes('--serve')) {
     assert.equal(browserPublishes, 1)
     assert.equal(publishCount, before + 1)
     assert.deepEqual(errors, [])
-    console.log('PASS review workspace: 409 and 503 show rejection, an explicit retry publishes, and refreshing a lost response never resubmits')
+    console.log('PASS review workspace: 409 and 503 show rejection, a manifest failure survives refresh, and refreshing a lost response never resubmits')
   } finally {
     await browser?.close()
     await new Promise(resolve => server.close(resolve))
