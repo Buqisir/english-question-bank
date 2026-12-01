@@ -64,7 +64,7 @@ export const revisionGroupTitles = {
 }
 
 export function revisionAnalysisSource(projection) {
-  const { paperAsset, analysisSidecars, consumption, materialization, sourceReferences } = projection
+  const { paperAsset, analysisSidecars, consumption, materialization, sourceReferences, joinedAnalysisPassages } = projection
   const nodes = array(consumption?.visibleStructure)
   const titles = new Map(nodes.filter(node => node.kind === 'instruction')
     .map(node => [node.instructionId, node.text]))
@@ -86,17 +86,20 @@ export function revisionAnalysisSource(projection) {
     }
   }
   const media = new Map(array(materialization?.media).map(item => [item.mediaId, item]))
-  // Keep the sealed Review preview payload stable. Only analysis needs these
-  // roles in the compatibility asset; Screen and Print use Canonical roles.
+  // Use the paragraph address space that validated the analysis annotations,
+  // while keeping the sealed Review preview payload stable.
   const groups = { ...paperAsset.content.groups }
   for (const source of array(materialization?.groups)) {
     const group = groups[source.groupId]
-    if (source.family !== 'reading' || !group?.passage?.paragraphs) continue
-    const roles = new Map(source.blocks
+    if (!group?.passage?.paragraphs) continue
+    const joined = joinedAnalysisPassages?.get(source.groupId)
+    const roles = new Map(source.family === 'reading' ? source.blocks
       .filter(block => block.kind === 'paragraph' && (block.role === 'title' || block.role === 'subtitle'))
-      .map(block => [block.blockId, block.role]))
-    if (roles.size === 0) continue
-    const paragraphs = group.passage.paragraphs.map(paragraph =>
+      .map(block => [block.blockId, block.role]) : [])
+    if (!joined && roles.size === 0) continue
+    const paragraphs = (joined?.map(({ id, text, role }) => ({
+      paragraphId: id, text, ...(role ? { role } : {}),
+    })) ?? group.passage.paragraphs).map(paragraph =>
       roles.has(paragraph.paragraphId) ? { ...paragraph, role: roles.get(paragraph.paragraphId) } : paragraph)
     groups[source.groupId] = { ...group, passage: { ...group.passage, paragraphs } }
   }

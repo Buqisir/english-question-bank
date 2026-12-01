@@ -5,14 +5,14 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { buildNck1AnalysisGroup, buildNck1AnalysisProjection, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
-import { buildNck1CompatibilityPaperAsset, reviewBundleFilePathsForProjection } from '../../server/import-review/revisionProjection.mjs'
+import { buildNck1CompatibilityPaperAsset, buildNck1SealedReviewProjection, reviewBundleFilePathsForProjection } from '../../server/import-review/revisionProjection.mjs'
 import { analyzeReadingImportCandidate } from '../../server/paper-import-ai/analyzeReading.mjs'
 import { PRODUCT_MANIFEST, productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pdfProductSet.mjs'
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, draftsForMerge, pushPreparedCandidate } from './lecture-redo.mjs'
+import { assertLectureAnalysisPdf, buildLectureGroupRequest, draftsForMerge, pushPreparedCandidate } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -28,35 +28,39 @@ function fixture(t) {
   mkdirSync(path.join(work, 'requests'))
   const draftPath = filename => path.join(work, 'drafts', filename)
   const boundPath = key => draftPath(`paper-fixture__12345678__${key}.json`)
-  for (const { key } of requests) {
-    writeFileSync(path.join(work, 'requests', `${key}.request.json`), JSON.stringify({
+  const current = []
+  for (const descriptor of requests) {
+    const { key } = descriptor
+    const request = {
       group: key, baseRevisionId: base.id, draftPath: boundPath(key),
       sourceGroup: { groupKey: key, material: { paper: { paperId: base.paperId }, group: { groupId: `group:${key}` } } },
       authoritativeAnswers: { 'question:21': { answer: 'A' } },
-    }))
+    }
+    writeFileSync(path.join(work, 'requests', `${key}.request.json`), JSON.stringify(request))
+    current.push({ ...descriptor, request })
   }
-  return { work, draftPath, boundPath }
+  return { work, draftPath, boundPath, current }
 }
 
 test('default merge stops when any requested draft is missing', t => {
-  const { work, boundPath } = fixture(t)
+  const { work, boundPath, current } = fixture(t)
   writeFileSync(boundPath('application'), '{}')
-  throws(() => draftsForMerge(work, base, requests), /缺少草稿：paper-fixture__12345678__reading-a\.json/u)
+  throws(() => draftsForMerge(work, base, current), /缺少草稿：paper-fixture__12345678__reading-a\.json/u)
 })
 
 test('--only selects the specified output and leaves other drafts unread', t => {
-  const { work, boundPath } = fixture(t)
+  const { work, boundPath, current } = fixture(t)
   writeFileSync(boundPath('application'), '{}')
   writeFileSync(boundPath('reading-a'), 'not JSON')
-  deepStrictEqual(draftsForMerge(work, base, requests, 'analysis-application.json')
+  deepStrictEqual(draftsForMerge(work, base, current, 'analysis-application.json')
     .map(({ output }) => output), ['analysis-application.json'])
 })
 
 test('merge rejects a wrong filename or a conflicting identity in a correctly named draft', t => {
-  const { work, draftPath, boundPath } = fixture(t)
+  const { work, draftPath, boundPath, current } = fixture(t)
   const wrong = draftPath('application.json')
   writeFileSync(wrong, '{}')
-  throws(() => draftsForMerge(work, base, requests, 'application'), /草稿文件名/u)
+  throws(() => draftsForMerge(work, base, current, 'application'), /草稿文件名/u)
   unlinkSync(wrong)
   for (const [draft, field] of [
     [{ paperId: 'paper-other' }, 'paperId'],
@@ -65,8 +69,27 @@ test('merge rejects a wrong filename or a conflicting identity in a correctly na
     [{ baseRevisionId: 'rev-12345678-efgh' }, 'baseRevisionId'],
   ]) {
     writeFileSync(boundPath('application'), JSON.stringify(draft))
-    throws(() => draftsForMerge(work, base, requests, 'application'), new RegExp(`请求不一致：application\\.${field}$`, 'u'))
+    throws(() => draftsForMerge(work, base, current, 'application'), new RegExp(`请求不一致：application\\.${field}$`, 'u'))
   }
+})
+
+test('merge rejects a same-revision request with stale source or answers', async t => {
+  const { work, boundPath, current } = fixture(t)
+  const requestPath = path.join(work, 'requests', 'reading-a.request.json')
+  const request = current.find(({ key }) => key === 'reading-a').request
+  request.sourceGroup.material.group.paragraphs = [{ id: 'left', text: 'Current joined paragraph.' }]
+  writeFileSync(boundPath('reading-a'), '{}')
+  for (const field of ['sourceGroup', 'authoritativeAnswers']) {
+    await t.test(field, () => {
+      const stale = structuredClone(request)
+      if (field === 'sourceGroup') stale.sourceGroup.material.group.paragraphs.push({ id: 'right', text: 'Retired fragment.' })
+      else stale.authoritativeAnswers['question:21'].answer = 'B'
+      writeFileSync(requestPath, JSON.stringify(stale))
+      throws(() => draftsForMerge(work, base, current, 'reading-a'), /请求内容与当前 Candidate 不一致：reading-a/u)
+    })
+  }
+  writeFileSync(requestPath, JSON.stringify(request))
+  equal(draftsForMerge(work, base, current, 'reading-a').length, 1)
 })
 
 test('lecture merge accepts four PDFs for listening-only analysis and requires five for full teaching analysis', () => {
@@ -108,26 +131,26 @@ test('lecture merge refreshes only byte-identical sealed historical source refer
     inputDigest: productInputDigest(reviewRoot, reviewBundleFilePathsForProjection(reviewRoot, projection)) })
   const manifest = reviewManifest(reviewRoot, projection, [], 'lecture-redo-fixture')
   const origin = 'http://127.0.0.1:18890'
+  const revision = { ...manifest, ...base, manifest, state: 'ready', reviewKind: 'candidate', finalizedAt: '2026-10-01T00:00:00Z' }
   mkdirSync(path.join(reviewRoot, 'signals'), { recursive: true })
   write(path.join(reviewRoot, 'signals/review-restore.json'), {
     schemaVersion: 'review-restore-v1', origin, paperId: base.paperId, revisionId: base.id, bundleDigest: manifest.bundleDigest,
-    sealedRevision: { ...manifest, ...base, manifest, state: 'ready', reviewKind: 'candidate', finalizedAt: '2026-10-01T00:00:00Z' },
+    sealedRevision: revision,
   })
   cpSync(reviewRoot, path.join(work, 'sealed'), { recursive: true })
   const bundle = path.join(work, 'bundle')
   cpSync(reviewRoot, bundle, { recursive: true })
   writeFileSync(path.join(work, 'requests/INDEX.md'), '')
   const key = 'reading-a'
-  const source = projection.materialization.groups.find(({ slotId }) => slotId === 'reading.a')
-  const group = buildNck1AnalysisGroup(projection.paperAsset, source, 1)
-  const paper = { paperId: base.paperId, sourceAssetVersion: 1 }
+  const sealed = buildNck1SealedReviewProjection(path.join(work, 'sealed'), revision, { requireAnalyses: true })
+  const materialization = sealed.effectiveMaterialization ?? sealed.materialization
+  const order = materialization.groups.findIndex(({ slotId }) => slotId === 'reading.a')
+  const source = materialization.groups[order]
   write(path.join(work, 'requests/reading-a.request.json'), {
-    group: key, baseRevisionId: base.id, draftPath: boundPath(key),
-    sourceGroup: { groupKey: key, material: { paper, group } },
-    authoritativeAnswers: Object.fromEntries(group.questions.map(({ id, answerKey }) => [id, { questionId: id, answer: answerKey }])),
+    ...buildLectureGroupRequest(sealed, source, order + 1, key), baseRevisionId: base.id, draftPath: boundPath(key),
   })
   const draft = read('analysis-reading-a.json')
-  draft.groups[group.groupId].overview += ' 更新讲评。'
+  draft.groups[source.groupId].overview += ' 更新讲评。'
   write(boundPath(key), draft)
   const merge = () => spawnSync(process.execPath, [path.join(import.meta.dirname, 'lecture-redo.mjs'),
     'merge', '--work', work, '--only', key, '--resolves', 'issue-1,issue-2'], {

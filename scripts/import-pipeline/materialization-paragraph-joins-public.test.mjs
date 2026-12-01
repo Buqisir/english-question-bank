@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import test from 'node:test'
 import { makeSyntheticNck1OcrFixture } from '../../test-fixtures/paper-import/nck1-ocr-evidence-v1/fixture.mjs'
 import { produceNck1OcrMaterialization } from '../../server/paper-import/nck1OcrMaterializationProducer.mjs'
@@ -13,11 +16,16 @@ import { resolveConfirmedNck1OcrEvidence, retainedParagraphJoinBaseline, withRet
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { projectCanonicalConsumerGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
-import { buildNck1ReviewConsumption } from '../../server/import-review/revisionProjection.mjs'
+import { buildNck1CompatibilityPaperAsset, buildNck1ReviewConsumption } from '../../server/import-review/revisionProjection.mjs'
+import { buildNck1AnalysisProjection, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { revisionAnalysisSource } from '../../server/exports/companion-analysis/source.mjs'
+import { renderContextChain } from '../../server/exports/companion-analysis/sevenChoices.mjs'
 import { sealCanonicalPublication, validateCanonicalPublicationBundle } from '../../server/paper-canonical/publication.mjs'
 import { materializeNck1CanonicalRequest, admitLiveConfirmedNck1MaterializationImport,
   isLiveConfirmedNck1MaterializationAdmission } from '../../server/paper-canonical/nck1MaterializationCanonicalRequest.mjs'
 import { planMaterializationParagraphJoin, applyMaterializationParagraphJoinPlan } from './materialization-paragraph-joins.mjs'
+import { buildLectureGroupRequest } from './lecture-redo.mjs'
+import { buildObjectiveTeachingFixture } from '../lib/objective-teaching-fixture.mjs'
 
 const encode = value => new TextEncoder().encode(JSON.stringify(value))
 const decode = value => JSON.parse(new TextDecoder().decode(value))
@@ -288,7 +296,7 @@ test('sealed v2 Reading/cloze/grammar joins preserve blanks, marks, pointers and
     ocrSourceBytes: { ...input.ocrSourceBytes, confirmationBytes: encode(split) } }).issues.length)
 })
 
-test('seven-choice and writing joins preserve inline order, prompts and responses', async () => {
+test('seven-choice and writing joins preserve inline order, source-bound lecture requests, prompts and responses', async t => {
   const fixture = await makeSyntheticNck1OcrFixture({ crossPageSevenAndContinuation: true })
   const confirmation = { ...fixture.confirmation, schemaVersion: 'nck1-ocr-source-confirmation-v2' }
   const produced = produceNck1OcrMaterialization({ paperId: fixture.paperId,
@@ -383,6 +391,98 @@ test('seven-choice and writing joins preserve inline order, prompts and response
     assert.deepEqual(after.content, expected)
     if (before.family !== 'application-writing') assert.deepEqual(after.variant, before.variant)
   }
+
+  const config = { provenance: { paperName: 'Paragraph join fixture' } }
+  const paperAsset = buildNck1CompatibilityPaperAsset({ config, materialization: m })
+  const source = m.groups.find(group => group.family === 'seven-choices')
+  const legacyRequest = buildLectureGroupRequest({
+    paperId: m.paperId, sourceDigest: original.candidate.source.sha256, consumption: { sourceAssetVersion: 1 },
+    candidate: original.candidate, materialization: m, paperAsset,
+  }, source, 5, 'seven')
+  const request = buildLectureGroupRequest({
+    paperId: m.paperId, sourceDigest: imported.candidate.source.sha256, consumption: { sourceAssetVersion: 1 },
+    candidate: imported.candidate, materialization: proposed, paperAsset,
+  }, source, 5, 'seven')
+  const oldGroup = legacyRequest.sourceGroup.material.group
+  const newGroup = request.sourceGroup.material.group
+  const { fragments } = joins.find(join => join.groupId === source.groupId)
+  const [left, right] = fragments.map(fragment => fragment.blockId)
+  const joined = newGroup.paragraphs.find(paragraph => paragraph.id === left)
+  assert.deepEqual(newGroup.paragraphs.map(({ id }) => id),
+    oldGroup.paragraphs.map(({ id }) => id).filter(id => id !== right))
+  assert.match(joined.text, /A short guide has __37__.* They can practice every day\./u)
+  assert.deepEqual(joined.sourceFragments.map(({ blockId, source }) => ({ blockId, source })),
+    fragments.map(({ blockId, source }) => ({ blockId, source })))
+  const canonical = imported.candidate.interpretation.groups.find(group => group.groupId === source.groupId)
+  assert.deepEqual(joined.sourceFragments.map(({ sourceSpanRef }) => sourceSpanRef),
+    canonical.sourceSpanRefsByTarget[`content_node:${left}`])
+  assert.deepEqual(newGroup.questions, oldGroup.questions)
+  assert.deepEqual(request.authoritativeAnswers, legacyRequest.authoritativeAnswers)
+
+  // Both address spaces remain valid for stored analysis. New drafts must
+  // match the joined request before they can enter that path.
+  const rootDir = mkdtempSync(path.join(tmpdir(), 'joined-lecture-analysis-'))
+  t.after(() => rmSync(rootDir, { recursive: true, force: true }))
+  const project = requireTeachingContent => buildNck1AnalysisProjection({ rootDir, materialization: proposed, paperAsset,
+    candidate: imported.candidate, required: false, allowPartialAnalyses: true, requireTeachingContent })
+  const file = path.join(rootDir, 'analysis-seven.json')
+  const analysisFor = group => ({
+    schemaVersion: 'seven-choices-analysis-v1', paperId: m.paperId, sourceAssetVersion: 1,
+    targetGroups: [group.groupId],
+    groups: { [group.groupId]: { overview: 'Synthetic article.', ...buildObjectiveTeachingFixture(group) } },
+    questions: Object.fromEntries(group.questions.map(question => [question.id, {
+      blankId: question.blankId,
+      positionFacet: 'seven-choices.position.paragraph-middle',
+      roleFacet: 'seven-choices.role.cohesion',
+      primaryMechanismFacet: 'seven-choices.cohesion.grammatical.referential-cohesion',
+      topicClues: ['synthetic context'], contextEvidence: {},
+      mechanismSignals: [{}, {}],
+      optionFit: { correctOptionLabel: question.answerKey, fitSummary: 'Synthetic fit.' },
+    }])),
+  })
+  const oldAnalysis = analysisFor(oldGroup)
+  assert.equal(validateNck1StagedAnalysis(legacyRequest, oldAnalysis).ok, true)
+  assert.throws(() => validateNck1StagedAnalysis(request, oldAnalysis), /sourceParagraphIds|authoritative answer-completed source/u)
+  writeFileSync(file, JSON.stringify(oldAnalysis))
+  assert.equal(project(true).joinedPassages.size, 0)
+  assert.equal(project(false).joinedPassages.size, 0)
+  const newAnalysis = analysisFor(newGroup)
+  assert.equal(validateNck1StagedAnalysis(request, newAnalysis).ok, true)
+  assert.throws(() => validateNck1StagedAnalysis(legacyRequest, newAnalysis), /authoritative answer-completed source/u)
+  const companionFor = analysis => revisionAnalysisSource({ paperAsset, materialization: proposed, analysisSidecars: analysis.sidecars,
+    joinedAnalysisPassages: analysis.joinedPassages })
+  writeFileSync(file, JSON.stringify(newAnalysis))
+  const companion = companionFor(project(false))
+  assert.equal(companion.paperAsset.content.groups[source.groupId].passage.paragraphs
+    .find(paragraph => paragraph.paragraphId === left).text, joined.text)
+
+  await t.test('both paragraph address spaces reject a supplied malformed teaching annex', () => {
+    for (const draft of [oldAnalysis, newAnalysis]) {
+      const damaged = structuredClone(draft)
+      damaged.groups[source.groupId].teachingContent.translation.paragraphs = []
+      writeFileSync(file, JSON.stringify(damaged))
+      for (const required of [false, true]) {
+        assert.throws(() => project(required), /teachingContent|translation\.paragraphs/u)
+      }
+    }
+  })
+
+  await t.test('an ambiguous pre-annex analysis keeps the historical printed blank context', () => {
+    const historical = structuredClone(oldAnalysis)
+    delete historical.groups[source.groupId].teachingContent
+    const blank = oldGroup.questions.find(question => question.stem === '37')
+    historical.questions[blank.id].contextEvidence.afterQuote = 'They can practice every day.'
+    writeFileSync(file, JSON.stringify(historical))
+    const exported = companionFor(project(false))
+    const oldPassage = exported.paperAsset.content.groups[source.groupId]
+    const currentPassage = companion.paperAsset.content.groups[source.groupId]
+    const option = oldGroup.optionBank.find(({ label }) => label === blank.answerKey)
+    const entry = exported.analyses.sevenChoices.questions[blank.id]
+    assert.match(renderContextChain(entry, option.text, oldPassage, 37),
+      /<span>空后<\/span><p lang="en">for learners\.<\/p>/u)
+    assert.match(renderContextChain(entry, option.text, currentPassage, 37),
+      /<span>空后<\/span><p lang="en">…… They can practice every day\.<\/p>/u)
+  })
 })
 
 function joinListeningFixtureReading(fixture, confirmation, receipt, input, raw) {

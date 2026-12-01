@@ -104,11 +104,59 @@ function optionsObject(options = []) {
   return Object.fromEntries(options.map(({ label, text, figure }) => [label, figure ? (text ?? '') : text]))
 }
 
-export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, media = []) {
+export function nck1AnalysisParagraphText(inlines, questionNoByBlankId, family) {
+  let text = ''
+  for (const [index, inline] of inlines.entries()) {
+    if (inline.kind === 'text') {
+      text += inline.text
+      continue
+    }
+    const marker = `__${questionNoByBlankId.get(inline.blankId)}__`
+    if (family !== 'grammar-fill') {
+      text += marker
+      continue
+    }
+    const next = inlines[index + 1]
+    const prefix = /[\p{L}\p{N}_]$/u.test(text) ? ' ' : ''
+    const suffix = next?.kind === 'text' && /^(?:[\p{L}\p{N}_]|\()/u.test(next.text) ? ' ' : ''
+    text += `${prefix}${marker}${suffix}`
+  }
+  return text
+}
+
+function joinedAnalysisGroup(group, source, materialization, candidate) {
+  const joins = materialization.paragraphJoins?.filter(join => join.groupId === group.groupId)
+  if (!joins?.length) return group
+  const canonical = candidate.interpretation.groups.find(item => item.groupId === group.groupId)
+  if (!canonical) fail(`Canonical analysis source is missing group ${group.groupId}`)
+  const blocks = new Map(canonical.content.blocks.map(block => [block.nodeId, block]))
+  const numbers = new Map(source.questions.map(question => [question.blankId, question.canonicalNumber]))
+  const paragraphs = new Map(group.paragraphs.map(paragraph => [paragraph.id, paragraph]))
+  for (const { fragments: [left, right] } of joins) {
+    const paragraph = paragraphs.get(left.blockId)
+    const joined = blocks.get(left.blockId)
+    const refs = canonical.sourceSpanRefsByTarget[`content_node:${left.blockId}`]
+    if (!paragraph || !paragraphs.has(right.blockId) || joined?.kind !== 'paragraph'
+      || blocks.has(right.blockId) || refs?.length !== 2) {
+      fail(`Analysis paragraphs cannot resolve the Canonical join for ${left.blockId}`)
+    }
+    paragraphs.set(left.blockId, {
+      ...paragraph,
+      text: nck1AnalysisParagraphText(joined.inlines, numbers, source.family),
+      sourceFragments: [left, right].map(({ blockId, source }, index) => ({
+        blockId, source, sourceSpanRef: refs[index],
+      })),
+    })
+    paragraphs.delete(right.blockId)
+  }
+  return { ...group, paragraphs: [...paragraphs.values()] }
+}
+
+export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, media = [], canonical = null) {
   const group = paperAsset.content.groups[materializationGroup.groupId]
   if (!group) fail(`Paper projection is missing group ${materializationGroup.groupId}`)
   const sourceOptions = new Map(materializationGroup.questions.map(({ questionId, options }) => [questionId, options]))
-  return {
+  const analysisGroup = {
     groupId: materializationGroup.groupId,
     title: materializationGroup.slotId,
     order,
@@ -154,6 +202,9 @@ export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, 
     continuationStarters: materializationGroup.writingTask?.starters || [],
     applicationGiven: materializationGroup.writingTask?.givenSkeleton || null,
   }
+  return canonical
+    ? joinedAnalysisGroup(analysisGroup, materializationGroup, canonical.materialization, canonical.candidate)
+    : analysisGroup
 }
 
 function exactKeys(value, expected, label) {
@@ -410,6 +461,7 @@ export function buildNck1AnalysisProjection({
   rootDir,
   materialization,
   paperAsset,
+  candidate,
   sourceAssetVersion = 1,
   required = true,
   allowPartialAnalyses = false,
@@ -492,6 +544,31 @@ export function buildNck1AnalysisProjection({
     sourceHash: '',
     sourceAssetVersion,
   }
+  const joinedPassages = new Map()
+  const validatePassage = (analysis, legacyGroup, validate) => {
+    const hasTeachingContent = analysis.groups[legacyGroup.groupId]?.teachingContent !== undefined
+    const options = { paper, requireFullTranslation: true, requireSelectedLongSentences: true,
+      requireTeachingContent: requireTeachingContent || hasTeachingContent }
+    const source = groupsBySlot.get(legacyGroup.title)
+    const group = candidate ? joinedAnalysisGroup(legacyGroup, source, materialization, candidate) : legacyGroup
+    if (group === legacyGroup) return validate(analysis, { ...options, group })
+
+    // Sidecars without an annex predate joined requests. When both paragraph
+    // layouts validate, retain the original paragraph boundaries for export.
+    const [preferred, fallback] = hasTeachingContent ? [group, legacyGroup] : [legacyGroup, group]
+    let validated = preferred
+    try {
+      validate(analysis, { ...options, group: preferred })
+    } catch (error) {
+      try {
+        validate(analysis, { ...options, group: fallback })
+        validated = fallback
+      } catch {
+        throw error
+      }
+    }
+    if (validated === group) joinedPassages.set(group.groupId, group.paragraphs)
+  }
 
   const readingKey = index => readingSources[index].slotId.replace('.', '-')
   const analyzedReadings = readingGroups.filter((_, index) => Object.hasOwn(raw, readingKey(index)))
@@ -505,13 +582,7 @@ export function buildNck1AnalysisProjection({
       fail(`Reading analysis schema invalid: ${formatSchemaErrors(validateReadingSchema.errors)}`)
     }
     exactKeys(analysis.groups, [group.groupId], `${group.groupId} analysis groups`)
-    validateReadingAnalysisShape(analysis, {
-      paper,
-      group,
-      requireFullTranslation: true,
-      requireSelectedLongSentences: true,
-      requireTeachingContent,
-    })
+    validatePassage(analysis, group, validateReadingAnalysisShape)
     assertSourceVersion(analysis, sourceAssetVersion, group.groupId)
     assertReadingOptionClosure(analysis, group)
   }
@@ -524,7 +595,7 @@ export function buildNck1AnalysisProjection({
     const analysis = raw[key]
     exactKeys(analysis?.groups, [group.groupId], `${group.groupId} analysis groups`)
     if (key === 'grammar') stampGrammarFillDerivedFields(analysis)
-    validator(analysis, { paper, group, requireFullTranslation: true, requireSelectedLongSentences: true, requireTeachingContent })
+    validatePassage(analysis, group, validator)
     assertSourceVersion(analysis, sourceAssetVersion, group.groupId)
     assertBlankIdClosure(analysis, group, collection)
     assertAnswerClosure(analysis, group, collection, answerAt)
@@ -592,6 +663,7 @@ export function buildNck1AnalysisProjection({
   return {
     inputs: raw,
     sidecars,
+    joinedPassages,
     digest: digestJson(sidecars),
   }
 }

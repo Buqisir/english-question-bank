@@ -33,6 +33,7 @@ import {
 } from '../../shared/paper-canonical/visibleStructure.mjs'
 import {
   buildNck1AnalysisProjection,
+  nck1AnalysisParagraphText,
   NCK1_LISTENING_STAGED_ANALYSIS,
   NCK1_STAGED_ANALYSIS_FILES,
 } from './nck1AnalysisProjection.mjs'
@@ -664,10 +665,12 @@ export function importNck1ReviewCandidate(rootDir, loaded, expectedCandidateDige
 export function reviewBundleFilePaths(rootDir, candidate = null, evidenceBase = null) {
   return withRetainedReviewEvidence(rootDir, evidenceBase, retainedBytes => {
     const loaded = loadNck1ReviewSource(rootDir)
-    if (!candidate && existsSync(resolveReviewFile(rootDir, PRACTICE_QUESTION_CORRECTIONS_FILE))) {
+    const hasJoins = Boolean(loaded.materialization.paragraphJoins?.length)
+    if (!candidate && (hasJoins || existsSync(resolveReviewFile(rootDir, PRACTICE_QUESTION_CORRECTIONS_FILE)))) {
       const imported = importNck1ReviewCandidate(rootDir, loaded, null,
         retainedCandidateBinding(retainedBytes, evidenceBase?.revision))
-      if (imported.issues.length) fail('Practice corrections require a valid NCK1 source Candidate')
+      if (imported.issues.length) fail(hasJoins ? 'Paragraph joins require a valid NCK1 source Candidate'
+        : 'Practice corrections require a valid NCK1 source Candidate')
       candidate = imported.candidate
     }
     const reviewedListening = loadReviewedListening(rootDir, loaded, candidate, null, retainedBytes, evidenceBase?.revision)
@@ -715,6 +718,7 @@ function reviewBundleFilePathsFromSource(rootDir, loaded, candidate, {
       rootDir,
       materialization: projectEffectiveAnswers(materialization, loaded.answerCorrections),
       paperAsset,
+      candidate,
       required: !importProfile || loaded.config.withTeachingAnalyses === true,
       allowPartialAnalyses: true,
       sealed,
@@ -1365,39 +1369,6 @@ export function buildNck1ReviewConsumption(candidate, compilation, practiceQuest
   return consumption
 }
 
-function compatibilityText(
-  blocks,
-  questionNoByBlankId = new Map(),
-  family = null,
-) {
-  return blocks
-    .filter((block) => block.kind === 'paragraph')
-    .map((block) => {
-      let text = ''
-      for (const [index, inline] of block.content.entries()) {
-        if (inline.kind === 'text') {
-          text += inline.text
-          continue
-        }
-        const marker = `__${questionNoByBlankId.get(inline.blankId)}__`
-        if (family !== 'grammar-fill') {
-          text += marker
-          continue
-        }
-        const nextInline = block.content[index + 1]
-        const prefix = /[\p{L}\p{N}_]$/u.test(text) ? ' ' : ''
-        const suffix =
-          nextInline?.kind === 'text'
-          && /^(?:[\p{L}\p{N}_]|\()/u.test(nextInline.text)
-            ? ' '
-            : ''
-        text += `${prefix}${marker}${suffix}`
-      }
-      return text
-    })
-    .join('\n')
-}
-
 export function buildNck1CompatibilityPaperAsset({
   config,
   materialization,
@@ -1499,8 +1470,8 @@ export function buildNck1CompatibilityPaperAsset({
             ...(group.family === 'seven-choices'
               ? { role: block.role }
               : {}),
-            text: compatibilityText(
-              [block],
+            text: nck1AnalysisParagraphText(
+              block.content,
               questionNoByBlankId,
               group.family,
             ),
@@ -2042,6 +2013,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     rootDir,
     materialization: projectEffectiveAnswers(effectiveMaterialization, loaded.answerCorrections),
     paperAsset,
+    candidate: preview.candidate,
     sourceAssetVersion: preview.candidate.interpretation.sourceAssetVersion,
     required: (requireAnalyses && !importProfile) || loaded.config.withTeachingAnalyses === true,
     allowPartialAnalyses: true,
@@ -2181,6 +2153,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
       loaded.sourceProvenance,
     ),
     analysisSidecars: analysisProjection?.sidecars || {},
+    ...(analysisProjection?.joinedPassages.size ? { joinedAnalysisPassages: analysisProjection.joinedPassages } : {}),
     analysisDigest: analysisProjection?.digest || null,
     importProfile,
     paragraphSummaries: paragraphSummaries?.sidecar || null,

@@ -4,10 +4,10 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
-import { parseArgs } from 'node:util'
+import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
-import { buildNck1AnalysisGroup, NCK1_LISTENING_STAGED_ANALYSIS, NCK1_STAGED_ANALYSIS_FILES } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { buildNck1AnalysisGroup, NCK1_LISTENING_STAGED_ANALYSIS, NCK1_STAGED_ANALYSIS_FILES, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { buildNck1SealedReviewProjection } from '../../server/import-review/revisionProjection.mjs'
 import { buildClozeAnalysisMessages } from '../../server/paper-import-ai/analyzeCloze.mjs'
 import { buildGrammarFillAnalysisMessages } from '../../server/paper-import-ai/analyzeGrammarFill.mjs'
@@ -18,7 +18,7 @@ import { buildSevenChoicesAnalysisMessages } from '../../server/paper-import-ai/
 import { buildApplicationStagedAnalysisContract } from '../../server/paper-import-ai/applicationWritingWorkflow.mjs'
 import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
-import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { cloneJson, digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
@@ -29,7 +29,6 @@ const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const writeJson = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' })
 const run = (name, ...args) => execFileSync(process.execPath, [path.join(import.meta.dirname, name), ...args], { stdio: 'inherit' })
 const analysisPdf = 'products/analysis.pdf'
-const descriptors = [...NCK1_STAGED_ANALYSIS_FILES, NCK1_LISTENING_STAGED_ANALYSIS]
 const objectiveBuilders = {
   reading: buildReadingAnalysisMessages, 'seven-choices': buildSevenChoicesAnalysisMessages,
   cloze: buildClozeAnalysisMessages, 'grammar-fill': buildGrammarFillAnalysisMessages,
@@ -81,20 +80,21 @@ export function draftsForMerge(work, base, requested, only) {
   if (!selected.length || new Set(selected).size !== selected.length) throw new Error('没有选中题组或 --only 有重复项')
   const missing = selected.map(({ key }) => draftName(base, key)).filter(file => !filenames.has(file))
   if (missing.length) throw new Error(`缺少草稿：${missing.join(', ')}`)
-  return selected.map(({ key, path: output }) => {
+  return selected.map(({ key, path: output, request }) => {
     const draftPath = path.join(directory, draftName(base, key))
-    const requestPath = path.join(work, 'requests', `${key}.request.json`)
-    const request = readJson(requestPath)
-    const material = request.sourceGroup?.material
-    if (request.baseRevisionId !== base.id || request.group !== key || request.sourceGroup?.groupKey !== key
-      || (material?.paper?.paperId ?? material?.paperId) !== base.paperId
-      || request.draftPath !== draftPath || !lstatSync(draftPath).isFile()) {
+    const saved = readJson(path.join(work, 'requests', `${key}.request.json`))
+    if (saved.baseRevisionId !== base.id || saved.group !== key || saved.draftPath !== draftPath
+      || !lstatSync(draftPath).isFile()) {
       throw new Error(`草稿路径或请求基线不一致：${key}`)
+    }
+    if (!isDeepStrictEqual(saved.sourceGroup, cloneJson(request.sourceGroup))
+      || !isDeepStrictEqual(saved.authoritativeAnswers, cloneJson(request.authoritativeAnswers))) {
+      throw new Error(`请求内容与当前 Candidate 不一致：${key}。请在新的工作目录运行 prepare。`)
     }
     const bytes = readFileSync(draftPath)
     const draft = JSON.parse(bytes)
     checkDraftIdentity(draft, request, base)
-    return { key, output, requestPath, bytes, draft }
+    return { key, output, request, bytes, draft }
   })
 }
 
@@ -103,11 +103,12 @@ function listening(directory, projection) {
     file => readJson(path.join(directory, file)))
 }
 
-function groupRequest(projection, source, order, key) {
-  const { consumption, materialization, paperAsset } = projection
+export function buildLectureGroupRequest(projection, source, order, key) {
+  const { candidate, consumption, materialization, paperAsset } = projection
   const paper = { paperId: projection.paperId, sourceAssetVersion: consumption.sourceAssetVersion,
     sourceFilename: 'nck1-source-materialization-v1.json', sourceHash: projection.sourceDigest }
-  const group = buildNck1AnalysisGroup(paperAsset, source, order, materialization.media)
+  const group = buildNck1AnalysisGroup(paperAsset, source, order, materialization.media,
+    { candidate, materialization })
   const material = { paper, group }
   let authoritativeAnswers
   let outputContract
@@ -129,8 +130,36 @@ function groupRequest(projection, source, order, key) {
       [id, { questionId: id, answer: answerKey }]))
     const [system] = objectiveBuilders[source.family](material)
     outputContract = `${system.content}\n\nExact required groups[groupId].teachingContent JSON Schema:\n${teachingSchema}`
+    if (group.paragraphs.some(paragraph => paragraph.sourceFragments)) {
+      outputContract += '\nUse paragraphs[].id and offsets into paragraphs[].text for evidence. sourceFragments records the original page locations.'
+    }
   }
   return { group: key, sourceGroup: { groupKey: key, material }, authoritativeAnswers, outputContract }
+}
+
+function buildLectureRequests(sealed, projection) {
+  const requested = []
+  const skipped = []
+  const materialization = projection.effectiveMaterialization ?? projection.materialization
+  materialization.groups.forEach((source, order) => {
+    const numbers = source.questions.map(question => question.canonicalNumber)
+    const descriptor = NCK1_STAGED_ANALYSIS_FILES.find(item => item.key === stagedKey(source))
+    if (descriptor) {
+      requested.push({ ...descriptor, request: buildLectureGroupRequest(projection, source, order + 1, descriptor.key), numbers })
+    } else {
+      skipped.push(`- ${source.slotId}（${range(numbers)}）缺少讲评合同，跳过。`)
+    }
+  })
+  const effective = projectEffectiveAnswers(materialization, projection.answerCorrections)
+  const aligned = effective.listening?.state === 'captured' ? listening(sealed, projection) : null
+  if (aligned) {
+    const sentenceTargets = Object.fromEntries(aligned.filter(segment => !segment.degraded)
+      .map(({ segment, sentences }) => [segment, sentences.map(({ id, en }) => ({ id, en }))]))
+    requested.push({ ...NCK1_LISTENING_STAGED_ANALYSIS,
+      request: buildListeningAnalysisAgentRequest({ materialization: effective, sentenceTargets }),
+      numbers: effective.listening.questions.map(question => question.canonicalNumber) })
+  }
+  return { requested, skipped, effective, aligned }
 }
 
 export async function prepareSealedCandidate(work, paperId) {
@@ -150,33 +179,18 @@ async function prepare(work, paperId) {
   if (existsSync(path.join(work, 'requests'))) throw new Error('请求已准备，请使用 merge')
 
   const projection = buildNck1SealedReviewProjection(sealed, base, { requireAnalyses: true })
+  const { requested, skipped } = buildLectureRequests(sealed, projection)
   const staging = mkdtempSync(path.join(work, '.requests-'))
   try {
     const index = [`# ${paperId} · ${base.id}`, '',
       '合入结果见 `../ready/INDEX.md`。', '',
       '| 请求 | 讲评文件 | 题号 | 草稿路径 |', '| --- | --- | --- | --- |']
-    function add(descriptor, request, numbers) {
-      const file = `${descriptor.key}.request.json`
-      const draftPath = path.join(work, 'drafts', draftName(base, descriptor.key))
+    for (const { key, path: output, request, numbers } of requested) {
+      const file = `${key}.request.json`
+      const draftPath = path.join(work, 'drafts', draftName(base, key))
       writeJson(path.join(staging, file), { ...request, baseRevisionId: base.id, draftPath,
         instructions: '按权威答案写完整 JSON。精确引用题面，保留来源 ID。只输出讲评对象。' })
-      index.push(`| ${file} | ${descriptor.path} | ${range(numbers)} | \`${draftPath}\` |`)
-    }
-    const skipped = []
-    const materialization = projection.effectiveMaterialization ?? projection.materialization
-    materialization.groups.forEach((source, order) => {
-      const numbers = source.questions.map(question => question.canonicalNumber)
-      const descriptor = NCK1_STAGED_ANALYSIS_FILES.find(item => item.key === stagedKey(source))
-      if (descriptor) add(descriptor, groupRequest(projection, source, order + 1, descriptor.key), numbers)
-      else skipped.push(`- ${source.slotId}（${range(numbers)}）缺少讲评合同，跳过。`)
-    })
-    const effective = projectEffectiveAnswers(materialization, projection.answerCorrections)
-    if (effective.listening?.state === 'captured') {
-      const sentenceTargets = Object.fromEntries(listening(sealed, projection).filter(segment => !segment.degraded)
-        .map(({ segment, sentences }) => [segment, sentences.map(({ id, en }) => ({ id, en }))]))
-      add(NCK1_LISTENING_STAGED_ANALYSIS, buildListeningAnalysisAgentRequest({
-        materialization: effective, sentenceTargets,
-      }), effective.listening.questions.map(question => question.canonicalNumber))
+      index.push(`| ${file} | ${output} | ${range(numbers)} | \`${draftPath}\` |`)
     }
     writeFileSync(path.join(staging, 'INDEX.md'), [...index, '', ...skipped, ''].join('\n'))
     mkdirSync(path.join(work, 'drafts'), { recursive: true })
@@ -203,25 +217,20 @@ function merge(work, only, resolves) {
   const ready = path.join(work, 'ready')
   if (existsSync(ready)) throw new Error('该工作目录已有通过 finalize 的合稿')
   const before = buildNck1SealedReviewProjection(sealed, base, { requireAnalyses: true })
-  const keys = new Set(before.materialization.groups.map(stagedKey))
-  if (before.materialization.listening?.state === 'captured') keys.add(NCK1_LISTENING_STAGED_ANALYSIS.key)
-  const drafts = draftsForMerge(work, base, descriptors.filter(({ key }) => keys.has(key)), only)
+  const { requested, effective, aligned } = buildLectureRequests(sealed, before)
+  const drafts = draftsForMerge(work, base, requested, only)
   const staging = mkdtempSync(path.join(work, '.merge-'))
   try {
     const bundle = path.join(staging, 'bundle')
     cpSync(path.join(work, 'bundle'), bundle, { recursive: true })
-    for (const { key, output, requestPath, bytes, draft } of drafts) {
-      const target = path.join(bundle, output)
-      if (key === NCK1_LISTENING_STAGED_ANALYSIS.key) {
-        const effective = projectEffectiveAnswers(before.effectiveMaterialization ?? before.materialization, before.answerCorrections)
-        const analysis = mergeReviewedListeningAnalysis(effective, listening(sealed, before), {
-          authored: draft, requireHeardDistractors: true,
-        })
-        writeFileSync(target, `${JSON.stringify(analysis, null, 2)}\n`)
-      } else {
-        writeFileSync(target, bytes)
-      }
-      run('validate-analysis.mjs', requestPath, target)
+    for (const { key, output, request, bytes, draft } of drafts) {
+      const isListening = key === NCK1_LISTENING_STAGED_ANALYSIS.key
+      const analysis = isListening
+        ? mergeReviewedListeningAnalysis(effective, aligned, { authored: draft, requireHeardDistractors: true })
+        : draft
+      const { warnings } = validateNck1StagedAnalysis(request, analysis)
+      for (const warning of warnings) console.warn('WARNING', JSON.stringify(warning))
+      writeFileSync(path.join(bundle, output), isListening ? `${JSON.stringify(analysis, null, 2)}\n` : bytes)
     }
     const merged = drafts.map(({ output }) => output)
     run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)
