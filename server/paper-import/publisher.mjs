@@ -106,13 +106,30 @@ function stableTail(id) {
   return String(id || '').replace(/^group-/, '').replace(/[^a-zA-Z0-9-]/g, '-')
 }
 
-// Canonical question IDs are only unique within one paper (listening uses
-// `question:listening:N` in every paper), but questions.id is a bank-wide key.
-// Already scoped IDs and legacy non-canonical IDs keep their existing row IDs.
+// Listening question IDs are `question:listening:N` in every paper, but
+// questions.id is a bank-wide key, so only those rows are scoped by paper.
+// Other canonical IDs already carry the paperId or are legacy row IDs.
 export function bankQuestionId(paperId, questionId) {
   const id = String(questionId)
-  if (!id.startsWith('question:') || id.startsWith(`question:${paperId}:`)) return id
+  if (!id.startsWith('question:listening:')) return id
   return `question:${paperId}:${id.slice('question:'.length)}`
+}
+
+function assertUniqueBankQuestionIds(paperAsset) {
+  const sourceByRowId = new Map()
+  for (const group of Object.values(paperAsset.content.groups)) {
+    for (const questionId of group.questionIds || []) {
+      const question = paperAsset.content.questions[questionId]
+      if (!question) continue
+      const rowId = bankQuestionId(paperAsset.paper.paperId, question.questionId)
+      const previous = sourceByRowId.get(rowId)
+      if (previous !== undefined && previous !== question.questionId) {
+        throw Object.assign(new Error(`Question IDs ${previous} and ${question.questionId} map to the same bank row ${rowId}`),
+          { code: 'PAPER_IMPORT_BANK_QUESTION_ID_ALIAS' })
+      }
+      sourceByRowId.set(rowId, question.questionId)
+    }
+  }
 }
 
 function findSectionTitleForGroup(asset, groupId) {
@@ -466,6 +483,7 @@ function upsertPaperAssetToDb(db, packageData, version, options = {}) {
   )
 
   ensurePaperImportDatabaseShape(db)
+  assertUniqueBankQuestionIds(paperAsset)
 
   for (const [index, group] of Object.values(paperAsset.content.groups).entries()) {
     const groupMeta = importMeta.groups?.[group.groupId] || {}
@@ -1758,6 +1776,7 @@ function publishPreparedPaperImport({
   if (!['staff', 'public'].includes(targetVisibility)) throw new Error('Invalid publication visibility')
   const staff = targetVisibility === 'staff'
   assertPaperImportVisibility(db, paperId, targetVisibility)
+  assertUniqueBankQuestionIds(packageData.paperAsset)
   if (staff && existsSync(path.join(paperAssetsDir, paperId, '.latest-swap.json'))) {
     throw new Error(`Interrupted publication must be reconciled before writing ${paperId}`)
   }

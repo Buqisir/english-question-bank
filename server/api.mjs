@@ -29,7 +29,7 @@ import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './pap
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
-import { ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
+import { bankQuestionId, ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
 import { cleanupPaperImportTempArtifacts } from './paper-import/storage.mjs'
 import { resolveStaticPublicationPath, sendPaperAssetStatic, sendListeningAudioFile } from './paper-import/paperAssetStatic.mjs'
 import { configuredBlobStore, loadStoredPlayback } from './paper-import/blobStore.mjs'
@@ -1643,7 +1643,7 @@ function listQuestionGroups(userId, { year, month } = {}) {
   }
 }
 
-function buildQuestionDetailsFromPaperAsset(asset, group, dbQuestions) {
+export function buildQuestionDetailsFromPaperAsset(asset, group, dbQuestions) {
   const dbQuestionById = new Map(dbQuestions.map((question) => [question.id, question]))
   const answerById = asset?.answerKey?.answers && typeof asset.answerKey.answers === 'object'
     ? asset.answerKey.answers
@@ -1653,10 +1653,13 @@ function buildQuestionDetailsFromPaperAsset(asset, group, dbQuestions) {
     : {}
   const sharedOptionBank = Array.isArray(group?.optionBank) ? group.optionBank : []
   const questionIds = Array.isArray(group?.questionIds) ? group.questionIds.map(String) : []
+  const paperId = String(asset?.paper?.paperId || '')
 
   return questionIds.map((questionId, index) => {
     const assetQuestion = assetQuestions[questionId] || {}
-    const dbQuestion = dbQuestionById.get(questionId) || {}
+    // ids stay canonical for Print identity checks; rows may be paper-scoped
+    // (bankQuestionId) or legacy unscoped, and dbQuestions is this group only.
+    const dbQuestion = dbQuestionById.get(bankQuestionId(paperId, questionId)) || dbQuestionById.get(questionId) || {}
     const answer = answerById[questionId] || {}
     const options = Array.isArray(assetQuestion.options) && assetQuestion.options.length > 0
       ? assetQuestion.options
@@ -2000,7 +2003,11 @@ function getQuestionDetailById(db, questionId) {
   return rowToQuestionDetail(question, options)
 }
 
-function saveQuestionDifficultyRating(questionId, input) {
+export function saveQuestionDifficultyRating(questionId, input) {
+  // Paper-local listening IDs repeat across papers; only a paper-scoped bank ID names one row.
+  if (String(questionId).startsWith('question:listening:')) {
+    throw new Error('Listening questions need the paper-scoped bank question ID')
+  }
   const db = openDatabase({ readOnly: false })
   try {
     const question = db

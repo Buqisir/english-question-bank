@@ -267,7 +267,67 @@ try {
     'legacy non-canonical question IDs are unchanged',
     sharedDb.prepare("SELECT COUNT(*) AS count FROM questions WHERE id = 'q-2024-jslk-021'").get().count === 1,
   )
+
+  // Group detail keeps canonical IDs for Print but must read this paper's own
+  // bank row, not another paper's legacy row with the same paper-local ID.
+  const listeningGroup = Object.values(fixtureAsset.content.groups).find((group) => group.groupType === 'listening')
+  const ownListeningId = `question:${paperId}:${listeningIds.get(listeningGroup.questionIds[0]).slice('question:'.length)}`
+  sharedDb.prepare("UPDATE questions SET note = 'own paper row' WHERE id = ?").run(ownListeningId)
+  const groupRows = sharedDb.prepare('SELECT * FROM questions WHERE group_id = ?').all(listeningGroup.groupId)
   sharedDb.close()
+  const canonicalAsset = JSON.parse(canonicalFilesByName['paper-asset.json'].toString('utf8'))
+  const { buildQuestionDetailsFromPaperAsset, saveQuestionDifficultyRating } = await import('../server/api.mjs')
+  const detailQuestion = buildQuestionDetailsFromPaperAsset(canonicalAsset,
+    canonicalAsset.content.groups[listeningGroup.groupId], groupRows)[0]
+  assert('group detail keeps the canonical listening ID for Print identity',
+    detailQuestion?.id === listeningIds.get(listeningGroup.questionIds[0]), JSON.stringify(detailQuestion?.id))
+  let ratingError = null
+  try {
+    saveQuestionDifficultyRating('question:listening:1', { teacherDifficulty: 3 })
+  } catch (error) {
+    ratingError = error
+  }
+  assert('difficulty rating refuses ambiguous paper-local listening IDs',
+    /paper-scoped/.test(String(ratingError?.message)), String(ratingError))
+  assert('group detail reads fields from this paper\'s bank row', detailQuestion?.note === 'own paper row',
+    JSON.stringify(detailQuestion?.note))
+
+  // Mixed scoped and unscoped forms of one listening ID must fail clearly, not with a UNIQUE error.
+  const [firstListening, secondListening] = [...listeningIds.keys()]
+  const aliasIds = new Map([[firstListening, 'question:listening:1'], [secondListening, `question:${paperId}:listening:1`]])
+  const aliasRename = (buffer) => {
+    let text = buffer.toString('utf8')
+    for (const [from, to] of aliasIds) text = text.replace(new RegExp(`"${from}"`, 'g'), `"${to}"`)
+    return Buffer.from(text)
+  }
+  const aliasFiles = files.map((file) => ['paper-asset.json', 'answer-key.json'].includes(file.fileName)
+    ? { ...file, buffer: aliasRename(file.buffer) }
+    : file)
+  const aliasFilesByName = Object.fromEntries(aliasFiles.map((file) => [file.fileName, file.buffer]))
+  const aliasDb = new DatabaseSync(path.join(tempRoot, 'alias.sqlite'))
+  aliasDb.exec(readFileSync(path.join(rootDir, 'data/sql/schema.sql'), 'utf8'))
+  const aliasAssetsDir = path.join(tempRoot, 'alias-paper-assets')
+  let aliasError = null
+  try {
+    publishPaperImportPackage({
+      files: aliasFiles,
+      db: aliasDb,
+      paperAssetsDir: aliasAssetsDir,
+      canonicalRequest: makeCanonicalImportAdmissionRequest({
+        paperId,
+        paperAssetBytes: aliasFilesByName['paper-asset.json'],
+        answerKeyBytes: aliasFilesByName['answer-key.json'],
+      }),
+    })
+  } catch (error) {
+    aliasError = error
+  }
+  assert('scoped and unscoped aliases of one listening ID are rejected by name',
+    aliasError?.code === 'PAPER_IMPORT_BANK_QUESTION_ID_ALIAS', String(aliasError))
+  assert('alias rejection happens before any version or bank write',
+    !existsSync(path.join(aliasAssetsDir, paperId, 'versions'))
+      && aliasDb.prepare('SELECT COUNT(*) AS count FROM questions').get().count === 0)
+  aliasDb.close()
 } finally {
   db.close()
   rmSync(tempRoot, { recursive: true, force: true })
