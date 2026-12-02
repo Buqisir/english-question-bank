@@ -51,6 +51,7 @@ try {
       return request.fulfill({ contentType: 'application/pdf', headers, body: Buffer.from('%PDF-fixture') })
     }
     assert(!/reorder-suggestion|pdf-editions|[?&](check|edition)=/.test(url), `retired draft request: ${url}`)
+    if (request.request().method() === 'PATCH') Object.assign(draft, request.request().postDataJSON())
     const body = url.includes('/pagination') ? { paginatedHtml: '<html><body>测试预览</body></html>', pageCount: 1, pageBreakSuggestions: [] }
       : /\/api\/draft-papers$/.test(url) ? { draftPapers: [draft] } : { draftPaper: draft }
     return request.fulfill({ json: body })
@@ -78,6 +79,14 @@ try {
   await page.getByRole('menuitem', { name: '下载学生卷', exact: true }).click()
   await page.locator('.draft-success').filter({ hasText: '共 7 页' }).waitFor()
   assert.match(await page.locator('.draft-success').textContent(), /已下载：.*学生卷\.pdf，共 7 页/)
+  // A content change clears the notice; changing back does not bring it back.
+  await page.getByRole('radio', { name: 'A3 对折' }).click()
+  await page.locator('.draft-success').waitFor({ state: 'detached' })
+  await page.getByRole('radio', { name: 'A4 散页' }).click()
+  await page.waitForFunction(() => document.querySelector('[role=radio][aria-checked=true], input[type=radio]:checked')?.closest('label, [role=radio]')?.textContent?.includes('A4'))
+  await page.waitForTimeout(500)
+  assert.equal(await page.locator('.draft-success').count(), 0, 'export notice stays cleared after A4 → A3 → A4')
+  console.log('PASS export notice clears on a content change and stays cleared after changing back')
   requestedProduct = 'answerOnly'
   headers['x-paper-page-count'] = '2'
   await page.setViewportSize({ width: 390, height: 844 })

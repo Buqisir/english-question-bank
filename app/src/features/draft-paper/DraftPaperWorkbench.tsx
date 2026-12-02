@@ -213,8 +213,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [saveError, setSaveError] = useState('')
   const [exportStatusRaw, setExportStatus] = useState<'idle' | 'exporting' | 'exported' | 'error'>('idle')
-  // 导出结果属于哪一份内容（contentKey）：卷子一改，上一次的「已下载：…，共 N 页」就不再显示。
+  // 导出结果属于哪一份内容（contentKey）：卷子一改，上一次的「已下载：…，共 N 页」和导出出错就清掉，
+  // 改回原样也不再出现。exportStatusKey 是发起导出时的内容，exportSeenKey 是上一次渲染看到的内容。
   const [exportStatusKey, setExportStatusKey] = useState('')
+  const [exportSeenKey, setExportSeenKey] = useState('')
   // 生成 PDF 超过 10 秒还没好：那一行多说一句（DESIGN.md §5 Waiting「要等好几秒的事」，2026-11-15 第二轮只做这一处）。
   const exportSlow = useSlowWait(exportStatusRaw === 'exporting')
   const [exportError, setExportError] = useState<Failure | null>(null)
@@ -523,7 +525,16 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const layoutSaveInFlight = layoutSavesPending > 0
   // 卷面和导出的学生卷是同一次排版（服务器按内容缓存）：同一份内容只发一次请求，导出前等它排完。
   const contentKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, draftPaper?.printForm])
-  // 正在导出的一直显示；导出完的结果和出错只在内容没变时显示。
+  // 内容一变，导出完的结果和出错就清掉（渲染时按上一次看到的内容调整 state，React 文档里「props 变了就调整
+  // state」的写法），改回原样也不再出现。正在导出的留着；导出完时内容已经变了的结果也不显示。
+  if (exportSeenKey !== contentKey) {
+    setExportSeenKey(contentKey)
+    if (exportStatusRaw !== 'exporting' && exportStatusRaw !== 'idle') {
+      setExportStatus('idle')
+      setExportError(null)
+      setExportSuccessMessage('')
+    }
+  }
   const exportStatus = exportStatusRaw === 'exporting' || exportStatusKey === contentKey ? exportStatusRaw : 'idle'
   function requestPagination() {
     const key = contentKey
