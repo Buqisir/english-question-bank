@@ -139,12 +139,31 @@ async function verifyPrintReadyBehavior() {
     for (const family of ['seven-choices', 'cloze', 'grammar-fill']) {
       assert(`materialized ${family} blanks carry an empty stem`, firstQuestion(pristine, family).stem === '')
       expectJudgment(`materialized ${family} group is print-ready`, judge(null, family), { ok: true, reason: null })
-      expectJudgment(`${family} blank with no blank identity is still an empty stem`, judge((asset) => {
-        const question = firstQuestion(asset, family)
-        delete question.blankId
-        delete question.questionNo
+      expectJudgment(`${family} blank outside the group's blank list is rejected`, judge((asset) => {
+        firstQuestion(asset, family).blankId = 'blank:bogus'
       }, family), { ok: false, reason: '存在空题干' })
+      expectJudgment(`${family} blank without a blankId is rejected when the group lists blanks`, judge((asset) => {
+        delete firstQuestion(asset, family).blankId
+      }, family), { ok: false, reason: '存在空题干' })
+      // Older assets without a blank list keep their numbered stems.
+      expectJudgment(`${family} legacy blank with a numbered stem and no blank list is print-ready`, judge((asset) => {
+        const group = asset.content.groups[groupFor(family)]
+        delete group.blankIds
+        for (const questionId of group.questionIds) {
+          const question = asset.content.questions[questionId]
+          question.stem = String(question.questionNo)
+          delete question.blankId
+        }
+      }, family), { ok: true, reason: null })
     }
+    expectJudgment('grammar fill without passage material is rejected', judge((asset) => {
+      asset.content.groups[groupFor('grammar-fill')].passage.paragraphs = []
+    }, 'grammar-fill'), { ok: false, reason: '题组缺少材料或提示' })
+    expectJudgment('legacy grammar fill text still counts as material', judge((asset) => {
+      const group = asset.content.groups[groupFor('grammar-fill')]
+      group.grammarText = group.passage.paragraphs.map((paragraph) => paragraph.text).join('\n')
+      group.passage.paragraphs = []
+    }, 'grammar-fill'), { ok: true, reason: null })
     expectJudgment('materialized reading group is print-ready', judge(null, 'reading'), { ok: true, reason: null })
     expectJudgment('reading question with an empty stem is still rejected', judge((asset) => {
       firstQuestion(asset, 'reading').stem = '  '

@@ -314,6 +314,18 @@ function paperAssetParagraphText(group) {
     .join('\n\n')
 }
 
+// A blank question is identified by its blank, falling back to its number and
+// stem. When the group lists its blanks, the question's blank must be one of them.
+function paperAssetBlankIdentity(group, question) {
+  const blankIds = Array.isArray(group?.blankIds) ? group.blankIds.map(String) : []
+  if (blankIds.length > 0) {
+    const blankId = String(question.blankId ?? '').trim()
+    return blankIds.includes(blankId) ? blankId : ''
+  }
+  return [question.blankId, question.questionNo, question.stem]
+    .map((value) => String(value ?? '').trim()).find(Boolean) || ''
+}
+
 function getPaperAssetPrintReady(asset, group) {
   const groupType = normalizePaperAssetGroupType(group?.groupType)
   const questionIds = Array.isArray(group?.questionIds) ? group.questionIds.map(String) : []
@@ -338,8 +350,7 @@ function getPaperAssetPrintReady(asset, group) {
     // its number sits in the passage and Canonical materialization leaves the
     // stem empty. Other families keep the stem-first identity.
     const identity = BLANK_IDENTIFIED_PRINT_GROUP_TYPES.has(groupType)
-      ? [question.blankId, question.questionNo, question.stem]
-        .map((value) => String(value ?? '').trim()).find(Boolean)
+      ? paperAssetBlankIdentity(group, question)
       : String(question.stem ?? question.blankId ?? question.questionNo ?? '').trim()
     if (!identity) return { ok: false, reason: '存在空题干' }
     if (['listening', 'reading', 'cloze'].includes(groupType)) {
@@ -359,6 +370,12 @@ function getPaperAssetPrintReady(asset, group) {
 
   if (groupType === 'reading' || groupType === 'seven_choices' || groupType === 'cloze') {
     if (!paperAssetParagraphText(group)) return { ok: false, reason: '题组缺少材料或提示' }
+  }
+  // Grammar Fill blanks live in its passage; older assets carry it as grammarText.
+  if (groupType === 'grammar_cloze') {
+    if (!paperAssetParagraphText(group) && !String(group?.grammarText || '').trim()) {
+      return { ok: false, reason: '题组缺少材料或提示' }
+    }
   }
 
   return { ok: true, reason: null }

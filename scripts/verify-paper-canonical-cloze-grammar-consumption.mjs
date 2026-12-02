@@ -154,13 +154,19 @@ async function assertMaterializedDraftRoutes() {
       assert.deepEqual(sorted.items.map(item => item.groupId), groupIds)
       assert.equal(sorted.title, 'Renamed canonical draft')
       assert.deepEqual((await requestDraft('GET', draftPath, 200)).draftPaper, sorted)
+      // Materialized Seven Choices and Cloze blanks carry an empty stem, as
+      // Grammar Fill does; all three must pass admission and reach Print.
+      const blankGroupIds = ['seven-choices', 'cloze'].map(groupFor)
+      for (const groupId of blankGroupIds) {
+        await requestDraft('POST', '/api/draft-papers/current/items', 201, { groupId })
+      }
       const continuationId = groupFor('continuation-writing')
       await requestDraft('POST', '/api/draft-papers/current/items', 201, { groupId: continuationId })
       const historicalGrammarId = 'group-2026-i-grammar-fill'
       const { draftPaper: compatibleGrammar } = await requestDraft('POST', '/api/draft-papers/current/items', 201, {
         groupId: historicalGrammarId,
       })
-      const compatibleOrder = [...groupIds, continuationId, historicalGrammarId]
+      const compatibleOrder = [...groupIds, ...blankGroupIds, continuationId, historicalGrammarId]
       assert.deepEqual(compatibleGrammar.items.map(item => item.groupId), compatibleOrder,
         'v45 and the materialized Grammar Fill have compatible print mappings')
       // Mixed-source drafts run the full layout search across several Chromium
