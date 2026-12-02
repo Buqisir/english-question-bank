@@ -1976,15 +1976,16 @@ assert(
   'reopening can scroll to old evidence or leave a connector at its pre-slide coordinates',
 )
 assert(
-  // Owner 2026-12-02 改：左栏和全站一样用全称（阅读 A、完形填空、应用文写作），不再用 A篇、续写这类简称。
-  '74. Reading A-D 显示为 阅读 A–D；TOC 项左对齐且用全站统一的全称',
+  // Owner 2026-12-02：全站用全称（阅读 A、完形填空、应用文写作），只有 88 像素宽的左栏用简称（A篇、完形、应用文、读后续写、第一节）。
+  '74. 左栏 Reading A-D 显示为 A篇-D篇、其余用简称；悬停和读屏给全称；TOC 项左对齐',
   /\^\[A-D\]\$/.test(pageSrc) &&
-    pageSrc.includes('return `阅读 ${labeled}`') &&
-    pageSrc.includes('function railFullLabel(') &&
-    !pageSrc.includes('`${labeled}篇`') &&
+    pageSrc.includes('return `${readingLetter}篇`') &&
+    pageSrc.includes("应用文写作: '应用文'") &&
+    !pageSrc.includes("'续写'") &&
+    pageSrc.includes('title={fullTitle}') &&
     !/paper-browse-rail-group--letter/.test(pageSrc) &&
     !/\.paper-browse-rail-group--letter\s*\{[^}]*justify-content:\s*center/.test(pageCssSrc),
-  'missing 阅读 A–D / full-name label normalization or letter centering remains',
+  'missing A篇-D篇 / short rail labels with full-name tooltip, or letter centering remains',
 )
 assert(
   '75. directory 只显示部分名与无分数节名；current 是独立白 plate，hover 仍由不同色的 FluidHoverList 承担',
@@ -2127,7 +2128,8 @@ assert('canonical rail preserves fallback for absent and unknown slots',
   canonicalRailLabel({ visibleStructure: [] }, 'missing') === null &&
   canonicalRailLabel({ visibleStructure: [{ kind: 'group', groupId: 'x', slotId: 'future.slot' }] }, 'x') === null)
 assert('canonical rail labels take precedence over incomplete search cards',
-  pageSrc.includes('const displayTitle = canonicalTitle ?? railFullLabel(g.title, card)'))
+  pageSrc.includes('const fullTitle = canonicalTitle ?? railFullLabel(g.title, card)')
+    && pageSrc.includes('const displayTitle = railShortLabel(fullTitle)'))
 const lectureTitleSelection = pageSrc.match(/    let lectureTitle: string \| null = group\.title[\s\S]*?(?=    if \(group\.groupType === 'writing' && canonicalConsumption\))/)?.[0]
 const readingLabelFunction = pageSrc.match(/function readingLectureLabel\([\s\S]*?\n\}/)?.[0]
 const railGroupLabelFunction = pageSrc.match(/function railGroupLabel\([\s\S]*?\n\}/)?.[0]

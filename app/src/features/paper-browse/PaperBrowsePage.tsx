@@ -686,6 +686,22 @@ function paperBrowseDisplayTitle(
 
 // 左栏、浮条用全称，和首页、草稿卷同一套（domain/groupDisplayName.ts，Owner 2026-12-02）。
 // 老卷没有题位代号时，从标题和题库卡片上认。
+// 左栏只有 88 像素宽，五个字的全称放不下（Owner 2026-12-02：「左栏不想加宽……还是不要全称」）。
+// 只有左栏用简称，部分名小标题已经说明是哪一部分；悬停和读屏仍给全称。
+const RAIL_SHORT_LABELS: Record<string, string> = {
+  听力第一节: '第一节',
+  听力第二节: '第二节',
+  完形填空: '完形',
+  语法填空: '语法',
+  应用文写作: '应用文',
+}
+
+function railShortLabel(fullTitle: string): string {
+  const readingLetter = /^阅读 ([A-D])$/.exec(fullTitle)?.[1]
+  if (readingLetter) return `${readingLetter}篇`
+  return RAIL_SHORT_LABELS[fullTitle] ?? fullTitle
+}
+
 function railFullLabel(title: string, card?: QuestionGroupCard): string {
   const input = card
     ? { groupType: card.groupType, title: card.title || title, passageTitle: card.passageTitle, section: card.section }
@@ -4392,11 +4408,12 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
                 // Use the same task name in both rail widths, with
                 // 「书面表达」 for the national-legacy application slot.
                 const canonicalTitle = canonicalRailLabel(canonicalConsumption, g.anchor)
-                const displayTitle = canonicalTitle ?? railFullLabel(g.title, card)
+                const fullTitle = canonicalTitle ?? railFullLabel(g.title, card)
+                const displayTitle = railShortLabel(fullTitle)
                 const inCurrentDraft = card?.draftPaperButtonState === 'in_current_draft'
                 const ariaLabel = inCurrentDraft
-                  ? `${displayTitle}，已在草稿卷`
-                  : displayTitle
+                  ? `${fullTitle}，已在草稿卷`
+                  : fullTitle
                 return (
                   <button
                     key={g.anchor}
@@ -4407,7 +4424,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
                     }`}
                     aria-current={isActive ? 'true' : undefined}
                     aria-label={ariaLabel}
-                    title={displayTitle}
+                    title={fullTitle}
                     onClick={() => scrollToAnchor(g.anchor)}
                   >
                     <span className="paper-browse-rail-group-label">
