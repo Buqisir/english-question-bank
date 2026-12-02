@@ -119,12 +119,15 @@ export const PAPER_FONT_UNAVAILABLE_TEXT = '试卷字体没有加载成功，请
 export const PAPER_FONT_LOAD_TIMEOUT_MS = 30_000
 
 // Route response for a render that failed the paper font check: a fixed
-// Chinese message, 503 and retryable. The English diagnostic stays in the
-// server log. Returns null for any other error.
+// Chinese message. A face that failed to load may load next time (503,
+// retryable). A paper face the HTML never declares fails the same way every
+// time (422, not retryable). The English diagnostic stays in the server log.
+// Returns null for any other error.
 export function paperFontUnavailableResponse(error) {
   if (error?.code !== PAPER_FONT_UNAVAILABLE) return null
   console.error(`[paper-fonts] ${PAPER_FONT_UNAVAILABLE}:`, error)
-  return { status: 503, body: { error: PAPER_FONT_UNAVAILABLE_TEXT, code: PAPER_FONT_UNAVAILABLE, retryable: true } }
+  const retryable = error.retryable !== false
+  return { status: retryable ? 503 : 422, body: { error: PAPER_FONT_UNAVAILABLE_TEXT, code: PAPER_FONT_UNAVAILABLE, retryable } }
 }
 
 // Fail closed before measuring, paginating or printing. With `load`, every
@@ -144,11 +147,11 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
       const results = await Promise.allSettled([...document.fonts].map(face => face.load()))
       await document.fonts.ready
       const index = results.findIndex(result => result.status === 'rejected')
-      if (index !== -1) return `Font face failed to load: ${describe([...document.fonts][index])} (${results[index].reason})`
+      if (index !== -1) return { retryable: true, message: `Font face failed to load: ${describe([...document.fonts][index])} (${results[index].reason})` }
     }
     const declared = [...document.fonts]
     const failed = declared.find(face => face.status === 'error')
-    if (failed) return `Font face failed to load: ${describe(failed)}`
+    if (failed) return { retryable: true, message: `Font face failed to load: ${describe(failed)}` }
     const families = new Set(faces.map(face => face.family))
     const usesPaperFamily = [document.documentElement, ...document.querySelectorAll('body, body *')].some(element =>
       getComputedStyle(element).fontFamily.split(',').some(name => families.has(unquote(name.trim()))))
@@ -156,9 +159,9 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
     for (const face of faces) {
       const matches = declared.filter(candidate => unquote(candidate.family) === face.family
         && candidate.style === face.style && weightOf(candidate.weight) === weightOf(face.weight))
-      if (!matches.length) return `Paper font face is not declared: ${face.family} ${face.style} ${face.weight}`
+      if (!matches.length) return { retryable: false, message: `Paper font face is not declared: ${face.family} ${face.style} ${face.weight}` }
       if (!matches.some(candidate => candidate.status === 'loaded')) {
-        return `Paper font face is not loaded: ${face.family} ${face.style} ${face.weight} (${matches.map(match => match.status).join(', ')})`
+        return { retryable: true, message: `Paper font face is not loaded: ${face.family} ${face.style} ${face.weight} (${matches.map(match => match.status).join(', ')})` }
       }
     }
     return null
@@ -176,7 +179,10 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
   } finally {
     clearTimeout(timer)
   }
-  if (failure) throw Object.assign(new Error(`Paper fonts unavailable: ${failure}`), { code: PAPER_FONT_UNAVAILABLE })
+  if (failure) {
+    throw Object.assign(new Error(`Paper fonts unavailable: ${failure.message}`),
+      { code: PAPER_FONT_UNAVAILABLE, retryable: failure.retryable })
+  }
 }
 
 // Load print HTML into a headless page with the paper fonts served by URL,

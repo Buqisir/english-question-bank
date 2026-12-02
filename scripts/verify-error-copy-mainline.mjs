@@ -185,6 +185,7 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
     ['503 RENDERER_DISCONNECTED', 503, { error: '排版服务刚断开了，稍后再试', code: 'RENDERER_DISCONNECTED', retryable: true }, 'temporary', true, '排版服务刚断开了，稍后再试'],
     ['503 DATABASE_BUSY (draftPaperRoutes)', 503, { error: '数据库正忙，稍后重试', code: 'DATABASE_BUSY', retryable: true }, 'temporary', true, '系统正忙，稍后再试'],
     ['503 PAPER_FONT_UNAVAILABLE (paper-fonts.mjs)', 503, { error: '试卷字体没有加载成功，请稍后再试或联系维护者', code: 'PAPER_FONT_UNAVAILABLE', retryable: true }, 'temporary', true, '试卷字体没有加载成功，请稍后再试或联系维护者'],
+    ['422 PAPER_FONT_UNAVAILABLE undeclared face', 422, { error: '试卷字体没有加载成功，请稍后再试或联系维护者', code: 'PAPER_FONT_UNAVAILABLE', retryable: false }, 'rejected', false, '试卷字体没有加载成功，请稍后再试或联系维护者'],
     ['400 English (groupId is required)', 400, { error: 'groupId is required' }, 'rejected', false, '这一步做不了'],
     ['400 Chinese print-ready reason', 400, { error: '存在空选项' }, 'rejected', false, '存在空选项'],
     ['400 listening pair', 400, { error: '大字完整版需要完整的两个听力题组' }, 'rejected', false, '大字完整版需要完整的两个听力题组'],

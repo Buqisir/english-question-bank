@@ -1,6 +1,6 @@
 import { defineRoute } from '../router/index.mjs'
 import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
-import { PAPER_FONT_UNAVAILABLE, PAPER_FONT_UNAVAILABLE_TEXT } from '../paper-fonts.mjs'
+import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 
 // draft-paper-v2: drafts no longer take a PDF edition, a page-count check or a
 // layout. An old open tab still sends them; say so instead of guessing.
@@ -63,6 +63,12 @@ function sendDraftMutationError(response, context, error) {
 }
 
 function sendTransientDraftError(response, context, error) {
+  // 试卷字体检查没过（paper-fonts.mjs）：固定中文；加载失败可重试，HTML 没声明字体则不可重试。
+  const font = paperFontUnavailableResponse(error)
+  if (font) {
+    context.sendJson(response, font.status, font.body)
+    return true
+  }
   const transient = transientDraftErrorCode(error, routeError(error))
   if (!transient) return false
   // 回给老师的是固定中文，原话在这里记一笔，免得自家代码提前关页面这类真 bug 被「稍后再试」盖住。
@@ -79,12 +85,9 @@ const TRANSIENT_DRAFT_ERROR_TEXT = {
   RENDER_TIMEOUT: '排版超时了，稍后再试',
   RENDERER_DISCONNECTED: '排版服务刚断开了，稍后再试',
   DATABASE_BUSY: '数据库正忙，稍后重试',
-  [PAPER_FONT_UNAVAILABLE]: PAPER_FONT_UNAVAILABLE_TEXT,
 }
 
 function transientDraftErrorCode(error, message) {
-  // 试卷字体没加载成功（paper-fonts.mjs 的字体检查）：不退回系统字体，告诉老师稍后再试。
-  if (error?.code === PAPER_FONT_UNAVAILABLE) return PAPER_FONT_UNAVAILABLE
   if (error?.code === 'RENDER_TIMEOUT' || error?.name === 'TimeoutError') return 'RENDER_TIMEOUT'
   if (/Target page, context or browser has been closed|Browser has been closed|browser has disconnected|Target closed/i.test(message)) {
     return 'RENDERER_DISCONNECTED'

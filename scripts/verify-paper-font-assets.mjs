@@ -135,21 +135,21 @@ try {
   const rendererCss = withRendererPaperFonts(printHtml)
   const brokenUrl = `${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/source-han-serif/SourceHanSerifCN-Bold.otf`
   assert.ok(rendererCss.includes(brokenUrl))
-  const failsClosed = async (html, pattern) => {
+  const failsClosed = async (html, pattern, retryable) => {
     let inspected = false
     await assert.rejects(renderPaginatedPaper(html, { inspect: () => { inspected = true } }),
-      error => error.code === 'PAPER_FONT_UNAVAILABLE' && pattern.test(error.message))
+      error => error.code === 'PAPER_FONT_UNAVAILABLE' && pattern.test(error.message) && error.retryable === retryable)
     assert.equal(inspected, false)
   }
   await failsClosed(rendererCss.replace(brokenUrl, `${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/source-han-serif/missing.otf`),
-    /EQB Source Han Serif normal 700/)
+    /EQB Source Han Serif normal 700/, true)
   console.log('PASS: a broken paper font URL fails the render before inspection/PDF output')
 
   // A paper family with no declared faces, or one face missing, must not fall
   // back to an installed font silently.
-  await failsClosed(`<!doctype html><html><head><meta charset="utf-8"></head>${paperBody}</html>`, /not declared/)
+  await failsClosed(`<!doctype html><html><head><meta charset="utf-8"></head>${paperBody}</html>`, /not declared/, false)
   await failsClosed(printHtml.replace(embeddedPaperFontCss(), embeddedPaperFontCss().split('\n').slice(0, 5).join('\n')),
-    /not declared: EQB Source Han Serif normal 700/)
+    /not declared: EQB Source Han Serif normal 700/, false)
   console.log('PASS: an undeclared or missing paper face fails the render instead of using a system font')
 
   // Paper faces that disappear after pagination must not reach page.pdf().

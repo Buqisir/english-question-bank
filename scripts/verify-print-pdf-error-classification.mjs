@@ -443,20 +443,28 @@ for (const [label, thrower, expectedCode] of [
 // paper-fonts.mjs throws PAPER_FONT_UNAVAILABLE with an English diagnostic.
 // Every route that renders paper must answer with the fixed Chinese text, the
 // code and retryable:true, never the English diagnostic.
+// A face that failed to load may load next time: 503 and retryable. A paper
+// face the HTML never declares fails every time: 422 and not retryable.
 const fontThrower = () => {
   throw Object.assign(new Error('Paper fonts unavailable: Font face failed to load: EQB Source Han Serif normal 700'),
-    { code: 'PAPER_FONT_UNAVAILABLE' })
+    { code: 'PAPER_FONT_UNAVAILABLE', retryable: true })
+}
+const undeclaredFontThrower = () => {
+  throw Object.assign(new Error('Paper fonts unavailable: Paper font face is not declared: EQB Source Han Serif normal 700'),
+    { code: 'PAPER_FONT_UNAVAILABLE', retryable: false })
 }
 const realConsoleError = console.error
 console.error = () => {}
-const isFontResponse = (result) => {
+const isFontResponse = (result, { status = 503, retryable = true } = {}) => {
   const body = decodeBody(result)
-  return result.statusCode === 503 && body?.code === 'PAPER_FONT_UNAVAILABLE' && body?.retryable === true
+  return result.statusCode === status && body?.code === 'PAPER_FONT_UNAVAILABLE' && body?.retryable === retryable
     && body?.error === PAPER_FONT_UNAVAILABLE_TEXT
 }
 const fontResults = []
+const undeclaredFontResults = []
 for (const [lane, run] of [['draft print-pdf', runPrintPdf], ['draft pagination', runPagination]]) {
   fontResults.push([lane, await run(fontThrower)])
+  undeclaredFontResults.push([lane, await run(undeclaredFontThrower)])
 }
 const exportRoutes = createExportRoutes({ sendPdf() {} })
 const exportContext = {
@@ -473,6 +481,14 @@ for (const [lane, method, pathname] of [
   const url = new URL(`http://localhost${pathname}?edition=largeComplete`)
   await route.handle({ request: { method }, response, url, match: pathname.match(route.pattern), context: exportContext })
   fontResults.push([lane, response])
+}
+{
+  const route = findRoute(exportRoutes, 'POST', '/api/exports/print-pdf')
+  const response = { ...createResponse(), setHeader() {} }
+  await route.handle({ request: { method: 'POST' }, response, url: new URL('http://localhost/api/exports/print-pdf'),
+    match: '/api/exports/print-pdf'.match(route.pattern),
+    context: { ...exportContext, draftPaperStore: { getAssemblyPaperProduct: undeclaredFontThrower } } })
+  undeclaredFontResults.push(['export print-pdf', response])
 }
 {
   const pathname = '/api/my-space/artifacts'
@@ -502,6 +518,10 @@ console.error = realConsoleError
 for (const [lane, result] of fontResults) {
   assert(`P. ${lane}: PAPER_FONT_UNAVAILABLE -> 503 retryable with the fixed Chinese text`, isFontResponse(result),
     `status=${result.statusCode} body=${result.body}`)
+}
+for (const [lane, result] of undeclaredFontResults) {
+  assert(`P. ${lane}: undeclared paper face -> 422 not retryable with the fixed Chinese text`,
+    isFontResponse(result, { status: 422, retryable: false }), `status=${result.statusCode} body=${result.body}`)
 }
 
 if (failed > 0) {
