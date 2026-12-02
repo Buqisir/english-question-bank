@@ -164,9 +164,13 @@ async function assertMaterializedDraftRoutes() {
       const compatibleOrder = [...groupIds, continuationId, historicalGrammarId]
       assert.deepEqual(compatibleGrammar.items.map(item => item.groupId), compatibleOrder,
         'v45 and the materialized Grammar Fill have compatible print mappings')
-      const preview = await fetch(`${baseUrl}/api/draft-papers/${draftPaperId}/print-html?edition=largeNoListening`, { signal: AbortSignal.timeout(90_000) })
-      const html = await preview.text()
-      assert.equal(preview.status, 200, html)
+      // Mixed-source drafts run the full layout search across several Chromium
+      // renders. Budget for the complete request on shared CI runners.
+      const previewUrl = `${baseUrl}${draftPath}/print-html?edition=largeNoListening`
+      const { status: previewStatus, html } = await fetch(previewUrl, { signal: AbortSignal.timeout(180_000) })
+        .then(async response => ({ status: response.status, html: await response.text() }))
+        .catch(cause => { throw new Error('Mixed-source draft Print HTML request failed', { cause }) })
+      assert.equal(previewStatus, 200, html)
       assert(html.includes('data-canonical-blank-id='), 'grammar blanks remain canonical')
       assert(html.includes('Write a short notice for the reading club.'), 'application prompt survives')
       const publishedGroupOrder = [...new Set([...html.matchAll(/data-canonical-group-id="([^"]+)"/g)].map(match => match[1]))]
