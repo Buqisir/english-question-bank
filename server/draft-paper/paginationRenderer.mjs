@@ -55,6 +55,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { abcdLayoutRules } from '../../shared/paper-canonical/abcdLayout.mjs'
 import { withChromiumPage } from './chromiumPool.mjs'
+import { assertPaperFontsLoaded, routePaperFonts, withEmbeddedPaperFonts, withRendererPaperFonts } from '../paper-fonts.mjs'
 import { milliseconds } from './paginationTiming.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -111,7 +112,10 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
   const polyfillPath = resolvePagedjsPolyfillPath()
 
   return withChromiumPage(async (page) => {
-    await page.setContent(printHtml, { waitUntil: 'load' })
+    // Paper fonts load by URL from verified in-memory bytes, not as ~32 MB of
+    // base64 per render. The returned HTML gets the embedded data back.
+    await routePaperFonts(page)
+    await page.setContent(withRendererPaperFonts(printHtml), { waitUntil: 'load' })
     // Source-reference PNGs are answer-only frozen content. A load event alone
     // also fires for failed images: require decode and natural dimensions before
     // pagination/PDF, without changing the student renderer's image registry.
@@ -140,12 +144,9 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
       }
     })
 
-    // FontFaceSet.ready alone resolves even when a face failed. Explicitly
-    // load every declared face and reject before measuring page boundaries.
-    await page.evaluate(async () => {
-      await Promise.all([...document.fonts].map(face => face.load()))
-      await document.fonts.ready
-    })
+    // Explicitly load every declared face and reject before measuring page
+    // boundaries, including a paper family Chromium would silently replace.
+    await assertPaperFontsLoaded(page)
 
     // New student products change body size, so source column hints must be
     // remeasured with the loaded fonts. Historical rendering stays untouched.
@@ -387,7 +388,7 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
     // see module header for why an un-stripped replay double-paginates.
     if (!generatePdf) return { pageCount, inspection }
     const rawHtml = await page.content()
-    const paginatedHtml = stripScriptTags(rawHtml)
+    const paginatedHtml = withEmbeddedPaperFonts(stripScriptTags(rawHtml))
 
     // Sanity check: paged.js's own reported page count should match the
     // number of .pagedjs_page containers actually present in the serialized
@@ -427,6 +428,7 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
     // Step 6: page.pdf() from THIS SAME page — the locked contract this
     // whole module exists to enforce. Do not extract this into a separate
     // function that could be called against an unpaginated page.
+    await assertPaperFontsLoaded(page, { load: false })
     const pdfStarted = performance.now()
     let pdfBytes
     try {

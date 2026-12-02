@@ -2,15 +2,148 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { paperFontFaces } from '../shared/papersurface/paperFonts.mjs'
 
-let css
-// Standalone print HTML cannot depend on a website origin or installed fonts.
-export function embeddedPaperFontCss() {
-  css ??= paperFontFaces.map(({ family, style, weight, path, sha256 }) => {
+// Headless Chromium fetches the paper faces from this fixed origin. Nothing
+// resolves it: paper-font routes answer every request to it from the verified
+// bytes below, and a path outside the six faces gets a 404.
+export const PAPER_FONT_RENDER_ORIGIN = 'https://paper-fonts.eqb.invalid'
+const FONT_PATH_PREFIX = '/fonts/paper/'
+
+let fontBytes
+// Read each face once and check its sha256 before any consumer can use it.
+function paperFontBytes() {
+  fontBytes ??= new Map(paperFontFaces.map(({ path, sha256 }) => {
     const bytes = readFileSync(new URL(`../app/public/fonts/paper/${path}`, import.meta.url))
     if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
       throw new Error(`Paper font integrity mismatch: ${path}`)
     }
-    return `@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; src: url("data:font/otf;base64,${bytes.toString('base64')}") format('opentype'); }`
-  }).join('\n')
-  return css
+    return [path, bytes]
+  }))
+  return fontBytes
+}
+
+const fontFaceRule = ({ family, style, weight }, source) =>
+  `@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; src: url("${source}") format('opentype'); }`
+const paperFontFaceCss = source => paperFontFaces.map(face => fontFaceRule(face, source(face.path))).join('\n')
+
+let embedded
+// One copy of the base64 data: each face's data URI is a slice of the CSS.
+function embeddedFonts() {
+  if (!embedded) {
+    const bytes = paperFontBytes()
+    const parts = []
+    const offsets = []
+    let length = 0
+    for (const [index, face] of paperFontFaces.entries()) {
+      const uri = `data:font/otf;base64,${bytes.get(face.path).toString('base64')}`
+      const [before, after] = fontFaceRule(face, '\0').split('\0')
+      const separator = index ? '\n' : ''
+      parts.push(separator, before, uri, after)
+      offsets.push([face.path, length + separator.length + before.length, uri.length])
+      length += separator.length + before.length + uri.length + after.length
+    }
+    const css = parts.join('')
+    embedded = { css, dataUris: new Map(offsets.map(([path, start, size]) => [path, css.slice(start, start + size)])) }
+  }
+  return embedded
+}
+
+// Standalone print HTML cannot depend on a website origin or installed fonts.
+export function embeddedPaperFontCss() {
+  return embeddedFonts().css
+}
+
+// For HTML shown inside the website only: the same OTF files, same origin.
+export function sameOriginPaperFontCss() {
+  return paperFontFaceCss(path => `${FONT_PATH_PREFIX}${path}`)
+}
+
+// Replace every embedded paper font block with the given font CSS in one
+// pass. HTML without the embedded block is returned unchanged.
+export function replaceEmbeddedPaperFontCss(html, replacement) {
+  const { css } = embeddedFonts()
+  let at = html.indexOf(css)
+  if (at === -1) return html
+  let result = ''
+  let from = 0
+  while (at !== -1) {
+    result += html.slice(from, at) + replacement
+    from = at + css.length
+    at = html.indexOf(css, from)
+  }
+  return result + html.slice(from)
+}
+
+// Before headless Chromium loads print HTML: fetch fonts by URL instead of
+// parsing ~32 MB of base64 per render. Pair with routePaperFonts(page).
+export function withRendererPaperFonts(html) {
+  return replaceEmbeddedPaperFontCss(html, paperFontFaceCss(path => `${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}${path}`))
+}
+
+const renderOriginReference = new RegExp(`${PAPER_FONT_RENDER_ORIGIN.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}[^"'\\s)]*`, 'g')
+
+// After serializing a rendered page: put the embedded data back, URL by URL
+// (Paged.js may have rewritten a style block it processed), so returned HTML
+// stays standalone. Any other reference to the render origin would break
+// every consumer, so it throws.
+export function withEmbeddedPaperFonts(html) {
+  const { dataUris } = embeddedFonts()
+  return html.replace(renderOriginReference, url => {
+    const path = url.slice(PAPER_FONT_RENDER_ORIGIN.length + FONT_PATH_PREFIX.length)
+    const uri = url.startsWith(`${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}`) && dataUris.get(path)
+    if (!uri) throw new Error(`Rendered HTML references an unknown paper font render URL: ${url}`)
+    return uri
+  })
+}
+
+// Serve the render origin to one Playwright page from verified in-memory bytes.
+export async function routePaperFonts(page) {
+  const bytes = paperFontBytes()
+  await page.route(url => url.origin === PAPER_FONT_RENDER_ORIGIN, async route => {
+    const { pathname } = new URL(route.request().url())
+    const body = pathname.startsWith(FONT_PATH_PREFIX) ? bytes.get(pathname.slice(FONT_PATH_PREFIX.length)) : undefined
+    try {
+      await route.fulfill(body
+        ? { status: 200, body, headers: { 'content-type': 'font/otf', 'access-control-allow-origin': '*' } }
+        : { status: 404, body: '', headers: { 'access-control-allow-origin': '*' } })
+    } catch {
+      // The page may already be closing. Otherwise abort so the face fails
+      // to load (and the render with it) instead of waiting forever.
+      await route.abort().catch(() => {})
+    }
+  })
+}
+
+// Fail closed before measuring, paginating or printing. With `load`, every
+// declared face is loaded and none may fail. When the document uses a paper
+// family, all six paper faces must be declared and loaded: Chromium would
+// otherwise fall back to a system font without any error. FontFaceSet.ready
+// alone resolves even when a face failed.
+export async function assertPaperFontsLoaded(page, { load = true } = {}) {
+  const failure = await page.evaluate(async ({ faces, load }) => {
+    const unquote = value => value.replace(/^["']|["']$/g, '')
+    const describe = face => `${unquote(face.family)} ${face.style} ${face.weight}`
+    if (load) {
+      const results = await Promise.allSettled([...document.fonts].map(face => face.load()))
+      await document.fonts.ready
+      const index = results.findIndex(result => result.status === 'rejected')
+      if (index !== -1) return `Font face failed to load: ${describe([...document.fonts][index])} (${results[index].reason})`
+    }
+    const declared = [...document.fonts]
+    const failed = declared.find(face => face.status === 'error')
+    if (failed) return `Font face failed to load: ${describe(failed)}`
+    const families = new Set(faces.map(face => face.family))
+    const usesPaperFamily = [document.documentElement, ...document.querySelectorAll('body, body *')].some(element =>
+      getComputedStyle(element).fontFamily.split(',').some(name => families.has(unquote(name.trim()))))
+    if (!usesPaperFamily) return null
+    for (const face of faces) {
+      const matches = declared.filter(candidate => unquote(candidate.family) === face.family
+        && candidate.style === face.style && candidate.weight === face.weight)
+      if (!matches.length) return `Paper font face is not declared: ${face.family} ${face.style} ${face.weight}`
+      if (!matches.some(candidate => candidate.status === 'loaded')) {
+        return `Paper font face is not loaded: ${face.family} ${face.style} ${face.weight} (${matches.map(match => match.status).join(', ')})`
+      }
+    }
+    return null
+  }, { faces: paperFontFaces.map(({ family, style, weight }) => ({ family, style, weight })), load })
+  if (failure) throw Object.assign(new Error(`Paper fonts unavailable: ${failure}`), { code: 'PAPER_FONT_UNAVAILABLE' })
 }

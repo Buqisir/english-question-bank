@@ -54,8 +54,11 @@ needs new provenance, checksums and rendered verification.
 `fonts.css` provides relative same-origin URLs without `local()` lookup.
 The live renderer uses `shared/papersurface/paperFonts.mjs` (font policy v1):
 Screen verifies the downloaded bytes before mounting paper content; standalone
-Print HTML embeds the same checked bytes; PDF waits for all declared faces
-before pagination. Tests inspect actual glyph providers, not only CSS names.
+Print HTML embeds the same checked bytes. The server's headless renderer loads
+the faces by URL from a fixed render origin that it answers from the same
+checked bytes, hands back the embedded form, and fails the render before
+pagination or PDF if a paper face is undeclared or did not load.
+Tests inspect actual glyph providers, not only CSS names.
 The font-only style block bypasses Paged.js CSS transformation, not browser
 font loading (the full bundle exceeds CSS-tree's 24-bit source-offset limit).
 

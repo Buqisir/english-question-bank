@@ -9,6 +9,7 @@ import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { sealedSearchSidecarGenerationInput } from '../search/searchSidecars.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
+import { assertPaperFontsLoaded, routePaperFonts, withRendererPaperFonts } from '../paper-fonts.mjs'
 import { buildCompanionAnalysisHtml } from '../exports/companionAnalysisRenderer.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
@@ -1401,8 +1402,9 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     }
     const html = reviewPrintHtml(projection, version, buildPrintHtml)
     const pdf = await withChromiumPage(async (page) => {
-      await page.setContent(html, { waitUntil: 'load' })
-      await page.evaluate(() => document.fonts.ready)
+      await routePaperFonts(page)
+      await page.setContent(withRendererPaperFonts(html), { waitUntil: 'load' })
+      await assertPaperFontsLoaded(page)
       return page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })
     })
     sendBinary(response, pdf, 'application/pdf', `${projection.paperId}-${version}.pdf`)
