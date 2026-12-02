@@ -99,6 +99,112 @@ try {
   await page.locator('.draft-success').filter({ hasText: '共 2 页' }).waitFor()
   assert.match(await page.locator('.draft-success').textContent(), /答案\.pdf，共 2 页/)
   console.log('PASS draft export route → client: 学生卷 / 答案 only, page count reported (fixture-controlled download)')
+  await page.close()
+
+  // Export completions belong to the export that started them: a same-draft edit during the export keeps
+  // its result (the file was made; an error must not be swallowed), a draft switch drops it.
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  const mk = (id, title) => ({ ...draft, id, title, printForm: 'a4',
+    items: [{ ...draft.items[0], id: `item-${id}` }] })
+  async function openRig({ pdf }) {
+    const rig = { drafts: { qa: mk('qa', '卷甲'), qb: mk('qb', '卷乙') }, pdfCalls: [] }
+    const rigPage = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+    rigPage.on('pageerror', (error) => console.error(error.message))
+    await rigPage.route('**/api/**', async (request) => {
+      const url = request.request().url()
+      const id = (url.match(/draft-papers\/(q[ab])/) || [])[1]
+      if (url.includes('/print-pdf')) {
+        rig.pdfCalls.push(id)
+        const mode = pdf[id]
+        await sleep(mode.delay)
+        if (mode.fail) return request.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"boom"}' })
+        return request.fulfill({ contentType: 'application/pdf', body: Buffer.from('%PDF-fixture'),
+          headers: { 'x-paper-page-count': String(mode.pages), 'x-file-name': encodeURIComponent(`${rig.drafts[id].title}-${mode.name}.pdf`) } })
+      }
+      if (request.request().method() === 'PATCH' && id) Object.assign(rig.drafts[id], request.request().postDataJSON())
+      const body = url.includes('/pagination') ? { paginatedHtml: '<html><body>测试预览</body></html>', pageCount: 1, pageBreakSuggestions: [] }
+        : /\/api\/draft-papers(\?|$)/.test(url) ? { draftPapers: Object.values(rig.drafts) } : { draftPaper: rig.drafts[id] || rig.drafts.qa }
+      return request.fulfill({ json: body })
+    })
+    await rigPage.route('**/__friendly_export_rig', (request) => request.fulfill({ contentType: 'text/html', body: `<!doctype html><html><body><div id="root"></div>
+      <script type="module" src="/@vite/client"></script>
+      <script type="module">
+        import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window);
+        window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>type=>type; window.__vite_plugin_react_preamble_installed__=true;
+        const {default:React}=await import('/node_modules/.vite/deps/react.js');
+        const {default:{createRoot}}=await import('/node_modules/.vite/deps/react-dom_client.js');
+        const {DraftPaperWorkbench}=await import('/src/features/draft-paper/DraftPaperWorkbench.tsx');
+        await import('/src/App.css');
+        const root=createRoot(document.getElementById('root'));
+        window.__show=(id)=>root.render(React.createElement(DraftPaperWorkbench,{draftPaperId:id,onBackToWorkbench:()=>{},shellNav:{user:{username:'QA'},onLogout:()=>{}},questionGroupById:new Map()}));
+        window.__show('qa');
+      </script></body></html>` }))
+    await rigPage.goto(`${origin}/__friendly_export_rig`)
+    await rigPage.getByRole('button', { name: '导出', exact: true }).waitFor()
+    await sleep(800)
+    rig.page = rigPage
+    rig.slot = () => rigPage.evaluate(() => document.querySelector('.draft-notice-slot')?.innerText?.trim().replace(/\s+/g, ' ') ?? '')
+    rig.title = () => rigPage.evaluate(() => document.querySelector('.topbar-page-title-editable, .topbar-page-title')?.textContent?.trim())
+    rig.choose = async (label) => {
+      await rigPage.getByRole('button', { name: '导出', exact: true }).click()
+      await rigPage.getByRole('menuitem', { name: label, exact: true }).click()
+    }
+    return rig
+  }
+
+  // (a) Same draft, A3 clicked while the export is running: the result still shows.
+  for (const [label, mode, expect] of [
+    ['下载答案', { delay: 1500, fail: true }, /答案/],
+    ['下载学生卷', { delay: 1500, fail: false, pages: 7, name: '学生卷' }, /已下载：卷甲-学生卷\.pdf，共 7 页/],
+  ]) {
+    const rig = await openRig({ pdf: { qa: mode } })
+    await rig.choose(label)
+    await rig.page.locator('.draft-notice-slot').filter({ hasText: '正在生成 PDF' }).waitFor()
+    await rig.page.getByRole('radio', { name: 'A3 对折' }).click()
+    await sleep(2500)
+    const notice = await rig.slot()
+    assert.match(notice, expect, `${label}: a same-draft edit during the export keeps its result (notice: ${notice})`)
+    if (mode.fail) assert.equal(await rig.page.getByRole('button', { name: '重试' }).count(), 1, `${label}: the error keeps 重试`)
+    await rig.page.getByRole('radio', { name: 'A4 散页' }).click()
+    await sleep(500)
+    assert.doesNotMatch(await rig.slot(), expect, `${label}: the shown result clears on the next content change`)
+    await rig.page.close()
+  }
+  console.log('PASS same-draft edit during export keeps the export result (success and error with 重试), then clears on the next change')
+
+  // (b) Draft switch while 卷甲 exports: 卷甲's late failure never reaches 卷乙, and 卷乙's own export finishes.
+  {
+    const rig = await openRig({ pdf: { qa: { delay: 2500, fail: true }, qb: { delay: 4500, fail: false, pages: 4, name: '答案' } } })
+    await rig.choose('下载学生卷')
+    await rig.page.locator('.draft-notice-slot').filter({ hasText: '正在生成 PDF' }).waitFor()
+    await rig.page.evaluate(() => window.__show('qb'))
+    await rig.page.waitForFunction(() => document.querySelector('.topbar-page-title-editable, .topbar-page-title')?.textContent?.includes('卷乙'))
+    await sleep(500)
+    await rig.choose('下载答案')
+    await sleep(2800)
+    assert.equal(await rig.title(), '卷乙')
+    assert.equal(await rig.page.getByRole('button', { name: '重试' }).count(), 0, `卷甲's failure must not show on 卷乙 (notice: ${await rig.slot()})`)
+    assert.match(await rig.slot(), /正在生成 PDF/, '卷乙 still shows its own export running')
+    await rig.page.locator('.draft-success').filter({ hasText: '共 4 页' }).waitFor({ timeout: 8000 })
+    assert.match(await rig.slot(), /已下载：卷乙-答案\.pdf，共 4 页/)
+    assert.deepEqual(rig.pdfCalls, ['qa', 'qb'], 'no print-pdf for 卷甲 after switching to 卷乙')
+    await rig.page.close()
+  }
+  console.log('PASS a draft switch drops the previous draft\'s export result; the new draft\'s export reports its own')
+
+  // Nit: after 重试 the notice unmounts; focus goes to 「导出」, not to <body>.
+  {
+    const rig = await openRig({ pdf: { qa: { delay: 50, fail: true } } })
+    await rig.choose('下载答案')
+    await rig.page.getByRole('button', { name: '重试' }).waitFor()
+    await rig.page.getByRole('button', { name: '重试' }).focus()
+    await rig.page.keyboard.press('Enter')
+    await sleep(100)
+    const focused = await rig.page.evaluate(() => document.activeElement?.textContent?.trim())
+    assert.equal(focused, '导出', 'focus moves to 导出 after 重试')
+    await rig.page.close()
+  }
+  console.log('PASS 重试 hands focus to 导出')
 } finally {
   await browser.close()
   await server.close()

@@ -212,13 +212,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [loadError, setLoadError] = useState<Failure | null>(null)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [saveError, setSaveError] = useState('')
-  const [exportStatusRaw, setExportStatus] = useState<'idle' | 'exporting' | 'exported' | 'error'>('idle')
-  // 导出结果属于哪一份内容（contentKey）：卷子一改，上一次的「已下载：…，共 N 页」和导出出错就清掉，
-  // 改回原样也不再出现。exportStatusKey 是发起导出时的内容，exportSeenKey 是上一次渲染看到的内容。
-  const [exportStatusKey, setExportStatusKey] = useState('')
+  const [exportStatus, setExportStatus] = useState<'idle' | 'exporting' | 'exported' | 'error'>('idle')
+  // 每次导出一个编号；换卷子或又发起一次导出，编号就变，旧的那次回来时不再动提示行。
+  const exportRequestIdRef = useRef(0)
+  // 上一次渲染看到的内容（contentKey）：已经显示着的「已下载：…，共 N 页」和导出出错，卷子一改就清掉。
   const [exportSeenKey, setExportSeenKey] = useState('')
+  // 「重试」总是用最新一次渲染的 exportPdf（卷子在出错前改过也一样）。
+  const exportPdfRef = useRef<(product: DraftPaperProduct, mode?: FileSaveMode) => Promise<void>>(async () => {})
   // 生成 PDF 超过 10 秒还没好：那一行多说一句（DESIGN.md §5 Waiting「要等好几秒的事」，2026-11-15 第二轮只做这一处）。
-  const exportSlow = useSlowWait(exportStatusRaw === 'exporting')
+  const exportSlow = useSlowWait(exportStatus === 'exporting')
   const [exportError, setExportError] = useState<Failure | null>(null)
   const [exportSuccessMessage, setExportSuccessMessage] = useState('')
   const [spaceDialogOpen, setSpaceDialogOpen] = useState(false)
@@ -376,7 +378,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setSwapSeedItemId(null)
     setSwapRequest(null)
     setPageBreakSuggestions([])
-    // 上一份卷子的「已下载：…，共 N 页」不能留在换过来的卷子上。
+    // 上一份卷子的「已下载：…，共 N 页」不能留在换过来的卷子上；它还在导出的那次回来时也丢掉。
+    exportRequestIdRef.current += 1
     setExportStatus('idle')
     setExportError(null)
     setExportSuccessMessage('')
@@ -525,17 +528,17 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const layoutSaveInFlight = layoutSavesPending > 0
   // 卷面和导出的学生卷是同一次排版（服务器按内容缓存）：同一份内容只发一次请求，导出前等它排完。
   const contentKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, draftPaper?.printForm])
-  // 内容一变，导出完的结果和出错就清掉（渲染时按上一次看到的内容调整 state，React 文档里「props 变了就调整
-  // state」的写法），改回原样也不再出现。正在导出的留着；导出完时内容已经变了的结果也不显示。
+  // 内容一变，已经显示着的导出结果和出错就清掉（渲染时按上一次看到的内容调整 state，React 文档里「props 变了就
+  // 调整 state」的写法），改回原样也不再出现。正在导出的不清：同一份卷子导出时改了卷子，导出回来照常说
+  // 存下的文件或出错（文件是按发起时的卷子生成的，出错也不能吞掉）。
   if (exportSeenKey !== contentKey) {
     setExportSeenKey(contentKey)
-    if (exportStatusRaw !== 'exporting' && exportStatusRaw !== 'idle') {
+    if (exportStatus === 'exported' || exportStatus === 'error') {
       setExportStatus('idle')
       setExportError(null)
       setExportSuccessMessage('')
     }
   }
-  const exportStatus = exportStatusRaw === 'exporting' || exportStatusKey === contentKey ? exportStatusRaw : 'idle'
   function requestPagination() {
     const key = contentKey
     let request = paginationRequests.current.get(key)
@@ -1459,31 +1462,48 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   // 草稿卷只导出两样（draft-paper-v2 spec 第 2 节）：学生卷（和卷面同一次排版）和答案。
   async function exportPdf(product: DraftPaperProduct, mode: FileSaveMode = 'download') {
-    if (!draftPaper || draftPaper.items.length === 0) return
+    if (!draftPaper || draftPaper.items.length === 0 || !isCurrentDraft()) return
+    // 回来时编号或卷子变了（又导出了一次、换了卷子）就不动提示行；同一份卷子改过内容照常显示。
+    const requestId = (exportRequestIdRef.current += 1)
+    const generation = draftGenerationRef.current
+    const stale = () => requestId !== exportRequestIdRef.current || generation !== draftGenerationRef.current
     setExportStatus('idle')
     setExportError(null)
     setExportSuccessMessage('')
-    setExportStatusKey(contentKey)
     try {
       const target = await prepareFileSaveTarget({
         mode,
         suggestedName: `${draftPaper.title || '英语草稿卷'}-${DRAFT_PAPER_PRODUCTS[product]}.pdf`,
         mimeType: 'application/pdf',
       })
-      if (!target) return
+      if (!target || stale()) return
       setExportStatus('exporting')
       // 学生卷：等卷面那一次排版排完，导出直接用它，不再排第二次。
       if (product === 'student') await requestPagination()
+      if (stale()) return
       const { fileName, pageCount: exportedPages } = await downloadDraftPaperPdf(draftPaper.id, product, target)
+      if (stale()) return
       setExportStatus('exported')
       // 导出时只告诉老师一共几页。
       const pagesText = exportedPages > 0 ? `，共 ${exportedPages} 页` : ''
       setExportSuccessMessage(`${target.kind === 'download' ? '已下载' : '已保存'}：${fileName}${pagesText}`)
     } catch (error) {
+      if (stale()) return
       setExportStatus('error')
       const name = DRAFT_PAPER_PRODUCTS[product]
-      setExportError(withRetry(failure(mode === 'save-as' ? `另存为${name}` : `导出${name}`, error, '草稿卷没动'), () => void exportPdf(product, mode)))
+      setExportError(withRetry(failure(mode === 'save-as' ? `另存为${name}` : `导出${name}`, error, '草稿卷没动'), () => {
+        // 「重试」那一行点完就没了：焦点交给「导出」，不掉到页面最上面。
+        focusExportTrigger()
+        void exportPdfRef.current(product, mode)
+      }))
     }
+  }
+  useEffect(() => { exportPdfRef.current = exportPdf })
+
+  function focusExportTrigger() {
+    const triggers = document.querySelectorAll<HTMLButtonElement>('button[aria-haspopup]')
+    const trigger = [...triggers].find((button) => button.textContent?.trim() === '导出' && button.offsetParent !== null)
+    trigger?.focus()
   }
 
   async function openSpaceDialog(product: DraftPaperProduct) {
