@@ -53,6 +53,7 @@ import { Button } from '../shared-ui/Button.tsx'
 import { Row } from '../shared-ui/Row.tsx'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
+import { sortByPaperOrder } from '../domain/groupDisplayName.ts'
 
 function buildSourceTypeLabel(paper: PaperResult): string {
   if (!paper.sourceType) return ''
@@ -135,7 +136,7 @@ type GroupBucket = {
 }
 
 /**
- * Groups stay in their original (search-hit / feed) order; a new bucket
+ * Groups arrive already in paper order (see sortByPaperOrder); a new bucket
  * starts only when the parsed section label changes from the previous row,
  * so consecutive header-less rows collapse into one flat, header-less
  * bucket instead of one bucket per row.
@@ -213,7 +214,8 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
   const sourceTypeLabel = buildSourceTypeLabel(paper)
   const collected = recentAddition ? collectionDate(paper.importedAt) : null
   const topicChips = buildTopicChips(paper)
-  const groupBuckets = bucketGroupsBySection(paper.groups)
+  // 卷内题组一律按卷面顺序排（Owner 2026-12-02：「顺序要一样」），搜索命中只靠深浅区分，不再决定先后。
+  const groupBuckets = bucketGroupsBySection(sortByPaperOrder(paper.groups, (item) => item.group))
 
   // 行头是共用构件 shared-ui/Row（2026-11-15）：整行目标是一个真 <button>（就地展开 / 收起题组，不是去别的页），
   // 盖满行头；「看整卷」是它的兄弟，画在它上面，点它不会展开。原来 article 上的整行 onClick 和「点的是不是键」判断删了。

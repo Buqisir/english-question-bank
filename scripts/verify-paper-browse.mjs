@@ -1976,13 +1976,15 @@ assert(
   'reopening can scroll to old evidence or leave a connector at its pre-slide coordinates',
 )
 assert(
-  '74. Reading A-D 显示为 A篇-D篇；TOC 项左对齐且保留真实写作短名',
+  // Owner 2026-12-02 改：左栏和全站一样用全称（阅读 A、完形填空、应用文写作），不再用 A篇、续写这类简称。
+  '74. Reading A-D 显示为 阅读 A–D；TOC 项左对齐且用全站统一的全称',
   /\^\[A-D\]\$/.test(pageSrc) &&
-    pageSrc.includes('`${labeled}篇`') &&
-    pageSrc.includes("return /读后续写|续写/.test(card.section) ? '续写' : '应用文'") &&
+    pageSrc.includes('return `阅读 ${labeled}`') &&
+    pageSrc.includes('function railFullLabel(') &&
+    !pageSrc.includes('`${labeled}篇`') &&
     !/paper-browse-rail-group--letter/.test(pageSrc) &&
     !/\.paper-browse-rail-group--letter\s*\{[^}]*justify-content:\s*center/.test(pageCssSrc),
-  'missing A篇-D篇/writing label normalization or letter centering remains',
+  'missing 阅读 A–D / full-name label normalization or letter centering remains',
 )
 assert(
   '75. directory 只显示部分名与无分数节名；current 是独立白 plate，hover 仍由不同色的 FluidHoverList 承担',
@@ -2109,10 +2111,10 @@ assert(
 const railLabelFunction = pageSrc.match(/function canonicalRailLabel\([\s\S]*?\n\}/)?.[0]
 const canonicalRailLabel = new Function(`${stripTypeScriptTypes(railLabelFunction)}; return canonicalRailLabel`)()
 for (const [slotId, expected] of [
-  ['reading.a', 'A篇'], ['reading.b', 'B篇'], ['reading.c', 'C篇'], ['reading.d', 'D篇'],
-  ['reading.seven-choices', '七选五'], ['language.cloze', '完形'], ['language.grammar-fill', '语法'],
-  ['writing.application', '应用文'], ['writing.continuation', '续写'],
-  ['listening.short-dialogue', '第一节'], ['listening.long-form', '第二节'],
+  ['reading.a', '阅读 A'], ['reading.b', '阅读 B'], ['reading.c', '阅读 C'], ['reading.d', '阅读 D'],
+  ['reading.seven-choices', '七选五'], ['language.cloze', '完形填空'], ['language.grammar-fill', '语法填空'],
+  ['writing.application', '应用文写作'], ['writing.continuation', '读后续写'],
+  ['listening.short-dialogue', '听力第一节'], ['listening.long-form', '听力第二节'],
 ]) {
   assert(`canonical rail labels ${slotId} without search cards or title parsing`,
     canonicalRailLabel({ visibleStructure: [
@@ -2125,7 +2127,7 @@ assert('canonical rail preserves fallback for absent and unknown slots',
   canonicalRailLabel({ visibleStructure: [] }, 'missing') === null &&
   canonicalRailLabel({ visibleStructure: [{ kind: 'group', groupId: 'x', slotId: 'future.slot' }] }, 'x') === null)
 assert('canonical rail labels take precedence over incomplete search cards',
-  pageSrc.includes('const displayTitle = canonicalTitle ?? railLectureShortLabel(fullTitle, card)'))
+  pageSrc.includes('const displayTitle = canonicalTitle ?? railFullLabel(g.title, card)'))
 const lectureTitleSelection = pageSrc.match(/    let lectureTitle: string \| null = group\.title[\s\S]*?(?=    if \(group\.groupType === 'writing' && canonicalConsumption\))/)?.[0]
 const readingLabelFunction = pageSrc.match(/function readingLectureLabel\([\s\S]*?\n\}/)?.[0]
 const railGroupLabelFunction = pageSrc.match(/function railGroupLabel\([\s\S]*?\n\}/)?.[0]
@@ -2136,9 +2138,9 @@ const selectLectureTitle = new Function('group', 'canonicalConsumption', 'groupI
    ${stripTypeScriptTypes(lectureTitleSelection)}
    return lectureTitle`)
 for (const [groupType, title, slotId, expected] of [
-  ['reading', 'reading.a', 'reading.a', 'A篇'],
+  ['reading', 'reading.a', 'reading.a', '阅读 A'],
   ['sevenChoices', 'seven-choices', 'reading.seven-choices', '七选五'],
-  ['listening', 'listening.long-form', 'listening.long-form', '听力 第二节'],
+  ['listening', 'listening.long-form', 'listening.long-form', '听力第二节'],
   ['writing', '第一节（满分 15 分）', 'writing.application', '第一节（满分 15 分）'],
 ]) {
   assert(`lecture title uses canonical labels and preserves writing: ${groupType}`,

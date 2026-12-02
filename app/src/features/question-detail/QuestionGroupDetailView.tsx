@@ -40,6 +40,7 @@ import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import type { QuestionGroupCard, QuestionGroupDetail, ReadingParseQuestionGroupResult, TopicLabel } from '../../domain/questionBank'
 import { sourceTypeLabel } from '../../domain/questionBank'
 import { compactGroupMeta } from './detailHelpers'
+import { groupDisplayName, groupSlot } from '../../domain/groupDisplayName'
 import { buildPaperBrowseLectureHref } from '../../concierge/paperSurfaceHref'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
@@ -574,7 +575,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
             <span className="peek-meta-dot">·</span>
             {renderSourceKind(selectedDetail.sourceType)}
           </div>
-          <h3 className="peek-title">{selectedDetail.title}</h3>
+          <h3 className="peek-title">{groupSlot(selectedDetail) ? groupDisplayName(selectedDetail) : selectedDetail.title}</h3>
           {selectedDetail.summary && <p className="peek-summary">{selectedDetail.summary}</p>}
           {chips.length > 0 && (
             // 胶囊第二轮（2026-11-14）：题型分布、话题小签都是状态标记，换成 shared-ui/Chip（不可点、桌色底、次要灰字）。

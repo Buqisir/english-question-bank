@@ -469,8 +469,10 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
   assert('Group directory no longer renders per-group question counts',
     !groupCardSource.includes('group.questionCount') && !groupCardSource.includes('concierge-group-row-count'), '')
   assert('Reading labels use stored passage identity rather than result position',
-    passageTextSource.includes('[group.section, group.passageTitle, group.title]')
-      && passageTextSource.includes('`${match[1].toUpperCase()}篇`'), '')
+    // Owner 2026-12-02：叫法统一放进 domain/groupDisplayName.ts（阅读 A–D），仍只认题组自己存的篇位。
+    passageTextSource.includes('groupSlot(group)')
+      && readFileSync(new URL('../app/src/domain/groupDisplayName.ts', import.meta.url), 'utf8')
+        .includes('[input.slotId, input.section, input.title, input.passageTitle]'), '')
   // 走查第四节第 6 条（Owner 2026-11-14）：行上的加入键换成共用 DraftAddButton（紧凑档）。原来的「再点一下移出」
   // 开关（aria-pressed、「从草稿卷移出」）按那一条换成：加入后是「已加入」链接（打开草稿卷），这一次加的旁边带「撤回」。
   // 卡片把含服务端草稿状态的题组交给加入键。

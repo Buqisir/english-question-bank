@@ -2,36 +2,27 @@
  * Pure text helpers for passage rows (browse cards, home rows). Kept out of
  * the component files so React Fast Refresh sees component-only modules.
  */
-import { groupTypeLabel, type QuestionGroupCard } from '../domain/questionBank.ts'
+import { type QuestionGroupCard } from '../domain/questionBank.ts'
+import { groupDisplayName, groupSlot, groupSlotName } from '../domain/groupDisplayName.ts'
 
 function isDisplayTag(tag: string | undefined): tag is string {
   const value = (tag || '').trim()
   if (!value) return false
-  if (/^[a-z0-9]+(?:[-_][a-z0-9]+)+$/i.test(value)) return false
+  if (/^[a-z0-9]+(?:[-_.][a-z0-9]+)+$/i.test(value)) return false
   if (/^[\x21-\x7E]+$/.test(value) && value.length > 16) return false
   return !/(deepseek|steward|parse|eval|import|reading-parse|source-gap|gap-fill|导入草稿|管家规则|待审阅)/i.test(value)
 }
 
 export function compactPassageTitle(group: QuestionGroupCard): string {
-  if (group.groupType === 'reading') {
-    // Use the stored passage position, never the row's search-result order.
-    for (const label of [group.section, group.passageTitle, group.title]) {
-      const match = (label || '').match(/(?:Reading\s*|阅读(?:理解)?\s*)([A-G])(?:篇)?(?:$|[\s/：:])/i)
-        || (label || '').trim().match(/^([A-G])篇$/i)
-      if (match) return `${match[1].toUpperCase()}篇`
-    }
-  } else if (group.groupType !== 'other') {
-    // Asset cards may use the common writing type for both writing sections.
-    const writingSection = group.groupType === 'writing'
-      ? group.section.match(/(应用文写作|读后续写)$/)?.[1]
-      : null
-    return writingSection || groupTypeLabel[group.groupType]
-  }
+  // 统一叫法见 domain/groupDisplayName.ts（Owner 2026-12-02）：认得出卷面位置就用全站同一个名字。
+  const slot = groupSlot(group)
+  if (slot) return groupSlotName(slot)
+  if (group.groupType !== 'reading' && group.groupType !== 'other') return groupDisplayName(group)
   const passageTitle = (group.passageTitle || '').trim()
   if (passageTitle && isDisplayTag(passageTitle)) return passageTitle
   const title = (group.title || '').trim()
   if (title && isDisplayTag(title)) return title
-  return '篇章题组'
+  return group.groupType === 'reading' ? groupDisplayName(group) : '篇章题组'
 }
 
 export function compactSummary(group: QuestionGroupCard): string {

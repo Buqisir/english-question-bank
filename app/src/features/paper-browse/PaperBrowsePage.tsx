@@ -202,6 +202,7 @@ import type {
 import { isNarrativeContinuationWritingAnalysis } from '../../domain/paperAsset.ts'
 import type { ListeningAnalysisV1 } from '../../domain/listeningAnalysis.ts'
 import type { QuestionGroupCard } from '../../domain/questionBank'
+import { groupDisplayName, groupSlot, groupSlotName } from '../../domain/groupDisplayName'
 import type { LectureFocus, PaperSurfaceFocusIntent } from '../../../../shared/papersurface/types'
 import { writingPromptBlocksForDisplay } from '../../../../shared/paper-canonical/writingPresentation.mjs'
 import {
@@ -633,9 +634,14 @@ function railGroupLabel(title: string): string {
 
 function readingLectureLabel(title: string): string {
   const label = railGroupLabel(title)
-  return /^[A-D]$/.test(label) ? `阅读 ${label}` : title
+  if (/^[A-D]$/.test(label)) return `阅读 ${label}`
+  const slotLetter = /^reading\.([a-d])$/i.exec(title.trim())?.[1]
+  return slotLetter ? `阅读 ${slotLetter.toUpperCase()}` : title
 }
 
+// 左栏、讲评标题、浮条用全称，和首页、草稿卷同一套叫法（domain/groupDisplayName.ts；
+// Owner 2026-12-02：「统一好全部中文」，听力叫「听力第一节／第二节」，左栏也用全称）。
+// 这里自成一体、不调外部函数：校验脚本会把它单独取出来跑。
 function canonicalRailLabel(
   consumption: WholePaperConsumption | null,
   groupId: string,
@@ -645,20 +651,20 @@ function canonicalRailLabel(
   )
   if (node?.kind !== 'group') return null
   const labels: Record<string, string> = {
-    'listening.short-dialogue': '第一节',
-    'listening.long-form': '第二节',
-    'reading.a': 'A篇',
-    'reading.b': 'B篇',
-    'reading.c': 'C篇',
-    'reading.d': 'D篇',
+    'listening.short-dialogue': '听力第一节',
+    'listening.long-form': '听力第二节',
+    'reading.a': '阅读 A',
+    'reading.b': '阅读 B',
+    'reading.c': '阅读 C',
+    'reading.d': '阅读 D',
     'reading.seven-choices': '七选五',
-    'language.cloze': '完形',
-    'language.grammar-fill': '语法',
+    'language.cloze': '完形填空',
+    'language.grammar-fill': '语法填空',
     'writing.short-error-correction': '短文改错',
     'writing.application': consumption?.profileRef?.profileId === 'national-legacy'
       ? '书面表达'
-      : '应用文',
-    'writing.continuation': '续写',
+      : '应用文写作',
+    'writing.continuation': '读后续写',
   }
   return labels[node.slotId] ?? null
 }
@@ -678,28 +684,18 @@ function paperBrowseDisplayTitle(
   return asset.paper.title
 }
 
-const RAIL_LECTURE_SHORT_LABELS: Record<string, string> = {
-  完形填空: '完形',
-  语法填空: '语法',
-}
-
-// Same test as ConciergeHomeSections.passageIcon: the bank stores both
-// writing tasks as groupType 'writing' and tells them apart by section.
-function railWritingLabel(card: Pick<QuestionGroupCard, 'groupType' | 'section'>): string | null {
-  if (card.groupType === 'continuation') return '续写'
-  if (card.groupType !== 'writing') return null
-  return /读后续写|续写/.test(card.section) ? '续写' : '应用文'
-}
-
-function railLectureShortLabel(
-  title: string,
-  card?: Pick<QuestionGroupCard, 'groupType' | 'section'>,
-): string {
+// 左栏、浮条用全称，和首页、草稿卷同一套（domain/groupDisplayName.ts，Owner 2026-12-02）。
+// 老卷没有题位代号时，从标题和题库卡片上认。
+function railFullLabel(title: string, card?: QuestionGroupCard): string {
+  const input = card
+    ? { groupType: card.groupType, title: card.title || title, passageTitle: card.passageTitle, section: card.section }
+    : { title }
+  const slot = groupSlot(input)
+  if (slot) return groupSlotName(slot)
   const labeled = railGroupLabel(title)
-  if (/^[A-D]$/.test(labeled)) return `${labeled}篇`
-  const writingLabel = card ? railWritingLabel(card) : null
-  if (writingLabel) return writingLabel
-  return RAIL_LECTURE_SHORT_LABELS[labeled.trim()] ?? labeled
+  if (/^[A-D]$/.test(labeled)) return `阅读 ${labeled}`
+  if (card && card.groupType !== 'other' && card.groupType !== 'reading') return groupDisplayName(card)
+  return labeled
 }
 
 function mountCanonicalReadingEvidenceAnchor(
@@ -3831,7 +3827,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     if (group.groupType !== 'writing') {
       const canonicalTitle = canonicalRailLabel(canonicalConsumption, groupId)
       if (canonicalTitle) {
-        lectureTitle = group.groupType === 'listening' ? `听力 ${canonicalTitle}` : canonicalTitle
+        lectureTitle = canonicalTitle
       }
     }
     if (group.groupType === 'writing' && canonicalConsumption) {
@@ -4396,9 +4392,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
                 // Use the same task name in both rail widths, with
                 // 「书面表达」 for the national-legacy application slot.
                 const canonicalTitle = canonicalRailLabel(canonicalConsumption, g.anchor)
-                const fullTitle = canonicalTitle
-                  ?? (card && railWritingLabel(card)) ?? railGroupLabel(g.title)
-                const displayTitle = canonicalTitle ?? railLectureShortLabel(fullTitle, card)
+                const displayTitle = canonicalTitle ?? railFullLabel(g.title, card)
                 const inCurrentDraft = card?.draftPaperButtonState === 'in_current_draft'
                 const ariaLabel = inCurrentDraft
                   ? `${displayTitle}，已在草稿卷`
@@ -4572,9 +4566,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     const card = questionGroupById.get(group.anchor)
     const entry = groupModels[group.anchor]
     const canonicalTitle = canonicalRailLabel(canonicalConsumption, group.anchor)
-    const title = canonicalTitle ?? railLectureShortLabel(
-      (card && railWritingLabel(card)) ?? railGroupLabel(group.title), card,
-    )
+    const title = canonicalTitle ?? railFullLabel(group.title, card)
     return {
       groupId: group.anchor,
       partLabel: part.name !== title ? part.name : '',

@@ -10,6 +10,7 @@ import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { Row } from '../../shared-ui/Row.tsx'
 import { Surface } from '../../shared-ui/Surface.tsx'
 import { groupTypeLabel, type DraftPaperItem, type QuestionGroupCard } from '../../domain/questionBank'
+import { groupDisplayName, readingLetter } from '../../domain/groupDisplayName'
 import type { SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
 import { SimilarCardSkeletons } from '../similar-passages/SimilarCardSkeletons.tsx'
 
@@ -312,7 +313,10 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
             const isMissing = item.groupMissing
             const offPaper = isOffPaper(item)
             const sourceTitle = item.questionGroup?.passageTitle || item.questionGroup?.title || item.groupId
-            const sourceLetter = /^Reading\s+([A-D])$/i.exec(sourceTitle)?.[1]?.toUpperCase()
+            // 统一叫法（domain/groupDisplayName.ts，Owner 2026-12-02）：认得出 reading.a、Reading A 等写法。
+            const sourceLetter = item.questionGroup?.groupType === 'reading'
+              ? readingLetter(item.questionGroup) ?? undefined
+              : undefined
             // Owner 2026-11-14（走查 find-compose-export 第四节第 1 条）：卷面篇目字母
             // 跟老师排的顺序重排（server draftPaperStore.mjs draftReadingPassageLetters
             // 用同一条规则），左栏主名跟卷面一致，原卷字母放进同一行的小字当来源。
@@ -320,8 +324,8 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
             const label = isMissing
               ? '题组已从题库中移除'
               : sourceLetter
-                ? `${paperLetter ?? sourceLetter}篇`
-                : sourceTitle
+                ? `阅读 ${paperLetter ?? sourceLetter}`
+                : item.questionGroup ? groupDisplayName(item.questionGroup) : sourceTitle
             const sourceNote = !isMissing && sourceLetter && paperLetter ? `原卷 ${sourceLetter} 篇` : ''
             // Keep custom titles and ordering; secondary type/count information lives in the tooltip.
             const groupTypeText = groupTypeLabel[item.questionGroup?.groupType || 'other']
