@@ -239,10 +239,11 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
     try {
       await page.waitForFunction('window.__pagedDone === true', { timeout: PAGEDJS_TIMEOUT_MS })
     } catch (error) {
-      throw new Error(
+      // RENDER_TIMEOUT: draftPaperRoutes 据此回 503 + retryable（再排一次可能就好），不当成数据错误。
+      throw Object.assign(new Error(
         `renderPaginatedPaper: paged.js pagination did not complete within ${PAGEDJS_TIMEOUT_MS}ms ` +
           `(${error instanceof Error ? error.message : String(error)})`,
-      )
+      ), { code: 'RENDER_TIMEOUT' })
     }
     const pageCount = await page.evaluate(() => window.__pagedPageCount)
     if (economyBalance) await page.evaluate(() => {

@@ -417,6 +417,24 @@ assert(
   JSON.stringify(insertArgs),
 )
 
+// --- Case O: transient failures are 503 + retryable, never 400 ---------------
+// 排版超时、Chromium 断开、SQLite 忙/锁原来落进 400，前端说「这一步做不了」且不给「重试」。
+// 现在回 503 + 中文原因 + code + retryable:true，原话不出服务器。
+for (const [label, thrower, expectedCode] of [
+  ['paged.js timeout (RENDER_TIMEOUT)', () => { throw Object.assign(new Error('renderPaginatedPaper: paged.js pagination did not complete within 30000ms (Timeout)'), { code: 'RENDER_TIMEOUT' }) }, 'RENDER_TIMEOUT'],
+  ['Playwright TimeoutError', () => { throw Object.assign(new Error('page.setContent: Timeout 30000ms exceeded.'), { name: 'TimeoutError' }) }, 'RENDER_TIMEOUT'],
+  ['Chromium disconnected', () => { throw new Error('page.pdf: Target page, context or browser has been closed') }, 'RENDERER_DISCONNECTED'],
+  ['SQLite database is locked', () => { throw Object.assign(new Error('database is locked'), { code: 'ERR_SQLITE_ERROR', errcode: 5 }) }, 'DATABASE_BUSY'],
+]) {
+  for (const [lane, run] of [['print-pdf', runPrintPdf], ['pagination', runPagination], ['items', runItems]]) {
+    const result = await run(thrower)
+    const body = decodeBody(result)
+    assert(`O. ${lane}: ${label} -> 503 retryable ${expectedCode} with a Chinese reason`,
+      result.statusCode === 503 && body?.code === expectedCode && body?.retryable === true && /[一-鿿]/.test(body?.error || '') && !/Target|Timeout|locked/.test(body?.error || ''),
+      `status=${result.statusCode} body=${result.body}`)
+  }
+}
+
 if (failed > 0) {
   console.error(`\nprint-pdf error classification verify FAILED: ${passed} passed, ${failed} failed`)
   process.exit(1)
