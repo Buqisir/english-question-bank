@@ -9,7 +9,7 @@ import {
 } from './mySpace.mjs'
 import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
 import { defineRoute } from '../router/index.mjs'
-import { requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
+import { requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 
 function routeError(error) {
   return error instanceof Error ? error.message : String(error)
@@ -167,10 +167,11 @@ export function createMySpaceRoutes() {
         // clean up. `result` no longer needs to be declared outside this try block
         // either — the old catch block's cleanup call was its only outside-try use.
         if (input.versionType !== undefined || input.pageLayout !== undefined) {
-          throw new Error('当前 PDF 使用 edition；旧学生／教师卷生成入口已退役')
+          throw new Error('当前 PDF 使用 product；旧学生／教师卷生成入口已退役')
         }
-        const edition = requirePaperPdfEdition(input.edition)
-        const result = await context.draftPaperStore.exportDraftPaperPdf(userId, draftPaperId, { edition })
+        if (input.edition !== undefined) throw new Error('页面版本已更新，请刷新页面后再试')
+        const product = requireDraftPaperProduct(input.product)
+        const result = await context.draftPaperStore.exportDraftPaperPdf(userId, draftPaperId, { product })
         let session
         if (context.authMode === 'enforced') {
           const readDb = context.openUserDatabase({ readOnly: true })
@@ -200,7 +201,7 @@ export function createMySpaceRoutes() {
             folderId: input.folderId,
             fileName: input.fileName || result.fileName,
           })
-          context.sendJson(response, 201, { artifact, reusedRecentPdf: result.reusedRecent === true })
+          context.sendJson(response, 201, { artifact, reusedRecentPdf: result.reusedRecent === true, pageCount: result.pageCount })
         } finally {
           db.close()
         }

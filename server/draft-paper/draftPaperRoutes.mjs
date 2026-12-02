@@ -1,8 +1,9 @@
 import { defineRoute } from '../router/index.mjs'
-import { PAPER_PDF_PRODUCTS, requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
-import { inlineFigureImages } from './draftPaperStore.mjs'
-import { checkEconomyFeasibility } from './studentProductPdf.mjs'
-import { renderPaginatedPaper } from './paginationRenderer.mjs'
+import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
+
+// draft-paper-v2: drafts no longer take a PDF edition, a page-count check or a
+// layout. An old open tab still sends them; say so instead of guessing.
+const STALE_DRAFT_CLIENT_MESSAGE = '页面版本已更新，请刷新页面后再试'
 
 function routeError(error) {
   return error instanceof Error ? error.message : String(error)
@@ -257,28 +258,13 @@ export function createDraftPaperRoutes() {
         return
       }
       try {
-        if (url.searchParams.has('check')) {
-          if (url.searchParams.get('check') !== 'economy8' || url.searchParams.has('edition') || url.searchParams.has('versionType')) throw new Error('check 只支持 economy8，且不与 edition 或 versionType 混用')
-          const userDb = context.openUserDatabase({ readOnly: true })
-          const bankDb = context.openDatabase({ readOnly: true })
-          let html
-          try {
-            const draft = context.draftPaperStore.getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
-            if (!draft) throw new Error('Draft paper not found')
-            if (draft.items.some(item => item.groupMissing)) throw new Error('选中的题组已缺失')
-            if (!draft.items.length) { context.sendJson(response, 200, { insufficient: true }); return }
-            const images = []
-            html = inlineFigureImages(context.draftPaperStore.buildDraftPrintHtml(draft,
-              { versionType: 'student', includeListening: false, imageMode: 'file', images }), images)
-          } finally { userDb.close(); bankDb.close() }
-          context.sendJson(response, 200, html.trim()
-            ? await checkEconomyFeasibility(html, { render: renderPaginatedPaper }) : { insufficient: true })
-          return
-        }
-        if (url.searchParams.has('edition') && url.searchParams.has('versionType')) throw new Error('edition 不与 versionType 混用')
-        const result = url.searchParams.has('edition')
-          ? await context.draftPaperStore.getDraftPaperProductPagination(userId, draftPaperId,
-            requirePaperPdfEdition(url.searchParams.get('edition')))
+        if (url.searchParams.has('check') || url.searchParams.has('edition')) throw new Error(STALE_DRAFT_CLIENT_MESSAGE)
+        if (url.searchParams.has('product') && url.searchParams.has('versionType')) throw new Error('product 不与 versionType 混用')
+        // ?product=student is the workbench preview: the same single render the
+        // 学生卷 download uses. Without it, the historical versionType path.
+        const result = url.searchParams.has('product')
+          ? await context.draftPaperStore.getDraftPaperProduct(userId, draftPaperId,
+            requireDraftPaperProduct(url.searchParams.get('product')))
           : await context.draftPaperStore.getDraftPaperPagination(userId, draftPaperId, { versionType })
         context.sendJson(response, 200, {
           paginatedHtml: result.paginatedHtml,
@@ -293,55 +279,17 @@ export function createDraftPaperRoutes() {
       }
     }),
 
-    // 走查卡点 4 (Owner 2026-11-14): which of the four PDF products this draft can
-    // produce, decided by the same pre-render checks the pagination/print routes
-    // run (draftPaperStore.preparePaperProduct). Read-only, no render.
-    defineRoute('GET', /^\/api\/draft-papers\/([^/]+)\/pdf-editions$/, ({ response, match, context }) => {
-      const userId = context.resolveDataUserId(context)
-      try {
-        const result = context.draftPaperStore.getDraftPaperProductAvailability(userId, decodeURIComponent(match[1]))
-        context.sendJson(response, 200, result)
-      } catch (error) {
-        sendDraftMutationError(response, context, error)
-      }
-    }),
-
-    // reorder-suggest (docs/cuts/reorder-suggest/plan.md 施工契约 2): same
-    // auth / user-isolation / versionType shape as the pagination route right
-    // above — a bare read-only GET, no request body, versionType optional
-    // (defaults 'student'). Never mutates anything (getReorderSuggestion's own
-    // dry-run path is zero-write, see draftPaperStore.mjs's doc comment).
-    defineRoute('GET', /^\/api\/draft-papers\/([^/]+)\/reorder-suggestion$/, async ({ response, url, match, context }) => {
-      const userId = context.resolveDataUserId(context)
-      const draftPaperId = decodeURIComponent(match[1])
-      let versionType
-      try {
-        versionType = versionTypeFromQuery(url)
-      } catch (error) {
-        context.sendJson(response, 400, { error: routeError(error) })
-        return
-      }
-      try {
-        if (url.searchParams.has('edition') && url.searchParams.has('versionType')) throw new Error('edition 不与 versionType 混用')
-        const options = url.searchParams.has('edition')
-          ? { edition: requirePaperPdfEdition(url.searchParams.get('edition')) } : { versionType }
-        const result = await context.draftPaperStore.getReorderSuggestion(userId, draftPaperId, options)
-        context.sendJson(response, 200, { suggestion: result.suggestion, reused: result.reused === true })
-      } catch (error) {
-        sendDraftMutationError(response, context, error)
-      }
-    }),
-
     defineRoute('GET', /^\/api\/draft-papers\/([^/]+)\/print-html$/, async ({ response, url, match, context }) => {
       const userId = context.resolveDataUserId(context)
       try {
-        if (url.searchParams.has('versionType') || url.searchParams.has('pageLayout')) throw new Error('当前产品只使用 edition')
-        const edition = requirePaperPdfEdition(url.searchParams.get('edition'))
-        const result = await context.draftPaperStore.getDraftPaperProductPagination(userId, decodeURIComponent(match[1]), edition)
+        if (url.searchParams.has('versionType') || url.searchParams.has('pageLayout')) throw new Error('当前产品只使用 product')
+        if (url.searchParams.has('edition')) throw new Error(STALE_DRAFT_CLIENT_MESSAGE)
+        const product = requireDraftPaperProduct(url.searchParams.get('product'))
+        const result = await context.draftPaperStore.getDraftPaperProduct(userId, decodeURIComponent(match[1]), product)
         response.writeHead(200, {
           'content-type': 'text/html; charset=utf-8',
           'cache-control': 'private, no-store',
-          'x-file-name': encodeURIComponent(`${result.draftPaper.title}-${PAPER_PDF_PRODUCTS[edition]}.html`),
+          'x-file-name': encodeURIComponent(`${result.draftPaper.title}-${DRAFT_PAPER_PRODUCTS[product]}.html`),
         })
         response.end(result.paginatedHtml)
       } catch (error) {
@@ -354,19 +302,14 @@ export function createDraftPaperRoutes() {
       try {
         const input = await context.readJsonBody(request)
         if (input.versionType !== undefined || input.pageLayout !== undefined) {
-          throw new Error('当前 PDF 使用 edition；旧学生／教师卷生成入口已退役')
+          throw new Error('当前 PDF 使用 product；旧学生／教师卷生成入口已退役')
         }
-        const edition = requirePaperPdfEdition(input.edition)
-        // draft-desk-b step4 (MF-2/MF-7): exportDraftPaperPdf is now async (it
-        // renders through the same Chromium/paged.js pipeline as the pagination
-        // route, via getDraftPaperPagination — see draftPaperStore.mjs) where the
-        // old Vivliostyle CLI line was synchronous (execFileSync).
-        const result = await context.draftPaperStore.exportDraftPaperPdf(userId, decodeURIComponent(match[1]), { edition })
-        if (edition !== 'answerOnly') {
-          response.setHeader('x-paper-crossing-group-count', String(result.crossingGroupCount ?? 0))
-          response.setHeader('x-paper-split-option-bank-count', String(result.splitOptionBankCount ?? 0))
-          if (result.fontSizePt) response.setHeader('x-paper-font-size-pt', String(result.fontSizePt))
-        }
+        if (input.edition !== undefined) throw new Error(STALE_DRAFT_CLIENT_MESSAGE)
+        const product = requireDraftPaperProduct(input.product)
+        // One render through the Chromium/paged.js pipeline, shared with the
+        // workbench preview (draftPaperStore.getDraftPaperProduct).
+        const result = await context.draftPaperStore.exportDraftPaperPdf(userId, decodeURIComponent(match[1]), { product })
+        response.setHeader('x-paper-page-count', String(result.pageCount))
         context.sendPdf(response, result.body, result.fileName, result.outputPath)
       } catch (error) {
         // Shared with the sibling pagination route (GET /:id/pagination) and every

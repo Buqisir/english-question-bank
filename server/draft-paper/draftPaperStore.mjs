@@ -10,7 +10,8 @@ import { createHash, randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { assertDraftPrintData, buildPrintHtml } from '../print-renderer.mjs'
 import { buildAnswerOnlyHtml, buildAssembledAnswerOnlyHtml } from '../answer-renderer.mjs'
-import { PAPER_PDF_EDITIONS, PAPER_PDF_PRODUCTS, requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
+import { requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
+import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerRuntime.mjs'
 import { projectCanonicalConsumerGroup, selectedFamilyContractIdForGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { readSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
@@ -30,22 +31,18 @@ import {
   loadGroupOfficialModelAnswers,
 } from './analysisText.mjs'
 import { renderPaginatedPaper } from './paginationRenderer.mjs'
-import { STUDENT_PRODUCT_EDITIONS, studentProductPolicy, planStudentProductPdf, renderExplicitStudentProductPdf } from './studentProductPdf.mjs'
+// planStudentProductPdf / renderExplicitStudentProductPdf serve only
+// getAssemblyPaperProduct (the standard-paper editions). Teacher drafts render
+// once through renderDraftProduct below (draft-paper-v2 spec sections 2 and 5).
+import { studentProductPolicy, planStudentProductPdf, renderExplicitStudentProductPdf } from './studentProductPdf.mjs'
+import { applyDraftStudentLayout } from './draftStudentProduct.mjs'
 import {
-  fixedPageLayoutPolicy,
-  planFixedPagePdf,
-  planLongPaperPdf,
-  renderExplicitFixedPagePdf,
-} from './fixedPagePdfPlanner.mjs'
-import {
-  FIXED_PAGINATION_EDITIONS,
   loadBoundPaperPaginationPlan,
   paginationPlanEdition,
   paginationSlotBindings,
 } from '../paper-import/paginationPlan.mjs'
 import { ownsCompletePaperOpening } from '../../shared/paper-canonical/listeningPresentation.mjs'
 import { applyPaginationDomContract } from './paginationDomContract.mjs'
-import { proposeReorder } from './reorderSuggestion.mjs'
 
 // draft-desk-b step2 (SW-A, cr-step1-lite.md — "步2/4 必验"): confirmed empirically
 // (this cut's dev probe against a real figure-bearing paper-asset group, not checked
@@ -84,7 +81,7 @@ const FIGURE_IMAGE_MIME_TYPES = {
 // condition. The existsSync gate below rethrows with a typed FIGURE_ASSET_MISSING
 // code whose message carries the missing path but contains no 'ENOENT' token,
 // so the routes classifier falls through to 400 (the classification the
-// pagination / reorder-suggestion routes returned for this throw before
+// pagination route returned for this throw before
 // 359b0bc6) while the renderer-toolchain ENOENT fallback keeps catching
 // genuine polyfill/chromium filesystem ENOENTs as 503.
 export function inlineFigureImages(html, images) {
@@ -335,47 +332,6 @@ export function createDraftPaperStore({
     }
   }
 
-  // reorder-suggest (plan.md 施工契约 1 "proposeReorder(...) 编排"): a SEPARATE
-  // LRU from draftPaginationCache above — different value shape (a
-  // `{ order, move, brokenGroupId } | null` verdict, not paginatedHtml/pdfBytes)
-  // and a different key (includes printForm — draftPaginationCache deliberately
-  // excludes it, plan.md 裁点2, because printForm never changes the render;
-  // this cache's verdict DOES depend on printForm, since evaluateCandidateOrder
-  // dry-runs derivePageBreakSuggestions under the current print form). Keyed by
-  // `${draftPaperId}::${printForm}::${分页签名}` (plan.md) so any layout edit
-  // (which already changes draftPaperPaginationSignature) or a print-form
-  // toggle invalidates it — same bounded-to-8 LRU shape as draftPaginationCache.
-  const REORDER_SUGGESTION_CACHE_MAX_ENTRIES = 8
-  const reorderSuggestionCache = new Map()
-  // pagination-determinism-diag (2026-07-16): the layout signature covers every
-  // live-editable field that reaches the printed page, and renderPaginatedPaper
-  // was measured byte-deterministic (8× identical, cold+warm) — but the key
-  // additionally pins the ACTUAL break set the verdict was computed against, so
-  // if a same-signature render ever yields different breaks (engine bump, font
-  // environment change), the stale verdict self-heals by recompute instead of
-  // being served forever.
-  function reorderSuggestionCacheKey(draftPaperId, printForm, signature, pageBreakSuggestions) {
-    const breaksHash = createHash('md5').update(JSON.stringify(pageBreakSuggestions)).digest('hex').slice(0, 12)
-    return `${draftPaperId}::${printForm}::${signature}::${breaksHash}`
-  }
-  function reorderSuggestionCacheGet(key) {
-    // has() 判存在性：null 是合法裁决（无候选可消断），必须命中缓存，
-    // 否则 A4 常见路径每次调用都重跑最多 6 次 Chromium dry-run（CR MF-1）。
-    if (!reorderSuggestionCache.has(key)) return undefined
-    const entry = reorderSuggestionCache.get(key)
-    reorderSuggestionCache.delete(key)
-    reorderSuggestionCache.set(key, entry)
-    return entry
-  }
-  function reorderSuggestionCacheSet(key, entry) {
-    reorderSuggestionCache.delete(key)
-    reorderSuggestionCache.set(key, entry)
-    while (reorderSuggestionCache.size > REORDER_SUGGESTION_CACHE_MAX_ENTRIES) {
-      const oldestKey = reorderSuggestionCache.keys().next().value
-      reorderSuggestionCache.delete(oldestKey)
-    }
-  }
-
   // draft-student-field (E4): draft_papers.student_label is additive, nullable,
   // free-text metadata (one-on-one owner attribution — no student entity, no FK).
   // The shared schema-evolution mechanism for the user database lives in
@@ -620,6 +576,7 @@ export function createDraftPaperStore({
     exportItems,
     canonicalConsumption,
     pageBreakAfterGroupIds,
+    teacherPageBreakGroupIds = new Set(),
   ) {
     if (canonicalConsumption?.composition?.kind === 'draft-paper') return null
     if (!Array.isArray(canonicalConsumption?.visibleStructure)) {
@@ -786,6 +743,17 @@ export function createDraftPaperStore({
     let emittedSectionBlock = null
     let emittedChromeKey
     for (const [index, entry] of orderedEntries.entries()) {
+      // The teacher's 「前置分页」 (item pageBreakBefore) starts this Group on a
+      // new page. The break goes before the Group's own part/section heading
+      // and instructions, never between them and the Group, so the heading
+      // moves with it. A source hint already standing here is not doubled.
+      if (
+        index > 0
+        && teacherPageBreakGroupIds.has(entry.groupId)
+        && blocks.at(-1)?.type !== 'page_break'
+      ) {
+        blocks.push({ type: 'page_break' })
+      }
       if (entry.partBlock !== emittedPartBlock) {
         if (entry.partBlock) blocks.push({ ...entry.partBlock })
         emittedPartBlock = entry.partBlock
@@ -998,8 +966,24 @@ export function createDraftPaperStore({
       exportItems,
       canonicalConsumption,
       canonicalPageBreakAfterGroupIds,
+      teacherPageBreakGroupIds(fallbackBlocks),
     )
     return { blocks: canonicalBlocks || fallbackBlocks, grammarFillChrome }
+  }
+
+  // Groups the teacher flagged 「前置分页」: buildDraftPaperBlocks puts a
+  // page_break block (and maybe a section header) in front of each of them.
+  function teacherPageBreakGroupIds(fallbackBlocks) {
+    const groupIds = new Set()
+    let pending = false
+    for (const block of fallbackBlocks || []) {
+      if (block.type === 'page_break') pending = true
+      else if (block.type === 'question_group') {
+        if (pending) groupIds.add(block.questionGroupId)
+        pending = false
+      }
+    }
+    return groupIds
   }
 
   function validateDraftItems(draftPaper, { allowMissing = false, firstGroup = null } = {}) {
@@ -1610,74 +1594,14 @@ export function createDraftPaperStore({
   // the old Vivliostyle line was synchronous (execFileSync). Both call sites
   // (draftPaperRoutes.mjs's POST .../print-pdf, mySpaceRoutes.mjs's POST
   // /api/my-space/artifacts) are updated in lockstep to await this.
-  async function exportDraftPaperPdf(userId, draftPaperId, { edition = null, versionType = 'student', pageLayout = 'natural' } = {}) {
+  async function exportDraftPaperPdf(userId, draftPaperId, { product } = {}) {
     requireUserId(userId)
-    const normalizedVersionType = versionType === 'teacher' ? 'teacher' : 'student'
-    if (pageLayout !== 'natural' && !FIXED_PAGINATION_EDITIONS.includes(pageLayout)) throw new Error('pageLayout is invalid')
-    if (pageLayout !== 'natural' && normalizedVersionType !== 'student') throw new Error('友好定页导出仅支持学生卷')
-    let pagination
-    if (edition !== null) {
-      pagination = await getDraftPaperProductPagination(userId, draftPaperId, edition)
-    } else if (pageLayout === 'natural') {
-      pagination = await getDraftPaperPagination(userId, draftPaperId, { versionType: normalizedVersionType })
-    } else {
-      const userDb = openUserDatabase({ readOnly: false })
-      const bankDb = openDatabase()
-      try {
-        const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
-        if (!draftPaper?.items.length) throw new Error(draftPaper ? '请先添加题组' : 'Draft paper not found')
-        const listeningCount = draftPaper.items.filter((item) => !item.groupMissing && item.questionGroup?.groupType === 'listening').length
-        const canonicalConsumption = resolveDraftCanonicalConsumption(draftPaper)
-        const sourceHasListening = canonicalConsumption?.selections?.some((selection) =>
-          selection.mode === 'canonical' && selection.familyContractId === 'listening' && selection.groupIds?.length === 2) ?? false
-        const product = STUDENT_PRODUCT_EDITIONS.includes(pageLayout)
-        const { includeListening, targetPages, omitCover } = (product ? studentProductPolicy : fixedPageLayoutPolicy)(pageLayout, listeningCount, sourceHasListening)
-        const renderedGroupIds = draftPaper.items
-          .filter((item) => includeListening || item.questionGroup?.groupType !== 'listening')
-          .map((item) => item.groupId)
-        if (draftPaper.items.some((item) => item.groupMissing)
-          || !ownsCompletePaperOpening(canonicalConsumption, draftPaper.items.map((item) => item.groupId))
-          || !ownsCompletePaperOpening(canonicalConsumption, renderedGroupIds)) {
-          throw new Error('定页版需要按原顺序排列的同源完整试卷；部分题组或混编练习请使用普通 PDF 导出')
-        }
-        const html = buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student', includeListening, canonicalConsumption })
-        const slotBindings = paginationSlotBindings(canonicalConsumption)
-        const versionDir = path.join(
-          paperAssetsDir,
-          canonicalConsumption.paperId,
-          'versions',
-          `v${canonicalConsumption.sourceAssetVersion}`,
-        )
-        const loadedPlan = loadBoundPaperPaginationPlan(versionDir, {
-          paperId: canonicalConsumption.paperId,
-          sourceAssetVersion: canonicalConsumption.sourceAssetVersion,
-          sourceDigest: canonicalConsumption.sourceAssetDigest,
-          slotBindings,
-          sourceHasListening,
-        })
-        const explicit = paginationPlanEdition(loadedPlan?.plan, pageLayout, slotBindings)
-        const fixed = explicit
-          ? await (product ? renderExplicitStudentProductPdf : renderExplicitFixedPagePdf)(html, { ...explicit, render: renderPaginatedPaper })
-          : await (product ? planStudentProductPdf : pageLayout === 'long10' || pageLayout === 'long12' ? planLongPaperPdf : planFixedPagePdf)(html, {
-            targetPages, omitCover, edition: pageLayout, render: renderPaginatedPaper,
-          })
-        pagination = { ...fixed, draftPaper, reused: false }
-      } finally {
-        userDb.close()
-        bankDb.close()
-      }
-    }
+    requireDraftPaperProduct(product)
+    // One render, shared with the workbench preview through the render cache.
+    const pagination = await getDraftPaperProduct(userId, draftPaperId, product)
     const draftPaper = pagination.draftPaper
     const safeTitle = String(draftPaper.title || '英语草稿卷').replace(/[\\/:*?"<>|]/g, '-')
-    const versionLabel = normalizedVersionType === 'teacher' ? '教师卷' : '学生卷'
-    const layoutLabel = pageLayout === 'natural' ? ''
-      : STUDENT_PRODUCT_EDITIONS.includes(pageLayout)
-        ? `-${pageLayout === 'economy8' ? '省纸版' : pageLayout === 'largeComplete' ? '大字完整版' : '大字无听力版'}-${pagination.fontSizePt === 12 ? '小四' : '五号'}-${pagination.pageCount}页`
-        : pageLayout === 'friendly10' ? '-10页含听力'
-        : pageLayout === 'friendly8' ? '-8页无听力'
-          : `-长卷${pageLayout === 'long12' ? '含听力' : '无听力'}-实${pagination.pageCount}页`
-    const fileName = edition === null ? `${safeTitle}-${versionLabel}${layoutLabel}.pdf`
-      : `${safeTitle}-${PAPER_PDF_PRODUCTS[edition]}.pdf`
+    const fileName = `${safeTitle}-${DRAFT_PAPER_PRODUCTS[product]}.pdf`
     // last_printed_at only ever bumps on an actual export (never on a bare preview
     // fetch) — kept as its own short-lived userDb connection here rather than folded
     // into getDraftPaperPagination, which the preview route also calls and which
@@ -1689,23 +1613,21 @@ export function createDraftPaperStore({
       userDb.close()
     }
     return { body: pagination.pdfBytes, fileName, outputPath: '', draftPaper, reusedRecent: pagination.reused === true,
-      sourcePublications: pagination.sourcePublications,
-      fontSizePt: pagination.fontSizePt,
-      crossingGroupCount: pagination.crossingGroupIds?.length ?? 0,
-      splitOptionBankCount: pagination.splitOptionBankCount ?? 0 }
+      sourcePublications: pagination.sourcePublications, pageCount: pagination.pageCount }
   }
 
-  // Current product preview, download and My Space reuse the same exact render.
-  // The older pagination API remains an internal composition/historical seam.
-  async function getDraftPaperProductPagination(userId, draftPaperId, edition) {
+  // The draft workbench preview, download, Print HTML and My Space reuse the
+  // same exact render. The older versionType pagination API remains an
+  // internal composition/historical seam.
+  async function getDraftPaperProduct(userId, draftPaperId, product) {
     requireUserId(userId)
-    requirePaperPdfEdition(edition)
+    requireDraftPaperProduct(product)
     const userDb = openUserDatabase({ readOnly: true })
     const bankDb = openDatabase({ readOnly: true })
     try {
       const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
       if (!draftPaper) throw new Error('Draft paper not found')
-      return await renderPaperProduct(draftPaper, bankDb, edition)
+      return await renderDraftProduct(draftPaper, bankDb, product)
     } finally {
       userDb.close()
       bankDb.close()
@@ -1769,13 +1691,13 @@ export function createDraftPaperStore({
     }
   }
 
-  // The checks each PDF product can decide before any render. renderPaperProduct
-  // and getDraftPaperProductAvailability both run exactly these, so the
-  // workbench's 「PDF 版本」 menu shows the same verdict and message a download
-  // would hit (走查卡点 4, Owner 2026-11-14). Messages are unchanged; `code`
-  // only names the branch so the UI can say it in teacher words.
+  // The checks each PDF product can decide before any render. `edition` is a
+  // standard-paper edition (getAssemblyPaperProduct) or, for teacher drafts,
+  // the draft product 'student' (every Group, listening included) or
+  // 'answerOnly'. Messages are unchanged; `code` only names the branch.
   function preparePaperProduct(draftPaper, bankDb, edition, { exactConsumption = null } = {}) {
-      requirePaperPdfEdition(edition)
+      const draftStudent = edition === 'student'
+      if (!draftStudent) requirePaperPdfEdition(edition)
       if (!draftPaper.items.length) throw Object.assign(new Error('请先添加题组'), { code: 'PRODUCT_EMPTY' })
       if (draftPaper.items.some(item => item.groupMissing)) {
         throw Object.assign(new Error('选中的题组已缺失，不能生成不完整产品'), { code: 'PRODUCT_GROUP_MISSING' })
@@ -1784,8 +1706,8 @@ export function createDraftPaperStore({
       const canonicalConsumption = exactConsumption || resolveDraftCanonicalConsumption(draftPaper, allExportItems)
       if (!canonicalConsumption) throw Object.assign(new Error('选中的题组没有完整 Canonical 来源'), { code: 'PRODUCT_NO_CANONICAL' })
       const sourceByPaper = new Map()
-      const exportItems = allExportItems.filter(({ detail }) => edition === 'answerOnly' || edition === 'largeComplete'
-        || detail.groupType !== 'listening')
+      const exportItems = allExportItems.filter(({ detail }) => draftStudent || edition === 'answerOnly'
+        || edition === 'largeComplete' || detail.groupType !== 'listening')
       if (!exportItems.length) throw Object.assign(new Error('此产品没有可导出的题组'), { code: 'PRODUCT_ONLY_LISTENING' })
       const selected = draftPaper.items.filter(item => exportItems.some(({ detail }) => detail.id === item.groupId))
       if (edition === 'answerOnly') {
@@ -1794,7 +1716,7 @@ export function createDraftPaperStore({
           if (!sourceByPaper.has(source.paperId)) sourceByPaper.set(source.paperId,
             readSourceReferencePublication({ db: bankDb, paperAssetsDir, consumption: source }))
         }
-      } else {
+      } else if (!draftStudent) {
         const listening = exportItems.filter(({ detail }) => detail.groupType === 'listening')
         studentProductPolicy(edition, listening.length)
         if (edition === 'largeComplete' && new Set(listening.map(item =>
@@ -1826,36 +1748,9 @@ export function createDraftPaperStore({
             }) })
   }
 
-  // Read-only verdict for every product of one draft, without rendering. Layout
-  // failures that only a render can find (no fitting candidate) are not covered.
-  function getDraftPaperProductAvailability(userId, draftPaperId) {
-    requireUserId(userId)
-    const userDb = openUserDatabase({ readOnly: true })
-    const bankDb = openDatabase({ readOnly: true })
-    try {
-      const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
-      if (!draftPaper) throw new Error('Draft paper not found')
-      return { editions: PAPER_PDF_EDITIONS.map(edition => {
-        try {
-          const prepared = preparePaperProduct(draftPaper, bankDb, edition)
-          if (edition === 'answerOnly') buildAnswerOnlyProductHtml(draftPaper, prepared)
-          return { edition, available: true, code: null, reason: null }
-        } catch (error) {
-          return { edition, available: false, code: typeof error?.code === 'string' ? error.code : null,
-            reason: error instanceof Error ? error.message : String(error) }
-        }
-      }) }
-    } finally {
-      userDb.close()
-      bankDb.close()
-    }
-  }
-
-  async function renderPaperProduct(draftPaper, bankDb, edition, { exactConsumption = null, cache = true } = {}) {
-      const prepared = preparePaperProduct(draftPaper, bankDb, edition, { exactConsumption })
-      const { canonicalConsumption, selected, exportItems, sourceByPaper } = prepared
-      // Product membership and source identity come from the inputs to this render.
-      // In particular, a no-listening edition can omit an entire source paper.
+  // Product membership and source identity come from the inputs to a render.
+  // In particular, a no-listening edition can omit an entire source paper.
+  function bindProductSources({ canonicalConsumption, exportItems }, exactConsumption) {
       const sourceBindings = exportItems.map(({ detail }) => {
         const consumption = canonicalSourceConsumptionForGroup(canonicalConsumption, detail.id)
         const source = immutablePublicationSourceForConsumption(consumption)
@@ -1870,6 +1765,13 @@ export function createDraftPaperStore({
         || (!exactConsumption && reader.resolveReadablePublication(source.paperId)?.version_name !== source.versionName))) {
         throw publicationNotFound()
       }
+      return sourcePublications
+  }
+
+  async function renderPaperProduct(draftPaper, bankDb, edition, { exactConsumption = null, cache = true } = {}) {
+      const prepared = preparePaperProduct(draftPaper, bankDb, edition, { exactConsumption })
+      const { canonicalConsumption, selected, exportItems, sourceByPaper } = prepared
+      const sourcePublications = bindProductSources(prepared, exactConsumption)
       const signature = draftPaperPaginationSignature(draftPaper, edition, JSON.stringify({
         canonical: consumptionSignature(canonicalConsumption),
         sourcePublications,
@@ -1908,6 +1810,45 @@ export function createDraftPaperStore({
       if (cache) draftPaginationCacheSet(cacheKey, result)
       return { ...result, draftPaper, reused: false, pageBreakSuggestions: edition === 'answerOnly' ? []
         : derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm }) }
+  }
+
+  // draft-paper-v2 step 1 (spec sections 2, 3 and 5): a teacher draft renders
+  // exactly once per content change. 学生卷 is every Group in the teacher's
+  // order (listening included) at 小四 with standard answer boxes; 答案 is the
+  // answerOnly booklet. No page-count target and no candidate layouts, so the
+  // teacher's 「前置分页」 is never overridden by planned breaks. The preview
+  // (GET /pagination?product=student), Print HTML, the PDF download and My
+  // Space all read this same cached render.
+  async function renderDraftProduct(draftPaper, bankDb, product) {
+      requireDraftPaperProduct(product)
+      const prepared = preparePaperProduct(draftPaper, bankDb, product)
+      const { canonicalConsumption, selected, exportItems, sourceByPaper } = prepared
+      const sourcePublications = bindProductSources(prepared, null)
+      const signature = draftPaperPaginationSignature(draftPaper, `draft:${product}`, JSON.stringify({
+        canonical: consumptionSignature(canonicalConsumption),
+        sourcePublications,
+        references: [...sourceByPaper].map(([paperId, source]) => [paperId, source?.commitment]),
+      }))
+      const cacheKey = draftPaginationCacheKey(draftPaper.id, `draft:${product}`)
+      const cached = draftPaginationCacheGet(cacheKey)
+      const itemsByGroupId = new Map(selected.map(item => [item.groupId, item.id]))
+      const suggestionsFor = paginatedHtml => product === 'answerOnly' ? []
+        : derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm })
+      if (cached?.signature === signature) {
+        return { ...cached, draftPaper, reused: true, pageBreakSuggestions: suggestionsFor(cached.paginatedHtml) }
+      }
+      const html = product === 'answerOnly'
+        ? buildAnswerOnlyProductHtml(draftPaper, prepared)
+        : applyDraftStudentLayout(buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
+          includeListening: true, canonicalConsumption, exportItems }))
+      const rendered = await renderPaginatedPaper(html)
+      const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, {
+        groupIds: product === 'answerOnly' ? null : selected.map(item => item.groupId), pageCount: rendered.pageCount,
+      })
+      const result = { paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount,
+        signature, product, sourcePublications }
+      draftPaginationCacheSet(cacheKey, result)
+      return { ...result, draftPaper, reused: false, pageBreakSuggestions: suggestionsFor(paginatedHtml) }
   }
 
   // draft-desk-b step2/3 (MF-3/MF-4/MF-3-step3, plan.md "步2 — DOM 契约 + 缓存解耦" /
@@ -1979,52 +1920,6 @@ export function createDraftPaperStore({
     }
   }
 
-  // reorder-suggest (plan.md 施工契约 1/2): `GET /:id/reorder-suggestion`'s
-  // store entry point. Deliberately reuses getDraftPaperPagination's own
-  // cached pageBreakSuggestions for "当前分页(走现有缓存路径)" instead of
-  // re-deriving them here — this call never triggers a second real render for
-  // the CURRENT order, only (on a cache miss) for the bounded candidate set a
-  // broken current order produces. Zero-breakage or a cache hit both return
-  // fast with no dry-run at all.
-  async function getReorderSuggestion(userId, draftPaperId, { edition = null, versionType = 'student' } = {}) {
-    requireUserId(userId)
-    const normalizedVersionType = versionType === 'teacher' ? 'teacher' : 'student'
-    const pagination = edition ? await getDraftPaperProductPagination(userId, draftPaperId, edition)
-      : await getDraftPaperPagination(userId, draftPaperId, { versionType: normalizedVersionType })
-    if (!pagination.pageBreakSuggestions || pagination.pageBreakSuggestions.length === 0) {
-      return { suggestion: null, reused: false }
-    }
-    const { draftPaper } = pagination
-    const signature = draftPaperPaginationSignature(
-      draftPaper,
-      edition || normalizedVersionType,
-      pagination.signature || pagination.consumptionSignature,
-    )
-    const cacheKey = reorderSuggestionCacheKey(draftPaperId, draftPaper.printForm, signature, pagination.pageBreakSuggestions)
-    // reused 与分页端点同款语义（CR MF-1 的可断言面）：null 裁决同样必须命中。
-    const cached = reorderSuggestionCacheGet(cacheKey)
-    if (cached !== undefined) return { suggestion: cached, reused: true }
-
-    const suggestion = await proposeReorder(draftPaper, pagination.pageBreakSuggestions, draftPaper.printForm, {
-      evaluateCandidate: edition ? async candidateDraft => {
-        const db = openDatabase({ readOnly: true })
-        try {
-          return (await renderPaperProduct(candidateDraft, db, edition, { cache: false })).pageBreakSuggestions
-        } catch (error) {
-          if (['PAPER_FIXED_PAGE_IMPOSSIBLE', 'PAPER_LAYOUT_OVERFLOW'].includes(error.code)) return null
-          throw error
-        } finally { db.close() }
-      } : null,
-      buildDraftPaginationPrintHtml,
-      renderPaginatedPaper,
-      applyPaginationDomContract,
-      derivePageBreakSuggestions,
-      versionType: normalizedVersionType,
-    })
-    reorderSuggestionCacheSet(cacheKey, suggestion)
-    return { suggestion, reused: false }
-  }
-
   return {
     addGroupToCurrentDraftPaper,
     insertDraftPaperItem,
@@ -2034,13 +1929,11 @@ export function createDraftPaperStore({
     getCurrentDraftPaperRow,
     getDraftPaper,
     getDraftPaperPagination,
-    getDraftPaperProductPagination,
-    getDraftPaperProductAvailability,
+    getDraftPaperProduct,
     getAssemblyPaperProduct,
     getPublishedPaperProduct,
     getPublishedPaperProductInventory,
     getOrCreateCurrentDraftPaper,
-    getReorderSuggestion,
     listDraftPapers,
     openDraftPaper,
     migrateAssemblyBasketToDraftPaper,
