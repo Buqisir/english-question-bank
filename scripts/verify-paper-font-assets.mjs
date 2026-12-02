@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
+import { embeddedPaperFontCss, PAPER_FONT_RENDER_ORIGIN, withRendererPaperFonts } from '../server/paper-fonts.mjs'
+import { paperFontFaces, paperFontStack } from '../shared/papersurface/paperFonts.mjs'
 import { createServer as createViteServer } from '../app/node_modules/vite/dist/node/index.js'
 
 const root = new URL('../app/public/fonts/paper/', import.meta.url)
@@ -101,6 +103,45 @@ try {
   }</style>`, { inspect: () => { inspectedBrokenDocument = true } }), /font|network/i)
   assert.equal(inspectedBrokenDocument, false)
   console.log('PASS: a broken declared font rejects before paginated inspection/PDF output')
+
+  // Print HTML embeds the fonts; the headless renderer loads them by URL from
+  // verified bytes and hands back standalone HTML with the embedded data.
+  const paperBody = `<body style='font-family:${paperFontStack};font-synthesis:none'>${specimens.map(([, style, weight, text]) =>
+    `<p style="font-style:${style};font-weight:${weight}">${text}</p>`).join('')}</body>`
+  const printHtml = `<!doctype html><html><head><meta charset="utf-8"><style data-pagedjs-ignore>\n${embeddedPaperFontCss()}\n</style>
+<style>@page { size: A4; margin: 20mm; }</style></head>${paperBody}</html>`
+  const rendered = await renderPaginatedPaper(printHtml, { inspect: page => page.evaluate(() => ({
+    fonts: [...document.fonts].map(face => face.status),
+    sources: [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
+      .filter(rule => rule instanceof CSSFontFaceRule).map(rule => rule.style.getPropertyValue('src')),
+  })) })
+  assert.deepEqual(rendered.inspection.fonts, Array(6).fill('loaded'))
+  assert.deepEqual(rendered.inspection.sources,
+    paperFontFaces.map(face => `url("${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/${face.path}") format("opentype")`))
+  assert.ok(rendered.paginatedHtml.includes(embeddedPaperFontCss()), 'returned HTML keeps the embedded fonts')
+  assert.ok(!rendered.paginatedHtml.includes(PAPER_FONT_RENDER_ORIGIN), 'returned HTML never names the render origin')
+  console.log('PASS: headless render loads the six paper faces by URL and returns standalone embedded HTML')
+
+  // Break one font URL: the route answers 404, the face fails, the render fails.
+  const rendererCss = withRendererPaperFonts(printHtml)
+  const brokenUrl = `${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/source-han-serif/SourceHanSerifCN-Bold.otf`
+  assert.ok(rendererCss.includes(brokenUrl))
+  const failsClosed = async (html, pattern) => {
+    let inspected = false
+    await assert.rejects(renderPaginatedPaper(html, { inspect: () => { inspected = true } }),
+      error => error.code === 'PAPER_FONT_UNAVAILABLE' && pattern.test(error.message))
+    assert.equal(inspected, false)
+  }
+  await failsClosed(rendererCss.replace(brokenUrl, `${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/source-han-serif/missing.otf`),
+    /EQB Source Han Serif normal 700/)
+  console.log('PASS: a broken paper font URL fails the render before inspection/PDF output')
+
+  // A paper family with no declared faces, or one face missing, must not fall
+  // back to an installed font silently.
+  await failsClosed(`<!doctype html><html><head><meta charset="utf-8"></head>${paperBody}</html>`, /not declared/)
+  await failsClosed(printHtml.replace(embeddedPaperFontCss(), embeddedPaperFontCss().split('\n').slice(0, 5).join('\n')),
+    /not declared: EQB Source Han Serif normal 700/)
+  console.log('PASS: an undeclared or missing paper face fails the render instead of using a system font')
 } finally {
   await browser?.close()
   await closeChromiumPool()
