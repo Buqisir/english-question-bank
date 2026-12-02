@@ -9,6 +9,7 @@ import {
 } from './mySpace.mjs'
 import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
 import { defineRoute } from '../router/index.mjs'
+import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 import { requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 
 function routeError(error) {
@@ -206,6 +207,8 @@ export function createMySpaceRoutes() {
           db.close()
         }
       } catch (error) {
+        const font = paperFontUnavailableResponse(error)
+        if (font) return context.sendJson(response, font.status, font.body)
         const message = routeError(error)
         // M0-4 (PA MF-3 / plan.md verification 2): check draft-not-found/not-owned
         // BEFORE the generic 'not found' substring match — otherwise B borrowing A's

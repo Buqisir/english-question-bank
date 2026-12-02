@@ -9,7 +9,7 @@ import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { sealedSearchSidecarGenerationInput } from '../search/searchSidecars.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
-import { assertPaperFontsLoaded, routePaperFonts, withRendererPaperFonts } from '../paper-fonts.mjs'
+import { assertPaperFontsLoaded, paperFontUnavailableResponse, routePaperFonts, withRendererPaperFonts } from '../paper-fonts.mjs'
 import { buildCompanionAnalysisHtml } from '../exports/companionAnalysisRenderer.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
@@ -43,6 +43,8 @@ function bearerToken(request) {
 }
 
 function sendError(response, context, error) {
+  const font = paperFontUnavailableResponse(error)
+  if (font) return context.sendJson(response, font.status, font.body)
   context.sendJson(response, Number(error?.status || 500), {
     error: error instanceof Error ? error.message : String(error),
     code: error?.code || 'IMPORT_REVIEW_FAILED',

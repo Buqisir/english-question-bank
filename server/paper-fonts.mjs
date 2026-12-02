@@ -108,6 +108,18 @@ export async function routePaperFonts(page) {
   })
 }
 
+export const PAPER_FONT_UNAVAILABLE = 'PAPER_FONT_UNAVAILABLE'
+export const PAPER_FONT_UNAVAILABLE_TEXT = '试卷字体没有加载成功，请稍后再试或联系维护者'
+
+// Route response for a render that failed the paper font check: a fixed
+// Chinese message, 503 and retryable. The English diagnostic stays in the
+// server log. Returns null for any other error.
+export function paperFontUnavailableResponse(error) {
+  if (error?.code !== PAPER_FONT_UNAVAILABLE) return null
+  console.error(`[paper-fonts] ${PAPER_FONT_UNAVAILABLE}:`, error)
+  return { status: 503, body: { error: PAPER_FONT_UNAVAILABLE_TEXT, code: PAPER_FONT_UNAVAILABLE, retryable: true } }
+}
+
 // Fail closed before measuring, paginating or printing. With `load`, every
 // declared face is loaded and none may fail. When the document uses a paper
 // family, all six paper faces must be declared and loaded: Chromium would
@@ -140,5 +152,5 @@ export async function assertPaperFontsLoaded(page, { load = true } = {}) {
     }
     return null
   }, { faces: paperFontFaces.map(({ family, style, weight }) => ({ family, style, weight })), load })
-  if (failure) throw Object.assign(new Error(`Paper fonts unavailable: ${failure}`), { code: 'PAPER_FONT_UNAVAILABLE' })
+  if (failure) throw Object.assign(new Error(`Paper fonts unavailable: ${failure}`), { code: PAPER_FONT_UNAVAILABLE })
 }

@@ -32,6 +32,10 @@
 // no Chromium, no paper-asset store. Run: `node scripts/verify-print-pdf-error-classification.mjs`.
 
 import { createDraftPaperRoutes } from '../server/draft-paper/draftPaperRoutes.mjs'
+import { createExportRoutes } from '../server/exports/exportRoutes.mjs'
+import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
+import { createMySpaceRoutes } from '../server/my-space/mySpaceRoutes.mjs'
+import { PAPER_FONT_UNAVAILABLE_TEXT } from '../server/paper-fonts.mjs'
 
 let passed = 0
 let failed = 0
@@ -433,6 +437,71 @@ for (const [label, thrower, expectedCode] of [
       result.statusCode === 503 && body?.code === expectedCode && body?.retryable === true && /[一-鿿]/.test(body?.error || '') && !/Target|Timeout|locked/.test(body?.error || ''),
       `status=${result.statusCode} body=${result.body}`)
   }
+}
+
+// --- Case P: a failed paper font check is 503 + retryable + fixed Chinese ---
+// paper-fonts.mjs throws PAPER_FONT_UNAVAILABLE with an English diagnostic.
+// Every route that renders paper must answer with the fixed Chinese text, the
+// code and retryable:true, never the English diagnostic.
+const fontThrower = () => {
+  throw Object.assign(new Error('Paper fonts unavailable: Font face failed to load: EQB Source Han Serif normal 700'),
+    { code: 'PAPER_FONT_UNAVAILABLE' })
+}
+const realConsoleError = console.error
+console.error = () => {}
+const isFontResponse = (result) => {
+  const body = decodeBody(result)
+  return result.statusCode === 503 && body?.code === 'PAPER_FONT_UNAVAILABLE' && body?.retryable === true
+    && body?.error === PAPER_FONT_UNAVAILABLE_TEXT
+}
+const fontResults = []
+for (const [lane, run] of [['draft print-pdf', runPrintPdf], ['draft pagination', runPagination]]) {
+  fontResults.push([lane, await run(fontThrower)])
+}
+const exportRoutes = createExportRoutes({ sendPdf() {} })
+const exportContext = {
+  async readJsonBody() { return { edition: 'largeComplete', draftPaperId: 'draft-1' } },
+  sendJson(response, statusCode, body) { response.writeHead(statusCode); response.end(JSON.stringify(body)) },
+  draftPaperStore: { getAssemblyPaperProduct: fontThrower, getPublishedPaperProduct: fontThrower },
+}
+for (const [lane, method, pathname] of [
+  ['export print-pdf', 'POST', '/api/exports/print-pdf'],
+  ['export published paper pdf', 'GET', '/api/exports/papers/paper-1/pdf'],
+]) {
+  const route = findRoute(exportRoutes, method, pathname)
+  const response = { ...createResponse(), setHeader() {} }
+  const url = new URL(`http://localhost${pathname}?edition=largeComplete`)
+  await route.handle({ request: { method }, response, url, match: pathname.match(route.pattern), context: exportContext })
+  fontResults.push([lane, response])
+}
+{
+  const pathname = '/api/my-space/artifacts'
+  const route = findRoute(createMySpaceRoutes(), 'POST', pathname)
+  const response = createResponse()
+  await route.handle({ request: {}, response, url: new URL(`http://localhost${pathname}`), match: pathname.match(route.pattern), context: {
+    resolveDataUserId() { return 'user-self' },
+    async readJsonBody() { return { draftPaperId: 'draft-1', product: 'student' } },
+    sendJson(res, statusCode, body) { res.writeHead(statusCode); res.end(JSON.stringify(body)) },
+    draftPaperStore: { exportDraftPaperPdf: fontThrower },
+  } })
+  fontResults.push(['my-space save PDF', response])
+}
+{
+  // Import review routes share sendError; the natural PDF route is one of them.
+  const pathname = '/api/import-review-preview/revisions/rev-1/pdf'
+  const route = findRoute(createImportReviewRoutes({ getStore: fontThrower, buildPrintHtml: () => '' }), 'GET', pathname)
+  const response = { ...createResponse(), setHeader() {} }
+  await route.handle({ request: { headers: {} }, response, url: new URL(`http://localhost${pathname}?version=student`),
+    match: pathname.match(route.pattern), context: {
+      session: { role: 'owner', accountKind: 'human' },
+      sendJson(res, statusCode, body) { res.writeHead(statusCode); res.end(JSON.stringify(body)) },
+    } })
+  fontResults.push(['import-review natural PDF', response])
+}
+console.error = realConsoleError
+for (const [lane, result] of fontResults) {
+  assert(`P. ${lane}: PAPER_FONT_UNAVAILABLE -> 503 retryable with the fixed Chinese text`, isFontResponse(result),
+    `status=${result.statusCode} body=${result.body}`)
 }
 
 if (failed > 0) {

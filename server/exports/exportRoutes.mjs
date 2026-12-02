@@ -1,9 +1,16 @@
 import { defineRoute } from '../router/index.mjs'
 import { frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
 import { PAPER_PDF_PRODUCTS, requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
+import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 
 function routeError(error) {
   return error instanceof Error ? error.message : String(error)
+}
+
+function sendExportError(response, context, error) {
+  const font = paperFontUnavailableResponse(error)
+  if (font) return context.sendJson(response, font.status, font.body)
+  context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : error?.code === 'RENDERER_MISSING' ? 503 : 400, { error: routeError(error) })
 }
 
 function sendHtml(response, { body, fileName }, headOnly = false) {
@@ -35,7 +42,7 @@ export function createExportRoutes(exportImplementation) {
         if (match[1] === 'html') sendHtml(response, { body: result.paginatedHtml, fileName: `${name}.html` })
         else sendPdf(response, result.pdfBytes, `${name}.pdf`, '')
       } catch (error) {
-        context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : error?.code === 'RENDERER_MISSING' ? 503 : 400, { error: routeError(error) })
+        sendExportError(response, context, error)
       }
     }),
 
@@ -68,7 +75,7 @@ export function createExportRoutes(exportImplementation) {
           response.end(request.method === 'HEAD' ? undefined : result.pdfBytes)
         }
       } catch (error) {
-        context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : error?.code === 'RENDERER_MISSING' ? 503 : 400, { error: routeError(error) })
+        sendExportError(response, context, error)
       }
     })),
   ]
