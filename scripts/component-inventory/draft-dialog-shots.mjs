@@ -89,7 +89,7 @@ try {
       await page.goto(rig.base + '/?view=draft-paper')
       await page.locator('[aria-label="更多题组操作"]').first().waitFor({ timeout: 150000 }); await settle(page, 1500); await park()
       await page.locator('header.topbar').getByRole('button', { name: '导出', exact: true }).click(); await sleep(500)
-      await page.getByRole('menuitem', { name: '保存 PDF 到个人空间' }).click()
+      await page.getByRole('menuitem', { name: '学生卷存到个人空间' }).click()
       await dialog.waitFor(); await page.locator(`${DIALOG} select option`).nth(1).waitFor({ state: 'attached' }); await sleep(700)
       rec.openFocus = await page.evaluate(focused)
       await blur(); await park()

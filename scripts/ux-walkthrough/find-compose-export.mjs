@@ -386,35 +386,13 @@ try {
 
     // 13. 下载题卷
     await step('草稿卷', '下载题卷 PDF', async (a) => {
-      const item = page.getByRole('menuitem', { name: /^下载 PDF/ })
+      const item = page.getByRole('menuitem', { name: '下载学生卷', exact: true })
       await a.click(item, (await item.innerText()).trim())
       await midShot('点完-0.3秒', 300)
       await sleep(6000)
     })
 
-    // 14. 换成纯答案版（要答案和解析）
-    await step('草稿卷', '换成「纯答案版」', async (a) => {
-      await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300)
-      // 窄屏页面里有两个同名下拉框（顶栏一个藏着，「⋯」面板里一个），只取看得见的那个
-      const sel = page.locator('select[aria-label="PDF 版本"]:visible').first()
-      if (!(await sel.isVisible().catch(() => false))) {
-        // 窄屏：下拉框收在顶栏「⋯」面板里
-        a.note('顶栏看不到「PDF 版本」下拉框，到「⋯」面板里找')
-        await a.click(page.locator('.draft-more-menu-trigger').first(), '⋯（草稿卷更多信息）')
-        await sleep(500)
-        if (!(await sel.isVisible().catch(() => false))) { a.note('「⋯」面板里也看不到「PDF 版本」'); throw new Error('PDF 版本下拉框不在屏上') }
-        await a.choose(sel, '纯答案版', 'PDF 版本')
-        await sleep(300)
-        if (await page.locator('.draft-more-menu-panel').first().isVisible().catch(() => false)) {
-          a.note('选完以后「⋯」面板还开着')
-          await a.key('Escape', 'Esc 关掉面板')
-        }
-      } else {
-        await a.choose(sel, '纯答案版', 'PDF 版本')
-      }
-      await midShot('换完-1秒', 1000)
-      await waitPreview(a, '换版本')
-    })
+    // 14. 「PDF 版本」下拉已随 draft-paper-v2 第 1 步退役：答案直接从「导出」菜单下载（下一步）。
 
     // 15. 下载答案
     await step('草稿卷', '下载答案 PDF', async (a) => {
@@ -423,7 +401,7 @@ try {
       await sleep(400)
       const items = await page.locator('.eqb-menu [role=menuitem]').allInnerTexts().catch(() => [])
       a.note(`菜单项：${items.map((s) => s.trim()).join('、')}`)
-      await a.click(page.getByRole('menuitem', { name: /^下载 PDF/ }), (items[0] || '下载 PDF').trim())
+      await a.click(page.getByRole('menuitem', { name: '下载答案', exact: true }), '下载答案')
       await midShot('点完-0.3秒', 300)
       await sleep(6000)
     })
@@ -500,39 +478,26 @@ try {
     await shot('export-waiting', '把出 PDF 的接口延迟 5 秒，点「导出 → 下载 PDF」，1.5 秒时截图', async () => {
       await page.route('**/print-pdf*', async (r) => { await sleep(5000); await r.fallback() })
       await page.locator('header.topbar').getByRole('button', { name: '导出', exact: true }).click(); await sleep(400)
-      await page.getByRole('menuitem', { name: /^下载 PDF/ }).click(); await sleep(1500)
+      await page.getByRole('menuitem', { name: '下载学生卷', exact: true }).click(); await sleep(1500)
     })
     await sleep(5000)
     await shot('export-error', '让出 PDF 的接口返回 500，点「导出 → 下载 PDF」', async () => {
       await page.route('**/print-pdf*', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"boom"}' }))
       await page.evaluate(() => window.scrollTo(0, 0))
       await page.locator('header.topbar').getByRole('button', { name: '导出', exact: true }).click(); await sleep(400)
-      await page.getByRole('menuitem', { name: /^下载 PDF/ }).click(); await sleep(2500)
+      await page.getByRole('menuitem', { name: '下载学生卷', exact: true }).click(); await sleep(2500)
     })
     await shot('export-saveas', '点「导出 → 另存为 PDF…」（无头浏览器，系统存文件窗口不会画出来）', async () => {
       await page.keyboard.press('Escape').catch(() => {}); await sleep(300)
       await page.locator('header.topbar').getByRole('button', { name: '导出', exact: true }).click(); await sleep(400)
-      await page.getByRole('menuitem', { name: /另存为/ }).click(); await sleep(4000)
+      await page.getByRole('menuitem', { name: '学生卷另存为…' }).click(); await sleep(4000)
     })
     await shot('export-space-dialog', '点「导出 → 保存 PDF 到个人空间」，只打开对话框不保存', async () => {
       await page.keyboard.press('Escape').catch(() => {}); await sleep(300)
       await page.locator('header.topbar').getByRole('button', { name: '导出', exact: true }).click(); await sleep(400)
-      await page.getByRole('menuitem', { name: /个人空间/ }).click(); await sleep(1500)
+      await page.getByRole('menuitem', { name: '学生卷存到个人空间' }).click(); await sleep(1500)
     })
-    await shot('export-largecomplete', '版本换成「大字完整版」，等卷面出完，再点「导出 → 下载 PDF（大字完整版）」（测试数据只有阅读题组）', async (rec) => {
-      await page.keyboard.press('Escape').catch(() => {}); await sleep(300)
-      await page.reload(); await page.locator('[aria-label="更多题组操作"]').first().waitFor({ timeout: 180000 }); await settle(page, 1200)
-      await page.locator('select[aria-label="PDF 版本"]').selectOption({ label: '大字完整版' })
-      const t0 = Date.now()
-      while (Date.now() - t0 < 240000) { await sleep(1000); if (!(await page.getByText('正在生成分页预览').count())) break }
-      rec.previewMs = Date.now() - t0
-      await settle(page, 800)
-      const shotPreview = path.join(SHOTS, 'state-largecomplete-preview-1440.png'); await page.screenshot({ path: shotPreview })
-      rec.previewShot = 'shots/state-largecomplete-preview-1440.png'
-      rec.previewText = (await page.evaluate(() => document.querySelector('main')?.innerText || '')).trim().replace(/\s+/g, ' ').slice(0, 200)
-      await page.locator('header.topbar').getByRole('button', { name: '导出', exact: true }).click(); await sleep(400)
-      await page.getByRole('menuitem', { name: /^下载 PDF/ }).click(); await sleep(3000)
-    })
+    // 「PDF 版本」下拉（大字完整版等）已随 draft-paper-v2 第 1 步退役，export-largecomplete 不再拍。
     await context.close()
   }
 } finally {

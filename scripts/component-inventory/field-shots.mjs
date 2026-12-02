@@ -154,7 +154,7 @@ try {
     })
     await step('draft-space-dialog', async () => {
       await page.locator('header.topbar').getByRole('button', { name: '导出', exact: true }).click(); await sleep(500)
-      await page.getByRole('menuitem', { name: '保存 PDF 到个人空间' }).click()
+      await page.getByRole('menuitem', { name: '学生卷存到个人空间' }).click()
       const dialog = page.locator('.draft-save-space-dialog')
       await dialog.waitFor(); await page.locator('.draft-save-space-dialog select option').nth(1).waitFor({ state: 'attached' }); await sleep(700)
       rec.spaceOpenFocus = await page.evaluate(focused)

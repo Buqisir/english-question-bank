@@ -314,7 +314,7 @@ try {
       await login(p, rig.base)
       await p.goto(rig.base + '/?view=draft-paper'); await p.locator('[aria-label="更多题组操作"]').first().waitFor({ timeout: 150000 }); await settle(p, 1000)
       await p.locator('header.topbar').getByRole('button', { name: '导出', exact: true }).click(); await sleep(300)
-      await p.getByRole('menuitem', { name: '保存 PDF 到个人空间' }).click(); await sleep(50)
+      await p.getByRole('menuitem', { name: '学生卷存到个人空间' }).click(); await sleep(50)
       motion[reduced] = await p.evaluate((sel) => {
         const panel = [...document.querySelectorAll(sel)].at(-1)
         if (!panel) return null
