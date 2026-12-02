@@ -52,14 +52,9 @@ export function embeddedPaperFontCss() {
   return embeddedFonts().css
 }
 
-// For HTML shown inside the website only: the same OTF files, same origin.
-export function sameOriginPaperFontCss() {
-  return paperFontFaceCss(path => `${FONT_PATH_PREFIX}${path}`)
-}
-
 // Replace every embedded paper font block with the given font CSS in one
 // pass. HTML without the embedded block is returned unchanged.
-export function replaceEmbeddedPaperFontCss(html, replacement) {
+function replaceEmbeddedPaperFontCss(html, replacement) {
   const { css } = embeddedFonts()
   let at = html.indexOf(css)
   if (at === -1) return html
