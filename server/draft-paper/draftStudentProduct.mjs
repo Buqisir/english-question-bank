@@ -21,7 +21,32 @@ function draftKeepTogetherStyle(html) {
 .canonical-listening-chrome,.canonical-listening-segment-cue,.reading-meta-instruction{break-after:avoid}
 .question[data-canonical-reading-last-question-for]{break-after:auto}
 .canonical-option-bank-region{break-inside:${bankBreak};page-break-inside:${bankBreak}}
+.canonical-continuation-response{break-inside:avoid;page-break-inside:avoid}
+.draft-continuation-keep{break-inside:avoid;page-break-inside:avoid}
+.draft-continuation-keep>.passage{margin-top:0!important}
 </style>`
+}
+
+// 读后续写 (spec section 3 rule 5): the material's last block and the answer
+// box share a page. Paged.js honours break-inside:avoid but not break-after:avoid
+// between siblings without pushing the whole material, so the last material
+// block and the box are wrapped together. The tail keeps the material's class
+// and attributes, so every material style still applies to it.
+// (应用文 is already whole: .canonical-application-writing is break-inside:avoid.)
+// Both writing modes are covered: canonical material and the legacy opaque source.
+const CONTINUATION_MATERIAL = /<div class="(passage (?:canonical-continuation-material|canonical-legacy-opaque-source))"([^>]*)>((?:(?!<div class="writing-answer-box)[\s\S])*?)<\/div>(<div class="writing-answer-box canonical-continuation-response[ "][^>]*>(?:<div class="writing-continuation-row">[\s\S]*?<\/span><\/div>)*<\/div>)<\/div>/g
+
+function keepContinuationTailWithBox(html) {
+  return html.replace(CONTINUATION_MATERIAL, (whole, className, attributes, material, response) => {
+    const tailStart = Math.max(material.lastIndexOf('<p '), material.lastIndexOf('<p>'))
+    if (tailStart < 0) return whole
+    const head = material.slice(0, tailStart)
+    const tail = material.slice(tailStart)
+    // Only split between top-level blocks: the tail must not close a parent.
+    if ((tail.match(/<div\b/g) || []).length !== (tail.match(/<\/div>/g) || []).length) return whole
+    const headDiv = head.trim() ? `<div class="${className}"${attributes}>${head}</div>` : ''
+    return `${headDiv}<div class="draft-continuation-keep"><div class="${className}"${attributes} data-draft-continuation-tail>${tail}</div>${response}</div></div>`
+  })
 }
 
 export function applyDraftStudentLayout(html) {
@@ -29,5 +54,5 @@ export function applyDraftStudentLayout(html) {
   // layout CSS is the same for every student edition at this profile.
   const laidOut = applyStudentProductLayout(html, { ...DRAFT_STUDENT_LAYOUT,
     answerBoxHeightsMm: { ...DRAFT_STUDENT_LAYOUT.answerBoxHeightsMm } }, 'largeComplete')
-  return laidOut.replace('</head>', `${draftKeepTogetherStyle(laidOut)}</head>`)
+  return keepContinuationTailWithBox(laidOut).replace('</head>', `${draftKeepTogetherStyle(laidOut)}</head>`)
 }
