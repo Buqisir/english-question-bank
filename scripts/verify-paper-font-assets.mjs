@@ -143,6 +143,12 @@ try {
     /not declared: EQB Source Han Serif normal 700/)
   console.log('PASS: an undeclared or missing paper face fails the render instead of using a system font')
 
+  // Paper faces that disappear after pagination must not reach page.pdf().
+  await assert.rejects(renderPaginatedPaper(printHtml, { inspect: page => page.evaluate(() => {
+    for (const style of document.querySelectorAll('style')) if (style.textContent.includes('@font-face')) style.remove()
+  }) }), error => error.code === 'PAPER_FONT_UNAVAILABLE' && /not declared/.test(error.message))
+  console.log('PASS: the check before page.pdf() rejects paper faces lost after pagination')
+
   // Keyword weights (normal/bold) declare the same faces as 400/700.
   const keywordCss = embeddedPaperFontCss().replaceAll('font-weight: 400;', 'font-weight: normal;')
     .replaceAll('font-weight: 700;', 'font-weight: bold;')
