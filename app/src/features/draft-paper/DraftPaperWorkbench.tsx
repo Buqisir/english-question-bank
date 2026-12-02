@@ -107,8 +107,6 @@ function serverCopy(error: unknown): string {
 
 function failure(task: string, error: unknown, keep?: string): Failure {
   console.error(task, error)
-  // 要移除的那一组本来就不在了：等于已经移除，不算失败，也不给「重试」。
-  if (isDraftItemAlreadyGone(error)) return { lead: '这一组已经移除了', detail: '', retryable: false }
   const copy = errorCopy(error, subjectOf(error))
   const lead = keep ? `${task}没成功，${keep}` : `${task}没成功`
   // 服务器回了 400 却没给中文原因（多半是排版、数据库这类没分好类的意外）：不说「这一步做不了」，保留「重试」。
@@ -1416,6 +1414,18 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     } catch (error) {
       if (pendingFocusRef.current?.kind === 'remove') pendingFocusRef.current = null
       if (!isCurrentDraft()) return
+      // 那一组本来就不在卷里了（比如在别处移出过）：等于已经移出，按服务器现状刷新，不报错，也没有可撤销的。
+      if (isDraftItemAlreadyGone(error)) {
+        const latest = await fetchDraftPaper(draftPaper.id).catch(() => null)
+        if (!isCurrentDraft()) return
+        if (latest) {
+          setDraftPaper(latest)
+          setTitleDraft(latest.title)
+          setSaveStatus('saved')
+          onDraftChanged?.()
+          return
+        }
+      }
       setSaveStatus('error')
       setSaveError(failureLine('删除题组', error))
     }
@@ -1593,6 +1603,18 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         deleteResult = await deleteDraftPaperItem(draftPaper.id, swapSeedItem.id)
       } catch (error) {
         if (!isCurrentDraft()) return
+        // 原篇已经不在卷里了（比如在别处移出过）：新篇加上了，替换等于做完了，按服务器现状刷新，不留撤销。
+        if (isDraftItemAlreadyGone(error)) {
+          const latest = await fetchDraftPaper(draftPaper.id).catch(() => inserted)
+          if (!isCurrentDraft()) return
+          setDraftPaper(latest)
+          setTitleDraft(latest.title)
+          setSaveStatus('saved')
+          onDraftChanged?.()
+          setSwapSeedItemId(null)
+          setSwapRequest(null)
+          return
+        }
         // 半截态如实入面：新篇已在种子旁，种子未删——呈现重复而非丢失，
         // 不设撤销快照（状态不是一次完整替换）。
         setDraftPaper(inserted)

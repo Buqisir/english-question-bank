@@ -78,8 +78,19 @@ const REASON_REWRITES: Array<[RegExp, string]> = [
   [/^paper-asset 引用了不存在的小题[\s\S]*$/u, '卷面引用了不存在的小题'],
   [/^无法定位题组 \S+ 的 PDF 分页锚点$/u, '有题组在 PDF 里定位不到'],
 ]
-// 中文原因里可以出现的西文词：产品和纸张的名字。别的西文词（edition、versionType、Canonical…）都是内部字段。
-const ALLOWED_LATIN = new Set(['PDF', 'AI', 'A3', 'A4', 'DOCX', 'HTML', 'Word'])
+// 中文原因里夹的西文词：产品名、选项字母、单位、文件后缀（PDF、DeepSeek、A-G、5MB、10.5pt、.docx、YYYY-MM-DD）照登；
+// 像代码字段的不登：小写开头（edition、check、paper-asset、versionType）、带点或下划线的（groups.overview）、
+// 字母夹数字（economy8），以及工程上的叫法 Canonical。
+const PRODUCT_WORDS = new Set(['pdf', 'docx', 'html', 'word', 'ai', 'a3', 'a4', 'json'])
+const INTERNAL_WORDS = new Set(['Canonical'])
+
+function isInternalWord(word: string): boolean {
+  if (PRODUCT_WORDS.has(word.toLowerCase())) return false
+  if (INTERNAL_WORDS.has(word)) return true
+  if (/^[A-Z0-9_-]+$/.test(word)) return false
+  // 大写开头的驼峰是产品名（DeepSeek），小写开头的才是字段（versionType）。
+  return /^[a-z]/.test(word) || /[._]/.test(word) || /[a-z]\d|\d[a-z]/.test(word)
+}
 
 /**
  * 能直接给老师看的中文原因；不是就返回 null。
@@ -90,8 +101,11 @@ export function teacherReason(text: string): string | null {
   for (const [pattern, replacement] of REASON_REWRITES) reason = reason.replace(pattern, replacement)
   reason = reason.replace(/[（(][^（）()一-鿿]*[）)]/gu, '').replace(/[。.！!]+$/u, '').trim()
   if (!reason || !/[一-鿿]/u.test(reason)) return null
-  const latin = reason.match(/[A-Za-z][A-Za-z0-9_-]*/g) || []
-  if (latin.some((word) => !ALLOWED_LATIN.has(word))) return null
+  const words = reason
+    .replace(/\d+(?:\.\d+)?\s*(?:pt|px|mm|cm|KB|MB|GB)\b/g, '')
+    .replace(/(^|[\s、，,（(])\.[a-z0-9]{2,5}\b/g, '$1')
+    .match(/[A-Za-z][A-Za-z0-9_.-]*[A-Za-z0-9]|[A-Za-z]/g) || []
+  if (words.some(isInternalWord)) return null
   return reason
 }
 
@@ -115,6 +129,7 @@ export function notFoundSubject(error: unknown): string | null {
   if (serverMessage === 'Question group not found' || serverMessage.startsWith('questionGroupId not found: ')) return '这个题组'
   if (code === 'PUBLICATION_NOT_FOUND' || serverMessage === 'Publication not found') return '原卷'
   if (serverMessage === 'Draft paper not found' || serverMessage === 'Current draft paper not found') return '这份草稿卷'
+  if (serverMessage === 'Draft item not found') return '这一组'
   if (serverMessage === 'PDF file not found') return '这个文件'
   return null
 }

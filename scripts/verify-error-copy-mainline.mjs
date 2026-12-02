@@ -158,11 +158,21 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
     ['paper-asset 引用了不存在的小题 q-2026-1', '卷面引用了不存在的小题'],
     ['无法生成指定页数的友好 PDF：economy8 overflow on page 9。正文版式未压缩；请使用普通 PDF 查看具体分页，不必删改试题或打乱原顺序。', '无法生成指定页数的友好 PDF。正文版式未压缩；请使用普通 PDF 查看具体分页，不必删改试题或打乱原顺序'],
     ['跨页断篇（第3/4版，换张）', '跨页断篇（第3/4版，换张）'],
+    // 产品名、选项字母、单位、文件后缀不算内部字段（server/ 和前端里真有的原因）。
+    ['第 3 题选项 C 为空', '第 3 题选项 C 为空'],
+    ['七选五选项要 A-G 七个', '七选五选项要 A-G 七个'],
+    ['DeepSeek 未返回有效题目解析。', 'DeepSeek 未返回有效题目解析'],
+    ['未设置 API Key。请在右上角输入 DeepSeek Key 或设环境变量 DEEPSEEK_API_KEY。', '未设置 API Key。请在右上角输入 DeepSeek Key 或设环境变量 DEEPSEEK_API_KEY'],
+    ['单文件超过 5MB。', '单文件超过 5MB'],
+    ['只允许 .docx、.pdf 和 .json。', '只允许 .docx、.pdf 和 .json'],
+    ['听写日期必须是有效的 YYYY-MM-DD。', '听写日期必须是有效的 YYYY-MM-DD'],
+    ['扩展页上限省纸版须保持10.5pt正文及18pt行距', '扩展页上限省纸版须保持10.5pt正文及18pt行距'],
+    ['今天的 AI 额度用完了，明天自动恢复。', '今天的 AI 额度用完了，明天自动恢复'],
   ]) {
     assert(`real Chinese reason is shown without ids: ${real}`, errorText(new ApiError(400, real)) === shown, errorText(new ApiError(400, real)))
   }
   // 夹着内部字段名的中文（edition、versionType、economy8、Canonical）不给老师看。
-  for (const internal of ['edition 不与 versionType 混用', 'check 只支持 economy8，且不与 edition 或 versionType 混用', '选中的题组没有完整 Canonical 来源', '当前产品只使用 edition']) {
+  for (const internal of ['edition 不与 versionType 混用', 'check 只支持 economy8，且不与 edition 或 versionType 混用', '选中的题组没有完整 Canonical 来源', '当前产品只使用 edition', 'AI JSON groups.overview 不能为空。', 'sentence-scene 视觉显示合同无效。', 'Explicit 范文略 conflicts with captured source sample text']) {
     assert(`Chinese text with internal field names is hidden: ${internal}`, !isChineseReason(internal) && errorText(new ApiError(400, internal)) === '这一步做不了')
   }
 
@@ -193,6 +203,7 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
   assert('notFoundSubject: questionGroupId not found -> 这个题组', notFoundSubject(new ApiError(400, 'questionGroupId not found: g')) === '这个题组')
   assert('notFoundSubject: PUBLICATION_NOT_FOUND -> 原卷', notFoundSubject(new ApiError(404, 'Publication not found', 'PUBLICATION_NOT_FOUND')) === '原卷')
   assert('notFoundSubject: Draft paper not found -> 这份草稿卷', notFoundSubject(new ApiError(404, 'Draft paper not found')) === '这份草稿卷')
+  assert('notFoundSubject: Draft item not found -> 这一组', notFoundSubject(new ApiError(404, 'Draft item not found')) === '这一组')
   assert('notFoundSubject: unknown -> null', notFoundSubject(new ApiError(404, 'Paper set not found')) === null)
   assert('Draft item not found counts as already removed', isDraftItemAlreadyGone(new ApiError(404, 'Draft item not found')) && !isDraftItemAlreadyGone(new ApiError(404, 'Draft paper not found')))
 
