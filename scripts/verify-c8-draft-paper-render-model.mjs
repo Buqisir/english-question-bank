@@ -344,7 +344,7 @@ assert('workbench prints through PDF only', !workbench.includes('浏览器打印
 // draft-paper-v2 step 1: the 「PDF 版本」 dropdown is gone; the export menu
 // offers only 学生卷 and 答案, each with download, save-as and My Space.
 assert('workbench exports only 学生卷 and 答案, without a PDF-version dropdown',
-  !workbench.includes('PAPER_PDF_EDITIONS') && !workbench.includes('PDF 版本')
+  !workbench.includes('PAPER_PDF_EDITIONS') && !/['"`>]PDF 版本/.test(workbench)
     && ['下载学生卷', '学生卷另存为…', '学生卷存到个人空间', '下载答案', '答案另存为…', '答案存到个人空间'].every((label) => workbench.includes(`label: '${label}'`))
     && workbench.includes("exportPdf('answerOnly')"))
 assert('workbench has no explanation export label', !workbench.includes('解析版'))

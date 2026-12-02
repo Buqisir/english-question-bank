@@ -2101,10 +2101,14 @@ async function assertTicket35CompletePublication({ rootDir }) {
           const normalize = (value) => value.replace(/\s+/g, ' ').trim()
           const response = application?.querySelector('[data-canonical-answer-region-ref]')
           const continuationResponse = continuation?.querySelector('[data-canonical-answer-region-ref]')
+          // draft-paper-v2: the draft 学生卷 is one natural render, so the
+          // Continuation may continue onto the next page as a second fragment.
+          const continuationFragments = [...document.querySelectorAll('[data-canonical-group-id="group-2026-i-writing-continuation"]')]
+          const continuationResponses = continuationFragments.flatMap((fragment) => [...fragment.querySelectorAll('[data-canonical-answer-region-ref]')])
           const starterOccurrences = starterLines.map((starter) => {
-            const matches = [...(continuation?.querySelectorAll('p') || [])]
+            const matches = continuationFragments.flatMap((fragment) => [...fragment.querySelectorAll('p')])
               .filter((node) => normalize(node.textContent || '').includes(normalize(starter)))
-            const inside = matches.filter((node) => continuationResponse?.contains(node)).length
+            const inside = matches.filter((node) => continuationResponses.some((region) => region.contains(node))).length
             return { total: matches.length, inside, outside: matches.length - inside }
           })
           const blankGeometry = Object.fromEntries([

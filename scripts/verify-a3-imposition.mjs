@@ -691,7 +691,7 @@ async function runPhaseB(browser) {
     // Save modal uses real native modality; it must not strand keyboard users
     // on the now-unmounted export menu item or allow focus behind the dialog.
     await page.getByRole('button', { name: '导出', exact: true }).click()
-    await page.getByRole('menuitem', { name: '保存 PDF 到个人空间', exact: true }).click()
+    await page.getByRole('menuitem', { name: '学生卷存到个人空间', exact: true }).click()
     const saveDialog = page.getByRole('dialog', { name: '保存 PDF 到个人空间', exact: true })
     await saveDialog.waitFor({ state: 'visible' })
     assert('save dialog opens with native modality and focus inside', await saveDialog.evaluate((el) =>

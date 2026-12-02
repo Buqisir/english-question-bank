@@ -310,9 +310,10 @@ async function runPhaseB(browser) {
 
     const addResult = []
     for (const groupId of groupIds) {
-      addResult.push((await api('/api/draft-papers/current/items', jsonInit('POST', { groupId }))).status === 201)
+      const added = await api('/api/draft-papers/current/items', jsonInit('POST', { groupId }))
+      addResult.push(added.status === 201 ? true : `${added.status} ${JSON.stringify(added.body).slice(0, 200)}`)
     }
-    assert('all confirmed Canonical groups added to draft via API', addResult.every(Boolean), JSON.stringify(addResult))
+    assert('all confirmed Canonical groups added to draft via API', addResult.every((ok) => ok === true), JSON.stringify(addResult))
     const draftId = (await api('/api/draft-papers/current')).body.draftPaper.id
 
     function snapshotRows() {
@@ -351,10 +352,6 @@ async function runPhaseB(browser) {
     assert('a repeat preview read reuses the same render (reused: true, byte-identical html)',
       second.body.reused === true && second.body.paginatedHtml === first.body.paginatedHtml)
     assert('the preview read is zero-write', snapshotRows() === rowsBefore)
-    assert('the student render carries the 小四 student layout without planned breaks',
-      String(first.body.paginatedHtml).includes('data-pdf-student-product="student-friendly-v1"')
-        && String(first.body.paginatedHtml).includes('data-pdf-draft-student="v1"')
-        && !String(first.body.paginatedHtml).includes('data-pdf-planned-break'))
     const pdf = await page.evaluate(async (id) => {
       const response = await fetch(`/api/draft-papers/${id}/print-pdf`, {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: 'student' }),
@@ -371,14 +368,21 @@ async function runPhaseB(browser) {
       const probe = await browser.newPage()
       try {
         await probe.setContent(html, { waitUntil: 'load' })
-        return await probe.evaluate(() => [...document.querySelectorAll('.preview-page')].map((pageNode) =>
-          [...pageNode.querySelectorAll('.question-group[data-group-id]')].map((node) => node.getAttribute('data-group-id'))))
+        return await probe.evaluate(() => ({
+          pages: [...document.querySelectorAll('.preview-page')].map((pageNode) =>
+            [...pageNode.querySelectorAll('.question-group[data-group-id]')].map((node) => node.getAttribute('data-group-id'))),
+          bodyFontSize: getComputedStyle(document.body).fontSize,
+          plannedBreaks: document.querySelectorAll('[data-pdf-planned-break]').length,
+        }))
       } finally {
         await probe.close()
       }
     }
     const firstPageOf = (pages, groupId) => pages.findIndex((ids) => ids.includes(groupId))
-    const pagesBefore = await layout(first.body.paginatedHtml)
+    const before = await layout(first.body.paginatedHtml)
+    const pagesBefore = before.pages
+    assert('the student render is 小四 (12pt = 16px) with no planned breaks',
+      before.bodyFontSize === '16px' && before.plannedBreaks === 0, JSON.stringify(before))
     // A later group that currently shares its first page with an earlier group.
     const target = groupIds.slice(1).find((groupId) => pagesBefore[firstPageOf(pagesBefore, groupId)]?.[0] !== groupId)
     assert('fixture has a group that starts mid-page before 前置分页', Boolean(target), JSON.stringify(pagesBefore))
@@ -388,7 +392,7 @@ async function runPhaseB(browser) {
         { items: items.map((item) => ({ id: item.id, pageBreakBefore: item.groupId === target })) }))
       assert('setting 前置分页 on a reading group saves (200)', patch.status === 200, JSON.stringify(patch).slice(0, 300))
       const flagged = await api(`/api/draft-papers/${draftId}/pagination?product=student`)
-      const pagesAfter = await layout(flagged.body.paginatedHtml)
+      const pagesAfter = (await layout(flagged.body.paginatedHtml)).pages
       const startPage = firstPageOf(pagesAfter, target)
       assert('the flagged group starts at the top of a new page in the preview',
         flagged.status === 200 && flagged.body.reused === false && startPage > 0 && pagesAfter[startPage][0] === target,

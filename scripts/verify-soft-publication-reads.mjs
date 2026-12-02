@@ -242,6 +242,20 @@ try {
   await check(owner, preview, 200)
   const saved = await save()
   assert.equal(saved.reusedRecentPdf, true)
+  {
+    // draft-paper-v2 step 1: 学生卷 includes every group, listening too.
+    const listeningIds = Object.values(projection.paperAsset.content.groups)
+      .filter(group => group.groupType === 'listening').map(group => group.groupId)
+    assert.equal(listeningIds.length, 2)
+    const added = []
+    for (const id of listeningIds) {
+      added.push(JSON.parse(await check(owner, '/api/draft-papers/current/items', 201, { body: { groupId: id } }))
+        .draftPaper.items.find(item => item.groupId === id).id)
+    }
+    const student = JSON.parse(await check(owner, `/api/draft-papers/${draft}/pagination?product=student`, 200))
+    for (const id of listeningIds) assert.ok(student.paginatedHtml.includes(`data-canonical-group-id="${id}"`), id)
+    for (const itemId of added) await check(owner, `/api/draft-papers/${draft}/items/${itemId}`, 200, { method: 'DELETE' })
+  }
   const artifactRow = users.prepare('SELECT * FROM my_space_artifacts WHERE id = ?')
   const savedRow = artifactRow.get(saved.artifact.id)
   assert.deepEqual(JSON.parse(savedRow.source_publications_json), [source, publicationRef(publicPaper.paperId)])
