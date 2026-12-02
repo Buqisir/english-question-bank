@@ -1347,6 +1347,85 @@ function assertMixedSourceDraftCanonicalComposition() {
   }
 }
 
+// draft-paper-v2 (Owner decision 2026-12-02): a draft honours only the
+// teacher's 前置分页. The source page-break hint that import put before
+// 应用文 (paper-2026-i: after Grammar Fill) stays on the standard and assembly
+// paths, which pass sourcePageBreakHints: true; a single-source draft that
+// keeps Grammar Fill → 应用文 adjacent must not get the forced break back.
+function assertSingleSourceDraftIgnoresImportPageBreakHint() {
+  const hintDb = new DatabaseSync(
+    path.join(ticket35PublicationStore, 'publication.sqlite'),
+    { readOnly: true },
+  )
+  try {
+    const runtime = createCanonicalConsumerRuntime({
+      rootDir: ticket35PublicationStore,
+      db: hintDb,
+    })
+    const consumption = runtime.load({ paperId: 'paper-2026-i', consumerId: 'print_pdf' })
+    const groupIds = ['group-2026-i-grammar-fill', 'group-2026-i-writing-application']
+    const details = new Map(groupIds.map((groupId) => [groupId, mixedDraftDetail(consumption, groupId)]))
+    const grammarDetail = details.get('group-2026-i-grammar-fill')
+    const grammarChrome = loadCanonicalGrammarFillPrintChrome({
+      exportItems: [{ detail: grammarDetail }],
+      canonicalConsumption: consumption,
+      paperAssetsDir: ticket35PublicationStore,
+      versionType: 'student',
+    })
+    for (const supplement of grammarChrome.sourceBinding.questionSupplements) {
+      const question = grammarDetail.questions.find((candidate) => candidate.id === supplement.questionId)
+      question.answer = supplement.answer
+      question.explanation = supplement.explanation || ''
+    }
+    const store = createDraftPaperStore({
+      exportDir: path.join(tmpdir(), 'eqb-single-source-hint-draft-export'),
+      getQuestionGroupDetail: (groupId) => details.get(groupId) || null,
+      groupTypeLabels: { grammar_cloze: '语法填空', writing: '写作' },
+      isGroupPrintReady: () => ({ ok: true, reason: null }),
+      openDatabase: () => {
+        throw new Error('single-source hint fixture does not open the bank DB')
+      },
+      paperAssetsDir: ticket35PublicationStore,
+      resolveCanonicalConsumption: runtime.resolveForItems,
+      rootDir,
+      selectQuestionGroupCards: () => [],
+    })
+    const draftPaper = {
+      id: 'draft-paper-single-source-hint',
+      title: 'Single source hint draft',
+      items: groupIds.map((groupId, index) => ({
+        id: `item-${index + 1}`,
+        groupId,
+        sourcePaperId: 'paper-2026-i',
+        orderIndex: index + 1,
+        pageBreakBefore: false,
+        groupType: details.get(groupId).groupType,
+        defaultScore: 1,
+        questionGroup: { groupType: details.get(groupId).groupType, defaultScore: 1 },
+      })),
+    }
+    // The page breaks between the Grammar Fill group and the 应用文 group.
+    const breaksBeforeApplication = (html) => {
+      const grammar = html.indexOf('data-canonical-group-id="group-2026-i-grammar-fill"')
+      const application = html.indexOf('data-canonical-group-id="group-2026-i-writing-application"')
+      assert.ok(grammar >= 0 && application > grammar, 'the draft renders Grammar Fill, then 应用文')
+      return html.slice(grammar, application).split('<div class="page-break"></div>').length - 1
+    }
+    assert.equal(
+      breaksBeforeApplication(store.buildDraftPrintHtml(draftPaper)),
+      0,
+      'a single-source draft ignores the import page-break hint before 应用文',
+    )
+    assert.equal(
+      breaksBeforeApplication(store.buildDraftPrintHtml(draftPaper, { sourcePageBreakHints: true })),
+      1,
+      'the same draft with sourcePageBreakHints keeps the import page break before 应用文',
+    )
+  } finally {
+    hintDb.close()
+  }
+}
+
 function assertDocxSourcedGrammarFillPrintChromeSkipsJsonDigest() {
   const docxMediaType =
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -2893,6 +2972,8 @@ try {
   })
   await assertTicket35CompletePublication({ rootDir })
   assertMixedSourceDraftCanonicalComposition()
+  assertSingleSourceDraftIgnoresImportPageBreakHint()
+  console.log('PASS single-source draft ignores the import page-break hint before 应用文; sourcePageBreakHints keeps it')
   await assertMaterializedDraftRoutes()
   assertDocxSourcedGrammarFillPrintChromeSkipsJsonDigest()
   legacyDb.close()
