@@ -383,7 +383,7 @@ async function runOwnerFlow(browser) {
     // inventory. Open the real export menu and prove PDF remains while generated
     // DOCX is no longer discoverable.
     await page.getByRole('button', { name: '导出' }).click()
-    await page.getByRole('menuitem', { name: /下载 PDF/ }).waitFor({ timeout: 10_000 })
+    await page.getByRole('menuitem', { name: /下载学生卷/ }).waitFor({ timeout: 10_000 })
     const generatedDocxMenuItems = await page.getByRole('menuitem', { name: /DOCX/ }).count()
     if (generatedDocxMenuItems !== 0) {
       fail('Draft workbench export menu must not expose generated DOCX', `found ${generatedDocxMenuItems}`)
@@ -404,7 +404,7 @@ async function runOwnerFlow(browser) {
       const response = await fetch(`/api/draft-papers/${encodeURIComponent(id)}/print-pdf`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ edition: 'largeNoListening' }),
+        body: JSON.stringify({ product: 'student' }),
       })
       const buffer = await response.arrayBuffer()
       const head = new TextDecoder('latin1').decode(new Uint8Array(buffer).slice(0, 4))
