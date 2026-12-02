@@ -71,6 +71,110 @@ assert('word-count estimator helper is gone', !draftStore.includes('function est
 assert('no residual magic-number heuristic thresholds (600/700/1000 words) in draftPaperStore.mjs', !/materialWords > 600|estimate > 700|previousEstimate \+ estimate > 1000/.test(draftStore))
 assert('real pagination-derived suggestion judgment is present instead', draftStore.includes('function evaluatePageBreakAcrossPages') && draftStore.includes('function derivePageBreakSuggestions'))
 
+// Behavioral gate over the real NCK1 compatibility paper asset. The DOCX
+// materialization producer gives Seven Choices, Cloze and Grammar Fill blanks
+// an empty stem (the blank number is in the passage), so every such group on a
+// materialized paper used to read as「存在空题干」and could not be added to a
+// draft. Blank families are identified by their blank; Reading still needs a
+// stem, and the option, option bank and material gates stay in force.
+async function verifyPrintReadyBehavior() {
+  const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { DatabaseSync } = await import('node:sqlite')
+  const { makeSyntheticNck1DocxFixture } = await import('../test-fixtures/paper-import/nck1-docx-materialization-v1/fixture.mjs')
+  const { produceNck1DocxMaterialization } = await import('../server/paper-import/nck1DocxMaterializationProducer.mjs')
+  const { buildNck1CompatibilityPaperAsset } = await import('../server/import-review/revisionProjection.mjs')
+
+  const temp = mkdtempSync(path.join(tmpdir(), 'eqb-print-ready-gate-'))
+  const assetsRoot = path.join(temp, 'assets')
+  process.env.QUESTION_BANK_PAPER_ASSET_ROOT = assetsRoot
+  const { isGroupPrintReady, getPrintReadyByGroupId } = await import('../server/api.mjs')
+  const db = new DatabaseSync(':memory:')
+  try {
+    db.exec(`
+      CREATE TABLE passages (id TEXT PRIMARY KEY, material_text TEXT, summary TEXT);
+      CREATE TABLE question_groups (id TEXT PRIMARY KEY, passage_id TEXT, group_type TEXT, instruction TEXT);
+      CREATE TABLE questions (id TEXT PRIMARY KEY, group_id TEXT, stem TEXT);
+      CREATE TABLE options (id TEXT PRIMARY KEY, question_id TEXT, content TEXT);
+    `)
+    const source = makeSyntheticNck1DocxFixture()
+    const produced = produceNck1DocxMaterialization({ paperId: source.paperId, documents: source.sourceDocuments })
+    const pristine = buildNck1CompatibilityPaperAsset({
+      config: { paperId: source.paperId, provenance: { paperName: 'Materialized', source: 'Gate' } },
+      materialization: produced.materialization,
+      sourceAssetVersion: 1,
+    })
+    const groupFor = (family) => produced.materialization.groups.find((group) => group.family === family).groupId
+    const dbGroupType = { reading: 'reading', 'seven-choices': 'seven_choices', cloze: 'cloze', 'grammar-fill': 'grammar_cloze' }
+    const families = Object.keys(dbGroupType)
+    // Bank rows mirror publisher.mjs: an empty compatibility stem lands as ''.
+    for (const family of families) {
+      const groupId = groupFor(family)
+      db.prepare('INSERT INTO passages VALUES (?, ?, ?)').run(groupId, 'Canonical source', '')
+      db.prepare('INSERT INTO question_groups VALUES (?, ?, ?, ?)').run(groupId, groupId, dbGroupType[family], '')
+      for (const questionId of pristine.content.groups[groupId].questionIds) {
+        const question = pristine.content.questions[questionId]
+        db.prepare('INSERT INTO questions VALUES (?, ?, ?)').run(questionId, groupId, question.stem || '')
+        for (const option of question.options || []) {
+          db.prepare('INSERT INTO options VALUES (?, ?, ?)').run(`${questionId}-${option.label}`, questionId, option.text)
+        }
+      }
+    }
+    const firstQuestion = (asset, family) => asset.content.questions[asset.content.groups[groupFor(family)].questionIds[0]]
+    const judge = (mutate, family) => {
+      const asset = structuredClone(pristine)
+      mutate?.(asset)
+      const latest = path.join(assetsRoot, source.paperId, 'latest')
+      mkdirSync(latest, { recursive: true })
+      writeFileSync(path.join(latest, 'paper-asset.json'), JSON.stringify(asset))
+      const single = isGroupPrintReady(db, groupFor(family))
+      const batch = getPrintReadyByGroupId(db, [groupFor(family)]).get(groupFor(family))
+      assert(`batch and single print-ready agree for ${family}`, JSON.stringify(single) === JSON.stringify(batch),
+        `${JSON.stringify(single)} vs ${JSON.stringify(batch)}`)
+      return single
+    }
+    const expectJudgment = (name, actual, expected) => assert(name,
+      actual.ok === expected.ok && actual.reason === expected.reason, `got ${JSON.stringify(actual)}`)
+
+    for (const family of ['seven-choices', 'cloze', 'grammar-fill']) {
+      assert(`materialized ${family} blanks carry an empty stem`, firstQuestion(pristine, family).stem === '')
+      expectJudgment(`materialized ${family} group is print-ready`, judge(null, family), { ok: true, reason: null })
+      expectJudgment(`${family} blank with no blank identity is still an empty stem`, judge((asset) => {
+        const question = firstQuestion(asset, family)
+        delete question.blankId
+        delete question.questionNo
+      }, family), { ok: false, reason: '存在空题干' })
+    }
+    expectJudgment('materialized reading group is print-ready', judge(null, 'reading'), { ok: true, reason: null })
+    expectJudgment('reading question with an empty stem is still rejected', judge((asset) => {
+      firstQuestion(asset, 'reading').stem = '  '
+    }, 'reading'), { ok: false, reason: '存在空题干' })
+    expectJudgment('cloze blank with an empty option is still rejected', judge((asset) => {
+      firstQuestion(asset, 'cloze').options[1].text = ''
+    }, 'cloze'), { ok: false, reason: '存在空选项' })
+    expectJudgment('seven choices with an empty option bank entry is still rejected', judge((asset) => {
+      asset.content.groups[groupFor('seven-choices')].optionBank[0].text = ''
+    }, 'seven-choices'), { ok: false, reason: '存在空选项' })
+    expectJudgment('cloze without passage material is still rejected', judge((asset) => {
+      asset.content.groups[groupFor('cloze')].passage.paragraphs = []
+    }, 'cloze'), { ok: false, reason: '题组缺少材料或提示' })
+
+    // Without a paper asset the bank rows decide. Older papers stored the blank
+    // number as the stem, so their Cloze rows are not empty-stem rows.
+    db.prepare('INSERT INTO passages VALUES (?, ?, ?)').run('legacy-cloze', 'Legacy passage', '')
+    db.prepare('INSERT INTO question_groups VALUES (?, ?, ?, ?)').run('legacy-cloze', 'legacy-cloze', 'cloze', '')
+    db.prepare('INSERT INTO questions VALUES (?, ?, ?)').run('legacy-cloze-41', 'legacy-cloze', '41')
+    db.prepare('INSERT INTO options VALUES (?, ?, ?)').run('legacy-cloze-41-A', 'legacy-cloze-41', 'word')
+    expectJudgment('legacy bank-only cloze row with a numbered stem is print-ready',
+      isGroupPrintReady(db, 'legacy-cloze'), { ok: true, reason: null })
+  } finally {
+    db.close()
+    rmSync(temp, { recursive: true, force: true })
+  }
+}
+
+await verifyPrintReadyBehavior()
+
 if (failed > 0) {
   console.error(`\nC8 print-ready gate verify FAILED: ${passed} passed, ${failed} failed`)
   process.exit(1)

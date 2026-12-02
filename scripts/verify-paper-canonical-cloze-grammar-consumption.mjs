@@ -98,7 +98,6 @@ async function assertMaterializedDraftRoutes() {
           mkdirSync(latest, { recursive: true })
           const compat = buildNck1CompatibilityPaperAsset({
             config: { paperId: source.paperId, provenance: { paperName: 'Materialized', source: 'E2E' } }, materialization: produced.materialization, sourceAssetVersion: 1 })
-          for (const q of Object.values(compat.content.questions)) if (!q.stem) q.stem = String(q.questionNo)
           writeFileSync(path.join(latest, 'paper-asset.json'), JSON.stringify(compat))
           db.prepare("INSERT INTO sources (id, source_type, year, region, paper_name, section, file_ref) VALUES (?, 'self_made', 2026, 'E2E', 'Materialized', '整卷', ?)").run(
             source.paperId, `paper-assets/${source.paperId}/versions/v1/paper-asset.json`)

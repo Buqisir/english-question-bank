@@ -239,6 +239,12 @@ const OBJECTIVE_PRINT_GROUP_TYPES = new Set([
   'grammar_cloze',
 ])
 
+const BLANK_IDENTIFIED_PRINT_GROUP_TYPES = new Set([
+  'cloze',
+  'seven_choices',
+  'grammar_cloze',
+])
+
 function readQuestionGroupPaperAsset(assetPath) {
   return loadCanonicalSourceAssetRepresentation({
     sourceAsset: readJsonFile(assetPath),
@@ -328,8 +334,14 @@ function getPaperAssetPrintReady(asset, group) {
   for (const questionId of questionIds) {
     const question = questions[questionId]
     if (!question) return { ok: false, reason: `paper-asset 引用了不存在的小题 ${questionId}` }
-    const stem = String(question.stem ?? question.blankId ?? question.questionNo ?? '').trim()
-    if (!stem) return { ok: false, reason: '存在空题干' }
+    // A blank in Cloze, Grammar Fill or Seven Choices is identified by its blank:
+    // its number sits in the passage and Canonical materialization leaves the
+    // stem empty. Other families keep the stem-first identity.
+    const identity = BLANK_IDENTIFIED_PRINT_GROUP_TYPES.has(groupType)
+      ? [question.blankId, question.questionNo, question.stem]
+        .map((value) => String(value ?? '').trim()).find(Boolean)
+      : String(question.stem ?? question.blankId ?? question.questionNo ?? '').trim()
+    if (!identity) return { ok: false, reason: '存在空题干' }
     if (['listening', 'reading', 'cloze'].includes(groupType)) {
       const options = Array.isArray(question.options) ? question.options : []
       if (options.length === 0 || options.some((option) => !String(option?.label || '').trim() || !String(option?.text || '').trim())) {
