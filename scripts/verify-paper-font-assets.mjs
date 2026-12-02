@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
 import { closeChromiumPool, withChromiumPage } from '../server/draft-paper/chromiumPool.mjs'
-import { assertPaperFontsLoaded, embeddedPaperFontCss, PAPER_FONT_RENDER_ORIGIN, withRendererPaperFonts } from '../server/paper-fonts.mjs'
+import { assertPaperFontsLoaded, embeddedPaperFontCss, PAPER_FONT_RENDER_ORIGIN, withEmbeddedPaperFonts, withRendererPaperFonts } from '../server/paper-fonts.mjs'
 import { paperFontFaces, paperFontStack } from '../shared/papersurface/paperFonts.mjs'
 import { createServer as createViteServer } from '../app/node_modules/vite/dist/node/index.js'
 
@@ -121,6 +121,15 @@ try {
   assert.ok(rendered.paginatedHtml.includes(embeddedPaperFontCss()), 'returned HTML keeps the embedded fonts')
   assert.ok(!rendered.paginatedHtml.includes(PAPER_FONT_RENDER_ORIGIN), 'returned HTML never names the render origin')
   console.log('PASS: headless render loads the six paper faces by URL and returns standalone embedded HTML')
+
+  // The render origin can never leak into returned HTML, inside url() or not.
+  assert.throws(() => withEmbeddedPaperFonts(`<p>${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/termes/texgyretermes-bold.otf</p>`),
+    /still names the paper font render origin/)
+  assert.throws(() => withEmbeddedPaperFonts(`<style>@font-face { src: url("${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/x.otf") }</style>`),
+    /unknown paper font render URL/)
+  await assert.rejects(renderPaginatedPaper(printHtml.replace('</body>', `<p>${PAPER_FONT_RENDER_ORIGIN}</p></body>`)),
+    /still names the paper font render origin/)
+  console.log('PASS: returned HTML never keeps a reference to the render origin')
 
   // Break one font URL: the route answers 404, the face fails, the render fails.
   const rendererCss = withRendererPaperFonts(printHtml)

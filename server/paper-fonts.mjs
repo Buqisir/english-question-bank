@@ -79,16 +79,21 @@ const renderOriginUrl = new RegExp(
 
 // After serializing a rendered page: put the embedded data back into each
 // url(...) that names the render origin, so returned HTML stays standalone.
-// Text that merely mentions the origin is left alone. A url(...) for any
-// other path on the origin would break every consumer, so it throws.
+// The origin resolves nowhere outside the renderer, so a url(...) for any
+// other path, or any other mention of the origin left behind, throws rather
+// than reach a consumer.
 export function withEmbeddedPaperFonts(html) {
   const { dataUris } = embeddedFonts()
-  return html.replace(renderOriginUrl, (match, quote, url) => {
+  const restored = html.replace(renderOriginUrl, (match, quote, url) => {
     const path = url.slice(PAPER_FONT_RENDER_ORIGIN.length + FONT_PATH_PREFIX.length)
     const uri = url.startsWith(`${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}`) && dataUris.get(path)
     if (!uri) throw new Error(`Rendered HTML references an unknown paper font render URL: ${url}`)
     return `url(${quote}${uri}${quote})`
   })
+  if (restored.includes(PAPER_FONT_RENDER_ORIGIN)) {
+    throw new Error(`Rendered HTML still names the paper font render origin ${PAPER_FONT_RENDER_ORIGIN}`)
+  }
+  return restored
 }
 
 // Serve the render origin to one Playwright page from verified in-memory bytes.
