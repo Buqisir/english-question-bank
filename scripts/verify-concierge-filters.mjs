@@ -27,6 +27,7 @@ import { paperHeadline } from '../app/src/concierge/paperHeadline.ts'
 import { aggregatePaperResults } from '../app/src/concierge/aggregatePaperResults.ts'
 import { rankByKeywords } from '../app/src/concierge/conciergeSearch.ts'
 import { displayPaperRegion, isImportNote } from '../shared/paperRegion.mjs'
+import { readFileSync } from 'node:fs'
 
 let passed = 0
 let failed = 0
@@ -284,10 +285,21 @@ console.log('\n-- region: import notes never display --')
     '26届雅礼（一）',
     'unknown',
     '   ',
+    // Tool labels, not places.
+    'AI 导题',
+    'AI 导入',
   ]
-  const regions = ['浙江', '全国甲卷', '全国新课标Ⅰ', '新课标 I', '九省联考', '深圳', '重庆市巴蜀中学', '浙江金丽衢十二校', '校本']
+  // Real regions, including brackets, slashes, 、, digits and long school names.
+  const regions = ['浙江', '全国甲卷', '全国新课标Ⅰ', '新课标 I', '全国 I', '九省联考', '深圳', '广东', '北京', '全国', '校本',
+    '重庆市巴蜀中学', '浙江金丽衢十二校', '浙江宁波十校', '未标地区',
+    'Z20名校联盟', '新课标I卷(山东)', '全国卷（新课标Ⅰ）', '江苏南京、盐城', '北京/天津', '湖北省武汉市华中师大一附中',
+    '浙江11校联考', '新课标Ⅰ/Ⅱ']
   assert('every import-note shape reads as no region', notes.every((v) => displayPaperRegion(v) === ''),
     JSON.stringify(notes.filter((v) => displayPaperRegion(v) !== '')))
+  const liveNotes = JSON.parse(readFileSync(new URL('../test-fixtures/paper-region/import-note-regions.json', import.meta.url), 'utf8')).values
+  assert(`all ${liveNotes.length} live import-note regions read as no region`,
+    liveNotes.length >= 300 && liveNotes.every((v) => displayPaperRegion(v) === ''),
+    JSON.stringify(liveNotes.filter((v) => displayPaperRegion(v) !== '').slice(0, 5)))
   assert('real regions survive unchanged', regions.every((v) => displayPaperRegion(v) === v),
     JSON.stringify(regions.filter((v) => displayPaperRegion(v) !== v)))
   assert('non-strings read as no region', [null, undefined, 3, {}].every((v) => displayPaperRegion(v) === ''))
@@ -314,6 +326,24 @@ console.log('\n-- region: import notes never display --')
   assert('two passages of a paper with no usable region stay one paper row (not 其他来源)',
     rows.length === 1 && !rows[0].isFallback && rows[0].region === '' && rows[0].groups.length === 2,
     JSON.stringify(rows.map((r) => [r.key, r.isFallback, r.region])))
+  // Bucketing without a canonical paper id: a genuinely empty region and a
+  // hidden-note region both key on paper name + year (their own rows), while
+  // the explicit unknown 「未标地区」 still goes to 其他来源.
+  const bucketGroups = [
+    makeGroup({ id: 'e1', region: '', paperName: '空地区卷', year: 2025, source: '2025 空地区卷' }),
+    makeGroup({ id: 'e2', region: '', paperName: '空地区卷', year: 2025, source: '2025 空地区卷' }),
+    makeGroup({ id: 'h1', region: notes[1], paperName: '备注地区卷', year: 2025, source: '2025 备注地区卷' }),
+    makeGroup({ id: 'u1', region: '未标地区', paperName: '未标卷', year: 2025, source: '2025 未标卷' }),
+  ]
+  const bucketRows = aggregatePaperResults(bucketGroups.map((group) => ({ group, reason: 'x' })))
+  const rowOf = (id) => bucketRows.find((r) => r.groups.some((g) => g.group.id === id))
+  assert('a genuinely empty region gets its own paper row, both passages together',
+    !rowOf('e1').isFallback && rowOf('e1') === rowOf('e2') && rowOf('e1').paperName === '空地区卷' && rowOf('e1').region === '',
+    JSON.stringify(bucketRows.map((r) => [r.key, r.groups.length])))
+  assert('a hidden-note region gets its own paper row with no region shown',
+    !rowOf('h1').isFallback && rowOf('h1') !== rowOf('e1') && rowOf('h1').region === '' && !rowOf('h1').key.includes('Owner'),
+    JSON.stringify(rowOf('h1')?.key))
+  assert('「未标地区」 still goes to 其他来源', rowOf('u1').isFallback && rowOf('u1').paperName === '其他来源')
 
   const zjHits = rankByKeywords(noteGroups, '浙江 阅读', 12)
   assert('a region query matches a no-region paper by its name, not by an empty string',
