@@ -215,6 +215,8 @@ async function assertMaterializedDraftRoutes() {
           },
           selectQuestionGroupCards: (db, _where, ids) => ids.map(id => db.prepare(
             'SELECT id, group_type AS groupType, default_score AS defaultScore FROM question_groups WHERE id = ?').get(id)),
+          // Like the cards above, carry no source fields: the item key stays ''.
+          selectStoredSourceFields: () => ({}),
           isGroupPrintReady: () => ({ ok: true }),
           paperAssetsDir: path.join(temp, 'assets'),
           resolveCanonicalConsumption: input => {

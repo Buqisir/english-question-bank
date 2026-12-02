@@ -219,7 +219,9 @@ try {
       if (typeof value === 'string' && value.includes('Owner')) leaks.push(key)
       return value
     })
-    console.log(`    (draft response fields carrying the note: ${JSON.stringify(leaks)})`)
+    // sourcePaperId stays the raw stored key (it is matched, never shown);
+    // no other field of the draft response may carry the note.
+    assertStrict.deepEqual([...new Set(leaks)], ['sourcePaperId'])
     const userDb = new DatabaseSync(userPath, { readOnly: true })
     try {
       const row = userDb.prepare('SELECT source_paper_id FROM draft_paper_items WHERE group_id = ?').get(noteId)
