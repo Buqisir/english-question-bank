@@ -14,6 +14,7 @@ import {
 } from '../domain/questionBank'
 import { createQuestionGroup, updateQuestionGroup } from '../services/questionGroups'
 import { nextQuestionNumber } from './entryQuestionHelpers'
+import { regionForSave } from './entryRegion'
 
 type EntryForm = {
   sourceType: SourceType
@@ -138,6 +139,7 @@ export type EntryModalProps = {
 export function EntryModal({ open, mode, initialDetail, onClose, onSaved }: EntryModalProps) {
   const [entryMode, setEntryMode] = useState<'create' | 'edit'>(mode)
   const [editingGroupId, setEditingGroupId] = useState<string | null>(initialDetail ? initialDetail.id : null)
+  const [loadedRegion] = useState(() => initialDetail?.region ?? '')
   const [entryForm, setEntryForm] = useState<EntryForm>(() =>
     initialDetail ? createEntryFormFromDetail(initialDetail) : defaultEntryForm,
   )
@@ -227,7 +229,10 @@ export function EntryModal({ open, mode, initialDetail, onClose, onSaved }: Entr
     try {
       const saved =
         entryMode === 'edit' && editingGroupId
-          ? await updateQuestionGroup(editingGroupId, input)
+          ? await updateQuestionGroup(editingGroupId, {
+              ...input,
+              region: regionForSave(entryMode, loadedRegion, entryForm.region),
+            })
           : await createQuestionGroup(input)
       await onSaved(saved, { mode: entryMode })
       setEntryStatus('saved')
@@ -279,7 +284,12 @@ export function EntryModal({ open, mode, initialDetail, onClose, onSaved }: Entr
           value={entryForm.year}
           onChange={(event) => updateEntryField('year', event.target.value)}
         />
-        <TextField label="地区" size="lg" required value={entryForm.region} onChange={(event) => updateEntryField('region', event.target.value)} />
+        <TextField label="地区" size="lg"
+          required={entryMode !== 'edit'}
+          placeholder={entryMode === 'edit' ? '不填则保留原值' : undefined}
+          value={entryForm.region}
+          onChange={(event) => updateEntryField('region', event.target.value)}
+        />
         <TextField label="卷别/资料名" size="lg"
           required
           value={entryForm.paperName}

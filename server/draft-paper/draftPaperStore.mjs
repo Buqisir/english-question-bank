@@ -282,6 +282,10 @@ export function createDraftPaperStore({
   resolveCanonicalConsumption = null,
   loadCanonicalConsumption = null,
   selectQuestionGroupCards,
+  // (bankDb, groupId) -> { year, region, paperName } straight from the group's
+  // sources row. Cards carry a cleaned region (shared/paperRegion.mjs); the
+  // stored source_paper_id key must keep the raw one.
+  selectStoredSourceFields,
 }) {
   // draft-desk-b step4 (SW-5 retirement): `exportDir` and `rootDir` used to be
   // required here — the old exportDraftPaperPdf wrote a Vivliostyle-built PDF to a
@@ -1216,11 +1220,13 @@ export function createDraftPaperStore({
     }
   }
 
-  // Cards show a cleaned region (shared/paperRegion.mjs). The stored
-  // source_paper_id keeps the raw sources.region (card.storedRegion, not
-  // serialized) so new items carry the same key as items saved before.
-  function sourcePaperIdFromCard(card) {
-    return [card?.year, card?.storedRegion ?? card?.region, card?.paperName].filter(Boolean).join('__')
+  // source_paper_id is `year__region__paperName` from the raw sources row, the
+  // same bytes as items saved before cards started showing a cleaned region.
+  function storedSourcePaperId(bankDb, groupId) {
+    if (typeof selectStoredSourceFields !== 'function') throw new Error('selectStoredSourceFields is required to add a draft item')
+    const fields = selectStoredSourceFields(bankDb, groupId)
+    if (!fields) throw new Error(`questionGroupId not found: ${groupId}`)
+    return [fields.year, fields.region, fields.paperName].filter(Boolean).join('__')
   }
 
   function normalizeDraftItemOrder(userDb, draftPaperId) {
@@ -1277,7 +1283,7 @@ export function createDraftPaperStore({
       INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before)
       VALUES (?, ?, ?, ?, ?, ?)
       `,
-    ).run(itemId, draftPaperId, groupId, sourcePaperIdFromCard(card), targetIndex + 1, pageBreakBefore ? 1 : 0)
+    ).run(itemId, draftPaperId, groupId, storedSourcePaperId(bankDb, groupId), targetIndex + 1, pageBreakBefore ? 1 : 0)
     touchDraftPaper(userDb, userId, draftPaperId)
     normalizeDraftItemOrder(userDb, draftPaperId)
     return itemId

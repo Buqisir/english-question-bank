@@ -196,6 +196,9 @@ try {
         return null
       },
       selectQuestionGroupCards: (_db, _where, ids) => ids.filter(id => id === group.id).map(() => group),
+      selectStoredSourceFields: (_db, id) => (id === group.id
+        ? { year: group.year, region: group.region, paperName: group.paperName }
+        : null),
     })
     // Force the legacy renderer branch so its actual pattern check runs, even
     // though live Canonical-only active families are rejected earlier.

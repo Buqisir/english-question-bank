@@ -526,6 +526,7 @@ const draftPaperStore = createDraftPaperStore({
   loadCanonicalConsumption,
   rootDir,
   selectQuestionGroupCards,
+  selectStoredSourceFields,
 })
 serverContext.draftPaperStore = draftPaperStore
 // M0-4 (docs/cuts/m0-4-user-scope/plan.md decision 2): the single userId translation
@@ -1380,7 +1381,7 @@ function rowToQuestionGroupCard(
   // sources.region can hold an import note instead of a place (see
   // shared/paperRegion.mjs); teachers and search only ever see the clean value.
   const region = displayPaperRegion(row.region)
-  const card = {
+  return {
     id: row.id,
     title: row.title,
     source: [row.year, region, row.paper_name].filter(Boolean).join(' '),
@@ -1407,10 +1408,19 @@ function rowToQuestionGroupCard(
     currentDraftPaperId: draftContext.currentDraftPaperId,
     printUnavailableReason: printReady.ok ? null : printReady.reason,
   }
-  // The raw value stays reachable for the draft item's stored source key only;
-  // non-enumerable, so it is never serialized to a response.
-  Object.defineProperty(card, 'storedRegion', { value: row.region, enumerable: false })
-  return card
+}
+
+// The raw sources row behind a question group. Only the draft item's stored
+// source_paper_id key reads it; teacher-facing cards use the cleaned region.
+export function selectStoredSourceFields(db, groupId) {
+  const row = db.prepare(`
+    SELECT s.year AS year, s.region AS region, s.paper_name AS paper_name
+    FROM question_groups qg
+    JOIN passages p ON p.id = qg.passage_id
+    JOIN sources s ON s.id = p.source_id
+    WHERE qg.id = ?
+  `).get(groupId)
+  return row ? { year: row.year, region: row.region, paperName: row.paper_name } : null
 }
 
 function paperAssetExamYear(asset) {
@@ -2475,6 +2485,7 @@ function updateQuestionGroup(id, input) {
           qg.note AS group_note,
           p.source_id,
           p.note AS passage_note,
+          s.region AS source_region,
           s.note AS source_note
         FROM question_groups qg
         JOIN passages p ON p.id = qg.passage_id
@@ -2497,7 +2508,10 @@ function updateQuestionGroup(id, input) {
     ).run(
       sourceType,
       year,
-      requiredString(input.region, 'region'),
+      // The editor shows the region through displayPaperRegion, so a stored
+      // import note reaches it as ''. It then leaves region out, and the
+      // stored value stays byte-for-byte as it was.
+      input.region === undefined ? existing.source_region : requiredString(input.region, 'region'),
       requiredString(input.paperName, 'paperName'),
       requiredString(input.section, 'section'),
       input.sourceNote === undefined ? existing.source_note || '' : optionalString(input.sourceNote),

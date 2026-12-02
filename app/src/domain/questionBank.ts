@@ -236,7 +236,8 @@ export type CreateQuestionGroupInput = {
   tags: string[]
 }
 
-export type UpdateQuestionGroupInput = CreateQuestionGroupInput
+// region is optional on edit: leaving it out keeps the stored value.
+export type UpdateQuestionGroupInput = Omit<CreateQuestionGroupInput, 'region'> & { region?: string }
 
 export type CreatePaperSetInput = {
   id?: string
