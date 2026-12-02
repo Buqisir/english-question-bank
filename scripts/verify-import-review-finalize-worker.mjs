@@ -432,6 +432,25 @@ try {
   const speakerBaseLoaded = loadNck1ReviewSource(speakerBase)
   const baseCandidate = importCanonicalCandidate(speakerBaseLoaded.sourceInput).candidate
   writeJson(speakerBase, listeningPath, { ...originalListening, subject: listeningReviewSubject(speakerBaseLoaded, baseCandidate) })
+  // The repair rebinds this sealed plan and renders every product from it.
+  // Keep the synthetic paper's layout fixed so the transcript test needs only
+  // one render per student edition, including the strict eight-page edition.
+  const speakerPlanEdition = { omitCover: false, coverGapsPt: null, allowSplitOptionBank: false,
+    layout: { profile: 'student-friendly-v1', fontSizePt: 12, figureLayout: 'natural',
+      answerBoxHeightsMm: { application: 65, continuation: 57 } } }
+  writeJson(speakerBase, 'pagination-plan.json', {
+    schemaVersion: 'paper-pagination-plan-v4', paperId: initial.paperId,
+    sourceDigest: baseCandidate.source.sha256, candidateDigest: baseCandidate.candidateDigest,
+    editions: {
+      largeComplete: { ...speakerPlanEdition, targetPages: 12, includeListening: true, breakSlotIds: [] },
+      largeNoListening: { ...speakerPlanEdition, targetPages: 10, includeListening: false,
+        breakSlotIds: ['language.cloze'] },
+      economy8: { ...speakerPlanEdition, targetPages: 8, includeListening: false,
+        layout: { ...speakerPlanEdition.layout, profile: 'student-friendly-economy-v2' },
+        breakSlotIds: ['reading.b', 'reading.c', 'reading.d', 'reading.seven-choices',
+          'language.cloze', 'language.grammar-fill', 'writing.continuation'] },
+    },
+  })
   const speakerBaseProjection = freezeReviewFixture(speakerBase)
   const speakerBaseManifest = reviewFixtureManifest(speakerBase, speakerBaseProjection)
   const speakerBaseRevision = { ...originalRevision, ...speakerBaseManifest, manifest: speakerBaseManifest }
@@ -446,6 +465,9 @@ try {
   writeJson(speakerDir, SPELLING_REVIEW_FILE, { ...spelling, listeningEdits: [edit] })
   const speakerLoaded = loadNck1ReviewSource(speakerDir)
   const { candidate: speakerCandidate } = importCanonicalCandidate(speakerLoaded.sourceInput)
+  const speakerPlan = readJson(speakerDir, 'pagination-plan.json')
+  writeJson(speakerDir, 'pagination-plan.json', { ...speakerPlan,
+    sourceDigest: speakerCandidate.source.sha256, candidateDigest: speakerCandidate.candidateDigest })
   writeStagedAnalyses(speakerDir, speakerLoaded.materialization)
   const speakerReview = { ...originalListening, subject: listeningReviewSubject(speakerLoaded, speakerCandidate) }
   writeJson(speakerDir, listeningPath, speakerReview)
