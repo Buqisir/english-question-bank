@@ -30,7 +30,7 @@ import {
   type ConciergeSearchOutcome,
 } from './conciergeSearch.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
-import { errorText } from '../features/shared/errorCopy.ts'
+import { errorCopy, errorText } from '../features/shared/errorCopy.ts'
 
 export type ConciergeDeskState =
   | { kind: 'empty' }
@@ -203,7 +203,8 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
         if (typeof console !== 'undefined' && console.warn) {
           console.warn('[concierge] desk submit failed:', message)
         }
-        setState({ kind: 'error', message: errorText(error), query: trimmed })
+        // 前半句已经说「搜索没连上」，暂时没连上时不再接同义的后半句。
+        setState({ kind: 'error', message: errorCopy(error).kind === 'temporary' ? '' : errorText(error), query: trimmed })
       }
     },
     [

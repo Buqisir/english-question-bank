@@ -47,7 +47,7 @@ import { useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
 import { logout } from './auth/session.ts'
 import { EntryModal } from './workbench/EntryModal'
 import { QuestionGroupDetailView } from './features/question-detail/QuestionGroupDetailView'
-import { errorText } from './features/shared/errorCopy'
+import { errorCopy, errorText } from './features/shared/errorCopy'
 
 // detail-page-redesign (2026-07-15): buildGrammarVerifyResult /
 // buildClozeVerifyResult / buildSevenChoicesVerifyResult retired — their
@@ -178,7 +178,8 @@ function App() {
       if (ignore?.()) return
       // 已经拿到过真题就留着（状态仍是 sqlite，草稿丸照旧按真题算）；一次都没拿到才算没连上。
       setDataStatus((status) => (status === 'sqlite' ? status : 'error'))
-      setDataError(errorText(error))
+      // 前半句已经说「题库没连上」，暂时没连上时不再接同义的后半句。
+      setDataError(errorCopy(error).kind === 'temporary' ? null : errorText(error))
       try {
         const draft = await fetchCurrentDraftPaper(false)
         if (ignore?.()) return
