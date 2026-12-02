@@ -7,8 +7,8 @@ import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
-import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
-import { embeddedPaperFontCss, PAPER_FONT_RENDER_ORIGIN, withRendererPaperFonts } from '../server/paper-fonts.mjs'
+import { closeChromiumPool, withChromiumPage } from '../server/draft-paper/chromiumPool.mjs'
+import { assertPaperFontsLoaded, embeddedPaperFontCss, PAPER_FONT_RENDER_ORIGIN, withRendererPaperFonts } from '../server/paper-fonts.mjs'
 import { paperFontFaces, paperFontStack } from '../shared/papersurface/paperFonts.mjs'
 import { createServer as createViteServer } from '../app/node_modules/vite/dist/node/index.js'
 
@@ -142,6 +142,26 @@ try {
   await failsClosed(printHtml.replace(embeddedPaperFontCss(), embeddedPaperFontCss().split('\n').slice(0, 5).join('\n')),
     /not declared: EQB Source Han Serif normal 700/)
   console.log('PASS: an undeclared or missing paper face fails the render instead of using a system font')
+
+  // Keyword weights (normal/bold) declare the same faces as 400/700.
+  const keywordCss = embeddedPaperFontCss().replaceAll('font-weight: 400;', 'font-weight: normal;')
+    .replaceAll('font-weight: 700;', 'font-weight: bold;')
+  assert.notEqual(keywordCss, embeddedPaperFontCss())
+  const keywordRender = await renderPaginatedPaper(printHtml.replace(embeddedPaperFontCss(), keywordCss), {
+    inspect: page => page.evaluate(() => [...document.fonts].map(face => `${face.weight}:${face.status}`)) })
+  assert.deepEqual(keywordRender.inspection, ['normal', 'bold', 'normal', 'bold', 'normal', 'bold'].map(weight => `${weight}:loaded`))
+  console.log('PASS: faces declared with normal/bold weights satisfy the paper font check')
+
+  // A font request that never answers must not hold the serial render queue.
+  const stalledAt = performance.now()
+  await assert.rejects(withChromiumPage(async (page) => {
+    await page.route(url => url.origin === PAPER_FONT_RENDER_ORIGIN, () => {})
+    await page.setContent(withRendererPaperFonts(printHtml), { waitUntil: 'domcontentloaded' })
+    await assertPaperFontsLoaded(page, { timeoutMs: 1500 })
+  }), error => error.code === 'RENDER_TIMEOUT' && /did not finish loading within 1500ms/.test(error.message))
+  assert.ok(performance.now() - stalledAt < 15_000, 'the stalled font check gives up promptly')
+  assert.equal((await renderPaginatedPaper(printHtml)).pageCount, 1)
+  console.log('PASS: a stalled font request times out with RENDER_TIMEOUT and the next render still runs')
 } finally {
   await browser?.close()
   await closeChromiumPool()

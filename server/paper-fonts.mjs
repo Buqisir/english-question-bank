@@ -74,19 +74,20 @@ export function withRendererPaperFonts(html) {
   return replaceEmbeddedPaperFontCss(html, paperFontFaceCss(path => `${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}${path}`))
 }
 
-const renderOriginReference = new RegExp(`${PAPER_FONT_RENDER_ORIGIN.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}[^"'\\s)]*`, 'g')
+const renderOriginUrl = new RegExp(
+  `url\\((["']?)(${PAPER_FONT_RENDER_ORIGIN.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}[^"'\\s)]*)\\1\\)`, 'g')
 
-// After serializing a rendered page: put the embedded data back, URL by URL
-// (Paged.js may have rewritten a style block it processed), so returned HTML
-// stays standalone. Any other reference to the render origin would break
-// every consumer, so it throws.
+// After serializing a rendered page: put the embedded data back into each
+// url(...) that names the render origin, so returned HTML stays standalone.
+// Text that merely mentions the origin is left alone. A url(...) for any
+// other path on the origin would break every consumer, so it throws.
 export function withEmbeddedPaperFonts(html) {
   const { dataUris } = embeddedFonts()
-  return html.replace(renderOriginReference, url => {
+  return html.replace(renderOriginUrl, (match, quote, url) => {
     const path = url.slice(PAPER_FONT_RENDER_ORIGIN.length + FONT_PATH_PREFIX.length)
     const uri = url.startsWith(`${PAPER_FONT_RENDER_ORIGIN}${FONT_PATH_PREFIX}`) && dataUris.get(path)
     if (!uri) throw new Error(`Rendered HTML references an unknown paper font render URL: ${url}`)
-    return uri
+    return `url(${quote}${uri}${quote})`
   })
 }
 
@@ -110,6 +111,7 @@ export async function routePaperFonts(page) {
 
 export const PAPER_FONT_UNAVAILABLE = 'PAPER_FONT_UNAVAILABLE'
 export const PAPER_FONT_UNAVAILABLE_TEXT = '试卷字体没有加载成功，请稍后再试或联系维护者'
+export const PAPER_FONT_LOAD_TIMEOUT_MS = 30_000
 
 // Route response for a render that failed the paper font check: a fixed
 // Chinese message, 503 and retryable. The English diagnostic stays in the
@@ -124,10 +126,14 @@ export function paperFontUnavailableResponse(error) {
 // declared face is loaded and none may fail. When the document uses a paper
 // family, all six paper faces must be declared and loaded: Chromium would
 // otherwise fall back to a system font without any error. FontFaceSet.ready
-// alone resolves even when a face failed.
-export async function assertPaperFontsLoaded(page, { load = true } = {}) {
-  const failure = await page.evaluate(async ({ faces, load }) => {
+// alone resolves even when a face failed. Renders are serialized, so a font
+// request that never answers must not hold the queue: after `timeoutMs` the
+// check throws RENDER_TIMEOUT.
+export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PAPER_FONT_LOAD_TIMEOUT_MS } = {}) {
+  const check = page.evaluate(async ({ faces, load }) => {
     const unquote = value => value.replace(/^["']|["']$/g, '')
+    // FontFace reports descriptors as written: weight may be "bold", style "normal".
+    const weightOf = value => ({ normal: '400', bold: '700' })[value] ?? value
     const describe = face => `${unquote(face.family)} ${face.style} ${face.weight}`
     if (load) {
       const results = await Promise.allSettled([...document.fonts].map(face => face.load()))
@@ -144,7 +150,7 @@ export async function assertPaperFontsLoaded(page, { load = true } = {}) {
     if (!usesPaperFamily) return null
     for (const face of faces) {
       const matches = declared.filter(candidate => unquote(candidate.family) === face.family
-        && candidate.style === face.style && candidate.weight === face.weight)
+        && candidate.style === face.style && weightOf(candidate.weight) === weightOf(face.weight))
       if (!matches.length) return `Paper font face is not declared: ${face.family} ${face.style} ${face.weight}`
       if (!matches.some(candidate => candidate.status === 'loaded')) {
         return `Paper font face is not loaded: ${face.family} ${face.style} ${face.weight} (${matches.map(match => match.status).join(', ')})`
@@ -152,5 +158,18 @@ export async function assertPaperFontsLoaded(page, { load = true } = {}) {
     }
     return null
   }, { faces: paperFontFaces.map(({ family, style, weight }) => ({ family, style, weight })), load })
+  let timer
+  const timeout = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(Object.assign(
+      new Error(`Paper fonts did not finish loading within ${timeoutMs}ms`), { code: 'RENDER_TIMEOUT' })), timeoutMs)
+  })
+  // The page closes after a timeout, which rejects the abandoned check.
+  check.catch(() => {})
+  let failure
+  try {
+    failure = await Promise.race([check, timeout])
+  } finally {
+    clearTimeout(timer)
+  }
   if (failure) throw Object.assign(new Error(`Paper fonts unavailable: ${failure}`), { code: PAPER_FONT_UNAVAILABLE })
 }
