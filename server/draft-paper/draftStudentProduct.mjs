@@ -23,7 +23,8 @@ function draftKeepTogetherStyle(html) {
 .canonical-option-bank-region{break-inside:${bankBreak};page-break-inside:${bankBreak}}
 .canonical-continuation-response{break-inside:avoid;page-break-inside:avoid}
 .draft-continuation-keep{break-inside:avoid;page-break-inside:avoid}
-.draft-continuation-keep>.passage{margin-top:0!important}
+[data-draft-continuation-head]{margin-bottom:0!important}
+[data-draft-continuation-head]+.draft-continuation-keep>.passage{margin-top:0!important}
 </style>`
 }
 
@@ -44,7 +45,9 @@ function keepContinuationTailWithBox(html) {
     const tail = material.slice(tailStart)
     // Only split between top-level blocks: the tail must not close a parent.
     if ((tail.match(/<div\b/g) || []).length !== (tail.match(/<\/div>/g) || []).length) return whole
-    const headDiv = head.trim() ? `<div class="${className}"${attributes}>${head}</div>` : ''
+    // The seam between head and tail keeps the ordinary paragraph gap; with no
+    // head the tail keeps the material's own top margin.
+    const headDiv = head.trim() ? `<div class="${className}"${attributes} data-draft-continuation-head>${head}</div>` : ''
     return `${headDiv}<div class="draft-continuation-keep"><div class="${className}"${attributes} data-draft-continuation-tail>${tail}</div>${response}</div></div>`
   })
 }
