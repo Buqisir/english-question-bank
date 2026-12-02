@@ -3851,6 +3851,17 @@ try {
   const fixedPdfPath = path.join(online.tempRoot, 'review-fixed8.pdf')
   writeFileSync(fixedPdfPath, Buffer.from(await fixedPdfResponse.arrayBuffer()))
   assert.match(execFileSync('pdfinfo', [fixedPdfPath], { encoding: 'utf8' }), /Pages:\s+8\b/)
+  // The natural ?version= branch renders the Print HTML directly with the paper fonts.
+  const naturalPdfResponse = await fetch(`${started.origin}/api/import-review-preview/revisions/${online.approval.revisionId}/pdf?version=student`, {
+    headers: { 'x-synthetic-owner': '1' },
+  })
+  assert.equal(naturalPdfResponse.status, 200, `Review natural PDF must render through the real public route${naturalPdfResponse.ok ? '' : `: ${await naturalPdfResponse.text()}`}`)
+  const naturalPdfPath = path.join(online.tempRoot, 'review-natural.pdf')
+  writeFileSync(naturalPdfPath, Buffer.from(await naturalPdfResponse.arrayBuffer()))
+  const naturalFonts = execFileSync('pdffonts', [naturalPdfPath], { encoding: 'utf8' })
+  for (const font of ['SourceHanSerifCN-Regular', 'TeXGyreTermes-Regular']) {
+    assert.match(naturalFonts, new RegExp(`\\+${font}\\b`), `Review natural PDF embeds ${font}`)
+  }
   const reviewRow = reviewPage.locator(`[data-review-paper="${paperId}"]`)
   await reviewRow.getByText('已批准', { exact: true }).waitFor()
   assert.equal(await reviewPage.locator('iframe, #approval-check').count(), 0)

@@ -173,3 +173,11 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
   }
   if (failure) throw Object.assign(new Error(`Paper fonts unavailable: ${failure}`), { code: PAPER_FONT_UNAVAILABLE })
 }
+
+// Load print HTML into a headless page with the paper fonts served by URL,
+// and fail closed before the caller measures, paginates or prints.
+export async function setPaperContent(page, html) {
+  await routePaperFonts(page)
+  await page.setContent(withRendererPaperFonts(html), { waitUntil: 'load' })
+  await assertPaperFontsLoaded(page)
+}

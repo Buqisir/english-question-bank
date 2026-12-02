@@ -55,7 +55,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { abcdLayoutRules } from '../../shared/paper-canonical/abcdLayout.mjs'
 import { withChromiumPage } from './chromiumPool.mjs'
-import { assertPaperFontsLoaded, routePaperFonts, withEmbeddedPaperFonts, withRendererPaperFonts } from '../paper-fonts.mjs'
+import { assertPaperFontsLoaded, setPaperContent, withEmbeddedPaperFonts } from '../paper-fonts.mjs'
 import { milliseconds } from './paginationTiming.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -113,9 +113,10 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
 
   return withChromiumPage(async (page) => {
     // Paper fonts load by URL from verified in-memory bytes, not as ~32 MB of
-    // base64 per render. The returned HTML gets the embedded data back.
-    await routePaperFonts(page)
-    await page.setContent(withRendererPaperFonts(printHtml), { waitUntil: 'load' })
+    // base64 per render. The returned HTML gets the embedded data back. Every
+    // declared face is loaded and checked before measuring page boundaries,
+    // including a paper family Chromium would silently replace.
+    await setPaperContent(page, printHtml)
     // Source-reference PNGs are answer-only frozen content. A load event alone
     // also fires for failed images: require decode and natural dimensions before
     // pagination/PDF, without changing the student renderer's image registry.
@@ -143,10 +144,6 @@ export async function renderPaginatedPaper(printHtml, { inspect = null, timing =
         }
       }
     })
-
-    // Explicitly load every declared face and reject before measuring page
-    // boundaries, including a paper family Chromium would silently replace.
-    await assertPaperFontsLoaded(page)
 
     // New student products change body size, so source column hints must be
     // remeasured with the loaded fonts. Historical rendering stays untouched.
