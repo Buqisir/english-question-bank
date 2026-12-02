@@ -508,6 +508,17 @@ function assertBrowserColumnGates(rows, label, { anchorColumn = 0 } = {}) {
   }
 }
 
+async function waitForPaperBrowseRejection(page, pattern) {
+  await page.waitForFunction(
+    ({ source, flags }) => {
+      const reason = document.querySelector('.paper-browse-error')?.getAttribute('data-error-reason') || ''
+      return new RegExp(source, flags).test(reason)
+    },
+    { source: pattern.source, flags: pattern.flags },
+    { timeout: 30000 },
+  )
+}
+
 async function assertActualPaperBrowseBoundary({
   readyConsumption,
   legacyConsumption,
@@ -747,9 +758,11 @@ async function assertActualPaperBrowseBoundary({
     if (verifyRejection) {
       consumption = legacyConsumption
       await page.goto(qaUrl.href)
-      await page.getByText(
+      // 拒绝原因不再显示给老师，原文挂在出错区的 data-error-reason 上。
+      await waitForPaperBrowseRejection(
+        page,
         /whole-family selection|Family cloze has no unambiguous whole-family selection/,
-      ).waitFor()
+      )
       assert.equal(
         await page.locator(
           '[data-paper-browse-anchor="group-2026-i-cloze"] [data-paper-question-id]',
@@ -760,9 +773,10 @@ async function assertActualPaperBrowseBoundary({
 
       consumption = invalidConsumption
       await page.reload()
-      await page.getByText(
+      await waitForPaperBrowseRejection(
+        page,
         /partial or ambiguous|Canonical visible structure is invalid/,
-      ).waitFor()
+      )
       assert.equal(
         await page.locator('[data-paper-question-id]').count(),
         0,
