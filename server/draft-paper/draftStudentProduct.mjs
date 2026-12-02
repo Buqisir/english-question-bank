@@ -35,7 +35,10 @@ function draftKeepTogetherStyle(html) {
 // and attributes, so every material style still applies to it.
 // (应用文 is already whole: .canonical-application-writing is break-inside:avoid.)
 // Both writing modes are covered: canonical material and the legacy opaque source.
-const CONTINUATION_MATERIAL = /<div class="(passage (?:canonical-continuation-material|canonical-legacy-opaque-source))"([^>]*)>((?:(?!<div class="writing-answer-box)[\s\S])*?)<\/div>(<div class="writing-answer-box canonical-continuation-response[ "][^>]*>(?:<div class="writing-continuation-row">[\s\S]*?<\/span><\/div>)*<\/div>)<\/div>/g
+// Whitespace between the tags is tolerated, so a reformatted template does not
+// silently turn the wrapper off (verify-c8-draft-paper-render-model pins both
+// print-renderer.mjs templates).
+const CONTINUATION_MATERIAL = /<div class="(passage (?:canonical-continuation-material|canonical-legacy-opaque-source))"([^>]*)>((?:(?!<div class="writing-answer-box)[\s\S])*?)<\/div>\s*(<div class="writing-answer-box canonical-continuation-response[ "][^>]*>(?:\s*<div class="writing-continuation-row">[\s\S]*?<\/span><\/div>)*\s*<\/div>)\s*<\/div>/g
 
 function keepContinuationTailWithBox(html) {
   return html.replace(CONTINUATION_MATERIAL, (whole, className, attributes, material, response) => {

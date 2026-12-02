@@ -11,6 +11,7 @@ import { materializeNck1CanonicalRequest } from '../server/paper-canonical/nck1M
 import { importCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
 import { projectCanonicalConsumerGroup } from '../shared/paper-canonical/consumerProjection.mjs'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
+import { applyDraftStudentLayout } from '../server/draft-paper/draftStudentProduct.mjs'
 import { loadNck1ReviewSource } from '../server/import-review/revisionProjection.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -352,6 +353,63 @@ assert('workbench has no explanation export label', !workbench.includes('解析�
 // action button is itself called 移除; the group stays in the question bank,
 // undo only reverts this draft's removal, so "删除" over-claimed destruction).
 assert('undo toast reads 题组已移出 (not 题组已删除)', (workbench.includes('<span>题组已移出</span>') || workbench.includes("message={removedItem ? '题组已移出' : null}")) && !workbench.includes('题组已删除'))
+
+// draft-paper-v2 spec section 3 rule 5: the draft 学生卷 wraps the 读后续写
+// material's last block with the answer box so they share a page. The wrapper
+// is a regex over print-renderer.mjs markup and does nothing when it does not
+// match, so pin the two templates it reads and check every shape it must handle.
+{
+  const renderer = read('server/print-renderer.mjs')
+  const starterRow = '<div class="writing-continuation-row"><p class="writing-starter-line" data-canonical-starter-id="${escapeHtml('
+  assert('canonical 读后续写 template: material div is followed directly by the response box',
+    renderer.includes(`<div class="passage canonical-continuation-material"\${justifyMaterial ? ' data-canonical-continuation-material-alignment="justify"' : ''}>\${material}</div><div class="writing-answer-box canonical-continuation-response" `)
+      && renderer.includes(`style="width:\${continuationWritingRhythm.responseGeometry.widthMm}mm;height:\${continuationWritingRhythm.responseGeometry.heightMm}mm;">\${starters}</div></div>`))
+  assert('legacy opaque 读后续写 template: source div is followed directly by the response box',
+    renderer.includes('<div class="passage canonical-legacy-opaque-source">${source}</div><div class="writing-answer-box ${responseClass} canonical-legacy-opaque-response" ')
+      && renderer.includes("'canonical-continuation-response'")
+      && renderer.includes('style="width:${geometry.widthMm}mm;height:${geometry.heightMm}mm;">${starters}</div></div>`'))
+  assert('both 读后续写 templates render starter rows as <div class="writing-continuation-row"><p …>…</p><span …></span></div>',
+    renderer.split(starterRow).length - 1 >= 2
+      && (renderer.match(/data-canonical-continuation-writing-rhythm-role="writable_after_starter_\$\{index \+ 1\}"><\/span><\/div>`/g) || []).length >= 2)
+
+  const head = '<html><head><style>@page{margin: 21mm 24mm 24mm 24mm;}</style></head><body>'
+  const rows = (count) => Array.from({ length: count }, (_, index) => `<div class="writing-continuation-row"><p class="writing-starter-line" data-canonical-starter-id="s${index}" data-canonical-block-id="s${index}" data-canonical-continuation-writing-rhythm-role="starter_${index + 1}">Starter ${index}</p><span class="writing-continuation-writable-area" data-canonical-continuation-writing-rhythm-role="writable_after_starter_${index + 1}"></span></div>`).join('')
+  const paragraphs = (count, prefix = 'm') => Array.from({ length: count }, (_, index) => `<p data-canonical-block-id="${prefix}${index}" data-canonical-continuation-writing-rhythm-role="material_paragraph">Para ${prefix}${index}</p>`).join('')
+  const canonical = (count, justify, rowCount = 2, group = 'g-cont') => `<section class="question-group" data-canonical-group-id="${group}"><div class="canonical-continuation-writing" data-x="1"><div class="canonical-continuation-chrome"><p>chrome</p></div><div class="passage canonical-continuation-material"${justify ? ' data-canonical-continuation-material-alignment="justify"' : ''}>${paragraphs(count, group === 'g-cont' ? 'm' : 'n')}</div><div class="writing-answer-box canonical-continuation-response" data-canonical-continuation-writing-rhythm-role="response_box" data-canonical-answer-region-ref="r-${group}" data-canonical-response-slot-id="s1" style="width:160mm;height:57mm;">${rows(rowCount)}</div></div></section>`
+  const legacy = (family, count, rowCount) => {
+    const application = family === 'application'
+    return `<section class="question-group" data-canonical-group-id="g-${family}"><div class="canonical-${family}-writing canonical-legacy-opaque-writing" data-canonical-writing-mode="legacy_opaque">${application ? '<p>chrome</p>' : '<div class="canonical-continuation-chrome"><p>c</p></div>'}<div class="passage canonical-legacy-opaque-source">${paragraphs(count, family[0])}</div><div class="writing-answer-box canonical-${family}-response canonical-legacy-opaque-response" data-canonical-legacy-opaque-response="" data-canonical-answer-region-ref="r-${family}" style="width:160mm;height:57mm;">${rows(rowCount)}</div></div></section>`
+  }
+  const cases = [
+    ['canonical material', canonical(4, false), 1],
+    ['canonical material with the justify attribute', canonical(4, true), 1],
+    ['single-paragraph material', canonical(1, false), 1],
+    ['zero starter rows', canonical(3, false, 0), 1],
+    ['legacy opaque 读后续写', legacy('continuation', 3, 2), 1],
+    ['应用文 followed by 读后续写', legacy('application', 3, 0) + legacy('continuation', 3, 2), 1],
+    ['two 读后续写 groups', canonical(3, false) + canonical(2, true, 2, 'g-cont-2'), 2],
+    ['whitespace between material, box and rows', canonical(3, false).replace('</div><div class="writing-answer-box', '</div>\n  <div class="writing-answer-box').replace(/<div class="writing-continuation-row">/g, '\n    <div class="writing-continuation-row">'), 1],
+  ]
+  const visibleText = (html) => html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '|').replace(/\s+/g, '').replace(/\|+/g, '|')
+  for (const [label, body, expected] of cases) {
+    const input = `${head}${body}</body></html>`
+    const output = applyDraftStudentLayout(input).split('<body>')[1]
+    const keeps = output.split('class="draft-continuation-keep"').length - 1
+    const tails = [...output.matchAll(/<div class="draft-continuation-keep"><div class="(passage [^"]+)"[^>]*data-draft-continuation-tail>([\s\S]*?)<\/div>\s*<div class="writing-answer-box canonical-continuation-response/g)]
+    const tailIsLastParagraph = tails.length === expected && tails.every(([, , tail]) => (tail.match(/<p\b/g) || []).length === 1)
+    assert(`读后续写 keep-together wraps ${label}`, keeps === expected && tailIsLastParagraph,
+      `keeps=${keeps} tails=${tails.length} expected=${expected}`)
+    assert(`读后续写 keep-together keeps divs balanced for ${label}`,
+      (output.match(/<div\b/g) || []).length === (output.match(/<\/div>/g) || []).length)
+    assert(`读后续写 keep-together preserves the text of ${label}`,
+      visibleText(input.split('<body>')[1]) === visibleText(output))
+    if (label.startsWith('应用文')) {
+      assert('读后续写 keep-together leaves the 应用文 source and box alone',
+        output.includes('<div class="passage canonical-legacy-opaque-source"><p data-canonical-block-id="a0"')
+          && !/data-draft-continuation-(?:tail|head)[^>]*><p data-canonical-block-id="a/.test(output))
+    }
+  }
+}
 
 // The public runtime must classify correction before validating its source.
 const correctionRuntime = createCanonicalConsumerRuntime({ rootDir, db: null })
