@@ -120,16 +120,17 @@ function withRetry(value: Failure, retry: () => void): Failure {
 }
 
 // 只放得下一个字符串的地方（保存状态的 title、读屏名字、⋯ 面板那一行）用。
-// 换篇第二步失败时，原因后面已经写了老师下一步该做什么（手动移除原篇），不再追加「再试一次」。
-const REPLACE_STEP_TWO_MANUAL = '——新篇已加入，原篇仍在卷中，可手动移除原篇完成替换'
-
-function saveErrorNotice(saveError: string): string {
-  return saveError.endsWith(REPLACE_STEP_TWO_MANUAL) ? saveError : `${saveError}，再试一次`
-}
-
 function failureLine(task: string, error: unknown): string {
   const { lead, detail } = failure(task, error)
   return detail ? `${lead}：${detail}` : lead
+}
+
+// 顶栏下那行保存出错：再试有用才收尾「再试一次」。东西不在了、服务器有理由地拒了，再试结果一样，不说；
+// 原因里已经写了「稍后再试」的，也不重复。
+function saveFailureLine(task: string, error: unknown): string {
+  const { lead, detail, retryable } = failure(task, error)
+  const line = detail ? `${lead}：${detail}` : lead
+  return retryable === false || /再试|重试/.test(detail) ? line : `${line}，再试一次`
 }
 
 // 走查卡点 4（Owner 2026-11-14 第四节第 4 条）：「PDF 版本」菜单里用不了的版本写一行原因。
@@ -1251,7 +1252,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     } catch (error) {
       if (!isCurrentDraft()) return false
       setSaveStatus('error')
-      setSaveError(failureLine('保存草稿卷', error))
+      setSaveError(saveFailureLine('保存草稿卷', error))
       return false
     }
   }
@@ -1272,7 +1273,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       } catch (error) {
         if (!isCurrentDraft()) return
         setSaveStatus('error')
-        setSaveError(failureLine('保存标题', error))
+        setSaveError(saveFailureLine('保存标题', error))
       }
     }, 450)
   }
@@ -1296,7 +1297,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     } catch (error) {
       if (!isCurrentDraft()) return
       setSaveStatus('error')
-      setSaveError(failureLine('保存学生', error))
+      setSaveError(saveFailureLine('保存学生', error))
     }
   }
 
@@ -1322,7 +1323,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (!isCurrentDraft()) return
       setDraftPaper(previous)
       setSaveStatus('error')
-      setSaveError(failureLine('切换打印形态', error))
+      setSaveError(saveFailureLine('切换打印形态', error))
     }
   }
 
@@ -1391,7 +1392,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     } catch (error) {
       if (!isCurrentDraft()) return
       setSaveStatus('error')
-      setSaveError(failureLine('更新分页设置', error))
+      setSaveError(saveFailureLine('更新分页设置', error))
     }
   }
 
@@ -1434,7 +1435,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         }
       }
       setSaveStatus('error')
-      setSaveError(failureLine('删除题组', error))
+      setSaveError(saveFailureLine('删除题组', error))
     }
   }
 
@@ -1471,7 +1472,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     } catch (error) {
       if (!isCurrentDraft()) return
       setSaveStatus('error')
-      setSaveError(failureLine('撤销删除', error))
+      setSaveError(saveFailureLine('撤销删除', error))
     }
   }
 
@@ -1627,7 +1628,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         setDraftPaper(inserted)
         setTitleDraft(inserted.title)
         setSaveStatus('error')
-        setSaveError(failureLine('替换第二步（移除原篇）', error) + REPLACE_STEP_TWO_MANUAL)
+        setSaveError(failureLine('替换第二步（移除原篇）', error) + '——新篇已加入，原篇仍在卷中，可手动移除原篇完成替换')
         onDraftChanged?.()
         setSwapSeedItemId(null)
         setSwapRequest(null)
@@ -1663,7 +1664,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     } catch (error) {
       if (!isCurrentDraft()) return
       setSaveStatus('error')
-      setSaveError(failureLine('替换题组', error))
+      setSaveError(saveFailureLine('替换题组', error))
     }
   }
 
@@ -1689,7 +1690,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     } catch (error) {
       if (!isCurrentDraft()) return
       setSaveStatus('error')
-      setSaveError(failureLine('撤销替换', error))
+      setSaveError(saveFailureLine('撤销替换', error))
     }
   }
 
@@ -1721,7 +1722,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     } catch (error) {
       if (!isCurrentDraft()) return
       setSaveStatus('error')
-      setSaveError(failureLine('加入草稿卷', error))
+      setSaveError(saveFailureLine('加入草稿卷', error))
     }
   }
 
@@ -2041,7 +2042,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                     }).catch((error) => {
                       if (generation !== draftGenerationRef.current) return
                       setSaveStatus('error')
-                      setSaveError(failureLine('切换草稿卷', error))
+                      setSaveError(saveFailureLine('切换草稿卷', error))
                     })
                   }}
                   options={recentDrafts.map((draft) => ({ value: draft.id, label: draft.title }))}
@@ -2070,7 +2071,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       {(draftPaper.items.length === 0 || migrationNotice || exportStatus !== 'idle' || (saveStatus === 'error' && saveError)) && (
         <div className="draft-notice-slot">
           {saveStatus === 'error' && saveError ? (
-            <Notice kind="error" danger className="draft-save-error">{saveErrorNotice(saveError)}</Notice>
+            <Notice kind="error" danger className="draft-save-error">{saveError}</Notice>
           ) : exportStatus === 'error' && exportError ? (
             <Notice
               kind="error"

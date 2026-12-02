@@ -437,7 +437,7 @@ function renderCorrectOption(question, entry, answer, translation) {
 }
 
 export function renderReadingDiscourse(discourse, group, overview) {
-  const rows = array(discourse?.paragraphs).map((item) => ({ ...item, place: passagePlace(group, item?.paragraphId) }))
+  const rows = array(discourse?.paragraphs).map((item) => ({ ...item, placeHtml: undefined, place: passagePlace(group, item?.paragraphId) }))
   return renderDiscourseStructure(discourse, rows, overview)
 }
 
