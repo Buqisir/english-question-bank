@@ -4,7 +4,7 @@
 // 拍法照 waiting6-shots.mjs：拦下那一个接口不放，等过门槛再多等一会儿，把循环动画停在半周期再拍；放行以后逐帧记那一块的顶和高。
 //
 // 这一轮拍：
-//   草稿卷「保存 PDF 到个人空间」对话框：拦下 GET /api/my-space（回三个假文件夹），150 / 1200ms / 数据到了，量对话框和正文每一行；
+//   草稿卷「保存学生卷到个人空间」对话框：拦下 GET /api/my-space（回三个假文件夹），150 / 1200ms / 数据到了，量对话框和正文每一行；
 //   听写工作台（?view=vocabulary-dictation-workbench）：学生、词组库两个接口回假数据并一起拦下，150 / 1200ms / 数据到了，
 //     量分区栏、学生下拉、筛选条、词组列表和每一行；学生的听写 / 认词记录也回假的空列表（免得假学生在真库里读出错、多出一行提示）；
 //   题组详情 hero：没摘要（库里原样）、有摘要（拦下详情接口，给 summary 填一句）两种，1200ms / 数据到了，量 hero 和下面卷面的顶。
@@ -261,7 +261,7 @@ try {
       await shot(`${name}-ready`, target(), { pad: 0, maxHeight })
     }
 
-    // ── 草稿卷「保存 PDF 到个人空间」对话框：拦下读文件夹
+    // ── 草稿卷「保存学生卷到个人空间」对话框：拦下读文件夹
     await step('space-dialog', async (rec) => {
       keys.allowWrite = true
       rec.items = await addDraftItems(page)

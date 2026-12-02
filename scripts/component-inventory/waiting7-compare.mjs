@@ -24,7 +24,7 @@ const keysBefore = readKeys(BEFORE), keysAfter = readKeys(AFTER)
 const SHEETS = [
   {
     file: 'compare-space-dialog.jpg',
-    title: '等待第七轮 · 草稿卷「保存 PDF 到个人空间」读文件夹（1440，1 倍图；灰块停在半周期）',
+    title: '等待第七轮 · 草稿卷「保存学生卷到个人空间」读文件夹（1440，1 倍图；灰块停在半周期）',
     col: 520,
     crop: { x: 480, y: 250, w: 480, h: 400 },
     rows: [

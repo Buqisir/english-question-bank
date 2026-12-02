@@ -360,7 +360,7 @@ try {
       if (rail.length) a.note(`左栏目录顺序：${rail.map((s) => s.trim()).join('、')}`)
     })
 
-    // 11b. 看一眼顶栏「⋯」里有什么（找 PDF 版本放在哪）
+    // 11b. 看一眼顶栏「⋯」里有什么
     await step('草稿卷', '打开顶栏「⋯」看看', async (a) => {
       await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300)
       await a.click(page.locator('.draft-more-menu-trigger').first(), '⋯（草稿卷更多信息）')
@@ -372,11 +372,9 @@ try {
       await sleep(300)
     })
 
-    // 12. 打开导出菜单（版本用默认的）
+    // 12. 打开导出菜单
     await step('草稿卷', '点「导出」', async (a) => {
       await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300)
-      const sel = page.locator('select[aria-label="PDF 版本"]')
-      a.note((await sel.isVisible().catch(() => false)) ? `顶栏「PDF 版本」现在是「${await sel.evaluate((e) => e.options[e.selectedIndex].text)}」` : '顶栏看不到「PDF 版本」下拉框')
       const exp = page.locator('header.topbar').getByRole('button', { name: '导出', exact: true })
       await a.click(exp, '导出')
       await sleep(500)

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 对话框换成共用构件 Dialog 的前后实测（构件厂，2026-11-14）。
-// 五处模态对话框：草稿卷「保存 PDF 到个人空间」、个人空间删除确认、Agent 口令作废确认、
+// 五处模态对话框：草稿卷「保存学生卷到个人空间」、个人空间删除确认、Agent 口令作废确认、
 // 题组详情「编辑题组」（录题面板）、过生词「选择练字单词」。每处都用键盘打开，然后：
 //   - 读屏：用 Chrome 的无障碍树（CDP Accessibility）读最上面那层模态的角色和名字；
 //   - 打开时焦点落在哪；
@@ -10,7 +10,7 @@
 //   - 点遮罩关不关（重新打开后点左上角遮罩）；
 //   - 截图：整屏、框住面板。
 // 1440 × 900 和 390 × 844 各一遍（同一个页面改视口宽，不重走前面的准备），2 倍图，减少动态效果打开。
-// 另在不减少动态效果的页面上量一次面板的过渡时长（只量「保存 PDF 到个人空间」）。
+// 另在不减少动态效果的页面上量一次面板的过渡时长（只量「保存学生卷到个人空间」）。
 //
 // 数据：测试站默认种子（四篇阅读）。个人空间列表、文件夹拦接口回固定数据（同 space-shots.mjs），删除不点；
 // 口令和题组走正常接口新建一条（测试站的临时数据库）；单词照 vocab-review-shots.mjs 导入 30 词校准课程，
@@ -129,7 +129,7 @@ try {
   // 每处：prepare 走到能打开的那一页；open 用键盘打开（先给要回到的键挂 data-probe-opener）。
   const SITES = [
     {
-      id: 'draft-save-space', title: '草稿卷「保存 PDF 到个人空间」',
+      id: 'draft-save-space', title: '草稿卷「保存学生卷到个人空间」',
       prepare: async () => {
         await addDraftItems(page)
         await page.goto(rig.base + '/?view=draft-paper')
@@ -139,7 +139,9 @@ try {
         const trigger = page.locator('header.topbar').getByRole('button', { name: '导出', exact: true })
         await trigger.evaluate((e) => e.setAttribute('data-probe-opener', ''))
         await trigger.focus(); await page.keyboard.press('Enter'); await sleep(300)
-        await page.keyboard.press('End'); await sleep(100); await page.keyboard.press('Enter')
+        // 第三项是「学生卷存到个人空间」（下载学生卷、学生卷另存为…、学生卷存到个人空间、下载答案…）；End 会落到答案那一项。
+        await page.keyboard.press('Home'); await sleep(100)
+        await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await sleep(100); await page.keyboard.press('Enter')
         await sleep(900)
       },
     },
@@ -303,7 +305,7 @@ try {
   result.errors = errors
   await context.close()
 
-  // 动效：不减少动态效果时，面板有没有过渡；减少时有没有。只量「保存 PDF 到个人空间」。
+  // 动效：不减少动态效果时，面板有没有过渡；减少时有没有。只量「保存学生卷到个人空间」。
   const motion = {}
   for (const reduced of ['no-preference', 'reduce']) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'zh-CN', reducedMotion: reduced })

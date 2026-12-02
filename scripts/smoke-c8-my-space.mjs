@@ -145,9 +145,9 @@ async function main() {
 
     await page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draft.id}`, { waitUntil: 'networkidle' })
     await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 15_000 })
-    await page.getByText('导出').click()
-    await page.getByRole('button', { name: '保存到个人空间' }).click()
-    await page.getByLabel('保存到个人空间').waitFor({ timeout: 10_000 })
+    await page.getByRole('button', { name: '导出', exact: true }).click()
+    await page.getByRole('menuitem', { name: '学生卷存到个人空间' }).click()
+    await page.getByLabel('保存学生卷到个人空间').waitFor({ timeout: 10_000 })
     await page.getByPlaceholder('新建文件夹').fill('Smoke 文件夹')
     await page.getByRole('button', { name: '新建' }).click()
     await page.getByRole('button', { name: /^保存$/ }).click()

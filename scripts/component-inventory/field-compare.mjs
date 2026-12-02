@@ -16,7 +16,7 @@ const SHEETS = [
   ['compare-draft-version', '草稿卷顶栏 · 版本菜单和 A4 / A3 · 1440', '菜单（用不了的照样列出 + 一行原因）沿用共用 Menu，前后一样；变的是触发键和 A4 / A3。', ['draft-version-open', 'draft-form-hover', 'draft-form-focus'], 1],
   ['compare-draft-narrow', '草稿卷 · 390', '原来窄屏上 PDF 版本和 A4 / A3 收进「⋯」面板；现在放在顶栏下面单独一行，右对齐，不点开也看得见。', ['draft-page-390', 'draft-more-panel-390'], 2],
   ['compare-draft-forms', '「⋯」面板 · 1440', '学生、最近草稿卷换成 TextField / SelectField（大号 36，字 14，标签 12 次要灰，焦点墨环）。', ['draft-more-panel', 'draft-more-panel-focus'], 2],
-  ['compare-draft-dialog', '「保存 PDF 到个人空间」对话框 · 1440', '文件名、文件夹、新建文件夹换成 TextField / SelectField（大号 36）。', ['draft-space-dialog-focus'], 1, true],
+  ['compare-draft-dialog', '「保存学生卷到个人空间」对话框 · 1440', '文件名、文件夹、新建文件夹换成 TextField / SelectField（大号 36）。', ['draft-space-dialog-focus'], 1, true],
   ['compare-search', '搜索框（这一轮没动，对照证明样子不变）', '首页大搜索框和浏览页紧凑搜索框留到下一轮收进构件，这一轮前后应完全一样。', ['home-search', 'home-search-typed', 'browse-search', 'browse-search-typed'], 2],
 ]
 

@@ -14,7 +14,7 @@ const SHEET = path.join(ROOT, 'design/components-2026-11-13/sheet-dialog-new.png
 const { chromium } = createRequire(path.join(ROOT, 'app/package.json'))('playwright')
 
 const SCENES = [
-  ['draft-save-space', '草稿卷「保存 PDF 到个人空间」', 'tone dialog · size md · 右上角关闭 · 面板是 <form> · 取消 strong / 保存 solid'],
+  ['draft-save-space', '草稿卷「保存学生卷到个人空间」', 'tone dialog · size md · 右上角关闭 · 面板是 <form> · 取消 strong / 保存 solid'],
   ['my-space-delete', '个人空间「删除草稿卷 PDF」', 'tone alert · size sm · 没有关闭键 · 取消 strong / 删除 PDF danger · 焦点落在「取消」'],
   ['agent-token-revoke', '后台「作废 Agent 口令」', 'tone alert · size md（口令名可能长）· 原来是 role=dialog、键靠左，现在 alertdialog、靠右'],
   ['vocab-handwriting', '过生词「选择练字单词」', 'tone dialog · size lg · 只让单词列表滚 · footnote 在底部左边 · 点遮罩关（原来就这样）'],
