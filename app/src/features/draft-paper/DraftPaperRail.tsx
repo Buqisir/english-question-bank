@@ -152,8 +152,11 @@ export type DraftPaperRailProps = {
   onDragStart: (itemId: string) => void
   onDrop: (targetId: string) => void
   onMoveItem: (itemId: string, direction: -1 | 1) => void
-  /** 缺题项的「移除」：trigger 是被点的那个键，删之前用它定删完焦点落到哪（shared-ui/focusAfterRemoval.ts）。 */
+  /** 每一项的「移除」：trigger 是被点的那个键，删之前用它定删完焦点落到哪（shared-ui/focusAfterRemoval.ts）。 */
   onDeleteItem: (item: DraftPaperItem, trigger: HTMLButtonElement) => void
+  /** 在题库里、但当前 PDF 版本不印的项（大字无听力版、省纸版里的听力）：卷面上看不到，
+   *  没有卷面上的「更多题组操作」，左栏给它上移 / 下移，并在名字下面写一行短说明。 */
+  hiddenInEdition?: { itemIds: ReadonlySet<string>; note: string; title: string } | null
   /* workbench-header-unify Locked Decision 5: the "共 N 页 · 双面 M 张"
      真值 text retired from `.draft-paper-meta-row` (which retired along with
      it) and relocates here as a quiet annotation at the rail's top —
@@ -179,7 +182,7 @@ type ActivePlate = {
 }
 
 export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
-  const { items, activeGroupId, onItemClick, onDragStart, onDrop, onMoveItem, onDeleteItem, metaText, swapDrawer, listRef } = props
+  const { items, activeGroupId, onItemClick, onDragStart, onDrop, onMoveItem, onDeleteItem, metaText, swapDrawer, listRef, hiddenInEdition } = props
 
   const panelRef = useRef<HTMLDivElement>(null)
   const swapPanelRef = useRef<HTMLElement>(null)
@@ -263,17 +266,27 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
       .map((item, index) => [item.id, String.fromCharCode(65 + index)]),
   )
 
+  // 卷面上看不到的项：缺题项（题库里没了），和当前 PDF 版本不印的项（hiddenInEdition）。
+  // 它们没有卷面上的「更多题组操作」，左栏是唯一能挪、能删它们的地方。
+  const hiddenItemIds = hiddenInEdition?.itemIds
+  const isOffPaper = (item: DraftPaperItem): boolean => item.groupMissing || Boolean(hiddenItemIds?.has(item.id))
+  const hasOffPaper = items.some(isOffPaper)
+
   // 目录项换成共用行 Row（2026-11-15；记录 design/components-2026-11-13/migrate-rail/README.md）。
   // - 能跳的项（题组在卷上）：整行目标是 <button>（就地把卷面滚到这一组，不离开这一页），名字是行上看得见的字。
   //   原来整项是 role="button" 的 div 自己接 Enter / 空格，现在是真按钮。
-  // - 缺题的项（题组已从题库里没了，不上卷面）：没有可跳的地方，是不可点的行；上移 / 下移 / 移除三个键是行里的键，
-  //   Tab 只停在这三个键上（原来整项本身也是一个 Tab 停点，按了什么也不做）。
+  // - 卷面上看不到的项（缺题，或这一版不印）：没有可跳的地方，是不可点的行；上移 / 下移 / 移除是行里的键。
+  // - 每一项都有「移除」（2026-12-02）：原来只有缺题项有，别的项只能从卷面上的「⋯」移除；
+  //   大字无听力版不画听力，听力题组就哪里都删不掉（Owner 报「草稿卷里的题删不掉」）。
   // - 当前项：<li aria-current="location">，白底板（.draft-paper-rail-current）照旧由这里量位置画。
-  // - 拖动排序照旧挂在 <li> 上（draggable），类名 draft-paper-rail-item / active / is-missing 留作脚本挂钩。
+  // - 拖动排序照旧挂在 <li> 上（draggable），类名 draft-paper-rail-item / active / is-missing / is-off-paper 留作脚本挂钩。
   // 列表是 <ul>，不用 RowList：左栏是板里的目录，行间是 4px 空隙、没有分隔线（和整卷页左栏一样），RowList 的分隔线不要。
   return (
-    <Surface as="nav" className="draft-paper-rail" aria-label="卷面目录">
+    <Surface as="nav" className={`draft-paper-rail${hasOffPaper ? ' has-off-paper' : ''}`} aria-label="卷面目录">
       {metaText && <p className="draft-paper-rail-meta">{metaText}</p>}
+      {/* 窄屏（≤900）左栏整个藏起来，卷上的题组由卷面上的「⋯」管；卷面上看不到的项只有这里能删，
+          所以窄屏只留这几项，上面这一行说为什么（DraftPaperWorkbench.css .has-off-paper）。宽屏不显示这一行。 */}
+      {hasOffPaper && <p className="draft-paper-rail-off-head">卷面上看不到这几组</p>}
       {/* 当前项的白底板和列表共用这一层量位置：板是这一层里的第一个，列表（<ul>，从左上角 0,0 起排）画在它上面。 */}
       <div className="draft-paper-rail-panel" ref={panelRef}>
         {activePlate && (
@@ -289,18 +302,20 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
           />
         )}
         {/* 滑块停在能跳的项的整行目标上（它和行一样大）；行和行之间 4px 空隙里点一下，FluidHoverList 点的是
-            最近那一项的整行目标（原来点的是整项 div），照旧能跳。缺题项（不可点）也要算进来、停在 <li> 上，
-            否则滑块总挑最近的一项，鼠标停在缺题项上会把它上面那一项铺上悬停底（换后第一次实拍看到的）；
-            停在缺题项上时滑块藏起来（DraftPaperWorkbench.css），不可点的行没有悬停。 */}
+            最近那一项的整行目标（原来点的是整项 div），照旧能跳。卷面上看不到的项（不可点）也要算进来、停在 <li> 上，
+            否则滑块总挑最近的一项，鼠标停在这种项上会把它上面那一项铺上悬停底（换后第一次实拍看到的）；
+            停在这种项上时滑块藏起来（DraftPaperWorkbench.css），不可点的行没有悬停。 */}
         <FluidHoverList
           as="ul"
           axis="y"
           className="draft-paper-rail-list"
           ref={listRef}
-          itemSelector=".draft-paper-rail-item > .eqb-row-hit, .draft-paper-rail-item.is-missing"
+          itemSelector=".draft-paper-rail-item > .eqb-row-hit, .draft-paper-rail-item.is-off-paper"
         >
           {items.map((item) => {
             const isMissing = item.groupMissing
+            const offPaper = isOffPaper(item)
+            const hiddenNote = !isMissing && offPaper && hiddenInEdition ? hiddenInEdition : null
             const sourceTitle = item.questionGroup?.passageTitle || item.questionGroup?.title || item.groupId
             const sourceLetter = /^Reading\s+([A-D])$/i.exec(sourceTitle)?.[1]?.toUpperCase()
             // Owner 2026-11-14（走查 find-compose-export 第四节第 1 条）：卷面篇目字母
@@ -324,7 +339,7 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
             return (
               <Row
                 key={item.id}
-                className={`draft-paper-rail-item${isActive ? ' active' : ''}${isMissing ? ' is-missing' : ''}`}
+                className={`draft-paper-rail-item${isActive ? ' active' : ''}${isMissing ? ' is-missing' : ''}${offPaper ? ' is-off-paper' : ''}`}
                 padding="none"
                 size="sm"
                 data-draft-group-id={item.groupId}
@@ -335,7 +350,7 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
                 onDragStart={() => onDragStart(item.id)}
                 onDrop={() => onDrop(item.id)}
                 title={rowTitle}
-                action={isMissing
+                action={offPaper
                   ? undefined
                   : { kind: 'button', label: sourceNote ? `${label} ${sourceNote}` : label, onClick: () => onItemClick(item.groupId) }}
               >
@@ -343,36 +358,42 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
                   {label}
                   {sourceNote && <span className="draft-paper-rail-source">{sourceNote}</span>}
                 </span>
-                {/* ui-northstar: 拖拽把手移到行尾——它 hover 前不可见但仍占位，
+                {/* 卷面上看不到的项折成两行（DraftPaperWorkbench.css .is-off-paper）：名字占满第一行，
+                    第二行左边是说明（这一版不印），右边是键。 */}
+                {hiddenNote && <span className="draft-paper-rail-hidden-note" title={hiddenNote.title}>{hiddenNote.note}</span>}
+                {/* ui-northstar: 拖拽把手放在行尾、键的前面——它 hover 前不可见但仍占位，
                     留在行首会把小手和标题顶开一格。 */}
                 <Grip aria-hidden="true" className="draft-paper-rail-grip" size={12} />
                 {/* draft-desk-a scope note: the plan retires per-item action buttons from
-                    the rail in favor of the paper-hover sticker (裁点1) — but a groupMissing
-                    item never renders in the paper (server/draft-paper/draftPaperStore.mjs's
-                    buildDraftPaperBlocks skips it), so it would otherwise lose its only path
-                    to reorder/delete. Keeping a compact action row for this one edge case is
-                    a deliberate exception, not a regression of the plan's "rail = pure list"
-                    simplification for the common case. */}
-                {isMissing && (
-                  <span className="draft-paper-rail-acts">
-                    <button aria-label="上移" onClick={() => onMoveItem(item.id, -1)} title="上移" type="button">
-                      <ArrowUp size={12} />
-                    </button>
-                    <button aria-label="下移" onClick={() => onMoveItem(item.id, 1)} title="下移" type="button">
-                      <ArrowDown size={12} />
-                    </button>
-                    {/* 删后焦点：把这个键交给 onDeleteItem，删之前定好删完落到哪（DraftPaperWorkbench.tsx removeFromRail）。 */}
-                    <button
-                      aria-label="移除"
-                      className="danger draft-paper-rail-remove"
-                      onClick={(event) => onDeleteItem(item, event.currentTarget)}
-                      title="移除"
-                      type="button"
-                    >
-                      <Trash size={12} />
-                    </button>
-                  </span>
-                )}
+                    the rail in favor of the paper-hover sticker (裁点1) — but an item the
+                    current paper doesn't draw (groupMissing: buildDraftPaperBlocks skips it;
+                    listening under 大字无听力版 / 省纸版: the edition filters it out) has no
+                    sticker, so it keeps up / down here. 「移除」is on every item (2026-12-02):
+                    the sticker only exists on the rendered paper, and the rail should never be
+                    a list the teacher can see but not edit. */}
+                <span className="draft-paper-rail-acts">
+                  {offPaper && (
+                    <>
+                      <button aria-label="上移" onClick={() => onMoveItem(item.id, -1)} title="上移" type="button">
+                        <ArrowUp size={12} />
+                      </button>
+                      <button aria-label="下移" onClick={() => onMoveItem(item.id, 1)} title="下移" type="button">
+                        <ArrowDown size={12} />
+                      </button>
+                    </>
+                  )}
+                  {/* 删后焦点：把这个键交给 onDeleteItem，删之前定好删完落到哪（DraftPaperWorkbench.tsx removeFromRail）。
+                      只有图标，读屏名字带上这一项的名字（「移除：A篇」），几项的键才分得出删哪一项。 */}
+                  <Button
+                    tone="subtle"
+                    size="sm"
+                    className="draft-paper-rail-remove"
+                    icon={<Trash size={16} aria-hidden="true" />}
+                    label={`移除：${label}`}
+                    title="移除"
+                    onClick={(event) => onDeleteItem(item, event.currentTarget)}
+                  />
+                </span>
               </Row>
             )
           })}

@@ -86,6 +86,13 @@
   color: var(--muted);
 }
 
+/* 「已保存，卷面没刷新」（2026-12-02）：存上了，不是出错，但卷面落后了，要老师留意。用给小字的提醒色
+   --eqb-color-warning-text（和「保存中」同一个色，对页底 5.09:1）。
+   覆盖：.draft-save-status.preview-outdated（0,2,0）与上面 .saved / idle 同级，写在后面，压过 .saved 的灰字。 */
+.draft-save-status.preview-outdated {
+  color: var(--eqb-color-warning-text);
+}
+
 /* 「保存失败」原来用 --eqb-color-danger（#DC2626），对页底 4.40:1，也差一点；同理换成给小字用的
  * --eqb-color-danger-text（#CA2121，对页底 5.10:1，Owner 2026-11-14 决定 #9 定的危险小字色）。 */
 .draft-save-status.error {
@@ -453,6 +460,13 @@
     pointer-events: auto;
   }
 
+  /* 改动已保存、卷面没刷新（DraftPaperWorkbench.tsx previewOutdated，2026-12-02）：旧卷面是改之前的样子，
+     删掉的题组还印在上面，和「正在重排」一样压一层桌色，看着不像现在的卷。和 .is-waiting 不同：不挡点和滚，
+     老师照样能滚着看旧卷面、点工具条（pointer-events 仍是 .draft-a4-wait 的 none）。色值同 .is-waiting，同一条设计缺口。 */
+  .draft-a4-wait.is-outdated {
+    background: color-mix(in srgb, var(--eqb-color-desk) 60%, transparent);
+  }
+
   /* 重排完了遮罩淡出（动效角色「离开」，Owner 2026-11-20）：出来照旧一下就在（这里不给出来的过渡），走的时候
      透明度到 0，淡完由 hidden 收起（DraftPaperWorkbench.tsx useToastPresence，120ms 同 --motion-dismiss）。
      本条覆盖上一条 .is-waiting 和下面 .draft-a4-wait-line.eqb-notice 的 pointer-events: auto，因为淡出这一下旧卷面已经能点了。 */
@@ -803,10 +817,10 @@
   visibility: hidden;
 }
 
-/* 缺题项不可点，没有悬停：滑块停在它上面时藏起来（它在滑块的停靠表里，只是为了鼠标停在它上面时滑块不去挑别的项）。
+/* 卷面上看不到的项（缺题、这一版不印）不可点，没有悬停：滑块停在它上面时藏起来（它在滑块的停靠表里，只是为了鼠标停在它上面时滑块不去挑别的项）。
    这两条都用 visibility 藏，不用 opacity: 0：App.css .fluid-hover-list::before 的 opacity 有过渡，
    写 opacity: 0 灰块会先闪一下再淡掉；visibility 不过渡，也不和那边的 var(--fh-o) 争层叠。 */
-.draft-paper-rail-list:has(> .draft-paper-rail-item.is-missing[data-fluid-hover-active])::before {
+.draft-paper-rail-list:has(> .draft-paper-rail-item.is-off-paper[data-fluid-hover-active])::before {
   visibility: hidden;
 }
 
@@ -839,16 +853,12 @@
 
 /* 拖拽把手：悬停或焦点在行里时出现。不接鼠标（pointer-events: none），点在把手上就是点下面的整行目标；
    拖动照旧从整行起（<li draggable>）。原来把手出现时接鼠标、手形是 grab，点它不跳。
-   right 原来 9px，换成 --eqb-space-2（往右 1px，目测看不出）。 */
+   2026-12-02 每一项行尾都有了「移除」，把手不再绝对定位贴右边（会压在键上），改成排在字和键中间、照样占位。 */
 .draft-paper-rail-grip {
   color: var(--eqb-color-text-faint);
   flex-shrink: 0;
   opacity: 0;
   pointer-events: none;
-  position: absolute;
-  right: var(--eqb-space-2);
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 .draft-paper-rail-item:has(> .eqb-row-hit[data-fluid-hover-active]) .draft-paper-rail-grip,
@@ -856,13 +866,53 @@
   opacity: 1;
 }
 
-/* 右边让出把手（右 8 + 宽 12）：原来让 18，换成 --eqb-space-4（16）。 */
+/* 原来名字右边让出 16 给绝对定位的把手，把手改成排在行里以后不用再让。 */
 .draft-paper-rail-label {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
-  padding-right: var(--eqb-space-4);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 卷面上看不到的项（缺题、这一版不印）：行尾有上移 / 下移 / 移除三个键，和名字挤一行名字只剩一两个字，
+   所以折成两行：名字占满第一行，第二行左边是说明、右边是键。行比 44 高一些，上下垫 4。
+   本条覆盖 .draft-paper-rail-item 的 padding（只加上下）。 */
+.draft-paper-rail-item.is-off-paper {
+  column-gap: var(--eqb-space-2);
+  flex-wrap: wrap;
+  padding-block: var(--eqb-space-1);
+  row-gap: 0;
+}
+
+.draft-paper-rail-item.is-off-paper .draft-paper-rail-label {
+  flex-basis: 100%;
+}
+
+/* 把手不占这一行：第二行放说明和三个键已经满了，拖动照旧从整行起（<li draggable>）。 */
+.draft-paper-rail-item.is-off-paper .draft-paper-rail-grip {
+  display: none;
+}
+
+/* 缺题项没有说明，键靠右。 */
+.draft-paper-rail-item.is-off-paper .draft-paper-rail-acts {
+  margin-left: auto;
+}
+
+/* 这一版不印（大字无听力版、省纸版里的听力）：第二行左边一行小字，次要灰，不上警示色（不是出错，只是这一版不印）。
+   本条覆盖 .draft-paper-rail-item 的 13px：说明是次要的。 */
+.draft-paper-rail-hidden-note {
+  color: var(--eqb-color-text-muted);
+  flex: 1;
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 400;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* 「卷面上看不到这几组」：只在窄屏（左栏只留这几项时）出现，宽屏每项下面已有说明，不重复（见 @media 900）。 */
+.draft-paper-rail-off-head {
+  display: none;
 }
 
 /* Owner 2026-11-14（走查 find-compose-export 第四节第 1 条）：原卷字母当来源，
@@ -875,14 +925,19 @@
   margin-left: var(--eqb-space-2);
 }
 
-/* 缺题项的上移 / 下移 / 移除。这一行不可点（没有整行目标），键不用叠在什么上面。 */
+/* 行尾的键：卷面上看不到的项有上移 / 下移（手写小键，见 DESIGN.md §5 Cards / Rows 草稿卷左栏那条），
+   每一项都有「移除」（shared-ui Button，subtle、sm、只有图标，28 × 28）。
+   能跳的项上这几个键叠在整行目标上面，row.css 给它们加了定位，点得到、Tab 分别停。 */
 .draft-paper-rail-acts {
+  align-items: center;
   display: flex;
   flex-shrink: 0;
   gap: 2px;
+  /* 「移除」28 × 28 的右边贴齐行的内衬：抵掉键自己的透明边距，图标和上面页数那行字的右沿差不多齐。 */
+  margin-right: calc(-1 * var(--eqb-space-1));
 }
 
-.draft-paper-rail-acts button {
+.draft-paper-rail-acts button:not(.eqb-button) {
   background: transparent;
   border: none;
   border-radius: var(--eqb-radius-badge);
@@ -890,13 +945,17 @@
   padding: 1px 4px;
 }
 
-.draft-paper-rail-acts button:hover {
+.draft-paper-rail-acts button:not(.eqb-button):hover {
   background: var(--eqb-color-state-hover);
   color: var(--eqb-color-text);
 }
 
-.draft-paper-rail-acts button.danger:hover {
-  color: var(--eqb-color-danger);
+/* 「移除」平时是次要灰（每一行都有，不能一列红），指上去或键盘停上去时字换危险小字色（DESIGN.md §5 危险键：
+   字用 --eqb-color-danger-text，图标跟字走）。
+   覆盖：本条（0,5,0）压过 button.css 里 .eqb-button[data-tone='subtle']:hover:not(...)（0,4,0）的墨字，只换字色，
+   悬停底照 button.css。 */
+.draft-paper-rail .draft-paper-rail-acts .eqb-button.draft-paper-rail-remove:is(:hover, :focus-visible) {
+  color: var(--eqb-color-danger-text);
 }
 
 .draft-paper-rail-empty {
@@ -1006,6 +1065,33 @@
     width: 100%;
     max-width: none;
     max-height: none;
+  }
+
+  /* 2026-12-02：窄屏左栏藏着，卷上的题组靠卷面上的「⋯」移除；卷面上看不到的项（缺题、这一版不印的听力）
+     就哪里都删不掉。有这种项时左栏照换篇抽屉的放法放在纸上面、跨满一行，只留这几项和一行说明。
+     本条覆盖上面 .draft-paper-rail { display: none }（0,1,0），因为只有这种项要留下来。 */
+  .draft-paper-rail.has-off-paper {
+    display: flex;
+    max-height: none;
+    max-width: none;
+    position: static;
+    width: 100%;
+  }
+
+  /* 只留卷面上看不到的项：页数那一行、卷上有的项、当前项的白底板都不要（卷面上看得到它们）。 */
+  .draft-paper-rail.has-off-paper .draft-paper-rail-meta,
+  .draft-paper-rail.has-off-paper .draft-paper-rail-current,
+  .draft-paper-rail.has-off-paper .draft-paper-rail-item:not(.is-off-paper) {
+    display: none;
+  }
+
+  /* 本条覆盖上面宽屏的 .draft-paper-rail-off-head { display: none }，窄屏要这一行说为什么只剩这几项。 */
+  .draft-paper-rail.has-off-paper .draft-paper-rail-off-head {
+    color: var(--eqb-color-text-muted);
+    display: block;
+    font-size: var(--eqb-font-size-xs);
+    margin: 0 0 var(--eqb-space-2);
+    padding: 0 var(--eqb-space-2);
   }
 }
 

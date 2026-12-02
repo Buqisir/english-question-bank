@@ -305,6 +305,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 换了草稿或版本才不显示旧卷面（纯答案版不能拿题卷顶着）。这里记下当前
   // paginatedHtml 是哪一份草稿、哪个版本的。
   const [renderedSurfaceKey, setRenderedSurfaceKey] = useState('')
+  // paginatedHtml 排的是哪一份卷名和题组表（只在排成功时记）。排卷面没成功时旧卷面留着，
+  // 拿它和现在的卷名、题组表比，就知道卷面上是不是改之前的样子（previewOutdated）。
+  const [paginatedLayoutKey, setPaginatedLayoutKey] = useState('')
   // 「重试」按钮：数字一变，paginationKey 跟着变，分页请求重新发一次。
   const [paginationRetry, setPaginationRetry] = useState(0)
   // 删、加、换篇、分页这几种改动要等服务器回话才知道新的题组表；等的这一下
@@ -523,6 +526,18 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // already elsewhere in the same volume.
   const draftGroupIds = useMemo(() => new Set((draftPaper?.items ?? []).map((entry) => entry.groupId)), [draftPaper])
 
+  // 当前 PDF 版本不印的项（2026-12-02）：只有大字完整版和纯答案版印听力，其余版本卷面上不画听力题组
+  // （和服务器同一条规则：server/draft-paper/draftPaperStore.mjs 产品取题那里 exportItems 的过滤）。
+  // 这些项卷面上没有「更多题组操作」，左栏给它们上移 / 下移、写一行说明（DraftPaperRail.tsx）。
+  const hiddenInEdition = useMemo(() => {
+    if (edition === 'largeComplete' || edition === 'answerOnly') return null
+    const itemIds = new Set((draftPaper?.items ?? [])
+      .filter((item) => !item.groupMissing && item.questionGroup?.groupType === 'listening')
+      .map((item) => item.id))
+    if (itemIds.size === 0) return null
+    return { itemIds, note: '这一版不印', title: `${PAPER_PDF_PRODUCTS[edition]}不印听力，卷面上看不到这一组` }
+  }, [draftPaper, edition])
+
   // reorder-suggest (plan.md 施工契约 3 "卡"): assembles the card's copy from
   // two SEPARATE real sources — the existing 断篇 reason (pageBreakSuggestions,
   // already fetched for the same brokenGroupId) plus a move sentence this
@@ -581,6 +596,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     [draftPaper?.items],
   )
   const surfaceKey = JSON.stringify([draftGeneration, draftPaper?.id, edition])
+  const previewLayoutKey = JSON.stringify([draftPaper?.title, itemsLayoutKey])
   const availabilitySurface = JSON.stringify([draftGeneration, draftPaper?.id])
   const availabilityKey = JSON.stringify([availabilitySurface, itemsLayoutKey])
 
@@ -675,6 +691,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         .then((result) => {
           if (paginationRequestIdRef.current !== requestId || generation !== draftGenerationRef.current) return
           setPaginatedHtml(result.paginatedHtml)
+          setPaginatedLayoutKey(previewLayoutKey)
           setRenderedPaginationKey(paginationKey)
           setRenderedSurfaceKey(surfaceKey)
           setPaginationStatus('ready')
@@ -755,6 +772,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 卷面落后于左栏：分页还没按当前的题组表排出来，或者删、加的保存还没回来。
   const previewStale = renderedPaginationKey !== paginationKey || layoutSavesPending > 0
   const previewFailed = !previewStale && paginationStatus === 'error'
+  // 改动已经存上、重排卷面却没成功（2026-12-02，Owner 报「删了还在」）：留着的旧卷面是改之前的样子，
+  // 删掉的题组还印在上面。这时卷面压暗、写明「已保存，卷面没刷新」，顶栏也不只写「已保存」。
+  const previewOutdated = previewFailed && Boolean(previewHtml) && paginatedLayoutKey !== previewLayoutKey
+  // 当前版本服务器判了用不了（比如大字完整版删掉一个听力题组以后）：再排一次结果一样，说原因、让老师换版本，不给「重试」。
+  const outdatedEditionVerdict = previewOutdated ? editionVerdicts.get(edition) : undefined
+  const outdatedEditionReason = outdatedEditionVerdict && !outdatedEditionVerdict.available
+    ? editionUnavailableText(outdatedEditionVerdict)
+    : ''
   // 「正在重排」遮罩：出来照旧一下就在；走的时候淡出（动效角色「离开」，--motion-dismiss = 120ms），淡完再 hidden。
   // 淡出那 120ms 里留着上一刻的样子（遮罩底色和那一行字），不先变空再淡。
   const waitKind: 'waiting' | 'failed' | null = previewStale ? 'waiting' : previewFailed ? 'failed' : null
@@ -889,7 +914,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           candidateTop = clientTop
         }
       }
-      setActiveRailGroupId(candidate || nonMissingItems[0].groupId)
+      // 还没滚到任何一组时落第一组「卷面上有的」：这一版不印的听力排在最前面时，不把它标成当前位置（2026-12-02）。
+      setActiveRailGroupId(candidate
+        || nonMissingItems.find((item) => getGroupIframeOffsetTop(item.groupId) != null)?.groupId
+        || nonMissingItems[0].groupId)
     }
     function handleScroll() {
       if (ticking) return
@@ -1029,7 +1057,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 删之前定好：下一项的「移除」→ 上一项的 → 兜底（上面那个 effect 落「卷面目录」，窄屏落 h1）。
   // 这几个键都在左栏，不随卷面重排卸掉，所以不等卷面排好（railOnly）：服务器回话、左栏重画那一下就落。
   // 删的是最后一个缺题项时卷面要重新排几十秒，等排好再落的话焦点在 <body> 上待这么久（换前实测）。
-  // 只有缺题项有「移除」，所以「下一项」是往后数最近的一个还有这个键的项（focusAfterRemoval.ts 本来就这样找）。
+  // 2026-12-02 起左栏每一项都有「移除」（卷上的题组也能从这里删），删完落下一项的「移除」；窄屏左栏只留卷面上看不到的项，
+  // 「下一项」是往后数最近的一个看得见这个键的项（focusAfterRemoval.ts 本来就这样找）。
   // 认项用 <li> 上的 data-draft-group-id，左栏重画以后也找得回来。
   function removeFromRail(item: DraftPaperItem, trigger: HTMLButtonElement) {
     const next = planFocusAfterRemoval(trigger, {
@@ -1049,9 +1078,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return trigger && trigger.isConnected && trigger.getClientRects().length > 0 ? trigger : null
   }
 
-  // 被撤回的是左栏的缺题项（不上卷面、没有工具条）时，焦点回到它自己的「移除」。
+  // 被撤回的是左栏里卷面上看不到的项（缺题、这一版不印；没有工具条）时，焦点回到它自己的「移除」。
+  // 只认这种项：卷上的题组左栏也有「移除」了，但撤销后要等它卷面上的「更多题组操作」挂上（见上面 waitForGroupId）。
   function railRemoveTrigger(groupId: string): HTMLElement | null {
-    const row = document.querySelector<HTMLElement>(`.draft-paper-rail-item[data-draft-group-id="${CSS.escape(groupId)}"]`)
+    const row = document.querySelector<HTMLElement>(`.draft-paper-rail-item.is-off-paper[data-draft-group-id="${CSS.escape(groupId)}"]`)
     const trigger = row?.querySelector<HTMLElement>('.draft-paper-rail-remove')
     return trigger && trigger.isConnected && trigger.getClientRects().length > 0 ? trigger : null
   }
@@ -1884,8 +1914,17 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       pageTitleEditable
       onPageTitleChange={updateTitle}
       pageStatus={
-        <span className={`draft-save-status ${saveStatus}`} role="status" title={saveStatus === 'error' ? saveError : undefined}>
-          {saveStatus === 'saving' ? '保存中' : saveStatus === 'error' ? '保存失败' : '已保存'}
+        // 改动存上了、卷面没刷新（previewOutdated）时不只写「已保存」：卷面上还是改之前的样子，要说清楚（2026-12-02）。
+        <span
+          className={`draft-save-status ${saveStatus}${previewOutdated && saveStatus !== 'saving' && saveStatus !== 'error' ? ' preview-outdated' : ''}`}
+          role="status"
+          title={saveStatus === 'error' ? saveError : undefined}
+        >
+          {saveStatus === 'saving'
+            ? '保存中'
+            : saveStatus === 'error'
+              ? '保存失败'
+              : previewOutdated ? '已保存，卷面没刷新' : '已保存'}
           <InlineWaitDots pending={saveStatus === 'saving'} size="sm" />
         </span>
       }
@@ -1953,8 +1992,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                   }}
                   options={recentDrafts.map((draft) => ({ value: draft.id, label: draft.title }))}
                 />
-                {/* 保存出错是「没保存」，按 DESIGN.md §5 Notices 上危险色。 */}
-                {saveStatus === 'error' && <Notice kind="error" danger className="draft-error">{saveError}</Notice>}
+                {/* 保存出错原来只写在这里，面板关着就看不到原因；2026-12-02 起挪到卷头下面的提示行（.draft-save-error），这里不再写一遍。 */}
               </div>
             )}
           </div>
@@ -1973,9 +2011,13 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       </div>
       {/* 共用提示行（shared-ui/Notice）：卷头行之下、纸面之上一个固定位置，左右边距和下面的排序建议卡一样
           （.draft-notice-slot）。一次只出一条：导出的结果（出错 / 生成中 / 已下载）排在前面。 */}
-      {(draftPaper.items.length === 0 || migrationNotice || exportStatus !== 'idle') && (
+      {/* 保存出错（删、挪、改名、分页设置、撤销、切换草稿卷没存上）排最前面：它是「没保存」，按 DESIGN.md §5 Notices
+          上危险色（2026-12-02；原来只把顶栏小字换成「保存失败」，原因藏在「⋯」面板里）。 */}
+      {(draftPaper.items.length === 0 || migrationNotice || exportStatus !== 'idle' || (saveStatus === 'error' && saveError)) && (
         <div className="draft-notice-slot">
-          {exportStatus === 'error' && exportError ? (
+          {saveStatus === 'error' && saveError ? (
+            <Notice kind="error" danger className="draft-save-error">{`${saveError}，再试一次`}</Notice>
+          ) : exportStatus === 'error' && exportError ? (
             <Notice
               kind="error"
               className="draft-error"
@@ -2039,6 +2081,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             onDrop={handleDrop}
             onMoveItem={moveItem}
             onDeleteItem={removeFromRail}
+            hiddenInEdition={hiddenInEdition}
             metaText={pagesMetaText}
             listRef={railFlip.containerRef}
             swapDrawer={
@@ -2098,8 +2141,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                       一行原因和「重试」。遮罩挂在 .draft-a4-sheet 上、iframe 外面，
                       不进卷面，也不进服务器出的打印稿和 PDF。 */}
                   {/* 淡出时读屏不再念它（aria-hidden），也不再挡着点旧卷面（.is-leaving 去掉 pointer-events）；淡完 hidden。 */}
+                  {/* 改动存上了、卷面没刷新（previewOutdated）：旧卷面也压暗（.is-outdated），删掉的题组看着不像还在卷上。 */}
                   <div
-                    className={`draft-a4-wait${waitShown === 'waiting' ? ' is-waiting' : ''}${waitLeaving ? ' is-leaving' : ''}`}
+                    className={`draft-a4-wait${waitShown === 'waiting' ? ' is-waiting' : ''}${waitShown === 'failed' && previewOutdated ? ' is-outdated' : ''}${waitLeaving ? ' is-leaving' : ''}`}
                     hidden={waitShown === null}
                     aria-hidden={waitLeaving || undefined}
                   >
@@ -2108,7 +2152,27 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                       <Notice kind="waiting" placement="over" className="draft-a4-wait-line">
                         {previewStale ? (reflowSlow ? '正在重排卷面，大约要半分钟，旧卷面先留着' : '正在重排卷面，旧卷面先留着') : waitLineText ?? ''}
                       </Notice>
+                    ) : waitShown === 'failed' && paginationError && previewOutdated ? (
+                      // 改动已保存、卷面没刷新：先说存上了（顶栏也这么写），再说下面是旧卷面。
+                      // 当前版本用不了时说原因、让老师换版本；否则给「重试」。
+                      <Notice
+                        kind="error"
+                        placement="over"
+                        className="draft-a4-wait-line draft-a4-outdated-line"
+                        detail={outdatedEditionReason
+                          ? `${PAPER_PDF_PRODUCTS[edition]}${outdatedEditionReason}，换个 PDF 版本再看`
+                          // 再排一次结果一样的那几种（题量不足 8 页、纯答案版不可用）：原因在 lead 里，一起写出来。
+                          : paginationError.retry
+                            ? paginationError.detail
+                            : [paginationError.lead, paginationError.detail].filter(Boolean).join('：')}
+                        action={!outdatedEditionReason && paginationError.retry
+                          ? { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: paginationError.retry }
+                          : undefined}
+                      >
+                        已保存，卷面没刷新，下面还是改之前的样子
+                      </Notice>
                     ) : waitShown === 'failed' && paginationError ? (
+                      // 卷面没变（比如只换了 A4 / A3）时排卷面没成功：下面的卷面就是现在的内容，不说「改之前」。
                       <Notice
                         kind="error"
                         placement="over"
@@ -2116,7 +2180,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                         detail={paginationError.detail}
                         action={{ label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: () => setPaginationRetry((count) => count + 1) }}
                       >
-                        {`${paginationError.lead}，下面还是改之前的卷面`}
+                        {paginationError.lead}
                       </Notice>
                     ) : null}
                   </div>
