@@ -982,6 +982,24 @@ console.log('\nTest 20: filters.ts topicGroup — 多值 distinct 计数 + OR �
   const faceted = buildFacetedFilterOptions(groups, { groupType: 'reading' })
   const fSci = faceted.topicGroup.find((o) => o.value === '科学技术')
   assert('faceted 多值不重复计：科学技术仍=2', Boolean(fSci) && fSci.count === 2, `got ${fSci && fSci.count}`)
+
+  // 2026-12-02 搜索态筛选：计数只数这次搜到的题组（第三个参数），选项还是全库那一套，0 的照样留着。
+  const inResults = buildFacetedFilterOptions(groups, {}, [groups[2]])
+  const rSci = inResults.topicGroup.find((o) => o.value === '科学技术')
+  const rEnv = inResults.topicGroup.find((o) => o.value === '环境保护')
+  assert('search-mode counts come from the result groups, option set stays whole-bank', Boolean(rSci) && rSci.count === 0 && Boolean(rEnv) && rEnv.count === 1, `got ${JSON.stringify(inResults.topicGroup)}`)
+}
+
+// 2026-12-02 (P0) — 搜索后点筛选胶囊不再把页面换成浏览态（标题、搜索框、面板位置都不动）。
+console.log('\nTest 20b: filters narrow a search in place — only an idle desk with filters is the browse screen')
+{
+  const desk = readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'app', 'src', 'concierge', 'ConciergeDesk.tsx'), 'utf8')
+  assert(
+    "isBrowseScreen = browseActive || (hasActiveFilters && state.kind === 'empty')",
+    /const isBrowseScreen = Boolean\(browseActive\) \|\| \(hasActiveFilters && state\.kind === 'empty'\)/.test(desk),
+    '',
+  )
+  assert('filtered-to-zero search hides the search notice (one status line)', /state\.usedFallback && !filtersEmptiedResults/.test(desk), '')
 }
 
 // ------------------------------------------------------------------ Test 23

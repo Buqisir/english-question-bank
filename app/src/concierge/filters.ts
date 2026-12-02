@@ -196,6 +196,13 @@ export function buildFilterOptions(groups: QuestionGroupCard[]): ConciergeFilter
 export function buildFacetedFilterOptions(
   groups: QuestionGroupCard[],
   filters: ConciergeFilters,
+  /**
+   * Groups to count over. Defaults to `groups` (whole-bank counts, browse).
+   * Search mode passes the current result set's groups, so a chip's count is
+   * what clicking it would leave in the results. The option set itself still
+   * comes from `groups`, so chips never appear or disappear between searches.
+   */
+  countGroups: QuestionGroupCard[] = groups,
 ): ConciergeFilterOptions {
   const fullOptions = buildFilterOptions(groups)
   const dimensions = ['groupType', 'year', 'month', 'region', 'sourceType', 'topicGroup'] as const
@@ -204,7 +211,7 @@ export function buildFacetedFilterOptions(
   for (const dimension of dimensions) {
     const otherFilters: ConciergeFilters = { ...filters }
     delete otherFilters[dimension]
-    const facetGroups = applyConciergeFilters(groups, otherFilters)
+    const facetGroups = applyConciergeFilters(countGroups, otherFilters)
     const facetCounts = new Map(
       buildFilterOptions(facetGroups)[dimension].map((option) => [option.value, option.count]),
     )

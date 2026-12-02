@@ -352,9 +352,19 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       // URL rewrite is best-effort; filter state itself is unaffected.
     }
   }, [filters])
+  // Chip counts: in search mode (a search found hits) count within those hits,
+  // so a chip's number is what clicking it leaves in the results; otherwise
+  // (home, browse, a search that found nothing and shows the catalog) count
+  // the whole bank. The chip set stays the whole-bank set either way.
+  const searchHitGroups = useMemo(() => {
+    if (state.kind !== 'results' || state.hits.length === 0) return null
+    const byId = new Map<string, QuestionGroupCard>()
+    for (const hit of state.hits) byId.set(hit.group.id, hit.group)
+    return Array.from(byId.values())
+  }, [state])
   const filterOptions = useMemo(
-    () => buildFacetedFilterOptions(questionGroups, filters),
-    [questionGroups, filters],
+    () => buildFacetedFilterOptions(questionGroups, filters, searchHitGroups ?? questionGroups),
+    [questionGroups, filters, searchHitGroups],
   )
   const hasActiveFilters =
     filters.groupType !== undefined ||
@@ -383,7 +393,11 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const visibleFilterDims = showAllFilterDims ? ALL_FILTER_DIMS : DEFAULT_FILTER_DIMS
   const canToggleFilters = !hasHiddenActiveFilter
   const clearFilters = () => setFilters({})
+  // The dimension the teacher last switched on from the filter panel: when the
+  // results filter down to nothing, that is the one the zero line offers to drop.
+  const [lastPickedFilter, setLastPickedFilter] = useState<keyof ConciergeFilters | null>(null)
   function toggleFilter<K extends keyof ConciergeFilters>(key: K, value: ConciergeFilters[K]) {
+    if (filters[key] !== value) setLastPickedFilter(key)
     setFilters((prev) => {
       const next = { ...prev }
       if (prev[key] === value) {
@@ -514,7 +528,15 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const showFeed =
     !dataLoading &&
     (state.kind === 'empty' || isVacuumResultsState(state))
-  const isBrowseScreen = Boolean(browseActive) || hasActiveFilters
+  // Filters only make the browse screen while no search is running. Once the
+  // teacher has searched, a chip narrows the results in place: same heading,
+  // same hero search box, nothing above the filter panel moves. (Before
+  // 2026-12-02 any active filter flipped search to browse, the box collapsed
+  // and the panel jumped ~66px under the cursor.) `?view=browse` stays browse.
+  const isBrowseScreen = Boolean(browseActive) || (hasActiveFilters && state.kind === 'empty')
+  // The catalog feed below (a search that found nothing) still honours active
+  // filters, as it did when filters alone meant browse.
+  const feedShowsCatalog = isBrowseScreen || hasActiveFilters
   const isHomeScreen = !isBrowseScreen && state.kind === 'empty'
   // C2: filters narrow the corpus BEFORE it goes into buildDefaultFeed, so
   // paper-bucketing/sorting rules stay exactly as buildDefaultFeed already
@@ -532,8 +554,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // Only the home additions list below is capped.
   const feedByYear = useMemo(() => groupFeedByYear(defaultFeed), [defaultFeed])
   const homeRecentFeed = useMemo(
-    () => (showFeed && !isBrowseScreen ? buildRecentFeed(questionGroups, DEFAULT_FEED_PAGE_SIZE) : []),
-    [showFeed, isBrowseScreen, questionGroups],
+    () => (showFeed && !feedShowsCatalog ? buildRecentFeed(questionGroups, DEFAULT_FEED_PAGE_SIZE) : []),
+    [showFeed, feedShowsCatalog, questionGroups],
   )
   const browseYears = useMemo(
     () => buildFacetedFilterOptions(questionGroups, {}).year.map((option) => Number(option.value)),
@@ -601,6 +623,13 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const connectingSkeletonShown = dataConnecting && connectingWaitPhase !== 'idle'
   const searchSkeletonShown = searchWaitPhase === 'waiting' && (state.kind === 'loading' || state.kind === 'results')
   const searchResultsShown = state.kind === 'results' && !searchSkeletonShown
+  // The search found something but the chips filtered all of it out. Then the
+  // zero line below is the only status: the search's own notice (「已按本地题库
+  // 精确信息匹配。」) or AI paragraph would read as a match next to it.
+  const filtersEmptiedResults =
+    searchResultsShown && paperResults.length > 0 && filteredPaperResults.length === 0
+  const zeroLineEntry =
+    activeFilterEntries.find((entry) => entry.key === lastPickedFilter) ?? activeFilterEntries.at(-1)
   // 数据到了，真行从上到下依次淡入（DESIGN §5；shared-ui/useRowReveal.ts）。
   const resultsRef = useRef<HTMLDivElement>(null)
   useRowReveal(resultsRef, '.concierge-paper-list > li', searchResultsShown && filteredPaperResults.length > 0)
@@ -912,9 +941,15 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         </div>
       )}
 
-      {state.kind === 'results' && state.usedFallback && (
+      {state.kind === 'results' && state.usedFallback && !filtersEmptiedResults && (
         <Notice kind="info" className="concierge-notice">
           {pickResultsNoticeLine(isAllWeakResultsState(state), state.assistantMessage, state.fallbackReason)}
+        </Notice>
+      )}
+      {/* AI 今天的额度用完这件事不能因为筛空了就不说（它改变老师下一步做什么）；只说额度那一句，不带「以下是…」。 */}
+      {state.kind === 'results' && state.usedFallback && filtersEmptiedResults && state.fallbackReason === 'daily-limit-exceeded' && (
+        <Notice kind="info" className="concierge-notice">
+          {state.assistantMessage}
         </Notice>
       )}
 
@@ -926,7 +961,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           the default feed, a single voice instead of two. Local fallback
           paths (state.usedFallback) are untouched — this only gates the
           steward-source paragraph. */}
-      {state.kind === 'results' && !state.usedFallback && state.hits.length > 0 && state.assistantMessage && (
+      {state.kind === 'results' && !state.usedFallback && state.hits.length > 0 && state.assistantMessage && !filtersEmptiedResults && (
         <p className="concierge-assistant">{state.assistantMessage}</p>
       )}
 
@@ -975,16 +1010,30 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
             the active chip filters narrowed them to zero, say so plainly
             (筛选筛空的, not "没搜到") and offer a one-click reset, instead of
             silently rendering a blank list. */}
-        {searchResultsShown &&
-          paperResults.length > 0 &&
-          filteredPaperResults.length === 0 && (
-            <p className="concierge-empty">
-              筛选条件太严格，没有匹配的结果。
+        {/* 2026-12-02: say plainly that the filters emptied the results, name
+            the filter the teacher just picked and offer to drop just that one;
+            清除筛选 too when more than one is on. */}
+        {filtersEmptiedResults && zeroLineEntry && (
+          <p className="concierge-empty">
+            {activeFilterEntries.length === 1
+              ? `这次搜到的题里没有「${FILTER_DIM_LABEL[zeroLineEntry.key]}：${zeroLineEntry.text}」的。`
+              : '这次搜到的题里没有同时符合这些筛选的。'}
+            <button
+              type="button"
+              className="concierge-filter-clear-inline"
+              onClick={() => removeFilter(zeroLineEntry.key)}
+            >
+              {activeFilterEntries.length === 1
+                ? '去掉这个筛选'
+                : `去掉「${FILTER_DIM_LABEL[zeroLineEntry.key]}：${zeroLineEntry.text}」`}
+            </button>
+            {activeFilterEntries.length > 1 && (
               <button type="button" className="concierge-filter-clear-inline" onClick={clearFilters}>
                 清除筛选
               </button>
-            </p>
-          )}
+            )}
+          </p>
+        )}
 
         {searchResultsShown && filteredPaperResults.length > 0 && (
           <RowList className="concierge-paper-list" itemSelector=".concierge-paper-row-head" hitArea={paperRowHitArea}>
@@ -1028,7 +1077,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                 清除筛选
               </button>
             </p>
-          ) : isBrowseScreen ? (
+          ) : feedShowsCatalog ? (
             <div className="concierge-feed-groups">
               {feedByYear.map((yearGroup) => (
                 <div key={yearGroup.label} className="concierge-feed-year-group">
