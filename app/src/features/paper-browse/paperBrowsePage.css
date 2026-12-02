@@ -727,56 +727,6 @@
   border-bottom: none;
 }
 
-/* Gutter 「加入」钮：绝对定位在卷面右侧 gutter，随 zoom 缩放。 */
-.paper-browse-group-actions {
-  position: absolute;
-  left: calc(100% + 16px);
-  top: 0;
-  z-index: 2;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* 里面的键 2026-11-14 换成共用 DraftAddButton（走查第四节第 6 条），原来手写的 .paper-browse-gutter-add 几条
- *（「剪入 / 已剪入」两段字叠放、--in-draft、--disabled）删掉了，样子由 button.css、draftAddButton.css 管。 */
-
-.paper-browse-group-card:focus-within .paper-browse-group-actions {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-@media (hover: none) {
-  .paper-browse-group-actions {
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-
-/* 右边放不下「加入」时收进卷面（UI 体检 2026-11-20：640 宽时页面横向多出 91px，200% 缩放就是这个宽度）。
- * 键在卷面右边 16px 处、约 111px 宽，题组离纸边 91px 页边距，要整块落在内容栏里，内容栏得比纸宽 2×(16+111−91)=72px，
- * 即 794+72=866px；1440 以下内容栏 = 视口 − 192（左右内衬 48、目录 120、间距 24），所以 1058 以下收进来。
- * 700 以下页边距只剩 24px、内容栏比纸还窄，一定放不下，同一条管住。屏幕放大（--paper-screen-zoom）只在更宽时才大于 1。
- * 收进来以后排在题组最上面、靠右，占一行；会不会显照旧（悬停 / 焦点在组内 / 触屏常显），不显时也占着位，悬停时卷面不跳。 */
-@media screen and (max-width: 1057.98px) {
-  .paper-browse-group-actions {
-    position: static;
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 8px;
-  }
-}
-
-/* lecture-rail-scroll-fix: 讲评态隐藏「加入草稿卷」悬浮钮——挑题态专属
- * 操作，讲评态入侵是审计条目（ui-p1-panels #3 未覆盖，归本刀）。
- * paper-blank 按钮化后点空会把 `.paper-browse-group-card` 的
- * `:focus-within` 点亮，若不一并覆盖会连带把这枚钮误弹出来——三条选择器
- * 都要收（基础态 + hover + focus-within），specificity 高于原规则。 */
-.paper-browse-shell--lecture-open .paper-browse-group-actions,
-.paper-browse-shell--lecture-open .paper-browse-group-card:hover .paper-browse-group-actions,
-.paper-browse-shell--lecture-open .paper-browse-group-card:focus-within .paper-browse-group-actions {
-  display: none;
-}
-
 /* ─── 写作题组（应用文/续写）的剪刀线 — CSS-only ───
  *
  * WritingPaperPage.tsx / writingPageModel.mjs 是 Forbidden 范围
@@ -837,10 +787,6 @@
     transition: opacity var(--motion-state);
   }
 
-  .paper-browse-group-actions {
-    transition: opacity var(--motion-state);
-  }
-
   .paper-browse-group-card:hover > .paper-browse-scissor-line,
   .paper-browse-group-card--writing:hover .pi-writing-section + *::before {
     opacity: 0;
@@ -848,11 +794,6 @@
 
   .paper-browse-group-card:hover::after {
     opacity: 1;
-  }
-
-  .paper-browse-group-card:hover .paper-browse-group-actions {
-    opacity: 1;
-    pointer-events: auto;
   }
 }
 
@@ -2792,4 +2733,193 @@
 
 .writing-lecture-pairs dd {
   color: var(--eqb-color-text);
+}
+
+/* Current group controls live outside the sheet and its zoom. */
+.paper-browse-page--group-dock .eqb-toast {
+  bottom: 84px;
+}
+
+/* 当前题组沿用纸上的虚线边界。 */
+.paper-browse-group-card[data-dock-active="true"] > .paper-browse-scissor-line,
+.paper-browse-group-card--writing[data-dock-active="true"] .pi-writing-section + *::before {
+  opacity: 0;
+}
+
+.paper-browse-group-card[data-dock-active="true"]::after {
+  border-top-color: rgba(var(--paper-ink-rgb), 0.34);
+  border-bottom-color: rgba(var(--paper-ink-rgb), 0.34);
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .paper-browse-group-card[data-dock-active="true"]:hover::after,
+  .paper-browse-group-card[data-dock-active="true"]:focus-within::after {
+    border-top-color: rgba(var(--paper-ink-rgb), 0.55);
+    border-bottom-color: rgba(var(--paper-ink-rgb), 0.55);
+  }
+}
+
+.paper-browse-group-dock {
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  max-width: calc(100vw - 32px);
+  padding: var(--eqb-space-1) var(--eqb-space-1) var(--eqb-space-1) var(--eqb-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-2);
+  font-size: var(--eqb-font-size-control);
+  line-height: 1.4;
+  color: var(--eqb-color-text);
+  box-sizing: border-box;
+}
+
+.paper-browse-group-dock-context {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-1);
+  min-width: 0;
+  max-width: 180px;
+  white-space: nowrap;
+}
+
+.paper-browse-group-dock-part {
+  flex: none;
+  color: var(--eqb-color-text-muted);
+  font-weight: 400;
+}
+
+.paper-browse-group-dock-sep {
+  flex: none;
+  color: var(--eqb-color-text-faint);
+}
+
+.paper-browse-group-dock-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--eqb-color-text);
+  font-weight: 500;
+}
+
+.paper-browse-group-dock-divider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  background: var(--eqb-color-border-subtle);
+}
+
+.paper-browse-group-dock-slot {
+  border-inline-start: 1px solid var(--eqb-color-border-subtle);
+  padding-inline-start: var(--eqb-space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  min-width: 0;
+}
+
+.paper-browse-group-dock[hidden],
+.paper-browse-group-dock-slot[hidden] {
+  display: none;
+}
+
+.paper-browse-group-dock-draft {
+  flex: none;
+}
+
+.paper-browse-group-dock-draft-short {
+  display: none;
+}
+
+@media (min-width: 1440px) {
+  .paper-browse-page--group-dock .paper-browse-zoom {
+    anchor-name: --paper-browse-sheet;
+  }
+  .paper-browse-group-dock {
+    position: fixed;
+    left: calc(var(--paper-browse-sheet-right) + 24px);
+    top: 54%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--eqb-space-2);
+    max-width: 174px;
+  }
+  @supports (left: anchor(--paper-browse-sheet right)) {
+    .paper-browse-group-dock {
+      left: calc(anchor(--paper-browse-sheet right) + 24px);
+    }
+  }
+  .paper-browse-group-dock-context { justify-content: center; }
+  .paper-browse-group-dock-slot {
+    flex-wrap: wrap;
+    align-self: center;
+    border: 0;
+    padding: 0;
+  }
+  .paper-browse-group-dock-divider { display: none; }
+}
+@media (max-width: 1439.98px) {
+  /* Keep the same scroller when the dock gives way to lecture or dictionary. */
+  .paper-browse-page--group-dock {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+  .paper-browse-page--group-dock > .paper-browse-shell {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .paper-browse-page--group-dock > .paper-browse-shell:not(.paper-browse-shell--lecture-open) {
+    padding-bottom: var(--eqb-space-4);
+  }
+  .paper-browse-page--group-dock > .paper-browse-group-dock {
+    flex: none;
+    align-self: flex-end;
+    margin: var(--eqb-space-2) var(--eqb-space-3) max(var(--eqb-space-2), env(safe-area-inset-bottom));
+    max-width: calc(100% - 24px);
+  }
+}
+
+@media (pointer: coarse) {
+  .paper-browse-group-dock {
+    gap: var(--eqb-space-3);
+  }
+
+  .paper-browse-group-dock-slot {
+    gap: var(--eqb-space-3);
+  }
+}
+
+@media (max-width: 640px) {
+  .paper-browse-group-dock {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: var(--eqb-space-1);
+    padding: var(--eqb-space-1) var(--eqb-space-2);
+  }
+
+  .paper-browse-group-dock-context {
+    max-width: 108px;
+  }
+
+  .paper-browse-group-dock-draft-full {
+    display: none;
+  }
+
+  .paper-browse-group-dock-draft-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 520px) {
+  .paper-browse-group-dock-part,
+  .paper-browse-group-dock-sep {
+    display: none;
+  }
 }

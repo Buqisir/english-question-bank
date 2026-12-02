@@ -52,7 +52,7 @@
  * detail page (looked up from App's loaded `questionGroups` by groupId,
  * which is the paper-asset `groupId` verbatim — see
  * `server/api.mjs#buildPaperAssetQuestionGroupCard`: `id: groupId`).
- * Groups not present in `questionGroupById` render no button. There is
+ * The dock shows the active group’s available actions. There is
  * no remove action and no whole-paper "整卷加入" action (aggregate add is
  * out of scope per aggregatePaperResults.ts:8-11).
  */
@@ -1033,12 +1033,14 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
   const [similarSelectedGroupIds, setSimilarSelectedGroupIds] = useState<Set<string>>(new Set())
   const [similarToast, setSimilarToast] = useState<SimilarToast | null>(null)
   const scrollerRef = useRef<HTMLDivElement | null>(null)
+  const groupDockRef = useRef<HTMLDivElement | null>(null)
   const paperSelection = usePaperSelectionTranslation({
     paperId,
     consumption: canonicalConsumption,
     hostRef: scrollerRef,
   })
   const dictionaryOpen = Boolean(paperSelection.dictionaryPanel)
+  const pickingGroups = !reviewRevision && !lectureOpen && !dictionaryOpen
   // CR D-MF1：活跃沉降巡检的退场把手——scrollToAnchor 重入时先退旧循环
   // 再起新的（桌面端连点 rail 项不触发 wheel/touch/keydown，若无此把手
   // 两个循环并存互抢滚动打 ping-pong）。
@@ -1181,6 +1183,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
   useEffect(() => {
     let cancelled = false
     focusAppliedRef.current = false
+    setRailClickedAnchor(null)
     deepLinkQuestionAppliedRef.current = false
     similarDeepLinkAppliedRef.current = false
     setLoading(true)
@@ -1791,9 +1794,11 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     )
     focusAppliedRef.current = true
     suppressScrollspyClear()
+    // A group explicitly opened from detail owns the dock until the user scrolls.
+    if (pickingGroups) setRailClickedAnchor(targetGroupId)
     const destination = paragraph || target
     destination.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' })
-  }, [focusGroupId, focusParagraphId, questionId, loading, asset])
+  }, [focusGroupId, focusParagraphId, questionId, loading, asset, pickingGroups])
 
   // 刀 3: 入口带态的 questionId 预选——asset 加载完成后走
   // selectLectureQuestion 同款路径（镜像点题联动）。仅在讲评态下预选（挑题
@@ -2234,8 +2239,10 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
   effectiveRailAnchorRef.current = effectiveActiveAnchor
 
   useEffect(() => {
-    function releaseRailClickLock(): void {
+    function releaseRailClickLock(event: Event): void {
       if (isProgrammaticScrollRef.current) return
+      // Tapping a dock action must keep its group selected through the click.
+      if (event.type === 'touchstart' && event.target instanceof Node && groupDockRef.current?.contains(event.target)) return
       setRailClickedAnchor(null)
     }
     window.addEventListener('wheel', releaseRailClickLock, { passive: true })
@@ -2371,6 +2378,42 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     ...paperBrowseContentStyle,
     '--paper-screen-zoom': paperScreenZoom,
   }), [paperScreenZoom])
+
+  useLayoutEffect(() => {
+    const dock = groupDockRef.current
+    const content = scrollerRef.current
+    const sheet = content?.querySelector<HTMLElement>('.paper-browse-zoom')
+    if (!pickingGroups || !dock || !content || !sheet || CSS.supports('left', 'anchor(--paper-browse-sheet right)')) return
+
+    const syncPaperEdge = () => {
+      dock.style.setProperty('--paper-browse-sheet-right', `${sheet.getBoundingClientRect().right}px`)
+    }
+    let frame = 0
+    const followPaperEdge = () => {
+      syncPaperEdge()
+      frame = window.requestAnimationFrame(followPaperEdge)
+    }
+    const syncPaperTransition = (event: TransitionEvent) => {
+      if (event.target !== content || event.propertyName !== 'transform') return
+      window.cancelAnimationFrame(frame)
+      if (event.type === 'transitionrun') followPaperEdge()
+      else syncPaperEdge()
+    }
+
+    syncPaperEdge()
+    const observer = new ResizeObserver(syncPaperEdge)
+    observer.observe(content)
+    observer.observe(sheet)
+    window.addEventListener('resize', syncPaperEdge)
+    const events = ['transitionrun', 'transitionend', 'transitioncancel'] as const
+    for (const event of events) content.addEventListener(event, syncPaperTransition)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('resize', syncPaperEdge)
+      for (const event of events) content.removeEventListener(event, syncPaperTransition)
+    }
+  }, [asset, loading, pickingGroups, paperScreenZoom])
 
   // CSS translation does not trigger ResizeObserver. Remount the evidence
   // connector at rest so it measures the final, rather than starting, position.
@@ -3401,14 +3444,11 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
   ): ReactNode {
     const group = asset?.content.groups[groupId]
     const entry = groupModels[groupId]
-    const card = questionGroupById.get(groupId)
-    const notebookButton = notebookSource && entry?.kind === 'listening' && entry.model.surfaceData.questions.length > 0
-      ? <Button tone="strong" size="sm" className="paper-browse-add-notebook" aria-haspopup="dialog" onClick={event => {
-        setNotebookSelection({
-          ...notebookSource, sourceKey: notebookSourceKey, groupId, trigger: event.currentTarget,
-          questions: entry.model.surfaceData.questions.map(({ id, questionNo, stem }) => ({ questionId: id, questionNo, stem })),
-        })
-      }}>加入题本</Button> : null
+    const activateGroup = () => {
+      if (!railGroupAnchors.has(groupId)) return
+      setRailClickedAnchor(groupId)
+      setActiveAnchor(groupId)
+    }
     const selectedFamilyContractId = canonicalConsumption
       ? selectedFamilyContractIdForGroup({
           consumption: canonicalConsumption,
@@ -3482,15 +3522,15 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
               : undefined
           }
           aria-label={group?.title || groupId}
+          data-dock-active={pickingGroups && groupId === effectiveActiveAnchor ? 'true' : undefined}
+          tabIndex={pickingGroups ? -1 : undefined}
+          onClick={pickingGroups ? (event) => {
+            if ((event.target as Element).closest('button, a, input, select, textarea')) return
+            if (window.getSelection()?.isCollapsed === false) return
+            activateGroup()
+          } : undefined}
+          onFocus={pickingGroups ? activateGroup : undefined}
         >
-          {!reviewRevision && card && (
-            <div className="paper-browse-group-actions">
-              {/* 走查第四节第 6 条：卷面旁的「剪入 / 已剪入」换成共用加入键，和首页、详情页同一个写法（加入后「已加入 · 撤回」）。 */}
-              <DraftAddButton target={card} tone="strong" />
-              {notebookButton}
-            </div>
-          )}
-          {!card && notebookButton && <div className="paper-browse-group-actions">{notebookButton}</div>}
           {options?.showScissorLine && (
             <div className="paper-browse-scissor-line" aria-hidden="true" />
           )}
@@ -4518,8 +4558,26 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     (block) => block.type === 'group'
       && asset.content.groups[block.groupId]?.groupType === 'listening',
   )
+  const dockGroups = railParts.flatMap((part) => part.groups.map((group) => {
+    const card = questionGroupById.get(group.anchor)
+    const entry = groupModels[group.anchor]
+    const canonicalTitle = canonicalRailLabel(canonicalConsumption, group.anchor)
+    const title = canonicalTitle ?? railLectureShortLabel(
+      (card && railWritingLabel(card)) ?? railGroupLabel(group.title), card,
+    )
+    return {
+      groupId: group.anchor,
+      partLabel: part.name !== title ? part.name : '',
+      title,
+      card,
+      listeningQuestions: entry?.kind === 'listening' ? entry.model.surfaceData.questions : [],
+    }
+  }))
+  const activeDockGroup = dockGroups.find(({ groupId }) => groupId === effectiveActiveAnchor)
+  const hasGroupDock = !reviewRevision && Boolean(activeDockGroup)
+  const showGroupDock = pickingGroups && Boolean(activeDockGroup)
   return (
-    <div className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}`}>
+    <div className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}${hasGroupDock ? ' paper-browse-page--group-dock' : ''}`}>
       {notebookSelection?.sourceKey === notebookSourceKey
         && <AddNotebookDialog key={notebookSourceKey} selection={notebookSelection} onClose={() => setNotebookSelection(null)}
           onAdded={message => setNotebookReceipt({ key: notebookSourceKey, message })} />}
@@ -4672,9 +4730,68 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
         路径都不受蒙层影响。
       */}
       {lectureOpen && !paperSelection.dictionaryPanel && <div className="paper-browse-lecture-backdrop" aria-hidden="true" />}
+      {!reviewRevision && activeDockGroup && (
+        <div ref={groupDockRef} className="paper-browse-group-dock" role="region" aria-label="当前题组操作" hidden={!showGroupDock}>
+          <div className="paper-browse-group-dock-context" title={activeDockGroup.title}>
+            {activeDockGroup.partLabel && (
+              <>
+                <span className="paper-browse-group-dock-part">{activeDockGroup.partLabel}</span>
+                <span className="paper-browse-group-dock-sep" aria-hidden="true">·</span>
+              </>
+            )}
+            <span className="paper-browse-group-dock-title">{activeDockGroup.title}</span>
+          </div>
+          {/* Keep each group's pending request and undo receipt across group and mode changes. */}
+          {dockGroups.map(({ groupId, card, listeningQuestions }) => (
+            <div
+              key={groupId}
+              className="paper-browse-group-dock-slot"
+              hidden={groupId !== activeDockGroup.groupId || (!card && !(notebookSource && listeningQuestions.length))}
+            >
+              {card && <DraftAddButton target={card} tone="primary" size="md" />}
+              {notebookSource && listeningQuestions.length > 0 && (
+                <Button
+                  tone="subtle"
+                  size="md"
+                  aria-haspopup="dialog"
+                  onClick={(event) => setNotebookSelection({
+                    ...notebookSource,
+                    sourceKey: notebookSourceKey,
+                    groupId,
+                    trigger: event.currentTarget,
+                    questions: listeningQuestions.map(({ id, questionNo, stem }) => ({
+                      questionId: id, questionNo, stem,
+                    })),
+                  })}
+                >
+                  加入题本
+                </Button>
+              )}
+            </div>
+          ))}
+          <span className="paper-browse-group-dock-divider" aria-hidden="true" />
+          <Button
+            tone="strong"
+            size="md"
+            className="paper-browse-group-dock-draft"
+            onClick={() => onOpenDraftPaperWorkbench(currentDraftPaperId)}
+            aria-label={`草稿卷（${currentDraftGroupCount} 组）：打开草稿卷`}
+            disabled={!currentDraftPaperId || currentDraftGroupCount === 0}
+            icon={<>
+              <BoardList size={16} />
+              {currentDraftGroupCount > 0 && (
+                <span key={currentDraftGroupCount} className="basket-chip-dot" aria-hidden="true" />
+              )}
+            </>}
+          >
+            <span className="paper-browse-group-dock-draft-full">草稿卷（{currentDraftGroupCount} 组）</span>
+            <span className="paper-browse-group-dock-draft-short" aria-hidden="true">草稿 · {currentDraftGroupCount}</span>
+          </Button>
+        </div>
+      )}
       {/* 草稿丸用共用 Button（小号 28，墨字）；浮件的样子在 App.css .eqb-button.basket-chip。
           读屏名以看得见的字开头（Owner 2026-11-14 第 3 条），冒号后补上点了会怎样。 */}
-      {!reviewRevision && (
+      {!reviewRevision && !showGroupDock && (
         <Button
           tone="strong"
           size="sm"

@@ -481,13 +481,13 @@ assert(
   // site stays [card] (single group) and the new site is a user-picked
   // subset (`cards`, built from a Set of checkbox selections), never "every
   // group on the page".
-  'PaperBrowsePage adds per card via DraftAddButton and calls onAddGroupsToBasket only for the similar-rail user-picked subset, no whole-paper aggregate add',
+  'PaperBrowsePage adds one dock group via DraftAddButton and calls onAddGroupsToBasket only for the similar-rail user-picked subset, no whole-paper aggregate add',
   // 走查第四节第 6 条（Owner 2026-11-14）：每篇的加入换成共用加入键 <DraftAddButton target={card}>（单组、走
   // DraftAddContext），所以 onAddGroupsToBasket 只剩相似栏勾选的那一处；仍然没有整卷一键全加。
   (pageSrc.match(/onAddGroupsToBasket\(/g) || []).length === 1 &&
     /<DraftAddButton target=\{card\}/.test(pageSrc) &&
     /onAddGroupsToBasket\(cards\)/.test(pageSrc),
-  'expected per-card <DraftAddButton target={card}> plus exactly one onAddGroupsToBasket(cards) call site (similar-rail multi-select)',
+  'expected per-group <DraftAddButton target={card}> plus exactly one onAddGroupsToBasket(cards) call site (similar-rail multi-select)',
 )
 
 // ─── 9. Real paper-2026-i fixture structural check ───
@@ -1055,9 +1055,9 @@ assert(
 )
 assert(
   'Review Screen hides draft and similarity consumer actions while retaining the real renderer',
-  /\{!reviewRevision && card && \(\s*<div className="paper-browse-group-actions">/.test(pageSrc) &&
+  /\{!reviewRevision && activeDockGroup && \(\s*<div[^>]+className="paper-browse-group-dock"/.test(pageSrc) &&
     /\{!reviewRevision && hasActiveQuestion[\s\S]{0,180}<div className="similar-cta">/.test(pageSrc) &&
-    /\{!reviewRevision && \(\s*<Button[\s\S]{0,120}className="basket-chip"/.test(pageSrc),
+    /\{!reviewRevision && !showGroupDock && \(\s*<Button[\s\S]{0,120}className="basket-chip"/.test(pageSrc),
   'one or more consumer-only actions are still visible in Review Screen',
 )
 assert(
@@ -1896,15 +1896,14 @@ assert(
   'missing the paper-blank clickable button CSS variant',
 )
 assert(
-  '67. paperBrowsePage.css: 讲评态 (.paper-browse-shell--lecture-open) hides .paper-browse-group-actions — base state AND the :hover/:focus-within reveal rules (paper-blank buttons trigger :focus-within on click, which must not resurface the 加入草稿卷 button)',
-  /\.paper-browse-shell--lecture-open \.paper-browse-group-actions,/.test(pageCssSrc) &&
-    /\.paper-browse-shell--lecture-open \.paper-browse-group-card:hover \.paper-browse-group-actions,/.test(
-      pageCssSrc,
-    ) &&
-    /\.paper-browse-shell--lecture-open \.paper-browse-group-card:focus-within \.paper-browse-group-actions \{\s*\n\s*display:\s*none;/.test(
-      pageCssSrc,
-    ),
-  'missing the 讲评态 group-actions hide rule (base + hover + focus-within)',
+  '67. The dock follows the entry group, hides during side-panel use, and only exposes the active group actions',
+  /const pickingGroups = !reviewRevision && !lectureOpen && !dictionaryOpen/.test(pageSrc) &&
+    /if \(pickingGroups\) setRailClickedAnchor\(targetGroupId\)/.test(pageSrc) &&
+    /const showGroupDock = pickingGroups && Boolean\(activeDockGroup\)/.test(pageSrc) &&
+    /hidden=\{!showGroupDock\}/.test(pageSrc) &&
+    /hidden=\{groupId !== activeDockGroup.groupId/.test(pageSrc) &&
+    /\.paper-browse-group-dock\[hidden\],\s*\.paper-browse-group-dock-slot\[hidden\]\s*\{\s*display: none;/.test(pageCssSrc),
+  'current-group actions must be reachable only in picking mode and only for the active group',
 )
 
 // ─── 68-70. lecture-rail-scroll-fix QA round（真机 QA 抓出的两笔）───

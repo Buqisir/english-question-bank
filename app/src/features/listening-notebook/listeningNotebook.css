@@ -214,23 +214,6 @@
   flex: none;
 }
 
-.paper-browse-group-actions:where(:has(.paper-browse-add-notebook)) {
-  flex-wrap: wrap;
-  gap: var(--eqb-space-1);
-}
-
-.paper-browse-add-notebook {
-  white-space: nowrap;
-}
-
-@media screen and (min-width: 1058px) {
-  .paper-browse-group-actions:where(:has(.paper-browse-add-notebook)) {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
 @media (max-width: 700px) {
   .notebook-page > .topbar,
   .notebook-shell {
