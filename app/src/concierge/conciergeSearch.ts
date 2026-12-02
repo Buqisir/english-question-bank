@@ -11,6 +11,7 @@
  */
 
 import { groupTypeLabel, type GroupType, type QuestionGroupCard, type TopicLabel } from '../domain/questionBank.ts'
+import { displayPaperRegion } from '../../../shared/paperRegion.mjs'
 import {
   askQuestionBankSteward,
   type QuestionBankStewardResult,
@@ -494,8 +495,12 @@ export function parseLocalIntent(query: string): LocalSearchIntent {
 }
 
 function groupMatchesRegion(group: QuestionGroupCard, region: string): boolean {
-  const groupRegion = normalize(group.region)
+  const groupRegion = normalize(displayPaperRegion(group.region))
   const wanted = normalize(region)
+  // No usable region (never filled, or only an import note): the paper name
+  // is the only place signal left ("2026年1月浙江卷"). An empty string would
+  // otherwise "contain-match" every query region below.
+  if (!groupRegion) return normalize(group.paperName).includes(wanted)
   // "全国甲卷" as a query region should match a group region of "全国甲卷"
   // (exact provenance tag) even though the group's own `region` field does
   // not repeat "卷". Compare both directions as substrings so either a
@@ -600,7 +605,7 @@ function buildWeightedHaystacks(group: QuestionGroupCard): HaystackTiers {
   return {
     topic: topicSegments.filter(Boolean).map(normalize),
     section: [group.section, ...letteredSectionAliases].filter(Boolean).map(normalize).join(' '),
-    place: [group.region, group.paperName, String(group.year || '')]
+    place: [displayPaperRegion(group.region), group.paperName, String(group.year || '')]
       .filter(Boolean)
       .map(normalize)
       .join(' '),
@@ -899,7 +904,7 @@ function buildLocalReason(candidate: KeywordCandidate, weak = false): string {
     matchedTopicLabel?.label.split('-').pop() ||
     findMatchedTag(group, matchedTokens) ||
     ''
-  const placeText = [group.year ? `${group.year}` : '', group.region].filter(Boolean).join(' ')
+  const placeText = [group.year ? `${group.year}` : '', displayPaperRegion(group.region)].filter(Boolean).join(' ')
 
   const parts: string[] = []
   if (topicText && sectionText) {

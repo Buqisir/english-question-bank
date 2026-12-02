@@ -2,6 +2,8 @@
  * Paper headline text — shared by ConciergePaperRow (search/feed rows) and
  * the home 接着做 rows. Pure; no React.
  */
+import { displayPaperRegion } from '../../../shared/paperRegion.mjs'
+
 /**
  * home-editorial — the year now renders in its own column, so the headline
  * should not repeat it. `paperName` occasionally carries its own leading
@@ -44,7 +46,8 @@ function stripLeadingYearToken(paperName: string, year: number | null): string {
  * "3月深圳高三一模" / "新课标Ⅰ卷" — the paper name without its year token, region-prefixed only when the name doesn't already carry it. */
 export function paperHeadline(paperName: string, regionValue: string | null | undefined, year: number | null): string {
   const name = stripLeadingYearToken(paperName, year).trim()
-  const region = (regionValue || '').trim()
+  // An import note stored as region (「Owner 提供…；…」) shows nothing.
+  const region = displayPaperRegion(regionValue)
   if (!region || region === '未标地区' || region === '未标') return name
   if (!name) return region
   const core = name.endsWith('卷') ? name.slice(0, -1) : name

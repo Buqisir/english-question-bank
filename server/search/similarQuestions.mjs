@@ -2,6 +2,7 @@ import { publishedAssetPaths, groupHidden, publicationNotFound } from '../paper-
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
+import { displayPaperRegion } from '../../shared/paperRegion.mjs'
 import { analysisConfigs, readPublicFacetEntries } from './teachingFacets.mjs'
 
 /**
@@ -215,7 +216,7 @@ function fetchGroupDbMeta(db, groupIds) {
       wordCount: row.word_count == null ? null : Number(row.word_count),
       sourceId: row.source_id,
       year: row.year == null ? null : Number(row.year),
-      region: row.region || '',
+      region: displayPaperRegion(row.region),
       paperName: row.paper_name || '',
       sourceType: row.source_type || '',
     })

@@ -23,6 +23,10 @@ import {
   buildFacetedFilterOptions,
 } from '../app/src/concierge/filters.ts'
 import { buildDefaultFeed } from '../app/src/concierge/defaultFeed.ts'
+import { paperHeadline } from '../app/src/concierge/paperHeadline.ts'
+import { aggregatePaperResults } from '../app/src/concierge/aggregatePaperResults.ts'
+import { rankByKeywords } from '../app/src/concierge/conciergeSearch.ts'
+import { displayPaperRegion } from '../shared/paperRegion.mjs'
 
 let passed = 0
 let failed = 0
@@ -262,6 +266,62 @@ console.log('\nTest 5: buildFacetedFilterOptions — counts narrow by OTHER dime
     JSON.stringify(noFilters) === JSON.stringify(full),
     '',
   )
+}
+
+// Region import notes (P0, eqbank.cc): review-published papers stored
+// provenance.source as sources.region, so the home card, 推荐理由, filter chips
+// and paper rows printed 「Owner 提供…；…source-selection.json」. Shapes below
+// are taken from the live import-review list.
+console.log('\n-- region: import notes never display --')
+{
+  const notes = [
+    'Owner提供：导题真题；主选精校版题卷8页，详见 eqb-scratch-archive/gaokao-reimport/x/source-selection.json；不宣称原卷无听力',
+    'Owner 本地真题素材；重导批次 BUB-184；缺写作范文留空',
+    '重庆巴蜀中学命审；owner provided PDF question and authoritative answer sources',
+    '山东模拟题/含词汇整理：26年5月淄博二模',
+    '重庆巴蜀中学2026届高三2025年11月月考',
+    '2025年9月嘉兴基测英语',
+    '26届雅礼（一）',
+    'unknown',
+    '   ',
+  ]
+  const regions = ['浙江', '全国甲卷', '全国新课标Ⅰ', '新课标 I', '九省联考', '深圳', '重庆市巴蜀中学', '浙江金丽衢十二校', '校本']
+  assert('every import-note shape reads as no region', notes.every((v) => displayPaperRegion(v) === ''),
+    JSON.stringify(notes.filter((v) => displayPaperRegion(v) !== '')))
+  assert('real regions survive unchanged', regions.every((v) => displayPaperRegion(v) === v),
+    JSON.stringify(regions.filter((v) => displayPaperRegion(v) !== v)))
+  assert('non-strings read as no region', [null, undefined, 3, {}].every((v) => displayPaperRegion(v) === ''))
+
+  const note = notes[0]
+  assert('paperHeadline drops a note region without leftover spaces',
+    paperHeadline('2026年1月浙江卷', note, 2026) === '1月浙江卷', paperHeadline('2026年1月浙江卷', note, 2026))
+  assert('paperHeadline still prefixes a real region', paperHeadline('3月高三一模', '深圳', 2026) === '深圳 3月高三一模')
+
+  const noteGroups = [
+    makeGroup({ id: 'n1', region: note, paperName: '2026年1月浙江卷', year: 2026, source: '2026 2026年1月浙江卷', section: '阅读理解 C' }),
+    makeGroup({ id: 'n2', region: note, paperName: '2026年1月浙江卷', year: 2026, source: '2026 2026年1月浙江卷', section: '阅读理解 D' }),
+    makeGroup({ id: 'z1', region: '全国甲卷', paperName: '2024全国甲卷', year: 2024, source: '2024 全国甲卷' }),
+  ]
+  const opts = buildFilterOptions(noteGroups)
+  assert('a note region is not offered as a 地区 chip', JSON.stringify(opts.region.map((o) => o.value)) === '["全国甲卷"]',
+    JSON.stringify(opts.region))
+
+  const rows = aggregatePaperResults(noteGroups.slice(0, 2).map((group) => ({ group, reason: 'x' })))
+  assert('two passages of a paper with no usable region stay one paper row (not 其他来源)',
+    rows.length === 1 && !rows[0].isFallback && rows[0].region === '' && rows[0].groups.length === 2,
+    JSON.stringify(rows.map((r) => [r.key, r.isFallback, r.region])))
+
+  const zjHits = rankByKeywords(noteGroups, '浙江 阅读', 12)
+  assert('a region query matches a no-region paper by its name, not by an empty string',
+    zjHits.some((h) => h.group.id === 'n1') && !zjHits.some((h) => h.group.id === 'z1'),
+    JSON.stringify(zjHits.map((h) => h.group.id)))
+  const jiaHits = rankByKeywords(noteGroups, '全国甲卷', 12)
+  assert('an empty region does not match every region query',
+    !jiaHits.some((h) => h.group.id === 'n1'), JSON.stringify(jiaHits.map((h) => h.group.id)))
+  const reasons = rankByKeywords(noteGroups, '2026 阅读', 12).map((h) => h.reason)
+  assert('推荐理由 never carries the note, a dangling 「·」 or doubled spaces',
+    reasons.length > 0 && reasons.every((r) => !/Owner|；|BUB-|\.json/.test(r) && !/(^|\s)·(\s*$|\s*·)/.test(r) && !/ {2}/.test(r)),
+    JSON.stringify(reasons))
 }
 
 console.log(`\n=== Results: ${passed} passed, ${failed} failed ===`)

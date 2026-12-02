@@ -1216,8 +1216,11 @@ export function createDraftPaperStore({
     }
   }
 
+  // Cards show a cleaned region (shared/paperRegion.mjs). The stored
+  // source_paper_id keeps the raw sources.region (card.storedRegion, not
+  // serialized) so new items carry the same key as items saved before.
   function sourcePaperIdFromCard(card) {
-    return [card?.year, card?.region, card?.paperName].filter(Boolean).join('__')
+    return [card?.year, card?.storedRegion ?? card?.region, card?.paperName].filter(Boolean).join('__')
   }
 
   function normalizeDraftItemOrder(userDb, draftPaperId) {

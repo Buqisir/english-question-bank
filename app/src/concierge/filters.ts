@@ -29,6 +29,7 @@ import {
   type QuestionGroupCard,
   type SourceType,
 } from '../domain/questionBank.ts'
+import { displayPaperRegion } from '../../../shared/paperRegion.mjs'
 
 export type FilterOption<TValue extends string = string> = {
   value: TValue
@@ -140,7 +141,7 @@ export function buildFilterOptions(groups: QuestionGroupCard[]): ConciergeFilter
     .map(([value, count]) => ({ value, label: `${value}月`, count }))
 
   const regionCounts = countBy(groups, (g) => {
-    const region = String(g.region ?? '').trim()
+    const region = displayPaperRegion(g.region)
     return region && region !== '未标地区' && region !== '未标' ? region : null
   })
   const region: FilterOption[] = Array.from(regionCounts.entries())
@@ -245,7 +246,7 @@ export function applyConciergeFilters(
     if (year !== undefined && group.year !== year) return false
     if (month !== undefined && group.month !== month) return false
     if (yearBefore !== undefined && !(typeof group.year === 'number' && group.year < yearBefore)) return false
-    if (region !== undefined && String(group.region ?? '').trim() !== region) return false
+    if (region !== undefined && displayPaperRegion(group.region) !== region) return false
     if (sourceType !== undefined && group.sourceType !== sourceType) return false
     if (topicGroup !== undefined && !group.topicLabels?.some((l) => l.themeGroup === topicGroup)) {
       return false

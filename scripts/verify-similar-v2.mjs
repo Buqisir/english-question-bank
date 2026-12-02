@@ -284,12 +284,16 @@ buildGroup({
 // (secondary=99), to prove tier (primary) dominates authentic-source
 // (secondary) regardless of which one "should" win on the lower layer.
 const CAND_SAME_TIER_GROUP = 'group-px-cand-b'
+// Review-published papers stored an import note as sources.region (no real
+// region in provenance). It must never reach the card's sourceLabel.
+const CAND_NOTE_REGION = 'Owner 本地真题素材；重导批次 BUB-184；详见 source-selection.json'
 buildGroup({
   paperId: 'px-cand-exam',
   groupId: 'group-px-cand-a',
   dbGroupType: 'reading',
   sourceType: 'real_exam',
   year: 2019,
+  region: CAND_NOTE_REGION,
   paperName: 'PX-CAND',
   displayOrder: 1,
   topics: ['topic-travel'],
@@ -301,6 +305,7 @@ buildGroup({
   dbGroupType: 'reading',
   sourceType: 'mock_exam',
   year: 2019,
+  region: CAND_NOTE_REGION,
   paperName: 'PX-CAND',
   displayOrder: 2,
   topics: ['topic-travel'],
@@ -312,6 +317,7 @@ buildGroup({
   dbGroupType: 'reading',
   sourceType: 'real_exam',
   year: 2019,
+  region: CAND_NOTE_REGION,
   paperName: 'PX-CAND',
   displayOrder: 3,
   topics: ['topic-travel'],
@@ -323,6 +329,7 @@ buildGroup({
   dbGroupType: 'reading',
   sourceType: 'real_exam',
   year: 2019,
+  region: CAND_NOTE_REGION,
   paperName: 'PX-CAND',
   displayOrder: 4,
   topics: ['topic-travel'],
@@ -677,6 +684,11 @@ assert(
   '篇章相似(reading): same-tier candidate (B篇) present with position-slot 同为B篇 chip',
   reasonLabels(findResult(passagesReadingResult, CAND_SAME_TIER_GROUP) || { reasons: [] }).some((l) => l === '同为B篇'),
   JSON.stringify(findResult(passagesReadingResult, CAND_SAME_TIER_GROUP)),
+)
+assert(
+  '篇章相似(reading): an import note stored as region stays out of sourceLabel',
+  findResult(passagesReadingResult, CAND_SAME_TIER_GROUP)?.sourceLabel === '2019 PX-CAND',
+  JSON.stringify(findResult(passagesReadingResult, CAND_SAME_TIER_GROUP)?.sourceLabel),
 )
 assert(
   '篇章相似(reading): adjacent-tier candidate (A篇) present with 篇位相邻 chip',

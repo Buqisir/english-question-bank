@@ -291,7 +291,10 @@ function matchStewardFilter(match, plan) {
   if (filters.groupType && group.groupType !== filters.groupType) return false
   if (filters.sourceType && group.sourceType !== filters.sourceType) return false
   if (filters.years?.length && !filters.years.includes(String(group.year || ''))) return false
-  if (filters.regions?.length && !filters.regions.some((region) => optionalString(group.region).includes(region))) return false
+  // Cards carry a cleaned region; when it is empty the paper name is the only
+  // place signal left.
+  const place = optionalString(group.region) || optionalString(group.paperName)
+  if (filters.regions?.length && !filters.regions.some((region) => place.includes(region))) return false
   if (filters.tCardIds?.length) {
     const groupCards = Array.isArray(signals.tCardIds) ? signals.tCardIds : []
     if (!filters.tCardIds.some((cardId) => groupCards.includes(cardId))) return false

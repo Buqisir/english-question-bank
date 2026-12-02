@@ -21,6 +21,7 @@ import { MEDIA_AI_CONFIRMATION_CHECKS } from '../../shared/paper-canonical/media
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { OCR_NUMBERING_REPORT_VERSION, validateOcrNumberingProjection } from '../../shared/ocrNumberingProjection.mjs'
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
+import { displayPaperRegion } from '../../shared/paperRegion.mjs'
 import { nck1OcrSourceSetDigest } from '../paper-import/nck1OcrSourceEvidence.mjs'
 import { assertPaperStorageMounted } from '../paper-import/paperStorageMount.mjs'
 import { reviewUploadMetrics } from './reviewUploadMetrics.mjs'
@@ -1678,10 +1679,11 @@ export function createImportReviewStore({
       }
     }
     const year = Number(provenance?.year)
-    const region = provenance?.region || provenance?.source
+    // provenance.source is an import note, not a region; never list it as one.
+    const region = displayPaperRegion(provenance?.region)
     const value = {
       year: Number.isInteger(year) && year >= 1900 && year <= 9999 ? year : 'unknown',
-      region: typeof region === 'string' && region.trim() ? region.trim() : 'unknown',
+      region: region || 'unknown',
       sourceType: sourceType === '真题' ? '真题' : ['模拟题', '模拟'].includes(sourceType) ? '模拟' : 'unknown',
       analysisCoverage: Object.fromEntries(Object.entries(LIST_ANALYSIS_FILES).map(([section, file]) => [
         section, sidecars && typeof sidecars === 'object' && !Array.isArray(sidecars)

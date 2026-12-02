@@ -14,12 +14,14 @@
  *   `${paperName}__${year}__${region}` —— 三段组合保证稳定。
  *   再加 `${source}__${sourceType}` 作为辅助签名，防止同名同年同地区但来源不同
  *   的卷被误合并。
- *   任一关键字段缺失或异常 → 进入显式 "其他来源" 桶。
+ *   卷名或年份缺失、地区标为「未标地区」→ 进入显式 "其他来源" 桶。
+ *   地区为空（或只是导入备注，见 shared/paperRegion.mjs）→ 只按卷名 + 年份分桶。
  */
 
 import type { QuestionGroupCard, SourceType } from '../domain/questionBank.ts'
 import type { ConciergeSearchHit } from './conciergeSearch.ts'
 import { cleanReason } from './reason.ts'
+import { displayPaperRegion } from '../../../shared/paperRegion.mjs'
 
 const FALLBACK_KEY = 'paper:_其他来源_'
 
@@ -138,9 +140,11 @@ function normalizeSourceSignature(value: unknown): string {
 function buildKey(group: QuestionGroupCard): { key: string; isFallback: boolean } {
   if (group.canonicalPaperId) return { key: `canonical:${group.canonicalPaperId}`, isFallback: false }
   const paperName = trim(group.paperName)
-  const region = trim(group.region)
+  // A region that is empty, or only an import note, keys on paper name + year
+  // alone. 「未标地区」 is an explicit unknown and still goes to 其他来源.
+  const region = displayPaperRegion(group.region)
   const yearOk = Number.isFinite(group.year) && group.year > 0
-  const regionOk = region.length > 0 && region !== '未标地区' && region !== '未标'
+  const regionOk = region !== '未标地区' && region !== '未标'
   if (!paperName || !yearOk || !regionOk) {
     return { key: FALLBACK_KEY, isFallback: true }
   }
@@ -166,7 +170,7 @@ export function aggregatePaperResults(hits: ConciergeSearchHit[]): PaperResult[]
         paperName: isFallback ? '其他来源' : trim(group.paperName),
         year: isFallback ? null : (Number.isFinite(group.year) ? group.year : null),
         month: isFallback ? null : (group.month ?? null),
-        region: isFallback ? '' : trim(group.region),
+        region: isFallback ? '' : displayPaperRegion(group.region),
         source: isFallback ? '' : trim(group.source),
         sourceType: isFallback ? null : (group.sourceType || null),
         hitCount: 0,

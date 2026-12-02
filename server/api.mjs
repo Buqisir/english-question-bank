@@ -81,6 +81,8 @@ import {
   normalizeTopicLabelPayload,
 } from '../shared/topics/topicTaxonomy.mjs'
 
+import { displayPaperRegion } from '../shared/paperRegion.mjs'
+
 export { normalizeTopicLabelPayload } from '../shared/topics/topicTaxonomy.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -1375,13 +1377,16 @@ function rowToQuestionGroupCard(
   const paperSurfaceAnalysis = paperSurfaceAnalysisAvailabilityByGroupId.get(row.id)
   const printReady = printReadyOverride || { ok: false, reason: '未验证打印状态' }
   const draftPaperButtonState = buildDraftButtonState(printReady, draftContext, row.id)
-  return {
+  // sources.region can hold an import note instead of a place (see
+  // shared/paperRegion.mjs); teachers and search only ever see the clean value.
+  const region = displayPaperRegion(row.region)
+  const card = {
     id: row.id,
     title: row.title,
-    source: [row.year, row.region, row.paper_name].filter(Boolean).join(' '),
+    source: [row.year, region, row.paper_name].filter(Boolean).join(' '),
     sourceType: row.source_type,
     year: row.year,
-    region: row.region,
+    region,
     paperName: row.paper_name,
     section: row.section,
     passageTitle: row.passage_title,
@@ -1402,6 +1407,10 @@ function rowToQuestionGroupCard(
     currentDraftPaperId: draftContext.currentDraftPaperId,
     printUnavailableReason: printReady.ok ? null : printReady.reason,
   }
+  // The raw value stays reachable for the draft item's stored source key only;
+  // non-enumerable, so it is never serialized to a response.
+  Object.defineProperty(card, 'storedRegion', { value: row.region, enumerable: false })
+  return card
 }
 
 function paperAssetExamYear(asset) {
