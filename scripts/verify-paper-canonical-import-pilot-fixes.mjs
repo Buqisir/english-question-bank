@@ -1392,7 +1392,8 @@ async function assertPaperBrowseSelectionModes() {
     try {
       await planExternalPage.locator('.paper-browse-error').waitFor()
       assert.match(
-        await planExternalPage.locator('.paper-browse-error').innerText(),
+        // 拒绝原因不再显示给老师，原文挂在出错区的 data-error-reason 上。
+        await planExternalPage.locator('.paper-browse-error').getAttribute('data-error-reason') || '',
         /outside the Consumption Plan/,
         'the PaperBrowse public seam rejects Plan-external Groups',
       )

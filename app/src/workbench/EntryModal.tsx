@@ -15,6 +15,7 @@ import {
 import { createQuestionGroup, updateQuestionGroup } from '../services/questionGroups'
 import { nextQuestionNumber } from './entryQuestionHelpers'
 import { regionForSave } from './entryRegion'
+import { errorText } from '../features/shared/errorCopy'
 
 type EntryForm = {
   sourceType: SourceType
@@ -241,7 +242,7 @@ export function EntryModal({ open, mode, initialDetail, onClose, onSaved }: Entr
       setEditingGroupId(null)
     } catch (error) {
       setEntryStatus('error')
-      setEntryError(error instanceof Error ? error.message : String(error))
+      setEntryError(`题组没保存：${errorText(error, { subject: '这个题组' })}`)
     }
   }
 

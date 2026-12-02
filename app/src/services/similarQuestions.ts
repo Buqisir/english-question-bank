@@ -1,5 +1,5 @@
 import type { SimilarPassagesResponse, SimilarQuestionsResponse } from '../domain/questionBank'
-import { apiPath, errorMessageFromResponse as readError } from './httpClient.ts'
+import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
 
 /**
  * similar-rail (E2) — thin fetch wrapper around
@@ -13,7 +13,7 @@ export async function fetchSimilarQuestions(
   seedQuestionId: string,
   limit?: number,
 ): Promise<SimilarQuestionsResponse> {
-  const response = await fetch(apiPath('/api/similar-questions'), {
+  const response = await apiFetch(apiPath('/api/similar-questions'), {
     body: JSON.stringify({
       seeds: [{ questionId: seedQuestionId }],
       ...(limit != null ? { limit } : {}),
@@ -22,7 +22,7 @@ export async function fetchSimilarQuestions(
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to load similar questions: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as SimilarQuestionsResponse
 }
@@ -38,7 +38,7 @@ export async function fetchSimilarPassages(
   groupId: string,
   limit?: number,
 ): Promise<SimilarPassagesResponse> {
-  const response = await fetch(apiPath('/api/similar-passages'), {
+  const response = await apiFetch(apiPath('/api/similar-passages'), {
     body: JSON.stringify({
       groupId,
       ...(limit != null ? { limit } : {}),
@@ -47,7 +47,7 @@ export async function fetchSimilarPassages(
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to load similar passages: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as SimilarPassagesResponse
 }

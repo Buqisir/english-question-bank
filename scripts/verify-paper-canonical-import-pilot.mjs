@@ -15083,9 +15083,10 @@ async function renderSupportedArtifacts({
           attackUrl.searchParams.set('sourceAttack', name)
           await page.goto(attackUrl.href)
           if (expectRejected) {
+            // 拒绝原因不再显示给老师（整卷页出错只说中文），原文挂在出错区的 data-error-reason 上。
             const errorText = await page.locator(
-              '.paper-browse-error p',
-            ).textContent()
+              '.paper-browse-error',
+            ).getAttribute('data-error-reason')
             assert.match(
               errorText || '',
               /Seven Choices Group occurs more than once|Cloze Group occurs more than once|Consumption Plan Group is absent|asset Group is missing|Rendered canonical writing Group order is invalid/,

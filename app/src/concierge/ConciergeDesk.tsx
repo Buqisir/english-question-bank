@@ -51,6 +51,7 @@ import { fetchSimilarPassages } from '../services/similarQuestions.ts'
 import { usePresence } from '../features/shared/useToastPresence.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import './ConciergeDesk.css'
+import { errorText } from '../features/shared/errorCopy'
 
 export type ConciergeDeskProps = {
   retrieval: ConciergeRetrievalView
@@ -267,7 +268,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     } catch (error) {
       setSimilarPassagesRequest({
         status: 'error',
-        message: error instanceof Error ? error.message : '加载相似篇章失败，请重试',
+        message: `相似篇章没加载出来：${errorText(error)}`,
       })
     }
   }

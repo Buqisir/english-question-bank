@@ -10,7 +10,7 @@ import type {
   UpdateQuestionGroupInput,
 } from '../domain/questionBank'
 
-import { apiPath, decodeHeaderValue, errorMessageFromResponse as readErrorMessage } from './httpClient.ts'
+import { apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue, errorMessageFromResponse as readErrorMessage } from './httpClient.ts'
 import { FROZEN_PAPER_PDF_PRODUCTS, type FrozenPaperPdfEdition } from '../../../shared/paperPdfProducts.mjs'
 
 type QuestionGroupsResponse = {
@@ -18,11 +18,11 @@ type QuestionGroupsResponse = {
 }
 
 export async function fetchQuestionGroups() {
-  const response = await fetch(apiPath('/api/question-groups'))
+  const response = await apiFetch(apiPath('/api/question-groups'))
 
   if (!response.ok) {
-    // 首页「题库没连上」后面照登服务器原话（走查第四节第 7 条）；服务器没给原话才用这句带状态码的。
-    throw new Error(await readErrorMessage(response, `Failed to load question groups: ${response.status}`))
+    // 首页「题库没连上」后面那句由 errorCopy 按状态换成中文（走查第四节第 7 条）。
+    throw await apiErrorFromResponse(response)
   }
 
   const data = (await response.json()) as QuestionGroupsResponse
@@ -34,10 +34,10 @@ type QuestionGroupDetailResponse = {
 }
 
 export async function fetchQuestionGroupDetail(id: string) {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(id)}`))
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(id)}`))
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to load question group detail: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
 
   const data = (await response.json()) as QuestionGroupDetailResponse
@@ -49,10 +49,10 @@ type PaperSetDetailResponse = {
 }
 
 export async function fetchPaperSetDetail(id: string) {
-  const response = await fetch(apiPath(`/api/paper-sets/${encodeURIComponent(id)}`))
+  const response = await apiFetch(apiPath(`/api/paper-sets/${encodeURIComponent(id)}`))
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to load paper set: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
 
   const data = (await response.json()) as PaperSetDetailResponse
@@ -64,7 +64,7 @@ type CreateQuestionGroupResponse = {
 }
 
 export async function createQuestionGroup(input: CreateQuestionGroupInput) {
-  const response = await fetch(apiPath('/api/question-groups'), {
+  const response = await apiFetch(apiPath('/api/question-groups'), {
     body: JSON.stringify(input),
     headers: {
       'content-type': 'application/json',
@@ -73,7 +73,7 @@ export async function createQuestionGroup(input: CreateQuestionGroupInput) {
   })
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to create question group: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
 
   const data = (await response.json()) as CreateQuestionGroupResponse
@@ -81,7 +81,7 @@ export async function createQuestionGroup(input: CreateQuestionGroupInput) {
 }
 
 export async function updateQuestionGroup(id: string, input: UpdateQuestionGroupInput) {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(id)}`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(id)}`), {
     body: JSON.stringify(input),
     headers: {
       'content-type': 'application/json',
@@ -90,7 +90,7 @@ export async function updateQuestionGroup(id: string, input: UpdateQuestionGroup
   })
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to update question group: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
 
   const data = (await response.json()) as CreateQuestionGroupResponse
@@ -98,12 +98,12 @@ export async function updateQuestionGroup(id: string, input: UpdateQuestionGroup
 }
 
 export async function deleteQuestionGroup(id: string) {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(id)}`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(id)}`), {
     method: 'DELETE',
   })
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to delete question group: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
 }
 
@@ -112,7 +112,7 @@ type CreatePaperSetResponse = {
 }
 
 export async function savePaperSet(input: CreatePaperSetInput) {
-  const response = await fetch(apiPath('/api/paper-sets'), {
+  const response = await apiFetch(apiPath('/api/paper-sets'), {
     body: JSON.stringify(input),
     headers: {
       'content-type': 'application/json',
@@ -121,7 +121,7 @@ export async function savePaperSet(input: CreatePaperSetInput) {
   })
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to save paper set: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
 
   const data = (await response.json()) as CreatePaperSetResponse
@@ -129,7 +129,7 @@ export async function savePaperSet(input: CreatePaperSetInput) {
 }
 
 export async function updatePaperSet(id: string, input: CreatePaperSetInput) {
-  const response = await fetch(apiPath(`/api/paper-sets/${encodeURIComponent(id)}`), {
+  const response = await apiFetch(apiPath(`/api/paper-sets/${encodeURIComponent(id)}`), {
     body: JSON.stringify(input),
     headers: {
       'content-type': 'application/json',
@@ -138,7 +138,7 @@ export async function updatePaperSet(id: string, input: CreatePaperSetInput) {
   })
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to update paper set: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
 
   const data = (await response.json()) as CreatePaperSetResponse
@@ -162,92 +162,92 @@ export class AiDailyLimitExceededError extends Error {
 }
 
 export async function verifyQuestionGroup(questionGroupId: string, apiKey: string, model: string, thinkingMode = false): Promise<import('../domain/questionBank').VerifyQuestionGroupResult> {
-  const response = await fetch(apiPath('/api/ai/verify-question-group'), {
+  const response = await apiFetch(apiPath('/api/ai/verify-question-group'), {
     body: JSON.stringify({ questionGroupId, apiKey, model, thinkingMode }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    const fallbackMessage = `Failed to verify: ${response.status}`
+    const fallbackMessage = '今天的 AI 次数用完了'
     if (response.status === 429) {
       const data = (await response.clone().json().catch(() => null)) as { error?: string; code?: string } | null
       if (data?.code === AI_DAILY_LIMIT_EXCEEDED_CODE) {
         throw new AiDailyLimitExceededError(data.error || fallbackMessage)
       }
     }
-    throw new Error(await readErrorMessage(response, fallbackMessage))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as import('../domain/questionBank').VerifyQuestionGroupResult
 }
 
 export async function parseGrammarGroup(questionGroupId: string, apiKey: string, model: string, thinkingMode = false): Promise<import('../domain/questionBank').GrammarParseQuestionGroupResult> {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/grammar-parse`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/grammar-parse`), {
     body: JSON.stringify({ apiKey, model, thinkingMode, requestId: crypto.randomUUID?.() || '' }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to parse grammar: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as import('../domain/questionBank').GrammarParseQuestionGroupResult
 }
 
 export async function parseClozeGroup(questionGroupId: string, apiKey: string, model: string, thinkingMode = false): Promise<import('../domain/questionBank').ClozeParseQuestionGroupResult> {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/cloze-parse`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/cloze-parse`), {
     body: JSON.stringify({ apiKey, model, thinkingMode, requestId: crypto.randomUUID?.() || '' }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to parse cloze: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as import('../domain/questionBank').ClozeParseQuestionGroupResult
 }
 
 export async function parseSevenChoicesGroup(questionGroupId: string, apiKey: string, model: string, thinkingMode = false): Promise<import('../domain/questionBank').SevenChoicesParseQuestionGroupResult> {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/seven-choices-parse`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/seven-choices-parse`), {
     body: JSON.stringify({ apiKey, model, thinkingMode, requestId: crypto.randomUUID?.() || '' }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to parse seven choices: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as import('../domain/questionBank').SevenChoicesParseQuestionGroupResult
 }
 
 export async function saveClozeParseResultRequest(questionGroupId: string, clozeParseResult: import('../domain/questionBank').ClozeParseQuestionGroupResult): Promise<{ clozeParseResult: import('../domain/questionBank').ClozeParseQuestionGroupResult }> {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/cloze-parse`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/cloze-parse`), {
     body: JSON.stringify({ clozeParseResult }),
     headers: { 'content-type': 'application/json' },
     method: 'PUT',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to save cloze parse: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as { clozeParseResult: import('../domain/questionBank').ClozeParseQuestionGroupResult }
 }
 
 export async function saveSevenChoicesParseResultRequest(questionGroupId: string, sevenChoicesParseResult: import('../domain/questionBank').SevenChoicesParseQuestionGroupResult): Promise<{ sevenChoicesParseResult: import('../domain/questionBank').SevenChoicesParseQuestionGroupResult }> {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/seven-choices-parse`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/seven-choices-parse`), {
     body: JSON.stringify({ sevenChoicesParseResult }),
     headers: { 'content-type': 'application/json' },
     method: 'PUT',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to save seven choices parse: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as { sevenChoicesParseResult: import('../domain/questionBank').SevenChoicesParseQuestionGroupResult }
 }
 
 export async function saveGrammarParseResultRequest(questionGroupId: string, grammarParseResult: import('../domain/questionBank').GrammarParseQuestionGroupResult): Promise<{ grammarParseResult: import('../domain/questionBank').GrammarParseQuestionGroupResult }> {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/grammar-parse`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/grammar-parse`), {
     body: JSON.stringify({ grammarParseResult }),
     headers: { 'content-type': 'application/json' },
     method: 'PUT',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to save grammar parse: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as { grammarParseResult: import('../domain/questionBank').GrammarParseQuestionGroupResult }
 }
@@ -262,13 +262,13 @@ export async function saveReadingParseResult(
   questionGroup?: import('../domain/questionBank').QuestionGroupCard | null
   difficultySyncWarnings?: string[]
 }> {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/reading-parse`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/reading-parse`), {
     body: JSON.stringify({ readingParseResult, verifyResult }),
     headers: { 'content-type': 'application/json' },
     method: 'PUT',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to save reading parse: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as {
     readingParseResult: import('../domain/questionBank').ReadingParseQuestionGroupResult
@@ -284,13 +284,13 @@ export async function parseReadingQuestionGroup(
   model: string,
   thinkingMode = false,
 ): Promise<import('../domain/questionBank').ReadingParseQuestionGroupResult> {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/reading-parse`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/reading-parse`), {
     body: JSON.stringify({ apiKey, model, thinkingMode, requestId: crypto.randomUUID?.() || '' }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to parse reading: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as import('../domain/questionBank').ReadingParseQuestionGroupResult
 }
@@ -318,13 +318,13 @@ export async function generateQuestionGroupSummary(
   model: string,
   thinkingMode = false,
 ): Promise<GenerateQuestionGroupSummaryResult> {
-  const response = await fetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/summary`), {
+  const response = await apiFetch(apiPath(`/api/question-groups/${encodeURIComponent(questionGroupId)}/summary`), {
     body: JSON.stringify({ apiKey, model, thinkingMode, requestId: crypto.randomUUID?.() || '' }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to generate summary: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as GenerateQuestionGroupSummaryResult
 }
@@ -376,7 +376,7 @@ export type QuestionBankStewardResult = {
 }
 
 export async function semanticSearchQuestionGroups(query: string, apiKey: string): Promise<SemanticSearchResult> {
-  const response = await fetch(apiPath('/api/ai/semantic-search'), {
+  const response = await apiFetch(apiPath('/api/ai/semantic-search'), {
     body: JSON.stringify({
       query,
       apiKey,
@@ -388,13 +388,13 @@ export async function semanticSearchQuestionGroups(query: string, apiKey: string
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to run semantic search: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as SemanticSearchResult
 }
 
 export async function askQuestionBankSteward(message: string, apiKey: string, thinkingMode = false): Promise<QuestionBankStewardResult> {
-  const response = await fetch(apiPath('/api/ai/question-bank-steward'), {
+  const response = await apiFetch(apiPath('/api/ai/question-bank-steward'), {
     body: JSON.stringify({
       message,
       apiKey,
@@ -406,7 +406,7 @@ export async function askQuestionBankSteward(message: string, apiKey: string, th
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to ask question-bank steward: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as QuestionBankStewardResult
 }
@@ -416,14 +416,9 @@ export function paperProductPdfUrl(paperId: string, edition: FrozenPaperPdfEditi
 }
 
 export async function exportPaperProductPdf(paperId: string, edition: FrozenPaperPdfEdition, publicationDigest: string): Promise<PrintExportResult> {
-  let response: Response
-  try {
-    response = await fetch(paperProductPdfUrl(paperId, edition, publicationDigest))
-  } catch {
-    throw new Error('题库 API 服务无法连接：请确认后端进程已启动')
-  }
+  const response = await apiFetch(paperProductPdfUrl(paperId, edition, publicationDigest))
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `${FROZEN_PAPER_PDF_PRODUCTS[edition]}生成失败：${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return {
     blob: await response.blob(),
@@ -432,13 +427,13 @@ export async function exportPaperProductPdf(paperId: string, edition: FrozenPape
 }
 
 export async function exportPrintHtml(input: PrintExportInput): Promise<PrintExportResult> {
-  const response = await fetch(apiPath('/api/exports/print-html'), {
+  const response = await apiFetch(apiPath('/api/exports/print-html'), {
     body: JSON.stringify(input),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, `Failed to export print HTML: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return {
     blob: await response.blob(),
@@ -468,7 +463,7 @@ export function mapPrintPdfError(status: number, rawMessage: string): string {
 export async function exportPrintPdf(input: PrintExportInput): Promise<PrintExportResult> {
   let response: Response
   try {
-    response = await fetch(apiPath('/api/exports/print-pdf'), {
+    response = await apiFetch(apiPath('/api/exports/print-pdf'), {
       body: JSON.stringify(input),
       headers: { 'content-type': 'application/json' },
       method: 'POST',

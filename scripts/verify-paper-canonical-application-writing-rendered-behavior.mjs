@@ -1429,7 +1429,8 @@ async function assertActualPaperSurfaceArtifacts() {
         'a remapped partial current Plan rejects before optional Analysis fetch',
       )
       assert.match(
-        await page.locator('.paper-browse-error').innerText(),
+        // 拒绝原因不再显示给老师，原文挂在出错区的 data-error-reason 上。
+        await page.locator('.paper-browse-error').getAttribute('data-error-reason') || '',
         /absent, duplicated, or outside the Consumption Plan|partial or ambiguous|disagrees with ordered Consumption Plan Groups/,
       )
       await page.close()

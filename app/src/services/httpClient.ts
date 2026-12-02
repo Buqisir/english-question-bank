@@ -26,3 +26,43 @@ export async function errorMessageFromResponse(response: Response, fallback: str
 export async function errorFromResponse(response: Response, fallback: string) {
   return new Error(await errorMessageFromResponse(response, fallback))
 }
+
+// 客户端统一的接口报错：带 HTTP 状态、服务器的错误码（有就带）和服务器原话。
+// 只给程序判断和控制台用，不给老师看；给老师看的话由 features/shared/errorCopy.ts 按状态、错误码换成中文。
+// status 0 表示请求没发出去或没收到回应（断网、代理断开）。
+export class ApiError extends Error {
+  status: number
+  code: string | null
+  serverMessage: string
+
+  constructor(status: number, serverMessage = '', code: string | null = null) {
+    super(`HTTP ${status}${code ? ` ${code}` : ''}${serverMessage ? `: ${serverMessage}` : ''}`)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+    this.serverMessage = serverMessage
+  }
+}
+
+export const NETWORK_ERROR_CODE = 'NETWORK_UNREACHABLE'
+
+// 读失败回应的正文：`{ error, code }`、词汇服务那种 `{ error: 错误码, message: 原话 }`，
+// 或者代理给的 HTML 页（不是 JSON 就没有原话）。
+export async function apiErrorFromResponse(response: Response): Promise<ApiError> {
+  const data = (await response.json().catch(() => null)) as Record<string, unknown> | null
+  const error = typeof data?.error === 'string' ? data.error : ''
+  const message = typeof data?.message === 'string' ? data.message : ''
+  if (typeof data?.code === 'string' && data.code) return new ApiError(response.status, error || message, data.code)
+  if (error && message) return new ApiError(response.status, message, error)
+  return new ApiError(response.status, error || message, null)
+}
+
+// fetch 本身被拒（断网、代理断开）时换成 status 0 的 ApiError；主动中止（AbortError）照原样抛出。
+export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init)
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') throw error
+    throw new ApiError(0, '', NETWORK_ERROR_CODE)
+  }
+}

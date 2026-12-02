@@ -1828,10 +1828,11 @@ assert(
   'missing the thin-candidate disabled checkbox + title, or the card is conditionally hidden instead',
 )
 assert(
-  '58. similarQuestions.ts POSTs `{ seeds: [{ questionId }] }` to /api/similar-questions (E1 contract, server/search/similarQuestions.mjs parseSeedQuestionIds) and reuses the shared errorMessageFromResponse convention (draftPapers.ts pattern)',
+  // 2026-12-02：共用的报错写法从 errorMessageFromResponse 换成 apiErrorFromResponse（抛 ApiError，中文由 errorCopy 换）。
+  '58. similarQuestions.ts POSTs `{ seeds: [{ questionId }] }` to /api/similar-questions (E1 contract, server/search/similarQuestions.mjs parseSeedQuestionIds) and reuses the shared apiErrorFromResponse convention (draftPapers.ts pattern)',
   /apiPath\('\/api\/similar-questions'\)/.test(similarServiceSrc) &&
     /seeds:\s*\[\{\s*questionId:\s*seedQuestionId\s*\}\]/.test(similarServiceSrc) &&
-    /errorMessageFromResponse as readError/.test(similarServiceSrc),
+    /throw await apiErrorFromResponse\(response\)/.test(similarServiceSrc),
   'similarQuestions.ts request shape or error-handling convention drifted from the E1 contract / draftPapers.ts pattern',
 )
 const handleSimilarAddToDraftBody =

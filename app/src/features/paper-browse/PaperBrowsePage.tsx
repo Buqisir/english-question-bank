@@ -88,6 +88,7 @@ import {
   grammarFillRhythm,
 } from '../../../../shared/paper-canonical/grammarFillRhythm.mjs'
 import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/blankRuling.mjs'
+import { errorText, isChineseReason } from '../shared/errorCopy'
 import {
   paperTypographyRuntime,
   sectionHeadingRuntime,
@@ -984,6 +985,8 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
   const openingPhase = useDelayedBusy(loadingAsset)
   const loading = loadingAsset || openingPhase === 'waiting'
   const [error, setError] = useState<string | null>(null)
+  // 拒绝的原文（英文契约原因、接口原话）不给老师看，只挂在出错区的 data-error-reason 上，给控制台和校验脚本对照。
+  const [errorReason, setErrorReason] = useState('')
   const [analysisPdfBusy, setAnalysisPdfBusy] = useState(false)
   const analysisPdfSlow = useSlowWait(analysisPdfBusy)
   const [analysisPdfError, setAnalysisPdfError] = useState('')
@@ -1188,6 +1191,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     similarDeepLinkAppliedRef.current = false
     setLoading(true)
     setError(null)
+    setErrorReason('')
     setAnalysisFontError('')
     setAsset(null)
     setAssetBase(null)
@@ -1547,9 +1551,10 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
               models[block.groupId] = { kind: 'unsupported', groupType: group.groupType }
             }
           } catch (e) {
+            if (!(e instanceof Error && isChineseReason(e.message))) console.error('PaperBrowse group model failed:', block.groupId, e)
             models[block.groupId] = {
               kind: 'error',
-              message: e instanceof Error ? e.message : String(e),
+              message: errorText(e),
             }
           }
         }
@@ -1565,11 +1570,12 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
         setLoading(false)
       } catch (e) {
         if (cancelled) return
-        // 出错行不登代码异常（UI 体检 2026-11-16 第 2 条）：有意拒绝的原因（卷面和消费计划对不上等）照登原话，
-        // 校验脚本靠它；代码自己摔的（TypeError 之类，如 Cannot read properties of undefined）不给老师看，原文留在控制台。
+        // 出错行不登代码异常（UI 体检 2026-11-16 第 2 条）：有意拒绝的中文原因（卷面和消费计划对不上等）照登，
+        // 接口报错（卷不在了、暂时没连上）由 errorCopy 换成中文；代码自己摔的（TypeError 之类）不给老师看，原文留在控制台。
         const crashed = e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError || e instanceof SyntaxError
-        if (crashed) console.error('PaperBrowse load failed:', e)
-        setError(crashed ? '卷面文件没读出来，可能是这份卷的数据格式变了。' : e instanceof Error ? e.message : String(e))
+        console.error('PaperBrowse load failed:', e)
+        setError(crashed ? '卷面文件没读出来，可能是这份卷的数据格式变了' : errorText(e, { subject: '这份卷' }))
+        setErrorReason(e instanceof Error ? e.message : String(e))
         setLoading(false)
       }
     }
@@ -1757,7 +1763,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
         await ensurePaperFonts(entries)
       } catch (error) {
         if (cancelled) return
-        setAnalysisFontError(error instanceof Error ? error.message : String(error))
+        setAnalysisFontError(errorText(error))
         setLectureAnalysisLoading(false)
         return
       }
@@ -2742,7 +2748,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
     } catch (error) {
       setSimilarRequest({
         status: 'error',
-        message: error instanceof Error ? error.message : '加载相似题失败，请重试',
+        message: `${seed.mode === 'passages' ? '相似篇章' : '相似题'}没加载出来：${errorText(error)}`,
       })
     }
   }
@@ -4496,9 +4502,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
       const result = await exportPaperProductPdf(paperId, pdfEdition, canonicalConsumption.publicationDigest)
       await saveBlobToTarget(result.blob, result.fileName, target)
     } catch (downloadError) {
-      setAnalysisPdfError(downloadError instanceof Error
-        ? downloadError.message
-        : String(downloadError))
+      setAnalysisPdfError(`PDF 没下载下来：${errorText(downloadError, { subject: '这份卷' })}`)
     } finally {
       setAnalysisPdfBusy(false)
     }
@@ -4520,9 +4524,9 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
       <div className="paper-browse-page">
         {embeddedReview ? renderEmbeddedToolbar?.()
           : <AppTopbar {...shellNav} pageTitle="整卷预览" onBack={onBackToWorkbench} />}
-        <ErrorSurface className="paper-browse-error">
-          {/* 共用提示行：哪里没成功、东西还在不在（自己的话），后面照登原话（No-Literal-Fallback，
-              原来没原话时补的「这份卷可能还没上线或已被移除…」去掉），行尾「返回找题」。 */}
+        <ErrorSurface className="paper-browse-error" data-error-reason={errorReason || undefined}>
+          {/* 共用提示行：哪里没成功、东西还在不在（自己的话），后面是 errorCopy 换好的中文（卷已经不在了、暂时没连上…），
+              不登服务器英文原话和状态码（2026-12-02），行尾「返回找题」。 */}
           <Notice
             kind="error"
             detail={error || null}

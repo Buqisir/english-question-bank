@@ -47,6 +47,7 @@ import { useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
 import { logout } from './auth/session.ts'
 import { EntryModal } from './workbench/EntryModal'
 import { QuestionGroupDetailView } from './features/question-detail/QuestionGroupDetailView'
+import { errorText } from './features/shared/errorCopy'
 
 // detail-page-redesign (2026-07-15): buildGrammarVerifyResult /
 // buildClozeVerifyResult / buildSevenChoicesVerifyResult retired — their
@@ -177,7 +178,7 @@ function App() {
       if (ignore?.()) return
       // 已经拿到过真题就留着（状态仍是 sqlite，草稿丸照旧按真题算）；一次都没拿到才算没连上。
       setDataStatus((status) => (status === 'sqlite' ? status : 'error'))
-      setDataError(error instanceof Error ? error.message : String(error))
+      setDataError(errorText(error))
       try {
         const draft = await fetchCurrentDraftPaper(false)
         if (ignore?.()) return
@@ -285,7 +286,7 @@ function App() {
         kind: 'failed',
         addedIds: [...confirmedPatches.keys()],
         failedIds: [...rollbackPatches.keys()],
-        message: firstError instanceof Error ? firstError.message : String(firstError),
+        message: errorText(firstError, { subject: '这个题组' }),
       }
     }
     return { kind: 'added', addedIds: [...confirmedPatches.keys()] }
@@ -346,7 +347,7 @@ function App() {
     } catch (error) {
       if (requestId !== detailRequestRef.current) return
       setDetailStatus('error')
-      setDetailError(error instanceof Error ? error.message : String(error))
+      setDetailError(errorText(error, { subject: '这个题组' }))
     }
   }, [recentlyOpenedScope])
 
@@ -415,7 +416,7 @@ function App() {
       setDeleteGroupOpen(false)
       backToList()
     } catch (error) {
-      setDeleteGroupError(error instanceof Error ? error.message : String(error))
+      setDeleteGroupError(errorText(error, { subject: '这个题组' }))
     } finally {
       setDeleteGroupBusy(false)
     }

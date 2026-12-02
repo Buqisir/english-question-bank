@@ -9,6 +9,7 @@
 import { useState } from 'react'
 import type { BasketItem, PaperBlock, VersionType } from '../domain/questionBank.ts'
 import { buildPrintPayload } from './paperExportPayload.ts'
+import { errorText } from '../features/shared/errorCopy.ts'
 import {
   exportPrintHtml as fetchExportPrintHtml,
   exportPrintPdf as fetchExportPrintPdf,
@@ -71,7 +72,7 @@ export function usePaperExports(input: UsePaperExportsInput) {
       setPrintHtmlStatus('exported')
     } catch (error) {
       setPrintHtmlStatus('error')
-      setPrintHtmlError(error instanceof Error ? error.message : String(error))
+      setPrintHtmlError(errorText(error))
     }
   }
 
@@ -92,7 +93,7 @@ export function usePaperExports(input: UsePaperExportsInput) {
       setPrintPdfStatus('exported')
     } catch (error) {
       setPrintPdfStatus('error')
-      setPrintPdfError(error instanceof Error ? error.message : String(error))
+      setPrintPdfError(errorText(error))
     }
   }
 

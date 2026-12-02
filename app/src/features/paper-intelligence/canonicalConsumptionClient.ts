@@ -1,3 +1,4 @@
+import { apiErrorFromResponse } from '../../services/httpClient.ts'
 import {
   assertCanonicalConsumptionVisibleStructure,
 } from '../../../../shared/paper-canonical/visibleStructure.mjs'
@@ -87,10 +88,7 @@ export async function loadScreenConsumption(
     ? `/api/import-review-preview/revisions/${encodeURIComponent(reviewRevision)}/consumption`
     : `/api/paper-canonical/consumption?paperId=${encodeURIComponent(paperId)}`
   const response = await fetchImpl(endpoint)
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({})) as { error?: string }
-    throw new Error(body.error || `Canonical consumption unavailable (${response.status})`)
-  }
+  if (!response.ok) throw await apiErrorFromResponse(response)
   const consumption = await response.json() as WholePaperConsumption
   if (
     consumption?.disposition !== 'ready'

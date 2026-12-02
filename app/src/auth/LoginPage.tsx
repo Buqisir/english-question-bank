@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import './LoginPage.css'
 import { login } from './session.ts'
+import { ApiError } from '../services/httpClient.ts'
+import { errorText } from '../features/shared/errorCopy.ts'
 import { Button } from '../shared-ui/Button.tsx'
 import otterSvg from './login-otter.svg?raw'
 
@@ -60,7 +62,10 @@ export function LoginPage() {
       // login state through the existing (auth-unaware) app reducer.
       window.location.reload()
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : '登录失败')
+      // 401 是用户名或密码不对；其余（网关 502、断网）按 errorCopy 换成中文，不登状态码。
+      setError(submitError instanceof ApiError && submitError.status === 401
+        ? '用户名或密码不正确'
+        : `登录没成功：${errorText(submitError)}`)
       setSubmitting(false)
     }
   }

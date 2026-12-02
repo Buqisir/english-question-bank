@@ -1,6 +1,6 @@
 import type { DraftPaper, DraftPaperSummary, DraftPrintForm } from '../domain/questionBank'
 import { directDownloadTarget, normalizeDownloadFileName, saveBlobToTarget, type FileSaveTarget } from './fileDownload.ts'
-import { apiPath, decodeHeaderValue, errorMessageFromResponse as readError } from './httpClient.ts'
+import { apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue } from './httpClient.ts'
 import { PAPER_PDF_PRODUCTS, type PaperPdfEdition } from '../../../shared/paperPdfProducts.mjs'
 
 // print-form 收口（plan.md Forbidden 追授）：printForm 已并入 domain 的
@@ -9,18 +9,18 @@ import { PAPER_PDF_PRODUCTS, type PaperPdfEdition } from '../../../shared/paperP
 export type { DraftPrintForm } from '../domain/questionBank'
 
 export async function fetchDraftPapers(): Promise<DraftPaperSummary[]> {
-  const response = await fetch(apiPath('/api/draft-papers'))
+  const response = await apiFetch(apiPath('/api/draft-papers'))
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to load draft papers: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPapers: DraftPaperSummary[] }
   return data.draftPapers
 }
 
 export async function fetchCurrentDraftPaper(create = true): Promise<DraftPaper> {
-  const response = await fetch(apiPath(`/api/draft-papers/current${create ? '?create=1' : ''}`))
+  const response = await apiFetch(apiPath(`/api/draft-papers/current${create ? '?create=1' : ''}`))
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to load current draft paper: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
   return data.draftPaper
@@ -39,37 +39,37 @@ export async function addGroupToDraftPaper(
   groupId: string,
   options: { insertIndex?: number; pageBreakBefore?: boolean } = {},
 ): Promise<DraftPaper> {
-  const response = await fetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items`), {
+  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items`), {
     body: JSON.stringify({ groupId, ...options }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to add group to draft paper: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
   return data.draftPaper
 }
 
 export async function fetchDraftPaper(id: string, versionType: 'student' | 'teacher' = 'student'): Promise<DraftPaper> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(id)}?versionType=${versionType}`),
   )
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to load draft paper: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
   return data.draftPaper
 }
 
 export async function addGroupToCurrentDraftPaper(groupId: string): Promise<DraftPaper> {
-  const response = await fetch(apiPath('/api/draft-papers/current/items'), {
+  const response = await apiFetch(apiPath('/api/draft-papers/current/items'), {
     body: JSON.stringify({ groupId }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to add group to draft paper: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
   return data.draftPaper
@@ -80,13 +80,13 @@ export async function migrateAssemblyBasketToDraftPaper(groupIds: string[]): Pro
   migratedCount: number
   skippedCount: number
 }> {
-  const response = await fetch(apiPath('/api/draft-papers/migrate-assembly-basket'), {
+  const response = await apiFetch(apiPath('/api/draft-papers/migrate-assembly-basket'), {
     body: JSON.stringify({ groupIds }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to migrate assembly basket: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as {
     draftPaper: DraftPaper
@@ -113,11 +113,11 @@ export async function fetchDraftPaperPagination(
   reused: boolean
   pageBreakSuggestions: Array<{ itemId: string; groupId: string; reason: string }>
 }> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pagination?edition=${edition}`),
   )
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to load draft paper pagination: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as {
     paginatedHtml: string
@@ -138,18 +138,18 @@ export type DraftPaperEditionAvailability = {
 }
 
 export async function fetchDraftPaperEditionAvailability(id: string): Promise<DraftPaperEditionAvailability[]> {
-  const response = await fetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pdf-editions`))
+  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pdf-editions`))
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to load PDF editions: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { editions: DraftPaperEditionAvailability[] }
   return data.editions
 }
 
 export async function fetchDraftEconomyFeasibility(id: string): Promise<{ insufficient: boolean }> {
-  const response = await fetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pagination?check=economy8`))
+  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pagination?check=economy8`))
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to check draft paper economy feasibility: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as { insufficient: boolean }
 }
@@ -173,11 +173,11 @@ export async function fetchReorderSuggestion(
   id: string,
   edition: PaperPdfEdition = 'largeNoListening',
 ): Promise<ReorderSuggestion> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(id)}/reorder-suggestion?edition=${edition}`),
   )
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to load reorder suggestion: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { suggestion: ReorderSuggestion }
   return data.suggestion
@@ -190,13 +190,13 @@ export async function updateDraftPaper(
     items?: Array<{ id: string; pageBreakBefore: boolean }>
   },
 ): Promise<DraftPaper> {
-  const response = await fetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}`), {
+  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}`), {
     body: JSON.stringify(input),
     headers: { 'content-type': 'application/json' },
     method: 'PATCH',
   })
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to update draft paper: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
   return data.draftPaper
@@ -207,7 +207,7 @@ export async function patchDraftPaperItem(
   itemId: string,
   input: { pageBreakBefore: boolean },
 ): Promise<DraftPaper> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/${encodeURIComponent(itemId)}`),
     {
       body: JSON.stringify(input),
@@ -216,7 +216,7 @@ export async function patchDraftPaperItem(
     },
   )
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to update draft item: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
   return data.draftPaper
@@ -226,12 +226,12 @@ export async function deleteDraftPaperItem(draftPaperId: string, itemId: string)
   draftPaper: DraftPaper
   removed: { itemId: string; groupId: string; orderIndex: number; pageBreakBefore: boolean }
 }> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/${encodeURIComponent(itemId)}`),
     { method: 'DELETE' },
   )
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to delete draft item: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   return (await response.json()) as {
     draftPaper: DraftPaper
@@ -243,7 +243,7 @@ export async function restoreDraftPaperItem(
   draftPaperId: string,
   input: { groupId: string; orderIndex: number; pageBreakBefore: boolean },
 ): Promise<DraftPaper> {
-  const response = await fetch(
+  const response = await apiFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/restore`),
     {
       body: JSON.stringify(input),
@@ -252,7 +252,7 @@ export async function restoreDraftPaperItem(
     },
   )
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to restore draft item: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
   return data.draftPaper
@@ -263,13 +263,13 @@ export async function downloadDraftPaperPdf(
   edition: PaperPdfEdition,
   target: FileSaveTarget = directDownloadTarget(),
 ): Promise<{ fileName: string; crossingGroupCount: number; splitOptionBankCount: number; fontSizePt: number }> {
-  const response = await fetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/print-pdf`), {
+  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/print-pdf`), {
     body: JSON.stringify({ edition }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) {
-    throw new Error(await readError(response, `Failed to export draft paper PDF: ${response.status}`))
+    throw await apiErrorFromResponse(response)
   }
   const blob = await response.blob()
   const defaultFileName = `英语草稿卷-${PAPER_PDF_PRODUCTS[edition]}.pdf`

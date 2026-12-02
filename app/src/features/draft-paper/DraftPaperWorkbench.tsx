@@ -44,7 +44,8 @@ import {
   parseAssemblyBasket,
 } from '../../paperAssembly/basketPersistence'
 import { fetchSimilarPassages } from '../../services/similarQuestions.ts'
-import { describeError } from '../shared/errorCopy'
+import { describeError, errorCopy, errorText, isChineseReason } from '../shared/errorCopy'
+import { ApiError } from '../../services/httpClient.ts'
 import { usePresence, useToastPresence } from '../shared/useToastPresence.ts'
 import { similarPassagesRecipeSummary, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
 import { DraftPaperRail } from './DraftPaperRail'
@@ -81,24 +82,40 @@ type RemovedDraftItem = {
   pageBreakBefore: boolean
 }
 
-// 提示行（shared-ui/Notice）用的出错：自己的话（哪里没成功、东西还在不在），不另写兜底的话（No-Literal-Fallback）。
-// 原始报错只给 console（describeError），不给老师看（verify-error-copy-mainline）；只有服务器专门写给老师的
-// 那几句（纯答案版不可用、某个 PDF 版本排不出来、题量不足）照登，见 serverCopy。
-type Failure = { lead: string; detail: string; retry?: () => void }
+// 提示行（shared-ui/Notice）用的出错：自己的话（哪里没成功、东西还在不在）在前，后面是 errorCopy 换好的中文
+// （东西不在了、暂时没连上、服务器写给老师的中文原因），认不出来的报错不另写兜底的话（No-Literal-Fallback）。
+// 原始报错只给 console，不给老师看（verify-error-copy-mainline）；英文原话和状态码从不登。
+// retryable 为假（东西不在了、服务器有理由地拒了）时不给「重试」，再点一次结果一样。
+type Failure = { lead: string; detail: string; retryable?: boolean; retry?: () => void }
 
-// 服务器写给老师的话：只在已知是这类报错的地方用。不是 Error 就没有可登的话，留空。
+// 服务器原话：只用来认出几类已知的拒绝（题量不足、定页版排不出来），不直接给老师看。
+function rawReason(error: unknown): string {
+  if (error instanceof ApiError) return error.serverMessage
+  if (error instanceof Error) return error.message
+  return ''
+}
+
+// 服务器写给老师的话（纯答案版不可用、某个 PDF 版本排不出来）：中文原因照登，其余换成中文。
 function serverCopy(error: unknown): string {
-  return error instanceof Error ? error.message : ''
+  return errorText(error, { subject: '这份草稿卷' })
 }
 
 function failure(task: string, error: unknown, keep?: string): Failure {
-  describeError(task, error)
-  return { lead: keep ? `${task}没成功，${keep}` : `${task}没成功`, detail: '' }
+  console.error(task, error)
+  const copy = errorCopy(error, { subject: '这份草稿卷' })
+  const lead = keep ? `${task}没成功，${keep}` : `${task}没成功`
+  return { lead, detail: copy.kind === 'unknown' && !isChineseReason(rawReason(error)) ? '' : copy.text, retryable: copy.retryable }
+}
+
+// 只在再试有用的时候挂「重试」。
+function withRetry(value: Failure, retry: () => void): Failure {
+  return value.retryable === false ? value : { ...value, retry }
 }
 
 // 只放得下一个字符串的地方（保存状态的 title、读屏名字、⋯ 面板那一行）用。
 function failureLine(task: string, error: unknown): string {
-  return failure(task, error).lead
+  const { lead, detail } = failure(task, error)
+  return detail ? `${lead}：${detail}` : lead
 }
 
 // 走查卡点 4（Owner 2026-11-14 第四节第 4 条）：「PDF 版本」菜单里用不了的版本写一行原因。
@@ -643,7 +660,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       }
       request = fetchDraftPaperPagination(draftPaper!.id, product).catch((error) => {
         // Transient failures may retry; insufficient content stays cached until the draft changes.
-        if (!(error instanceof Error && error.message.includes('题量不足 8 页'))) paginationRequests.current.delete(key)
+        if (!rawReason(error).includes('题量不足 8 页')) paginationRequests.current.delete(key)
         throw error
       })
       paginationRequests.current.set(key, request)
@@ -705,11 +722,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           setRenderedPaginationKey(paginationKey)
           setPaginationStatus('error')
           // 「题量不足 8 页」和纯答案版不可用：再排一次结果一样，不给「重试」。
-          setPaginationError(error instanceof Error && error.message.includes('题量不足 8 页')
+          setPaginationError(rawReason(error).includes('题量不足 8 页')
             ? { lead: '题量不足 8 页，加题后可用', detail: '' }
             : edition === 'answerOnly'
               ? { lead: '纯答案版不可用', detail: serverCopy(error) }
-              : { ...failure('排卷面', error), retry: () => setPaginationRetry((count) => count + 1) })
+              : withRetry(failure('排卷面', error), () => setPaginationRetry((count) => count + 1)))
         })
     }, 400)
     return () => {
@@ -1692,14 +1709,13 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setExportSuccessMessage(target.kind === 'download' ? `已下载：${fileName}` : `已保存：${fileName}`)
     } catch (error) {
       setExportStatus('error')
-      const fixedLayoutMessage = error instanceof Error
-        && /^(题量不足 8 页|未在有界搜索内找到|大字完整版需要|无法生成指定页数的友好 PDF：|长卷版未找到|长卷版：|定页版需要|10 页友好版需要完整|12 页长卷版需要完整|试卷内容超出排版区域：)/.test(error.message)
+      const fixedLayoutMessage = /^(题量不足 8 页|未在有界搜索内找到|大字完整版需要|无法生成指定页数的友好 PDF：|长卷版未找到|长卷版：|定页版需要|10 页友好版需要完整|12 页长卷版需要完整|试卷内容超出排版区域：)/.test(rawReason(error))
       // 版本用不了、版式凑不出来，再点一次结果一样，不给「重试」。
       setExportError(edition === 'answerOnly'
         ? { lead: '纯答案版不可用', detail: serverCopy(error) }
         : fixedLayoutMessage
           ? { lead: `${PAPER_PDF_PRODUCTS[edition]}出不来，草稿卷没动`, detail: serverCopy(error) }
-          : { ...failure(mode === 'save-as' ? '另存为 PDF' : '导出 PDF', error, '草稿卷没动'), retry: () => void exportPdf(mode) })
+          : withRetry(failure(mode === 'save-as' ? '另存为 PDF' : '导出 PDF', error, '草稿卷没动'), () => void exportPdf(mode)))
     }
   }
 
@@ -1793,7 +1809,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         <main className="draft-workbench-shell">
           <div className="draft-notice-slot is-page">
             {loadError ? (
-              <Notice kind="error" className="draft-error" detail={loadError.detail} action={{ label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: () => void loadDraft() }}>
+              <Notice kind="error" className="draft-error" detail={loadError.detail} action={loadError.retryable === false ? undefined : { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: () => void loadDraft() }}>
                 {loadError.lead}
               </Notice>
             ) : (

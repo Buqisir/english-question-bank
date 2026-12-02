@@ -70,6 +70,7 @@ import {
   loadScreenConsumption,
 } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/blankRuling.mjs'
+import { errorText } from '../shared/errorCopy'
 import './QuestionGroupDetailView.css'
 
 // similar-passages-entry (E6, was similar-entrypoints E3): the four
@@ -493,7 +494,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
         }
         if (!cancelled) setLoad({ status: 'ready', model })
       } catch (e) {
-        if (!cancelled) setLoad({ status: 'error', message: e instanceof Error ? e.message : String(e) })
+        if (!cancelled) setLoad({ status: 'error', message: `卷面没打开：${errorText(e, { subject: '这份卷' })}` })
       }
     }
     setLoad({ status: 'loading' })
@@ -519,7 +520,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
     } catch (error) {
       setSimilarPassagesRequest({
         status: 'error',
-        message: error instanceof Error ? error.message : '加载相似篇章失败，请重试',
+        message: `相似篇章没加载出来：${errorText(error)}`,
       })
     }
   }
@@ -541,7 +542,8 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
           返回找题
         </Button>
         {(detailStatus === 'loading' || paperPhase === 'waiting') && detailStatus !== 'error' && <DetailOpeningSkeleton showSkeleton={paperPhase === 'waiting'} />}
-        {detailStatus === 'error' && <Notice kind="error" className="detail-message">{detailError}</Notice>}
+        {/* 前半句是自己的话，后半句是 errorCopy 换好的中文（题组已经不在了、暂时没连上…），不登服务器英文原话。 */}
+        {detailStatus === 'error' && <Notice kind="error" className="detail-message" detail={detailError || null}>题组没打开</Notice>}
       </div>
     )
   }
