@@ -102,12 +102,6 @@
 /* 字段构件（2026-11-14）：「A4 / A3」是 shared-ui/OptionField.tsx 的 SegmentedField，样子全在 shared-ui/field.css。
    草稿卷不再选「PDF 版本」（draft-paper-v2 spec 第 2 节）。类名 draft-form-toggle 留给脚本认。 */
 
-/* 顶栏里两个字段之间一条竖线，和原来一样。 */
-.draft-topbar-wide-toggle + .draft-topbar-wide-toggle {
-  border-left: 1px solid var(--line);
-  padding-left: 10px;
-}
-
 /* 窄屏那一行（见下面 980px 断点）：宽屏时不出。 */
 .draft-option-row {
   display: none;

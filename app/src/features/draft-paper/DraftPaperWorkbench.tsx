@@ -39,7 +39,7 @@ import {
   parseAssemblyBasket,
 } from '../../paperAssembly/basketPersistence'
 import { fetchSimilarPassages } from '../../services/similarQuestions.ts'
-import { describeError, errorCopy, errorText, isChineseReason, isDraftItemAlreadyGone, notFoundSubject } from '../shared/errorCopy'
+import { describeError, errorCopy, isChineseReason, isDraftItemAlreadyGone, notFoundSubject } from '../shared/errorCopy'
 import { ApiError } from '../../services/httpClient.ts'
 import { usePresence, useToastPresence } from '../shared/useToastPresence.ts'
 import { similarPassagesRecipeSummary, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
@@ -93,11 +93,6 @@ function rawReason(error: unknown): string {
 // 不在了的是什么：按服务器的话认（题组、原卷、草稿卷），认不出来才默认说草稿卷。
 function subjectOf(error: unknown) {
   return { subject: notFoundSubject(error) ?? '这份草稿卷' }
-}
-
-// 服务器写给老师的话（比如答案出不来）：中文原因照登，其余换成中文。
-function serverCopy(error: unknown): string {
-  return errorText(error, subjectOf(error))
 }
 
 function failure(task: string, error: unknown, keep?: string): Failure {
@@ -217,9 +212,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [loadError, setLoadError] = useState<Failure | null>(null)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [saveError, setSaveError] = useState('')
-  const [exportStatus, setExportStatus] = useState<'idle' | 'exporting' | 'exported' | 'error'>('idle')
+  const [exportStatusRaw, setExportStatus] = useState<'idle' | 'exporting' | 'exported' | 'error'>('idle')
+  // 导出结果属于哪一份内容（contentKey）：卷子一改，上一次的「已下载：…，共 N 页」就不再显示。
+  const [exportStatusKey, setExportStatusKey] = useState('')
   // 生成 PDF 超过 10 秒还没好：那一行多说一句（DESIGN.md §5 Waiting「要等好几秒的事」，2026-11-15 第二轮只做这一处）。
-  const exportSlow = useSlowWait(exportStatus === 'exporting')
+  const exportSlow = useSlowWait(exportStatusRaw === 'exporting')
   const [exportError, setExportError] = useState<Failure | null>(null)
   const [exportSuccessMessage, setExportSuccessMessage] = useState('')
   const [spaceDialogOpen, setSpaceDialogOpen] = useState(false)
@@ -377,6 +374,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setSwapSeedItemId(null)
     setSwapRequest(null)
     setPageBreakSuggestions([])
+    // 上一份卷子的「已下载：…，共 N 页」不能留在换过来的卷子上。
+    setExportStatus('idle')
+    setExportError(null)
+    setExportSuccessMessage('')
     paginationRequestIdRef.current += 1
   }, [])
 
@@ -522,6 +523,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const layoutSaveInFlight = layoutSavesPending > 0
   // 卷面和导出的学生卷是同一次排版（服务器按内容缓存）：同一份内容只发一次请求，导出前等它排完。
   const contentKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, draftPaper?.printForm])
+  // 正在导出的一直显示；导出完的结果和出错只在内容没变时显示。
+  const exportStatus = exportStatusRaw === 'exporting' || exportStatusKey === contentKey ? exportStatusRaw : 'idle'
   function requestPagination() {
     const key = contentKey
     let request = paginationRequests.current.get(key)
@@ -1449,6 +1452,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setExportStatus('idle')
     setExportError(null)
     setExportSuccessMessage('')
+    setExportStatusKey(contentKey)
     try {
       const target = await prepareFileSaveTarget({
         mode,
@@ -1466,10 +1470,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setExportSuccessMessage(`${target.kind === 'download' ? '已下载' : '已保存'}：${fileName}${pagesText}`)
     } catch (error) {
       setExportStatus('error')
-      // 答案出不来（比如题组还没有审过的参考答案）：再点一次结果一样，不给「重试」。
-      setExportError(product === 'answerOnly'
-        ? { lead: '答案出不来，草稿卷没动', detail: serverCopy(error) }
-        : withRetry(failure(mode === 'save-as' ? '另存为学生卷' : '导出学生卷', error, '草稿卷没动'), () => void exportPdf(product, mode)))
+      const name = DRAFT_PAPER_PRODUCTS[product]
+      setExportError(withRetry(failure(mode === 'save-as' ? `另存为${name}` : `导出${name}`, error, '草稿卷没动'), () => void exportPdf(product, mode)))
     }
   }
 
@@ -1527,9 +1529,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setSavedToast({ text: `已保存到个人空间${saved.pageCount > 0 ? `，共 ${saved.pageCount} 页` : ''}`, at: Date.now() })
     } catch (error) {
       setSpaceStatus('error')
-      setSpaceMessage(spaceProduct === 'answerOnly'
-        ? `答案没保存：${serverCopy(error)}`
-        : failureLine('保存到个人空间', error))
+      setSpaceMessage(failureLine(`保存${DRAFT_PAPER_PRODUCTS[spaceProduct]}到个人空间`, error))
     }
   }
 
@@ -1624,13 +1624,13 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     />
   )
 
-  // 只写真数出来的页数：卷面排好了、和左栏是同一份才写；正在排写「计算中」；没排成、空卷不写。
+  // 只写真数出来的页数：卷面排好了、和左栏是同一份才写。正在排、没排成、空卷都不写，不猜数，也不写「计算中」。
   const pageCountReady = pageCount !== null && previewReady && !previewStale && !previewFailed && draftPaper.items.length > 0
   const pagesMetaText = pageCountReady
     ? draftPaper.printForm === 'a3'
       ? `共 ${pageCount} 版 · 对折 ${Math.ceil(pageCount / 4)} 张`
       : `共 ${pageCount} 页 · 双面 ${Math.ceil(pageCount / 2)} 张`
-    : draftPaper.items.length > 0 && (previewStale || sheetPending) ? '计算中' : undefined
+    : undefined
 
   return (
     <>
@@ -2067,11 +2067,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       {/* 构件厂 2026-11-14：换成共用 Dialog（shared-ui/Dialog.tsx）。开关、焦点、Esc、背后不能滚、入退场都在构件里；
           原来头上的「关闭」字键换成右上角的关闭键（读屏名字仍是「关闭」）。「取消」墨字、「保存」石板墨填充照旧
           （这一页的雾薄荷主键给了顶栏「导出」，DESIGN.md §2 每页一处）。「新建」是正文里的键，墨字带图标、大号 36。
-          「保存 PDF 到个人空间」选中后 Menu 先把焦点还给「导出」，对话框关上时回到那里。 */}
+          「学生卷/答案存到个人空间」选中后 Menu 先把焦点还给「导出」，对话框关上时回到那里。 */}
       <Dialog
         open={spaceDialogOpen}
         onClose={() => setSpaceDialogOpen(false)}
-        title="保存 PDF 到个人空间"
+        title={`保存${DRAFT_PAPER_PRODUCTS[spaceProduct]}到个人空间`}
         closeLabel="关闭"
         className="draft-save-space-dialog"
         bodyClassName="draft-save-space-body"
