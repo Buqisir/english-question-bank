@@ -246,6 +246,8 @@ jobs:
         run: node scripts/verify-draft-pagination-renderer.mjs
       - name: Verify reorder suggestions
         run: node scripts/verify-reorder-suggest.mjs
+      - name: Verify draft export notices
+        run: node scripts/verify-friendly-export-warning.mjs
       - name: Require tracked checkout to remain clean
         if: ${{ !cancelled() }}
         run: git diff --exit-code && git diff --cached --exit-code

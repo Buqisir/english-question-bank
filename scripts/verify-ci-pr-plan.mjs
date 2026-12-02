@@ -214,10 +214,11 @@ const seamScripts = [
   'verify-reorder-suggest.mjs',
   'verify-paper-normalization-grammar-fill-browser.mjs',
   'smoke-golden-path.mjs',
+  'verify-friendly-export-warning.mjs',
 ]
 const assignedSeams = seamsJobs.map(worker => [...worker.matchAll(/run: node scripts\/([^\s]+\.mjs)/g)].map(match => match[1]))
 assert.deepEqual(assignedSeams, [
-  [seamScripts[0], seamScripts[3]],
+  [seamScripts[0], seamScripts[3], seamScripts[6]],
   [seamScripts[1], seamScripts[2], seamScripts[4], seamScripts[5]],
 ], 'balance fixed seams without changing their internal behavior')
 assert.deepEqual(assignedSeams.flat().sort(), [...seamScripts].sort(), 'fixed seams form a disjoint full union')
