@@ -101,7 +101,7 @@ function requiredEnum(value, allowed, label) {
 function versionTypeFromQuery(url) {
   const raw = url.searchParams.get('versionType')
   if (raw === null) return 'student'
-  if (raw === 'teacher') throw new Error('当前教师卷生成入口已退役，请选择四款 PDF 产品')
+  if (raw === 'teacher') throw new Error('当前教师卷生成入口已退役，请导出学生卷或答案')
   return requiredEnum(raw, ['student'], 'versionType')
 }
 

@@ -746,7 +746,8 @@ export function createDraftPaperStore({
       // The teacher's 「前置分页」 (item pageBreakBefore) starts this Group on a
       // new page. The break goes before the Group's own part/section heading
       // and instructions, never between them and the Group, so the heading
-      // moves with it. A source hint already standing here is not doubled.
+      // moves with it. Drafts carry no source page-break hints (see
+      // prepareDraftPrintData), so this is the only break a draft gets.
       if (
         index > 0
         && teacherPageBreakGroupIds.has(entry.groupId)

@@ -31,7 +31,6 @@ async function suggestRoutes(page, items) {
       await route.fulfill({ response: res, json })
     } catch {} // 页面已关时请求作废，不算错
   })
-  await page.route('**/reorder-suggestion*', (route) => route.fulfill({ json: { suggestion: { order: [items[0].id, ...items.slice(2).map((i) => i.id), items[1].id], move: { kind: 'end', itemId: items[1].id }, brokenGroupId: items[1].groupId }, reused: false } }))
 }
 const clickText = async (page, re, sel = 'button,[role=menuitem],a') => { const l = page.locator(sel).filter({ hasText: re }).first(); await l.click({ timeout: 8000 }); }
 
@@ -54,8 +53,8 @@ export const SCENARIOS = [
   { id: 'paper-browse-lecture', mainline: false, go: async (p, b) => { await p.goto(b + '/?view=paper-browse&paperId=paper-2026-i&lecture=1'); await settle(p, 3000) } },
   { id: 'paper-browse-similar', mainline: false, go: async (p, b) => { await p.goto(b + '/?view=paper-browse&paperId=paper-2026-i&similar=1'); await settle(p, 3000) } },
   { id: 'draft-empty', mainline: true, go: async (p, b) => { await p.evaluate(async () => { const d = await (await fetch('/api/draft-papers/current?create=1')).json(); for (const it of d.draftPaper?.items || []) await fetch(`/api/draft-papers/${encodeURIComponent(d.draftPaper.id)}/items/${encodeURIComponent(it.id)}`, { method: 'DELETE' }) }); await p.goto(b + '/?view=draft-paper'); await p.getByText('还没有题组').first().waitFor({ timeout: 30000 }); await settle(p, 1500) } },
-  { id: 'draft', mainline: true, go: async (p, b, ctx) => { ctx.items = await addDraftItems(p); await suggestRoutes(p, ctx.items); await p.goto(b + '/?view=draft-paper'); await p.locator('.draft-reorder-suggestion').waitFor({ timeout: 120000 }); await settle(p, 1500) } },
-  { id: 'draft-decided', mainline: true, go: async (p) => { await p.locator('.draft-reorder-suggestion-act').click(); await sleep(1200) } },
+  { id: 'draft', mainline: true, go: async (p, b, ctx) => { ctx.items = await addDraftItems(p); await suggestRoutes(p, ctx.items); await p.goto(b + '/?view=draft-paper'); await p.locator('.draft-a4-sheet iframe').waitFor({ timeout: 120000 }); await settle(p, 1500) } },
+  { id: 'draft-decided', mainline: true, skip: '重排建议条已随 draft-paper-v2 第 1 步退役', go: async () => {} },
   { id: 'draft-group-actions', mainline: true, go: async (p) => { const t = p.locator('[aria-label="更多题组操作"]').first(); await t.waitFor({ timeout: 150000 }); await t.click({ timeout: 8000 }); await sleep(500) } },
   { id: 'draft-export-menu', mainline: true, go: async (p) => { await p.keyboard.press('Escape'); await p.locator('header.topbar').getByRole('button', { name: '导出', exact: true }).click({ timeout: 8000 }); await sleep(500) } },
   { id: 'draft-more-menu', mainline: true, go: async (p) => { await p.keyboard.press('Escape'); await p.locator('.draft-more-menu-trigger').first().click({ timeout: 8000 }); await sleep(500) } },

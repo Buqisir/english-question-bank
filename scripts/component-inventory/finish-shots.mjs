@@ -306,9 +306,8 @@ try {
       await page.route('**/pagination*', async (route) => {
         try { const res = await route.fetch({ timeout: 120000 }); const json = await res.json(); json.pageBreakSuggestions = [{ itemId: items[1].id, groupId: items[1].groupId, reason: '跨页断篇（第1/2页）' }]; await route.fulfill({ response: res, json }) } catch {}
       })
-      await page.route('**/reorder-suggestion*', (route) => route.fulfill({ json: { suggestion: { order: [items[0].id, ...items.slice(2).map((i) => i.id), items[1].id], move: { kind: 'end', itemId: items[1].id }, brokenGroupId: items[1].groupId }, reused: false } }))
       await page.evaluate(async () => { const d = await (await fetch('/api/draft-papers/current')).json(); await fetch(`/api/draft-papers/${encodeURIComponent(d.draftPaper.id)}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ printForm: 'a4' }) }) })
-      await page.goto(rig.base + '/?view=draft-paper'); await page.locator('.draft-reorder-suggestion').waitFor({ timeout: 120000 }); await settle(page, 1500); await park()
+      await page.goto(rig.base + '/?view=draft-paper'); await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 120000 }); await settle(page, 1500); await park()
       const status = page.locator('.draft-save-status').first()
       const title = page.locator('.topbar-page-title-editable').first()
       rec.titleHit = await page.evaluate(hitArea, '.topbar-page-title-editable')
@@ -336,13 +335,8 @@ try {
       await page.unroute(/\/api\/draft-papers\/[^/]+$/)
     })
     await step('draft-reorder', async () => {
-      // 撤销重排（窄屏没有重排建议条，只在宽屏拍）
-      await page.goto(rig.base + '/?view=draft-paper'); await page.locator('.draft-reorder-suggestion').waitFor({ timeout: 120000 }).catch(() => {}); await settle(page, 1500)
-      if (!(await page.locator('.draft-reorder-suggestion-act').isVisible())) { rec.reorderUndoHit = '这个宽度没有重排建议条'; return }
-      await page.locator('.draft-reorder-suggestion-act').click(); await sleep(1500); await park()
-      const undo = page.locator('.draft-reorder-suggestion-undo').first(); await undo.waitFor({ timeout: 15000 })
-      rec.reorderUndoHit = await page.evaluate(hitArea, '.draft-reorder-suggestion-undo')
-      await shotAround(page, `reorder-undo${suffix}`, [page.locator('.draft-reorder-suggestion').first()], 12)
+      // 重排建议条和它的「撤销」已随 draft-paper-v2 第 1 步退役，这里不再拍。
+      rec.reorderUndoHit = '重排建议条已退役'
     })
     await step('draft-swap-name', async () => {
       // 换篇的读屏名：axe 的「名字含看得见的字」
