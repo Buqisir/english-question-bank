@@ -1013,21 +1013,26 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         {/* 2026-12-02: say plainly that the filters emptied the results, name
             the filter the teacher just picked and offer to drop just that one;
             清除筛选 too when more than one is on. */}
-        {filtersEmptiedResults && zeroLineEntry && (
+        {filtersEmptiedResults && (
+          // 「更早」(yearBefore) has no named entry; then only the generic line + 清除筛选.
           <p className="concierge-empty">
-            {activeFilterEntries.length === 1
-              ? `这次搜到的题里没有「${FILTER_DIM_LABEL[zeroLineEntry.key]}：${zeroLineEntry.text}」的。`
-              : '这次搜到的题里没有同时符合这些筛选的。'}
-            <button
-              type="button"
-              className="concierge-filter-clear-inline"
-              onClick={() => removeFilter(zeroLineEntry.key)}
-            >
-              {activeFilterEntries.length === 1
-                ? '去掉这个筛选'
-                : `去掉「${FILTER_DIM_LABEL[zeroLineEntry.key]}：${zeroLineEntry.text}」`}
-            </button>
-            {activeFilterEntries.length > 1 && (
+            {activeFilterCount > 1
+              ? '这次搜到的题里没有同时符合这些筛选的。'
+              : zeroLineEntry
+                ? `这次搜到的题里没有「${FILTER_DIM_LABEL[zeroLineEntry.key]}：${zeroLineEntry.text}」的。`
+                : '这次搜到的题里没有符合筛选的。'}
+            {zeroLineEntry && (
+              <button
+                type="button"
+                className="concierge-filter-clear-inline"
+                onClick={() => removeFilter(zeroLineEntry.key)}
+              >
+                {activeFilterCount === 1
+                  ? '去掉这个筛选'
+                  : `去掉「${FILTER_DIM_LABEL[zeroLineEntry.key]}：${zeroLineEntry.text}」`}
+              </button>
+            )}
+            {(activeFilterCount > 1 || !zeroLineEntry) && (
               <button type="button" className="concierge-filter-clear-inline" onClick={clearFilters}>
                 清除筛选
               </button>
