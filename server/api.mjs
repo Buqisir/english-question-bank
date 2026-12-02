@@ -81,7 +81,7 @@ import {
   normalizeTopicLabelPayload,
 } from '../shared/topics/topicTaxonomy.mjs'
 
-import { displayPaperRegion } from '../shared/paperRegion.mjs'
+import { displayPaperRegion, isImportNote } from '../shared/paperRegion.mjs'
 
 export { normalizeTopicLabelPayload } from '../shared/topics/topicTaxonomy.mjs'
 
@@ -1486,7 +1486,10 @@ function buildPaperAssetQuestionGroupCard(asset, group, paperSurfaceAnalysis, dr
   const section = paperAssetGroupSection(asset, group)
   const passageTitle = String(groupMeta?.displayTitleOverride || group.title || '篇章题组').trim()
   const paperTitle = String(asset?.paper?.title || 'paper-asset 试卷').trim()
-  const source = String(asset?.paper?.source || '').trim()
+  // Review-published assets copy provenance.source (an import note) into
+  // paper.source; such a note falls back to the paper title on the card.
+  const rawSource = String(asset?.paper?.source || '').trim()
+  const source = isImportNote(rawSource) ? '' : rawSource
   const questionIds = Array.isArray(group?.questionIds) ? group.questionIds.map(String) : []
 
   return {

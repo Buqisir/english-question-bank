@@ -26,7 +26,7 @@ import { buildDefaultFeed } from '../app/src/concierge/defaultFeed.ts'
 import { paperHeadline } from '../app/src/concierge/paperHeadline.ts'
 import { aggregatePaperResults } from '../app/src/concierge/aggregatePaperResults.ts'
 import { rankByKeywords } from '../app/src/concierge/conciergeSearch.ts'
-import { displayPaperRegion } from '../shared/paperRegion.mjs'
+import { displayPaperRegion, isImportNote } from '../shared/paperRegion.mjs'
 
 let passed = 0
 let failed = 0
@@ -291,6 +291,10 @@ console.log('\n-- region: import notes never display --')
   assert('real regions survive unchanged', regions.every((v) => displayPaperRegion(v) === v),
     JSON.stringify(regions.filter((v) => displayPaperRegion(v) !== v)))
   assert('non-strings read as no region', [null, undefined, 3, {}].every((v) => displayPaperRegion(v) === ''))
+  // Paper-asset paper.source gets the same note; only short source labels stay.
+  assert('import notes are flagged as notes', notes.slice(0, 4).every(isImportNote),
+    JSON.stringify(notes.slice(0, 4).filter((v) => !isImportNote(v))))
+  assert('short source labels are not notes', ['AI 导题', '2024 九省联考 / 高考综合改革适应性测试'].every((v) => !isImportNote(v)))
 
   const note = notes[0]
   assert('paperHeadline drops a note region without leftover spaces',

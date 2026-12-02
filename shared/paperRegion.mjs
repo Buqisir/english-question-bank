@@ -20,6 +20,19 @@ const NOTE_MARKERS = /owner|bub-?\d|\.(?:json|pdf|docx?|png|jpe?g|mp3)\b|sha-?25
 // A year or other multi-digit number means a paper description, not a place.
 const MULTI_DIGIT = /\d{2,}/u
 
+// A free-text provenance note (as opposed to a short source label such as
+// 「AI 导题」 or 「2024 九省联考 / 高考综合改革适应性测试」): clause
+// punctuation, owner / batch markers, file names, digests or links.
+const IMPORT_NOTE = /[；;：:]|owner|bub-?\d|\.(?:json|pdf|docx?)\b|sha-?256|https?:/iu
+export const IMPORT_NOTE_MAX_LENGTH = 40
+
+/** True when a stored source label is an import note teachers must not see. */
+export function isImportNote(value) {
+  if (typeof value !== 'string') return false
+  const text = value.trim()
+  return IMPORT_NOTE.test(text) || Array.from(text).length > IMPORT_NOTE_MAX_LENGTH
+}
+
 /** The region to show, or '' when the stored value is not a real region. */
 export function displayPaperRegion(value) {
   if (typeof value !== 'string') return ''
