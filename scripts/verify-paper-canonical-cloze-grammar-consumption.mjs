@@ -2233,9 +2233,13 @@ async function assertTicket35CompletePublication({ rootDir }) {
             starterOccurrences,
             continuationBoxFragments: continuationFragments.filter((fragment) =>
               fragment.querySelector('[data-canonical-answer-region-ref]')).length,
-            continuationTailWithBox: continuationFragments.some((fragment) =>
-              fragment.querySelector('[data-canonical-answer-region-ref]')
-              && fragment.querySelector('[data-draft-continuation-tail]')),
+            // The tail is one unbroken block: it sits in exactly one page fragment,
+            // and that fragment also holds the answer box.
+            continuationTailFragments: continuationFragments.filter((fragment) =>
+              fragment.querySelector('[data-draft-continuation-tail]')).length,
+            continuationTailWithBox: continuationFragments
+              .filter((fragment) => fragment.querySelector('[data-draft-continuation-tail]'))
+              .every((fragment) => fragment.querySelector('[data-canonical-answer-region-ref]')),
             figureCaptions: [...document.querySelectorAll('figcaption')].map((node) => node.textContent?.trim()),
             publicProvenanceAttributes: [...document.querySelectorAll(
               '[data-canonical-media-sha256], [data-canonical-source-artifact-id]',
@@ -2283,6 +2287,8 @@ async function assertTicket35CompletePublication({ rootDir }) {
           `v3 complete ${edition} Print renders each Continuation starter exactly once inside its response box: ${JSON.stringify(observation)}`,
         )
         assert.equal(observation.continuationBoxFragments, 1, `v3 complete ${edition} Print keeps the Continuation answer box on one page`)
+        assert.equal(observation.continuationTailFragments, 1,
+          `v3 complete ${edition} Print keeps the Continuation material's last block in one page fragment`)
         assert.equal(observation.continuationTailWithBox, true,
           `v3 complete ${edition} Print keeps the Continuation material's last block on the answer box's page`)
         assert.deepEqual(observation.figureCaptions, [], `v3 complete ${edition} Print hides internal figure provenance captions`)
