@@ -97,6 +97,8 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
   const listeningPair = errorCopy(new ApiError(400, '大字完整版需要同一源卷完整的两个听力题组', 'LISTENING_PAIR_SAME_SOURCE'))
   assert('400 listening-pair rule is shown as-is', listeningPair.text === '大字完整版需要同一源卷完整的两个听力题组', listeningPair.text)
   assert('trailing Chinese full stop is dropped (Notice / describeError add their own)', errorText(new ApiError(400, '起始题号必须是正整数。')) === '起始题号必须是正整数')
+  // 410（入口退役）带中文原因：照登原因，不说成「已经不在了」。
+  assert('410 with a Chinese reason shows the reason', errorText(new ApiError(410, '配套解析导出已退役，请选择四款 PDF 产品；历史文件保持原样')) === '配套解析导出已退役，请选择四款 PDF 产品；历史文件保持原样')
   const englishReject = errorCopy(new ApiError(400, 'groupId is required'))
   assert('400 English reason -> generic Chinese rejection', englishReject.kind === 'rejected' && noRawEnglish(englishReject.text) && !englishReject.retryable, JSON.stringify(englishReject))
   const mixed = errorCopy(new ApiError(400, '精排 PDF 不可用: renderer missing at /opt/x'))
@@ -145,6 +147,15 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
   assert('no copy contains raw English, a bare status code or 「·」',
     samples.every((c) => noRawEnglish(c.text) && noBareStatus(c.text) && !c.text.includes('·')), samples.map((c) => c.text).join(' / '))
   assert('isChineseReason rejects English and accepts short Chinese', !isChineseReason('Question group not found') && isChineseReason('存在空选项'))
+  // 真实的中文原因里夹着编号（题族、卷号、题组号）也照登，不能被当成英文藏掉。
+  for (const real of [
+    'Canonical 题族（application-writing）暂不支持卷面预览。',
+    '没找到这份卷面（paper-does-not-exist），可能已被移除。回到找题页重新打开吧。',
+    '无法定位题组 group-2026-i-reading-a 的 PDF 分页锚点',
+    '定页版需要按原顺序排列的同源完整试卷；部分题组或混编练习请使用普通 PDF 导出',
+  ]) {
+    assert(`real Chinese reason with an embedded id is kept: ${real}`, isChineseReason(real) && errorText(new Error(real)) === real.replace(/。$/, ''))
+  }
 
   // apiErrorFromResponse 读三种正文：{error, code}、词汇的 {error: 码, message}、非 JSON 的代理页。
   const withCode = await apiErrorFromResponse(new Response(JSON.stringify({ error: 'Publication not found', code: 'PUBLICATION_NOT_FOUND' }), { status: 404 }))

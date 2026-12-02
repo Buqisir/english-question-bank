@@ -70,11 +70,14 @@ function asApiError(error: unknown): ApiErrorLike | null {
   }
 }
 
-/** 这句话是写给老师看的中文吗：有汉字，而且没有成串的英文（路径、堆栈、英文句子）。 */
+/**
+ * 这句话是写给老师看的中文吗：有汉字，而且没有成句的英文（两个以上用空格隔开的英文词）。
+ * 句子里夹一个编号（application-writing、group-2026-i-reading-a）或 PDF 这类词不算英文句子。
+ */
 export function isChineseReason(text: string): boolean {
   const trimmed = text.trim()
   if (!trimmed || !/[一-鿿]/.test(trimmed)) return false
-  return !/[A-Za-z_]{3,}[\s_:./-]+[A-Za-z_]{3,}/.test(trimmed)
+  return !/[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(trimmed)
 }
 
 function reasonText(text: string): string {
@@ -104,7 +107,7 @@ export function errorCopy(error: unknown, options?: ErrorCopyOptions): ErrorCopy
   if (api) {
     const { status, code, serverMessage } = api
     if (status === 0) return temporary
-    if ((code && NOT_FOUND_CODES.has(code)) || isNotFoundMessage(serverMessage) || status === 404 || status === 410) return notFound(options)
+    if ((code && NOT_FOUND_CODES.has(code)) || isNotFoundMessage(serverMessage) || status === 404) return notFound(options)
     if (status === 401) return { kind: 'permission', text: '登录已过期，重新登录后再试', retryable: false }
     if (status === 403 || PERMISSION_TOKENS.has(serverMessage)) {
       return { kind: 'permission', text: isChineseReason(serverMessage) ? reasonText(serverMessage) : '这个账号没有权限做这件事', retryable: false }
