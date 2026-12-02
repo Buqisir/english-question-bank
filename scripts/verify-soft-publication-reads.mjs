@@ -256,6 +256,20 @@ try {
     for (const id of listeningIds) assert.ok(student.paginatedHtml.includes(`data-canonical-group-id="${id}"`), id)
     for (const itemId of added) await check(owner, `/api/draft-papers/${draft}/items/${itemId}`, 200, { method: 'DELETE' })
   }
+  {
+    // draft-paper-v2 step 1: 答案 renders once for a draft whose groups carry reviewed source answers.
+    const mixedItem = mixed.items.find(item => item.groupId === publicPaper.groupIds[0])
+    await check(owner, `/api/draft-papers/${draft}/items/${mixedItem.id}`, 200, { method: 'DELETE' })
+    const answers = JSON.parse(await check(owner, `/api/draft-papers/${draft}/pagination?product=answerOnly`, 200))
+    assert.ok(answers.pageCount >= 1)
+    const response = await fetch(`http://127.0.0.1:${port}/api/draft-papers/${draft}/print-pdf`, { method: 'POST',
+      headers: { ...owner, 'content-type': 'application/json' }, body: JSON.stringify({ product: 'answerOnly' }) })
+    const bytes = Buffer.from(await response.arrayBuffer())
+    assert.equal(response.status, 200, bytes.toString().slice(0, 250))
+    assert.equal(bytes.subarray(0, 5).toString(), '%PDF-')
+    assert.equal(Number(response.headers.get('x-paper-page-count')), answers.pageCount)
+    await check(owner, '/api/draft-papers/current/items', 201, { body: { groupId: publicPaper.groupIds[0] } })
+  }
   const artifactRow = users.prepare('SELECT * FROM my_space_artifacts WHERE id = ?')
   const savedRow = artifactRow.get(saved.artifact.id)
   assert.deepEqual(JSON.parse(savedRow.source_publications_json), [source, publicationRef(publicPaper.paperId)])
