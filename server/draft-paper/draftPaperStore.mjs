@@ -927,7 +927,8 @@ export function createDraftPaperStore({
         }
       }
     }
-    const { blocks, grammarFillChrome } = prepareDraftPrintData(exportItems, canonicalConsumption, input.blocks, input.versionType)
+    const { blocks, grammarFillChrome } = prepareDraftPrintData(exportItems, canonicalConsumption, input.blocks, input.versionType,
+      { sourcePageBreakHints: exportOptions.sourcePageBreakHints === true })
     return buildPrintHtml({
       title: input.title,
       versionType: input.versionType,
@@ -948,7 +949,12 @@ export function createDraftPaperStore({
     })
   }
 
-  function prepareDraftPrintData(exportItems, canonicalConsumption, fallbackBlocks, versionType) {
+  // The source page-break hint is a fixed import template rule (packageBuilder
+  // inserts it before application writing), not the original paper's layout.
+  // Only the standard-paper path (renderPaperProduct) asks for it; teacher
+  // drafts break only where the teacher set 前置分页.
+  function prepareDraftPrintData(exportItems, canonicalConsumption, fallbackBlocks, versionType,
+    { sourcePageBreakHints = false } = {}) {
     const grammarFillChrome = loadCanonicalGrammarFillPrintChrome({
       exportItems,
       canonicalConsumption,
@@ -956,7 +962,7 @@ export function createDraftPaperStore({
       versionType,
     })
     const canonicalPageBreakAfterGroupIds =
-      Array.isArray(canonicalConsumption?.visibleStructure)
+      sourcePageBreakHints && Array.isArray(canonicalConsumption?.visibleStructure)
         ? loadCanonicalPageBreakAfterGroupIds(
             exportItems,
             canonicalConsumption,
@@ -1787,7 +1793,7 @@ export function createDraftPaperStore({
         rendered = await renderPaginatedPaper(buildAnswerOnlyProductHtml(draftPaper, prepared))
       } else {
         const html = buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
-          includeListening: edition === 'largeComplete', canonicalConsumption, exportItems })
+          includeListening: edition === 'largeComplete', canonicalConsumption, exportItems, sourcePageBreakHints: true })
         const groupIds = selected.map(item => item.groupId)
         let explicit = null
         if (ownsCompletePaperOpening(canonicalConsumption, groupIds)) {
