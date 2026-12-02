@@ -225,7 +225,9 @@ function validScAnalysis(input = scFixtureInput()) {
     groups: {
       [group.groupId]: {
         overview: '跑步新手常见错误及建议。',
-        discourseStructure: { summary: '介绍五个跑步误区。', units: [] },
+        discourseStructure: { summary: '介绍五个跑步误区。', units: [
+          { unitId: 'unit-i2-seven-u1', paragraphIds: ['para-i2-seven-p1', 'para-i2-seven-p2'], summary: '提醒新手注意几件事。', function: '用开头引出全文要讲的误区' },
+        ] },
         ...buildObjectiveTeachingFixture(group),
         // 七选五讲法：两个多余选项 C、F。
         extraOptions: {

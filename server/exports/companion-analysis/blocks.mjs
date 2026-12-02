@@ -2,7 +2,7 @@ import { unofficialListeningLabel } from '../../answer-renderer.mjs'
 import { partitionAnalysisText } from '../../../shared/analysis/analysisTextRanges.mjs'
 import { questionMarkRuns, splitClueTail } from '../../../shared/analysis/questionMarks.mjs'
 import { questionData } from './paper.mjs'
-import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageHtml } from './text.mjs'
+import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageHtml, withoutClosingPunctuation } from './text.mjs'
 
 export function renderOverview(text) {
   const overview = nonEmptyString(text)
@@ -12,6 +12,30 @@ export function renderOverview(text) {
 
 export function renderHeadingLead(heading, firstBlock = '', ...rest) {
   return `<div class="heading-lead">${heading}${firstBlock}</div>${rest.join('')}`
+}
+
+// 篇章结构 for reading and seven choices: the analysis's summary, then one row
+// per paragraph (or per part of a seven-choices passage): its place on the
+// paper in bold, what it says, and 作用 when the analysis gives one. Each family
+// works out the places, as text (place) or as marked-up HTML (placeHtml); a
+// summary that repeats 篇章大意 is not printed twice.
+export function renderDiscourseStructure(discourse, rows, overview) {
+  let summary = nonEmptyString(discourse?.summary)
+  const firstSentence = summary.match(/^.+?(?:[。！？!?]|\.(?=\s))/u)?.[0]
+  const overviewText = withoutClosingPunctuation(overview)
+  if (withoutClosingPunctuation(summary) === overviewText) summary = ''
+  else if (firstSentence && withoutClosingPunctuation(firstSentence) === overviewText) {
+    summary = summary.slice(firstSentence.length).trimStart()
+  }
+  const shown = array(rows).filter((item) =>
+    nonEmptyString(item?.summary) || nonEmptyString(item?.function))
+  if (!summary && shown.length === 0) return ''
+  const lines = shown.map((item) => {
+    const place = item.placeHtml ?? (item.place ? escapeHtml(item.place) : '')
+    return `<p>${place ? `<b>${place}</b> ` : ''}${escapeHtml(item.function ? withoutClosingPunctuation(item.summary) : item.summary)}${item.function ? `${item.summary ? '；' : ''}作用：${escapeHtml(item.function)}` : ''}</p>`
+  })
+  if (summary) lines.unshift(`<p>${escapeHtml(summary)}</p>`)
+  return `<section class="reading-discourse">${renderHeadingLead('<h4>篇章结构</h4>', ...lines)}</section>`
 }
 
 // Marks on the printed passage and on its translation. Which question number

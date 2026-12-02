@@ -191,7 +191,8 @@ Do NOT write these; the server fills them from your new fields so older consumer
             "unitId": "unit-...",
             "heading": "Optional heading text",
             "paragraphIds": ["para-..."],
-            "summary": "Chinese summary of this unit"
+            "summary": "Chinese summary of this unit",
+            "function": "Chinese: what this unit does in the passage"
           }
         ]
       }
@@ -218,7 +219,7 @@ Include:
 - `fullTranslationZh`
 - `selectedLongSentences`
 - `discourseStructure.summary`
-- `discourseStructure.units[]`
+- `discourseStructure.units[]`, each with `paragraphIds`, `summary` and `function`
 - `extraOptions` — the two spare options, keyed by option label (see 讲法):
 
 ```json
@@ -242,6 +243,20 @@ Include:
 and future similarity consumers. Aim for 50–80 Chinese characters without
 padding. Do not discuss individual gaps or cohesion mechanics here; keep those
 in the separate discourse fields.
+
+`discourseStructure` is printed in the teacher PDF as 篇章结构: the summary,
+then one line per unit, 「<where it sits> <summary>；作用：<function>」. The
+export works out where the unit sits on the paper, so never write 「第几段」 in
+these fields. Every `paragraphIds` value must be an existing paragraph ID of
+this group; cover the passage in source order, and keep a subhead with the
+paragraph it heads. `summary` says what the unit is about. `function` says what
+the unit does in the passage, in plain Chinese, one short clause (at most 30
+characters): how it connects to the unit before or after and what it
+contributes, for example 「用提问引出话题」「承接上一部分，举出第二个好处」
+「转折，指出前面做法的不足」「收束全文，呼应开头」. Do not repeat the summary,
+and do not give a bare type label (「总起段」「过渡」「举例」「总结」) or a facet
+key; name what this unit actually does. The same empty phrases banned in 讲法
+are banned here (「起到……的作用」「使文章更完整」「衔接自然」).
 
 `fullTranslationZh` is student-visible. Translate the whole passage in source
 order and complete all five gaps with the authoritative answer sentences.

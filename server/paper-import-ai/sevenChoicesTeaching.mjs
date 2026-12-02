@@ -237,6 +237,36 @@ export function assertSevenChoicesTeachingLines(analysis, group, { required = fa
   if (required || extras !== undefined) assertExtras({ extras, facts, quoteCheck })
 }
 
+// 篇章结构（Owner 2026-12-02）：每一部分带 function（这一部分在文中干什么），导出印成「；作用：…」。
+// 新生成的必须带（required）；已存的旧解析没有 function，照旧通过，不重新校验。
+// 只要有一部分写了 function，就按新规矩查整个 discourseStructure。
+const DISCOURSE_FUNCTION_LIMIT = 30
+const DISCOURSE_LABEL_ONLY = /^(?:总起|总述|总分|引言|引入|过渡|承上启下|分论点|举例|例证|论证|总结|结尾|小标题|主体)(?:段|句|部分|结构)?$/u
+
+export function assertSevenChoicesDiscourse(analysis, group, { required = false } = {}) {
+  const discourse = analysis?.groups?.[group.groupId]?.discourseStructure
+  const units = list(discourse?.units)
+  const present = units.some((unit) => unit?.function !== undefined)
+  if (!required && !present) return
+  const where = 'discourseStructure'
+  if (!discourse || typeof discourse !== 'object') throw new Error(`${where}: 缺少篇章结构。`)
+  if (!text(discourse.summary)) throw new Error(`${where}.summary: 空的。`)
+  if (units.length === 0) throw new Error(`${where}.units: 至少需要一部分。`)
+  const paragraphIds = new Set(groupFacts(group).paragraphs.map((paragraph) => paragraph.paragraphId))
+  for (const [index, unit] of units.entries()) {
+    const at = `${where}.units[${index}]`
+    const ids = list(unit?.paragraphIds)
+    if (ids.length === 0) throw new Error(`${at}.paragraphIds: 至少需要一段。`)
+    for (const id of ids) if (!paragraphIds.has(id)) throw new Error(`${at}.paragraphIds: 「${id}」不是本篇的段落。`)
+    if (!text(unit?.summary)) throw new Error(`${at}.summary: 空的。`)
+    const fn = text(unit?.function)
+    assertProse(fn, DISCOURSE_FUNCTION_LIMIT, `${at}.function`, {})
+    if (DISCOURSE_LABEL_ONLY.test(fn) || /seven-choices\./u.test(fn)) {
+      throw new Error(`${at}.function: 「${fn}」只是类型名，写这一部分在文中干什么（如「承接上一部分，举出第二个好处」）。`)
+    }
+  }
+}
+
 // 新字段齐全时补上旧字段：fitSummary 用讲解；keyDistractors 用错项和瞄准这一空的多余选项。
 export function deriveSevenChoicesLegacyFields(analysis, group) {
   const facts = groupFacts(group)

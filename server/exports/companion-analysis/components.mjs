@@ -22,7 +22,7 @@ export const analysisComponents = [
       'group-heading', 'group-title', 'group-key', 'group-key-answers', 'group-key-answers--letters'] },
   { name: 'Label', role: '接排标签：正文字号的松烟绿粗体，写在块的第一行行首',
     classes: ['micro-heading', 'inline-label', 'heading-lead'] },
-  { name: 'PassageBlock', role: '篇章级的块：篇章大意、篇章结构、完形主线、全文译文；不重印原文（卷面上有）',
+  { name: 'PassageBlock', role: '篇章级的块：篇章大意、篇章结构（阅读、七选五）、完形主线、全文译文；不重印原文（卷面上有）',
     classes: ['overview', 'reading-discourse', 'cloze-main-line', 'full-translation'] },
   { name: 'Mark', role: '译文和语法填空原句行里的标注：译文里前置题号 [41] 标作答位置，填入的答案粗体（语法填空原句行不标题号、不挂上标）；阅读、听力的答案是选项字母，依据就是作答位置，依据淡绿底前加 [21]；别的线索淡绿底加题号上标（不加括号）',
     classes: ['source-relationship', 'translation-annotation', 'listening-evidence', 'source-underline', 'answer-fill',

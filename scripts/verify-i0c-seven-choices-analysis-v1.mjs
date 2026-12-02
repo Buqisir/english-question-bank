@@ -2,6 +2,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { assertSevenChoicesDiscourse } from '../server/paper-import-ai/sevenChoicesTeaching.mjs'
+
 const ROOT = process.cwd()
 const PAPER_ID = 'paper-2024-jslk-english'
 const GROUP_ID = 'group-2024-jslk-seven-choices'
@@ -141,6 +143,10 @@ function selfCheck() {
   assert(prompt.includes('Do not return until every literal search succeeds'), 'prompt fails closed on non-exact signals')
   assert(!prompt.includes('topic-word-echo'), 'prompt excludes stale topic-word-echo key')
   assert(!prompt.includes('pronoun-reference'), 'prompt excludes stale pronoun-reference key')
+  assert(prompt.includes('"function": "Chinese: what this unit does in the passage"'), 'prompt schema gives each discourse unit a function')
+  assert(prompt.includes('each with `paragraphIds`, `summary` and `function`'), 'prompt include list requires unit function')
+  assert(normalizedPrompt.includes('one short clause (at most 30 characters)'), 'prompt bounds unit function length')
+  assert(normalizedPrompt.includes('do not give a bare type label'), 'prompt forbids bare type labels in unit function')
 
   const input = readFileSync(resolve(ROOT, 'docs/cuts/I0-seven-choices-analysis-prompt/external-ai-input-seven-choices.md'), 'utf8')
   assert(input.includes('mechanismSignals'), 'external input includes mechanismSignals instruction')
@@ -195,6 +201,10 @@ function validateAnalysis(analysisPath) {
     for (const paragraphId of unit.paragraphIds || []) {
       assert(paragraphById.has(paragraphId), `group unit paragraphId exists: ${paragraphId}`)
     }
+  }
+  // 作用 (Owner 2026-12-02): an analysis that gives one unit a function gives every unit one.
+  if (units.some((unit) => hasOwn(unit, 'function'))) {
+    for (const unit of units) assert(optionalString(unit.function), `group unit ${unit.unitId} has function`)
   }
 
   const actualQuestionIds = Object.keys(analysis.questions || {}).sort()
@@ -310,10 +320,41 @@ function validateAnalysis(analysisPath) {
   }
 }
 
+// Discourse 作用 is required of new analyses and checked whenever present;
+// stored analyses without it are not re-validated.
+function discourseFunctionCheck() {
+  const group = { groupId: 'g', paragraphs: [{ id: 'p1', text: 'One.' }, { id: 'p2', text: 'Two.' }] }
+  const analysis = (units) => ({ groups: { g: { discourseStructure: { summary: '先总说，再分点。', units } } } })
+  const throws = (fn, pattern, message) => {
+    try { fn() } catch (error) { assert(pattern.test(error.message), `${message} (got: ${error.message})`); return }
+    assert(false, `${message} (did not throw)`)
+  }
+  const legacy = analysis([{ unitId: 'u1', paragraphIds: ['p1'], summary: '引出话题。' }])
+  assertSevenChoicesDiscourse(legacy, group)
+  throws(() => assertSevenChoicesDiscourse(legacy, group, { required: true }), /function: 空的/u, 'new analyses need a unit function')
+  assertSevenChoicesDiscourse(analysis([
+    { unitId: 'u1', paragraphIds: ['p1'], summary: '引出话题。', function: '用提问引出话题' },
+    { unitId: 'u2', paragraphIds: ['p2'], summary: '给出办法。', function: '承接上一部分，举出第二个好处' },
+  ]), group, { required: true })
+  throws(() => assertSevenChoicesDiscourse(analysis([
+    { unitId: 'u1', paragraphIds: ['p1'], summary: '引出话题。', function: '用提问引出话题' },
+    { unitId: 'u2', paragraphIds: ['p2'], summary: '给出办法。' },
+  ]), group), /units\[1\]\.function: 空的/u, 'once one unit has a function, every unit needs one')
+  throws(() => assertSevenChoicesDiscourse(analysis([{ unitId: 'u1', paragraphIds: ['p9'], summary: '引出话题。', function: '用提问引出话题' }]), group),
+    /不是本篇的段落/u, 'unit paragraphIds must exist in the passage')
+  throws(() => assertSevenChoicesDiscourse(analysis([{ unitId: 'u1', paragraphIds: ['p1'], summary: '引出话题。', function: '过渡段' }]), group),
+    /只是类型名/u, 'a bare type label is not a function')
+  throws(() => assertSevenChoicesDiscourse(analysis([{ unitId: 'u1', paragraphIds: ['p1'], summary: '引出话题。', function: '第 2 段承上启下' }]), group),
+    /不写「第 2 段」/u, 'a function does not count paragraphs')
+  throws(() => assertSevenChoicesDiscourse(analysis([{ unitId: 'u1', paragraphIds: ['p1'], summary: '引出话题。', function: '起到总领全文的作用' }]), group),
+    /空话/u, 'empty phrases are refused')
+}
+
 const args = process.argv.slice(2)
 const selfCheckOnly = args.includes('--self-check')
 const analysisPath = args.find((arg) => !arg.startsWith('--')) || DEFAULT_ANALYSIS_PATH
 
+discourseFunctionCheck()
 if (selfCheckOnly) {
   selfCheck()
 } else {

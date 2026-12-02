@@ -256,6 +256,68 @@ const [sevenQuestionId, nextSevenQuestionId] = source.paperAsset.content.groups[
   })
   assert.match(renderExtra('说明。'), /说明。也可能误填第 39 空。/u)
   assert.match(renderExtra('也可能误填第39题。'), /也可能误填第39题。<\/p>/u)
+
+  // 篇章结构 for seven choices (Owner 2026-12-02): the reading block, placed
+  // before the translation, one row per unit named by where it sits on the
+  // paper. Subheads are not paragraphs; a subhead that is a blank prints
+  // restored, marked as the translation marks a filled answer. 作用 follows
+  // the summary when the analysis gives one.
+  const { sevenDiscourseRows } = await import('../server/exports/companion-analysis/sevenChoices.mjs')
+  const headed = { passage: { paragraphs: [
+    { paragraphId: 't', text: 'Unexpected Benefits of Volunteering' },
+    { paragraphId: 'i', text: 'Are you looking for a way to bring your family together? Volunteering may be the answer for you.' },
+    { paragraphId: 'h1', text: '●You’ll feel like you have more time.' },
+    { paragraphId: 'b1', text: 'People often feel they are too busy to volunteer. __37__ Helping others can make you feel less pressed.' },
+    { paragraphId: 'h2', text: '●  __39__  4' },
+    { paragraphId: 'b2', text: 'Volunteering during teenage years has been linked to a lower chance of risky behaviour later.' },
+    { paragraphId: 'b3', text: 'and it carries on into adult life, where the habit of giving stays with people for years.' },
+    { paragraphId: 'b4', text: 'Families who volunteer together say they talk more at home and plan more things together.' },
+  ] }, questionIds: ['q37', 'q39'], optionBank: [{ label: 'C', text: 'Volunteering has a lifelong effect on teenagers.' }] }
+  const headedAsset = {
+    content: { questions: { q37: { questionNo: 37 }, q39: { questionNo: 39 } } },
+    answerKey: { answers: { q37: { answer: 'G' }, q39: { answer: 'C' } } },
+  }
+  const unit = (...paragraphIds) => ({ paragraphIds, summary: '讲一件事。' })
+  const restored = '<b class="blank-no">[39]</b><span class="answer-fill" lang="en">Volunteering has a lifelong effect on teenagers.</span>'
+  assert.deepEqual(sevenDiscourseRows({ units: [unit('t', 'i'), unit('h1', 'b1'), unit('h2', 'b2', 'b3'), unit('b4'), unit('h2')] }, headed, headedAsset)
+    .map(row => row.placeHtml), ['开头', 'You’ll feel like you have more time.', `${restored} 第 1 段`, `${restored} 第 2 段`, restored],
+  'subheads, blank subheads and a page-break half are not counted as paragraphs; a blank subhead prints restored')
+  assert.equal(sevenDiscourseRows({ units: [unit('h2')] }, headed)[0].placeHtml, '小标题（第 39 空）',
+    'a blank subhead whose answer is not on the paper is named by its blank')
+  assert.equal(sevenDiscourseRows({ units: [unit('h1')] }, { passage: { paragraphs: [
+    { paragraphId: 'h0', text: '●Tom & Jerry' }, { paragraphId: 'b0', text: headed.passage.paragraphs[3].text },
+    { paragraphId: 'h1', text: '●<Plan> ahead' }, { paragraphId: 'b1', text: headed.passage.paragraphs[5].text },
+  ] } })[0].placeHtml, '&lt;Plan&gt; ahead', 'subhead text is escaped')
+  const plain = { passage: { paragraphs: [
+    { paragraphId: 't', text: 'An Unsung Hero' },
+    ...[1, 2, 3, 4].map(n => ({ paragraphId: `p${n}`, text: `Paragraph ${n} of the story goes on for a while. __${35 + n}__ Then it ends.` })),
+  ] } }
+  assert.deepEqual(sevenDiscourseRows({ units: [unit('t', 'p1'), unit('p2', 'p3', 'p4')] }, plain).map(row => row.placeHtml),
+    ['第 1 段', '第 2—4 段'], 'the title is not a paragraph')
+  assert.deepEqual(sevenDiscourseRows({ units: [unit('p1', 'p9')] }, plain), [],
+    'units written against another split of the passage print no rows')
+  const renderDiscourse = (groupAnalysis) => renderSevenChoicesGroup({
+    group, paperAsset: source.paperAsset, answers: [], openingHeadings: '',
+    analysis: { questions: {}, groups: { [sevenGroupId]: groupAnalysis } },
+  })
+  const firstParagraph = group.passage.paragraphs[0].paragraphId
+  const withDiscourse = renderDiscourse({
+    overview: '文章介绍志愿服务的好处。', fullTranslationZh: '译文。',
+    discourseStructure: { summary: '文章介绍志愿服务的好处。先总说，再分点。', units: [
+      { unitId: 'u1', heading: 'not printed', paragraphIds: [firstParagraph], summary: '引出话题。' },
+      { unitId: 'u2', paragraphIds: [firstParagraph], summary: '列出第一个好处。', function: '承接引言，给出第一条理由' },
+    ] },
+  })
+  const discourseBlock = withDiscourse.match(/<section class="reading-discourse">.*?<\/section>/su)?.[0] ?? ''
+  assert.equal(discourseBlock, '<section class="reading-discourse"><div class="heading-lead"><h4>篇章结构</h4><p>先总说，再分点。</p></div>'
+    + `<p><b>${sevenDiscourseRows({ units: [{ paragraphIds: [firstParagraph] }] }, group, source.paperAsset)[0].placeHtml}</b> 引出话题。</p>`
+    + `<p><b>${sevenDiscourseRows({ units: [{ paragraphIds: [firstParagraph] }] }, group, source.paperAsset)[0].placeHtml}</b> 列出第一个好处；作用：承接引言，给出第一条理由</p></section>`,
+  'the summary drops the sentence that repeats 篇章大意; the unit heading is not printed; 作用 prints as in reading')
+  assert.ok(withDiscourse.indexOf('reading-discourse') < withDiscourse.indexOf('full-translation'), '篇章结构 comes before the translation')
+  assert.doesNotMatch(renderDiscourse({ overview: '文章介绍志愿服务的好处。', fullTranslationZh: '译文。' }), /reading-discourse|篇章结构/u,
+    'a group without discourse data prints no heading')
+  assert.doesNotMatch(renderDiscourse({ overview: '只有大意。', discourseStructure: { summary: '只有大意。', units: [] } }), /篇章结构/u,
+    'a summary that only repeats 篇章大意 prints nothing')
 }
 const listeningGroupId = 'listening-fixture'
 const listeningQuestionId = 'question:listening:1'

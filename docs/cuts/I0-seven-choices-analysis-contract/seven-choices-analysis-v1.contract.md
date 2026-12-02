@@ -53,7 +53,8 @@ Each target group may include a light group overview.
         "unitId": "unit-...",
         "heading": "Optional heading text",
         "paragraphIds": ["para-..."],
-        "summary": "Chinese summary of this unit"
+        "summary": "Chinese summary of this unit",
+        "function": "Chinese: what this unit does in the passage"
       }
     ]
   }
@@ -61,6 +62,10 @@ Each target group may include a light group overview.
 ```
 
 `unitId` is analysis-local and must not replace paper-asset `paragraphId`.
+`function` (Owner 2026-12-02) is one short Chinese clause on what the unit does
+in the passage; the teacher PDF prints it as 「作用」. New analyses must carry it
+(`validateSevenChoicesShape` with `requireDiscourseFunction`); stored analyses
+written before it stay valid and print without 作用.
 Any paragraph evidence must still use existing paper-asset paragraph IDs.
 
 ## Question / Blank Analysis

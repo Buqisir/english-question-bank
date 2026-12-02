@@ -9,7 +9,7 @@ import {
   readTeachingAnalysisPrompt,
   rewriteApiPrompt,
 } from './analyzerProviderShell.mjs'
-import { assertSevenChoicesTeachingLines, deriveSevenChoicesLegacyFields } from './sevenChoicesTeaching.mjs'
+import { assertSevenChoicesDiscourse, assertSevenChoicesTeachingLines, deriveSevenChoicesLegacyFields } from './sevenChoicesTeaching.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '../..')
@@ -129,6 +129,7 @@ export function validateSevenChoicesShape(analysis, {
   requireSelectedLongSentences = false,
   requireTeachingContent = false,
   requireTeachingLines = false,
+  requireDiscourseFunction = false,
 }) {
   if (!analysis || typeof analysis !== 'object' || Array.isArray(analysis)) throw new Error('AI 未返回 JSON 对象。')
   if (analysis.schemaVersion !== 'seven-choices-analysis-v1') throw new Error('AI JSON schemaVersion 不正确。')
@@ -159,6 +160,7 @@ export function validateSevenChoicesShape(analysis, {
 
   const expectedQuestionIds = group.questions.map((q) => q.id).sort()
   assertSevenChoicesTeachingLines(analysis, group, { required: requireTeachingLines })
+  assertSevenChoicesDiscourse(analysis, group, { required: requireDiscourseFunction })
   const actualQuestionIds = Object.keys(analysis.questions).sort()
   if (JSON.stringify(actualQuestionIds) !== JSON.stringify(expectedQuestionIds)) {
     throw new Error(`AI JSON questionIds 不匹配：expected ${expectedQuestionIds.join(', ')}, got ${actualQuestionIds.join(', ')}`)
@@ -265,6 +267,7 @@ export const analyzeSevenChoicesImportCandidate = createAnalyzerProviderShell({
       requireSelectedLongSentences: true,
       requireTeachingContent: true,
       requireTeachingLines: true,
+      requireDiscourseFunction: true,
     })
   },
   isRetryable: isRetryableSevenChoicesError,

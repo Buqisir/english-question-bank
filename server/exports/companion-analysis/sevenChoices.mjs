@@ -1,4 +1,4 @@
-import { renderFullTranslation, renderGroupHeading, renderHeadingLead, renderOverview, renderQuestionHeader, renderQuestionLead, renderSelectedLongSentences } from './blocks.mjs'
+import { renderDiscourseStructure, renderFullTranslation, renderGroupHeading, renderHeadingLead, renderOverview, renderQuestionHeader, renderQuestionLead, renderSelectedLongSentences } from './blocks.mjs'
 import { answerData, questionData } from './paper.mjs'
 import { array, escapeHtml, nonEmptyString } from './text.mjs'
 import { contextChainRows, hasSevenChoicesTeachingLines } from '../../paper-import-ai/sevenChoicesTeaching.mjs'
@@ -84,6 +84,116 @@ function renderUnaimedExtras(extraOptions, optionByLabel) {
   }).join('')}</section>`
 }
 
+// Where a part of a seven-choices passage sits, counted the way a teacher
+// counts on the exam paper. The title and the subheads are not paragraphs. A
+// subhead is a line the paper marks as one or a short 「●」 line; when the
+// passage has at least two, also a short one-sentence line before a longer
+// paragraph, or a line that is only a blank (__39__). A passage with subheads
+// names each part by its subhead, adding
+// 「第 k 段」 when the part has several paragraphs; the paragraphs before the
+// first subhead are 「开头」. A paragraph cut at a page break (its second half
+// starts in lower case) counts once. passagePlace reads some of these subheads
+// as paragraphs and names others 「•38」, so seven choices counts here.
+// A subhead that is itself a blank is printed restored, the way the full
+// translation marks a filled answer (Owner 2026-12-02): the teacher is reading
+// the answers here, not doing the task. Places come back as HTML.
+const SENTENCE_BREAK = /(?<=[.!?。！？]["”’)]?)\s+(?=\S)/u
+const BULLET = /^[●•\u00b7]\s*/u
+
+function sevenPassageParts(group, restore) {
+  const paragraphs = array(group?.passage?.paragraphs)
+  const texts = paragraphs.map((paragraph) => nonEmptyString(paragraph?.text))
+  const blankOnly = (index) => !/\p{L}/u.test(texts[index])
+  const shortLine = (index) => texts[index].length < 80 && !SENTENCE_BREAK.test(texts[index].replace(BULLET, ''))
+  const kinds = paragraphs.map((paragraph, index) => {
+    if (paragraph?.role === 'title' || paragraph?.role === 'subtitle') return paragraph.role
+    if (index === 0) {
+      return shortLine(index) && !blankOnly(index) && !/[.!?。！？]["”’)]?$/u.test(texts[index]) ? 'title' : 'body'
+    }
+    if (BULLET.test(texts[index]) && texts[index].length < 80) return 'subtitle'
+    const next = texts[index + 1]
+    if (next === undefined) return 'body'
+    return blankOnly(index) || (shortLine(index) && next.length > texts[index].length) ? 'maybe' : 'body'
+  })
+  const heads = kinds.filter((kind) => kind === 'subtitle' || kind === 'maybe').length
+  const headLabel = (index) => {
+    const line = texts[index].replace(BULLET, '').trim()
+    const blank = blankOnly(index) && line.match(/\d+/u)?.[0]
+    if (!blank) return escapeHtml(line)
+    const restored = restore(Number(blank))
+    return restored
+      ? `<b class="blank-no">[${escapeHtml(blank)}]</b><span class="answer-fill" lang="en">${escapeHtml(restored)}</span>`
+      : escapeHtml(`小标题（第 ${blank} 空）`)
+  }
+  const sections = []
+  const sectionOf = new Map()
+  for (const [index, paragraph] of paragraphs.entries()) {
+    const kind = kinds[index] === 'maybe' ? (heads >= 2 ? 'subtitle' : 'body') : kinds[index]
+    const id = paragraph?.paragraphId
+    if (kind === 'title') {
+      sectionOf.set(id, { title: true })
+      continue
+    }
+    if (kind === 'subtitle') {
+      sections.push({ heading: headLabel(index), count: 0, headed: true })
+      sectionOf.set(id, { section: sections.at(-1), head: true })
+      continue
+    }
+    if (sections.length === 0) sections.push({ heading: '', count: 0 })
+    const section = sections.at(-1)
+    if (section.count === 0 || !/^[“"‘']?[a-z]/u.test(texts[index])) section.count += 1
+    sectionOf.set(id, { section, number: section.count })
+  }
+  return { headed: sections.some((section) => section.headed), sectionOf }
+}
+
+function paragraphNumbers(values) {
+  const sorted = [...new Set(values)].sort((a, b) => a - b)
+  const consecutive = sorted.every((value, index) => index === 0 || value === sorted[index - 1] + 1)
+  return sorted.length > 2 && consecutive ? `${sorted[0]}—${sorted.at(-1)}` : sorted.join('、')
+}
+
+function sevenPassagePlace(parts, paragraphIds) {
+  const places = array(paragraphIds).map((id) => parts.sectionOf.get(id)).filter(Boolean)
+  const body = places.filter((place) => place.number)
+  if (body.length === 0) {
+    const head = places.find((place) => place.head)
+    if (head) return head.section.heading
+    return places.length ? '标题' : ''
+  }
+  // Without subheads there is one section, so its count is the paragraph number.
+  if (!parts.headed) return `第 ${paragraphNumbers(body.map((place) => place.number))} 段`
+  return [...new Set(body.map((place) => place.section))].map((section) => {
+    const name = section.heading || '开头'
+    const mine = new Set(body.filter((place) => place.section === section).map((place) => place.number))
+    return section.count > 1 && mine.size < section.count ? `${name} 第 ${paragraphNumbers([...mine])} 段` : name
+  }).join('、')
+}
+
+// 篇章结构 rows. A seven-choices analysis groups paragraphs into units
+// (seven-choices-analysis-v1); a reading-shaped paragraphs list is read too.
+// A unit's heading is the analysis's own label, so the place comes from the paper.
+// Rows that name a paragraph this paper does not have were written against
+// another split of the passage; only the summary is printed then.
+export function sevenDiscourseRows(discourse, group, paperAsset) {
+  const optionByLabel = new Map(array(group?.optionBank).map((option) => [option?.label, nonEmptyString(option?.text)]))
+  const restore = (questionNo) => {
+    const questionId = array(group?.questionIds).find((id) => Number(questionData(paperAsset, id)?.questionNo) === questionNo)
+    return questionId ? optionByLabel.get(answerData(paperAsset, questionId)?.answer) || '' : ''
+  }
+  const parts = sevenPassageParts(group, restore)
+  const paragraphs = array(discourse?.paragraphs)
+  const units = array(discourse?.units)
+  const ids = paragraphs.length ? paragraphs.map((item) => item?.paragraphId) : units.flatMap((unit) => array(unit?.paragraphIds))
+  if (ids.some((id) => !parts.sectionOf.has(id))) return []
+  if (paragraphs.length) {
+    return paragraphs.map((item) => ({ ...item, placeHtml: sevenPassagePlace(parts, [item?.paragraphId]) }))
+  }
+  return units.map((unit) => ({
+    summary: unit?.summary, function: unit?.function, placeHtml: sevenPassagePlace(parts, unit?.paragraphIds),
+  }))
+}
+
 export function renderSevenChoicesGroup({ group, title, paperAsset, analysis, answers, figures, openingHeadings }) {
   const groupAnalysis = analysis?.groups?.[group.groupId] || {}
   const optionByLabel = new Map(array(group.optionBank).map((option) => [option?.label, option?.text]))
@@ -113,7 +223,7 @@ export function renderSevenChoicesGroup({ group, title, paperAsset, analysis, an
   }).join('')
   return `<section class="analysis-group analysis-group--seven">
     ${renderHeadingLead(openingHeadings + renderGroupHeading(title || group.title || '七选五', answers), renderOverview(groupAnalysis.overview))}
-    ${renderFullTranslation(groupAnalysis, paperAsset, { clues: false })}
+    ${renderDiscourseStructure(groupAnalysis.discourseStructure, sevenDiscourseRows(groupAnalysis.discourseStructure, group, paperAsset), groupAnalysis.overview)}${renderFullTranslation(groupAnalysis, paperAsset, { clues: false })}
     ${questions}
     ${renderUnaimedExtras(extraOptions, optionByLabel)}
     ${renderSelectedLongSentences(groupAnalysis.selectedLongSentences, paperAsset)}

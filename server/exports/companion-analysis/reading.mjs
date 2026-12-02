@@ -1,5 +1,5 @@
 import { resolveFigureTextRegion } from '../../../shared/paper-canonical/richContent.mjs'
-import { renderEvidenceQuote, renderFullTranslation, renderGroupHeading, renderHeadingLead, renderOverview, renderQuestionHeader, renderQuestionLead, renderSelectedLongSentences, renderUnderlinedText } from './blocks.mjs'
+import { renderDiscourseStructure, renderEvidenceQuote, renderFullTranslation, renderGroupHeading, renderHeadingLead, renderOverview, renderQuestionHeader, renderQuestionLead, renderSelectedLongSentences, renderUnderlinedText } from './blocks.mjs'
 import { answerData, answerOptionText, passageQuote, questionData } from './paper.mjs'
 import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageHtml, withoutClosingPunctuation } from './text.mjs'
 import { stripTrapName } from '../../paper-import/trapNameTail.mjs'
@@ -437,22 +437,8 @@ function renderCorrectOption(question, entry, answer, translation) {
 }
 
 export function renderReadingDiscourse(discourse, group, overview) {
-  let summary = nonEmptyString(discourse?.summary)
-  const firstSentence = summary.match(/^.+?(?:[。！？!?]|\.(?=\s))/u)?.[0]
-  const overviewText = withoutClosingPunctuation(overview)
-  if (withoutClosingPunctuation(summary) === overviewText) summary = ''
-  else if (firstSentence && withoutClosingPunctuation(firstSentence) === overviewText) {
-    summary = summary.slice(firstSentence.length).trimStart()
-  }
-  const paragraphs = array(discourse?.paragraphs).filter((item) =>
-    nonEmptyString(item?.summary) || nonEmptyString(item?.function))
-  if (!summary && paragraphs.length === 0) return ''
-  const rows = paragraphs.map((item) => {
-    const place = passagePlace(group, item.paragraphId)
-    return `<p>${place ? `<b>${escapeHtml(place)}</b> ` : ''}${escapeHtml(item.function ? withoutClosingPunctuation(item.summary) : item.summary)}${item.function ? `${item.summary ? '；' : ''}作用：${escapeHtml(item.function)}` : ''}</p>`
-  })
-  if (summary) rows.unshift(`<p>${escapeHtml(summary)}</p>`)
-  return `<section class="reading-discourse">${renderHeadingLead('<h4>篇章结构</h4>', ...rows)}</section>`
+  const rows = array(discourse?.paragraphs).map((item) => ({ ...item, place: passagePlace(group, item?.paragraphId) }))
+  return renderDiscourseStructure(discourse, rows, overview)
 }
 
 export function readingAnnexQuotes(groupAnalysis, questionId, group, figures) {
