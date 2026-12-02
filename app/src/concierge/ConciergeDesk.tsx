@@ -967,7 +967,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       )}
 
       {state.kind === 'error' && (
-        // 连不上搜索不会丢东西（输入还在），不上危险色；后面照登原话（No-Literal-Fallback）。
+        // 连不上搜索不会丢东西（输入还在），不上危险色；后面是 errorCopy 换好的中文（不登英文原话和状态码）。
         <Notice
           kind="error"
           className="concierge-error"

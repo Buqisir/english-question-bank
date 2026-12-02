@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { searchOtterEntry } from '../../services/paperDictionary'
 import { Notice } from '../../shared-ui/Notice'
 import { SearchField } from '../../shared-ui/SearchField'
+import { errorText } from '../shared/errorCopy'
 
 export function DictionarySearch({ onFound }: { onFound: (result: NonNullable<Awaited<ReturnType<typeof searchOtterEntry>>>) => void }) {
   const [query, setQuery] = useState('')
@@ -31,7 +32,7 @@ export function DictionarySearch({ onFound }: { onFound: (result: NonNullable<Aw
       if (result) onFound(result)
       else setMessage('没有找到这个单词或短语')
     } catch (error) {
-      if (!controller.signal.aborted) setMessage(error instanceof Error ? error.message : '词典搜索失败，请重试')
+      if (!controller.signal.aborted) setMessage(errorText(error))
     } finally {
       if (request.current === controller && !controller.signal.aborted) setBusy(false)
     }

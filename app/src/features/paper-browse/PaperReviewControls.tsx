@@ -6,6 +6,7 @@ import { SelectField, TextAreaField } from '../../shared-ui/Field.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { ExternalLink } from '../../icons'
 import './paperReviewControls.css'
+import { errorText } from '../shared/errorCopy'
 
 type ReviewDetail = {
   paperId: string
@@ -48,7 +49,7 @@ export function PaperReviewControls({ paperId, paperName, revisionId, publicatio
       if (result.paperId !== paperId) throw new Error('试卷与线程信息不一致，请刷新重试。')
       if (!controller.signal.aborted) { setDetail(result); setError('') }
     }).catch(error => {
-      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : String(error))
+      if (!controller.signal.aborted) setError(errorText(error))
     })
     return () => controller.abort()
   }, [endpoint, paperId, refresh, publicationQuery])

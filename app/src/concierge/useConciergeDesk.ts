@@ -30,6 +30,7 @@ import {
   type ConciergeSearchOutcome,
 } from './conciergeSearch.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
+import { errorText } from '../features/shared/errorCopy.ts'
 
 export type ConciergeDeskState =
   | { kind: 'empty' }
@@ -202,7 +203,7 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
         if (typeof console !== 'undefined' && console.warn) {
           console.warn('[concierge] desk submit failed:', message)
         }
-        setState({ kind: 'error', message, query: trimmed })
+        setState({ kind: 'error', message: errorText(error), query: trimmed })
       }
     },
     [

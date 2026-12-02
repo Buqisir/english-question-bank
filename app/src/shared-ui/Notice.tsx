@@ -5,7 +5,7 @@
  * 照 DESIGN.md §5「Notices 提示条」和「质感六条」的「安静」「现代」：
  * - 一行说完：16px 图标加一行次要灰字，没有底和边（放在桌上就是桌色）。字太长时截断，整句在 title 和读屏里。
  * - 出错和说明同一种写法；只有「没保存」「会丢东西」才上危险色（danger）。
- * - 出错写清哪里出错、东西还在不在（children，自己的话），后面照登服务器原话（detail），不另写兜底的话
+ * - 出错写清哪里出错、东西还在不在（children，自己的话），后面接原因（detail：features/shared/errorCopy 换好的中文，服务器的中文原因照登，英文原话和状态码不登），不另写兜底的话
  *   （No-Literal-Fallback）。能做什么放在行尾的一个键上（action，比如「重试」）。
  * - 等待那种不换掉旧内容：调用处把旧内容留着，只加这一行进度。
  *   等待那种前面不放图标，字后面跟所以点（DESIGN.md §5「Waiting 等待」：一行字在等，所以点跟在字后面；2026-11-15 起，
@@ -41,7 +41,7 @@ export type NoticeProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'rol
   kind: NoticeKind
   /** 自己的话：一句说完。出错时写哪里出错、东西还在不在。 */
   children: string
-  /** 服务器原话，照登，接在「：」后面。没有就不写。 */
+  /** 原因（errorCopy 换好的中文），接在「：」后面。没有就不写。 */
   detail?: string | null
   /** 行尾一个文字键：出错的「重试」。 */
   action?: NoticeAction
