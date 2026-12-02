@@ -2102,7 +2102,9 @@ async function assertTicket35CompletePublication({ rootDir }) {
           const response = application?.querySelector('[data-canonical-answer-region-ref]')
           const continuationResponse = continuation?.querySelector('[data-canonical-answer-region-ref]')
           // draft-paper-v2: the draft 学生卷 is one natural render, so the
-          // Continuation may continue onto the next page as a second fragment.
+          // Continuation material may continue onto the next page as a second
+          // fragment. Spec section 3 rule 5 still holds: the material's last
+          // block and the whole answer box share one page (one fragment).
           const continuationFragments = [...document.querySelectorAll('[data-canonical-group-id="group-2026-i-writing-continuation"]')]
           const continuationResponses = continuationFragments.flatMap((fragment) => [...fragment.querySelectorAll('[data-canonical-answer-region-ref]')])
           const starterOccurrences = starterLines.map((starter) => {
@@ -2150,6 +2152,11 @@ async function assertTicket35CompletePublication({ rootDir }) {
                 ?.closest('[data-canonical-answer-region-ref]'),
             )),
             starterOccurrences,
+            continuationBoxFragments: continuationFragments.filter((fragment) =>
+              fragment.querySelector('[data-canonical-answer-region-ref]')).length,
+            continuationTailWithBox: continuationFragments.some((fragment) =>
+              fragment.querySelector('[data-canonical-answer-region-ref]')
+              && fragment.querySelector('[data-draft-continuation-tail]')),
             figureCaptions: [...document.querySelectorAll('figcaption')].map((node) => node.textContent?.trim()),
             publicProvenanceAttributes: [...document.querySelectorAll(
               '[data-canonical-media-sha256], [data-canonical-source-artifact-id]',
@@ -2196,6 +2203,9 @@ async function assertTicket35CompletePublication({ rootDir }) {
           starters.map(() => ({ total: 1, inside: 1, outside: 0 })),
           `v3 complete ${edition} Print renders each Continuation starter exactly once inside its response box: ${JSON.stringify(observation)}`,
         )
+        assert.equal(observation.continuationBoxFragments, 1, `v3 complete ${edition} Print keeps the Continuation answer box on one page`)
+        assert.equal(observation.continuationTailWithBox, true,
+          `v3 complete ${edition} Print keeps the Continuation material's last block on the answer box's page`)
         assert.deepEqual(observation.figureCaptions, [], `v3 complete ${edition} Print hides internal figure provenance captions`)
         assert.deepEqual(observation.publicProvenanceAttributes, [], `v3 complete ${edition} Print emits no public provenance attributes`)
         assert.equal(observation.grammarRule, 'none', `v3 complete ${edition} PDF uses a vector rule rather than a background rectangle`)
