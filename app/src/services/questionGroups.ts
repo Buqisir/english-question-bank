@@ -461,16 +461,12 @@ export function mapPrintPdfError(status: number, rawMessage: string): string {
 }
 
 export async function exportPrintPdf(input: PrintExportInput): Promise<PrintExportResult> {
-  let response: Response
-  try {
-    response = await apiFetch(apiPath('/api/exports/print-pdf'), {
-      body: JSON.stringify(input),
-      headers: { 'content-type': 'application/json' },
-      method: 'POST',
-    })
-  } catch (networkError) {
-    throw new Error('题库 API 服务无法连接：请确认后端进程已启动')
-  }
+  // 断网时 apiFetch 抛 status 0 的 ApiError，由 errorCopy 说成「暂时没连上，稍后再试」。
+  const response = await apiFetch(apiPath('/api/exports/print-pdf'), {
+    body: JSON.stringify(input),
+    headers: { 'content-type': 'application/json' },
+    method: 'POST',
+  })
   if (!response.ok) {
     const rawMessage = await readErrorMessage(response, `导出精排 PDF 失败：${response.status}`)
     throw new Error(mapPrintPdfError(response.status, rawMessage))

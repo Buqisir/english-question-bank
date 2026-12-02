@@ -25,7 +25,7 @@
 import { useContext, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { AlertTriangle, Plus } from '../icons'
 import { Button, type ButtonSize, type ButtonTone } from './Button.tsx'
-import { describeError } from '../features/shared/errorCopy'
+import { describeError, isDraftItemAlreadyGone, notFoundSubject } from '../features/shared/errorCopy'
 import { DraftAddContext, type DraftAddActions, type DraftAddReceipt } from './draftAddContext.ts'
 import './draftAddButton.css'
 
@@ -95,7 +95,7 @@ export function DraftAddButton({ target, tone = 'strong', size = 'md', compact =
       setAnnouncement('已加入草稿卷')
       if (hadFocus) focusNextRef.current = next.itemId !== null ? 'undo' : 'open'
     } catch (addError) {
-      setError(describeError('加入草稿卷', addError, { subject: '这个题组' }))
+      setError(describeError('加入草稿卷', addError, { subject: notFoundSubject(addError) ?? '这个题组' }))
       if (hadFocus) focusNextRef.current = 'main'
     } finally {
       setBusy(null)
@@ -114,7 +114,14 @@ export function DraftAddButton({ target, tone = 'strong', size = 'md', compact =
       setAnnouncement('已从草稿卷移出')
       if (hadFocus) focusNextRef.current = 'main'
     } catch (undoError) {
-      setError(describeError('撤回', undoError))
+      // 那一组本来就不在草稿卷里了：等于已经撤回，不说「没成功」（App 的 undo 已经按撤回成功处理，这里兜底别的提供方）。
+      if (isDraftItemAlreadyGone(undoError)) {
+        setReceipt(null)
+        setAnnouncement('这一组已经移除了')
+        if (hadFocus) focusNextRef.current = 'main'
+      } else {
+        setError(describeError('撤回', undoError, { subject: notFoundSubject(undoError) ?? '这一组' }))
+      }
     } finally {
       setBusy(null)
     }

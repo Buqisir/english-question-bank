@@ -88,7 +88,8 @@ import {
   grammarFillRhythm,
 } from '../../../../shared/paper-canonical/grammarFillRhythm.mjs'
 import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/blankRuling.mjs'
-import { errorText, isChineseReason } from '../shared/errorCopy'
+import { errorText, isBrowserNetworkFailure, isChineseReason } from '../shared/errorCopy'
+import { ApiError, apiFetch } from '../../services/httpClient.ts'
 import {
   paperTypographyRuntime,
   sectionHeadingRuntime,
@@ -1212,7 +1213,8 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
 
     async function load(): Promise<void> {
       try {
-        const canonicalConsumption = await loadScreenConsumption(paperId, fetch, reviewRevision)
+        // apiFetch：断网时是 status 0 的 ApiError（「暂时没连上」），不会被下面当成数据格式坏了。
+        const canonicalConsumption = await loadScreenConsumption(paperId, apiFetch, reviewRevision)
         const publishedVersion = !reviewRevision && Number.isSafeInteger(canonicalConsumption.sourceAssetVersion)
           && Number(canonicalConsumption.sourceAssetVersion) > 0 ? canonicalConsumption.sourceAssetVersion : null
         let resolvedBase = reviewRevision
@@ -1572,10 +1574,14 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
         if (cancelled) return
         // 出错行不登代码异常（UI 体检 2026-11-16 第 2 条）：有意拒绝的中文原因（卷面和消费计划对不上等）照登，
         // 接口报错（卷不在了、暂时没连上）由 errorCopy 换成中文；代码自己摔的（TypeError 之类）不给老师看，原文留在控制台。
-        const crashed = e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError || e instanceof SyntaxError
+        // 断网时卷面文件那几次 fetch 抛的也是 TypeError（Failed to fetch），先认出来，别说成数据格式变了。
+        const crashed = !isBrowserNetworkFailure(e)
+          && (e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError || e instanceof SyntaxError)
         console.error('PaperBrowse load failed:', e)
         setError(crashed ? '卷面文件没读出来，可能是这份卷的数据格式变了' : errorText(e, { subject: '这份卷' }))
-        setErrorReason(e instanceof Error ? e.message : String(e))
+        // 只记错误码和服务器的短原因（前端有意拒绝时是那句原因），不记整段异常和代码崩溃原文。
+        setErrorReason(e instanceof ApiError ? [e.code, e.serverMessage].filter(Boolean).join(' ')
+          : crashed || !(e instanceof Error) ? '' : e.message)
         setLoading(false)
       }
     }

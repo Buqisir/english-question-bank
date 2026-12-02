@@ -35,7 +35,8 @@ function assert(name, condition, detail = '') {
     console.log(`  ✓ ${name}`)
   } else {
     failed++
-    console.error(`  ✗ ${name}${detail ? `: ${detail}` : ''}`)
+    // 直接写 stderr：下面有几段会临时屏蔽 console.error（describeError 会往里打原始报错）。
+    process.stderr.write(`  ✗ ${name}${detail ? `: ${detail}` : ''}\n`)
   }
 }
 
@@ -72,7 +73,7 @@ console.log('== describeError pure-function contract ==')
 
 console.log('== errorCopy: status / code / known server messages -> Chinese copy ==')
 {
-  const { errorCopy, errorText, describeError, isChineseReason } = await import(path.join(root, ERROR_COPY_PATH))
+  const { errorCopy, errorText, describeError, isChineseReason, notFoundSubject, isDraftItemAlreadyGone } = await import(path.join(root, ERROR_COPY_PATH))
   const { ApiError, apiErrorFromResponse, apiFetch, NETWORK_ERROR_CODE } = await import(path.join(root, 'app/src/services/httpClient.ts'))
   const silenced = console.error
   console.error = () => {}
@@ -130,7 +131,7 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
   const crash = errorCopy(new TypeError("Cannot read properties of undefined (reading 'x')"))
   assert('code crash -> unknown, raw text hidden', crash.kind === 'unknown' && noRawEnglish(crash.text), JSON.stringify(crash))
   assert('plain English Error -> unknown, raw text hidden', noRawEnglish(errorText(new Error('Canonical consumption response is incomplete'))))
-  assert('client-side Chinese Error is kept', errorText(new Error('没找到这份卷面（p1），可能已被移除。')) === '没找到这份卷面（p1），可能已被移除')
+  assert('client-side Chinese Error is kept without the id', errorText(new Error('没找到这份卷面（p1），可能已被移除。')) === '没找到这份卷面，可能已被移除')
   assert('non-Error values -> unknown', errorCopy('boom').kind === 'unknown' && errorCopy(undefined).kind === 'unknown')
   // 词汇服务的 VocabularyApiError 形状（status + code + message）按字段认。
   const vocab = Object.assign(new Error('学生不存在。'), { status: 404, code: 'student_not_found' })
@@ -147,15 +148,53 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
   assert('no copy contains raw English, a bare status code or 「·」',
     samples.every((c) => noRawEnglish(c.text) && noBareStatus(c.text) && !c.text.includes('·')), samples.map((c) => c.text).join(' / '))
   assert('isChineseReason rejects English and accepts short Chinese', !isChineseReason('Question group not found') && isChineseReason('存在空选项'))
-  // 真实的中文原因里夹着编号（题族、卷号、题组号）也照登，不能被当成英文藏掉。
-  for (const real of [
-    'Canonical 题族（application-writing）暂不支持卷面预览。',
-    '没找到这份卷面（paper-does-not-exist），可能已被移除。回到找题页重新打开吧。',
-    '无法定位题组 group-2026-i-reading-a 的 PDF 分页锚点',
-    '定页版需要按原顺序排列的同源完整试卷；部分题组或混编练习请使用普通 PDF 导出',
+  // 真实的中文原因：照登，但不登编号、块号和内部字段（括号里的编号去掉，几类带编号的句子改写）。
+  for (const [real, shown] of [
+    ['没找到这份卷面（paper-does-not-exist），可能已被移除。回到找题页重新打开吧。', '没找到这份卷面，可能已被移除。回到找题页重新打开吧'],
+    ['无法定位题组 group-2026-i-reading-a 的 PDF 分页锚点', '有题组在 PDF 里定位不到'],
+    ['定页版需要按原顺序排列的同源完整试卷；部分题组或混编练习请使用普通 PDF 导出', '定页版需要按原顺序排列的同源完整试卷；部分题组或混编练习请使用普通 PDF 导出'],
+    ['试卷内容超出排版区域：block-q3-options (content exceeds its layout box)', '试卷内容超出排版区域'],
+    ['选项文字超出列宽：q-12, q-13', '选项文字超出列宽'],
+    ['paper-asset 引用了不存在的小题 q-2026-1', '卷面引用了不存在的小题'],
+    ['无法生成指定页数的友好 PDF：economy8 overflow on page 9。正文版式未压缩；请使用普通 PDF 查看具体分页，不必删改试题或打乱原顺序。', '无法生成指定页数的友好 PDF。正文版式未压缩；请使用普通 PDF 查看具体分页，不必删改试题或打乱原顺序'],
+    ['跨页断篇（第3/4版，换张）', '跨页断篇（第3/4版，换张）'],
   ]) {
-    assert(`real Chinese reason with an embedded id is kept: ${real}`, isChineseReason(real) && errorText(new Error(real)) === real.replace(/。$/, ''))
+    assert(`real Chinese reason is shown without ids: ${real}`, errorText(new ApiError(400, real)) === shown, errorText(new ApiError(400, real)))
   }
+  // 夹着内部字段名的中文（edition、versionType、economy8、Canonical）不给老师看。
+  for (const internal of ['edition 不与 versionType 混用', 'check 只支持 economy8，且不与 edition 或 versionType 混用', '选中的题组没有完整 Canonical 来源', '当前产品只使用 edition']) {
+    assert(`Chinese text with internal field names is hidden: ${internal}`, !isChineseReason(internal) && errorText(new ApiError(400, internal)) === '这一步做不了')
+  }
+
+  // 真实服务器的状态和正文（server/api.mjs 顶层、draftPaperRoutes 的分类、各 404）。
+  const realPairs = [
+    ['409 DATABASE_BUSY (server/api.mjs)', 409, { error: '数据库正忙，稍后重试。', code: 'DATABASE_BUSY', retryable: true }, 'temporary', true, '系统正忙，稍后再试'],
+    ['503 RENDER_TIMEOUT (draftPaperRoutes)', 503, { error: '排版超时了，稍后再试', code: 'RENDER_TIMEOUT', retryable: true }, 'temporary', true, '排版超时了，稍后再试'],
+    ['503 RENDERER_DISCONNECTED', 503, { error: '排版服务刚断开了，稍后再试', code: 'RENDERER_DISCONNECTED', retryable: true }, 'temporary', true, '排版服务刚断开了，稍后再试'],
+    ['503 DATABASE_BUSY (draftPaperRoutes)', 503, { error: '数据库正忙，稍后重试', code: 'DATABASE_BUSY', retryable: true }, 'temporary', true, '系统正忙，稍后再试'],
+    ['400 English (groupId is required)', 400, { error: 'groupId is required' }, 'rejected', false, '这一步做不了'],
+    ['400 Chinese print-ready reason', 400, { error: '存在空选项' }, 'rejected', false, '存在空选项'],
+    ['400 listening pair', 400, { error: '大字完整版需要完整的两个听力题组' }, 'rejected', false, '大字完整版需要完整的两个听力题组'],
+    ['404 Question group not found', 404, { error: 'Question group not found' }, 'not-found', false, null],
+    ['404 PUBLICATION_NOT_FOUND', 404, { error: 'Publication not found', code: 'PUBLICATION_NOT_FOUND', diagnostics: [] }, 'not-found', false, null],
+    ['400 questionGroupId not found', 400, { error: 'questionGroupId not found: g1' }, 'not-found', false, null],
+    ['404 Draft paper not found', 404, { error: 'Draft paper not found' }, 'not-found', false, null],
+    ['401 invalid_credentials', 401, { error: 'invalid_credentials' }, 'permission', false, null],
+  ]
+  for (const [label, status, body, kind, retryable, text] of realPairs) {
+    const error = await apiErrorFromResponse(new Response(JSON.stringify(body), { status }))
+    const copy = errorCopy(error)
+    assert(`real pair ${label} -> ${kind}${retryable ? ' with retry' : ''}`,
+      copy.kind === kind && copy.retryable === retryable && (text === null || copy.text === text) && noRawEnglish(copy.text), JSON.stringify(copy))
+  }
+  assert('ApiError carries retryable from the body', (await apiErrorFromResponse(new Response(JSON.stringify({ error: 'x', code: 'DATABASE_BUSY', retryable: true }), { status: 409 }))).retryable === true)
+
+  // 不在了的是什么：按服务器的话认，不一律说成草稿卷。
+  assert('notFoundSubject: questionGroupId not found -> 这个题组', notFoundSubject(new ApiError(400, 'questionGroupId not found: g')) === '这个题组')
+  assert('notFoundSubject: PUBLICATION_NOT_FOUND -> 原卷', notFoundSubject(new ApiError(404, 'Publication not found', 'PUBLICATION_NOT_FOUND')) === '原卷')
+  assert('notFoundSubject: Draft paper not found -> 这份草稿卷', notFoundSubject(new ApiError(404, 'Draft paper not found')) === '这份草稿卷')
+  assert('notFoundSubject: unknown -> null', notFoundSubject(new ApiError(404, 'Paper set not found')) === null)
+  assert('Draft item not found counts as already removed', isDraftItemAlreadyGone(new ApiError(404, 'Draft item not found')) && !isDraftItemAlreadyGone(new ApiError(404, 'Draft paper not found')))
 
   // apiErrorFromResponse 读三种正文：{error, code}、词汇的 {error: 码, message}、非 JSON 的代理页。
   const withCode = await apiErrorFromResponse(new Response(JSON.stringify({ error: 'Publication not found', code: 'PUBLICATION_NOT_FOUND' }), { status: 404 }))
@@ -170,6 +209,7 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
     let networkError = null
     try { await apiFetch('/api/x') } catch (error) { networkError = error }
     assert('apiFetch turns a rejected fetch into ApiError status 0', networkError instanceof ApiError && networkError.status === 0 && networkError.code === NETWORK_ERROR_CODE)
+    assert('apiFetch keeps the browser error as cause and marks it retryable', networkError?.cause instanceof TypeError && networkError.cause.message === 'Failed to fetch' && networkError.retryable === true)
     globalThis.fetch = async () => { throw Object.assign(new Error('aborted'), { name: 'AbortError' }) }
     let abortError = null
     try { await apiFetch('/api/x') } catch (error) { abortError = error }

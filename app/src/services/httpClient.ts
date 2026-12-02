@@ -34,13 +34,16 @@ export class ApiError extends Error {
   status: number
   code: string | null
   serverMessage: string
+  /** 服务器说再试一次可能就好（正文里的 `retryable: true`，比如数据库正忙、排版超时）。 */
+  retryable: boolean
 
-  constructor(status: number, serverMessage = '', code: string | null = null) {
-    super(`HTTP ${status}${code ? ` ${code}` : ''}${serverMessage ? `: ${serverMessage}` : ''}`)
+  constructor(status: number, serverMessage = '', code: string | null = null, options: { retryable?: boolean; cause?: unknown } = {}) {
+    super(`HTTP ${status}${code ? ` ${code}` : ''}${serverMessage ? `: ${serverMessage}` : ''}`, options.cause === undefined ? undefined : { cause: options.cause })
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.serverMessage = serverMessage
+    this.retryable = options.retryable === true
   }
 }
 
@@ -52,9 +55,10 @@ export async function apiErrorFromResponse(response: Response): Promise<ApiError
   const data = (await response.json().catch(() => null)) as Record<string, unknown> | null
   const error = typeof data?.error === 'string' ? data.error : ''
   const message = typeof data?.message === 'string' ? data.message : ''
-  if (typeof data?.code === 'string' && data.code) return new ApiError(response.status, error || message, data.code)
-  if (error && message) return new ApiError(response.status, message, error)
-  return new ApiError(response.status, error || message, null)
+  const options = { retryable: data?.retryable === true }
+  if (typeof data?.code === 'string' && data.code) return new ApiError(response.status, error || message, data.code, options)
+  if (error && message) return new ApiError(response.status, message, error, options)
+  return new ApiError(response.status, error || message, null, options)
 }
 
 // fetch 本身被拒（断网、代理断开）时换成 status 0 的 ApiError；主动中止（AbortError）照原样抛出。
@@ -63,6 +67,6 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Pr
     return await fetch(input, init)
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') throw error
-    throw new ApiError(0, '', NETWORK_ERROR_CODE)
+    throw new ApiError(0, '', NETWORK_ERROR_CODE, { retryable: true, cause: error })
   }
 }

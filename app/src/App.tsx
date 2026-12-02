@@ -47,7 +47,7 @@ import { useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
 import { logout } from './auth/session.ts'
 import { EntryModal } from './workbench/EntryModal'
 import { QuestionGroupDetailView } from './features/question-detail/QuestionGroupDetailView'
-import { errorCopy, errorText } from './features/shared/errorCopy'
+import { errorCopy, errorText, isDraftItemAlreadyGone } from './features/shared/errorCopy'
 
 // detail-page-redesign (2026-07-15): buildGrammarVerifyResult /
 // buildClozeVerifyResult / buildSevenChoicesVerifyResult retired — their
@@ -309,9 +309,12 @@ function App() {
     try {
       await deleteDraftPaperItem(receipt.draftPaperId, receipt.itemId)
     } catch (error) {
-      // 删没删掉拿不准（比如请求发出去了、回话丢了），按服务器现状对一遍再把错交给加入键。
-      void refreshQuestionGroups()
-      throw error
+      // 那一条本来就不在草稿卷里了（服务器回 Draft item not found）：等于已经撤回，照撤回成功处理。
+      if (!isDraftItemAlreadyGone(error)) {
+        // 删没删掉拿不准（比如请求发出去了、回话丢了），按服务器现状对一遍再把错交给加入键。
+        void refreshQuestionGroups()
+        throw error
+      }
     }
     // 服务器给已在草稿卷里的组 canAddToDraftPaper=false（server/api.mjs 里 printReady.ok && 状态为 add）。
     // 刚才能加进去说明这组可组卷，撤回后一并改回 true，不然等列表刷新前会闪一下「暂不可组卷」。

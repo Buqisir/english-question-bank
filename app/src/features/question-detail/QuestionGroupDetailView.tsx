@@ -490,7 +490,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
             },
           }
         } else {
-          throw new Error(`Canonical 题族（${familyContractId}）暂不支持卷面预览。`)
+          throw new Error('这类题型暂不支持卷面预览。', { cause: familyContractId })
         }
         if (!cancelled) setLoad({ status: 'ready', model })
       } catch (e) {

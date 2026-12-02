@@ -44,7 +44,7 @@ import {
   parseAssemblyBasket,
 } from '../../paperAssembly/basketPersistence'
 import { fetchSimilarPassages } from '../../services/similarQuestions.ts'
-import { describeError, errorCopy, errorText, isChineseReason } from '../shared/errorCopy'
+import { describeError, errorCopy, errorText, isChineseReason, isDraftItemAlreadyGone, notFoundSubject } from '../shared/errorCopy'
 import { ApiError } from '../../services/httpClient.ts'
 import { usePresence, useToastPresence } from '../shared/useToastPresence.ts'
 import { similarPassagesRecipeSummary, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
@@ -95,15 +95,24 @@ function rawReason(error: unknown): string {
   return ''
 }
 
+// 不在了的是什么：按服务器的话认（题组、原卷、草稿卷），认不出来才默认说草稿卷。
+function subjectOf(error: unknown) {
+  return { subject: notFoundSubject(error) ?? '这份草稿卷' }
+}
+
 // 服务器写给老师的话（纯答案版不可用、某个 PDF 版本排不出来）：中文原因照登，其余换成中文。
 function serverCopy(error: unknown): string {
-  return errorText(error, { subject: '这份草稿卷' })
+  return errorText(error, subjectOf(error))
 }
 
 function failure(task: string, error: unknown, keep?: string): Failure {
   console.error(task, error)
-  const copy = errorCopy(error, { subject: '这份草稿卷' })
+  // 要移除的那一组本来就不在了：等于已经移除，不算失败，也不给「重试」。
+  if (isDraftItemAlreadyGone(error)) return { lead: '这一组已经移除了', detail: '', retryable: false }
+  const copy = errorCopy(error, subjectOf(error))
   const lead = keep ? `${task}没成功，${keep}` : `${task}没成功`
+  // 服务器回了 400 却没给中文原因（多半是排版、数据库这类没分好类的意外）：不说「这一步做不了」，保留「重试」。
+  if (copy.kind === 'rejected' && !isChineseReason(rawReason(error))) return { lead, detail: '', retryable: true }
   return { lead, detail: copy.kind === 'unknown' && !isChineseReason(rawReason(error)) ? '' : copy.text, retryable: copy.retryable }
 }
 

@@ -54,7 +54,7 @@ const NOT_FOUND_PREFIXES = ['questionGroupId not found: ']
 // 服务器的英文错误码（不是给人看的话）。
 const PERMISSION_TOKENS = new Set(['not_authenticated', 'forbidden', 'agent_account_scope_forbidden'])
 
-type ApiErrorLike = { status: number; code: string | null; serverMessage: string }
+type ApiErrorLike = { status: number; code: string | null; serverMessage: string; retryable: boolean }
 
 function asApiError(error: unknown): ApiErrorLike | null {
   if (!error || typeof error !== 'object') return null
@@ -67,25 +67,61 @@ function asApiError(error: unknown): ApiErrorLike | null {
     status: candidate.status,
     code: typeof candidate.code === 'string' && candidate.code ? candidate.code : null,
     serverMessage,
+    retryable: candidate.retryable === true,
   }
 }
 
+// 服务器的中文原因里夹着编号或内部字段时，换成老师的话（不登题组号、块号、版式记号）。
+const REASON_REWRITES: Array<[RegExp, string]> = [
+  [/^(试卷内容超出排版区域|选项文字超出列宽|绑定版本缺少题目答案)：[\s\S]*$/u, '$1'],
+  [/^无法生成指定页数的友好 PDF：[^。]*。/u, '无法生成指定页数的友好 PDF。'],
+  [/^paper-asset 引用了不存在的小题[\s\S]*$/u, '卷面引用了不存在的小题'],
+  [/^无法定位题组 \S+ 的 PDF 分页锚点$/u, '有题组在 PDF 里定位不到'],
+]
+// 中文原因里可以出现的西文词：产品和纸张的名字。别的西文词（edition、versionType、Canonical…）都是内部字段。
+const ALLOWED_LATIN = new Set(['PDF', 'AI', 'A3', 'A4', 'DOCX', 'HTML', 'Word'])
+
 /**
- * 这句话是写给老师看的中文吗：有汉字，而且没有成句的英文（两个以上用空格隔开的英文词）。
- * 句子里夹一个编号（application-writing、group-2026-i-reading-a）或 PDF 这类词不算英文句子。
+ * 能直接给老师看的中文原因；不是就返回 null。
+ * 去掉不含汉字的括号（编号、内部原因），套上面的改写；还剩产品名以外的西文词就不算。
  */
-export function isChineseReason(text: string): boolean {
-  const trimmed = text.trim()
-  if (!trimmed || !/[一-鿿]/.test(trimmed)) return false
-  return !/[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(trimmed)
+export function teacherReason(text: string): string | null {
+  let reason = text.trim()
+  for (const [pattern, replacement] of REASON_REWRITES) reason = reason.replace(pattern, replacement)
+  reason = reason.replace(/[（(][^（）()一-鿿]*[）)]/gu, '').replace(/[。.！!]+$/u, '').trim()
+  if (!reason || !/[一-鿿]/u.test(reason)) return null
+  const latin = reason.match(/[A-Za-z][A-Za-z0-9_-]*/g) || []
+  if (latin.some((word) => !ALLOWED_LATIN.has(word))) return null
+  return reason
 }
 
-function reasonText(text: string): string {
-  return text.trim().replace(/[。.！!]+$/u, '')
+/** 这句话是写给老师看的中文吗（见 teacherReason）。 */
+export function isChineseReason(text: string): boolean {
+  return teacherReason(text) !== null
 }
 
 function isNotFoundMessage(message: string): boolean {
   return NOT_FOUND_MESSAGES.has(message) || NOT_FOUND_PREFIXES.some((prefix) => message.startsWith(prefix))
+}
+
+/**
+ * 服务器说的是什么东西不在了：题组、草稿卷、原卷还是文件。认不出来返回 null，调用处用自己的默认说法。
+ * 草稿卷工作台用它，免得「题组已经没了」被说成「这份草稿卷已经不在了」。
+ */
+export function notFoundSubject(error: unknown): string | null {
+  const api = asApiError(error)
+  if (!api) return null
+  const { code, serverMessage } = api
+  if (serverMessage === 'Question group not found' || serverMessage.startsWith('questionGroupId not found: ')) return '这个题组'
+  if (code === 'PUBLICATION_NOT_FOUND' || serverMessage === 'Publication not found') return '原卷'
+  if (serverMessage === 'Draft paper not found' || serverMessage === 'Current draft paper not found') return '这份草稿卷'
+  if (serverMessage === 'PDF file not found') return '这个文件'
+  return null
+}
+
+/** 要移除的那一组本来就不在草稿卷里了（服务器回 Draft item not found）：等于已经移除，不算失败。 */
+export function isDraftItemAlreadyGone(error: unknown): boolean {
+  return asApiError(error)?.serverMessage === 'Draft item not found'
 }
 
 function notFound(options?: ErrorCopyOptions): ErrorCopy {
@@ -95,9 +131,12 @@ function notFound(options?: ErrorCopyOptions): ErrorCopy {
 const temporary: ErrorCopy = { kind: 'temporary', text: TEMPORARY_TEXT, retryable: true }
 const unknown: ErrorCopy = { kind: 'unknown', text: UNKNOWN_TEXT, retryable: true }
 
-// 浏览器在断网时给 fetch 的报错（Chrome、Safari、Firefox 各一种）。只认这几句，代码自己摔的 TypeError 不算断网。
-function isBrowserNetworkFailure(error: Error): boolean {
-  return error.name === 'TypeError'
+// 服务器标了 retryable 的暂时性失败（数据库正忙、排版超时、排版服务断开）。
+const BUSY_CODES = new Set(['DATABASE_BUSY'])
+
+/** 浏览器在断网时给 fetch 的报错（Chrome、Safari、Firefox 各一种）。只认这几句，代码自己摔的 TypeError 不算断网。 */
+export function isBrowserNetworkFailure(error: unknown): boolean {
+  return error instanceof Error && error.name === 'TypeError'
     && (error.message === 'Failed to fetch' || error.message === 'Load failed' || error.message.startsWith('NetworkError'))
 }
 
@@ -105,25 +144,30 @@ function isBrowserNetworkFailure(error: Error): boolean {
 export function errorCopy(error: unknown, options?: ErrorCopyOptions): ErrorCopy {
   const api = asApiError(error)
   if (api) {
-    const { status, code, serverMessage } = api
+    const { status, code, serverMessage, retryable } = api
     if (status === 0) return temporary
+    if (retryable || (code && BUSY_CODES.has(code))) {
+      // 「数据库」是工程话，统一说「系统正忙」；排版超时这类有中文原因的照登。
+      if (code && BUSY_CODES.has(code)) return { kind: 'temporary', text: '系统正忙，稍后再试', retryable: true }
+      return { kind: 'temporary', text: teacherReason(serverMessage) ?? TEMPORARY_TEXT, retryable: true }
+    }
     if ((code && NOT_FOUND_CODES.has(code)) || isNotFoundMessage(serverMessage) || status === 404) return notFound(options)
     if (status === 401) return { kind: 'permission', text: '登录已过期，重新登录后再试', retryable: false }
     if (status === 403 || PERMISSION_TOKENS.has(serverMessage)) {
-      return { kind: 'permission', text: isChineseReason(serverMessage) ? reasonText(serverMessage) : '这个账号没有权限做这件事', retryable: false }
+      return { kind: 'permission', text: teacherReason(serverMessage) ?? '这个账号没有权限做这件事', retryable: false }
     }
     // 限流里服务器专门写了中文原因的（比如 AI 今日额度用完）照登，不叫老师马上重试。
-    if (status === 429 && isChineseReason(serverMessage)) return { kind: 'rejected', text: reasonText(serverMessage), retryable: false }
+    const reason = teacherReason(serverMessage)
+    if (status === 429 && reason) return { kind: 'rejected', text: reason, retryable: false }
     if (status === 408 || status === 429 || status >= 500) return temporary
-    if (status >= 400) {
-      return { kind: 'rejected', text: isChineseReason(serverMessage) ? reasonText(serverMessage) : REJECTED_TEXT, retryable: false }
-    }
+    if (status >= 400) return { kind: 'rejected', text: reason ?? REJECTED_TEXT, retryable: false }
     return unknown
   }
   if (error instanceof Error) {
     if (isBrowserNetworkFailure(error)) return temporary
     // 前端自己写给老师的中文（比如「没找到这份卷面…」）照登；代码异常和英文原文不登。
-    if (isChineseReason(error.message)) return { kind: 'unknown', text: reasonText(error.message), retryable: true }
+    const reason = teacherReason(error.message)
+    if (reason) return { kind: 'unknown', text: reason, retryable: true }
   }
   return unknown
 }
