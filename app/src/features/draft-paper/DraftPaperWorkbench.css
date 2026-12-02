@@ -99,10 +99,8 @@
   color: var(--eqb-color-danger-text);
 }
 
-/* 字段构件（2026-11-14）：「PDF 版本」「A4 / A3」换成 shared-ui/OptionField.tsx 的 OptionSelectField / SegmentedField，
-   样子全在 shared-ui/field.css。原来的 .draft-product-control（标签排法）、.draft-product-trigger .eqb-button-label、
-   .eqb-menu.draft-product-menu（宽度上限，搬进 field.css 的 .eqb-option-menu）、.draft-version-toggle*（分段的样子）删掉；
-   类名 draft-product-control / draft-product-trigger / draft-product-menu / draft-form-toggle 留给脚本认。 */
+/* 字段构件（2026-11-14）：「A4 / A3」是 shared-ui/OptionField.tsx 的 SegmentedField，样子全在 shared-ui/field.css。
+   草稿卷不再选「PDF 版本」（draft-paper-v2 spec 第 2 节）。类名 draft-form-toggle 留给脚本认。 */
 
 /* 顶栏里两个字段之间一条竖线，和原来一样。 */
 .draft-topbar-wide-toggle + .draft-topbar-wide-toggle {
@@ -190,7 +188,7 @@
 }
 
 /* workbench-header-unify Locked Decision 2/5: wraps the head-row (wide)
-   copies of PDF 版本 and A4/A3 so they can hide as a unit ≤980px while
+   copy of A4/A3 so it can hide ≤980px while
    their .draft-option-row twins under the topbar take over (2026-11-14 起不再进「⋯」面板)
    — see the media query near the bottom of this file. */
 .draft-topbar-wide-toggle {
@@ -199,8 +197,7 @@
 
 /* 草稿卷的提示行（.draft-error / .draft-success / .draft-empty-export / .draft-warning）
    都换成了 shared-ui/Notice，颜色、字号、图标由 notice.css 给；类名留着给脚本认。
-   它们放在 .draft-notice-slot 里：卷头行之下、纸面之上，左右边距和下面的排序建议卡同一套
-   （见 .draft-reorder-slot），不再贴着窗口左边。 */
+   它们放在 .draft-notice-slot 里：卷头行之下、纸面之上，左右边距和纸对齐，不再贴着窗口左边。 */
 .draft-notice-slot .eqb-notice {
   margin: 0 auto;
   max-width: 820px;
@@ -213,136 +210,26 @@
   padding: var(--eqb-space-5) var(--eqb-space-4) 0;
 }
 
-/* reorder-suggest (docs/cuts/reorder-suggest/plan.md 施工契约 3 "卡"): 卷级
-   单卡, quiet + real-verified only (安静常驻, 真值验证过才亮)。Sits in the same
-   notices slot as .draft-warning/.draft-error above (卷头行之下、纸面之上).
-   提议和决定（DESIGN.md §5 Proposal → Decision，Owner 2026-11-13 定）：同一块卡
-   两种状态。提议＝桌色底、无边无影、弱墨字，第一行「建议」＋「采用」（次键）；
-   决定＝白底、e1、墨字，第一行「已采用」＋「撤回」（文字链）。正文另起一行占
-   整行宽，换状态时位置和行宽都不动。底、影、字一起变，120ms ease-out，不弹不缩。
-   去掉了原来的淡红底和红边：断篇不会丢东西，危险色只给「没保存」「会丢东西」
-   （§5 Notices）。草稿卷这一栏本来是桌色，所以提议看上去只是一段灰字。 */
-/* 卡片和纸对齐，不再横跨整个窗口（shell 没有内边距）。左内边距照桌面网格算：
-   24 + 目录 164 + 间距 24；宽屏 A4 时纸在视口居中，卡片也居中。 */
-.draft-reorder-slot,
+/* 提示行和纸对齐，不再横跨整个窗口（shell 没有内边距）。左内边距照桌面网格算：
+   24 + 目录 164 + 间距 24；宽屏 A4 时纸在视口居中，提示行也居中。 */
 .draft-notice-slot {
   padding: 14px 24px 0 212px;
 }
 
-.draft-workbench-shell:has(.draft-paper-rail--swap) .draft-reorder-slot,
 .draft-workbench-shell:has(.draft-paper-rail--swap) .draft-notice-slot {
   padding-left: 256px;
 }
 
 @media (min-width: 1200px) {
-  .draft-workbench-shell:has(.draft-paper-col:not(.is-a3)) .draft-reorder-slot,
   .draft-workbench-shell:has(.draft-paper-col:not(.is-a3)) .draft-notice-slot {
     padding-left: 24px;
   }
 }
 
 @media (max-width: 900px) {
-  .draft-reorder-slot,
   .draft-notice-slot,
-  .draft-workbench-shell:has(.draft-paper-rail--swap) .draft-reorder-slot,
   .draft-workbench-shell:has(.draft-paper-rail--swap) .draft-notice-slot {
     padding: 12px 48px 0 10px;
-  }
-}
-
-/* 提示行下面紧跟排序建议卡时，卡自己的上边距收掉一半，两样不隔太远（目测）。
-   覆盖：本条 (0,3,0) 盖过上面 .draft-reorder-slot 的 padding-top，因为前面已经有提示行的上边距。 */
-.draft-notice-slot + .draft-reorder-slot {
-  padding-top: var(--eqb-space-2);
-}
-
-.draft-reorder-suggestion {
-  margin: 0 auto;
-  max-width: 820px;
-  background: var(--desk-page);
-  border-radius: 8px;
-  box-shadow: 0 0 0 1px transparent;
-  color: var(--desk-muted);
-  display: grid;
-  font-size: 13px;
-  gap: 4px;
-  line-height: 1.55;
-  padding: 10px 12px;
-  transition:
-    background var(--motion-state),
-    color var(--motion-state),
-    box-shadow var(--motion-state);
-}
-
-.draft-reorder-suggestion[data-state='decided'] {
-  background: var(--desk-surface);
-  box-shadow: var(--elev-1);
-  color: var(--desk-ink);
-}
-
-.draft-reorder-suggestion p {
-  margin: 0;
-}
-
-.draft-reorder-suggestion-head {
-  align-items: center;
-  display: flex;
-  font-size: 12px;
-  gap: 12px;
-  justify-content: space-between;
-  min-height: 26px;
-}
-
-.draft-reorder-suggestion .draft-reorder-suggestion-act {
-  /* 样子归 Button「建议」（UI 体检 2026-11-16 第 5 条），这里只管摆放。 */
-  flex: none;
-}
-
-/* 还没算出建议时键在、不能点（沿用原来的 aria-disabled）：和 .eqb-button:disabled 同一个淡法。 */
-.draft-reorder-suggestion .draft-reorder-suggestion-act[aria-disabled='true'] {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.draft-reorder-suggestion .draft-reorder-suggestion-undo {
-  background: none;
-  border: 0;
-  border-radius: 4px;
-  color: var(--desk-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  padding: 2px 4px;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color var(--motion-state);
-}
-
-.draft-reorder-suggestion .draft-reorder-suggestion-undo:hover {
-  color: var(--desk-ink);
-}
-
-/* 点击区域补到 24 高（WCAG 2.2 2.5.8，清点 button-14 量到 32×23；构件收尾 2026-11-15）：一块透明的 ::after
- * 往不够 24 的方向伸（min(0px, 50% − 12px)，这里上下各 0.5px），样子不变。24px 没有变量，缺口见 docs/design-gaps.md。 */
-.draft-reorder-suggestion .draft-reorder-suggestion-undo {
-  position: relative;
-}
-
-.draft-reorder-suggestion .draft-reorder-suggestion-undo::after {
-  content: '';
-  position: absolute;
-  inset: min(0px, calc(50% - 12px));
-}
-
-.draft-reorder-suggestion button:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .draft-reorder-suggestion,
-  .draft-reorder-suggestion button {
-    transition: none;
   }
 }
 
@@ -817,7 +704,7 @@
   visibility: hidden;
 }
 
-/* 卷面上看不到的项（缺题、这一版不印）不可点，没有悬停：滑块停在它上面时藏起来（它在滑块的停靠表里，只是为了鼠标停在它上面时滑块不去挑别的项）。
+/* 卷面上看不到的项（缺题）不可点，没有悬停：滑块停在它上面时藏起来（它在滑块的停靠表里，只是为了鼠标停在它上面时滑块不去挑别的项）。
    这两条都用 visibility 藏，不用 opacity: 0：App.css .fluid-hover-list::before 的 opacity 有过渡，
    写 opacity: 0 灰块会先闪一下再淡掉；visibility 不过渡，也不和那边的 var(--fh-o) 争层叠。 */
 .draft-paper-rail-list:has(> .draft-paper-rail-item.is-off-paper[data-fluid-hover-active])::before {
@@ -875,7 +762,7 @@
   white-space: nowrap;
 }
 
-/* 卷面上看不到的项（缺题、这一版不印）：行尾有上移 / 下移 / 移除三个键，和名字挤一行名字只剩一两个字，
+/* 卷面上看不到的项（缺题）：行尾有上移 / 下移 / 移除三个键，和名字挤一行名字只剩一两个字，
    所以折成两行：名字占满第一行，第二行左边是说明、右边是键。行比 44 高一些，上下垫 4。
    本条覆盖 .draft-paper-rail-item 的 padding（只加上下）。 */
 .draft-paper-rail-item.is-off-paper {
@@ -897,17 +784,6 @@
 /* 缺题项没有说明，键靠右。 */
 .draft-paper-rail-item.is-off-paper .draft-paper-rail-acts {
   margin-left: auto;
-}
-
-/* 这一版不印（大字无听力版、省纸版里的听力）：第二行左边一行小字，次要灰，不上警示色（不是出错，只是这一版不印）。
-   本条覆盖 .draft-paper-rail-item 的 13px：说明是次要的。 */
-.draft-paper-rail-hidden-note {
-  color: var(--eqb-color-text-muted);
-  flex: 1;
-  font-size: var(--eqb-font-size-xs);
-  font-weight: 400;
-  min-width: 0;
-  white-space: nowrap;
 }
 
 /* 「卷面上看不到这几组」：只在窄屏（左栏只留这几项时）出现，宽屏每项下面已有说明，不重复（见 @media 900）。 */
@@ -990,9 +866,9 @@
 
 
 
-/* 窄屏（≤980px）：顶栏里那一份「PDF 版本」「A4 / A3」藏起来，换成卷面上方单独一行（.draft-option-row），
-   不再收进「⋯」面板（字段构件 2026-11-14，走查卡点 5）。这一行靠右，和顶栏「导出」同一侧；放不下时两个字段各占一行。
-   左右边距和下面提示行、排序建议卡一样（.draft-notice-slot / .draft-reorder-slot 的 0 24px）。
+/* 窄屏（≤980px）：顶栏里那一份「A4 / A3」藏起来，换成卷面上方单独一行（.draft-option-row），
+   不再收进「⋯」面板（字段构件 2026-11-14，走查卡点 5）。这一行靠右，和顶栏「导出」同一侧。
+   左右边距和下面提示行一样（.draft-notice-slot 的 0 24px）。
    导出 (shared-ui/Menu 的触发键) is never touched here — always visible. */
 @media (max-width: 980px) {
   .draft-topbar-wide-toggle {
@@ -1067,7 +943,7 @@
     max-height: none;
   }
 
-  /* 2026-12-02：窄屏左栏藏着，卷上的题组靠卷面上的「⋯」移除；卷面上看不到的项（缺题、这一版不印的听力）
+  /* 2026-12-02：窄屏左栏藏着，卷上的题组靠卷面上的「⋯」移除；卷面上看不到的项（缺题）
      就哪里都删不掉。有这种项时左栏照换篇抽屉的放法放在纸上面、跨满一行，只留这几项和一行说明。
      本条覆盖上面 .draft-paper-rail { display: none }（0,1,0），因为只有这种项要留下来。 */
   .draft-paper-rail.has-off-paper {

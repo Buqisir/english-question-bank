@@ -6,7 +6,7 @@ import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
 import { Field, SelectField, TextField } from '../../shared-ui/Field.tsx'
-import { OptionSelectField, SegmentedField } from '../../shared-ui/OptionField.tsx'
+import { SegmentedField } from '../../shared-ui/OptionField.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Toast } from '../../shared-ui/Toast.tsx'
 import { InlineWaitDots } from '../../shared-ui/WaitDots.tsx'
@@ -21,17 +21,12 @@ import {
   downloadDraftPaperPdf,
   fetchCurrentDraftPaper,
   fetchDraftPaper,
-  fetchDraftPaperEditionAvailability,
-  fetchDraftEconomyFeasibility,
   fetchDraftPaperPagination,
   fetchDraftPapers,
-  fetchReorderSuggestion,
   migrateAssemblyBasketToDraftPaper,
   patchDraftPaperItem,
   restoreDraftPaperItem,
   updateDraftPaper,
-  type DraftPaperEditionAvailability,
-  type ReorderSuggestion,
 } from '../../services/draftPapers'
 import {
   createMySpaceFolder,
@@ -51,7 +46,7 @@ import { similarPassagesRecipeSummary, type SimilarPassagesRequestState } from '
 import { DraftPaperRail } from './DraftPaperRail'
 import { useFlipRows } from './useFlipRows.ts'
 import { A3_FACE_NATIVE_WIDTH_PX, applyA3Imposition, buildA4PreviewHtml } from './draftPaperPreviewHtml'
-import { PAPER_PDF_EDITIONS, PAPER_PDF_PRODUCTS, type PaperPdfEdition } from '../../../../shared/paperPdfProducts.mjs'
+import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../../shared/draftPaperProducts.mjs'
 import './DraftPaperWorkbench.css'
 
 // similar-workbench-swap (E7, plan.md 施工要点 2 "⇄ 入口 gate"): the four v2
@@ -88,7 +83,7 @@ type RemovedDraftItem = {
 // retryable 为假（东西不在了、服务器有理由地拒了）时不给「重试」，再点一次结果一样。
 type Failure = { lead: string; detail: string; retryable?: boolean; retry?: () => void }
 
-// 服务器原话：只用来认出几类已知的拒绝（题量不足、定页版排不出来），不直接给老师看。
+// 服务器原话：只用来认出没给中文原因的拒绝，不直接给老师看。
 function rawReason(error: unknown): string {
   if (error instanceof ApiError) return error.serverMessage
   if (error instanceof Error) return error.message
@@ -100,7 +95,7 @@ function subjectOf(error: unknown) {
   return { subject: notFoundSubject(error) ?? '这份草稿卷' }
 }
 
-// 服务器写给老师的话（纯答案版不可用、某个 PDF 版本排不出来）：中文原因照登，其余换成中文。
+// 服务器写给老师的话（比如答案出不来）：中文原因照登，其余换成中文。
 function serverCopy(error: unknown): string {
   return errorText(error, subjectOf(error))
 }
@@ -131,22 +126,6 @@ function saveFailureLine(task: string, error: unknown): string {
   const { lead, detail, retryable } = failure(task, error)
   const line = detail ? `${lead}：${detail}` : lead
   return retryable === false || /再试|重试/.test(detail) ? line : `${line}，再试一次`
-}
-
-// 走查卡点 4（Owner 2026-11-14 第四节第 4 条）：「PDF 版本」菜单里用不了的版本写一行原因。
-// 判定和原话都来自服务器（preparePaperProduct，和预览、下载同一套）；这里只把认得的那几条
-// 判定（按 code）换成老师的话，各句只说那条判定真正查的东西。认不得的 code 照登服务器原话。
-const EDITION_UNAVAILABLE_TEXT: Record<string, string> = {
-  PRODUCT_EMPTY: '草稿卷里还没有题组',
-  PRODUCT_GROUP_MISSING: '有题组在题库里已经找不到了',
-  PRODUCT_ONLY_LISTENING: '这一版不印听力，草稿卷里只有听力题组',
-  LISTENING_PAIR_REQUIRED: '要有完整的两个听力题组',
-  LISTENING_PAIR_SAME_SOURCE: '两个听力题组要出自同一套卷',
-  ANSWER_SOURCE_MISSING: '选中的题组还没有审过的参考答案',
-}
-
-function editionUnavailableText(verdict: DraftPaperEditionAvailability): string {
-  return (verdict.code && EDITION_UNAVAILABLE_TEXT[verdict.code]) || verdict.reason || ''
 }
 
 function getLegacyBasketGroupIds() {
@@ -262,9 +241,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 一个每次都不一样的 at（同一句话连着出两次时重新计时）。原来的四个计时 ref 和 presence 删了。
   const [savedToast, setSavedToast] = useState<{ text: string; at: number } | null>(null)
   const [migrationNotice, setMigrationNotice] = useState('')
-  const [edition, setEdition] = useState<PaperPdfEdition>('largeNoListening')
-  // 每个 PDF 版本这份草稿能不能出（服务器判定）。surface 记它是哪一份草稿的，换了草稿就不用。
-  const [editionAvailability, setEditionAvailability] = useState<{ surface: string; editions: DraftPaperEditionAvailability[] } | null>(null)
+  // 「保存到个人空间」对话框存的是哪一样：学生卷或答案（draft-paper-v2 spec 第 2 节）。
+  const [spaceProduct, setSpaceProduct] = useState<DraftPaperProduct>('student')
   const [removedItem, setRemovedItem] = useState<RemovedDraftItem | null>(null)
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null)
   // 构件厂第 4 步（2026-11-13）：「导出」菜单和题组「⋯」菜单换成 shared-ui/Menu，
@@ -279,7 +257,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // （--motion-dismiss = 120ms，shared-ui/motion.css；2026-11-20 从 80 跟着改）。
   const moreMenuPresence = usePresence(moreMenuOpen, 120)
   // 左栏目录的行在老师改顺序时走过去（Owner 2026-11-20）：改之前 railFlip.arm()，新顺序画出来以后演 FLIP。
-  // 只在老师的动作前面 arm（上移 / 下移、拖、删、撤销删、采用 / 撤回重排建议）；首次读、重新读不 arm，不演。
+  // 只在老师的动作前面 arm（上移 / 下移、拖、删、撤销删）；首次读、重新读不 arm，不演。
   // 当前格的白底板跟着它那一行一起走。
   const railFlip = useFlipRows<HTMLElement>(draftPaper?.items, {
     itemSelector: '.draft-paper-rail-item',
@@ -323,19 +301,18 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const paperColRef = useRef<HTMLDivElement | null>(null)
   const scrollSettleCancelRef = useRef<(() => void) | null>(null)
   const [nativeContentHeight, setNativeContentHeight] = useState(1200)
-  const [pageCount, setPageCount] = useState(1)
+  // 卷面上真数出来的页数。还没排出来、正在重排、排没成功时没有数，左栏不写「共 1 页」这种猜的数。
+  const [pageCount, setPageCount] = useState<number | null>(null)
   const [previewReady, setPreviewReady] = useState(false)
   const [activeRailGroupId, setActiveRailGroupId] = useState<string | null>(null)
   // draft-desk-b step3 (MF-3, plan.md "步3"): server-rendered pagination HTML
   // (raw, before buildA4PreviewHtml's thin screen-CSS wrap) + its fetch status.
-  // Only show the response belonging to the current edition and draft content.
-  // An unavailable answer booklet must never display the previous question PDF.
+  // Only show the response belonging to the current draft content.
   const [paginatedHtml, setPaginatedHtml] = useState('')
   const [renderedPaginationKey, setRenderedPaginationKey] = useState('')
-  // 走查卡点 2（Owner 2026-11-14 第四节第 2 条）：同一份草稿、同一个 PDF 版本里
-  // 只是排版变了（挪、删、加、分页、改标题），重排期间留着旧卷面、盖一层遮罩；
-  // 换了草稿或版本才不显示旧卷面（纯答案版不能拿题卷顶着）。这里记下当前
-  // paginatedHtml 是哪一份草稿、哪个版本的。
+  // 走查卡点 2（Owner 2026-11-14 第四节第 2 条）：同一份草稿里只是排版变了
+  // （挪、删、加、分页、改标题），重排期间留着旧卷面、盖一层遮罩；换了草稿才不显示
+  // 旧卷面。这里记下当前 paginatedHtml 是哪一份草稿的。
   const [renderedSurfaceKey, setRenderedSurfaceKey] = useState('')
   // paginatedHtml 排的是哪一份卷名和题组表（只在排成功时记）。排卷面没成功时旧卷面留着，
   // 拿它和现在的卷名、题组表比，就知道卷面上是不是改之前的样子（previewOutdated）。
@@ -347,8 +324,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [layoutSavesPending, setLayoutSavesPending] = useState(0)
   const [paginationStatus, setPaginationStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [paginationError, setPaginationError] = useState<Failure | null>(null)
-  const [economyAvailability, setEconomyAvailability] = useState<{ key: string; insufficient: boolean } | null>(null)
-  const economyCheckKey = useRef('')
   const paginationRequests = useRef(new Map<string, ReturnType<typeof fetchDraftPaperPagination>>())
   // print-form (plan.md Must Do 5, PO-1 收账): real, pagination-derived
   // page-break suggestions, refreshed on every pagination fetch (including a
@@ -357,29 +332,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [pageBreakSuggestions, setPageBreakSuggestions] = useState<Array<{ itemId: string; groupId: string; reason: string }>>([])
   const paginationRequestIdRef = useRef(0)
   const paginationDebounceRef = useRef<number | null>(null)
-  // reorder-suggest (docs/cuts/reorder-suggest/plan.md 施工契约 3): the
-  // quiet, real-dry-run-verified 排序建议 card — fetched only after a
-  // pagination response comes back with pageBreakSuggestions.length > 0 (see
-  // the effect below), never polled/timered on its own (Forbidden: 无后台
-  // 轮询). `reorderUndoSnapshot` holds the pre-apply item order so 撤回 can
-  // PATCH straight back to it; it is cleared by any OTHER item mutation
-  // (moveItem/handleDrop/deleteItem/undoDelete/togglePageBreak below all call
-  // clearReorderUndo() first — the snapshot is stale the instant a different
-  // edit lands, 施工契约 3 边界).
-  // 提议和决定（DESIGN.md §5 Proposal → Decision，Owner 2026-11-13 定）：采用后
-  // 卡片留在原处变成「已采用 · 撤回」，不再弹底部提示条；撤回失效（别的编辑、
-  // 换草稿卷、离开页面）时卡片一起收起，所以去掉了原来 8 秒的计时。
-  // `text` 是采用那一刻卡上的话（采用后断篇消失，建议本身会被清掉）；`ready`
-  // 在保存成功前为 false，这期间点撤回先记下，保存成功后再撤。
-  const [reorderSuggestion, setReorderSuggestion] = useState<ReorderSuggestion>(null)
-  const [reorderUndoSnapshot, setReorderUndoSnapshot] = useState<{ generation: number; items: DraftPaperItem[]; text: string; ready: boolean } | null>(null)
-  // 撤回后到新建议回来之前，卡片按原话留在「建议」状态，不闪一下消失。
-  const [reorderRestoredText, setReorderRestoredText] = useState<string | null>(null)
-  const reorderCardRef = useRef<HTMLDivElement | null>(null)
-  const reorderFocusPendingRef = useRef(false)
-  // 保存还没回来时点了「撤回」：先记下，保存成功后马上撤回，不悄悄吞掉这一下。
-  const reorderUndoQueuedRef = useRef(false)
-  const reorderRequestIdRef = useRef(0)
   // draft-desk-b step3 (MF-5, plan.md "步3"): per-group persistent overlay
   // button anchors — replaces the retired hover-only sticker (裁点1 in
   // draft-desk-a) with one always-visible button per question group. Keyed by
@@ -405,17 +357,13 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [swapSeedItemId, setSwapSeedItemId] = useState<string | null>(null)
   const [swapRequest, setSwapRequest] = useState<SimilarPassagesRequestState | null>(null)
   const [swapAddToast, setSwapAddToast] = useState<{ text: string; at: number } | null>(null)
-  // 替换 undo snapshot — same 8s-timer + toast-presence shape as
-  // reorderUndoSnapshot above, and same 撤销快照互斥 lifecycle (plan.md 施工
-  // 要点 4/5, DP-2 script ⑥): any OTHER item mutation (including the OTHER
-  // kind of undo snapshot being created) clears this first — see
-  // clearReplaceUndo/clearReorderUndo below, called in pairs everywhere
-  // either kind of edit happens.
+  // 替换 undo snapshot (plan.md 施工要点 4/5, DP-2 script ⑥): any OTHER item
+  // mutation clears this first — see clearReplaceUndo below.
   const [replaceUndoSnapshot, setReplaceUndoSnapshot] = useState<{ removed: RemovedDraftItem; addedItemId: string } | null>(null)
 
   // Bug 4263fb71: both switch surfaces leave the workbench mounted, so a
   // snapshot captured on the previous draft stays live on the new one and
-  // undoDelete/undoReorderSuggestion/undoSwapReplace fire restore/update
+  // undoDelete/undoSwapReplace fire restore/update
   // against the wrong draftPaper.id. Clear every transient undo/swap
   // snapshot (and its dismiss timer) whenever the on-screen draft changes.
   // Stable (only refs + setState setters) so the [] deps are exact.
@@ -425,14 +373,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setSaveStatus('idle')
     setSaveError('')
     setRemovedItem(null)
-    setReorderUndoSnapshot(null)
-    setReorderRestoredText(null)
     setReplaceUndoSnapshot(null)
     setSwapSeedItemId(null)
     setSwapRequest(null)
-    setReorderSuggestion(null)
     setPageBreakSuggestions([])
-    reorderRequestIdRef.current += 1
     paginationRequestIdRef.current += 1
   }, [])
 
@@ -476,7 +420,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setDraftPaper(next)
       setTitleDraft(next.title)
       setStudentLabelDraft(next.studentLabel || '')
-      setEdition('largeNoListening')
       setLoadStatus('loaded')
       loadRecentDrafts()
     } catch (error) {
@@ -558,63 +501,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // already elsewhere in the same volume.
   const draftGroupIds = useMemo(() => new Set((draftPaper?.items ?? []).map((entry) => entry.groupId)), [draftPaper])
 
-  // 当前 PDF 版本不印的项（2026-12-02）：只有大字完整版和纯答案版印听力，其余版本卷面上不画听力题组
-  // （和服务器同一条规则：server/draft-paper/draftPaperStore.mjs 产品取题那里 exportItems 的过滤）。
-  // 这些项卷面上没有「更多题组操作」，左栏给它们上移 / 下移、写一行说明（DraftPaperRail.tsx）。
-  const hiddenInEdition = useMemo(() => {
-    if (edition === 'largeComplete' || edition === 'answerOnly') return null
-    const itemIds = new Set((draftPaper?.items ?? [])
-      .filter((item) => !item.groupMissing && item.questionGroup?.groupType === 'listening')
-      .map((item) => item.id))
-    if (itemIds.size === 0) return null
-    return { itemIds, note: '这一版不印', title: `${PAPER_PDF_PRODUCTS[edition]}不印听力，卷面上看不到这一组` }
-  }, [draftPaper, edition])
-
-  // reorder-suggest (plan.md 施工契约 3 "卡"): assembles the card's copy from
-  // two SEPARATE real sources — the existing 断篇 reason (pageBreakSuggestions,
-  // already fetched for the same brokenGroupId) plus a move sentence this
-  // component builds itself from the two group titles (never invented by the
-  // server — reorderSuggestion only ever carries item ids). null whenever
-  // there is nothing verified to show (安静：卡有则现，无则无). Declared here
-  // (ahead of the loadStatus early returns below), not next to pagesMetaText —
-  // every hook in this component must run on every render regardless of
-  // branch (Rules of Hooks); draftPaper may still be null this early.
-  const reorderSuggestionCard = useMemo(() => {
-    if (!draftPaper || !reorderSuggestion) return null
-    const byId = new Map(draftPaper.items.map((item) => [item.id, item]))
-    const titleFor = (id?: string) => {
-      if (!id) return ''
-      const item = byId.get(id)
-      return item?.questionGroup?.passageTitle || item?.questionGroup?.title || item?.groupId || ''
-    }
-    const moveText =
-      reorderSuggestion.move.kind === 'swap'
-        ? `把「${titleFor(reorderSuggestion.move.itemId)}」和「${titleFor(reorderSuggestion.move.otherItemId)}」调换顺序即可消除。`
-        : `把「${titleFor(reorderSuggestion.move.itemId)}」移到卷${reorderSuggestion.move.kind === 'front' ? '首' : '尾'}即可消除。`
-    const reasonText = pageBreakSuggestions.find((entry) => entry.groupId === reorderSuggestion.brokenGroupId)?.reason || ''
-    return { text: reasonText ? `${reasonText}，${moveText}` : moveText }
-  }, [draftPaper, reorderSuggestion, pageBreakSuggestions])
-
-  // 提议和决定：卡片只有两种状态。已采用优先（采用后建议本身会被清掉）；
-  // 撤回后新建议回来前，用原话撑住「建议」状态。
-  const reorderDecided = reorderUndoSnapshot && reorderUndoSnapshot.generation === draftGeneration ? reorderUndoSnapshot : null
-  const reorderCard: { state: 'proposal' | 'decided'; text: string } | null = reorderDecided
-    ? { state: 'decided', text: reorderDecided.text }
-    : reorderSuggestionCard
-      ? { state: 'proposal', text: reorderSuggestionCard.text }
-      : reorderRestoredText
-        ? { state: 'proposal', text: reorderRestoredText }
-        : null
-  const reorderCardState = reorderCard?.state ?? null
-
-  // 点「采用」「撤回」后按钮换了一个，焦点跟到新按钮上，键盘用户不丢位置。
-  useEffect(() => {
-    if (!reorderFocusPendingRef.current) return
-    reorderFocusPendingRef.current = false
-    if (!reorderCardState) return
-    reorderCardRef.current?.querySelector<HTMLButtonElement>('button')?.focus()
-  }, [reorderCardState])
-
   // draft-desk-b step3 (MF-3): the exact fields draftPaperPaginationSignature
   // (server/draft-paper/draftPaperStore.mjs) treats as layout — item identity/
   // order/page-break-before. Memoized to a stable string so the pagination-fetch
@@ -627,69 +513,31 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     () => JSON.stringify((draftPaper?.items ?? []).map((item) => [item.id, item.groupId, item.orderIndex, item.pageBreakBefore])),
     [draftPaper?.items],
   )
-  const surfaceKey = JSON.stringify([draftGeneration, draftPaper?.id, edition])
+  const surfaceKey = JSON.stringify([draftGeneration, draftPaper?.id])
   const previewLayoutKey = JSON.stringify([draftPaper?.title, itemsLayoutKey])
-  const availabilitySurface = JSON.stringify([draftGeneration, draftPaper?.id])
-  const availabilityKey = JSON.stringify([availabilitySurface, itemsLayoutKey])
 
-  // 走查卡点 4：题组一变就重新问一次各版本能不能出（不排版，很快）。问的这一下菜单里
-  // 留着同一份草稿上一次的结果；问不到就不标（不猜），选了以后照旧由预览和下载报原因。
-  useEffect(() => {
-    if (!draftPaper) return
-    let cancelled = false
-    const surface = availabilitySurface
-    fetchDraftPaperEditionAvailability(draftPaper.id)
-      .then((editions) => {
-        if (!cancelled) setEditionAvailability({ surface, editions })
-      })
-      .catch((error) => {
-        if (cancelled) return
-        console.error('读取 PDF 版本能不能用', error)
-        setEditionAvailability(null)
-      })
-    return () => {
-      cancelled = true
-    }
-    // availabilityKey 已含草稿和题组表；draftPaper 对象本身每次保存都会换。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [availabilityKey])
-  const editionVerdicts = useMemo(
-    () => new Map((editionAvailability?.surface === availabilitySurface ? editionAvailability.editions : []).map((verdict) => [verdict.edition, verdict])),
-    [editionAvailability, availabilitySurface],
-  )
-  const paginationKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, edition, draftPaper?.printForm, paginationRetry])
+  const paginationKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, draftPaper?.printForm, paginationRetry])
   // 一次挪动只发一次分页请求（fix-waiting/README.md「为什么要等一两分钟」第 3 条）：题组表的保存
   // （persistItems、withLayoutSave 包着的那几处）还没回来时不发分页请求，等服务器回了题组表再按它发一次。
   const layoutSaveInFlight = layoutSavesPending > 0
-  // 省纸版凑不够 8 页（主干 #717）：编排前的检查（上面的 editionVerdicts）看不出来，要真排一次；
-  // 只在老师点开「PDF 版本」时问一次，同一份内容问过就不再问。
+  // 卷面和导出的学生卷是同一次排版（服务器按内容缓存）：同一份内容只发一次请求，导出前等它排完。
   const contentKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, draftPaper?.printForm])
-  const economyInsufficient = economyAvailability?.key === contentKey && economyAvailability.insufficient
-  function requestPagination(product: PaperPdfEdition) {
-    const key = JSON.stringify([contentKey, product])
+  function requestPagination() {
+    const key = contentKey
     let request = paginationRequests.current.get(key)
     if (!request) {
       // Only retain the current content; pending callers keep their own promise.
       for (const oldKey of paginationRequests.current.keys()) {
-        if (JSON.parse(oldKey)[0] !== contentKey) paginationRequests.current.delete(oldKey)
+        if (oldKey !== contentKey) paginationRequests.current.delete(oldKey)
       }
-      request = fetchDraftPaperPagination(draftPaper!.id, product).catch((error) => {
-        // Transient failures may retry; insufficient content stays cached until the draft changes.
-        if (!rawReason(error).includes('题量不足 8 页')) paginationRequests.current.delete(key)
+      request = fetchDraftPaperPagination(draftPaper!.id).catch((error) => {
+        // A failed render may succeed on retry.
+        paginationRequests.current.delete(key)
         throw error
       })
       paginationRequests.current.set(key, request)
     }
     return request
-  }
-  function checkEconomyAvailability() {
-    if (!draftPaper?.items.length || paginationStatus === 'loading' || renderedPaginationKey !== paginationKey
-      || economyCheckKey.current === contentKey) return
-    const key = contentKey
-    economyCheckKey.current = key
-    fetchDraftEconomyFeasibility(draftPaper.id).then(({ insufficient }) => {
-      if (economyCheckKey.current === key) setEconomyAvailability({ key, insufficient })
-    }).catch(() => { /* A failed check cannot prove insufficient content. */ })
   }
 
   // Debounce layout edits, invalidating in-flight results before the delay.
@@ -719,7 +567,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     paginationDebounceRef.current = window.setTimeout(() => {
       if (generation !== draftGenerationRef.current) return
       setPaginationStatus('loading')
-      requestPagination(edition)
+      requestPagination()
         .then((result) => {
           if (paginationRequestIdRef.current !== requestId || generation !== draftGenerationRef.current) return
           setPaginatedHtml(result.paginatedHtml)
@@ -732,16 +580,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         })
         .catch((error) => {
           if (paginationRequestIdRef.current !== requestId || generation !== draftGenerationRef.current) return
-          // 不清 paginatedHtml：同一份草稿、同一版本的旧卷面留着，上面写一行没成功
-          // （见下面 previewHtml 和卷面状态行）；换了版本的旧卷面本来就不显示。
+          // 不清 paginatedHtml：同一份草稿的旧卷面留着，上面写一行没成功
+          // （见下面 previewHtml 和卷面状态行）。
           setRenderedPaginationKey(paginationKey)
           setPaginationStatus('error')
-          // 「题量不足 8 页」和纯答案版不可用：再排一次结果一样，不给「重试」。
-          setPaginationError(rawReason(error).includes('题量不足 8 页')
-            ? { lead: '题量不足 8 页，加题后可用', detail: '' }
-            : edition === 'answerOnly'
-              ? { lead: '纯答案版不可用', detail: serverCopy(error) }
-              : withRetry(failure('排卷面', error), () => setPaginationRetry((count) => count + 1)))
+          setPaginationError(withRetry(failure('排卷面', error), () => setPaginationRetry((count) => count + 1)))
         })
     }, 400)
     return () => {
@@ -756,37 +599,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paginationKey, layoutSaveInFlight])
 
-  // reorder-suggest (plan.md 施工契约 3 "拉取策略"): fires only once the
-  // pagination fetch above has resolved with real breakage — never on its
-  // own timer, never while pagination itself is still loading/stale (the
-  // pagination effect's own debounce already gates that). A cleared/empty
-  // pageBreakSuggestions list (fixed by the user, or a fresh draft) clears
-  // the card immediately with no request — 安静：卡有则现，无则无.
-  useEffect(() => {
-    const requestId = (reorderRequestIdRef.current += 1)
-    if (!draftPaper || renderedPaginationKey !== paginationKey || pageBreakSuggestions.length === 0) {
-      setReorderSuggestion(null)
-      // 分页已经出结果且没有断篇：撤回后留着的原话也该收起了。
-      if (!draftPaper || renderedPaginationKey === paginationKey) setReorderRestoredText(null)
-      return
-    }
-    const draftPaperId = draftPaper.id
-    fetchReorderSuggestion(draftPaperId, edition)
-      .then((suggestion) => {
-        if (reorderRequestIdRef.current !== requestId) return
-        setReorderSuggestion(suggestion)
-        setReorderRestoredText(null)
-      })
-      .catch(() => {
-        // Quiet by design (plan.md "安静常驻卡"): a failed fetch here just
-        // means no card shows this round — no error toast, no retry loop.
-        // The next pagination fetch (any subsequent edit) tries again.
-        if (reorderRequestIdRef.current !== requestId) return
-        setReorderSuggestion(null)
-        setReorderRestoredText(null)
-      })
-  }, [draftPaper?.id, pageBreakSuggestions, edition, renderedPaginationKey, paginationKey])
-
   // a3-imposition (plan.md Must Do 1, 裁点4): the a4 branch is the exact
   // same call this useMemo made before this cut — applyA3Imposition only
   // ever runs when printForm==='a3', so a4 output is byte-identical to
@@ -794,7 +606,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   //
   // 走查卡点 2：以前这里要求 renderedPaginationKey === paginationKey 才出卷面，
   // 任何排版改动一发生两者就不等，卷面立刻变成空白，要等新分页回来（本地一两
-  // 分钟）。现在只要求是同一份草稿、同一版本（surfaceKey），排版没跟上时照样
+  // 分钟）。现在只要求是同一份草稿（surfaceKey），排版没跟上时照样
   // 显示旧卷面，由 previewStale 盖遮罩。
   const previewHtml = useMemo(() => {
     if (renderedSurfaceKey !== surfaceKey || !paginatedHtml) return ''
@@ -807,25 +619,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 改动已经存上、重排卷面却没成功（2026-12-02，Owner 报「删了还在」）：留着的旧卷面是改之前的样子，
   // 删掉的题组还印在上面。这时卷面压暗、写明「已保存，卷面没刷新」，顶栏也不只写「已保存」。
   const previewOutdated = previewFailed && Boolean(previewHtml) && paginatedLayoutKey !== previewLayoutKey
-  // 当前版本服务器判了用不了（比如大字完整版删掉一个听力题组以后）：再排一次结果一样，说原因、让老师换版本，不给「重试」。
-  const outdatedEditionVerdict = previewOutdated ? editionVerdicts.get(edition) : undefined
-  const outdatedEditionReason = outdatedEditionVerdict && !outdatedEditionVerdict.available
-    ? editionUnavailableText(outdatedEditionVerdict)
-    : ''
   // 「正在重排」遮罩：出来照旧一下就在；走的时候淡出（动效角色「离开」，--motion-dismiss = 120ms），淡完再 hidden。
   // 淡出那 120ms 里留着上一刻的样子（遮罩底色和那一行字），不先变空再淡。
   const waitKind: 'waiting' | 'failed' | null = previewStale ? 'waiting' : previewFailed ? 'failed' : null
   const waitPresence = useToastPresence(waitKind, 120)
   const waitShown = waitKind ?? waitPresence.rendered
   const waitLeaving = waitKind === null && waitShown !== null
-  // 等待第五轮（2026-11-15）：重排等过 10 秒，那一行改说大概要多久。本地重排一次约 37 秒、每次都这么久，
-  // 所以不说「比平时慢」（DESIGN.md §5 Waiting，午第四轮建议、协调人排进第五轮）。
-  const reflowSlow = useSlowWait(previewStale)
-  // 淡出时这一行字照上一刻的留着：重排一完 reflowSlow 就回到 false，不留住的话淡出那一下字会先变短。
-  const waitLineText = useToastPresence(
-    previewStale ? (reflowSlow ? '正在重排卷面，大约要半分钟，旧卷面先留着' : '正在重排卷面，旧卷面先留着') : null,
-    120,
-  ).rendered
+  // 草稿卷只排一次、不再搜版式（draft-paper-v2 spec 第 5 节），这一行不再预告要等多久。
+  // 淡出时这一行字照上一刻的留着。
+  const waitLineText = useToastPresence(previewStale ? '正在重排卷面，旧卷面先留着' : null, 120).rendered
   // 等待第四轮（2026-11-15）：打开草稿卷、第一次排出卷面之前，纸的位置画灰块。两段（读草稿卷、分页）接成一段等，
   // 走同一个门槛：读完草稿卷换上真目录时，纸上的灰块不断、不重新数 300ms。
   const sheetPending = loadStatus === 'loading'
@@ -915,7 +717,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const doc = iframeRef.current?.contentDocument
     if (!doc) return
     const pages = doc.querySelectorAll('.preview-page')
-    setPageCount(pages.length || 1)
+    setPageCount(pages.length || null)
     const height = doc.documentElement?.scrollHeight || doc.body?.scrollHeight || 1200
     setNativeContentHeight(height)
     setPreviewReady(true)
@@ -946,7 +748,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           candidateTop = clientTop
         }
       }
-      // 还没滚到任何一组时落第一组「卷面上有的」：这一版不印的听力排在最前面时，不把它标成当前位置（2026-12-02）。
+      // 还没滚到任何一组时落第一组「卷面上有的」：缺题的项排在最前面时，不把它标成当前位置（2026-12-02）。
       setActiveRailGroupId(candidate
         || nonMissingItems.find((item) => getGroupIframeOffsetTop(item.groupId) != null)?.groupId
         || nonMissingItems[0].groupId)
@@ -1110,7 +912,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return trigger && trigger.isConnected && trigger.getClientRects().length > 0 ? trigger : null
   }
 
-  // 被撤回的是左栏里卷面上看不到的项（缺题、这一版不印；没有工具条）时，焦点回到它自己的「移除」。
+  // 被撤回的是左栏里卷面上看不到的项（缺题；没有工具条）时，焦点回到它自己的「移除」。
   // 只认这种项：卷上的题组左栏也有「移除」了，但撤销后要等它卷面上的「更多题组操作」挂上（见上面 waitForGroupId）。
   function railRemoveTrigger(groupId: string): HTMLElement | null {
     const row = document.querySelector<HTMLElement>(`.draft-paper-rail-item.is-off-paper[data-draft-group-id="${CSS.escape(groupId)}"]`)
@@ -1327,30 +1129,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     }
   }
 
-  // reorder-suggest (plan.md 施工契约 3 "边界"): any OTHER item mutation
-  // after a reorder-suggestion apply invalidates its undo snapshot — the
-  // snapshot is a specific pre-apply array, and a second unrelated edit
-  // (delete/move/page-break-toggle/undo-delete) means PATCHing back to it
-  // would silently discard that second edit. Called first thing in every
-  // "other" mutation handler below (never inside applyReorderSuggestion /
-  // undoReorderSuggestion themselves, which own the snapshot's lifecycle).
-  function clearReorderUndo() {
-    reorderUndoQueuedRef.current = false
-    setReorderUndoSnapshot(null)
-    setReorderRestoredText(null)
-  }
-
-  // similar-workbench-swap (E7): 替换's own undo-snapshot clearer, same
-  // shape/lifecycle as clearReorderUndo above — called in the exact same
-  // set of "other mutation" handlers (撤销快照互斥: only one of the two
-  // snapshot kinds is ever live, since creating either one clears both).
+  // similar-workbench-swap (E7): 替换's own undo-snapshot clearer — called
+  // first thing in every "other mutation" handler.
   function clearReplaceUndo() {
     setReplaceUndoSnapshot(null)
   }
 
   function moveItem(itemId: string, direction: -1 | 1) {
     if (!draftPaper || !isCurrentDraft()) return
-    clearReorderUndo()
     clearReplaceUndo()
     const nextItems = reorderItems(draftPaper.items, itemId, direction)
     if (nextItems === draftPaper.items) return
@@ -1361,7 +1147,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   function handleDrop(targetId: string) {
     if (!draftPaper || !isCurrentDraft() || !draggedItemId) return
-    clearReorderUndo()
     clearReplaceUndo()
     const nextItems = moveItemTo(draftPaper.items, draggedItemId, targetId)
     setDraggedItemId(null)
@@ -1379,7 +1164,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   async function togglePageBreakNow(item: DraftPaperItem, nextValue: boolean) {
     if (!draftPaper || !isCurrentDraft()) return
-    clearReorderUndo()
     clearReplaceUndo()
     setSaveStatus('saving')
     try {
@@ -1402,7 +1186,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   async function deleteItemNow(item: DraftPaperItem) {
     if (!draftPaper || !isCurrentDraft()) return
-    clearReorderUndo()
     clearReplaceUndo()
     setSaveStatus('saving')
     try {
@@ -1445,7 +1228,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   async function undoDeleteNow() {
     if (!draftPaper || !isCurrentDraft() || !removedItem || removedItem.generation !== draftGeneration) return
-    clearReorderUndo()
     clearReplaceUndo()
     setSaveStatus('saving')
     try {
@@ -1474,69 +1256,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setSaveStatus('error')
       setSaveError(saveFailureLine('撤销删除', error))
     }
-  }
-
-  // reorder-suggest (plan.md 施工契约 3 "应用"): 快照当前 items 原数组 →
-  // 乐观 setDraftPaper 新序 → persistItems(建议序) — that PATCH changes
-  // draftPaperPaginationSignature (item order is part of it), so the next
-  // pagination fetch is a REAL re-render, not a cache hit; if the server's
-  // own dry-run verdict was somehow wrong, the fresh pageBreakSuggestions
-  // coming back from that real render is the natural second check (no
-  // separate re-verification step needed here).
-  async function applyReorderSuggestion() {
-    if (!draftPaper || !isCurrentDraft() || !reorderSuggestion || !reorderSuggestionCard) return
-    clearReplaceUndo()
-    const snapshot = draftPaper.items
-    const cardText = reorderSuggestionCard.text
-    const byId = new Map(draftPaper.items.map((item) => [item.id, item]))
-    const orderedItems = reorderSuggestion.order
-      .map((id) => byId.get(id))
-      .filter((item): item is DraftPaperItem => Boolean(item))
-    // Fail-safe, not expected in practice: the suggestion's order is a
-    // permutation of exactly the items it was dry-run against — but if the
-    // draft changed underneath it, tack on anything the order missed rather
-    // than silently dropping an item.
-    const coveredIds = new Set(orderedItems.map((item) => item.id))
-    const nextItems = renumberItems([...orderedItems, ...draftPaper.items.filter((item) => !coveredIds.has(item.id))])
-    railFlip.arm()
-    setDraftPaper({ ...draftPaper, items: nextItems })
-    // 先在原处变成「已采用」，保存在后台走；保存失败就收起（报错走 saveError）。
-    setReorderRestoredText(null)
-    setReorderUndoSnapshot({ generation: draftGeneration, items: snapshot, text: cardText, ready: false })
-    reorderFocusPendingRef.current = true
-    reorderUndoQueuedRef.current = false
-    const saved = await persistItems(nextItems)
-    if (!isCurrentDraft()) return
-    if (saved && reorderUndoQueuedRef.current) {
-      reorderUndoQueuedRef.current = false
-      setReorderUndoSnapshot(null)
-      setReorderRestoredText(cardText)
-      reorderFocusPendingRef.current = true
-      railFlip.arm()
-      setDraftPaper((current) => (current ? { ...current, items: snapshot } : current))
-      await persistItems(snapshot)
-      return
-    }
-    reorderUndoQueuedRef.current = false
-    setReorderUndoSnapshot((current) => (current && current.items === snapshot ? (saved ? { ...current, ready: true } : null) : current))
-  }
-
-  async function undoReorderSuggestion() {
-    if (!draftPaper || !isCurrentDraft() || !reorderUndoSnapshot || reorderUndoSnapshot.generation !== draftGeneration) return
-    if (!reorderUndoSnapshot.ready) {
-      reorderUndoQueuedRef.current = true
-      return
-    }
-    const { items: snapshot, text } = reorderUndoSnapshot
-    setReorderUndoSnapshot(null)
-    // 保险：草稿卷里的题组和采用时不是同一批了，就不按旧顺序写回去。
-    const sameItems = snapshot.length === draftPaper.items.length && snapshot.every((item) => draftPaper.items.some((entry) => entry.id === item.id))
-    if (!sameItems) return
-    setReorderRestoredText(text)
-    reorderFocusPendingRef.current = true
-    railFlip.arm()
-    setDraftPaper({ ...draftPaper, items: snapshot })
-    await persistItems(snapshot)
   }
 
   // similar-workbench-swap (E7, plan.md "⇄ 入口"): opens/closes/retargets
@@ -1590,7 +1309,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (!draftPaper || !isCurrentDraft() || !swapSeedItem) return
     const seedIndex = draftPaper.items.findIndex((entry) => entry.id === swapSeedItem.id)
     if (seedIndex < 0) return
-    clearReorderUndo()
     clearReplaceUndo()
     const pageBreakBefore = swapSeedItem.pageBreakBefore
     setSaveStatus('saving')
@@ -1707,7 +1425,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (!draftPaper || !isCurrentDraft() || !swapSeedItem) return
     const seedIndex = draftPaper.items.findIndex((entry) => entry.id === swapSeedItem.id)
     if (seedIndex < 0) return
-    clearReorderUndo()
     clearReplaceUndo()
     setSaveStatus('saving')
     setSaveError('')
@@ -1726,7 +1443,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     }
   }
 
-  async function exportPdf(mode: FileSaveMode = 'download') {
+  // 草稿卷只导出两样（draft-paper-v2 spec 第 2 节）：学生卷（和卷面同一次排版）和答案。
+  async function exportPdf(product: DraftPaperProduct, mode: FileSaveMode = 'download') {
     if (!draftPaper || draftPaper.items.length === 0) return
     setExportStatus('idle')
     setExportError(null)
@@ -1734,36 +1452,34 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     try {
       const target = await prepareFileSaveTarget({
         mode,
-        suggestedName: `${draftPaper.title || '英语草稿卷'}-${PAPER_PDF_PRODUCTS[edition]}.pdf`,
+        suggestedName: `${draftPaper.title || '英语草稿卷'}-${DRAFT_PAPER_PRODUCTS[product]}.pdf`,
         mimeType: 'application/pdf',
       })
       if (!target) return
       setExportStatus('exporting')
-      // 走查第四节第 8 条（Owner 2026-11-14）：下载成功只说「已下载：文件名」。原来接在后面的排版检查
-      // （字号、跨 A3 正反面的题组数、跨页的选项组数）不在这里说了；放到卷面上对应那一页要改卷面，
-      // 等 Owner 定（fix-notice/README.md「第 8 条」）。服务器照旧在响应头里给这几个数。
-      await requestPagination(edition)
-      const { fileName } = await downloadDraftPaperPdf(draftPaper.id, edition, target)
+      // 学生卷：等卷面那一次排版排完，导出直接用它，不再排第二次。
+      if (product === 'student') await requestPagination()
+      const { fileName, pageCount: exportedPages } = await downloadDraftPaperPdf(draftPaper.id, product, target)
       setExportStatus('exported')
-      setExportSuccessMessage(target.kind === 'download' ? `已下载：${fileName}` : `已保存：${fileName}`)
+      // 导出时只告诉老师一共几页。
+      const pagesText = exportedPages > 0 ? `，共 ${exportedPages} 页` : ''
+      setExportSuccessMessage(`${target.kind === 'download' ? '已下载' : '已保存'}：${fileName}${pagesText}`)
     } catch (error) {
       setExportStatus('error')
-      const fixedLayoutMessage = /^(题量不足 8 页|未在有界搜索内找到|大字完整版需要|无法生成指定页数的友好 PDF：|长卷版未找到|长卷版：|定页版需要|10 页友好版需要完整|12 页长卷版需要完整|试卷内容超出排版区域：)/.test(rawReason(error))
-      // 版本用不了、版式凑不出来，再点一次结果一样，不给「重试」。
-      setExportError(edition === 'answerOnly'
-        ? { lead: '纯答案版不可用', detail: serverCopy(error) }
-        : fixedLayoutMessage
-          ? { lead: `${PAPER_PDF_PRODUCTS[edition]}出不来，草稿卷没动`, detail: serverCopy(error) }
-          : withRetry(failure(mode === 'save-as' ? '另存为 PDF' : '导出 PDF', error, '草稿卷没动'), () => void exportPdf(mode)))
+      // 答案出不来（比如题组还没有审过的参考答案）：再点一次结果一样，不给「重试」。
+      setExportError(product === 'answerOnly'
+        ? { lead: '答案出不来，草稿卷没动', detail: serverCopy(error) }
+        : withRetry(failure(mode === 'save-as' ? '另存为学生卷' : '导出学生卷', error, '草稿卷没动'), () => void exportPdf(product, mode)))
     }
   }
 
-  async function openSpaceDialog() {
+  async function openSpaceDialog(product: DraftPaperProduct) {
     if (!draftPaper || draftPaper.items.length === 0) return
+    setSpaceProduct(product)
     setSpaceDialogOpen(true)
     setSpaceStatus('loading')
     setSpaceMessage('')
-    setSpaceFileName(`${draftPaper.title || '英语草稿卷'}-${PAPER_PDF_PRODUCTS[edition]}.pdf`)
+    setSpaceFileName(`${draftPaper.title || '英语草稿卷'}-${DRAFT_PAPER_PRODUCTS[product]}.pdf`)
     try {
       const snapshot = await fetchMySpace()
       setSpaceFolders(snapshot.folders)
@@ -1797,10 +1513,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setSpaceStatus('saving')
     setSpaceMessage('')
     try {
-      await requestPagination(edition)
-      await saveDraftPaperToMySpace({
+      if (spaceProduct === 'student') await requestPagination()
+      const saved = await saveDraftPaperToMySpace({
         draftPaperId: draftPaper.id,
-        edition,
+        product: spaceProduct,
         fileName: spaceFileName,
         folderId: spaceFolderId || null,
       })
@@ -1808,11 +1524,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       // "saved, but still open with a live 保存 button" state.
       setSpaceDialogOpen(false)
       setSpaceStatus('idle')
-      setSavedToast({ text: '已保存到个人空间', at: Date.now() })
+      setSavedToast({ text: `已保存到个人空间${saved.pageCount > 0 ? `，共 ${saved.pageCount} 页` : ''}`, at: Date.now() })
     } catch (error) {
       setSpaceStatus('error')
-      setSpaceMessage(edition === 'answerOnly'
-        ? `纯答案版没保存：${serverCopy(error)}`
+      setSpaceMessage(spaceProduct === 'answerOnly'
+        ? `答案没保存：${serverCopy(error)}`
         : failureLine('保存到个人空间', error))
     }
   }
@@ -1863,49 +1579,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     )
   }
 
-  // 字段构件（构件厂 2026-11-14，design/components-2026-11-13/migrate-field/README.md）：
-  // 「PDF 版本」和「A4 / A3」换成共用选项字段（shared-ui/OptionField.tsx）。
-  // - PDF 版本：带原因的下拉。用不了的版本照样列出、置灰不能选，下面一行写服务器判定的原因（走查卡点 4，
-  //   Owner 2026-11-14 第四节第 4 条）；触发键长成字段的样子，读屏念「PDF 版本 + 当前版本」。
-  // - A4 / A3：分段选择，读屏是单选组，← → 换。
-  // 宽屏放在顶栏「导出」左边；窄屏（≤980px）不再收进「⋯」面板，放在顶栏下面单独一行（走查卡点 5），
-  // 同一组控件、同一个顺序、紧挨着「导出」那一侧。宽屏顶栏里说明 / 出错那一行只给读屏
-  // （当前版本用不了时卷面上就写着原因），窄屏那一行有地方，照常显示。
-  const editionOptions = PAPER_PDF_EDITIONS.map((value) => {
-    const verdict = editionVerdicts.get(value)
-    const economyShort = value === 'economy8' && economyInsufficient
-    // 空卷不算哪一版用不了（UI 体检 2026-11-16 第 1 条）：服务器对空卷每一版都判 PRODUCT_EMPTY，
-    // 字段就会自己标红、写「用不了」，新建的卷一打开像出了错。空卷的原因只写一处：卷头那行「先加题组，才能下载 PDF」。
-    const emptyPaper = verdict?.code === 'PRODUCT_EMPTY'
-    const unavailable = economyShort || (verdict !== undefined && !verdict.available && !emptyPaper)
-    return {
-      value,
-      label: PAPER_PDF_PRODUCTS[value],
-      disabled: unavailable,
-      reason: economyShort ? '题量不足 8 页，加题后可用' : unavailable && verdict ? editionUnavailableText(verdict) || undefined : undefined,
-    }
-  })
-  const renderVersionField = (placement: 'topbar' | 'row') => (
-    <OptionSelectField
-      label="PDF 版本"
-      layout="inline"
-      size="md"
-      className="draft-product-control"
-      triggerClassName="draft-product-trigger"
-      menuClassName="draft-product-menu"
-      hideMessages={placement === 'topbar'}
-      disabled={exportStatus === 'exporting' || spaceDialogOpen}
-      value={edition}
-      options={editionOptions}
-      onTriggerFocus={checkEconomyAvailability}
-      onChange={(value) => {
-        setEdition(value)
-        setExportError(null)
-        setExportSuccessMessage('')
-      }}
-    />
-  )
-
+  // 字段构件（构件厂 2026-11-14）：「A4 / A3」是共用的分段选择，读屏是单选组，← → 换。
+  // 草稿卷不再选「PDF 版本」（draft-paper-v2 spec 第 2 节、第 5 节）。宽屏放在顶栏「导出」左边；
+  // 窄屏（≤980px）放在顶栏下面单独一行（走查卡点 5），紧挨着「导出」那一侧。
   const formToggleControl = (
     <SegmentedField
       label="打印形态"
@@ -1923,10 +1599,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   )
 
   // 构件厂第 4 步：导出菜单换成 shared-ui/Menu（雾薄荷主键做触发键，每页一处）。
-  // 「保存 PDF 到个人空间」选中后 Menu 先把焦点还给「导出」，模态框关上时再还回这里。
-  // 省纸版凑不够 8 页时三项都不能点（主干 #717），原因写在「PDF 版本」下面和卷面上。
-  const economyBlocked = edition === 'economy8' && economyInsufficient
-  const exportBlocked = draftPaper.items.length === 0 || exportStatus === 'exporting' || economyBlocked
+  // 「保存到个人空间」选中后 Menu 先把焦点还给「导出」，模态框关上时再还回这里。
+  // 草稿卷只导出学生卷和答案两样（draft-paper-v2 spec 第 2 节），每样照旧有下载、另存为、存个人空间。
+  const exportBlocked = draftPaper.items.length === 0 || exportStatus === 'exporting'
+  const spaceBlocked = draftPaper.items.length === 0 || spaceStatus === 'saving'
   const exportMenuControl = (
     <Menu
       label="导出"
@@ -1937,29 +1613,24 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       triggerSize="md"
       className="draft-export-menu-panel"
       items={[
-        {
-          key: 'download',
-          label: `下载 PDF（${PAPER_PDF_PRODUCTS[edition]}）`,
-          icon: edition === 'answerOnly' ? <PaperCheck size={16} /> : <PaperStudent size={16} />,
-          disabled: exportBlocked,
-          onSelect: () => void exportPdf(),
-        },
+        { key: 'student-download', label: '下载学生卷', icon: <PaperStudent size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('student') },
+        { key: 'student-save-as', label: '学生卷另存为…', icon: <Save size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('student', 'save-as') },
+        { key: 'student-space', label: '学生卷存到个人空间', icon: <Archive size={16} />, disabled: spaceBlocked, onSelect: () => void openSpaceDialog('student') },
         { key: 'sep', separator: true },
-        { key: 'save-as', label: '另存为 PDF…', icon: <Save size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('save-as') },
-        {
-          key: 'space',
-          label: '保存 PDF 到个人空间',
-          icon: <Archive size={16} />,
-          disabled: draftPaper.items.length === 0 || spaceStatus === 'saving' || economyBlocked,
-          onSelect: () => void openSpaceDialog(),
-        },
+        { key: 'answer-download', label: '下载答案', icon: <PaperCheck size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('answerOnly') },
+        { key: 'answer-save-as', label: '答案另存为…', icon: <Save size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('answerOnly', 'save-as') },
+        { key: 'answer-space', label: '答案存到个人空间', icon: <Archive size={16} />, disabled: spaceBlocked, onSelect: () => void openSpaceDialog('answerOnly') },
       ]}
     />
   )
 
-  const pagesMetaText = draftPaper.printForm === 'a3'
-    ? `共 ${pageCount} 版 · 对折 ${Math.ceil(pageCount / 4)} 张`
-    : `共 ${pageCount} 页 · 双面 ${Math.ceil(pageCount / 2)} 张`
+  // 只写真数出来的页数：卷面排好了、和左栏是同一份才写；正在排写「计算中」；没排成、空卷不写。
+  const pageCountReady = pageCount !== null && previewReady && !previewStale && !previewFailed && draftPaper.items.length > 0
+  const pagesMetaText = pageCountReady
+    ? draftPaper.printForm === 'a3'
+      ? `共 ${pageCount} 版 · 对折 ${Math.ceil(pageCount / 4)} 张`
+      : `共 ${pageCount} 页 · 双面 ${Math.ceil(pageCount / 2)} 张`
+    : draftPaper.items.length > 0 && (previewStale || sheetPending) ? '计算中' : undefined
 
   return (
     <>
@@ -2031,7 +1702,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                     const url = new URL(window.location.href)
                     url.searchParams.set('view', 'draft-paper')
                     url.searchParams.set('draftPaperId', id)
-                    setEdition('largeNoListening')
                     void fetchDraftPaper(id).then((next) => {
                       if (generation !== draftGenerationRef.current) return
                       setDraftGeneration(generation)
@@ -2051,17 +1721,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               </div>
             )}
           </div>
-          <span className="draft-topbar-wide-toggle">{renderVersionField('topbar')}</span>
           <span className="draft-topbar-wide-toggle">{formToggleControl}</span>
           {exportMenuControl}
         </>
       }
     />
     <div className="draft-workbench-shell">
-      {/* 窄屏（≤980px）时「PDF 版本」和「A4 / A3」放在这一行，紧贴顶栏下面、靠右（「导出」那一侧）；宽屏时隐藏，
+      {/* 窄屏（≤980px）时「A4 / A3」放在这一行，紧贴顶栏下面、靠右（「导出」那一侧）；宽屏时隐藏，
           用顶栏里那一份（见 DraftPaperWorkbench.css .draft-option-row）。原来窄屏收进「⋯」面板，老师想不到去那里找（走查卡点 5）。 */}
       <div className="draft-option-row">
-        {renderVersionField('row')}
         {formToggleControl}
       </div>
       {/* 共用提示行（shared-ui/Notice）：卷头行之下、纸面之上一个固定位置，左右边距和下面的排序建议卡一样
@@ -2093,36 +1761,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         </div>
       )}
 
-      {/* reorder-suggest (plan.md 施工契约 3 "卡"): 卷头行之下、纸面之上 —
-          same slot as the notices above, ahead of <main>'s preview desk. */}
-      {reorderCard && (
-        <div className="draft-reorder-slot">
-        <div ref={reorderCardRef} className="draft-reorder-suggestion" data-state={reorderCard.state} role="status">
-          <div className="draft-reorder-suggestion-head">
-            <span>{reorderCard.state === 'decided' ? '已采用' : '建议'}</span>
-            {reorderCard.state === 'decided' ? (
-              <button type="button" className="draft-reorder-suggestion-undo" onClick={() => void undoReorderSuggestion()}>
-                撤回
-              </button>
-            ) : (
-              // 「采用」换成 Button 的「建议」样子（UI 体检 2026-11-16 第 5 条）：原来手写墨色描边键，
-              // 和「描边键换无边 Button」（拍板 C）、「建议前置分页」同一类动作不同样子。类名留给脚本挂钩。
-              <Button
-                tone="suggest"
-                size="sm"
-                className="draft-reorder-suggestion-act"
-                aria-disabled={reorderSuggestionCard ? undefined : true}
-                onClick={() => void applyReorderSuggestion()}
-              >
-                采用
-              </Button>
-            )}
-          </div>
-          <p>{reorderCard.text}</p>
-        </div>
-        </div>
-      )}
-
       <main className="draft-workbench-layout">
         <h1 className="visually-hidden">{draftPaper.title}</h1>
         <section className="draft-preview-desk" aria-label="A4 预览">
@@ -2136,7 +1774,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             onDrop={handleDrop}
             onMoveItem={moveItem}
             onDeleteItem={removeFromRail}
-            hiddenInEdition={hiddenInEdition}
             metaText={pagesMetaText}
             listRef={railFlip.containerRef}
             swapDrawer={
@@ -2205,22 +1842,18 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                     {/* 共用提示行的 over 放法（垫桌色、e1）；sticky 的位置仍由 .draft-a4-wait-line 给。 */}
                     {waitShown === 'waiting' ? (
                       <Notice kind="waiting" placement="over" className="draft-a4-wait-line">
-                        {previewStale ? (reflowSlow ? '正在重排卷面，大约要半分钟，旧卷面先留着' : '正在重排卷面，旧卷面先留着') : waitLineText ?? ''}
+                        {previewStale ? '正在重排卷面，旧卷面先留着' : waitLineText ?? ''}
                       </Notice>
                     ) : waitShown === 'failed' && paginationError && previewOutdated ? (
-                      // 改动已保存、卷面没刷新：先说存上了（顶栏也这么写），再说下面是旧卷面。
-                      // 当前版本用不了时说原因、让老师换版本；否则给「重试」。
+                      // 改动已保存、卷面没刷新：先说存上了（顶栏也这么写），再说下面是旧卷面，给「重试」。
                       <Notice
                         kind="error"
                         placement="over"
                         className="draft-a4-wait-line draft-a4-outdated-line"
-                        detail={outdatedEditionReason
-                          ? `${PAPER_PDF_PRODUCTS[edition]}${outdatedEditionReason}，换个 PDF 版本再看`
-                          // 再排一次结果一样的那几种（题量不足 8 页、纯答案版不可用）：原因在 lead 里，一起写出来。
-                          : paginationError.retry
-                            ? paginationError.detail
-                            : [paginationError.lead, paginationError.detail].filter(Boolean).join('：')}
-                        action={!outdatedEditionReason && paginationError.retry
+                        detail={paginationError.retry
+                          ? paginationError.detail
+                          : [paginationError.lead, paginationError.detail].filter(Boolean).join('：')}
+                        action={paginationError.retry
                           ? { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: paginationError.retry }
                           : undefined}
                       >
@@ -2240,17 +1873,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                     ) : null}
                   </div>
                 </>
-              ) : economyBlocked ? (
-                // 省纸版已经问出来凑不够 8 页（主干 #717）：不再等排版，直接说为什么。
-                <div className="draft-a4-empty">
-                  <Notice kind="error">题量不足 8 页，加题后可用</Notice>
-                </div>
               ) : renderedPaginationKey === paginationKey && paginationStatus === 'error' && paginationError ? (
                 <div className="draft-a4-empty">
                   <Notice
                     kind="error"
                     detail={paginationError.detail}
-                    // 纯答案版不可用、题量不足 8 页：再排一次结果一样，不给「重试」（见上面出错那里）。
                     action={paginationError.retry ? { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: paginationError.retry } : undefined}
                   >
                     {paginationError.lead}
@@ -2273,7 +1900,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 (computeGroupAnchorTop), same up/down/page-break/delete actions
                 the rail's own buttons call (moveItem/togglePageBreak/deleteItem
                 below — one shared handler set, not a second implementation). */}
-            {edition !== 'answerOnly' && nonMissingItems.map((item) => {
+            {nonMissingItems.map((item) => {
               const anchorTop = groupAnchors[item.groupId]
               if (anchorTop == null) return null
               const fullIndex = draftPaper.items.findIndex((entry) => entry.id === item.id)

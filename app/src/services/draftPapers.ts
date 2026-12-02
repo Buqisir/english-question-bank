@@ -1,7 +1,7 @@
 import type { DraftPaper, DraftPaperSummary, DraftPrintForm } from '../domain/questionBank'
 import { directDownloadTarget, normalizeDownloadFileName, saveBlobToTarget, type FileSaveTarget } from './fileDownload.ts'
 import { apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue } from './httpClient.ts'
-import { PAPER_PDF_PRODUCTS, type PaperPdfEdition } from '../../../shared/paperPdfProducts.mjs'
+import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../shared/draftPaperProducts.mjs'
 
 // print-form 收口（plan.md Forbidden 追授）：printForm 已并入 domain 的
 // DraftPaperSummary（engine-rewire 合并后并行锁解除），施工期的交叉类型
@@ -95,92 +95,26 @@ export async function migrateAssemblyBasketToDraftPaper(groupIds: string[]): Pro
   }
 }
 
-// draft-desk-b step3 (MF-3, plan.md "步3 — 前端吃分页 HTML + 常驻叠按钮"): the
-// server-rendered (paged.js), DOM-contract-tagged (`.preview-page` +
-// `data-group-id`) pagination the workbench's A4 preview iframe now consumes
-// directly instead of building its own client-side pagination.
-// pdfBytes is deliberately not part of this response shape (PDF export stays
-// on its own route/pipeline until step4).
-// print-form (plan.md Must Do 2/6): `pageBreakSuggestions` here is the real,
-// pagination-derived replacement for the retired draftPaper.pageBreakSuggestions
-// heuristic — see server/draft-paper/draftPaperStore.mjs's derivePageBreakSuggestions.
-export async function fetchDraftPaperPagination(
-  id: string,
-  edition: PaperPdfEdition = 'largeNoListening',
-): Promise<{
+// The workbench preview: the server renders the 学生卷 once (draft-paper-v2 spec section 2/5,
+// no layout search) and tags it with the DOM contract (`.preview-page` + `data-group-id`).
+// pdfBytes stay server-side; the PDF export reuses the same render.
+// `pageBreakSuggestions` are derived from that one render (draftPaperStore.mjs
+// derivePageBreakSuggestions), never from extra trial renders.
+export type DraftPaperPagination = {
   paginatedHtml: string
   pageCount: number
   reused: boolean
   pageBreakSuggestions: Array<{ itemId: string; groupId: string; reason: string }>
-}> {
+}
+
+export async function fetchDraftPaperPagination(id: string): Promise<DraftPaperPagination> {
   const response = await apiFetch(
-    apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pagination?edition=${edition}`),
+    apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pagination?product=student`),
   )
   if (!response.ok) {
     throw await apiErrorFromResponse(response)
   }
-  return (await response.json()) as {
-    paginatedHtml: string
-    pageCount: number
-    reused: boolean
-    pageBreakSuggestions: Array<{ itemId: string; groupId: string; reason: string }>
-  }
-}
-
-// 走查卡点 4（Owner 2026-11-14）：这份草稿四款 PDF 各能不能出。判定在服务器
-// （draftPaperStore.preparePaperProduct，和预览、下载同一套），不排版；
-// reason 是服务器那条判定的原话，code 标明是哪一条（可能为 null）。
-export type DraftPaperEditionAvailability = {
-  edition: PaperPdfEdition
-  available: boolean
-  code: string | null
-  reason: string | null
-}
-
-export async function fetchDraftPaperEditionAvailability(id: string): Promise<DraftPaperEditionAvailability[]> {
-  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pdf-editions`))
-  if (!response.ok) {
-    throw await apiErrorFromResponse(response)
-  }
-  const data = (await response.json()) as { editions: DraftPaperEditionAvailability[] }
-  return data.editions
-}
-
-export async function fetchDraftEconomyFeasibility(id: string): Promise<{ insufficient: boolean }> {
-  const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}/pagination?check=economy8`))
-  if (!response.ok) {
-    throw await apiErrorFromResponse(response)
-  }
-  return (await response.json()) as { insufficient: boolean }
-}
-
-// reorder-suggest (docs/cuts/reorder-suggest/plan.md 施工契约 2/3): the
-// verified-order verdict `getReorderSuggestion` (draftPaperStore.mjs)
-// produces — null means "no candidate order zeroed out every 跨页断篇",
-// never a false-positive placeholder. `order` is the full item-id sequence
-// to PATCH via updateDraftPaper's existing `items` field (persistItems in
-// DraftPaperWorkbench.tsx reuses that same PATCH, never a bespoke reorder
-// endpoint). Kept local to this service file rather than domain/questionBank.ts
-// (this cut's Forbidden list keeps `domain` out of scope) — the shape is a
-// server-response DTO, not a shared domain concept.
-export type ReorderSuggestion = {
-  order: string[]
-  move: { kind: 'swap' | 'front' | 'end'; itemId: string; otherItemId?: string }
-  brokenGroupId: string
-} | null
-
-export async function fetchReorderSuggestion(
-  id: string,
-  edition: PaperPdfEdition = 'largeNoListening',
-): Promise<ReorderSuggestion> {
-  const response = await apiFetch(
-    apiPath(`/api/draft-papers/${encodeURIComponent(id)}/reorder-suggestion?edition=${edition}`),
-  )
-  if (!response.ok) {
-    throw await apiErrorFromResponse(response)
-  }
-  const data = (await response.json()) as { suggestion: ReorderSuggestion }
-  return data.suggestion
+  return (await response.json()) as DraftPaperPagination
 }
 
 export async function updateDraftPaper(
@@ -260,11 +194,11 @@ export async function restoreDraftPaperItem(
 
 export async function downloadDraftPaperPdf(
   draftPaperId: string,
-  edition: PaperPdfEdition,
+  product: DraftPaperProduct,
   target: FileSaveTarget = directDownloadTarget(),
-): Promise<{ fileName: string; crossingGroupCount: number; splitOptionBankCount: number; fontSizePt: number }> {
+): Promise<{ fileName: string; pageCount: number }> {
   const response = await apiFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/print-pdf`), {
-    body: JSON.stringify({ edition }),
+    body: JSON.stringify({ product }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
@@ -272,14 +206,13 @@ export async function downloadDraftPaperPdf(
     throw await apiErrorFromResponse(response)
   }
   const blob = await response.blob()
-  const defaultFileName = `英语草稿卷-${PAPER_PDF_PRODUCTS[edition]}.pdf`
+  const defaultFileName = `英语草稿卷-${DRAFT_PAPER_PRODUCTS[product]}.pdf`
   const fileName = decodeHeaderValue(response.headers.get('x-file-name')) || defaultFileName
   await saveBlobToTarget(blob, fileName, target)
   return {
     // 提示行「已下载：文件名」用（走查第四节第 8 条）；和浏览器真正存下的名字同一套清洗。
     fileName: normalizeDownloadFileName(fileName),
-    fontSizePt: Number(response.headers.get('x-paper-font-size-pt') || 0),
-    crossingGroupCount: Number(response.headers.get('x-paper-crossing-group-count') || 0),
-    splitOptionBankCount: Number(response.headers.get('x-paper-split-option-bank-count') || 0),
+    // 导出时只告诉老师一共几页（draft-paper-v2 spec section 2）。
+    pageCount: Number(response.headers.get('x-paper-page-count') || 0),
   }
 }

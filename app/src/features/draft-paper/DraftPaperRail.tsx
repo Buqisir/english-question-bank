@@ -154,9 +154,6 @@ export type DraftPaperRailProps = {
   onMoveItem: (itemId: string, direction: -1 | 1) => void
   /** 每一项的「移除」：trigger 是被点的那个键，删之前用它定删完焦点落到哪（shared-ui/focusAfterRemoval.ts）。 */
   onDeleteItem: (item: DraftPaperItem, trigger: HTMLButtonElement) => void
-  /** 在题库里、但当前 PDF 版本不印的项（大字无听力版、省纸版里的听力）：卷面上看不到，
-   *  没有卷面上的「更多题组操作」，左栏给它上移 / 下移，并在名字下面写一行短说明。 */
-  hiddenInEdition?: { itemIds: ReadonlySet<string>; note: string; title: string } | null
   /* workbench-header-unify Locked Decision 5: the "共 N 页 · 双面 M 张"
      真值 text retired from `.draft-paper-meta-row` (which retired along with
      it) and relocates here as a quiet annotation at the rail's top —
@@ -182,7 +179,7 @@ type ActivePlate = {
 }
 
 export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
-  const { items, activeGroupId, onItemClick, onDragStart, onDrop, onMoveItem, onDeleteItem, metaText, swapDrawer, listRef, hiddenInEdition } = props
+  const { items, activeGroupId, onItemClick, onDragStart, onDrop, onMoveItem, onDeleteItem, metaText, swapDrawer, listRef } = props
 
   const panelRef = useRef<HTMLDivElement>(null)
   const swapPanelRef = useRef<HTMLElement>(null)
@@ -266,18 +263,17 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
       .map((item, index) => [item.id, String.fromCharCode(65 + index)]),
   )
 
-  // 卷面上看不到的项：缺题项（题库里没了），和当前 PDF 版本不印的项（hiddenInEdition）。
-  // 它们没有卷面上的「更多题组操作」，左栏是唯一能挪、能删它们的地方。
-  const hiddenItemIds = hiddenInEdition?.itemIds
-  const isOffPaper = (item: DraftPaperItem): boolean => item.groupMissing || Boolean(hiddenItemIds?.has(item.id))
+  // 卷面上看不到的项：缺题项（题库里没了）。草稿卷的学生卷印全部题组（含听力，draft-paper-v2 spec 第 2 节），
+  // 不再有只在某个版本里不印的项。缺题项没有卷面上的「更多题组操作」，左栏是唯一能挪、能删它们的地方。
+  const isOffPaper = (item: DraftPaperItem): boolean => item.groupMissing
   const hasOffPaper = items.some(isOffPaper)
 
   // 目录项换成共用行 Row（2026-11-15；记录 design/components-2026-11-13/migrate-rail/README.md）。
   // - 能跳的项（题组在卷上）：整行目标是 <button>（就地把卷面滚到这一组，不离开这一页），名字是行上看得见的字。
   //   原来整项是 role="button" 的 div 自己接 Enter / 空格，现在是真按钮。
-  // - 卷面上看不到的项（缺题，或这一版不印）：没有可跳的地方，是不可点的行；上移 / 下移 / 移除是行里的键。
+  // - 卷面上看不到的项（缺题）：没有可跳的地方，是不可点的行；上移 / 下移 / 移除是行里的键。
   // - 每一项都有「移除」（2026-12-02）：原来只有缺题项有，别的项只能从卷面上的「⋯」移除；
-  //   大字无听力版不画听力，听力题组就哪里都删不掉（Owner 报「草稿卷里的题删不掉」）。
+  //   当时有的版本不画听力，听力题组就哪里都删不掉（Owner 报「草稿卷里的题删不掉」）。
   // - 当前项：<li aria-current="location">，白底板（.draft-paper-rail-current）照旧由这里量位置画。
   // - 拖动排序照旧挂在 <li> 上（draggable），类名 draft-paper-rail-item / active / is-missing / is-off-paper 留作脚本挂钩。
   // 列表是 <ul>，不用 RowList：左栏是板里的目录，行间是 4px 空隙、没有分隔线（和整卷页左栏一样），RowList 的分隔线不要。
@@ -315,7 +311,6 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
           {items.map((item) => {
             const isMissing = item.groupMissing
             const offPaper = isOffPaper(item)
-            const hiddenNote = !isMissing && offPaper && hiddenInEdition ? hiddenInEdition : null
             const sourceTitle = item.questionGroup?.passageTitle || item.questionGroup?.title || item.groupId
             const sourceLetter = /^Reading\s+([A-D])$/i.exec(sourceTitle)?.[1]?.toUpperCase()
             // Owner 2026-11-14（走查 find-compose-export 第四节第 1 条）：卷面篇目字母
@@ -358,16 +353,12 @@ export function DraftPaperRail(props: DraftPaperRailProps): ReactNode {
                   {label}
                   {sourceNote && <span className="draft-paper-rail-source">{sourceNote}</span>}
                 </span>
-                {/* 卷面上看不到的项折成两行（DraftPaperWorkbench.css .is-off-paper）：名字占满第一行，
-                    第二行左边是说明（这一版不印），右边是键。 */}
-                {hiddenNote && <span className="draft-paper-rail-hidden-note" title={hiddenNote.title}>{hiddenNote.note}</span>}
                 {/* ui-northstar: 拖拽把手放在行尾、键的前面——它 hover 前不可见但仍占位，
                     留在行首会把小手和标题顶开一格。 */}
                 <Grip aria-hidden="true" className="draft-paper-rail-grip" size={12} />
                 {/* draft-desk-a scope note: the plan retires per-item action buttons from
                     the rail in favor of the paper-hover sticker (裁点1) — but an item the
-                    current paper doesn't draw (groupMissing: buildDraftPaperBlocks skips it;
-                    listening under 大字无听力版 / 省纸版: the edition filters it out) has no
+                    current paper doesn't draw (groupMissing: buildDraftPaperBlocks skips it) has no
                     sticker, so it keeps up / down here. 「移除」is on every item (2026-12-02):
                     the sticker only exists on the rendered paper, and the rail should never be
                     a list the teacher can see but not edit. */}

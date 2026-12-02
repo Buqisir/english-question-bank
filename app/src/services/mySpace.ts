@@ -1,7 +1,7 @@
 import type { MySpaceArtifact, MySpaceFolder } from '../domain/questionBank'
 import { directDownloadTarget, saveBlobToTarget, type FileSaveTarget } from './fileDownload.ts'
 import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
-import type { PaperPdfEdition } from '../../../shared/paperPdfProducts.mjs'
+import type { DraftPaperProduct } from '../../../shared/draftPaperProducts.mjs'
 
 export type MySpaceSnapshot = {
   folders: MySpaceFolder[]
@@ -44,17 +44,17 @@ export async function deleteMySpaceFolder(id: string): Promise<void> {
 
 export async function saveDraftPaperToMySpace(input: {
   draftPaperId: string
-  edition: PaperPdfEdition
+  product: DraftPaperProduct
   folderId?: string | null
   fileName?: string
-}): Promise<{ artifact: MySpaceArtifact; reusedRecentPdf: boolean }> {
+}): Promise<{ artifact: MySpaceArtifact; reusedRecentPdf: boolean; pageCount: number }> {
   const response = await apiFetch(apiPath('/api/my-space/artifacts'), {
     body: JSON.stringify(input),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
   })
   if (!response.ok) throw await apiErrorFromResponse(response)
-  return (await response.json()) as { artifact: MySpaceArtifact; reusedRecentPdf: boolean }
+  return (await response.json()) as { artifact: MySpaceArtifact; reusedRecentPdf: boolean; pageCount: number }
 }
 
 export async function deleteMySpaceArtifact(id: string): Promise<void> {
