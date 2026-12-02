@@ -63,6 +63,8 @@ function sendDraftMutationError(response, context, error) {
 function sendTransientDraftError(response, context, error) {
   const transient = transientDraftErrorCode(error, routeError(error))
   if (!transient) return false
+  // 回给老师的是固定中文，原话在这里记一笔，免得自家代码提前关页面这类真 bug 被「稍后再试」盖住。
+  console.error(`[draft-paper] ${transient}:`, error)
   context.sendJson(response, 503, { error: TRANSIENT_DRAFT_ERROR_TEXT[transient], code: transient, retryable: true })
   return true
 }

@@ -120,6 +120,13 @@ function withRetry(value: Failure, retry: () => void): Failure {
 }
 
 // 只放得下一个字符串的地方（保存状态的 title、读屏名字、⋯ 面板那一行）用。
+// 换篇第二步失败时，原因后面已经写了老师下一步该做什么（手动移除原篇），不再追加「再试一次」。
+const REPLACE_STEP_TWO_MANUAL = '——新篇已加入，原篇仍在卷中，可手动移除原篇完成替换'
+
+function saveErrorNotice(saveError: string): string {
+  return saveError.endsWith(REPLACE_STEP_TWO_MANUAL) ? saveError : `${saveError}，再试一次`
+}
+
 function failureLine(task: string, error: unknown): string {
   const { lead, detail } = failure(task, error)
   return detail ? `${lead}：${detail}` : lead
@@ -1620,7 +1627,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         setDraftPaper(inserted)
         setTitleDraft(inserted.title)
         setSaveStatus('error')
-        setSaveError(failureLine('替换第二步（移除原篇）', error) + '——新篇已加入，原篇仍在卷中，可手动移除原篇完成替换')
+        setSaveError(failureLine('替换第二步（移除原篇）', error) + REPLACE_STEP_TWO_MANUAL)
         onDraftChanged?.()
         setSwapSeedItemId(null)
         setSwapRequest(null)
@@ -2063,7 +2070,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       {(draftPaper.items.length === 0 || migrationNotice || exportStatus !== 'idle' || (saveStatus === 'error' && saveError)) && (
         <div className="draft-notice-slot">
           {saveStatus === 'error' && saveError ? (
-            <Notice kind="error" danger className="draft-save-error">{`${saveError}，再试一次`}</Notice>
+            <Notice kind="error" danger className="draft-save-error">{saveErrorNotice(saveError)}</Notice>
           ) : exportStatus === 'error' && exportError ? (
             <Notice
               kind="error"
