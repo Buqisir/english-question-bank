@@ -169,9 +169,9 @@ async function assertMaterializedDraftRoutes() {
       const compatibleOrder = [...groupIds, ...blankGroupIds, continuationId, historicalGrammarId]
       assert.deepEqual(compatibleGrammar.items.map(item => item.groupId), compatibleOrder,
         'v45 and the materialized Grammar Fill have compatible print mappings')
-      // Mixed-source drafts run the full layout search across several Chromium
-      // renders. Budget for the complete request on shared CI runners.
-      const previewUrl = `${baseUrl}${draftPath}/print-html?edition=largeNoListening`
+      // draft-paper-v2: a mixed-source draft renders once; keep the generous
+      // budget for shared CI runners.
+      const previewUrl = `${baseUrl}${draftPath}/print-html?product=student`
       const { status: previewStatus, html } = await fetch(previewUrl, { signal: AbortSignal.timeout(180_000) })
         .then(async response => ({ status: response.status, html: await response.text() }))
         .catch(cause => { throw new Error('Mixed-source draft Print HTML request failed', { cause }) })
@@ -1031,7 +1031,7 @@ async function assertRejectedPhysicalRoutes({ baseUrl, draftPaperId, label }) {
   for (const request of [
     {
       method: 'GET',
-      path: `/api/draft-papers/${draftPaperId}/print-html?edition=largeNoListening`,
+      path: `/api/draft-papers/${draftPaperId}/print-html?product=student`,
     },
     {
       method: 'GET',
@@ -1040,7 +1040,7 @@ async function assertRejectedPhysicalRoutes({ baseUrl, draftPaperId, label }) {
     {
       method: 'POST',
       path: `/api/draft-papers/${draftPaperId}/print-pdf`,
-      body: { edition: 'largeNoListening' },
+      body: { product: 'student' },
     },
   ]) {
     const response = await fetchPublic(`${baseUrl}${request.path}`, {
@@ -1077,7 +1077,7 @@ async function assertActualDraftPrintPdfBoundary({
     canonicalReference,
   }, async ({ baseUrl, bankDbPath, draftPaperId }) => {
     const preview = await fetchPublic(
-      `${baseUrl}/api/draft-papers/${draftPaperId}/print-html?edition=largeNoListening`,
+      `${baseUrl}/api/draft-papers/${draftPaperId}/print-html?product=student`,
     )
     const previewHtml = await preview.text()
     assert.equal(
@@ -1116,7 +1116,7 @@ async function assertActualDraftPrintPdfBoundary({
       {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ edition: 'largeNoListening' }),
+        body: JSON.stringify({ product: 'student' }),
       },
     )
     const pdfBytes = Buffer.from(await pdfResponse.arrayBuffer())
@@ -1686,7 +1686,7 @@ async function assertTicket35BatchAssetIdentity({
       assert.deepEqual(afterItems, beforeItems, 'identity conflict rejects before the draft write')
 
       const htmlResponse = await fetchPublic(
-        `${baseUrl}/api/draft-papers/${draftPaperId}/print-html?edition=largeNoListening`,
+        `${baseUrl}/api/draft-papers/${draftPaperId}/print-html?product=student`,
       )
       const html = await htmlResponse.text()
       assert.equal(htmlResponse.ok, false, 'identity conflict leaves no public Print HTML output')
@@ -1696,7 +1696,7 @@ async function assertTicket35BatchAssetIdentity({
         {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ edition: 'largeNoListening' }),
+          body: JSON.stringify({ product: 'student' }),
         },
       )
       const pdfBytes = Buffer.from(await pdfResponse.arrayBuffer())
@@ -2068,9 +2068,9 @@ async function assertTicket35CompletePublication({ rootDir }) {
       const page = await browser.newPage()
       const { notice, starters } = ticket35WritingSourceText(paperAsset)
       const ownerQaPrintObservations = []
-      for (const edition of ['largeNoListening']) {
+      for (const edition of ['student']) {
         const htmlResponse = await fetchPublic(
-          `${baseUrl}/api/draft-papers/${draftPaperId}/print-html?edition=${edition}`,
+          `${baseUrl}/api/draft-papers/${draftPaperId}/print-html?product=${edition}`,
         )
         const html = await htmlResponse.text()
         assert.equal(htmlResponse.status, 200, `v3 complete ${edition} public Print HTML succeeds: ${html}`)
@@ -2210,7 +2210,7 @@ async function assertTicket35CompletePublication({ rootDir }) {
           {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ edition }),
+            body: JSON.stringify({ product: edition }),
           },
         )
         const pdfBytes = Buffer.from(await pdfResponse.arrayBuffer())
@@ -2264,7 +2264,7 @@ async function assertTicket35CompletePublication({ rootDir }) {
             applicationTitleInsideResponse: 1,
             q36BottomRule: { alignItems: 'flex-end', borderBottomWidth: '1px' },
           },
-          print: ['largeNoListening'].map((edition) => ({
+          print: ['student'].map((edition) => ({
             edition,
             hasOzoneEmDash: true,
             hasLegacyOzoneText: false,

@@ -30,31 +30,20 @@
 //     one group's own content (unfixable by reordering) so every candidate
 //     still breaks and proposeReorder correctly returns null (宁缺勿假).
 //
-// Phase B (live, real Chromium + dev server, real click — plan.md "沿用
-// verify-a3-imposition e2e 段模式"): seeds one confirmed Canonical Paper
-// (same fixture seam as verify-a3-imposition.mjs, force multi-page) into a real
-// draft, then:
-//   ③ zero-DB-write: draft_papers/draft_paper_items row snapshots taken
-//     immediately before/after a real GET .../reorder-suggestion call are
-//     byte-identical.
-//   ④ zero-pagination-cache-pollution: a GET .../pagination call before and
-//     after the reorder-suggestion call returns byte-identical paginatedHtml
-//     with `reused: true` on the second call — proves the candidate dry-run
-//     renders never overwrote the real cache entry the current order owns.
-//   ⑤ endpoint shape: `{ suggestion: null }` or `{ suggestion: { order,
-//     move, brokenGroupId } }` with `order` a true permutation of the
-//     draft's own non-missing item ids.
-//   ⑥ not-found parity: an unknown draftPaperId 404s with the same
-//     "Draft paper not found" message the pagination route uses (same
-//     sendDraftMutationError wiring — M0-4's "unmatched (id,user_id) reads
-//     as not-found" convention this route inherits verbatim).
-//   ⑦ real click (if this fixture produced a card — same "if present, else
-//     log and move on" escape hatch verify-a3-imposition.mjs's own seam-
-//     suggestion assertion uses, plan.md never guarantees THIS fixture
-//     produces one): click 「采用」, assert the resulting PATCH
-//     succeeds and item order actually changed; the same card turns into
-//     「已采用」 in place (DESIGN.md §5 Proposal → Decision); click 撤回 on it
-//     toast, assert a second PATCH restores the original order.
+// Phase B (live, real Chromium + dev server). draft-paper-v2 step 1 retired
+// the reorder-suggestion card and route; Phase A still pins the pure
+// reorderSuggestion.mjs module, which no route or page calls any more. Phase B
+// now proves the retirement and the replacement on the same live harness
+// (one confirmed Canonical paper, 2026-i reading A-D):
+//   ③ GET .../reorder-suggestion and .../pdf-editions are gone (404); an old
+//     tab's pagination ?edition= / ?check=economy8 and print-pdf { edition }
+//     get a 400 asking for a refresh.
+//   ④ GET .../pagination?product=student is one cached, zero-write render with
+//     the 小四 student layout and no planned breaks; print-pdf { product:
+//     'student' } returns the same render with its x-paper-page-count.
+//   ⑤ 前置分页 on a group that starts mid-page moves it to the top of a new page.
+//   ⑥ the workbench renders no reorder card or 「PDF 版本」 control and never
+//     requests the retired endpoints.
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
@@ -87,7 +76,7 @@ function pass(name) {
   console.log(`PASS ${name}`)
 }
 
-console.log('reorder-suggest verify: candidate evaluator + real dry-run threshold + live click')
+console.log('reorder-suggest verify: pure candidate evaluator + draft-paper-v2 retirement and 前置分页 (live)')
 
 // ─────────────────────────────────────────────────────────────────────────
 // Phase A: pure candidate generation + threshold logic (no Chromium)
@@ -237,7 +226,7 @@ async function runPhaseA() {
 // Phase B: live dev server + real Chromium + real click
 // ─────────────────────────────────────────────────────────────────────────
 async function runPhaseB(browser) {
-  console.log('\n--- Phase B: live UI, real Chromium dry-run, real click (plan.md "沿用 verify-a3-imposition e2e 段模式") ---')
+  console.log('\n--- Phase B: live draft-paper-v2 retirement + 前置分页 (real API, real Chromium) ---')
 
   const tempRoot = mkdtempSync(path.join(tmpdir(), 'eqb-reorder-suggest-'))
   const dbPath = path.join(tempRoot, 'question-bank.sqlite')
@@ -299,30 +288,32 @@ async function runPhaseB(browser) {
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 920 } })
   const pageErrors = []
+  let watchRetired = false
+  const retiredRequests = []
   page.on('pageerror', (error) => pageErrors.push(error.message))
+  page.on('request', (request) => {
+    if (watchRetired && /\/api\/draft-papers\/[^/]+\/(reorder-suggestion|pdf-editions)\b|[?&](check|edition)=/.test(request.url())) {
+      retiredRequests.push(request.url())
+    }
+  })
+  const api = (pathname, init) => page.evaluate(async ({ pathname, init }) => {
+    const response = await fetch(pathname, init)
+    const text = await response.text()
+    let body = null
+    try { body = JSON.parse(text) } catch { body = text }
+    return { status: response.status, body }
+  }, { pathname, init })
+  const jsonInit = (method, body) => ({ method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
 
   try {
     await page.goto(`http://127.0.0.1:${vitePort}/`, { waitUntil: 'networkidle' })
 
-    const addResult = await page.evaluate(async (canonicalGroupIds) => {
-      const results = []
-      for (const groupId of canonicalGroupIds) {
-        const response = await fetch('/api/draft-papers/current/items', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ groupId }),
-        })
-        results.push(response.ok)
-      }
-      return results
-    }, groupIds)
+    const addResult = []
+    for (const groupId of groupIds) {
+      addResult.push((await api('/api/draft-papers/current/items', jsonInit('POST', { groupId }))).status === 201)
+    }
     assert('all confirmed Canonical groups added to draft via API', addResult.every(Boolean), JSON.stringify(addResult))
-
-    const draftId = await page.evaluate(async () => {
-      const response = await fetch('/api/draft-papers/current')
-      const data = await response.json()
-      return data.draftPaper.id
-    })
+    const draftId = (await api('/api/draft-papers/current')).body.draftPaper.id
 
     function snapshotRows() {
       const db = new DatabaseSync(userDataDbPath, { readOnly: true })
@@ -335,185 +326,94 @@ async function runPhaseB(browser) {
       }
     }
 
-    // ─── ③④⑤ zero-DB-write + zero-cache-pollution + endpoint shape ───
-    const paginationBefore = await page.evaluate(
-      async (id) => (await fetch(`/api/draft-papers/${id}/pagination?edition=largeNoListening`)).json(),
-      draftId,
-    )
+    // ─── ③ retired endpoints (draft-paper-v2 step 1) ───
+    const reorder = await api(`/api/draft-papers/${draftId}/reorder-suggestion?edition=largeNoListening`)
+    assert('GET .../reorder-suggestion is retired (404)', reorder.status === 404, JSON.stringify(reorder))
+    const editions = await api(`/api/draft-papers/${draftId}/pdf-editions`)
+    assert('GET .../pdf-editions is retired (404)', editions.status === 404, JSON.stringify(editions))
+    const refresh = '页面版本已更新，请刷新页面后再试'
+    for (const query of ['edition=largeNoListening', 'check=economy8']) {
+      const stale = await api(`/api/draft-papers/${draftId}/pagination?${query}`)
+      assert(`GET .../pagination?${query} from an old tab asks for a refresh (400)`,
+        stale.status === 400 && stale.body?.error === refresh, JSON.stringify(stale))
+    }
+    const stalePdf = await api(`/api/draft-papers/${draftId}/print-pdf`, jsonInit('POST', { edition: 'largeNoListening' }))
+    assert('POST .../print-pdf with a retired edition asks for a refresh (400)',
+      stalePdf.status === 400 && stalePdf.body?.error === refresh, JSON.stringify(stalePdf).slice(0, 300))
+
+    // ─── ④ one student render, cached, zero-write ───
     const rowsBefore = snapshotRows()
-    const reorderResponse = await page.evaluate(
-      async (id) => {
-        const response = await fetch(`/api/draft-papers/${id}/reorder-suggestion?edition=largeNoListening`)
-        return { ok: response.ok, status: response.status, body: await response.json() }
-      },
-      draftId,
-    )
-    const rowsAfter = snapshotRows()
-    assert('GET .../reorder-suggestion returns 200', reorderResponse.ok, String(reorderResponse.status))
-    assert('GET .../reorder-suggestion is zero-write: draft_papers/draft_paper_items rows unchanged', rowsBefore === rowsAfter)
+    const first = await api(`/api/draft-papers/${draftId}/pagination?product=student`)
+    const second = await api(`/api/draft-papers/${draftId}/pagination?product=student`)
+    assert('GET .../pagination?product=student returns the student render with a real page count',
+      first.status === 200 && Number.isInteger(first.body.pageCount) && first.body.pageCount >= 1,
+      JSON.stringify({ status: first.status, error: first.body?.error, pageCount: first.body?.pageCount }))
+    assert('a repeat preview read reuses the same render (reused: true, byte-identical html)',
+      second.body.reused === true && second.body.paginatedHtml === first.body.paginatedHtml)
+    assert('the preview read is zero-write', snapshotRows() === rowsBefore)
+    assert('the student render carries the 小四 student layout without planned breaks',
+      String(first.body.paginatedHtml).includes('data-pdf-student-product="student-friendly-v1"')
+        && String(first.body.paginatedHtml).includes('data-pdf-draft-student="v1"')
+        && !String(first.body.paginatedHtml).includes('data-pdf-planned-break'))
+    const pdf = await page.evaluate(async (id) => {
+      const response = await fetch(`/api/draft-papers/${id}/print-pdf`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: 'student' }),
+      })
+      const bytes = new Uint8Array(await response.arrayBuffer())
+      return { status: response.status, pageCount: response.headers.get('x-paper-page-count'),
+        magic: String.fromCharCode(...bytes.slice(0, 4)) }
+    }, draftId)
+    assert('POST .../print-pdf { product: student } returns the preview render with its page count',
+      pdf.status === 200 && pdf.magic === '%PDF' && pdf.pageCount === String(first.body.pageCount), JSON.stringify(pdf))
 
-    const paginationAfter = await page.evaluate(
-      async (id) => (await fetch(`/api/draft-papers/${id}/pagination?edition=largeNoListening`)).json(),
-      draftId,
-    )
-    assert('a follow-up pagination GET still reuses the cache (reused: true)', paginationAfter.reused === true, JSON.stringify({ reused: paginationAfter.reused }))
-    assert(
-      'the reorder-suggestion dry-run never overwrote the real pagination cache entry (byte-identical paginatedHtml before/after)',
-      paginationAfter.paginatedHtml === paginationBefore.paginatedHtml,
-    )
-
-    // CR MF-1 回归钉：第二次调用必须命中缓存（reused: true），null 裁决
-    // 也一样——否则 A4 常见路径每次调用都重跑最多 6 次 Chromium dry-run。
-    const reorderSecond = await page.evaluate(
-      async (id) => (await fetch(`/api/draft-papers/${id}/reorder-suggestion?edition=largeNoListening`)).json(),
-      draftId,
-    )
-    assert(
-      'a second reorder-suggestion GET hits the LRU cache (reused: true) — null verdicts included (CR MF-1)',
-      reorderSecond.reused === true,
-      JSON.stringify({ reused: reorderSecond.reused, suggestionIsNull: reorderSecond.suggestion === null }),
-    )
-    assert(
-      'the cached verdict is byte-identical to the first response',
-      JSON.stringify(reorderSecond.suggestion) === JSON.stringify(reorderResponse.body.suggestion),
-    )
-
-    const suggestion = reorderResponse.body.suggestion
-    if (suggestion !== null) {
-      const nonMissingItemIds = await page.evaluate(async (id) => {
-        const response = await fetch(`/api/draft-papers/${id}`)
-        const data = await response.json()
-        return data.draftPaper.items.filter((item) => !item.groupMissing).map((item) => item.id)
-      }, draftId)
-      assert(
-        'suggestion.order is a true permutation of the draft\'s own non-missing item ids',
-        suggestion.order.length === nonMissingItemIds.length &&
-          new Set(suggestion.order).size === suggestion.order.length &&
-          nonMissingItemIds.every((id) => suggestion.order.includes(id)),
-        JSON.stringify({ order: suggestion.order, nonMissingItemIds }),
-      )
-      assert('suggestion.move has a valid kind', ['swap', 'front', 'end'].includes(suggestion.move?.kind), JSON.stringify(suggestion.move))
-      pass(`this fixture produced a real reorder suggestion (brokenGroupId=${suggestion.brokenGroupId}, move=${suggestion.move?.kind})`)
-    } else {
-      console.log('  (fixture produced no reorder suggestion this run — endpoint-shape/zero-write assertions above still cover the null path)')
+    // ─── ⑤ 前置分页 starts a new page (single-source paper) ───
+    const layout = async (html) => {
+      const probe = await browser.newPage()
+      try {
+        await probe.setContent(html, { waitUntil: 'load' })
+        return await probe.evaluate(() => [...document.querySelectorAll('.preview-page')].map((pageNode) =>
+          [...pageNode.querySelectorAll('.question-group[data-group-id]')].map((node) => node.getAttribute('data-group-id'))))
+      } finally {
+        await probe.close()
+      }
+    }
+    const firstPageOf = (pages, groupId) => pages.findIndex((ids) => ids.includes(groupId))
+    const pagesBefore = await layout(first.body.paginatedHtml)
+    // A later group that currently shares its first page with an earlier group.
+    const target = groupIds.slice(1).find((groupId) => pagesBefore[firstPageOf(pagesBefore, groupId)]?.[0] !== groupId)
+    assert('fixture has a group that starts mid-page before 前置分页', Boolean(target), JSON.stringify(pagesBefore))
+    if (target) {
+      const items = (await api(`/api/draft-papers/${draftId}`)).body.draftPaper.items
+      const patch = await api(`/api/draft-papers/${draftId}`, jsonInit('PATCH',
+        { items: items.map((item) => ({ id: item.id, pageBreakBefore: item.groupId === target })) }))
+      assert('setting 前置分页 on a reading group saves (200)', patch.status === 200, JSON.stringify(patch).slice(0, 300))
+      const flagged = await api(`/api/draft-papers/${draftId}/pagination?product=student`)
+      const pagesAfter = await layout(flagged.body.paginatedHtml)
+      const startPage = firstPageOf(pagesAfter, target)
+      assert('the flagged group starts at the top of a new page in the preview',
+        flagged.status === 200 && flagged.body.reused === false && startPage > 0 && pagesAfter[startPage][0] === target,
+        JSON.stringify({ target, pagesBefore, pagesAfter }))
     }
 
-    // ─── ⑥ not-found parity with the pagination route ───
-    const notFoundResponse = await page.evaluate(async () => {
-      const response = await fetch('/api/draft-papers/nonexistent-draft-id/reorder-suggestion')
-      return { status: response.status, body: await response.json() }
-    })
-    assert(
-      'an unknown draftPaperId 404s with the same message the pagination route uses (M0-4 not-found convention)',
-      notFoundResponse.status === 404 && notFoundResponse.body.error === 'Draft paper not found',
-      JSON.stringify(notFoundResponse),
-    )
-
-    // ─── ⑦ real click (only if this run's fixture produced a card) ───
+    // ─── ⑥ the workbench shows no reorder card and no PDF-version control ───
+    watchRetired = true
     await page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}`, { waitUntil: 'networkidle' })
-    await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 15_000 })
+    await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 60_000 })
     await page.waitForFunction(
       (expected) => document.querySelectorAll('.draft-paper-rail-item').length >= expected,
       groupIds.length,
-      { timeout: 15_000 },
+      { timeout: 60_000 },
     )
-    // The suggestion card is fetched only after pagination resolves with real
-    // breakage — give it a moment, but don't fail if it never shows (plan.md
-    // 拉取策略: null/cleared -> no card, a legitimate outcome).
-    const cardAppeared = await page
-      .waitForSelector('.draft-reorder-suggestion', { timeout: 6000 })
-      .then(() => true)
-      .catch(() => false)
-
-    async function assertClickFlow(label) {
-      const orderBeforeClick = await page.evaluate(async (id) => {
-        const response = await fetch(`/api/draft-papers/${id}`)
-        const data = await response.json()
-        return data.draftPaper.items.map((item) => item.id)
-      }, draftId)
-
-      const applyMutation = page.waitForResponse(
-        (response) => response.url().includes(`/api/draft-papers/${draftId}`) && response.request().method() === 'PATCH',
-        { timeout: 10_000 },
-      )
-      await page.locator('.draft-reorder-suggestion-act').first().click()
-      const applyResponse = await applyMutation
-      assert(`real click on 采用 triggers a successful PATCH [${label}]`, applyResponse.ok(), String(applyResponse.status()))
-
-      const orderAfterClick = await page.evaluate(async (id) => {
-        const response = await fetch(`/api/draft-papers/${id}`)
-        const data = await response.json()
-        return data.draftPaper.items.map((item) => item.id)
-      }, draftId)
-      assert(`applying the suggestion actually changed the item order [${label}]`, JSON.stringify(orderAfterClick) !== JSON.stringify(orderBeforeClick))
-
-      // 提议和决定：采用后卡片留在原处变「已采用」，撤回就在卡上，不再弹底部提示条。
-      const decidedCard = page.locator('.draft-reorder-suggestion[data-state="decided"]')
-      await decidedCard.waitFor({ timeout: 5000 })
-      assert(`the adopted card stays in place and reads 已采用 [${label}]`, (await decidedCard.innerText()).includes('已采用'))
-      assert(`no bottom 顺序已调整 toast any more [${label}]`, (await page.locator('.draft-undo-toast').filter({ hasText: '顺序已调整' }).count()) === 0)
-      const undoMutation = page.waitForResponse(
-        (response) => response.url().includes(`/api/draft-papers/${draftId}`) && response.request().method() === 'PATCH',
-        { timeout: 10_000 },
-      )
-      await decidedCard.getByRole('button', { name: '撤回' }).click()
-      const undoResponse = await undoMutation
-      assert(`real click on 撤回 triggers a successful PATCH [${label}]`, undoResponse.ok(), String(undoResponse.status()))
-      await page.locator('.draft-reorder-suggestion[data-state="proposal"]').waitFor({ timeout: 5000 })
-
-      const orderAfterUndo = await page.evaluate(async (id) => {
-        const response = await fetch(`/api/draft-papers/${id}`)
-        const data = await response.json()
-        return data.draftPaper.items.map((item) => item.id)
-      }, draftId)
-      assert(`undo restores the exact original item order [${label}]`, JSON.stringify(orderAfterUndo) === JSON.stringify(orderBeforeClick), JSON.stringify({ orderAfterUndo, orderBeforeClick }))
-    }
-
-    if (cardAppeared) {
-      await assertClickFlow('real-data')
-    } else {
-      console.log('  (real-data pass produced no card this run — the deterministic routed-mock pass below still proves the click flow)')
-    }
-
-    // ─── ⑦b deterministic click flow (routed mock — always runs; CR SW-1 收账) ───
-    // Engine truth (调换顺序真的能消断) is pinned by Phase A with the real
-    // derive/evaluate functions. Here only the suggestion RESPONSE is routed to
-    // a fixed swap of the draft's real item ids — the card, the apply PATCH
-    // payload, the toast, and the undo are all real FE behavior, every run.
-    const realIds = await page.evaluate(async (id) => {
-      const response = await fetch(`/api/draft-papers/${id}`)
-      const data = await response.json()
-      return data.draftPaper.items.filter((item) => !item.groupMissing).map((item) => item.id)
-    }, draftId)
-    const realSuggestions = await page.evaluate(async (id) => {
-      const response = await fetch(`/api/draft-papers/${id}/pagination?edition=largeNoListening`)
-      const data = await response.json()
-      return data.pageBreakSuggestions || []
-    }, draftId)
-    const mockedOrder = [realIds[1], realIds[0], ...realIds.slice(2)]
-    const mockedSuggestion = {
-      order: mockedOrder,
-      move: { kind: 'swap', itemId: realIds[0], otherItemId: realIds[1] },
-      brokenGroupId: realSuggestions[0]?.groupId ?? null,
-    }
-    await page.route('**/reorder-suggestion*', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ suggestion: mockedSuggestion, reused: false }) }),
-    )
-    await page.goto(`http://127.0.0.1:${vitePort}/?view=draft-paper&draftPaperId=${draftId}`, { waitUntil: 'networkidle' })
-    await page.locator('.draft-a4-sheet iframe').waitFor({ timeout: 15_000 })
-    const mockCard = await page
-      .waitForSelector('.draft-reorder-suggestion', { timeout: 15_000 })
-      .then(() => true)
-      .catch(() => false)
-    assert('routed-mock pass: the quiet reorder card renders (deterministic, no escape hatch)', mockCard)
-    if (mockCard) await assertClickFlow('routed-mock')
-    await page.unroute('**/reorder-suggestion*')
+    assert('no reorder-suggestion card renders', (await page.locator('.draft-reorder-suggestion').count()) === 0)
+    assert('no 「PDF 版本」 control renders', (await page.getByText('PDF 版本', { exact: false }).count()) === 0)
+    assert('the workbench never requests the retired reorder, pdf-editions, economy-check or edition endpoints',
+      retiredRequests.length === 0, JSON.stringify(retiredRequests))
 
     if (pageErrors.length > 0) {
       failed += 1
       console.error(`FAIL no browser page errors expected\n  ${pageErrors.join('\n  ')}`)
     } else {
-      pass('no browser page errors during the reorder-suggest flow')
+      pass('no browser page errors during the draft-paper-v2 flow')
     }
   } finally {
     await page.close()

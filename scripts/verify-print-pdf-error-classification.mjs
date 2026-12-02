@@ -74,7 +74,7 @@ function createContext(storeThrows) {
       return 'user-self'
     },
     async readJsonBody() {
-      return { edition: 'largeNoListening' }
+      return { product: 'student' }
     },
     sendJson(response, statusCode, body) {
       response.writeHead(statusCode)

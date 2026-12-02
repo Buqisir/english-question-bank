@@ -118,7 +118,9 @@ assert('static route rejects invalid artifact id', mySpaceRoutes.includes("Inval
 // comment on exportDraftPaperPdf) — so this checks for that call instead, and
 // `reusedRecentPdf` (the response field surfacing whether that cache was hit)
 // stays exactly as-is (API surface unchanged).
-assert('save-to-space exports via exportDraftPaperPdf and surfaces reuse status', mySpaceRoutes.includes('exportDraftPaperPdf(userId, draftPaperId, { edition })') && mySpaceRoutes.includes('reusedRecentPdf'))
+// draft-paper-v2 step 1: My Space saves a draft product (学生卷 or 答案) and
+// returns its page count.
+assert('save-to-space exports via exportDraftPaperPdf and surfaces reuse status', mySpaceRoutes.includes('exportDraftPaperPdf(userId, draftPaperId, { product })') && mySpaceRoutes.includes('requireDraftPaperProduct(input.product)') && mySpaceRoutes.includes('reusedRecentPdf') && mySpaceRoutes.includes('pageCount: result.pageCount'))
 
 const moduleSource = read('server/my-space/mySpace.mjs')
 assert('My Space module writes PDF to disk', moduleSource.includes('writeFileSync(filePath, body)'))

@@ -393,11 +393,12 @@ async function runPhaseB(browser) {
   page.on('console', (message) => {
     if (message.text().startsWith('[A3 pagination]')) console.log(message.text())
   })
-  // Automatic content-reorder search competes with repagination after every
-  // click. It has its own real E2E; this test keeps manual reordering, actual
-  // pagination and seam suggestions live while isolating that background job.
-  await page.route('**/api/draft-papers/*/reorder-suggestion?*', route =>
-    route.fulfill({ json: { suggestion: null, reused: false } }))
+  // draft-paper-v2 step 1 retired the background reorder-suggestion request;
+  // the workbench must never ask for it (asserted after the flow below).
+  const retiredDraftRequests = []
+  page.on('request', (request) => {
+    if (/\/api\/draft-papers\/[^/]+\/(reorder-suggestion|pdf-editions)\b|[?&](check|edition)=/.test(request.url())) retiredDraftRequests.push(request.url())
+  })
   page.on('pageerror', (error) => pageErrors.push(error.message))
   page.on('request', (request) => {
     if (request.url().includes('/pagination?')) previewRequests.push({ event: 'request', elapsed: Date.now() - startedAt })
@@ -709,6 +710,8 @@ async function runPhaseB(browser) {
       { timeout: 15_000 },
     )
     pass('A4 toggle click removes the imposition wrapper')
+    assert('the workbench never requests the retired reorder, pdf-editions, economy-check or edition endpoints',
+      retiredDraftRequests.length === 0, retiredDraftRequests.join(', '))
 
     if (pageErrors.length > 0) {
       failed += 1

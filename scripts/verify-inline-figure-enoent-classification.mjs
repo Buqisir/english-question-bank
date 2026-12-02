@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Verifies the missing-figure-file classification fix for the three draft-paper
 // render routes that share the server-side paged.js/Chromium render path:
-//   POST /:id/print-pdf, GET /:id/pagination, GET /:id/reorder-suggestion
+//   POST /:id/print-pdf, GET /:id/pagination (historical versionType seam) and
+//   GET /:id/pagination?product=student (the draft-paper-v2 preview; it replaced
+//   the retired GET /:id/reorder-suggestion lane this script used to cover)
 //
 // Before the fix, `inlineFigureImages` (server/draft-paper/draftPaperStore.mjs)
 // did an unguarded `readFileSync(image.absoluteSourcePath)`. When a figure file
@@ -81,7 +83,7 @@ function createContext(storeThrows) {
       return 'user-self'
     },
     async readJsonBody() {
-      return { edition: 'largeNoListening' }
+      return { product: 'student' }
     },
     sendJson(response, statusCode, body) {
       response.writeHead(statusCode)
@@ -98,7 +100,7 @@ function createContext(storeThrows) {
       async getDraftPaperPagination() {
         storeThrows()
       },
-      async getReorderSuggestion() {
+      async getDraftPaperProduct() {
         storeThrows()
       },
     },
@@ -117,14 +119,15 @@ function decodeBody(response) {
 const routes = createDraftPaperRoutes()
 const printPdfPath = '/api/draft-papers/draft-missing-figure/print-pdf'
 const paginationPath = '/api/draft-papers/draft-missing-figure/pagination'
-const reorderPath = '/api/draft-papers/draft-missing-figure/reorder-suggestion'
+const retiredReorderPath = '/api/draft-papers/draft-missing-figure/reorder-suggestion'
+const retiredEditionsPath = '/api/draft-papers/draft-missing-figure/pdf-editions'
 const printPdfRoute = findRoute(routes, 'POST', printPdfPath)
 const paginationRoute = findRoute(routes, 'GET', paginationPath)
-const reorderRoute = findRoute(routes, 'GET', reorderPath)
 
 assert('print-pdf route is registered', Boolean(printPdfRoute))
 assert('pagination route is registered', Boolean(paginationRoute))
-assert('reorder-suggestion route is registered', Boolean(reorderRoute))
+assert('retired reorder-suggestion and pdf-editions routes are no longer registered (draft-paper-v2 step 1)',
+  !findRoute(routes, 'GET', retiredReorderPath) && !findRoute(routes, 'GET', retiredEditionsPath))
 
 async function runPrintPdf(storeThrows) {
   const response = createResponse()
@@ -145,11 +148,12 @@ async function runPagination(storeThrows) {
 }
 
 async function runReorder(storeThrows) {
+  // The draft product preview lane (GET /pagination?product=student).
   const response = createResponse()
   const context = createContext(storeThrows)
-  const match = reorderPath.match(reorderRoute.pattern)
-  const url = new URL(`http://localhost${reorderPath}?versionType=student`)
-  await reorderRoute.handle({ request: {}, response, url, match, context })
+  const match = paginationPath.match(paginationRoute.pattern)
+  const url = new URL(`http://localhost${paginationPath}?product=student`)
+  await paginationRoute.handle({ request: {}, response, url, match, context })
   return response
 }
 
@@ -265,12 +269,12 @@ assert(
 const case3Reorder = await runReorder(figureMissingThrow)
 const case3ReorderBody = decodeBody(case3Reorder)
 assert(
-  '§3c. reorder-suggestion classifies the inlineFigureImages missing-figure error as 400 (regression from pre-359b0bc6 400 fixed)',
+  '§3c. pagination?product=student classifies the inlineFigureImages missing-figure error as 400 (regression from pre-359b0bc6 400 fixed)',
   case3Reorder.statusCode === 400,
   `expected 400, got ${case3Reorder.statusCode} body=${JSON.stringify(case3ReorderBody)}`,
 )
 assert(
-  '§3c. reorder-suggestion 400 body carries the data-error message unchanged (no 精排 PDF 不可用 envelope)',
+  '§3c. pagination?product=student 400 body carries the data-error message unchanged (no 精排 PDF 不可用 envelope)',
   case3ReorderBody?.error === `Figure asset not found: ${missingFigurePath}`,
   `body=${JSON.stringify(case3ReorderBody)}`,
 )
@@ -325,13 +329,13 @@ assert(
 
 const case4Reorder = await runReorder(enoentThrow)
 assert(
-  '§4c. reorder-suggestion maps a raw renderer-toolchain ENOENT to 503 (regression guard)',
+  '§4c. pagination?product=student maps a raw renderer-toolchain ENOENT to 503 (regression guard)',
   case4Reorder.statusCode === 503,
   `expected 503, got ${case4Reorder.statusCode}`,
 )
 const case4ReorderBody = decodeBody(case4Reorder)
 assert(
-  '§4c. reorder-suggestion 503 body keeps the 精排 PDF 不可用 envelope + ENOENT root-cause message',
+  '§4c. pagination?product=student 503 body keeps the 精排 PDF 不可用 envelope + ENOENT root-cause message',
   typeof case4ReorderBody?.error === 'string' &&
     case4ReorderBody.error.startsWith('精排 PDF 不可用: ') &&
     case4ReorderBody.error.includes('ENOENT'),
@@ -384,7 +388,7 @@ const draftNotFoundThrow = () => {
 
 const r5Reorder = await runReorder(draftNotFoundThrow)
 assert(
-  '§5c. reorder-suggestion maps "Draft paper not found" sentinel to 404 (not-found lane intact)',
+  '§5c. pagination?product=student maps "Draft paper not found" sentinel to 404 (not-found lane intact)',
   r5Reorder.statusCode === 404,
   `expected 404, got ${r5Reorder.statusCode}`,
 )

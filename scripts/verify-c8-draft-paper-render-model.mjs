@@ -231,12 +231,21 @@ assert(
 // a construction guarantee. Natural turnover of the exact-source-text regex, not
 // a change to what the assertion actually proves (the PDF endpoint still routes
 // through the shared pipeline rather than rendering its own copy).
+// draft-paper-v2 step 1: the draft PDF is the single draft-product render the
+// preview also reads (getDraftPaperProduct), never a candidate-layout search.
 assert(
-  'draft PDF endpoint consumes the same product pagination bytes (paged.js pipeline, Vivliostyle CLI line retired)',
-  /pagination = await getDraftPaperProductPagination\(userId, draftPaperId, edition\)/.test(draftStore)
+  'draft PDF endpoint consumes the same draft product render as the preview (paged.js pipeline, Vivliostyle CLI line retired)',
+  /pagination = await getDraftPaperProduct\(userId, draftPaperId, product\)/.test(draftStore)
     && /body: pagination\.pdfBytes/.test(draftStore)
     && draftRoutes.includes('exportDraftPaperPdf'),
 )
+{
+  const draftRender = draftStore.slice(draftStore.indexOf('async function renderDraftProduct'),
+    draftStore.indexOf('async function getDraftPaperPagination'))
+  assert('draft product render is one renderPaginatedPaper call with no planner or fixed-page search',
+    draftRender.length > 0 && (draftRender.match(/renderPaginatedPaper\(/g) || []).length === 1
+      && !/planStudentProductPdf|searchFixedPagePdf|planFixedPagePdf|planLongPaperPdf|renderExplicit/.test(draftRender))
+}
 assert('empty export uses Chinese reason', draftStore.includes('请先添加题组') || draftRoutes.includes('请先添加题组'))
 
 const workbench = read('app/src/features/draft-paper/DraftPaperWorkbench.tsx')
@@ -330,9 +339,14 @@ assert('page-break suggestions render as a quiet annotation badge in the workben
 assert('suggestion badge click reuses the existing 前置分页 PATCH, not a second implementation', /draft-group-suggestion[\s\S]{0,200}togglePageBreak\(item, true\)/.test(workbench))
 assert('the preview iframe HTML itself still carries no suggestion markup (draftPaperPreviewHtml.ts stays presentational-only)', !previewHtml.includes('break-hint') && !previewHtml.includes('draft-group-suggestion'))
 assert('workbench no longer owns outline rendering details', !workbench.includes('compactSource(item)') && !workbench.includes('draft-outline-panel'))
-assert('workbench exposes PDF download', workbench.includes('下载 PDF'))
+assert('workbench exposes PDF download', workbench.includes("label: '下载学生卷'") && workbench.includes('先加题组，才能下载 PDF'))
 assert('workbench prints through PDF only', !workbench.includes('浏览器打印') && !workbench.includes('browserPrint') && !workbench.includes('printWindow'))
-assert('workbench selects the four products including source answerOnly', workbench.includes('PAPER_PDF_EDITIONS.map') && workbench.includes("edition === 'answerOnly'") && workbench.includes('纯答案版'))
+// draft-paper-v2 step 1: the 「PDF 版本」 dropdown is gone; the export menu
+// offers only 学生卷 and 答案, each with download, save-as and My Space.
+assert('workbench exports only 学生卷 and 答案, without a PDF-version dropdown',
+  !workbench.includes('PAPER_PDF_EDITIONS') && !workbench.includes('PDF 版本')
+    && ['下载学生卷', '学生卷另存为…', '学生卷存到个人空间', '下载答案', '答案另存为…', '答案存到个人空间'].every((label) => workbench.includes(`label: '${label}'`))
+    && workbench.includes("exportPdf('answerOnly')"))
 assert('workbench has no explanation export label', !workbench.includes('解析版'))
 // C8 (trust-cracks) — undo toast 措辞（构件厂 2026-11-15 起由 shared-ui Toast 的 message 显示）: "题组已删除" → "题组已移出" (the remove
 // action button is itself called 移除; the group stays in the question bank,

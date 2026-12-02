@@ -226,15 +226,16 @@ try {
   await verify(member, false)
   assert.ok(!(await check(bearer, '/api/agent/v1/papers', 200)).includes(paperId))
   await check(bearer, `/api/agent/v1/papers/${paperId}`, 404)
-  await check(owner, `/api/draft-papers/${draft}/pdf-editions`, 200)
-  const preview = `/api/draft-papers/${draft}/print-html?edition=largeNoListening`
+  // draft-paper-v2 step 1: the pdf-editions read is retired; drafts export 学生卷 / 答案.
+  await check(owner, `/api/draft-papers/${draft}/pdf-editions`, 404)
+  const preview = `/api/draft-papers/${draft}/print-html?product=student`
   const mixed = JSON.parse(await check(owner, '/api/draft-papers/current/items', 201,
     { body: { groupId: publicPaper.groupIds[0] } })).draftPaper
   assert.equal(mixed.id, draft)
   const folder = JSON.parse(await check({ ...owner }, '/api/my-space/folders', 201,
     { body: { name: 'Saved PDFs' } })).folder
   const save = (headers = owner, status = 201) => check(headers, '/api/my-space/artifacts', status, {
-    body: { draftPaperId: draft, edition: 'largeNoListening', folderId: folder.id },
+    body: { draftPaperId: draft, product: 'student', folderId: folder.id },
   }).then(JSON.parse)
   const first = await save()
   assert.equal(first.reusedRecentPdf, false)
@@ -304,7 +305,7 @@ try {
   setVisibility.run('withdrawn', paperId)
   await verifySavedPdf(false)
   for (const actor of [member, owner]) await verify(actor, false)
-  for (const route of ['pagination', 'print-html?edition=largeNoListening']) {
+  for (const route of ['pagination', 'pagination?product=student', 'print-html?product=student']) {
     await check(owner, `/api/draft-papers/${draft}/${route}`, 404)
   }
   users.prepare("UPDATE draft_papers SET status = 'deleted', current_marker = 0 WHERE id = ?").run(draft)

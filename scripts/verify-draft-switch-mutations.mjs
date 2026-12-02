@@ -57,6 +57,7 @@ async function scenario(kind, switchPath, timing) {
   const mutationStarted = deferred(), mutationRelease = deferred(), mutationDone = deferred()
   const bStarted = deferred(), bRelease = deferred()
   const writes = []
+  const retiredReads = []
   let gated = false
   await page.route('**/api/**', async route => {
     const request = route.request(), pathname = new URL(request.url()).pathname
@@ -95,7 +96,8 @@ async function scenario(kind, switchPath, timing) {
     if (pathname === '/api/draft-papers') return json({ draftPapers: [paper('A'), paper('B')] })
     if (pathname.endsWith('/pagination')) return json({ paginatedHtml: `<html><body><div class="preview-page" style="height:1100px">${data.items.map(i => `<section data-group-id="${i.groupId}" style="height:200px">${i.groupId}</section>`).join('')}</div></body></html>`, pageCount: 1,
       pageBreakSuggestions: id === 'A' ? [{ groupId: 'group-A-1', itemId: 'A-1', reason: 'Synthetic break.' }] : [] })
-    if (pathname.endsWith('/reorder-suggestion')) return json({ suggestion: id === 'A' ? { order: ['A-2', 'A-1'], move: { kind: 'front', itemId: 'A-2' }, brokenGroupId: 'group-A-1' } : null })
+    // draft-paper-v2 step 1 retired these reads; the workbench must not ask.
+    if (/\/(reorder-suggestion|pdf-editions)$/.test(pathname)) retiredReads.push(pathname)
     if (id === 'B') { bStarted.resolve(); await bRelease.promise }
     return json({ draftPaper: data })
   })
@@ -107,7 +109,12 @@ async function scenario(kind, switchPath, timing) {
       // 构件厂第 4 步：题组「⋯」换成 shared-ui/Menu，「移除」是 menuitem。
       await page.getByRole('menuitem', { name: '移除', exact: true }).click()
     }
-    if (kind === 'reorder') await page.locator('.draft-reorder-suggestion-act').click()
+    // draft-paper-v2 step 1 removed the reorder-suggestion card; its PATCH path
+    // is now covered by the teacher's own 「下移」 (same PATCH, no undo offered).
+    if (kind === 'move') {
+      await page.getByRole('button', { name: '更多题组操作', exact: true }).first().click()
+      await page.getByRole('menuitem', { name: '下移', exact: true }).click()
+    }
     if (kind === 'replace') {
       await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
       await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
@@ -136,20 +143,19 @@ async function scenario(kind, switchPath, timing) {
     if (timing === 'before') { bRelease.resolve(); await page.locator('.topbar-page-title').filter({ hasText: 'Draft B' }).waitFor() }
     await settle(page)
     // Exercise any stale undo that reappears, then inspect its actual API target.
-    // 排序建议采用后，撤回在卡片上（DESIGN.md §5 Proposal → Decision），不在底部提示条。
-    const undo = kind === 'reorder'
-      ? page.locator('.draft-reorder-suggestion[data-state="decided"] button').filter({ hasText: '撤回' })
-      : page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' })
+    // 上移 / 下移 never offers undo; 移出 and 换篇 do, only for their own draft.
+    const undo = page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' })
     const staleUndo = await undo.count()
     if (staleUndo) { await undo.first().click(); await settle(page) }
-    assert.equal(writes.filter(w => w.pathname.startsWith('/api/draft-papers/B')).length, 0, 'A undo must never write B')
-    assert.equal(staleUndo, timing === 'same' ? 1 : 0, 'only the original draft generation may offer undo')
+    assert.equal(writes.filter(w => w.pathname.startsWith('/api/draft-papers/B')).length, 0, 'A mutation or undo must never write B')
+    assert.equal(staleUndo, timing === 'same' && kind !== 'move' ? 1 : 0, 'only the original draft generation may offer undo')
     if (timing === 'same') {
       const last = writes.at(-1)
-      assert.equal(last.pathname, kind === 'reorder' ? '/api/draft-papers/A' : '/api/draft-papers/A/items/restore')
-      if (kind === 'reorder') assert.deepEqual(last.body.items.map(i => i.id), ['A-1', 'A-2'])
+      assert.equal(last.pathname, kind === 'move' ? '/api/draft-papers/A' : '/api/draft-papers/A/items/restore')
+      if (kind === 'move') assert.deepEqual(last.body.items.map(i => i.id), ['A-2', 'A-1'])
       else assert.deepEqual(last.body, { groupId: 'group-A-1', orderIndex: 1, pageBreakBefore: false })
     }
+    assert.deepEqual(retiredReads, [], 'the workbench never reads the retired reorder-suggestion or pdf-editions endpoints')
     assert.equal(await page.locator('.topbar-page-title').innerText(), ['same', 'return'].includes(timing) ? 'Draft A' : 'Draft B', 'late response must not replace the selected draft')
     assert.equal(await page.locator('.has-save-error').count(), 0)
     assert.deepEqual(errors.filter(e => timing !== 'error' || !e.includes('500')), [])
@@ -191,7 +197,6 @@ async function failedSwitchFetchScenario() {
     }
     if (pathname === '/api/draft-papers') return json({ draftPapers: [paper('A'), paper('B')] })
     if (pathname.endsWith('/pagination')) return json({ paginatedHtml: `<html><body><div class="preview-page" style="height:1100px">${data.items.map(i => `<section data-group-id="${i.groupId}" style="height:200px">${i.groupId}</section>`).join('')}</div></body></html>`, pageCount: 1, pageBreakSuggestions: [] })
-    if (pathname.endsWith('/reorder-suggestion')) return json({ suggestion: null })
     // The dropdown switch target B always 500s on the switch GET.
     if (id === 'B') { switchGetCount++; return route.fulfill({ status: 500, json: { error: 'Synthetic switch-fetch failure' } }) }
     return json({ draftPaper: data })
@@ -259,7 +264,6 @@ async function failedSwitchFetchRecoveryScenario() {
     if (method !== 'GET') return json({ draftPaper: data })
     if (pathname === '/api/draft-papers') return json({ draftPapers: [paper('A'), paper('B')] })
     if (pathname.endsWith('/pagination')) return json({ paginatedHtml: `<html><body><div class="preview-page" style="height:1100px">${data.items.map(i => `<section data-group-id="${i.groupId}" style="height:200px">${i.groupId}</section>`).join('')}</div></body></html>`, pageCount: 1, pageBreakSuggestions: [] })
-    if (pathname.endsWith('/reorder-suggestion')) return json({ suggestion: null })
     if (id === 'B') {
       switchGetCount++
       if (bFails) return route.fulfill({ status: 500, json: { error: 'Synthetic switch-fetch failure' } })
@@ -301,7 +305,7 @@ async function failedSwitchFetchRecoveryScenario() {
 }
 
 try {
-  for (const kind of (process.env.CASE ? [process.env.CASE] : ['delete', 'reorder', 'replace']))
+  for (const kind of (process.env.CASE ? [process.env.CASE] : ['delete', 'move', 'replace']))
     for (const switchPath of ['select', 'prop'])
       for (const timing of ['before', 'after', 'return', 'error', 'same']) await scenario(kind, switchPath, timing)
   if (!baseline) { await failedSwitchFetchScenario(); await failedSwitchFetchRecoveryScenario() }

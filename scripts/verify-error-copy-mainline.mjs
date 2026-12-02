@@ -158,6 +158,8 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
     ['paper-asset 引用了不存在的小题 q-2026-1', '卷面引用了不存在的小题'],
     ['无法生成指定页数的友好 PDF：economy8 overflow on page 9。正文版式未压缩；请使用普通 PDF 查看具体分页，不必删改试题或打乱原顺序。', '无法生成指定页数的友好 PDF。正文版式未压缩；请使用普通 PDF 查看具体分页，不必删改试题或打乱原顺序'],
     ['跨页断篇（第3/4版，换张）', '跨页断篇（第3/4版，换张）'],
+    // draft-paper-v2 step 1: an old open tab sending a retired edition/check gets this, verbatim.
+    ['页面版本已更新，请刷新页面后再试', '页面版本已更新，请刷新页面后再试'],
     // 产品名、选项字母、单位、文件后缀不算内部字段（server/ 和前端里真有的原因）。
     ['第 3 题选项 C 为空', '第 3 题选项 C 为空'],
     ['七选五选项要 A-G 七个', '七选五选项要 A-G 七个'],
@@ -172,7 +174,7 @@ console.log('== errorCopy: status / code / known server messages -> Chinese copy
     assert(`real Chinese reason is shown without ids: ${real}`, errorText(new ApiError(400, real)) === shown, errorText(new ApiError(400, real)))
   }
   // 夹着内部字段名的中文（edition、versionType、economy8、Canonical）不给老师看。
-  for (const internal of ['edition 不与 versionType 混用', 'check 只支持 economy8，且不与 edition 或 versionType 混用', '选中的题组没有完整 Canonical 来源', '当前产品只使用 edition', 'AI JSON groups.overview 不能为空。', 'sentence-scene 视觉显示合同无效。', 'Explicit 范文略 conflicts with captured source sample text']) {
+  for (const internal of ['edition 不与 versionType 混用', 'check 只支持 economy8，且不与 edition 或 versionType 混用', '选中的题组没有完整 Canonical 来源', '当前产品只使用 edition', '当前产品只使用 product', 'product 不与 versionType 混用', 'AI JSON groups.overview 不能为空。', 'sentence-scene 视觉显示合同无效。', 'Explicit 范文略 conflicts with captured source sample text']) {
     assert(`Chinese text with internal field names is hidden: ${internal}`, !isChineseReason(internal) && errorText(new ApiError(400, internal)) === '这一步做不了')
   }
 

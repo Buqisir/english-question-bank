@@ -299,10 +299,12 @@ async function main() {
       },
     })
     const options = { versionType: 'teacher' }
-    const result = await store.exportDraftPaperPdf('tester', draftId, options)
-    assert(`${draftId} exports a teacher PDF`,
-      Buffer.from(result.body).subarray(0, 5).toString() === '%PDF-')
+    // draft-paper-v2 step 1: exportDraftPaperPdf only takes the draft products
+    // (学生卷 / 答案); the teacher render stays on the historical
+    // getDraftPaperPagination seam, which still produces its PDF bytes.
     const pagination = await store.getDraftPaperPagination('tester', draftId, options)
+    assert(`${draftId} renders a teacher PDF`,
+      Buffer.from(pagination.pdfBytes).subarray(0, 5).toString() === '%PDF-')
     const answers = await withChromiumPage(async (page) => {
       await page.setContent(pagination.paginatedHtml, { waitUntil: 'load' })
       return page.locator('.preview-page .answer p').filter({ hasText: '【答案】' }).allTextContents()

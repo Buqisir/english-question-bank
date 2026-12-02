@@ -230,7 +230,7 @@ async function main() {
     ? draftStore.slice(draftPdfStart, draftPdfEnd)
     : ''
   assert('draft PDF entry point is present', Boolean(draftPdfSource))
-  assert('draft PDF consumes pagination PDF bytes', /getDraftPaperPagination[\s\S]*pagination\.pdfBytes/.test(draftPdfSource))
+  assert('draft PDF consumes the draft product render PDF bytes', /await getDraftPaperProduct\([\s\S]*pagination\.pdfBytes/.test(draftPdfSource))
   assert('draft PDF entry point never calls DOCX or LibreOffice', !/docx|libreoffice|soffice|convert/i.test(draftPdfSource))
   assert('pagination renderer generates PDF with Playwright page.pdf', /await page\.pdf\(\{/.test(paginationRenderer))
   assert('pagination renderer pins Chromium CSS page geometry', /preferCSSPageSize:\s*true/.test(paginationRenderer))
@@ -252,14 +252,14 @@ async function main() {
   const exportsBefore = exportDirectoryEntries()
   const temporaryEntriesBefore = temporaryArtifactEntries()
   const artifactRowsBefore = artifactRows()
-  const printHtmlResponse = await fetch(`${baseUrl}/api/draft-papers/${encodeURIComponent(draftPaperId)}/print-html?edition=largeNoListening`)
+  const printHtmlResponse = await fetch(`${baseUrl}/api/draft-papers/${encodeURIComponent(draftPaperId)}/print-html?product=student`)
   const printHtml = await printHtmlResponse.text()
   assert(
     'direct draft Print HTML uses confirmed Canonical content',
     printHtmlResponse.status === 200 && printHtml.includes('data-canonical-group-id'),
     printHtml.slice(0, 500),
   )
-  const printPdfResponse = await post(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/print-pdf`, { edition: 'largeNoListening' })
+  const printPdfResponse = await post(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/print-pdf`, { product: 'student' })
   const printPdfBytes = new Uint8Array(await printPdfResponse.arrayBuffer())
   assert(
     'direct draft Print/PDF returns Chromium PDF bytes',
