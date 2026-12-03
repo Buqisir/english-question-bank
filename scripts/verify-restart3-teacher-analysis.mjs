@@ -24,6 +24,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
+import { offlineGroupOwnership } from '../server/paper-canonical/groupOwnershipReader.mjs'
 import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs'
 import { createPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publication.mjs'
@@ -397,29 +398,39 @@ try {
   }
 }
 
-/* ───────────────────── 4. findPaperAssetGroup contract regression ───────────────────── */
-
-console.log('\n-- 4. findPaperAssetGroup contract regression (server/api.mjs) --')
+/* ───────────────────── 4. Ownership resolution ───────────────────── */
+console.log('\n-- 4. Scoped asset ownership --')
+const ownershipRoot = mkdtempSync(path.join(tmpdir(), 'eqb-analysis-ownership-'))
+const ownershipDb = new DatabaseSync(':memory:')
+try {
+  function writeOwner(directory, header) {
+    const base = path.join(ownershipRoot, directory, 'latest')
+    mkdirSync(base, { recursive: true })
+    writeFileSync(path.join(base, 'paper-asset.json'), JSON.stringify({
+      paper: { paperId: header },
+      content: { blocks: [], groups: { reading: { groupId: 'different-nested-key' } } },
+    }))
+  }
+  writeOwner('paper-a', 'paper-a')
+  const readOwner = () => offlineGroupOwnership(ownershipDb, ownershipRoot, ['reading']).get('reading')
+  const match = readOwner()
+  assert('valid match carries asset, group and owning directory',
+    match.asset.paper.paperId === 'paper-a' && match.group.groupId === 'different-nested-key' && match.paperId === 'paper-a')
+  writeOwner('paper-b', 'paper-b')
+  assert('two valid owners fail closed', readOwner().identityConflict === true)
+  writeOwner('paper-b', 'wrong-header')
+  assert('a wrong owning header poisons the group before detail projection', readOwner().identityConflict === true)
+  rmSync(path.join(ownershipRoot, 'paper-b'), { recursive: true })
+  assert('removing the conflicting owner restores the valid match', readOwner().paperId === 'paper-a')
+} finally {
+  ownershipDb.close()
+  rmSync(ownershipRoot, { recursive: true, force: true })
+}
 
 const apiSource = read('server/api.mjs')
-assert('findPaperAssetGroup still exists', /function findPaperAssetGroup\(db,\s*groupId\)/.test(apiSource))
 assert(
-  'findPaperAssetGroup keeps the valid { asset, group, paperId } shape and propagates identity conflicts first',
-  /if \(validMatch\) return \{ identityConflict: true \}\s*validMatch = \{ asset, group, paperId: entry\.name \}/.test(apiSource)
-    && /if \(asset\?\.paper\?\.paperId !== entry\.name\) \{\s*identityConflict = \{ identityConflict: true \}\s*continue\s*\}/.test(apiSource)
-    && /return identityConflict \|\| validMatch/.test(apiSource),
-)
-assert(
-  'existing print-ready call site still destructures asset/group only (untouched)',
-  /getPaperAssetPrintReady\(paperAssetMatch\.asset, paperAssetMatch\.group\)/.test(apiSource),
-)
-assert(
-  'question-group detail fails closed before projecting valid asset/group matches and adding scoped paper availability',
-  /const paperAssetMatch = findPaperAssetGroup\(db,\s*id\)\s*if \(paperAssetMatch\?\.identityConflict\) return null\s*if \(paperAssetMatch\) \{\s*return attachCanonicalPaperAvailability\(db, \[\s*applyPaperAssetToQuestionGroupDetail\(baseDetail, paperAssetMatch\.asset, paperAssetMatch\.group, questions\),\s*\], EMPTY_DRAFT_CONTEXT, false, paperAssetMatch\.paperId\)\[0\]/.test(apiSource),
-)
-assert(
-  'paperAssetsDir now injected into draftPaperStore factory call',
-  /createDraftPaperStore\(\{[\s\S]{0,200}paperAssetsDir,[\s\S]{0,200}\}\)/.test(apiSource),
+  'paperAssetsDir is injected into the draftPaperStore factory call',
+  /createDraftPaperStore\(\{[\s\S]{0,400}paperAssetsDir,[\s\S]{0,400}\}\)/.test(apiSource),
 )
 
 /* ───────────────────── 5. draftPaperStore wiring contract ───────────────────── */
@@ -439,7 +450,7 @@ assert(
     draftStoreSource,
   ),
 )
-assert('draftPaperStore factory accepts paperAssetsDir', /createDraftPaperStore\(\{[\s\S]{0,200}paperAssetsDir,/.test(draftStoreSource))
+assert('draftPaperStore factory accepts paperAssetsDir', /createDraftPaperStore\(\{[^}]*\bpaperAssetsDir,/.test(draftStoreSource))
 assert(
   'buildDraftPrintHtml only joins analysis for teacher version',
   /input\.versionType === 'teacher' && paperAssetsDir/.test(draftStoreSource),

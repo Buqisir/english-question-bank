@@ -5,12 +5,17 @@ import {
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { setTimeout as yieldFor } from 'node:timers/promises'
+import { assertNoOwnershipJournal, observePublicationJson, observePublicationJournal, writePublicationJournal } from '../paper-canonical/groupOwnershipAssets.mjs'
+import { importOwnershipJournal } from '../paper-import/assetPaths.mjs'
+import { isPromotionBootstrapConfig } from './promotionBootstrap.mjs'
 import { matchingReviewProcess, reviewProcessGroupMembers } from './reviewProcessTree.mjs'
 
 // Production keeps one host-wide slot. Only verifiers set the inherited test
 // override; TMPDIR, DB path and release root never partition production locks.
 const leases = new WeakSet()
 const leaseRecords = new WeakMap()
+const leaseRoots = new WeakMap()
+const rollbackAuthorities = new WeakMap()
 const processToken = randomUUID()
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 const conflicts = new Set(['EEXIST', 'ENOTEMPTY', 'ENOENT'])
@@ -146,7 +151,7 @@ export function reviewCompatibilityLockDiagnostics() {
 }
 export function reviewCompatibilityBusy({ promotionToken = null } = {}) {
   const root = initialize()
-  const reservation = inspectPromotionReservation()
+  const reservation = inspectPromotionReservationAt(root)
   if (reservation.state !== 'missing'
     && !(reservation.state === 'reserved' && promotionToken === reservation.token)) return true
   let busy = false
@@ -180,6 +185,7 @@ export function acquireReviewCompatibilityLeader({ promotionToken = null } = {})
   const lease = Object.freeze({})
   leases.add(lease)
   leaseRecords.set(lease, record)
+  leaseRoots.set(lease, root)
   // All callers (scanner, one-shot compatibility, automatic/manual backfill)
   // acquire this same leader BEFORE checking reservation. Never reap a
   // promotion based on its original API PID; the executor can outlive it.
@@ -296,7 +302,10 @@ function durableRecord(file, record) {
   try { writeFileSync(fd, JSON.stringify(record)); fsyncSync(fd) } finally { closeSync(fd) }
 }
 export function inspectPromotionReservation() {
-  const root = initialize()
+  return inspectPromotionReservationAt(initialize())
+}
+
+function inspectPromotionReservationAt(root, { ordinaryOnly = false } = {}) {
   const directory = path.join(root, 'promotion')
   try {
     if (!safeDirectory(directory)) return { state: 'unsafe' }
@@ -308,27 +317,33 @@ export function inspectPromotionReservation() {
       if (!stat.isFile() || stat.uid !== process.getuid() || (stat.mode & 0o077) || stat.size > 4096) return { state: 'unsafe' }
       record = JSON.parse(readFileSync(fd, 'utf8'))
     } finally { closeSync(fd) }
-    if (record.version !== 1 || !uuid.test(record.token) || !uuid.test(record.operationId)
+    if (!record || Object.hasOwn(record, 'state') || record.version !== 1 || !uuid.test(record.token) || !uuid.test(record.operationId)
       || typeof record.dbIdentity !== 'string' || !path.isAbsolute(record.dbIdentity)
-      || typeof record.releaseIdentity !== 'string') return { state: 'malformed' }
+      || typeof record.releaseIdentity !== 'string' || typeof record.createdAt !== 'string'
+      || !Number.isFinite(Date.parse(record.createdAt))) return { state: 'malformed' }
+    if (ordinaryOnly && Object.hasOwn(record, 'rollback')) return { state: 'rollback' }
     // Active pointer replacements are atomic; the original record and each
     // handoff remain append-only evidence. Only explicit retry changes it.
     let active
+    let activeExists = false
     try {
       const fd = openSync(path.join(directory, 'active.json'), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
       try {
+        activeExists = true
         const stat = fstatSync(fd)
         if (!stat.isFile() || stat.uid !== process.getuid() || (stat.mode & 0o077) || stat.size > 4096) return { state: 'unsafe' }
         active = JSON.parse(readFileSync(fd, 'utf8'))
       } finally { closeSync(fd) }
     }
     catch (error) { if (error.code !== 'ENOENT') return { state: 'malformed' } }
-    if (active) {
-      if (active.token !== record.token || !uuid.test(active.operationId)
-        || active.dbIdentity !== record.dbIdentity || active.releaseIdentity !== record.releaseIdentity) return { state: 'malformed' }
+    if (activeExists) {
+      if (!active || Object.hasOwn(active, 'state') || active.token !== record.token || !uuid.test(active.operationId)
+        || active.dbIdentity !== record.dbIdentity || active.releaseIdentity !== record.releaseIdentity
+        || typeof active.createdAt !== 'string' || !Number.isFinite(Date.parse(active.createdAt))) return { state: 'malformed' }
+      if (ordinaryOnly && Object.hasOwn(active, 'rollback')) return { state: 'rollback' }
       record = active
     }
-    return { state: 'reserved', ...record }
+    return { ...record, state: 'reserved' }
   } catch (error) {
     // A published reservation directory with missing metadata is ambiguous.
     if (error.code === 'ENOENT') {
@@ -338,6 +353,98 @@ export function inspectPromotionReservation() {
     return { state: 'unknown', reasonCode: error.code || 'INVALID_JSON' }
   }
 }
+function reservationUnderLeader(lease) {
+  const root = leaseRoots.get(lease)
+  const owner = leaseRecords.get(lease)
+  if (!validReviewCompatibilityLease(lease) || !root || !owner) {
+    throw new Error('Rollback recovery requires the current Review leader lease')
+  }
+  const leader = inspect(path.join(root, 'leader'), 'leader')
+  if (leader.state !== 'live' || leader.token !== owner.token || leader.processToken !== owner.processToken) {
+    throw new Error('Rollback recovery lost the Review leader lease')
+  }
+  return inspectPromotionReservationAt(root)
+}
+
+export function assertUnreservedRollbackRecovery(lease) {
+  if (reservationUnderLeader(lease).state !== 'missing') {
+    throw new Error('Rollback recovery requires a vacant Review reservation')
+  }
+}
+
+function entryIdentity(file, strong = true) {
+  const entry = lstatSync(file, { bigint: true, throwIfNoEntry: false })
+  if (!entry) return null
+  const identity = `${entry.dev}:${entry.ino}`
+  return strong ? `${identity}:${entry.size}:${entry.mtimeNs}:${entry.ctimeNs}` : identity
+}
+
+function rollbackSlotStamp(directory) {
+  return JSON.stringify([
+    entryIdentity(directory, false),
+    entryIdentity(path.join(directory, 'reservation.json')),
+    entryIdentity(path.join(directory, 'active.json')),
+  ])
+}
+
+function slotChanged(cause) {
+  return Object.assign(new Error('Rollback reservation changed', { cause }), { code: 'SLOT_CHANGED' })
+}
+
+export function bindRollbackReservation(lease, config, slot) {
+  if (!validReviewCompatibilityLease(lease) || !isPromotionBootstrapConfig(config)) {
+    throw new Error('Rollback recovery requires a real leader lease and trusted service configuration')
+  }
+  const directory = path.join(leaseRoots.get(lease), 'promotion')
+  const authority = Object.freeze({})
+  rollbackAuthorities.set(authority, {
+    directory,
+    stamp: rollbackSlotStamp(directory),
+    bankPath: config.dbPath,
+    assetsPath: config.paperAssetsDir,
+    lease,
+    bank: realpathSync(config.dbPath),
+    assets: realpathSync(config.paperAssetsDir),
+    reviewPath: config.reviewDbPath,
+    review: realpathSync(config.reviewDbPath),
+    release: config.releaseIdentity,
+    slot: { ...slot, rollback: { ...slot.rollback } },
+  })
+  assertRollbackReservation(authority, config.dbPath, config.paperAssetsDir, slot.rollback.paperId, slot.rollback.targetVersion)
+  return authority
+}
+
+function validRollbackRequest(request) {
+  return request && /^paper-[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(request.paperId)
+    && [request.expectedVersion, request.targetVersion].every(version => typeof version === 'string' && /^v[1-9]\d*$/u.test(version))
+    && request.expectedVersion !== request.targetVersion
+}
+
+export function assertRollbackReservation(authority, bankPath, assetsPath, paperId, targetVersion, expectedVersion) {
+  const context = rollbackAuthorities.get(authority)
+  if (!context || !bankPath || context.bank !== realpathSync(bankPath)
+    || context.assets !== realpathSync(assetsPath) || context.review !== realpathSync(context.reviewPath)) {
+    throw Object.assign(new Error('Rollback recovery authority does not match the bank'), { code: 'SLOT_CHANGED' })
+  }
+  let active
+  try {
+    if (rollbackSlotStamp(context.directory) !== context.stamp) throw slotChanged()
+    active = reservationUnderLeader(context.lease)
+    if (rollbackSlotStamp(context.directory) !== context.stamp) throw slotChanged()
+  } catch (cause) { throw slotChanged(cause) }
+  const { slot } = context
+  if (active.state !== 'reserved' || active.token !== slot.token || active.operationId !== slot.operationId
+    || active.createdAt !== slot.createdAt || active.dbIdentity !== context.review || active.dbIdentity !== slot.dbIdentity
+    || active.releaseIdentity !== context.release || active.releaseIdentity !== slot.releaseIdentity
+    || !validRollbackRequest(active.rollback) || active.rollback.paperId !== paperId || active.rollback.paperId !== slot.rollback.paperId
+    || active.rollback.targetVersion !== targetVersion || active.rollback.targetVersion !== slot.rollback.targetVersion
+    || active.rollback.expectedVersion !== slot.rollback.expectedVersion
+    || (expectedVersion !== undefined && active.rollback.expectedVersion !== expectedVersion)) {
+    throw Object.assign(new Error('Rollback reservation changed'), { code: 'SLOT_CHANGED' })
+  }
+  return active.rollback
+}
+
 export function reservePromotionSlot(lease, { operationId, dbIdentity, releaseIdentity, rollback = null }) {
   if (!validReviewCompatibilityLease(lease) || inspectPromotionReservation().state !== 'missing') return null
   const root = initialize()
@@ -425,7 +532,11 @@ export function handoffPromotionSlot(lease, token, operationId) {
 export function rollbackSlotRecord(operationId) {
   if (!uuid.test(operationId)) throw new Error('Invalid rollback operation ID')
   const active = inspectPromotionReservation()
-  if (active.state === 'reserved' && active.operationId === operationId) return { active: true, record: active }
+  if (active.state === 'reserved' && active.operationId === operationId) {
+    const receiptInstalled = Boolean(lstatSync(path.join(initialize(), 'promotion', 'rollback-result.json'),
+      { throwIfNoEntry: false }))
+    return { active: true, record: active, receiptInstalled }
+  }
   const directory = path.join(initialize(), `.promotion-closed-${operationId}`)
   try {
     if (!safeDirectory(directory)) throw new Error('Unsafe closed rollback reservation')
@@ -435,20 +546,176 @@ export function rollbackSlotRecord(operationId) {
   return { active: false, record, outcome: JSON.parse(readFileSync(path.join(directory, 'rollback-result.json'), 'utf8')) }
 }
 
-export function releasePromotionSlot(token, rollbackOutcome = null) {
-  const current = inspectPromotionReservation()
-  if (current.state !== 'reserved' || current.token !== token) return false
+export function releasePromotionSlot(token) {
   const root = initialize()
-  if (rollbackOutcome) {
-    // Recovery may resume after the receipt write but before the slot rename.
-    const staged = path.join(root, 'promotion', `.rollback-result-${randomUUID()}`)
-    durableRecord(staged, rollbackOutcome)
-    renameSync(staged, path.join(root, 'promotion', 'rollback-result.json'))
-    syncDirectory(path.join(root, 'promotion'))
-  }
+  const current = inspectPromotionReservationAt(root, { ordinaryOnly: true })
+  if (current.state !== 'reserved' || current.token !== token) return false
   renameSync(path.join(root, 'promotion'), path.join(root, `.promotion-closed-${token}`))
   syncDirectory(root)
   return true
+}
+
+const rollbackWitnessName = 'retained-tree-witness.json'
+
+function rollbackEvidenceChanged(cause) {
+  return Object.assign(new Error('Rollback retained tree evidence changed', { cause }), {
+    code: 'ROLLBACK_EVIDENCE_AMBIGUOUS',
+  })
+}
+
+function rollbackWitnessContext(authority) {
+  const context = rollbackAuthorities.get(authority)
+  if (!context) throw slotChanged()
+  const { directory, slot, bankPath, assetsPath } = context
+  const { paperId, expectedVersion, targetVersion } = slot.rollback
+  const assertActive = () => assertRollbackReservation(authority, bankPath, assetsPath, paperId, targetVersion, expectedVersion)
+  assertActive()
+  return { file: path.join(directory, rollbackWitnessName), directory, slot, assertActive }
+}
+
+export function observeRollbackWitness(authority) {
+  const { file, slot, assertActive } = rollbackWitnessContext(authority)
+  try {
+    const observation = observePublicationJson(file, { role: 'rollback witness', privateFileLimit: 4096 })
+    const value = observation.value
+    if (!value) return null
+    const { paperId, expectedVersion, targetVersion } = slot.rollback
+    const validRef = (ref, versionName) => ref?.paperId === paperId && ref.versionName === versionName
+      && Number.isSafeInteger(ref.sourceAssetVersion) && ref.sourceAssetVersion > 0
+      && /^sha256:[a-f0-9]{64}$/u.test(ref.publicationDigest)
+    const committed = value.outcomeStatus === 'committed'
+    if (value.schemaVersion !== 'rollback-retained-tree-witness-v1' || value.operationId !== slot.operationId
+      || value.token !== slot.token || value.paperId !== paperId || value.expectedVersion !== expectedVersion
+      || value.targetVersion !== targetVersion || !/^\d+:\d+$/u.test(value.rootIdentity)
+      || !/^[a-f0-9]{64}$/u.test(value.treeDigest) || !/^[a-f0-9]{64}$/u.test(value.metadataDigest)
+      || !validRef(value.retainedRef, expectedVersion)
+      || !validRef(value.currentRef, committed ? targetVersion : expectedVersion)
+      || (committed ? value.role !== 'persistent_backup' || !/^\.rollback-backups\/[a-f0-9-]+$/u.test(value.relativePath)
+        : value.outcomeStatus !== 'not_committed' || value.role !== 'restored_latest' || value.relativePath !== 'latest')) {
+      throw rollbackEvidenceChanged()
+    }
+    return {
+      ...observation,
+      assertUnchanged() {
+        assertActive()
+        try { observation.assertUnchanged() } catch (cause) { throw rollbackEvidenceChanged(cause) }
+      },
+    }
+  } catch (cause) {
+    if (cause.code === 'ROLLBACK_EVIDENCE_AMBIGUOUS') throw cause
+    throw rollbackEvidenceChanged(cause)
+  }
+}
+
+export function writeRollbackWitness(authority, { relativePath, outcomeStatus, currentRef, tree }) {
+  const { file, directory, slot, assertActive } = rollbackWitnessContext(authority)
+  const refFields = ({ paperId, versionName, sourceAssetVersion, publicationDigest }) =>
+    ({ paperId, versionName, sourceAssetVersion, publicationDigest })
+  const value = {
+    schemaVersion: 'rollback-retained-tree-witness-v1',
+    operationId: slot.operationId, token: slot.token, ...slot.rollback,
+    outcomeStatus, role: outcomeStatus === 'committed' ? 'persistent_backup' : 'restored_latest', relativePath,
+    retainedRef: refFields(tree.ref), currentRef: refFields(currentRef),
+    rootIdentity: tree.rootIdentity, treeDigest: tree.digest, metadataDigest: tree.metadataDigest,
+  }
+  try {
+    const previous = observeRollbackWitness(authority)
+    if (previous) {
+      if (!previous.bytes.equals(Buffer.from(`${JSON.stringify(value, null, 2)}\n`))) throw rollbackEvidenceChanged()
+      const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+      try {
+        const stat = fstatSync(fd, { bigint: true })
+        if (`${stat.dev}:${stat.ino}` !== previous.inode) throw rollbackEvidenceChanged()
+        fsyncSync(fd)
+      } finally { closeSync(fd) }
+      syncDirectory(directory)
+      previous.assertUnchanged()
+      return previous
+    }
+    const installed = writePublicationJournal(file, value)
+    const observed = observeRollbackWitness(authority)
+    if (!observed || observed.identity !== installed.identity) throw rollbackEvidenceChanged()
+    assertActive()
+    return observed
+  } catch (cause) {
+    if (['ROLLBACK_EVIDENCE_AMBIGUOUS', 'SLOT_CHANGED'].includes(cause.code)) throw cause
+    throw rollbackEvidenceChanged(cause)
+  }
+}
+
+export function releaseRollbackSlot(authority, outcome, { beforeReceipt } = {}) {
+  if (typeof beforeReceipt !== 'function') throw rollbackEvidenceChanged()
+  const context = rollbackAuthorities.get(authority)
+  if (!context) throw slotChanged()
+  const { directory, slot, bankPath, assetsPath } = context
+  const { paperId, expectedVersion, targetVersion } = slot.rollback
+  const assertReady = () => {
+    assertRollbackReservation(authority, bankPath, assetsPath, paperId, targetVersion, expectedVersion)
+    try { assertNoOwnershipJournal(assetsPath, paperId) }
+    catch (cause) { throw rollbackEvidenceChanged(cause) }
+    beforeReceipt()
+  }
+  const receipt = path.join(directory, 'rollback-result.json')
+  const staged = path.join(directory, `.rollback-result-${randomUUID()}`)
+  const payload = Buffer.from(JSON.stringify(outcome))
+  let stagedInode
+  let installed = false
+  let installing = false
+  try {
+    assertReady()
+    if (entryIdentity(receipt)) {
+      installed = true
+      throw slotChanged()
+    }
+    const fd = openSync(staged, 'wx', 0o600)
+    let stagedStamp
+    try {
+      const stat = fstatSync(fd, { bigint: true })
+      stagedInode = `${stat.dev}:${stat.ino}`
+      writeFileSync(fd, payload)
+      stagedStamp = entryIdentity(staged)
+      fsyncSync(fd)
+    } finally { closeSync(fd) }
+    assertReady()
+    if (entryIdentity(staged, false) !== stagedInode || entryIdentity(staged) !== stagedStamp
+      || entryIdentity(receipt)) throw slotChanged()
+    installing = true
+    renameSync(staged, receipt)
+    installed = true
+    const installedObservation = observePublicationJournal(receipt, { expectedBytes: payload })
+    if (installedObservation.inode !== stagedInode) throw slotChanged()
+    syncDirectory(directory)
+    assertReady()
+    installedObservation.assertUnchanged()
+    const root = path.dirname(directory)
+    const closed = path.join(root, `.promotion-closed-${slot.token}`)
+    try { renameSync(directory, closed) }
+    catch (error) {
+      // Names can change even when rename returns an error. The receipt
+      // remains authoritative and must never be installed again.
+      try {
+        const archived = observePublicationJson(path.join(closed, 'rollback-result.json'), { expectedBytes: payload })
+        if (archived.inode === installedObservation.inode && !entryIdentity(directory, false)) {
+          error.rollbackArchiveInstalled = true
+        }
+      } catch {}
+      throw error
+    }
+    syncDirectory(root)
+    return true
+  } catch (error) {
+    if (!installed && installing) {
+      try { installed = Boolean(entryIdentity(receipt)) }
+      catch { installed = true }
+    }
+    if (installed) error.rollbackReceiptInstalled = true
+    else if (stagedInode) {
+      try {
+        if (entryIdentity(staged, false) === stagedInode) unlinkSync(staged)
+      } catch {}
+    }
+    throw error
+  }
 }
 export function closedPromotionSlot(token, operationId, dbIdentity, { sync = false } = {}) {
   if (!uuid.test(token) || !uuid.test(operationId)) return false

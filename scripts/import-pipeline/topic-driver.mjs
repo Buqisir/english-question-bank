@@ -91,8 +91,8 @@ if (mode === 'list') {
     process.exit(2)
   }
   const groupId = arg3
-  const { getQuestionGroupDetail, buildTopicLabelMessages } = await import('../../server/api.mjs')
-  const detail = getQuestionGroupDetail(groupId)
+  const { getOfflineQuestionGroupDetail, buildTopicLabelMessages } = await import('../../server/api.mjs')
+  const detail = getOfflineQuestionGroupDetail(groupId)
   if (!detail) {
     console.error(`ERROR: group not found: ${groupId}`)
     process.exit(1)

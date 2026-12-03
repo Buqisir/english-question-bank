@@ -1,3 +1,4 @@
+import { readPublishedImportReport } from './publishedImportReport.mjs'
 import { productPageLimitsForManifest } from './pdfPageLimits.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -162,31 +163,18 @@ export function readFrozenProducts(rootDir, { required = false, readArtifact = n
 // SQLite's successful publication report commits these files, not a mutable
 // latest folder. No fallback rendering and no adopting an unreviewed PDF.
 function publishedProductReport({ db, consumption }) {
-  const { paperId, sourceAssetVersion, publicationDigest } = consumption
-  if (!/^[a-z0-9][a-z0-9._-]{0,127}$/.test(paperId || '') || !Number.isSafeInteger(sourceAssetVersion)
-    || sourceAssetVersion < 1 || !/^sha256:[a-f0-9]{64}$/.test(publicationDigest || '')) reject('版本身份无效')
-  const hasRuns = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='paper_import_runs'").get()
-  const runs = hasRuns ? db.prepare(`SELECT publish_report_json FROM paper_import_runs
-    WHERE paper_id = ? AND asset_version = ? AND status = 'published'`).all(paperId, sourceAssetVersion) : []
-  if (runs.length > 1) reject('版本发布记录不唯一')
-  const report = runs.length ? JSON.parse(runs[0].publish_report_json) : null
+  const { versionName, report } = readPublishedImportReport(db, consumption, reject)
   const commitment = report?.pdfProducts
-  if (!commitment) return null
-  const canonical = db.prepare(`SELECT publication_digest FROM canonical_paper_publications
-    WHERE paper_id = ? AND version_name = ?`).get(paperId, `v${sourceAssetVersion}`)
-  const version = db.prepare(`SELECT status FROM paper_asset_versions
-    WHERE paper_id = ? AND asset_version = ?`).get(paperId, sourceAssetVersion)
-  if (canonical?.publication_digest !== publicationDigest || version?.status !== 'published'
-    || report.canonicalPublicationDigest !== publicationDigest || report.paperId !== paperId
-    || report.assetVersion !== sourceAssetVersion || report.versionName !== `v${sourceAssetVersion}`
-    || !commitment.approvalId || !commitment.revisionId || !/^sha256:[a-f0-9]{64}$/.test(commitment.bundleDigest || '')) reject('产品与发布版本或批准身份不同')
-  return report
+  if (!commitment) return { versionName, report: null }
+  if (!commitment.approvalId || !commitment.revisionId
+    || !/^sha256:[a-f0-9]{64}$/.test(commitment.bundleDigest || '')) reject('产品与批准身份不同')
+  return { versionName, report }
 }
 
 export function readPublishedProducts({ db, paperAssetsDir, consumption, required = false, readArtifact = null }) {
-  const report = publishedProductReport({ db, consumption })
-  const { paperId, sourceAssetVersion } = consumption
-  const rootDir = path.join(paperAssetsDir, paperId, 'versions', `v${sourceAssetVersion}`)
+  const { versionName, report } = publishedProductReport({ db, consumption })
+  const { paperId } = consumption
+  const rootDir = path.join(paperAssetsDir, paperId, 'versions', versionName)
   if (!report) {
     if (required || existsSync(path.join(rootDir, PRODUCT_MANIFEST))) reject('此版本尚无已审固定 PDF，需重新审核发布')
     return null
@@ -197,7 +185,7 @@ export function readPublishedProducts({ db, paperAssetsDir, consumption, require
 }
 
 export async function loadStoredProducts({ db, consumption, edition, blobStore = configuredBlobStore() }) {
-  const report = publishedProductReport({ db, consumption })
+  const { report } = publishedProductReport({ db, consumption })
   if (!report) reject('没有唯一的发布文件记录')
   const storage = report.fileStorage
   if (!storage || storage.schemaVersion !== 'review-file-storage-v1' || storage.store !== blobStore.identity

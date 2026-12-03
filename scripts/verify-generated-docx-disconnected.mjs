@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import {
   publishCanonicalPaperPublication,
 } from '../server/paper-canonical/publication.mjs'
@@ -154,6 +155,7 @@ function seedDatabase() {
     ),
     fixture.sourceAsset,
   )
+  migrateGroupOwnershipFixture(db, paperAssetsDir)
   db.close()
   return { groupIds: [groupIds[1], groupIds[0]] }
 }

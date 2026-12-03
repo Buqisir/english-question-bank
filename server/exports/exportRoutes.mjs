@@ -8,6 +8,9 @@ function routeError(error) {
 }
 
 function sendExportError(response, context, error) {
+  if (error?.code === 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE') {
+    return context.sendJson(response, 503, { error: routeError(error), code: error.code })
+  }
   const font = paperFontUnavailableResponse(error)
   if (font) return context.sendJson(response, font.status, font.body)
   context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : error?.code === 'RENDERER_MISSING' ? 503 : 400, { error: routeError(error) })

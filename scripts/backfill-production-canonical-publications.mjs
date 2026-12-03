@@ -21,6 +21,7 @@ try {
     targetAssetsRoot: readOption('--target-assets', 'app/public/paper-assets'),
     write,
     runtimeOnly,
+    exclusiveOwnershipMaintenance: args.includes('--exclusive-ownership-maintenance'),
   })
   console.log(JSON.stringify(report))
 } catch (error) {

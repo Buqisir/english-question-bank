@@ -7,7 +7,7 @@ import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
 // Discovery reads that index and its small plan, not a new full-corpus Screen
 // validation. Opening a paper and exporting still use canonicalConsumerRuntime.
 // Scoped detail calls first reject cross-paper ownership with findPaperAssetGroup.
-export function listCanonicalPaperCatalog({ db, rootDir, paperId = null, publicOnly = false }) {
+export function listCanonicalPaperCatalog({ db, rootDir, paperId = null, publicOnly = false, evidence = null }) {
   if (!db.prepare("SELECT name FROM sqlite_master WHERE name = 'canonical_paper_publications'").get()) return []
   const reader = (!publicOnly && requestPublicationReader()) || createPublicationReader(db, null)
   const refs = db.prepare(`SELECT paper_id, version_name, source_asset_version, publication_digest, created_at
@@ -30,7 +30,10 @@ export function listCanonicalPaperCatalog({ db, rootDir, paperId = null, publicO
       const plan = JSON.parse(readFileSync(path.join(baseDir, 'canonical/canonical-paper-plan-v1.json')))
       if (plan.paperId !== ref.paper_id) continue
       const groupIds = plan.slotBindings.filter(slot => slot.state === 'bound').map(slot => slot.groupRef.groupId)
-      const asset = JSON.parse(readFileSync(assetPath))
+      const asset = evidence?.binding?.[0] === 'canonical'
+        && evidence.binding[1] === row.version_name && evidence.binding[2] === row.publication_digest
+        && evidence.baseDir === path.resolve(baseDir)
+        ? evidence.sourceAsset : JSON.parse(readFileSync(assetPath))
       if (asset.paper?.paperId !== ref.paper_id || groupIds.some(id => asset.content?.groups?.[id]?.groupId !== id)) continue
       const blockIds = asset.content.blocks.filter(block => block.type === 'group').map(block => block.groupId)
       if (!groupIds.length || blockIds.length !== groupIds.length || new Set(blockIds).size !== groupIds.length || blockIds.some(id => !groupIds.includes(id))) continue

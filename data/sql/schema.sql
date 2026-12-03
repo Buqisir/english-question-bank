@@ -339,6 +339,7 @@ CREATE INDEX IF NOT EXISTS idx_sources_year_region ON sources(year, region);
 CREATE INDEX IF NOT EXISTS idx_passages_source ON passages(source_id);
 CREATE INDEX IF NOT EXISTS idx_question_groups_passage ON question_groups(passage_id);
 CREATE INDEX IF NOT EXISTS idx_questions_group ON questions(group_id);
+CREATE INDEX IF NOT EXISTS idx_options_question ON options(question_id);
 CREATE INDEX IF NOT EXISTS idx_reading_parse_results_group ON reading_parse_results(question_group_id);
 CREATE INDEX IF NOT EXISTS idx_tag_links_target ON tag_links(target_type, target_id);
 CREATE INDEX IF NOT EXISTS idx_paper_items_set ON paper_items(paper_set_id, display_order);

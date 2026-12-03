@@ -4,9 +4,11 @@ import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reservePromotionSlot } from '../server/import-review/reviewCompatibilityScheduling.mjs'
+import { inspectPromotionReservation } from '../server/import-review/reviewCompatibilityScheduling.mjs'
 import { createPaperRollbackService } from '../server/import-review/paperRollback.mjs'
+import { promotionBootstrap } from '../server/import-review/promotionBootstrap.mjs'
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -50,6 +52,7 @@ import {
 } from '../server/paper-import/publisher.mjs'
 import { SOURCE_REFERENCES_FILE } from '../server/paper-import/sourceReferences.mjs'
 import { readSourceReferencePublication } from '../server/paper-import/sourceReferencePublication.mjs'
+import { createFileSystemCanonicalPublicationStore, loadPaperForConsumptionSync } from '../server/paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
 import { sendPaperAssetStatic } from '../server/paper-import/paperAssetStatic.mjs'
 import { assertListeningAudioManifest, assertListeningAudioSource, LISTENING_AUDIO_PATHS } from '../server/paper-import/listeningAudioEvidence.mjs'
@@ -2392,9 +2395,29 @@ export async function verifyPublicPaperTeachingAnalyses() {
   }
 }
 
+function rollbackFixtureEnvironment(context) {
+  const env = {
+    QUESTION_BANK_DB: path.join(context.tempRoot, 'question-bank.sqlite'),
+    QUESTION_BANK_IMPORT_OPS_DB: path.join(context.tempRoot, 'rollback-review.sqlite'),
+    QUESTION_BANK_IMPORT_OPS_ROOT: path.join(context.tempRoot, 'rollback-review-files'),
+    QUESTION_BANK_PAPER_ASSET_ROOT: context.paperAssetsDir,
+    EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT: path.join(context.tempRoot, 'host-locks'),
+  }
+  new DatabaseSync(env.QUESTION_BANK_IMPORT_OPS_DB).close()
+  const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]))
+  Object.assign(process.env, env)
+  return () => {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+}
+
 export async function verifyRollbackPreservesGroupSet() {
   await reviewBuildIdentityProvider().ready()
   const context = makeContext('rollback-listening-groups')
+  const restoreEnvironment = rollbackFixtureEnvironment(context)
   try {
     assert.equal(publish(context).publish.assetVersion, 1)
     Object.assign(context, makeReviewRoot(path.join(context.tempRoot, 'v2'), paperId, undefined, { listening: true }))
@@ -2407,19 +2430,19 @@ export async function verifyRollbackPreservesGroupSet() {
     assert.equal(groups.filter(g => g.id.includes(':listening.')).length, 2)
     const target = JSON.parse(readFileSync(path.join(root, 'versions/v1/paper-asset.json')))
     assert.equal(Object.values(target.content.groups).filter(g => g.groupType === 'listening').length, 0)
-    const localDb = path.join(context.tempRoot, 'question-bank.sqlite')
-    const service = createPaperRollbackService({ dbPath: localDb, reviewDbPath: localDb,
-      paperAssetsDir: context.paperAssetsDir, releaseIdentity: 'test' },
+    const service = createPaperRollbackService(promotionBootstrap(),
     { canStart: () => true, afterPublish: () => assert.fail('refused rollback invalidated publication') })
     const result = service.rollback(paperId, randomUUID(), { expectedVersion: 'v2', targetVersion: 'v1', confirm: true })
     assert.equal(result.status, 'not_committed')
     assert.equal(result.reason, 'CANONICAL_PUBLICATION_ROLLBACK_GROUPS_REMOVED')
     assert.equal(result.current.versionName, 'v2')
+    assert.equal(result.reservationRetained, false)
+    assert.equal(inspectPromotionReservation().state, 'missing')
     assert.deepEqual(currentGroups(), groups)
     assert.deepEqual(readFileSync(latest), reference)
     assert(!existsSync(path.join(root, '.rollback-backups')))
     console.log('PASS rollback rejects dropping current listening groups before changing DB or latest')
-  } finally { close(context) }
+  } finally { restoreEnvironment(); close(context) }
 }
 
 if (process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY !== '1') {
@@ -2480,6 +2503,8 @@ for (const legacy of [true, false]) {
     console.log(`PASS ${legacy ? 'historical waveform fixture' : 'new candidate without waveform'}: read -> sealed Review reload/preview -> publish -> Screen/Print consumption; exact bundle and Candidate digests retained`)
   } finally { close(context) }
 }
+const historicalAudioRoot = mkdtempSync(path.join(tmpdir(), 'published-historical-audio-'))
+const historicalAudioVersions = path.join(historicalAudioRoot, paperId, 'versions')
 const listeningPublication = makeContext('listening-publication', { listening: true, sourceType: '模拟题' })
 try {
   const listeningPackageRoot = path.join(listeningPublication.tempRoot, 'listening-package')
@@ -2681,6 +2706,8 @@ try {
     else process.env.QUESTION_BANK_PAPER_ASSET_ROOT = previousAssetRoot
   }
   listeningPublication.published = result.publish.consumers
+  mkdirSync(historicalAudioVersions, { recursive: true })
+  cpSync(result.publish.versionDir, path.join(historicalAudioVersions, 'v1'), { recursive: true })
   listeningPublication.audioBytes = readFileSync(path.join(result.publish.versionDir, 'listening/playback.mp3'))
   for (const consumption of Object.values(result.publish.consumers)) {
     const listening = consumption.selections.find((selection) => selection.familyContractId === 'listening')
@@ -3164,7 +3191,42 @@ try {
   )
   assert.match(promoted.consumers.screen.listeningAudio.url, /\/versions\/v1\/listening\/playback\.mp3$/,
     'current publication readback resolves the immutable reviewed audio version')
+
+
+  // Use two real published audio packages as a pre-existing mixed-axis
+  // archive. The independent Canonical name has no relation to source #1.
+  cpSync(path.join(externalListeningPromotion.paperAssetsDir, paperId, 'versions', 'v1'),
+    path.join(historicalAudioVersions, 'v2'), { recursive: true })
+  const a = listeningPublication.published.screen
+  const b = promoted.consumers.screen
+  assert.equal(a.sourceAssetVersion, b.sourceAssetVersion)
+  assert.notEqual(a.publicationDigest, b.publicationDigest)
+  const db = new DatabaseSync(':memory:')
+  try {
+    db.exec(`CREATE TABLE canonical_paper_publications (
+      paper_id TEXT, version_name TEXT, source_asset_version INTEGER, publication_digest TEXT, is_current INTEGER)`)
+    const add = db.prepare('INSERT INTO canonical_paper_publications VALUES (?, ?, ?, ?, ?)')
+    add.run(paperId, 'v1', a.sourceAssetVersion, a.publicationDigest, 0)
+    add.run(paperId, 'v2', b.sourceAssetVersion, b.publicationDigest, 1)
+    writeJson(path.join(historicalAudioRoot, paperId, 'latest', 'canonical-paper-publication-ref-v1.json'), {
+      paperId, versionName: 'v2', sourceAssetVersion: b.sourceAssetVersion, publicationDigest: b.publicationDigest,
+    })
+    const store = createFileSystemCanonicalPublicationStore({ rootDir: historicalAudioRoot, db })
+    for (const [requested, versionName, original] of [['v1', 'v1', a], ['v2', 'v2', b], [undefined, 'v2', b]]) {
+      const loaded = loadPaperForConsumptionSync({
+        paperId, version: requested, consumerContract: consumerContractRefs.screen,
+      }, store)
+      assert.equal(loaded.disposition, 'ready')
+      assert.equal(loaded.publicationDigest, original.publicationDigest)
+      const url = loaded.listeningAudio.url
+      assert.equal(url, `/paper-assets/${paperId}/versions/${versionName}/listening/playback.mp3`)
+      assert.equal(sha256(readFileSync(path.join(historicalAudioRoot, url.slice('/paper-assets/'.length)))),
+        original.listeningAudio.sha256)
+    }
+    console.log('PASS historical same-source Canonical and ordinary audio resolve each exact immutable URL and byte digest')
+  } finally { db.close() }
 } finally {
+  rmSync(historicalAudioRoot, { recursive: true, force: true })
   rmSync(externalListeningPromotion.tempRoot, { recursive: true, force: true })
 }
 
@@ -3616,8 +3678,7 @@ try {
 
 await verifyRollbackPreservesGroupSet()
 const referenceRollback = makeContext('references-rollback')
-const previousLockRoot = process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT
-process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT = path.join(referenceRollback.tempRoot, 'host-locks')
+const restoreRollbackEnvironment = rollbackFixtureEnvironment(referenceRollback)
 let rollbackServer
 try {
   const original = publish(referenceRollback)
@@ -3637,9 +3698,7 @@ try {
   assert.deepEqual(months(), [11])
   const exact = readFileSync(path.join(current.publish.versionDir, SOURCE_REFERENCES_FILE))
   let invalidations = 0
-  const localDb = path.join(referenceRollback.tempRoot, 'question-bank.sqlite')
-  const service = createPaperRollbackService({ dbPath: localDb, reviewDbPath: localDb,
-    paperAssetsDir: referenceRollback.paperAssetsDir, releaseIdentity: 'test' },
+  const service = createPaperRollbackService(promotionBootstrap(),
   { canStart: () => true, afterPublish: () => {
     if (++invalidations === 3) throw new Error('Lost acknowledgement')
   } })
@@ -3708,19 +3767,27 @@ try {
   assert.equal(inspectPromotionReservation().state, 'missing')
   assert.equal((await status(interrupted)).reservationRetained, false)
   await rollback('v1', 'v2')
-  const leader = acquireReviewCompatibilityLeader()
   const operationId = randomUUID()
-  const slot = reservePromotionSlot(leader.lease, { operationId, dbIdentity: localDb, releaseIdentity: 'test',
-    rollback: { paperId, expectedVersion: 'v2', targetVersion: 'v1' } })
-  try {
-    assert.throws(() => execFileSync(process.execPath, ['--input-type=module', '-e', `
-      import { DatabaseSync } from 'node:sqlite'
-      import { rollbackPaperImportPublication } from './server/paper-import/publisher.mjs'
-      const [dbPath, paperAssetsDir, paperId] = process.argv.slice(1)
-      rollbackPaperImportPublication({ db: new DatabaseSync(dbPath), paperAssetsDir, paperId,
-        versionName: 'v1', failurePoint: 'process-exit-after-latest-swap' })`,
-    localDb, referenceRollback.paperAssetsDir, paperId], { cwd: root }), { status: 88 })
-  } finally { leader.release() }
+  assert.throws(() => execFileSync(process.execPath, ['--input-type=module', '-e', `
+    import fs from 'node:fs'
+    import path from 'node:path'
+    import { syncBuiltinESMExports } from 'node:module'
+    import { promotionBootstrap } from './server/import-review/promotionBootstrap.mjs'
+    import { createPaperRollbackService } from './server/import-review/paperRollback.mjs'
+    const [paperId, operationId] = process.argv.slice(1)
+    const config = promotionBootstrap()
+    const latest = path.join(config.paperAssetsDir, paperId, 'latest')
+    const rename = fs.renameSync
+    fs.renameSync = (from, to) => {
+      rename(from, to)
+      if (to === latest && path.basename(from).startsWith('.latest-tmp-')) process.exit(88)
+    }
+    syncBuiltinESMExports()
+    createPaperRollbackService(config, { canStart: () => true, afterPublish() {} })
+      .rollback(paperId, operationId, { expectedVersion: 'v2', targetVersion: 'v1', confirm: true })`,
+  paperId, operationId], { cwd: root }), { status: 88 })
+  const slot = inspectPromotionReservation()
+  assert.equal(slot.operationId, operationId)
   assert(readFileSync(latest).equals(originalReferences))
   assert.deepEqual(months(), [11])
   assert.equal(service.reconcileRollback(slot).rollback.status, 'not_committed')
@@ -3729,8 +3796,7 @@ try {
   assert.equal(inspectPromotionReservation().state, 'missing')
 } finally {
   if (rollbackServer) await new Promise(resolve => rollbackServer.server.close(resolve))
-  if (previousLockRoot === undefined) delete process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT
-  else process.env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT = previousLockRoot
+  restoreRollbackEnvironment()
   close(referenceRollback)
 }
 

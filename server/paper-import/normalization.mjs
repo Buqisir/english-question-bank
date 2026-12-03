@@ -15,8 +15,7 @@ import {
 export const PAPER_NORMALIZED_GROUPS_SCHEMA_VERSION =
   'paper-normalized-groups-v1'
 export const PAPER_NORMALIZER_VERSION = 'canonical-paper-group-v1'
-export const PAPER_NORMALIZED_GROUPS_FILE_NAME =
-  'paper-normalized-groups-v1.json'
+export { PAPER_NORMALIZED_GROUPS_FILE_NAME } from './assetPaths.mjs'
 
 const supportedGroupTypes = new Set(['cloze', 'grammarFill'])
 const rootDir = path.resolve(

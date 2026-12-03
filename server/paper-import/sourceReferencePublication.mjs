@@ -1,3 +1,4 @@
+import { readPublishedImportReport } from './publishedImportReport.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
@@ -11,24 +12,11 @@ function reject(message) {
   throw Object.assign(new Error(`纯答案版不可用：${message}`), { code: 'SOURCE_REFERENCE_PUBLICATION_INVALID' })
 }
 
-function readVersionReport(db, { paperId, sourceAssetVersion, publicationDigest }) {
-  if (!/^[a-z0-9][a-z0-9._-]{0,127}$/.test(paperId || '') || !Number.isInteger(sourceAssetVersion)
-    || sourceAssetVersion < 1 || !/^sha256:[a-f0-9]{64}$/.test(publicationDigest || '')) reject('精确版本身份缺失')
-  const hasRuns = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'paper_import_runs'").get()
-  if (!hasRuns) return null
-  const runs = db.prepare(`SELECT publish_report_json FROM paper_import_runs
-    WHERE paper_id = ? AND asset_version = ? AND status = 'published'`).all(paperId, sourceAssetVersion)
-  if (runs.length > 1) reject('同一版本存在多条成功发布记录')
-  return runs.length ? JSON.parse(runs[0].publish_report_json) : null
-}
-
-function correctionFromReport(report, { paperId, sourceAssetVersion, publicationDigest }) {
+function correctionFromReport(report, { paperId }) {
   const correction = report?.answerCorrections
   if (!correction) return null
   const commitment = report.sourceReferencePublication
-  if (report.paperId !== paperId || report.assetVersion !== sourceAssetVersion
-    || report.versionName !== `v${sourceAssetVersion}` || report.canonicalPublicationDigest !== publicationDigest
-    || correction.declaration?.paperId !== paperId || !Array.isArray(correction.declaration.corrections)
+  if (correction.declaration?.paperId !== paperId || !Array.isArray(correction.declaration.corrections)
     || !correction.approvalId || !correction.revisionId || !correction.bundleDigest
     || (commitment && ['approvalId', 'revisionId', 'bundleDigest'].some(key => correction[key] !== commitment[key]))
     || typeof correction.approvedBy !== 'string' || !correction.approvedBy
@@ -37,28 +25,20 @@ function correctionFromReport(report, { paperId, sourceAssetVersion, publication
 }
 
 export function readPublishedAnswerCorrections({ db, consumption }) {
-  return correctionFromReport(readVersionReport(db, consumption), consumption)
+  return correctionFromReport(readPublishedImportReport(db, consumption, reject).report, consumption)
 }
 
 // SQLite is the commitment authority, not a self-declared filesystem report.
 // The caller supplies a successfully validated, exact Canonical consumption.
 export function readSourceReferencePublication({ db, paperAssetsDir, consumption, expected = null }) {
-  const { paperId, sourceAssetVersion, publicationDigest } = consumption
-  const report = readVersionReport(db, consumption)
+  const { paperId, publicationDigest } = consumption
+  const { versionName, report } = readPublishedImportReport(db, consumption, reject)
   const commitment = report?.sourceReferencePublication
   if (!commitment) {
     if (expected) reject('此版本没有已审源参考答案承诺')
     return null
   }
-  const versionName = `v${sourceAssetVersion}`
-  const canonical = db.prepare(`SELECT publication_digest, source_asset_version FROM canonical_paper_publications
-    WHERE paper_id = ? AND version_name = ?`).get(paperId, versionName)
-  const asset = db.prepare(`SELECT version_name, status FROM paper_asset_versions
-    WHERE paper_id = ? AND asset_version = ?`).get(paperId, sourceAssetVersion)
-  if (report.paperId !== paperId || report.assetVersion !== sourceAssetVersion || report.versionName !== versionName
-    || report.canonicalPublicationDigest !== publicationDigest || canonical?.publication_digest !== publicationDigest
-    || Number(canonical?.source_asset_version) !== sourceAssetVersion || asset?.version_name !== versionName
-    || asset?.status !== 'published' || commitment.schemaVersion !== 'source-reference-publication-v1') reject('发布记录与 Canonical 版本不一致')
+  if (commitment.schemaVersion !== 'source-reference-publication-v1') reject('发布承诺格式不一致')
   if (!commitment.approvalId || !commitment.revisionId || typeof commitment.paperName !== 'string' || !commitment.paperName.trim()
     || ['bundleDigest', 'sourceDigest', 'candidateDigest', 'materializationDigest', 'sourceReferencesDigest']
       .some(key => !/^sha256:[a-f0-9]{64}$/.test(commitment[key] || ''))) reject('发布承诺不完整')

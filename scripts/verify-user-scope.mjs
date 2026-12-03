@@ -29,6 +29,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
 
@@ -130,7 +131,7 @@ function cookieHeaderFrom(setCookieValue) {
 // Seeds a bank DB with the full production schema plus one raw printable Cloze
 // fixture. Ticket 34 requires this unpublished family to be rejected at the
 // public draft seam; the isolation assertions then use empty current drafts.
-function seedBankDatabaseWithPrintableGroup(dbPath, groupId) {
+function seedBankDatabaseWithPrintableGroup(dbPath, groupId, paperAssetsDir) {
   const db = new DatabaseSync(dbPath)
   db.exec(readFileSync(path.join(rootDir, 'data/sql/schema.sql'), 'utf8'))
   db.exec(`
@@ -165,6 +166,7 @@ function seedBankDatabaseWithPrintableGroup(dbPath, groupId) {
       insertOption.run(`${qid}-${label}`, qid, label, `Option ${label}`, optionIndex + 1)
     }
   }
+  migrateGroupOwnershipFixture(db, paperAssetsDir)
   db.close()
 }
 
@@ -204,7 +206,7 @@ async function stopServerAndCleanup(fixture) {
 async function verifyOpenModeRegression() {
   const fixture = makeTempFixture('eqb-verify-user-scope-open-')
   const groupId = 'g-user-scope-open'
-  seedBankDatabaseWithPrintableGroup(fixture.dbPath, groupId)
+  seedBankDatabaseWithPrintableGroup(fixture.dbPath, groupId, fixture.paperAssetsDir)
   const apiPort = 9931
   const env = envFor(fixture, apiPort)
   const req = makeReq(apiPort)
@@ -648,6 +650,7 @@ function disableCanonicalPublication(fixture, mode) {
     } else {
       bankDb.exec('UPDATE canonical_paper_publications SET is_current = 0')
     }
+    rebuildGroupOwnershipFixture(bankDb, fixture.paperAssetsDir)
   } finally {
     bankDb.close()
   }

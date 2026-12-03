@@ -563,9 +563,10 @@ script; the printed list is the diagnosis.
 share one publish attempt. A failure removes the incomplete `versions/vN`,
 rolls back the DB transaction, and restores the previous `latest` bytes.
 Correct the reported filesystem/DB cause, then rerun the same publish command;
-the retry reuses the correct next version number. Stale temp directories are
-also cleaned automatically at the start of the next publish. If a killed
-process left temp residue and you need an explicit local cleanup first, run:
+the retry reuses the correct next version number after recovery confirms the
+outcome. For local temp directories without a journal, use the existing
+maintenance command only with exclusive access to the bank and asset root
+after all publishers and recovery processes have stopped:
 
 ```bash
 node --input-type=module -e "import { cleanupPaperImportTempArtifacts } from './server/paper-import/storage.mjs'; console.log(cleanupPaperImportTempArtifacts('./app/public/paper-assets'))"

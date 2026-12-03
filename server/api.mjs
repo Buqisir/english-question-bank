@@ -15,14 +15,16 @@ import { createDraftPaperRoutes } from './draft-paper/draftPaperRoutes.mjs'
 import { createDraftPaperStore } from './draft-paper/draftPaperStore.mjs'
 import { createExportImplementation } from './exports/exportImplementation.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
-import { boundPublicationPaths, committedAssetPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound } from './paper-canonical/visibility.mjs'
+import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
 import { answerCorrectionsByQuestion, effectiveAnswer } from './paper-import/answerCorrections.mjs'
 import { canonicalConsumptionPrintPayload } from '../scripts/import-pipeline/canonical-consumption-print-payload.mjs'
 import { immutablePublicationSourceForConsumption } from './paper-canonical/publication.mjs'
-import { loadPublicationBoundSourceAssetRepresentation, loadCanonicalSourceAssetRepresentation } from './paper-canonical/sourceAssetRepresentation.mjs'
+import { createGroupWorkingSet } from './paper-canonical/groupWorkingSet.mjs'
+import { placeholders, sqliteBatches } from './paper-canonical/sqliteBatches.mjs'
+import { loadPublicationBoundSourceAssetRepresentation } from './paper-canonical/sourceAssetRepresentation.mjs'
 import { createPaperCanonicalConsumerRoutes } from './paper-canonical/consumerRoutes.mjs'
 import { createPaperTranslationRoutes, createPaperTranslationRuntime } from './paper-translation/routes.mjs'
 import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from './paper-dictionary/routes.mjs'
@@ -30,7 +32,6 @@ import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime }
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
 import { bankQuestionId, ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
-import { cleanupPaperImportTempArtifacts } from './paper-import/storage.mjs'
 import { resolveStaticPublicationPath, sendPaperAssetStatic, sendListeningAudioFile } from './paper-import/paperAssetStatic.mjs'
 import { configuredBlobStore, loadStoredPlayback } from './paper-import/blobStore.mjs'
 import { createQuestionGroupRoutes } from './question-bank/questionGroupRoutes.mjs'
@@ -156,6 +157,9 @@ const serverContext = {
   openUserDatabase,
   readJsonBody,
   loadCanonicalConsumption,
+  withQuestionGroupWorkset,
+  withReadablePaperGroupWorkset,
+  getPrintReadyByGroupId,
   sendPdf: exportImplementation.sendPdf,
   renderVocabularySetPdf: (input) => renderVocabularySetPdf({ ...input, origin: vocabularyAppOrigin }),
   sendJson,
@@ -247,60 +251,6 @@ const BLANK_IDENTIFIED_PRINT_GROUP_TYPES = new Set([
   'grammar_cloze',
 ])
 
-function readQuestionGroupPaperAsset(assetPath) {
-  return loadCanonicalSourceAssetRepresentation({
-    sourceAsset: readJsonFile(assetPath),
-    versionDir: path.dirname(assetPath),
-    reject: (message) => { throw new Error(message) },
-    label: 'Canonical paper-asset group source',
-  }).asset
-}
-
-function questionGroupAssetPaths(db) {
-  const publishedPaths = (paperId) => publishedAssetPaths(paperAssetsDir, paperId)
-  if (requestPublicationReader()
-    || !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'canonical_paper_publications'").get()) {
-    return publishedPaths
-  }
-  // Direct reads use the supplied bank's committed public reference. Only
-  // papers without a Canonical record retain the legacy latest/flat lookup.
-  const reader = createPublicationReader(db)
-  return (paperId) => {
-    const row = reader.resolveReadablePublication(paperId)
-    if (row) return committedAssetPaths(paperAssetsDir, paperId, row, true)
-    return reader.paperHidden(paperId) ? null : publishedPaths(paperId)
-  }
-}
-
-function findPaperAssetGroup(db, groupId) {
-  if (!existsSync(paperAssetsDir)) return null
-  const assetPaths = questionGroupAssetPaths(db)
-  let validMatch = null
-  let identityConflict = null
-  for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue
-    const paths = assetPaths(entry.name)
-    if (!paths) continue
-    const { assetPath } = paths
-    if (!existsSync(assetPath)) continue
-    try {
-      const asset = readQuestionGroupPaperAsset(assetPath)
-      const group = asset?.content?.groups?.[groupId]
-      if (!group) continue
-      if (asset?.paper?.paperId !== entry.name) {
-        identityConflict = { identityConflict: true }
-        continue
-      }
-      if (validMatch) return { identityConflict: true }
-      validMatch = { asset, group, paperId: entry.name }
-    } catch {
-      // Ignore invalid paper-asset files; import validation owns that error.
-    }
-  }
-  if (validMatch && paperHidden(validMatch.paperId)) return null
-  return identityConflict || validMatch
-}
-
 function normalizePaperAssetGroupType(groupType) {
   const value = String(groupType || '')
   if (value === 'sevenChoices') return 'seven_choices'
@@ -383,33 +333,6 @@ function getPaperAssetPrintReady(asset, group) {
   return { ok: true, reason: null }
 }
 
-const PRINT_READY_AGGREGATE_SQL = `
-  SELECT
-    qg.id,
-    qg.group_type,
-    qg.instruction,
-    p.material_text,
-    p.summary,
-    COUNT(q.id) AS question_count,
-    SUM(CASE WHEN trim(q.stem) = '' THEN 1 ELSE 0 END) AS missing_stem_count,
-    SUM(CASE WHEN option_counts.option_count IS NULL OR option_counts.option_count = 0 THEN 1 ELSE 0 END) AS missing_option_count
-  FROM question_groups qg
-  JOIN passages p ON p.id = qg.passage_id
-  LEFT JOIN questions q ON q.group_id = qg.id
-  LEFT JOIN (
-    SELECT question_id, COUNT(*) AS option_count
-    FROM options
-    WHERE trim(content) <> ''
-    GROUP BY question_id
-  ) option_counts ON option_counts.question_id = q.id
-`
-
-// Perf cut (docs/cuts/list-groups-perf/plan.md): pure judgment shared by the
-// single-row path (isGroupPrintReady) and the batch path (getPrintReadyByGroupId)
-// so the two never drift. `group` is one row of PRINT_READY_AGGREGATE_SQL (or
-// null/undefined when the group doesn't exist); `paperAssetMatch` is the
-// { asset, group } pair, an explicit identity-conflict judgment, or
-// null/undefined when no paper-asset group was found.
 function computePrintReadyJudgment(group, paperAssetMatch) {
   if (!group) return { ok: false, reason: '题组不存在' }
   if (paperAssetMatch?.identityConflict) {
@@ -436,81 +359,48 @@ function computePrintReadyJudgment(group, paperAssetMatch) {
   return { ok: true, reason: null }
 }
 
-export function isGroupPrintReady(db, groupId) {
-  const group = db
-    .prepare(
-      `${PRINT_READY_AGGREGATE_SQL} WHERE qg.id = ? GROUP BY qg.id, qg.group_type, qg.instruction, p.material_text, p.summary`,
-    )
-    .get(groupId)
-  const paperAssetMatch = findPaperAssetGroup(db, groupId)
-  return computePrintReadyJudgment(group, paperAssetMatch)
+function makeGroupWorkset(db, reader) {
+  return createGroupWorkingSet({
+    db, reader, root: paperAssetsDir,
+    useDbOnly: row => PRINT_READY_GROUP_TYPES.has(row.group_type) && row.group_type !== 'listening',
+  })
 }
 
-// Batch counterpart of isGroupPrintReady (perf cut list-groups-perf): one SQL
-// call for all groupIds' aggregate rows + one paper-asset directory scan,
-// instead of N+1 SQL calls and N full paper-asset scans each. Returns
-// Map<groupId, { ok, reason }> with judgments identical to calling
-// isGroupPrintReady(db, id) for each id (parity proven by
-// scripts/verify-list-groups-perf.mjs).
-function selectPrintReadyAggregateRows(db, groupIds) {
-  if (groupIds.length === 0) return new Map()
-  const placeholders = groupIds.map(() => '?').join(', ')
-  const rows = db
-    .prepare(
-      `${PRINT_READY_AGGREGATE_SQL} WHERE qg.id IN (${placeholders}) GROUP BY qg.id, qg.group_type, qg.instruction, p.material_text, p.summary`,
-    )
-    .all(...groupIds)
-  return new Map(rows.map((row) => [row.id, row]))
-}
-
-function buildPaperAssetGroupIndex(db) {
-  const index = new Map()
-  if (!existsSync(paperAssetsDir)) return index
-  const assetPaths = questionGroupAssetPaths(db)
-  for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue
-    const paths = assetPaths(entry.name)
-    if (!paths) continue
-    const { assetPath } = paths
-    if (!existsSync(assetPath)) continue
-    try {
-      const sourceAsset = readJsonFile(assetPath)
-      const { asset } = loadCanonicalSourceAssetRepresentation({
-        sourceAsset,
-        versionDir: path.dirname(assetPath),
-        reject: (message) => { throw new Error(message) },
-        label: 'Canonical paper-asset group source',
-      })
-      const groups = asset?.content?.groups
-      if (!groups || typeof groups !== 'object') continue
-      if (asset?.paper?.paperId !== entry.name) {
-        for (const [groupId, group] of Object.entries(groups)) {
-          if (group) index.set(groupId, { identityConflict: true })
-        }
-        continue
-      }
-      for (const [groupId, group] of Object.entries(groups)) {
-        if (!group) continue
-        index.set(groupId, index.has(groupId)
-          ? { identityConflict: true }
-          : { asset, group, paperId: entry.name })
-      }
-    } catch {
-      // Ignore invalid paper-asset files; import validation owns that error.
-    }
+// A caller with a bank connection borrows it. The HTTP reader is created inside
+// the snapshot, even when authorization consulted an earlier request reader.
+export function withQuestionGroupWorkset(db, action) {
+  const current = requestBankPublicationSnapshot()
+  if (current && (!db || db === current.db)) {
+    current.workset ??= makeGroupWorkset(current.db, current.reader)
+    return runSynchronousBankRead(action, current.workset, current.db)
   }
-  return index
+  const owns = !db
+  db ??= openDatabase()
+  try {
+    return withBankPublicationSnapshot(db, snapshot => {
+      const workset = makeGroupWorkset(db, snapshot?.reader)
+      if (snapshot) snapshot.workset = workset
+      return runSynchronousBankRead(action, workset, db)
+    })
+  } finally {
+    if (owns) db.close()
+  }
+}
+
+export function isGroupPrintReady(db, groupId) {
+  return getPrintReadyByGroupId(db, [groupId]).get(groupId)
+}
+
+function getWorksetPrintReady(workset, groupIds) {
+  const matches = workset.resolve(groupIds)
+  const rows = workset.printRows(groupIds)
+  return new Map([...new Set(groupIds)].map(id => [id, computePrintReadyJudgment(rows.get(id), matches.get(id))]))
 }
 
 export function getPrintReadyByGroupId(db, groupIds) {
-  const ids = Array.from(new Set(groupIds))
-  const aggregateById = selectPrintReadyAggregateRows(db, ids)
-  const paperAssetIndex = buildPaperAssetGroupIndex(db)
-  const result = new Map()
-  for (const id of ids) {
-    result.set(id, computePrintReadyJudgment(aggregateById.get(id), paperAssetIndex.get(id)))
-  }
-  return result
+  const ids = [...new Set(groupIds)]
+  if (!ids.length) return new Map()
+  return withQuestionGroupWorkset(db, workset => getWorksetPrintReady(workset, ids))
 }
 
 const draftPaperStore = createDraftPaperStore({
@@ -526,7 +416,9 @@ const draftPaperStore = createDraftPaperStore({
   loadCanonicalConsumption,
   rootDir,
   selectQuestionGroupCards,
+  selectBoundedQuestionGroupCards,
   selectStoredSourceFields,
+  withQuestionGroupWorkset,
 })
 serverContext.draftPaperStore = draftPaperStore
 // M0-4 (docs/cuts/m0-4-user-scope/plan.md decision 2): the single userId translation
@@ -665,19 +557,29 @@ function openDatabase({ readOnly = true } = {}) {
 }
 
 function withCanonicalConsumerRuntime(callback) {
-  const db = openDatabase()
+  const snapshot = requestBankPublicationSnapshot()
+  const db = snapshot?.db ?? openDatabase()
   try {
     return callback(createCanonicalConsumerRuntime({
       rootDir: paperAssetsDir,
       db,
     }))
   } finally {
-    db.close()
+    if (!snapshot) db.close()
   }
 }
 
 function loadCanonicalConsumption(input) {
   return withCanonicalConsumerRuntime((runtime) => runtime.load(input))
+}
+
+export function withReadablePaperGroupWorkset(input, action) {
+  return withQuestionGroupWorkset(null, (workset, db) => {
+    const target = requireReadablePublication(input.paperId, input.version)
+    if (target) workset.assertPublicationCoverage(input.paperId, target)
+    const consumption = loadCanonicalConsumption(input)
+    return runSynchronousBankRead(action, { db, workset, consumption })
+  })
 }
 
 function resolveCanonicalConsumption(input) {
@@ -1413,13 +1315,14 @@ function rowToQuestionGroupCard(
 // The raw sources row behind a question group. Only the draft item's stored
 // source_paper_id key reads it; teacher-facing cards use the cleaned region.
 export function selectStoredSourceFields(db, groupId) {
-  const row = db.prepare(`
-    SELECT s.year AS year, s.region AS region, s.paper_name AS paper_name
-    FROM question_groups qg
-    JOIN passages p ON p.id = qg.passage_id
-    JOIN sources s ON s.id = p.source_id
-    WHERE qg.id = ?
-  `).get(groupId)
+  const snapshot = requestBankPublicationSnapshot()
+  const row = snapshot?.db === db && snapshot.workset
+    ? snapshot.workset.sources([groupId]).get(groupId)
+    : db.prepare(`
+      SELECT s.year, s.region, s.paper_name
+      FROM question_groups qg JOIN passages p ON p.id = qg.passage_id
+      JOIN sources s ON s.id = p.source_id WHERE qg.id = ?
+    `).get(groupId)
   return row ? { year: row.year, region: row.region, paperName: row.paper_name } : null
 }
 
@@ -1466,13 +1369,13 @@ function paperAssetAnswerPreview(asset, group) {
 }
 
 function buildPaperAssetQuestionGroupCard(asset, group, paperSurfaceAnalysis, draftContext, options = {}) {
-  const groupId = String(group?.groupId || '')
+  const groupId = options.groupId ?? String(group?.groupId || '')
   const groupType = normalizePaperAssetGroupType(group?.groupType) || 'other'
   let importMeta = null
   try {
-    const { baseDir } = publishedAssetPaths(paperAssetsDir, asset.paper.paperId)
-    const candidate = readJsonFile(path.join(baseDir, 'import-meta.json'))
-    if (candidate.paperId === asset.paper.paperId) importMeta = candidate
+    const baseDir = options.baseDir ?? publishedAssetPaths(paperAssetsDir, asset.paper.paperId)?.baseDir
+    const candidate = baseDir && readJsonFile(path.join(baseDir, 'import-meta.json'))
+    if (candidate?.paperId === asset.paper.paperId) importMeta = candidate
   } catch {
     // Missing editorial metadata stays empty; source text is not a summary.
   }
@@ -1561,6 +1464,38 @@ function listPaperAssetAnalysisGroupCards(paperSurfaceAnalysisAvailabilityByGrou
 }
 
 function selectQuestionGroupCards(db, whereClause = '', params = [], draftContext = EMPTY_DRAFT_CONTEXT) {
+  return withQuestionGroupWorkset(db, workset => readQuestionGroupCards(db, workset, whereClause, params, draftContext))
+}
+
+function selectBoundedQuestionGroupCards(db, ids) {
+  if (!ids.length) return []
+  return withQuestionGroupWorkset(db, workset => projectQuestionGroupCards(
+    db, workset, workset.cardRows(ids), EMPTY_DRAFT_CONTEXT, { scoped: true },
+  ))
+}
+
+function projectQuestionGroupCards(db, workset, rows, draftContext, { scoped }) {
+  const ids = rows.map(row => row.id)
+  const matches = workset.resolve(ids)
+  const printReady = getWorksetPrintReady(workset, ids)
+  const topics = new Map()
+  for (const batch of sqliteBatches(ids, workset.batchSize)) {
+    for (const [id, labels] of getTopicLabelsForQuestionGroups(db, batch)) topics.set(id, labels)
+  }
+  const representations = [...new Set(ids.map(id => matches.get(id)?.evidence).filter(Boolean))]
+  const paperAnalysis = scoped && hasPublicationRequest()
+    ? paperSurfaceAnalysisAvailability.getForRepresentations(representations)
+    : getPaperSurfaceAnalysisAvailabilityByGroupId()
+  const sources = workset.sources(ids)
+  return rows.map(row => {
+    const card = rowToQuestionGroupCard({ ...row, topicLabels: topics.get(row.id) || [] },
+      paperAnalysis, draftContext, printReady.get(row.id))
+    const source = sources.get(row.id)
+    return { ...card, ...(source?.created_at && { importedAt: source.created_at }), month: source?.month ?? null }
+  })
+}
+
+function readQuestionGroupCards(db, workset, whereClause, params, draftContext) {
   const rows = db
     .prepare(
       `
@@ -1595,29 +1530,14 @@ function selectQuestionGroupCards(db, whereClause = '', params = [], draftContex
           title
       `,
     )
-    .all(...params).filter(row => !groupHidden(row.id))
+    .all(...params)
+  workset.sources(rows.map(row => row.id))
+  const visibleRows = rows.filter(row => !workset.hidden(row.id))
 
-  const topicLabelsByGroupId = getTopicLabelsForQuestionGroups(
-    db,
-    rows.map((row) => row.id),
-  )
-  const paperSurfaceAnalysisAvailabilityByGroupId = getPaperSurfaceAnalysisAvailabilityByGroupId()
-  const printReadyByGroupId = getPrintReadyByGroupId(
-    db,
-    rows.map((row) => row.id),
-  )
-
-  const cards = rows.map((row) => {
-    const printReady = printReadyByGroupId.get(row.id)
-    return rowToQuestionGroupCard({
-      ...row,
-      topicLabels: topicLabelsByGroupId.get(row.id) || [],
-    }, paperSurfaceAnalysisAvailabilityByGroupId, draftContext, printReady)
-  })
-  attachImportedAtFromSources(db, cards)
+  const cards = projectQuestionGroupCards(db, workset, visibleRows, draftContext, { scoped: Boolean(whereClause) })
   if (!whereClause) {
     cards.push(...listPaperAssetAnalysisGroupCards(
-      paperSurfaceAnalysisAvailabilityByGroupId,
+      getPaperSurfaceAnalysisAvailabilityByGroupId(),
       draftContext,
       new Set(cards.map((card) => card.id)),
     ))
@@ -1625,10 +1545,10 @@ function selectQuestionGroupCards(db, whereClause = '', params = [], draftContex
   return cards
 }
 
-function attachCanonicalPaperAvailability(db, cards, draftContext = EMPTY_DRAFT_CONTEXT, includeAssetOnly = false, paperId = null) {
+function attachCanonicalPaperAvailability(db, cards, draftContext = EMPTY_DRAFT_CONTEXT, includeAssetOnly = false, paperId = null, evidence = null) {
   const byId = new Map(cards.map((card) => [card.id, card]))
   const available = new Map()
-  for (const paper of listCanonicalPaperCatalog({ db, rootDir: paperAssetsDir, paperId })) {
+  for (const paper of listCanonicalPaperCatalog({ db, rootDir: paperAssetsDir, paperId, evidence })) {
     for (const id of paper.groupIds) {
       if (includeAssetOnly && !byId.has(id)) {
         const card = buildPaperAssetQuestionGroupCard(
@@ -1652,28 +1572,6 @@ function attachCanonicalPaperAvailability(db, cards, draftContext = EMPTY_DRAFT_
   })
 }
 
-// Source is the date authority; legacy missing months stay null. Do not infer
-// an exam month from importedAt, paper names or cohort years.
-function attachImportedAtFromSources(db, cards) {
-  const ids = cards.map((card) => card.id).filter(Boolean)
-  if (ids.length === 0) return cards
-  const placeholders = ids.map(() => '?').join(', ')
-  const rows = db.prepare(`
-    SELECT qg.id AS id, s.created_at AS created_at, s.month AS month
-    FROM question_groups qg
-    JOIN passages p ON p.id = qg.passage_id
-    JOIN sources s ON s.id = p.source_id
-    WHERE qg.id IN (${placeholders})
-  `).all(...ids)
-  const sourcesById = new Map(rows.map((row) => [row.id, row]))
-  for (const card of cards) {
-    const source = sourcesById.get(card.id)
-    if (source?.created_at) card.importedAt = source.created_at
-    card.month = source?.month ?? null
-  }
-  return cards
-}
-
 function listQuestionGroups(userId, { year, month } = {}) {
   const db = openDatabase()
 
@@ -1687,8 +1585,9 @@ function listQuestionGroups(userId, { year, month } = {}) {
       SELECT qg.id FROM question_groups qg
       JOIN passages p ON p.id = qg.passage_id JOIN sources s ON s.id = p.source_id
       WHERE ${clauses.join(' AND ')})` : ''
-    return attachCanonicalPaperAvailability(db, selectQuestionGroupCards(db, where, params, draftContext), draftContext, !clauses.length)
-      .sort((a, b) => (b.year - a.year) || ((b.month ?? 0) - (a.month ?? 0)))
+    return withQuestionGroupWorkset(db, () =>
+      attachCanonicalPaperAvailability(db, selectQuestionGroupCards(db, where, params, draftContext), draftContext, !clauses.length)
+        .sort((a, b) => (b.year - a.year) || ((b.month ?? 0) - (a.month ?? 0))))
   } finally {
     db.close()
   }
@@ -1782,14 +1681,15 @@ function applyPaperAssetToQuestionGroupDetail(baseDetail, asset, group, dbQuesti
 // reuses applyPaperAssetToQuestionGroupDetail to source passage/questions/
 // groupType/paperId/writingTask from the asset. DB-only fields(instruction/note/
 // sourceDetail/parse-results) default to empty because the group has no bank row.
-function buildPaperAssetOnlyQuestionGroupDetail(asset, group) {
-  const groupId = String(group?.groupId || '')
+function buildPaperAssetOnlyQuestionGroupDetail(asset, group, {
+  groupId = String(group?.groupId || ''), baseDir, analysis = null,
+} = {}) {
   const card = buildPaperAssetQuestionGroupCard(
     asset,
     group,
-    getPaperSurfaceAnalysisAvailabilityByGroupId().get(groupId),
+    (analysis ?? getPaperSurfaceAnalysisAvailabilityByGroupId()).get(groupId),
     EMPTY_DRAFT_CONTEXT,
-    { promoted: false },
+    { promoted: false, groupId, baseDir },
   )
   const baseDetail = {
     ...card,
@@ -1823,168 +1723,144 @@ function buildPaperAssetOnlyQuestionGroupDetail(asset, group) {
   return applyPaperAssetToQuestionGroupDetail(baseDetail, asset, group, [])
 }
 
+export function getOfflineQuestionGroupDetail(id) {
+  if (hasPublicationRequest()) throw new Error('Offline group resolution cannot run in a request')
+  return getQuestionGroupDetail(id)
+}
+
 export function getQuestionGroupDetail(id, boundSource = null) {
+  return withQuestionGroupWorkset(null, (workset, db) => readQuestionGroupDetail(id, boundSource, workset, db))
+}
+
+function readQuestionGroupDetail(id, boundSource, workset, db) {
   if (boundSource) {
-    const db = openDatabase()
-    try {
-      const { paperId } = boundSource
-      const { sealed } = boundPublicationPaths(paperAssetsDir, boundSource, requestPublicationReader() || createPublicationReader(db))
-      const publicationSource = immutablePublicationSourceForConsumption(boundSource)
-      if (!publicationSource) throw publicationNotFound()
-      const representation = loadPublicationBoundSourceAssetRepresentation({
-        versionDir: sealed.baseDir, publicationSource,
-        allowMaterialization: true, sealedDocxOnly: true,
-        label: 'Canonical teacher group source', reject(message) { throw new Error(message) },
-      })
-      let detail
-      if (representation.kind === 'docx_source' || representation.kind === 'source_materialization') {
-        detail = canonicalConsumptionPrintPayload(boundSource, paperId, new Map(Object.entries(publicationSource.answers))).details.get(id)
-      } else {
-        const asset = representation.asset
-        const group = asset?.content?.groups?.[id]
-        if (asset?.paper?.paperId !== paperId || !group) throw publicationNotFound()
-        detail = buildPaperAssetOnlyQuestionGroupDetail(asset, group)
-      }
-      if (!detail) throw publicationNotFound()
-      const corrections = answerCorrectionsByQuestion(readPublishedAnswerCorrections({ db, consumption: boundSource }))
-      for (const question of detail.questions) {
-        question.answer = effectiveAnswer(corrections, question.id, Object.hasOwn(publicationSource.answers, question.id) ? publicationSource.answers[question.id] : '')
-        if (OBJECTIVE_PRINT_GROUP_TYPES.has(detail.groupType) && !question.answer?.trim()) {
-          throw new Error(`绑定版本缺少题目答案：${question.id}`)
-        }
-      }
-      return detail
-    } finally { db.close() }
-  }
-  const db = openDatabase()
-
-  try {
-    if (groupHidden(id)) return null
-    const card = selectQuestionGroupCards(db, 'WHERE id = ?', [id])[0]
-    if (!card) {
-      // Paper-asset-only fallback: no question_groups row exists, but a canonical
-      // paper-asset group may live under app/public/paper-assets/. Before this
-      // branch, GET /api/question-groups/:id returned 404 for such ids because the
-      // PA-blind `WHERE id = ?` card lookup was empty and the DB-backed path's
-      // findPaperAssetGroup call below never ran. Resolve and fail the same way
-      // (identityConflict returns null) and otherwise project the PA detail, so a
-      // PA-only id the listing surfaces as a browse card opens with real material
-      // instead of a load-error. This branch does not touch the DB-backed path
-      // below, so the listing's PA cards stay un-addable by design.
-      const paperAssetMatch = findPaperAssetGroup(db, id)
-      if (paperAssetMatch?.identityConflict) return null
-      if (paperAssetMatch) return attachCanonicalPaperAvailability(db, [
-        buildPaperAssetOnlyQuestionGroupDetail(paperAssetMatch.asset, paperAssetMatch.group),
-      ], EMPTY_DRAFT_CONTEXT, false, paperAssetMatch.paperId)[0]
-      return null
+    const { paperId } = boundSource
+    const { sealed, row } = boundPublicationPaths(paperAssetsDir, boundSource, requestPublicationReader() || createPublicationReader(db))
+    workset.assertPublicationCoverage(paperId, row)
+    const publicationSource = immutablePublicationSourceForConsumption(boundSource)
+    if (!publicationSource) throw publicationNotFound()
+    const representation = loadPublicationBoundSourceAssetRepresentation({
+      versionDir: sealed.baseDir, publicationSource,
+      allowMaterialization: true, sealedDocxOnly: true,
+      label: 'Canonical teacher group source', reject(message) { throw new Error(message) },
+    })
+    let detail
+    if (representation.kind === 'docx_source' || representation.kind === 'source_materialization') {
+      detail = canonicalConsumptionPrintPayload(boundSource, paperId, new Map(Object.entries(publicationSource.answers))).details.get(id)
+    } else {
+      const asset = representation.asset
+      const group = asset?.content?.groups?.[id]
+      if (asset?.paper?.paperId !== paperId || !group) throw publicationNotFound()
+      const analysis = hasPublicationRequest()
+        ? paperSurfaceAnalysisAvailability.getForRepresentations([{ sourceAsset: asset, baseDir: sealed.baseDir }]) : null
+      detail = buildPaperAssetOnlyQuestionGroupDetail(asset, group, { groupId: id, baseDir: sealed.baseDir, analysis })
     }
+    if (!detail) throw publicationNotFound()
+    const corrections = answerCorrectionsByQuestion(readPublishedAnswerCorrections({ db, consumption: boundSource }))
+    for (const question of detail.questions) {
+      question.answer = effectiveAnswer(corrections, question.id, Object.hasOwn(publicationSource.answers, question.id) ? publicationSource.answers[question.id] : '')
+      if (OBJECTIVE_PRINT_GROUP_TYPES.has(detail.groupType) && !question.answer?.trim()) {
+        throw new Error(`绑定版本缺少题目答案：${question.id}`)
+      }
+    }
+    return detail
+  }
+  const detail = workset.sources([id]).get(id)
+  if (workset.hidden(id)) return null
+  const paperAssetMatch = workset.resolve([id]).get(id)
+  if (paperAssetMatch?.identityConflict) return null
+  if (!detail) {
+    if (!paperAssetMatch) return null
+    const analysis = hasPublicationRequest()
+      ? paperSurfaceAnalysisAvailability.getForRepresentations([paperAssetMatch.evidence]) : null
+    return attachCanonicalPaperAvailability(db, [
+      buildPaperAssetOnlyQuestionGroupDetail(paperAssetMatch.asset, paperAssetMatch.group,
+        { groupId: id, baseDir: paperAssetMatch.evidence.baseDir, analysis }),
+    ], EMPTY_DRAFT_CONTEXT, false, paperAssetMatch.paperId, paperAssetMatch.evidence)[0]
+  }
+  const [card] = projectQuestionGroupCards(db, workset, workset.cardRows([id]), EMPTY_DRAFT_CONTEXT, { scoped: true })
 
-    const detail = db
-      .prepare(
-        `
-        SELECT
-          qg.id AS group_id,
-          qg.instruction,
-          qg.note AS group_note,
-          p.id AS passage_id,
-          p.material_text,
-          p.theme,
-          p.discourse_type,
-          p.word_count,
-          p.note AS passage_note,
-          s.id AS source_id,
-          s.publisher,
-          s.original_url,
-          s.file_ref,
-          s.note AS source_note
-        FROM question_groups qg
-        JOIN passages p ON p.id = qg.passage_id
-        JOIN sources s ON s.id = p.source_id
-        WHERE qg.id = ?
-        `,
-      )
-      .get(id)
-
-    const questions = db
-      .prepare(
-        `
-        SELECT
-          id,
-          question_no,
-          question_type,
-          stem,
-          answer,
-          explanation,
-          difficulty,
-          ai_difficulty_score,
-          teacher_difficulty,
-          difficulty_override_reason,
-          difficulty_override_note,
-          difficulty_tagged_at,
-          score,
-          display_order,
-          note
-        FROM questions
-        WHERE group_id = ?
-        ORDER BY display_order, question_no
-        `,
-      )
-      .all(id)
-
-    const selectOptions = db.prepare(
+  const questions = db
+    .prepare(
       `
-      SELECT id, label, content, display_order
-      FROM options
-      WHERE question_id = ?
-      ORDER BY display_order, label
+      SELECT
+        id,
+        question_no,
+        question_type,
+        stem,
+        answer,
+        explanation,
+        difficulty,
+        ai_difficulty_score,
+        teacher_difficulty,
+        difficulty_override_reason,
+        difficulty_override_note,
+        difficulty_tagged_at,
+        score,
+        display_order,
+        note
+      FROM questions
+      WHERE group_id = ?
+      ORDER BY display_order, question_no
       `,
     )
-    const readingParseResult = getSavedReadingParseResult(db, id)
-    const readingVerifyResult = getSavedReadingVerifyResult(db, id)
-    const grammarParseResult = getSavedGrammarParseResult(db, id)
-    const clozeParseResult = getSavedClozeParseResult(db, id)
-    const sevenChoicesParseResult = getSavedSevenChoicesParseResult(db, id)
+    .all(id)
 
-    const baseDetail = {
-      ...card,
-      canEdit: true,
-      instruction: detail.instruction,
-      note: detail.group_note || '',
-      sourceDetail: {
-        id: detail.source_id,
-        publisher: detail.publisher || '',
-        originalUrl: detail.original_url || '',
-        fileRef: detail.file_ref || '',
-        note: detail.source_note || '',
-      },
-      passage: {
-        id: detail.passage_id,
-        title: card.passageTitle,
-        materialText: detail.material_text || '',
-        summary: card.summary,
-        theme: detail.theme || '',
-        discourseType: detail.discourse_type || '',
-        wordCount: detail.word_count || null,
-        note: detail.passage_note || '',
-      },
-      questions: questions.map((question) => rowToQuestionDetail(question, selectOptions.all(question.id))),
-      readingParseResult,
-      readingVerifyResult,
-      clozeParseResult,
-      grammarParseResult,
-      sevenChoicesParseResult,
+  const optionsByQuestion = new Map()
+  if (!paperAssetMatch) {
+    for (const batch of sqliteBatches(questions.map(question => question.id), workset.batchSize)) {
+      const options = db.prepare(`
+        SELECT id, question_id, label, content, display_order
+        FROM options WHERE question_id IN (${placeholders(batch)})
+        ORDER BY display_order, label
+      `).all(...batch)
+      for (const option of options) {
+        if (!optionsByQuestion.has(option.question_id)) optionsByQuestion.set(option.question_id, [])
+        optionsByQuestion.get(option.question_id).push(option)
+      }
     }
-    const paperAssetMatch = findPaperAssetGroup(db, id)
-    if (paperAssetMatch?.identityConflict) return null
-    if (paperAssetMatch) {
-      return attachCanonicalPaperAvailability(db, [
-        applyPaperAssetToQuestionGroupDetail(baseDetail, paperAssetMatch.asset, paperAssetMatch.group, questions),
-      ], EMPTY_DRAFT_CONTEXT, false, paperAssetMatch.paperId)[0]
-    }
-    return { ...baseDetail, canonicalPaperId: null, canonicalPublishedAt: null, paperUnavailableReason: '完整卷面尚未就绪' }
-  } finally {
-    db.close()
   }
+  const readingParseResult = getSavedReadingParseResult(db, id)
+  const readingVerifyResult = getSavedReadingVerifyResult(db, id)
+  const grammarParseResult = getSavedGrammarParseResult(db, id)
+  const clozeParseResult = getSavedClozeParseResult(db, id)
+  const sevenChoicesParseResult = getSavedSevenChoicesParseResult(db, id)
+
+  const baseDetail = {
+    ...card,
+    canEdit: true,
+    instruction: detail.instruction,
+    note: detail.group_note || '',
+    sourceDetail: {
+      id: detail.source_id,
+      publisher: detail.publisher || '',
+      originalUrl: detail.original_url || '',
+      fileRef: detail.file_ref || '',
+      note: detail.source_note || '',
+    },
+    passage: {
+      id: detail.passage_id,
+      title: card.passageTitle,
+      materialText: detail.material_text || '',
+      summary: card.summary,
+      theme: detail.theme || '',
+      discourseType: detail.discourse_type || '',
+      wordCount: detail.word_count || null,
+      note: detail.passage_note || '',
+    },
+    questions: paperAssetMatch ? [] : questions.map(question => rowToQuestionDetail(question, optionsByQuestion.get(question.id))),
+    readingParseResult,
+    readingVerifyResult,
+    clozeParseResult,
+    grammarParseResult,
+    sevenChoicesParseResult,
+  }
+  if (paperAssetMatch) {
+    return attachCanonicalPaperAvailability(db, [
+      applyPaperAssetToQuestionGroupDetail(baseDetail, paperAssetMatch.asset, paperAssetMatch.group, questions),
+    ], EMPTY_DRAFT_CONTEXT, false, paperAssetMatch.paperId, paperAssetMatch.evidence)[0]
+  }
+  return { ...baseDetail, canonicalPaperId: null, canonicalPublishedAt: null, paperUnavailableReason: '完整卷面尚未就绪' }
 }
 
 function rowToQuestionDetail(question, options = []) {
@@ -3534,8 +3410,22 @@ function syncReadingAiDifficultyScores(db, questionGroupId, questions) {
   return warnings
 }
 
-function saveReadingParseResult(questionGroupId, input) {
+function writeQuestionGroupResponse(questionGroupId, action) {
   const db = openDatabase({ readOnly: false })
+  try {
+    db.exec('BEGIN IMMEDIATE')
+    const response = withBankPublicationSnapshot(db, snapshot => {
+      if (snapshot?.reader.groupHidden(questionGroupId)) throw publicationNotFound()
+      return action(db)
+    })
+    db.exec('COMMIT')
+    return response
+  } finally {
+    try { if (db.isTransaction) db.exec('ROLLBACK') } finally { db.close() }
+  }
+}
+
+function saveReadingParseResult(questionGroupId, input) {
   const payload = input?.readingParseResult && typeof input.readingParseResult === 'object'
     ? input.readingParseResult
     : input
@@ -3543,7 +3433,7 @@ function saveReadingParseResult(questionGroupId, input) {
     ? input.verifyResult
     : null
 
-  try {
+  return writeQuestionGroupResponse(questionGroupId, db => {
     const group = db
       .prepare(
         `
@@ -3669,9 +3559,7 @@ function saveReadingParseResult(questionGroupId, input) {
       questionGroup: questionGroup || null,
       difficultySyncWarnings,
     }
-  } finally {
-    db.close()
-  }
+  })
 }
 
 function maskApiKey(apiKey) {
@@ -3853,8 +3741,7 @@ async function callDeepSeekPassageSummary(context) {
 }
 
 function saveQuestionGroupSummary(questionGroupId, summary) {
-  const db = openDatabase({ readOnly: false })
-  try {
+  return writeQuestionGroupResponse(questionGroupId, db => {
     const row = db
       .prepare(
         `
@@ -3872,9 +3759,7 @@ function saveQuestionGroupSummary(questionGroupId, summary) {
     db.prepare('UPDATE passages SET summary = ?, updated_at = datetime(\'now\') WHERE id = ?').run(summary, row.passage_id)
     const [questionGroup] = selectQuestionGroupCards(db, 'WHERE id = ?', [questionGroupId])
     return questionGroup
-  } finally {
-    db.close()
-  }
+  })
 }
 
 async function generateQuestionGroupSummary(questionGroupId, apiKey, model, requestId, thinkingMode = false) {
@@ -4242,6 +4127,9 @@ const server = createServer(async (request, response) => {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     if (error.code === 'PUBLICATION_NOT_FOUND') return sendJson(response, 404, { error: error.message })
+    if (error.code === 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE') {
+      return sendJson(response, 503, { error: error.message, code: error.code })
+    }
     if (error.errcode === 5 || error.code === 'SQLITE_BUSY' || /database is locked|database is busy/.test(message)) {
       sendJson(response, 409, { error: '数据库正忙，稍后重试。', code: 'DATABASE_BUSY', retryable: true })
     } else sendJson(response, 500, { error: message })
@@ -4257,14 +4145,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       db.exec('COMMIT')
     } finally { db.close() }
   }
-  // Cleanup mutates the publisher journal's working directories. Serialize it
-  // with admission; an API restart must preserve an orphan executor's files.
-  const cleanupLeader = acquireReviewCompatibilityLeader()
+  const migrationLeader = acquireReviewCompatibilityLeader()
   try {
-    if (cleanupLeader) ensureDatabaseShape()
+    if (migrationLeader) ensureDatabaseShape()
     getImportReviewStore()
-    if (cleanupLeader && singlePaperPromotionService.canCleanup()) cleanupPaperImportTempArtifacts(paperAssetsDir)
-  } finally { cleanupLeader?.release() }
+  } finally { migrationLeader?.release() }
   openUserDatabase({ readOnly: false }).close()
   ensureMySpaceFilesRoot(userSpaceFilesDir)
   getImportReviewStore()

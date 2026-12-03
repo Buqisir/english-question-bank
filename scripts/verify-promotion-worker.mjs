@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
+import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
+import { ownershipReady, ownershipState } from '../server/paper-canonical/groupOwnership.mjs'
 import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statfsSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
@@ -85,9 +87,10 @@ try {
   }
   const db = new DatabaseSync(process.env.QUESTION_BANK_DB)
   db.exec(readFileSync(new URL('../data/sql/schema.sql', import.meta.url), 'utf8'))
-  db.close()
   mkdirSync(process.env.QUESTION_BANK_PAPER_ASSET_ROOT)
   const paperAssetsDir = process.env.QUESTION_BANK_PAPER_ASSET_ROOT
+  migrateGroupOwnershipFixture(db, paperAssetsDir)
+  db.close()
   const availability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })
   const facets = createTeachingFacetIndex({ paperAssetsDir })
   const hook = await import('../test-fixtures/promotion-worker/hook.mjs')
@@ -241,6 +244,7 @@ try {
     } finally {
       bank.prepare("DELETE FROM canonical_paper_publications WHERE paper_id=? AND version_name='v2'").run(paperId)
       bank.prepare("UPDATE canonical_paper_publications SET is_current=1 WHERE paper_id=? AND version_name='v1'").run(paperId)
+      rebuildGroupOwnershipFixture(bank, paperAssetsDir)
       bank.close()
     }
   }
@@ -428,6 +432,8 @@ try {
         assert.equal(existsSync(journal), false)
         const ref = bank.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(paperId)
         assert.equal(ref.visibility, 'staff')
+        assert.equal(ownershipReady(ownershipState(bank)), true)
+        assert.equal(bank.prepare('SELECT count(*) AS n FROM paper_group_ownership_coverage WHERE paper_id = ?').get(paperId).n, version * 2)
         assert.equal(ref.version_name, `v${version}`)
         assert.equal(bank.prepare('SELECT count(*) n FROM paper_asset_versions WHERE paper_id=?').get(paperId).n, version)
         const sources = bank.prepare('SELECT DISTINCT file_ref FROM sources WHERE file_ref LIKE ?').all(`paper-assets/${paperId}/%`)

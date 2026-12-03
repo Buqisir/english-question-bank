@@ -9,12 +9,15 @@
 // Runs the real API server against temp databases.
 import assertStrict from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
+import { createServer as createHttpServer } from 'node:http'
+import { once } from 'node:events'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const { regionForSave } = await import(path.join(rootDir, 'app/src/workbench/entryRegion.ts'))
@@ -58,8 +61,21 @@ mkdirSync(userSpaceDir, { recursive: true })
 {
   const db = new DatabaseSync(bankPath)
   db.exec(readFileSync(path.join(rootDir, 'data/sql/schema.sql'), 'utf8'))
+  migrateGroupOwnershipFixture(db, paperAssetsDir)
   db.close()
 }
+
+// Startup cannot tell these unowned names apart from the staging and the
+// only previous latest of an active CLI publisher.
+const startupFiles = [
+  '.latest-prev-00000000-0000-0000-0000-000000000001/paper-asset.json',
+  'versions/.tmp-v2-00000000-0000-0000-0000-000000000002/paper-asset.json',
+].map(relative => {
+  const file = path.join(paperAssetsDir, 'paper-cli-in-flight', relative)
+  mkdirSync(path.dirname(file), { recursive: true })
+  writeFileSync(file, relative)
+  return [file, relative]
+})
 
 // api.mjs reads its paths at import, so point every one at the temp root
 // before importing it here and before starting the server from it.
@@ -75,13 +91,38 @@ Object.assign(process.env, {
 const { ensureUserDatabaseShape, selectStoredSourceFields } = await import(path.join(rootDir, 'server/api.mjs'))
 const { createDraftPaperStore } = await import(path.join(rootDir, 'server/draft-paper/draftPaperStore.mjs'))
 
+const modelSummary = '模型生成的本地测试摘要'
+let beforeModelResponse = () => {}
+let modelRequests = 0
+let modelError
+const modelServer = createHttpServer((request, response) => {
+  request.resume()
+  request.on('end', () => {
+    modelRequests += 1
+    try {
+      beforeModelResponse()
+      response.writeHead(200, { 'content-type': 'application/json' })
+      response.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ summary: modelSummary }) } }] }))
+    } catch (error) {
+      modelError = error
+      response.writeHead(500).end()
+    }
+  })
+})
+modelServer.listen(0, '127.0.0.1')
+await once(modelServer, 'listening')
 const port = await freePort()
 const base = `http://127.0.0.1:${port}`
 let log = ''
 const child = spawn(process.execPath, ['server/api.mjs'], {
   cwd: rootDir,
   stdio: ['ignore', 'pipe', 'pipe'],
-  env: { ...process.env, QUESTION_BANK_API_PORT: String(port) },
+  env: {
+    ...process.env,
+    QUESTION_BANK_API_PORT: String(port),
+    DEEPSEEK_API_URL: `http://127.0.0.1:${modelServer.address().port}/chat/completions`,
+    DEEPSEEK_API_KEY: '',
+  },
 })
 child.stdout.on('data', (chunk) => { log += chunk })
 child.stderr.on('data', (chunk) => { log += chunk })
@@ -96,6 +137,27 @@ async function api(method, pathname, body) {
   let json = null
   try { json = JSON.parse(text) } catch { json = text }
   return { status: response.status, json }
+}
+
+function storedAnalysis(groupId) {
+  const db = new DatabaseSync(bankPath, { readOnly: true })
+  try {
+    return {
+      parse: db.prepare('SELECT * FROM reading_parse_results WHERE question_group_id=?').get(groupId),
+      passage: db.prepare(`SELECT p.summary, p.updated_at FROM passages p JOIN question_groups g ON g.passage_id=p.id
+        WHERE g.id=?`).get(groupId),
+      questions: db.prepare('SELECT id, ai_difficulty_score FROM questions WHERE group_id=? ORDER BY id').all(groupId),
+    }
+  } finally { db.close() }
+}
+
+function setOwnershipReady(ready) {
+  const db = new DatabaseSync(bankPath)
+  try {
+    db.exec('BEGIN IMMEDIATE')
+    db.exec(`UPDATE paper_group_ownership_state SET verified_epoch=${ready ? 'source_epoch' : 'NULL'} WHERE id=1`)
+    db.exec('COMMIT')
+  } finally { db.close() }
 }
 
 function storedRegion(groupId) {
@@ -173,6 +235,10 @@ try {
       await new Promise((resolve) => setTimeout(resolve, 150))
     }
   }
+
+  await check('API startup leaves unknown private staging and latest backup bytes intact', () => {
+    for (const [file, bytes] of startupFiles) assertStrict.equal(readFileSync(file, 'utf8'), bytes)
+  })
 
   await check('regionForSave keeps the stored value unless the owner types a new region', () => {
     assertStrict.equal(regionForSave('edit', '', ''), undefined)
@@ -258,11 +324,56 @@ try {
     assertStrict.equal(saved.status, 200, JSON.stringify(saved.json))
     assertStrict.equal(storedRegion(noteId), '浙江宁波十校')
   })
+  await check('reading parse response and writes commit together', async () => {
+    const url = `/api/question-groups/${encodeURIComponent(noteId)}/reading-parse`
+    const payloadFor = (passageSummary, finalScore) => ({
+      passageSummary, questions: [{ questionNo: '1', answer: 'A', difficultyProfile: { finalScore } }],
+    })
+    const initial = await api('PUT', url, payloadFor('初次解析摘要', 6))
+    assertStrict.equal(initial.status, 200, JSON.stringify(initial.json))
+    assertStrict.equal(initial.json.questionGroup.summary, '初次解析摘要')
+    const before = storedAnalysis(noteId)
+    assertStrict.equal(before.questions[0].ai_difficulty_score, 6)
+    setOwnershipReady(false)
+    try {
+      const rejected = await api('PUT', url, payloadFor('应回滚的解析摘要', 8))
+      assertStrict.equal(rejected.status, 503, JSON.stringify(rejected.json))
+      assertStrict.deepEqual(storedAnalysis(noteId), before)
+    } finally { setOwnershipReady(true) }
+    const accepted = await api('PUT', url, payloadFor('更新后的解析摘要', 8))
+    assertStrict.equal(accepted.status, 200, JSON.stringify(accepted.json))
+    assertStrict.equal(accepted.json.questionGroup.summary, '更新后的解析摘要')
+    assertStrict.equal(accepted.json.readingParseResult.passageSummary, '更新后的解析摘要')
+    assertStrict.equal(storedAnalysis(noteId).questions[0].ai_difficulty_score, 8)
+  })
+
+  await check('summary waits outside its bank write and rolls back on ownership failure', async () => {
+    const url = `/api/question-groups/${encodeURIComponent(noteId)}/summary`
+    const before = storedAnalysis(noteId)
+    const requestsBefore = modelRequests
+    // The separate bank writer runs while the API awaits the local model.
+    beforeModelResponse = () => setOwnershipReady(false)
+    try {
+      const rejected = await api('POST', url, { apiKey: 'local-fixture-key' })
+      if (modelError) throw modelError
+      assertStrict.equal(modelRequests, requestsBefore + 1)
+      assertStrict.equal(rejected.status, 503, JSON.stringify(rejected.json))
+      assertStrict.deepEqual(storedAnalysis(noteId), before)
+    } finally {
+      beforeModelResponse = () => {}
+      setOwnershipReady(true)
+    }
+    const accepted = await api('POST', url, { apiKey: 'local-fixture-key' })
+    assertStrict.equal(accepted.status, 200, JSON.stringify(accepted.json))
+    assertStrict.equal(accepted.json.questionGroup.summary, modelSummary)
+    assertStrict.equal(storedAnalysis(noteId).passage.summary, modelSummary)
+  })
 } catch (error) {
   failed += 1
   console.error(`  ✗ setup: ${error?.stack || error}\n${log.slice(-2000)}`)
 } finally {
   child.kill()
+  modelServer.close()
   rmSync(tempRoot, { recursive: true, force: true })
 }
 

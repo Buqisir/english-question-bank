@@ -31,6 +31,9 @@ export const rendererBuildId = rendererBuildIdProvider({
   explicitBuildId: process.env.QUESTION_BANK_BUILD_ID,
   production: process.env.NODE_ENV === 'production', compute: actualRendererBuildId,
 })
+const trustedConfigurations = new WeakSet()
+export const isPromotionBootstrapConfig = config => trustedConfigurations.has(config)
+
 let releaseIdentity
 export function promotionReleaseIdentity() {
   return releaseIdentity ??= hashFiles(['server/import-review', 'server/paper-import',
@@ -55,7 +58,7 @@ export function promotionBootstrap() {
     if (!Number.isInteger(value) || value < min || value > max) throw new Error(`Invalid ${name}`)
     return value
   }
-  return {
+  const config = Object.freeze({
     dbPath: path.resolve(process.env.QUESTION_BANK_DB || path.join(rootDir, 'data/question-bank.sqlite')),
     reviewDbPath: path.resolve(process.env.QUESTION_BANK_IMPORT_OPS_DB || path.join(rootDir, 'data/import-ops.sqlite')),
     filesRoot: path.resolve(process.env.QUESTION_BANK_IMPORT_OPS_ROOT || path.join(rootDir, 'data/import-ops/files')),
@@ -65,7 +68,9 @@ export function promotionBootstrap() {
     heapMb: budget('EQB_PROMOTION_HEAP_MB', 512, 16, 512),
     rssMb: budget('EQB_PROMOTION_RSS_MB', 1400, 16, 1400),
     deadlineMs: budget('EQB_PROMOTION_DEADLINE_MS', 900_000, 100, 900_000),
-  }
+  })
+  trustedConfigurations.add(config)
+  return config
 }
 export function openPromotionBank(config, { readOnly = false } = {}) {
   const db = new DatabaseSync(config.dbPath, { readOnly })

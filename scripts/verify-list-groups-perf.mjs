@@ -57,7 +57,7 @@ assert(
 )
 assert(
   'selectQuestionGroupCards uses the batch function',
-  /getPrintReadyByGroupId\(/.test(selectQuestionGroupCardsSource),
+  /getWorksetPrintReady\(/.test(selectQuestionGroupCardsSource),
 )
 
 // --- parity + perf: real local DB ---

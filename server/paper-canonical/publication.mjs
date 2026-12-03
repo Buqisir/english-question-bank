@@ -1,3 +1,7 @@
+import { nextPublicationOrdinal, parseCanonicalVersionOrdinal, publicationDiskOrdinals } from '../paper-import/assetPaths.mjs'
+import { assertNoOwnershipJournal, canonicalOwnershipJournal, observePublicationFile, observePublicationJson, observePublicationJournal, publicationPathStamp, withPublicationJournalLock, writePublicationJournal } from './groupOwnershipAssets.mjs'
+import { ensureCanonicalPublicationDatabaseShape } from './publicationSchema.mjs'
+import { beginOwnershipWrite, captureOwnershipSelectorChange, refreshPublishedOwnership, verifyPublishedOwnership } from './groupOwnership.mjs'
 import { readSealedPublicationSource } from './sourceAssetRepresentation.mjs'
 import { randomUUID } from 'node:crypto'
 import { displayVariantArtifact } from '../../shared/paper-canonical/richContent.mjs'
@@ -6,6 +10,7 @@ import {
   constants,
   existsSync,
   fstatSync,
+  fsyncSync,
   mkdirSync,
   openSync,
   readdirSync,
@@ -16,6 +21,7 @@ import {
   rmSync,
   statSync,
   writeFileSync,
+  lstatSync,
 } from 'node:fs'
 import path from 'node:path'
 import { sealedPublicationProofIdentity } from '../import-review/importReviewStore.mjs'
@@ -80,7 +86,9 @@ const publicationFileNames = [
     .map(publicationFileNameFor),
 ]
 const latestRefFileName = 'canonical-paper-publication-ref-v1.json'
-const journalFileName = '.canonical-latest-swap-v1.json'
+export { ensureCanonicalPublicationDatabaseShape } from './publicationSchema.mjs'
+
+const journalFileName = canonicalOwnershipJournal
 const immutablePublicationSources = new WeakMap()
 const artifactPathBase = {
   source_capture: 'canonical/source-capture-v1.json',
@@ -676,27 +684,6 @@ export function validateCanonicalPublicationBundle({ manifest, sourceAsset, read
   }
 }
 
-export function ensureCanonicalPublicationDatabaseShape(db) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS canonical_paper_publications (
-      paper_id TEXT NOT NULL,
-      version_name TEXT NOT NULL,
-      source_asset_version INTEGER NOT NULL,
-      publication_digest TEXT NOT NULL,
-      visibility TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('staff','public','withdrawn')),
-      is_current INTEGER NOT NULL DEFAULT 0 CHECK (is_current IN (0, 1)),
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      PRIMARY KEY (paper_id, version_name),
-      UNIQUE (paper_id, source_asset_version, publication_digest)
-    );
-    CREATE INDEX IF NOT EXISTS idx_canonical_paper_publications_current
-      ON canonical_paper_publications (paper_id, is_current);
-  `)
-  if (!db.prepare('PRAGMA table_info(canonical_paper_publications)').all().some(column => column.name === 'visibility')) {
-    db.exec("ALTER TABLE canonical_paper_publications ADD COLUMN visibility TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('staff','public','withdrawn'))")
-  }
-}
-
 export function recordCanonicalPublicationCurrent(db, ref, visibility = 'public') {
   ensureCanonicalPublicationDatabaseShape(db)
   if (!['public', 'staff'].includes(visibility)) throw publicationError('CANONICAL_PUBLICATION_VISIBILITY_INVALID', 'Invalid publication visibility')
@@ -741,7 +728,7 @@ export function selectCanonicalPublicationCurrent(db, ref) {
 
 function paperPaths(rootDir, paperId) {
   assertPaperId(paperId)
-  const paperDir = path.join(rootDir, paperId)
+  const paperDir = path.resolve(rootDir, paperId)
   return {
     paperDir,
     versionsDir: path.join(paperDir, 'versions'),
@@ -769,11 +756,7 @@ function currentDbRef(db, paperId, versionName = null) {
 }
 
 function nextVersionName(paths) {
-  if (!existsSync(paths.versionsDir)) return 'v1'
-  const versions = readdirSync(paths.versionsDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && /^v\d+$/.test(entry.name))
-    .map((entry) => Number(entry.name.slice(1)))
-  return `v${versions.length === 0 ? 1 : Math.max(...versions) + 1}`
+  return `v${nextPublicationOrdinal(publicationDiskOrdinals(paths.versionsDir))}`
 }
 
 function rejectUnreconciledVersionDirectories(paths, db, paperId) {
@@ -782,7 +765,7 @@ function rejectUnreconciledVersionDirectories(paths, db, paperId) {
     db.prepare('SELECT version_name FROM canonical_paper_publications WHERE paper_id = ?').all(paperId).map((row) => row.version_name),
   )
   for (const entry of readdirSync(paths.versionsDir, { withFileTypes: true })) {
-    if (entry.isDirectory() && /^v\d+$/.test(entry.name) && !knownVersions.has(entry.name)) {
+    if (entry.isDirectory() && parseCanonicalVersionOrdinal(entry.name) !== null && !knownVersions.has(entry.name)) {
       throw publicationError('CANONICAL_PUBLICATION_VERSION_CONFLICT', `Unreconciled immutable version ${entry.name} exists for ${paperId}`)
     }
   }
@@ -816,22 +799,70 @@ function makeLatestSwap(paths) {
   }
 }
 
-function setLatestRef(
-  paths,
-  ref,
-  swap = makeLatestSwap(paths),
-  failurePoint = null,
-) {
-  const { preparedLatest, previousLatest, hadLatest } = swap
-  writeJson(path.join(preparedLatest, latestRefFileName), ref)
-  if (hadLatest) renameSync(paths.latestDir, previousLatest)
-  if (failurePoint === 'during-latest-swap') {
-    throw publicationError(
-      'CANONICAL_PUBLICATION_FORCED_FAILURE',
-      'Forced failure during latest swap',
-    )
+function canonicalNaming(action) {
+  try { return action() }
+  catch (error) {
+    error.preserveRecoveryState = true
+    throw error
   }
-  renameSync(preparedLatest, paths.latestDir)
+}
+
+function syncCanonicalDirectory(directory) {
+  const fd = openSync(directory, constants.O_RDONLY | constants.O_NOFOLLOW)
+  try { fsyncSync(fd) } finally { closeSync(fd) }
+}
+
+function setLatestRef(paths, ref, swap, failurePoint, { predecessor, previous, prepared, assertPending, repairObservation }) {
+  const { preparedLatest, previousLatest } = swap
+  if (!prepared?.exists) {
+    assertPending()
+    prepared?.assertUnchanged()
+    if (repairObservation) {
+      try {
+        mkdirSync(preparedLatest)
+        const fd = openSync(path.join(preparedLatest, latestRefFileName), 'wx')
+        try {
+          writeFileSync(fd, stableBytes(ref))
+          fsyncSync(fd)
+        } finally { closeSync(fd) }
+        syncCanonicalDirectory(preparedLatest)
+        syncCanonicalDirectory(paths.paperDir)
+        prepared = observePreparedCanonicalLatest(preparedLatest)
+      } catch (cause) { throw canonicalPreparedConflict(ref, repairObservation, preparedLatest, cause) }
+    } else {
+      mkdirSync(preparedLatest)
+      writeJson(path.join(preparedLatest, latestRefFileName), ref)
+      prepared = observePreparedCanonicalLatest(preparedLatest)
+    }
+  }
+  if (!samePublicationRef(prepared.ref, ref)) throw canonicalRecoveryConflict()
+  let activePrevious = previous ?? observeCanonicalLatest(previousLatest)
+  const assertReady = () => {
+    assertPending()
+    prepared.assertUnchanged()
+    activePrevious?.assertUnchanged()
+  }
+  assertReady()
+  predecessor.assertUnchanged()
+  if (predecessor.exists) {
+    assertCanonicalDirectoryAbsent(previousLatest)
+    canonicalNaming(() => renameSync(paths.latestDir, previousLatest))
+    activePrevious = { exists: true, assertUnchanged: () => predecessor.assertUnchanged(previousLatest) }
+  }
+  if (failurePoint === 'during-latest-swap') {
+    throw publicationError('CANONICAL_PUBLICATION_FORCED_FAILURE', 'Forced failure during latest swap')
+  }
+  assertReady()
+  assertCanonicalDirectoryAbsent(paths.latestDir)
+  canonicalNaming(() => renameSync(preparedLatest, paths.latestDir))
+  const preparedAbsent = observePreparedCanonicalLatest(preparedLatest)
+  if (preparedAbsent.exists) throw canonicalRecoveryConflict()
+  const assertLatest = () => {
+    prepared.assertUnchanged(paths.latestDir)
+    preparedAbsent.assertUnchanged()
+  }
+  assertLatest()
+  return { assertLatest, previous: activePrevious, prepared: preparedAbsent }
 }
 
 function samePublicationRef(left, right) {
@@ -845,48 +876,228 @@ function samePublicationRef(left, right) {
   )
 }
 
-function rollbackLatestRefSwap(paths, journal) {
-  if (journal.preparedLatest && existsSync(journal.preparedLatest)) {
-    rmSync(journal.preparedLatest, { recursive: true, force: true })
-  }
-  if (journal.previousLatest && existsSync(journal.previousLatest)) {
-    if (existsSync(paths.latestDir)) {
-      rmSync(paths.latestDir, { recursive: true, force: true })
-    }
-    renameSync(journal.previousLatest, paths.latestDir)
-    return
-  }
-  const latest = readLatestRef(paths)
-  if (journal.hadLatest) {
-    if (!samePublicationRef(latest, journal.previous)) {
-      throw publicationError(
-        'CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS',
-        'The byte-preserved previous latest Publication cannot be recovered',
-      )
-    }
-    return
-  }
-  if (!latest) return
-  if (!samePublicationRef(latest, journal.target)) {
-    throw publicationError(
-      'CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS',
-      'Unexpected latest Publication appeared during recovery',
-    )
-  }
-  rmSync(paths.latestDir, { recursive: true, force: true })
+function canonicalRecoveryConflict(cause) {
+  if (cause?.code === 'CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS') return cause
+  return Object.assign(publicationError('CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS',
+    'Publication recovery directory and reference disagree'), { cause })
 }
 
-function cleanupRecoveryPaths(paths, journal) {
-  for (const candidate of [
-    journal.preparedLatest,
-    journal.previousLatest,
-    journal.stageDir,
-  ]) {
-    if (candidate && existsSync(candidate)) {
-      rmSync(candidate, { recursive: true, force: true })
+function canonicalLegacyPredecessor(db, journal, committed) {
+  if (journal.previous || !journal.hadLatest) return null
+  const { paperId } = journal.target
+  if (!committed && db.prepare('SELECT 1 FROM canonical_paper_publications WHERE paper_id = ? LIMIT 1').get(paperId)) {
+    throw canonicalRecoveryConflict()
+  }
+  const recorded = journal.previousLegacy
+  const requestedVersion = committed && recorded ? recorded.assetVersion : null
+  const rows = db.prepare(`SELECT paper_id AS paperId, asset_version AS assetVersion,
+    source_file_sha256 AS sourceFileSha256 FROM paper_asset_versions WHERE paper_id = ? AND status = 'published'
+    ${requestedVersion === null ? '' : 'AND asset_version = ?'}
+    ORDER BY asset_version DESC LIMIT ${committed ? 2 : 1}`).all(paperId,
+    ...(requestedVersion === null ? [] : [requestedVersion]))
+  if (rows.length !== 1 || typeof rows[0].sourceFileSha256 !== 'string' || !rows[0].sourceFileSha256) {
+    throw canonicalRecoveryConflict()
+  }
+  const legacy = { ...rows[0], versionName: `v${rows[0].assetVersion}` }
+  if (recorded && digestJson(recorded) !== digestJson(legacy)) throw canonicalRecoveryConflict()
+  return legacy
+}
+
+function assertCanonicalDirectoryAbsent(directory) {
+  if (lstatSync(directory, { throwIfNoEntry: false })) throw canonicalRecoveryConflict()
+}
+
+function observeCanonicalLatest(directory, legacy) {
+  if (!directory) return null
+  const info = lstatSync(directory, { bigint: true, throwIfNoEntry: false })
+  if (info && !info.isDirectory()) throw canonicalRecoveryConflict()
+  const identity = info ? `${info.dev}:${info.ino}` : null
+  const ref = info && observePublicationJson(path.join(directory, latestRefFileName))
+  const asset = path.join(directory, 'paper-asset.json')
+  let header, meta
+  if (ref?.value) header = observePublicationFile(asset)
+  else if (info) {
+    if (!legacy) throw canonicalRecoveryConflict()
+    header = observePublicationJson(asset)
+    meta = observePublicationJson(path.join(directory, 'import-meta.json'))
+    if (header.value?.paper?.paperId !== legacy.paperId
+      || Number(header.value?.paper?.assetVersion) !== legacy.assetVersion
+      || meta.value?.paperId !== legacy.paperId || meta.value?.sourceFileSha256 !== legacy.sourceFileSha256) {
+      throw canonicalRecoveryConflict()
     }
   }
-  rmSync(paths.journalPath, { force: true })
+  const entries = [[latestRefFileName, ref], ['paper-asset.json', header], ['import-meta.json', meta]]
+  return {
+    exists: Boolean(info),
+    ref: ref?.value,
+    matchesPrevious(expected) {
+      return Boolean(info) && (ref.value ? samePublicationRef(ref.value, expected) : Boolean(legacy))
+    },
+    assertUnchanged(location = directory) {
+      try {
+        const current = lstatSync(location, { bigint: true, throwIfNoEntry: false })
+        if ((current ? `${current.dev}:${current.ino}` : null) !== identity) throw canonicalRecoveryConflict()
+        for (const [name, entry] of entries) {
+          if (!entry) continue
+          if (location === directory) entry.assertUnchanged()
+          else if ((publicationPathStamp(lstatSync(path.join(location, name), {
+            bigint: true, throwIfNoEntry: false,
+          })) ?? null) !== entry.identity) throw canonicalRecoveryConflict()
+        }
+      } catch (cause) { throw canonicalRecoveryConflict(cause) }
+    },
+  }
+}
+
+function observePreparedCanonicalLatest(directory) {
+  const observation = observeCanonicalLatest(directory)
+  if (!observation?.exists) return observation
+  const assertUnchanged = (location = directory) => {
+    try {
+      observation.assertUnchanged(location)
+      const entries = readdirSync(location)
+      if (entries.length !== 1 || entries[0] !== latestRefFileName) throw canonicalRecoveryConflict()
+      observation.assertUnchanged(location)
+    } catch (cause) { throw canonicalRecoveryConflict(cause) }
+  }
+  assertUnchanged()
+  return { ...observation, assertUnchanged }
+}
+
+function canonicalPredecessorRef(db, journal, current, committed) {
+  if (Object.hasOwn(journal, 'previous')) return journal.previous
+  if (journal.previousDigest === null) return null
+  if (!committed) {
+    if (!current || current.publicationDigest !== journal.previousDigest) throw canonicalRecoveryConflict()
+    return current
+  }
+  const rows = db.prepare(`SELECT paper_id AS paperId, version_name AS versionName,
+      source_asset_version AS sourceAssetVersion, publication_digest AS publicationDigest
+    FROM canonical_paper_publications WHERE paper_id = ? AND publication_digest = ? AND version_name <> ? LIMIT 2`)
+    .all(journal.target.paperId, journal.previousDigest, journal.target.versionName)
+  if (rows.length !== 1) throw canonicalRecoveryConflict()
+  return rows[0]
+}
+
+function canonicalPreparedConflict(ref, observation, directory, cause) {
+  const error = publicationError('CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS',
+    `Publication ${ref.paperId} journal ${observation?.identity ?? 'pending'} has unproven prepared path ${directory}`)
+  return Object.assign(error, { cause })
+}
+
+function canonicalLatestRecovery(db, paths, journal, committed, expectedPrevious = journal.previous, observation) {
+  try {
+    const hadLatest = journal.hadLatest ?? Boolean(expectedPrevious)
+    const legacy = expectedPrevious ? null : canonicalLegacyPredecessor(db, journal, committed)
+    const latest = observeCanonicalLatest(paths.latestDir, legacy)
+    const previous = observeCanonicalLatest(journal.previousLatest, legacy)
+    let prepared
+    try { prepared = observePreparedCanonicalLatest(journal.preparedLatest) }
+    catch (cause) { throw canonicalPreparedConflict(journal.target, observation, journal.preparedLatest, cause) }
+    const latestTarget = samePublicationRef(latest?.ref, journal.target)
+    const latestPrevious = latest?.matchesPrevious(expectedPrevious)
+    if ((previous?.exists && (!hadLatest || !previous.matchesPrevious(expectedPrevious)))
+      || (prepared?.exists && !samePublicationRef(prepared.ref, journal.target))
+      || (latest?.exists && !latestTarget && !(hadLatest && latestPrevious && !previous?.exists))
+      || (latestTarget && prepared?.exists)
+      || (!committed && hadLatest && !previous?.exists && !latestPrevious)) throw canonicalRecoveryConflict()
+    return {
+      latest,
+      latestTarget,
+      previous,
+      prepared,
+      assertUnchanged() {
+        latest.assertUnchanged()
+        previous?.assertUnchanged()
+        prepared?.assertUnchanged()
+      },
+    }
+  } catch (cause) {
+    if (cause.code === 'CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS') throw cause
+    throw canonicalRecoveryConflict(cause)
+  }
+}
+
+function rollbackLatestRefSwap(paths, journal, evidence, assertPending) {
+  assertPending()
+  evidence.assertUnchanged()
+  evidence.latest.assertUnchanged()
+  if (evidence.latestTarget) canonicalNaming(() => rmSync(paths.latestDir, { recursive: true }))
+  if (evidence.previous?.exists) {
+    assertPending()
+    evidence.previous.assertUnchanged()
+    evidence.prepared?.assertUnchanged()
+    assertCanonicalDirectoryAbsent(paths.latestDir)
+    canonicalNaming(() => renameSync(journal.previousLatest, paths.latestDir))
+    return () => {
+      evidence.previous.assertUnchanged(paths.latestDir)
+      assertCanonicalDirectoryAbsent(journal.previousLatest)
+    }
+  }
+  return evidence.latestTarget
+    ? () => assertCanonicalDirectoryAbsent(paths.latestDir)
+    : () => evidence.latest.assertUnchanged()
+}
+
+function canonicalStageIdentity(directory) {
+  const info = lstatSync(directory, { bigint: true, throwIfNoEntry: false })
+  if (info && !info.isDirectory()) throw canonicalRecoveryConflict()
+  return info ? `${info.dev}:${info.ino}` : null
+}
+
+function observeCanonicalVersion(directory, target, expectedIdentity = null) {
+  if (!directory) return null
+  const original = lstatSync(directory, { bigint: true, throwIfNoEntry: false })
+  if (!original) return null
+  if (!original.isDirectory() || (expectedIdentity && `${original.dev}:${original.ino}` !== expectedIdentity)) throw canonicalRecoveryConflict()
+  const canonical = path.join(directory, 'canonical')
+  const metadata = lstatSync(canonical, { bigint: true, throwIfNoEntry: false })
+  if (!metadata?.isDirectory()) throw canonicalRecoveryConflict()
+  const manifests = publicationFileNames.map(name => observePublicationJson(path.join(canonical, name)))
+  const present = manifests.filter(({ value }) => value)
+  if (present.length !== 1) throw canonicalRecoveryConflict()
+  const { value } = present[0]
+  if (value.paperId !== target.paperId || value.sourceAssetVersion !== target.sourceAssetVersion
+    || value.publicationDigest !== target.publicationDigest
+    || digestJson(withoutKey(value, 'publicationDigest')) !== target.publicationDigest) throw canonicalRecoveryConflict()
+  return () => {
+    for (const [file, before] of [[directory, original], [canonical, metadata]]) {
+      const now = lstatSync(file, { bigint: true, throwIfNoEntry: false })
+      if (!now || now.dev !== before.dev || now.ino !== before.ino) throw canonicalRecoveryConflict()
+    }
+    for (const manifest of manifests) manifest.assertUnchanged()
+  }
+}
+
+function cleanupRecoveryPaths(paths, journal, assertRetained, evidence, assertStage) {
+  let prepared = evidence?.prepared
+  let previous = evidence?.previous
+  const assertPending = () => {
+    prepared?.assertUnchanged()
+    previous?.assertUnchanged()
+    assertStage?.()
+    assertRetained()
+  }
+  if (prepared?.exists) {
+    assertPending()
+    canonicalNaming(() => rmSync(journal.preparedLatest, { recursive: true }))
+    prepared = observeCanonicalLatest(journal.preparedLatest)
+    if (prepared.exists) throw canonicalRecoveryConflict()
+  }
+  if (previous?.exists) {
+    assertPending()
+    canonicalNaming(() => rmSync(journal.previousLatest, { recursive: true }))
+    previous = observeCanonicalLatest(journal.previousLatest)
+    if (previous.exists) throw canonicalRecoveryConflict()
+  }
+  if (assertStage) {
+    assertPending()
+    canonicalNaming(() => rmSync(journal.stageDir, { recursive: true }))
+    assertStage = () => assertCanonicalDirectoryAbsent(journal.stageDir)
+    assertStage()
+  }
+  assertPending()
+  canonicalNaming(() => rmSync(paths.journalPath))
 }
 
 function makeRecoveryJournal({
@@ -895,6 +1106,7 @@ function makeRecoveryJournal({
   target,
   previous,
   stageDir = null,
+  stageIdentity = null,
 }) {
   const latestSwap = makeLatestSwap(paths)
   return {
@@ -904,6 +1116,7 @@ function makeRecoveryJournal({
     previous: previous || null,
     previousDigest: previous?.publicationDigest || null,
     stageDir,
+    ...(stageIdentity && { stageIdentity }),
     previousLatest: latestSwap.previousLatest,
     preparedLatest: latestSwap.preparedLatest,
     hadLatest: latestSwap.hadLatest,
@@ -928,16 +1141,18 @@ function validateRecoveryRef(ref, paperId, label) {
 }
 
 function readRecoveryJournal(paths, paperId) {
-  let journal
+  let observation
   try {
-    journal = readJsonFile(paths.journalPath)
-  } catch {
-    throw publicationError(
+    observation = observePublicationJournal(paths.journalPath)
+  } catch (cause) {
+    throw Object.assign(publicationError(
       'CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS',
       'Publication recovery journal is unreadable',
-    )
+    ), { cause })
   }
-  const operation = journal.operation || 'publish'
+  const { journal } = observation
+  if (!journal) return observation
+  const operation = Object.hasOwn(journal, 'operation') ? journal.operation : 'publish'
   if (
     journal.schemaVersion !== 'canonical-latest-swap-journal-v1'
     || !['publish', 'rollback'].includes(operation)
@@ -948,17 +1163,20 @@ function readRecoveryJournal(paths, paperId) {
     )
   }
   const target = validateRecoveryRef(journal.target, paperId, 'Recovery target')
-  const previous = journal.previous
+  const hasPrevious = Object.hasOwn(journal, 'previous')
+  const previous = hasPrevious && journal.previous !== null
     ? validateRecoveryRef(journal.previous, paperId, 'Recovery predecessor')
     : null
-  if (
-    journal.previous
-    && journal.previousDigest !== journal.previous.publicationDigest
-  ) {
-    throw publicationError(
-      'CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS',
-      'Publication recovery predecessor digest disagrees with its identity',
-    )
+  if (hasPrevious ? journal.previousDigest !== (previous?.publicationDigest ?? null)
+    : journal.previousDigest !== null && !/^sha256:[a-f0-9]{64}$/u.test(journal.previousDigest)) {
+    throw canonicalRecoveryConflict()
+  }
+  if (Object.hasOwn(journal, 'previousLegacy')) {
+    const legacy = journal.previousLegacy
+    if (!hasPrevious || previous || journal.previousDigest !== null || journal.hadLatest !== true
+      || legacy?.paperId !== paperId || !Number.isSafeInteger(legacy.assetVersion) || legacy.assetVersion < 1
+      || legacy.versionName !== `v${legacy.assetVersion}` || typeof legacy.sourceFileSha256 !== 'string'
+      || !legacy.sourceFileSha256) throw canonicalRecoveryConflict()
   }
   if (
     journal.previousLatest !== null
@@ -1019,54 +1237,117 @@ function readRecoveryJournal(paths, paperId) {
       'Publication recovery journal has an invalid staged-version path',
     )
   }
+  if ((operation === 'rollback' && journal.stageDir != null)
+    || (Object.hasOwn(journal, 'stageIdentity') && (operation !== 'publish' || !journal.stageDir
+      || typeof journal.stageIdentity !== 'string' || !/^\d+:\d+$/u.test(journal.stageIdentity)))) {
+    throw canonicalRecoveryConflict()
+  }
   return {
-    ...journal,
-    operation,
-    target,
-    previous,
-    stageDir: journal.stageDir || null,
+    ...observation,
+    rawJournal: journal,
+    journal: { ...journal, operation, target, ...(hasPrevious ? { previous } : {}), stageDir: journal.stageDir || null },
   }
 }
 
 export function recoverCanonicalPaperPublication({ rootDir, db, paperId }) {
-  ensureCanonicalPublicationDatabaseShape(db)
-  assertNoCurrentStaffPublication(db, paperId)
+  if (db.isTransaction) throw new Error('Canonical publication recovery requires a connection without an active transaction')
   const paths = paperPaths(rootDir, paperId)
-  if (!existsSync(paths.journalPath)) return { status: 'clean' }
-  const journal = readRecoveryJournal(paths, paperId)
+  return withPublicationJournalLock(db, rootDir, paperId, canonicalOwnershipJournal, () => {
+    ensureCanonicalPublicationDatabaseShape(db)
+    assertNoCurrentStaffPublication(db, paperId)
+    return reconcileCanonicalPaperPublication({ rootDir, db, paperId, paths })
+  })
+}
+
+function reconcileCanonicalPaperPublication({ rootDir, db, paperId, paths }) {
+  let observation = readRecoveryJournal(paths, paperId)
+  let { journal } = observation
+  if (!journal) return { status: 'clean' }
   const current = currentDbRef(db, paperId)
-  if (samePublicationRef(current, journal.target)) {
+  const committed = samePublicationRef(current, journal.target)
+  const expectedPrevious = canonicalPredecessorRef(db, journal, current, committed)
+  let evidence = canonicalLatestRecovery(db, paths, journal, committed, expectedPrevious, observation)
+  const targetDir = path.join(paths.versionsDir, journal.target.versionName)
+  const assertStage = observeCanonicalVersion(journal.stageDir, journal.target, journal.stageIdentity)
+  const assertTarget = observeCanonicalVersion(targetDir, journal.target, journal.stageIdentity)
+  if (assertTarget && assertStage) throw canonicalRecoveryConflict()
+  if (committed) {
+    if (assertStage || !assertTarget) throw canonicalRecoveryConflict()
+    const assertRetainedTarget = () => {
+      assertTarget()
+      if (journal.stageDir) assertCanonicalDirectoryAbsent(journal.stageDir)
+    }
     loadCanonicalOnlyConsumers({
       ref: journal.target,
       store: createFileSystemCanonicalPublicationStore({ rootDir, db }),
     })
-    const latest = readLatestRef(paths)
-    if (!samePublicationRef(latest, journal.target)) {
-      const recoverySwap = makeLatestSwap(paths)
-      setLatestRef(paths, journal.target, recoverySwap)
-      if (existsSync(recoverySwap.previousLatest)) {
-        rmSync(recoverySwap.previousLatest, { recursive: true, force: true })
+    let { previous, prepared } = evidence
+    let assertLatest = () => evidence.latest.assertUnchanged()
+    const assertPending = () => { observation.assertUnchanged(); assertRetainedTarget() }
+    if (!evidence.latestTarget) {
+      if (!journal.preparedLatest || (evidence.latest.exists && journal.previousLatest === null)) {
+        const names = makeLatestSwap(paths)
+        const upgraded = {
+          ...journal,
+          preparedLatest: journal.preparedLatest ?? names.preparedLatest,
+          previousLatest: journal.previousLatest ?? (evidence.latest.exists ? names.previousLatest : null),
+        }
+        assertPending()
+        evidence.assertUnchanged()
+        observation = writePublicationJournal(paths.journalPath, {
+          ...observation.rawJournal, preparedLatest: upgraded.preparedLatest, previousLatest: upgraded.previousLatest,
+        }, observation)
+        journal = upgraded
+        evidence = canonicalLatestRecovery(db, paths, journal, true, expectedPrevious, observation)
       }
+      ;({ assertLatest, previous, prepared } = setLatestRef(paths, journal.target, journal, null, {
+        predecessor: evidence.latest, previous: evidence.previous, prepared: evidence.prepared, assertPending,
+        repairObservation: observation,
+      }))
     }
-    cleanupRecoveryPaths(paths, journal)
+    verifyPublishedOwnership(db, rootDir, paperId)
+    cleanupRecoveryPaths(paths, journal, () => { assertPending(); assertLatest() }, { previous, prepared })
     return { status: 'post_commit_recovered' }
   }
-  const matchesPrevious = journal.previous
-    ? samePublicationRef(current, journal.previous)
-    : (
-        (!current && journal.previousDigest === null)
-        || current?.publicationDigest === journal.previousDigest
-      )
-  if (matchesPrevious) {
-    rollbackLatestRefSwap(paths, journal)
-    const targetDir = path.join(paths.versionsDir, journal.target.versionName)
-    if (journal.operation === 'publish' && existsSync(targetDir)) {
-      rmSync(targetDir, { recursive: true, force: true })
-    }
-    cleanupRecoveryPaths(paths, journal)
-    return { status: 'pre_commit_rolled_back' }
+  assertCanonicalPredecessor(db, journal, expectedPrevious)
+  restoreCanonicalPublication({
+    rootDir, db, paths, journal, evidence, assertUnchanged: observation.assertUnchanged, assertStage,
+    ...(journal.operation === 'publish' ? { assertTarget } : { assertImmutable: assertTarget }),
+  })
+  return { status: 'pre_commit_rolled_back' }
+}
+
+function assertCanonicalPredecessor(db, journal, expected) {
+  const { paperId, versionName } = journal.target
+  const current = currentDbRef(db, paperId)
+  if (expected ? !samePublicationRef(current, expected) : current) throw canonicalRecoveryConflict()
+  const target = currentDbRef(db, paperId, versionName)
+  if (journal.operation === 'rollback' ? !samePublicationRef(target, journal.target) : target) {
+    throw canonicalRecoveryConflict()
   }
-  throw publicationError('CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS', 'Journal and SQLite current reference cannot be reconciled uniquely')
+}
+
+function restoreCanonicalPublication({
+  rootDir, db, paths, journal, evidence, assertUnchanged, assertStage, assertTarget, assertImmutable,
+}) {
+  if (journal.operation === 'rollback' && !assertImmutable) throw canonicalRecoveryConflict()
+  const targetDir = path.join(paths.versionsDir, journal.target.versionName)
+  const assertPending = () => { assertUnchanged(); assertTarget?.(); assertStage?.(); assertImmutable?.() }
+  const assertLatest = rollbackLatestRefSwap(paths, journal, evidence, assertPending)
+  verifyPublishedOwnership(db, rootDir, journal.target.paperId)
+  const assertRetained = () => { assertUnchanged(); assertLatest(); assertImmutable?.() }
+  if (assertTarget) {
+    assertRetained()
+    evidence.prepared?.assertUnchanged()
+    if (journal.stageDir) assertCanonicalDirectoryAbsent(journal.stageDir)
+    assertTarget()
+    assertRetained()
+    canonicalNaming(() => rmSync(targetDir, { recursive: true }))
+  }
+  cleanupRecoveryPaths(paths, journal, () => {
+    assertRetained()
+    if (journal.operation === 'publish') assertCanonicalDirectoryAbsent(targetDir)
+  }, { prepared: evidence.prepared }, assertStage)
 }
 
 function assertNoCurrentStaffPublication(db, paperId) {
@@ -1083,20 +1364,47 @@ function runJournaledCanonicalRefSwap({
   failurePoint,
   commitCurrent,
   validateCommitted,
+  stageIdentity,
 }) {
   const targetDir = path.join(paths.versionsDir, journal.target.versionName)
   let committed = false
   let transactionStarted = false
-  writeJson(paths.journalPath, journal)
+  let observation
+  let versionInstalled = false
+  let assertInstalledVersion
+  const rootDir = path.dirname(paths.paperDir)
+  const paperId = journal.target.paperId
   try {
+    db.exec('BEGIN IMMEDIATE')
+    transactionStarted = true
+    assertNoOwnershipJournal(rootDir, paperId)
+    const current = currentDbRef(db, paperId)
+    if (((current || journal.previous) && !samePublicationRef(current, journal.previous))
+      || existsSync(paths.latestDir) !== journal.hadLatest) {
+      throw publicationError('CANONICAL_PUBLICATION_REF_DISAGREEMENT', 'Current publication changed before journal reservation')
+    }
+    assertNoCurrentStaffPublication(db, paperId)
+    if (journal.stageDir && existsSync(targetDir)) {
+      throw publicationError('CANONICAL_PUBLICATION_VERSION_CONFLICT', `Immutable ${journal.target.versionName} is already occupied`)
+    }
+    const previousLegacy = canonicalLegacyPredecessor(db, journal, false)
+    if (previousLegacy) journal = { ...journal, previousLegacy }
+    const predecessor = observeCanonicalLatest(paths.latestDir, previousLegacy)
+    if (journal.hadLatest && !predecessor.matchesPrevious(journal.previous)) throw canonicalRecoveryConflict()
+    predecessor.assertUnchanged()
+    observation = writePublicationJournal(paths.journalPath, journal)
+    observation.assertUnchanged()
     if (journal.stageDir) {
-      if (existsSync(targetDir)) {
-        throw publicationError(
-          'CANONICAL_PUBLICATION_VERSION_CONFLICT',
-          `Immutable ${journal.target.versionName} is already occupied`,
-        )
-      }
-      renameSync(journal.stageDir, targetDir)
+      if (canonicalStageIdentity(journal.stageDir) !== stageIdentity) throw canonicalRecoveryConflict()
+      assertCanonicalDirectoryAbsent(targetDir)
+      canonicalNaming(() => renameSync(journal.stageDir, targetDir))
+      versionInstalled = true
+      assertInstalledVersion = observeCanonicalVersion(targetDir, journal.target, stageIdentity)
+    } else assertInstalledVersion = observeCanonicalVersion(targetDir, journal.target)
+    const assertVersion = () => {
+      if (!assertInstalledVersion) throw canonicalRecoveryConflict()
+      assertInstalledVersion()
+      if (journal.stageDir) assertCanonicalDirectoryAbsent(journal.stageDir)
     }
     if (failurePoint === 'after-version-rename-crash') {
       const error = publicationError(
@@ -1106,14 +1414,11 @@ function runJournaledCanonicalRefSwap({
       error.preserveRecoveryState = true
       throw error
     }
-    db.exec('BEGIN IMMEDIATE')
-    transactionStarted = true
-    assertNoCurrentStaffPublication(db, journal.target.paperId)
-    setLatestRef(paths, journal.target, {
-      preparedLatest: journal.preparedLatest,
-      previousLatest: journal.previousLatest,
-      hadLatest: journal.hadLatest,
-    }, failurePoint)
+    const ownershipBefore = beginOwnershipWrite(db)
+    const retirements = captureOwnershipSelectorChange(db, rootDir, paperId, ownershipBefore)
+    const { assertLatest: assertInstalledLatest, previous: movedPrevious } = setLatestRef(paths, journal.target, journal, failurePoint, {
+      predecessor, assertPending() { observation.assertUnchanged(); assertVersion() },
+    })
     if (failurePoint === 'after-latest-before-commit') {
       throw publicationError(
         'CANONICAL_PUBLICATION_FORCED_FAILURE',
@@ -1121,6 +1426,11 @@ function runJournaledCanonicalRefSwap({
       )
     }
     commitCurrent()
+    refreshPublishedOwnership(db, rootDir, paperId, ownershipBefore, retirements)
+    assertVersion()
+    assertInstalledLatest()
+    movedPrevious?.assertUnchanged()
+    observation.assertUnchanged()
     db.exec('COMMIT')
     transactionStarted = false
     committed = true
@@ -1130,25 +1440,57 @@ function runJournaledCanonicalRefSwap({
         'Forced post-commit interruption',
       )
     }
-    const validated = validateCommitted()
-    cleanupRecoveryPaths(paths, journal)
-    return validated
+    return withPublicationJournalLock(db, rootDir, paperId, canonicalOwnershipJournal, () => {
+      const evidence = canonicalLatestRecovery(db, paths, journal, true)
+      if (!evidence.latestTarget) throw canonicalRecoveryConflict()
+      const validated = validateCommitted()
+      verifyPublishedOwnership(db, rootDir, paperId)
+      const assertRetained = () => {
+        observation.assertUnchanged()
+        assertInstalledLatest()
+        assertVersion()
+        evidence.latest.assertUnchanged()
+      }
+      const previous = evidence.previous?.exists ? {
+        exists: true,
+        assertUnchanged() {
+          predecessor.assertUnchanged(journal.previousLatest)
+          evidence.previous.assertUnchanged()
+        },
+      } : evidence.previous
+      cleanupRecoveryPaths(paths, journal, assertRetained, { previous, prepared: evidence.prepared })
+      return validated
+    })
   } catch (error) {
     if (transactionStarted) {
-      try { db.exec('ROLLBACK') } catch {}
+      try { if (db.isTransaction) db.exec('ROLLBACK') } catch { error.preserveRecoveryState = true }
     }
-    if (!committed && !error.preserveRecoveryState) {
+    if (observation && !committed && !error.preserveRecoveryState && !error.journalInstalled) {
       try {
-        rollbackLatestRefSwap(paths, journal)
-        if (journal.operation === 'publish' && existsSync(targetDir)) {
-          rmSync(targetDir, { recursive: true, force: true })
-        }
-        cleanupRecoveryPaths(paths, journal)
+        withPublicationJournalLock(db, rootDir, paperId, canonicalOwnershipJournal, () => {
+          observation.assertUnchanged()
+          assertCanonicalPredecessor(db, journal, journal.previous)
+          const evidence = canonicalLatestRecovery(db, paths, journal, false, journal.previous, observation)
+          const assertStage = observeCanonicalVersion(journal.stageDir, journal.target, stageIdentity)
+          const assertTarget = observeCanonicalVersion(targetDir, journal.target, stageIdentity)
+          if ((assertTarget && assertStage) || (versionInstalled && !assertTarget)) throw canonicalRecoveryConflict()
+          restoreCanonicalPublication({ rootDir, db, paths, journal, evidence,
+            assertUnchanged: observation.assertUnchanged, assertStage,
+            ...(journal.operation === 'publish' ? { assertTarget } : { assertImmutable: assertTarget }),
+          })
+        })
       } catch (recoveryError) {
-        throw publicationError(
+        throw Object.assign(publicationError(
           'CANONICAL_PUBLICATION_RECOVERY_AMBIGUOUS',
           `Pre-commit recovery failed: ${recoveryError.message}`,
-        )
+        ), { cause: recoveryError, journalInstalled: true, preserveRecoveryState: true })
+      }
+    }
+    if (observation) {
+      error.journalInstalled = true
+      if (error.preserveRecoveryState) {
+        try { observation.assertUnchanged() }
+        catch (cause) { throw Object.assign(canonicalRecoveryConflict(cause), { journalInstalled: true, preserveRecoveryState: true }) }
       }
     }
     throw error
@@ -1382,6 +1724,7 @@ export function publishCanonicalPaperPublication({
   const { paperId } = sealed.manifest
   const paths = paperPaths(rootDir, paperId)
   recoverCanonicalPaperPublication({ rootDir, db, paperId })
+  ensureCanonicalPublicationDatabaseShape(db)
   mkdirSync(paths.versionsDir, { recursive: true })
   rejectUnreconciledVersionDirectories(paths, db, paperId)
   const existingIdentity = db.prepare(
@@ -1401,6 +1744,7 @@ export function publishCanonicalPaperPublication({
     )
   }
   if (existing) {
+    verifyPublishedOwnership(db, rootDir, paperId)
     const ref = {
       paperId,
       versionName: existing.version_name,
@@ -1421,7 +1765,11 @@ export function publishCanonicalPaperPublication({
   }
   const versionName = nextVersionName(paths)
   const stageDir = path.join(paths.paperDir, `.staging-${randomUUID()}`)
+  let stageIdentity
   try {
+    mkdirSync(paths.paperDir, { recursive: true })
+    mkdirSync(stageDir)
+    stageIdentity = canonicalStageIdentity(stageDir)
     writeBytes(path.join(stageDir, 'paper-asset.json'), sealed.sourceAsset)
     for (const [relativePath, bytes] of Object.entries(sealed.artifacts)) writeBytes(path.join(stageDir, relativePath), bytes)
     for (const [relativePath, bytes] of Object.entries(sealed.sourceEvidence)) writeBytes(path.join(stageDir, relativePath), bytes)
@@ -1442,12 +1790,14 @@ export function publishCanonicalPaperPublication({
       target,
       previous,
       stageDir,
+      stageIdentity,
     })
     const consumers = runJournaledCanonicalRefSwap({
       paths,
       db,
       journal,
       failurePoint,
+      stageIdentity,
       commitCurrent: () => recordCanonicalPublicationCurrent(db, target),
       validateCommitted: () => loadCanonicalOnlyConsumers({
         ref: target,
@@ -1462,7 +1812,8 @@ export function publishCanonicalPaperPublication({
       consumers,
     }
   } catch (error) {
-    if (existsSync(stageDir)) rmSync(stageDir, { recursive: true, force: true })
+    if (!error.journalInstalled && !error.preserveRecoveryState
+      && stageIdentity && canonicalStageIdentity(stageDir) === stageIdentity) canonicalNaming(() => rmSync(stageDir, { recursive: true }))
     throw error
   }
 }
@@ -1502,6 +1853,7 @@ export function rollbackCanonicalPaperPublication({
         'Rollback target is current in SQLite but latest does not bind the same Publication',
       )
     }
+    verifyPublishedOwnership(db, rootDir, paperId)
     return {
       status: 'idempotent',
       paperId,
@@ -1869,9 +2221,7 @@ function selectPublishedRef(request, refs) {
   if (
     !request.version
     && (
-      !refs.latest
-      || refs.current.publicationDigest !== refs.latest.publicationDigest
-      || refs.current.versionName !== refs.latest.versionName
+      !samePublicationRef(refs.current, refs.latest)
     )
   ) return { disposition: 'retry', code: refs.latest
     ? 'PUBLICATION_VERSION_REF_MISMATCH' : 'PUBLICATION_LATEST_REF_MISSING' }
@@ -1887,7 +2237,8 @@ function validateConsumptionPublication({
   contract,
 }) {
   const manifest = readJsonBytes(manifestBytes, manifestFileName)
-  if (manifest.publicationDigest !== ref.publicationDigest) {
+  if (manifest.publicationDigest !== ref.publicationDigest || manifest.paperId !== ref.paperId
+    || manifest.sourceAssetVersion !== ref.sourceAssetVersion) {
     throw publicationError('CANONICAL_PUBLICATION_DIGEST_INVALID', 'Publication manifest differs from the exact selected version digest')
   }
   const validated = validateCanonicalPublicationBundle({
@@ -2002,7 +2353,7 @@ function readyConsumption(
     ...(manifest.listeningAudio ? {
       listeningAudio: {
         ...manifest.listeningAudio,
-        url: `/paper-assets/${encodeURIComponent(request.paperId)}/versions/v${ref.sourceAssetVersion}/${manifest.listeningAudio.relativePath}`,
+        url: `/paper-assets/${encodeURIComponent(request.paperId)}/versions/${encodeURIComponent(ref.versionName)}/${manifest.listeningAudio.relativePath}`,
         ...(canonical.playbackUi || {}),
       },
     } : {}),

@@ -272,6 +272,8 @@ function requireUserId(userId) {
 export function createDraftPaperStore({
   getPrintReadyByGroupId,
   getQuestionGroupDetail,
+  withQuestionGroupWorkset = (_db, action) => action(null),
+  selectBoundedQuestionGroupCards,
   groupTypeLabels,
   isGroupPrintReady,
   openDatabase,
@@ -1045,7 +1047,8 @@ export function createDraftPaperStore({
   }
 
   function openDraftPaper(databases, userId, draftPaperId) {
-    return validateDraftItems(getDraftPaper(databases, userId, draftPaperId), { allowMissing: true })
+    return withQuestionGroupWorkset(databases.bankDb, () =>
+      validateDraftItems(getDraftPaper(databases, userId, draftPaperId), { allowMissing: true }))
   }
 
   function resolveDraftCanonicalConsumption(draftPaper, exportItems) {
@@ -1132,23 +1135,23 @@ export function createDraftPaperStore({
   // single point where orphaned items are detected; print/export filtering downstream
   // (buildDraftPaperExportInput / buildDraftPaperBlocks) relies on this flag.
   // Perf cut (docs/cuts/add-to-draft-feel/plan.md): this used to call
-  // selectQuestionGroupCards(...WHERE id = ?...) + isGroupPrintReady(...) once
-  // PER ROW — each call re-scans the full paper-asset directory (34 dirs,
-  // ~11MB JSON) from scratch, so an N-item draft did 2N full scans. Batched to
-  // one selectQuestionGroupCards(...WHERE id IN (...)...) call + one
-  // getPrintReadyByGroupId call for the whole draft (2 scans total, regardless
-  // of N). Per-row judgment semantics are unchanged — only the fetch shape
-  // changed from N+1 to batch.
   function getDraftPaperItems({ userDb, bankDb }, draftPaperId) {
-    const rows = readDraftItemRows(userDb, draftPaperId)
-    if (rows.some(draftItemPublicationHidden)) throw publicationNotFound()
-    if (rows.length === 0) return []
+    return withQuestionGroupWorkset(bankDb, workset => readDraftPaperItems({ userDb, bankDb }, draftPaperId, workset))
+  }
 
-    const groupIds = Array.from(new Set(rows.map((row) => row.group_id)))
-    const placeholders = groupIds.map(() => '?').join(', ')
-    const cardByGroupId = new Map(
-      selectQuestionGroupCards(bankDb, `WHERE id IN (${placeholders})`, groupIds).map((card) => [card.id, card]),
-    )
+  function readDraftPaperItems({ userDb, bankDb }, draftPaperId, workset) {
+    const rows = readDraftItemRows(userDb, draftPaperId)
+    if (rows.length === 0) return []
+    const groupIds = Array.from(new Set(rows.map(row => row.group_id)))
+    workset?.sources(groupIds)
+    workset?.preloadPaperIds(rows.map(row => row.source_paper_id).filter(Boolean))
+    if (rows.some(row => paperHidden(row.source_paper_id) || (workset ? workset.hidden(row.group_id) : groupHidden(row.group_id)))) {
+      throw publicationNotFound()
+    }
+    const cards = selectBoundedQuestionGroupCards
+      ? selectBoundedQuestionGroupCards(bankDb, groupIds)
+      : selectQuestionGroupCards(bankDb, `WHERE id IN (${groupIds.map(() => '?').join(', ')})`, groupIds)
+    const cardByGroupId = new Map(cards.map(card => [card.id, card]))
     const printReadyByGroupId = getPrintReadyByGroupId
       ? getPrintReadyByGroupId(bankDb, groupIds)
       : new Map(groupIds.map((groupId) => [groupId, isGroupPrintReady(bankDb, groupId)]))
@@ -1222,7 +1225,8 @@ export function createDraftPaperStore({
           `,
         )
         .all(userId)
-      return rows.map((row) => rowToDraftPaperSummary(row, getDraftPaperItems({ userDb, bankDb }, row.id)))
+      return withQuestionGroupWorkset(bankDb, () =>
+        rows.map(row => rowToDraftPaperSummary(row, getDraftPaperItems({ userDb, bankDb }, row.id))))
     } finally {
       userDb.close()
       bankDb.close()
@@ -1285,7 +1289,7 @@ export function createDraftPaperStore({
   // this is the entry point that must hit draft_papers on (id, user_id) BEFORE touching
   // draft_paper_items — previously this function trusted draftPaperId with no ownership
   // check at all. An unmatched (id, user_id) is treated the same as "draft not found".
-  function addGroupToDraftPaper({ userDb, bankDb }, userId, draftPaperId, groupId, { insertIndex = null, pageBreakBefore = false } = {}) {
+  function addGroupToDraftPaper({ userDb, bankDb }, userId, draftPaperId, groupId, { insertIndex = null, pageBreakBefore = false, workset = null } = {}) {
     requireUserId(userId)
     const ownedDraft = userDb
       .prepare("SELECT id FROM draft_papers WHERE id = ? AND user_id = ? AND status = 'active'")
@@ -1331,32 +1335,35 @@ export function createDraftPaperStore({
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
     try {
-      userDb.exec('BEGIN')
-      try {
-        let current = getCurrentDraftPaperRow(userDb, userId)
-        let firstGroup = null
-        if (!current) {
-          // Keep the first-group admission check before creating the draft, and
-          // reuse that resolution in this transaction's final validation.
-          if (resolveCanonicalConsumption) {
-            if (groupHidden(groupId)) throw publicationNotFound()
-            const detail = getQuestionGroupDetail(groupId)
-            if (!detail) throw new Error(`questionGroupId not found: ${groupId}`)
-            firstGroup = { detail, canonicalConsumption: resolveCanonicalConsumption({
-              consumerId: 'print_pdf',
-              items: [{ detail }],
-            }) }
+      return withQuestionGroupWorkset(bankDb, workset => {
+        userDb.exec('BEGIN')
+        try {
+          let current = getCurrentDraftPaperRow(userDb, userId)
+          let firstGroup = null
+          if (!current) {
+            // Keep the first-group admission check before creating the draft, and
+            // reuse that resolution in this transaction's final validation.
+            if (resolveCanonicalConsumption) {
+              if (workset ? workset.hidden(groupId) : groupHidden(groupId)) throw publicationNotFound()
+              if (workset && !workset.sources([groupId]).get(groupId)) throw new Error(`questionGroupId not found: ${groupId}`)
+              const detail = getQuestionGroupDetail(groupId)
+              if (!detail) throw new Error(`questionGroupId not found: ${groupId}`)
+              firstGroup = { detail, canonicalConsumption: resolveCanonicalConsumption({
+                consumerId: 'print_pdf',
+                items: [{ detail }],
+              }) }
+            }
+            current = createDraftPaper({ userDb, bankDb }, userId)
           }
-          current = createDraftPaper({ userDb, bankDb }, userId)
+          const addedItemId = addGroupToDraftPaper({ userDb, bankDb }, userId, current.id, groupId, { workset })
+          const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, current.id, { firstGroup })
+          userDb.exec('COMMIT')
+          return includeReceipt ? { draftPaper, addedItemId } : draftPaper
+        } catch (error) {
+          userDb.exec('ROLLBACK')
+          throw error
         }
-        const addedItemId = addGroupToDraftPaper({ userDb, bankDb }, userId, current.id, groupId)
-        const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, current.id, { firstGroup })
-        userDb.exec('COMMIT')
-        return includeReceipt ? { draftPaper, addedItemId } : draftPaper
-      } catch (error) {
-        userDb.exec('ROLLBACK')
-        throw error
-      }
+      })
     } finally {
       userDb.close()
       bankDb.close()
@@ -1366,7 +1373,7 @@ export function createDraftPaperStore({
   function finishDraftEdit({ userDb, bankDb }, userId, draftPaperId, options) {
     markCurrentDraftPaper(userDb, userId, draftPaperId)
     // Build the response from the same rows we validate, before COMMIT.
-    return validateDraftItems(getDraftPaper({ userDb, bankDb }, userId, draftPaperId), options)
+    return withQuestionGroupWorkset(bankDb, () => validateDraftItems(getDraftPaper({ userDb, bankDb }, userId, draftPaperId), options))
   }
 
   function insertDraftPaperItem(userId, draftPaperId, groupId, options) {
@@ -1374,16 +1381,18 @@ export function createDraftPaperStore({
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
     try {
-      userDb.exec('BEGIN')
-      try {
-        addGroupToDraftPaper({ userDb, bankDb }, userId, draftPaperId, groupId, options)
-        const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
-        userDb.exec('COMMIT')
-        return draftPaper
-      } catch (error) {
-        userDb.exec('ROLLBACK')
-        throw error
-      }
+      return withQuestionGroupWorkset(bankDb, workset => {
+        userDb.exec('BEGIN')
+        try {
+          addGroupToDraftPaper({ userDb, bankDb }, userId, draftPaperId, groupId, { ...options, workset })
+          const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
+          userDb.exec('COMMIT')
+          return draftPaper
+        } catch (error) {
+          userDb.exec('ROLLBACK')
+          throw error
+        }
+      })
     } finally {
       userDb.close()
       bankDb.close()
@@ -1630,36 +1639,39 @@ export function createDraftPaperStore({
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
     try {
-      userDb.exec('BEGIN')
-      try {
-        const current = getCurrentDraftPaperRow(userDb, userId)
-        if (current) {
-          const draftPaper = openDraftPaper({ userDb, bankDb }, userId, current.id)
-          userDb.exec('COMMIT')
-          return { draftPaper, migratedCount: 0, skippedCount: groupIds.length }
-        }
-        let draftPaper = createDraftPaper({ userDb, bankDb }, userId)
-        let migratedCount = 0
-        let skippedCount = 0
-        for (const groupId of groupIds) {
-          userDb.exec('SAVEPOINT migrate_draft_item')
-          try {
-            addGroupToDraftPaper({ userDb, bankDb }, userId, draftPaper.id, groupId)
-            const candidate = validateDraftItems(getDraftPaper({ userDb, bankDb }, userId, draftPaper.id))
-            userDb.exec('RELEASE migrate_draft_item')
-            draftPaper = candidate
-            migratedCount += 1
-          } catch {
-            userDb.exec('ROLLBACK TO migrate_draft_item; RELEASE migrate_draft_item')
-            skippedCount += 1
+      return withQuestionGroupWorkset(bankDb, workset => {
+        userDb.exec('BEGIN')
+        try {
+          const current = getCurrentDraftPaperRow(userDb, userId)
+          if (current) {
+            const draftPaper = openDraftPaper({ userDb, bankDb }, userId, current.id)
+            userDb.exec('COMMIT')
+            return { draftPaper, migratedCount: 0, skippedCount: groupIds.length }
           }
+          let draftPaper = createDraftPaper({ userDb, bankDb }, userId)
+          let migratedCount = 0
+          let skippedCount = 0
+          for (const groupId of groupIds) {
+            userDb.exec('SAVEPOINT migrate_draft_item')
+            try {
+              addGroupToDraftPaper({ userDb, bankDb }, userId, draftPaper.id, groupId, { workset })
+              const candidate = validateDraftItems(getDraftPaper({ userDb, bankDb }, userId, draftPaper.id))
+              userDb.exec('RELEASE migrate_draft_item')
+              draftPaper = candidate
+              migratedCount += 1
+            } catch (error) {
+              userDb.exec('ROLLBACK TO migrate_draft_item; RELEASE migrate_draft_item')
+              if (error.code === 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE') throw error
+              skippedCount += 1
+            }
+          }
+          userDb.exec('COMMIT')
+          return { draftPaper, migratedCount, skippedCount }
+        } catch (error) {
+          userDb.exec('ROLLBACK')
+          throw error
         }
-        userDb.exec('COMMIT')
-        return { draftPaper, migratedCount, skippedCount }
-      } catch (error) {
-        userDb.exec('ROLLBACK')
-        throw error
-      }
+      })
     } finally {
       userDb.close()
       bankDb.close()
@@ -1751,10 +1763,12 @@ export function createDraftPaperStore({
     try {
       const bankDb = openDatabase({ readOnly: true })
       try {
-        const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
-        if (!draftPaper) throw new Error('Draft paper not found')
-        const prepared = preparePaperProduct(draftPaper, bankDb, product)
-        input = { draftPaper, prepared, sourcePublications: bindProductSources(prepared, null) }
+        input = withQuestionGroupWorkset(bankDb, () => {
+          const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
+          if (!draftPaper) throw new Error('Draft paper not found')
+          const prepared = preparePaperProduct(draftPaper, bankDb, product)
+          return { draftPaper, prepared, sourcePublications: bindProductSources(prepared, null) }
+        })
       } finally {
         bankDb.close()
       }
@@ -1803,22 +1817,31 @@ export function createDraftPaperStore({
     if (ids.some(id => typeof id !== 'string' || !id) || new Set(ids).size !== ids.length) {
       throw new Error('选中的题组必须有唯一身份')
     }
-    const draftPaper = { id: `assembly:${createHash('sha256').update(JSON.stringify(input)).digest('hex')}`,
-      title: input.title.trim(), printForm: 'a4', questionNumberStart: input.questionNumberStart ?? 1,
-      items: ids.map((groupId, index) => {
-        if (groupHidden(groupId)) throw publicationNotFound()
-        const questionGroup = getQuestionGroupDetail(groupId)
-        if (!questionGroup) throw new Error(`questionGroupId not found: ${groupId}`)
-        return { id: `assembly-item:${index}`, groupId, questionGroup, orderIndex: index + 1,
-          pageBreakBefore: false, sourcePaperId: questionGroup.paperId, groupMissing: false }
-      }) }
-    if (!Number.isSafeInteger(draftPaper.questionNumberStart) || draftPaper.questionNumberStart < 1) throw new Error('起始题号必须是正整数')
     const bankDb = openDatabase({ readOnly: true })
+    let renderInput
     try {
-      return await renderPaperProduct(draftPaper, bankDb, input.edition, { exactConsumption })
+      renderInput = withQuestionGroupWorkset(bankDb, workset => {
+        const questionNumberStart = input.questionNumberStart ?? 1
+        workset?.sources(ids)
+        if (workset && ids.some(id => workset.hidden(id))) throw publicationNotFound()
+        workset?.resolve(ids)
+        const items = ids.map((groupId, index) => {
+          if (!workset && groupHidden(groupId)) throw publicationNotFound()
+          const questionGroup = getQuestionGroupDetail(groupId)
+          if (!questionGroup) throw new Error(`questionGroupId not found: ${groupId}`)
+          return { id: `assembly-item:${index}`, groupId, questionGroup, orderIndex: index + 1,
+            pageBreakBefore: false, sourcePaperId: questionGroup.paperId, groupMissing: false }
+        })
+        if (!Number.isSafeInteger(questionNumberStart) || questionNumberStart < 1) throw new Error('起始题号必须是正整数')
+        const draftPaper = { id: `assembly:${createHash('sha256').update(JSON.stringify(input)).digest('hex')}`,
+          title: input.title.trim(), printForm: 'a4', questionNumberStart, items }
+        const prepared = preparePaperProduct(draftPaper, bankDb, input.edition, { exactConsumption })
+        return { draftPaper, prepared, sourcePublications: bindProductSources(prepared, exactConsumption) }
+      })
     } finally {
       bankDb.close()
     }
+    return renderPaperProduct(renderInput, input.edition)
   }
 
   // The checks each PDF product can decide before any render. `edition` is a
@@ -1898,10 +1921,8 @@ export function createDraftPaperStore({
       return sourcePublications
   }
 
-  async function renderPaperProduct(draftPaper, bankDb, edition, { exactConsumption = null, cache = true } = {}) {
-      const prepared = preparePaperProduct(draftPaper, bankDb, edition, { exactConsumption })
+  async function renderPaperProduct({ draftPaper, prepared, sourcePublications }, edition, { cache = true } = {}) {
       const { canonicalConsumption, selected, exportItems, sourceByPaper } = prepared
-      const sourcePublications = bindProductSources(prepared, exactConsumption)
       const signature = draftPaperPaginationSignature(draftPaper, edition, JSON.stringify({
         canonical: consumptionSignature(canonicalConsumption),
         sourcePublications,
@@ -2014,54 +2035,61 @@ export function createDraftPaperStore({
     const cacheKey = draftPaginationCacheKey(draftPaperId, normalizedVersionType)
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
+    let input
     try {
-      const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
-      if (!draftPaper) throw new Error('Draft paper not found')
-      if (!draftPaper.items.length) throw new Error('请先添加题组')
+      input = withQuestionGroupWorkset(bankDb, () => {
+        const draftPaper = getDraftPaper({ userDb, bankDb }, userId, draftPaperId)
+        if (!draftPaper) throw new Error('Draft paper not found')
+        if (!draftPaper.items.length) throw new Error('请先添加题组')
 
-      // print-form (plan.md 裁点2): itemsByGroupId is built fresh from this call's
-      // own draftPaper read regardless of cache hit/miss — printForm never enters
-      // the signature below, so a print-form toggle alone must never invalidate
-      // (or need to invalidate) the render cache; suggestions are cheaply
-      // re-derived from whatever paginatedHtml this call ends up using.
-      const itemsByGroupId = new Map(
-        draftPaper.items.filter((item) => !item.groupMissing).map((item) => [item.groupId, item.id]),
-      )
+        // print-form (plan.md 裁点2): itemsByGroupId is built fresh from this call's
+        // own draftPaper read regardless of cache hit/miss — printForm never enters
+        // the signature below, so a print-form toggle alone must never invalidate
+        // (or need to invalidate) the render cache; suggestions are cheaply
+        // re-derived from whatever paginatedHtml this call ends up using.
+        const itemsByGroupId = new Map(
+          draftPaper.items.filter((item) => !item.groupMissing).map((item) => [item.groupId, item.id]),
+        )
 
-      const canonicalConsumption = resolveDraftCanonicalConsumption(draftPaper)
-      const resolvedConsumptionSignature =
-        consumptionSignature(canonicalConsumption)
-      const signature = draftPaperPaginationSignature(
-        draftPaper,
-        normalizedVersionType,
-        resolvedConsumptionSignature,
-      )
-      const renderInput = { versionType: normalizedVersionType, canonicalConsumption }
-      // A current publication's reviewed sidecars can change without a new version.
-      const teacherHtml = normalizedVersionType === 'teacher' ? buildDraftPaginationPrintHtml(draftPaper, renderInput) : null
-      const teacherDigest = teacherHtml === null ? null : createHash('sha256').update(teacherHtml).digest('hex')
-      const cached = draftPaginationCacheGet(cacheKey)
-      if (cached && cached.signature === signature && cached.teacherDigest === teacherDigest) {
-        const pageBreakSuggestions = derivePageBreakSuggestions(cached.paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm })
-        return { paginatedHtml: cached.paginatedHtml, pdfBytes: cached.pdfBytes, pageCount: cached.pageCount, draftPaper, pageBreakSuggestions, reused: true, consumptionSignature: resolvedConsumptionSignature }
-      }
+        const canonicalConsumption = resolveDraftCanonicalConsumption(draftPaper)
+        const resolvedConsumptionSignature =
+          consumptionSignature(canonicalConsumption)
+        const signature = draftPaperPaginationSignature(
+          draftPaper,
+          normalizedVersionType,
+          resolvedConsumptionSignature,
+        )
+        const renderInput = { versionType: normalizedVersionType, canonicalConsumption }
+        // A current publication's reviewed sidecars can change without a new version.
+        const teacherHtml = normalizedVersionType === 'teacher' ? buildDraftPaginationPrintHtml(draftPaper, renderInput) : null
+        const teacherDigest = teacherHtml === null ? null : createHash('sha256').update(teacherHtml).digest('hex')
+        const cached = draftPaginationCacheGet(cacheKey)
+        if (cached && cached.signature === signature && cached.teacherDigest === teacherDigest) {
+          const pageBreakSuggestions = derivePageBreakSuggestions(cached.paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm })
+          return { cachedResult: { paginatedHtml: cached.paginatedHtml, pdfBytes: cached.pdfBytes,
+            pageCount: cached.pageCount, draftPaper, pageBreakSuggestions, reused: true, consumptionSignature: resolvedConsumptionSignature } }
+        }
 
-      const html = teacherHtml ?? buildDraftPaginationPrintHtml(draftPaper, renderInput)
-      if (!html) throw new Error('请先添加题组')
-      const rendered = await renderPaginatedPaper(html)
-      // Same non-groupMissing, item-order group id list buildDraftPaperBlocks derives
-      // its question_group blocks from (see buildDraftPaperBlocks above) — this is the
-      // positional contract applyPaginationDomContract's header comment documents.
-      const groupIds = draftPaper.items.filter((item) => !item.groupMissing).map((item) => item.groupId)
-      const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })
-
-      draftPaginationCacheSet(cacheKey, { signature, teacherDigest, paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount })
-      const pageBreakSuggestions = derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm })
-      return { paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount, draftPaper, pageBreakSuggestions, reused: false, consumptionSignature: resolvedConsumptionSignature }
+        const html = teacherHtml ?? buildDraftPaginationPrintHtml(draftPaper, renderInput)
+        if (!html) throw new Error('请先添加题组')
+        return { draftPaper, itemsByGroupId, signature, teacherDigest, html, resolvedConsumptionSignature }
+      })
     } finally {
       userDb.close()
       bankDb.close()
     }
+    if (input.cachedResult) return input.cachedResult
+    const { draftPaper, itemsByGroupId, signature, teacherDigest, html, resolvedConsumptionSignature } = input
+    const rendered = await renderPaginatedPaper(html)
+    // Same non-groupMissing, item-order group id list buildDraftPaperBlocks derives
+    // its question_group blocks from (see buildDraftPaperBlocks above) — this is the
+    // positional contract applyPaginationDomContract's header comment documents.
+    const groupIds = draftPaper.items.filter((item) => !item.groupMissing).map((item) => item.groupId)
+    const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })
+
+    draftPaginationCacheSet(cacheKey, { signature, teacherDigest, paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount })
+    const pageBreakSuggestions = derivePageBreakSuggestions(paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm })
+    return { paginatedHtml, pdfBytes: rendered.pdfBytes, pageCount: rendered.pageCount, draftPaper, pageBreakSuggestions, reused: false, consumptionSignature: resolvedConsumptionSignature }
   }
 
   return {

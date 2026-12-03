@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { migrateGroupOwnershipFixture } from './groupOwnershipFixture.mjs'
 
 import {
   ensureCanonicalPublicationDatabaseShape,
@@ -202,6 +203,7 @@ export function seedConfirmedCanonicalDraftFixture({
       }
     }
   }
+  if (copyPaperAssets) migrateGroupOwnershipFixture(db, paperAssetsDir)
   db.close()
 
   return Object.freeze({ paperId, groupIds: Object.freeze([...groupIds]) })

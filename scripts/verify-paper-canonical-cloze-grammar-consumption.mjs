@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
+import { invalidateGroupOwnership } from '../server/paper-canonical/groupOwnership.mjs'
 
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
@@ -100,7 +102,12 @@ async function assertMaterializedDraftRoutes() {
           mkdirSync(latest, { recursive: true })
           const compat = buildNck1CompatibilityPaperAsset({
             config: { paperId: source.paperId, provenance: { paperName: 'Materialized', source: 'E2E' } }, materialization: produced.materialization, sourceAssetVersion: 1 })
-          writeFileSync(path.join(latest, 'paper-asset.json'), JSON.stringify(compat))
+          const version = path.join(temp, 'assets', source.paperId, 'versions', result.versionName)
+          const sealedSource = readFileSync(path.join(version, 'paper-asset.json'))
+          writeFileSync(path.join(version, 'canonical/source-asset.bin'), sealedSource)
+          for (const directory of [latest, version]) {
+            writeFileSync(path.join(directory, 'paper-asset.json'), JSON.stringify(compat))
+          }
           db.prepare("INSERT INTO sources (id, source_type, year, region, paper_name, section, file_ref) VALUES (?, 'self_made', 2026, 'E2E', 'Materialized', '整卷', ?)").run(
             source.paperId, `paper-assets/${source.paperId}/versions/v1/paper-asset.json`)
           const runtime = createCanonicalConsumerRuntime({ rootDir: path.join(temp, 'assets'), db })
@@ -343,6 +350,7 @@ async function assertMaterializedDraftRoutes() {
             FROM canonical_paper_publications WHERE paper_id = 'paper-2026-i' AND version_name = 'v2'
           `).get()
           assert(ref)
+          invalidateGroupOwnership(historicalBank)
           historicalBank.exec(`
             UPDATE canonical_paper_publications SET is_current = (version_name = 'v2')
             WHERE paper_id = 'paper-2026-i';
@@ -350,6 +358,7 @@ async function assertMaterializedDraftRoutes() {
             WHERE file_ref LIKE 'paper-assets/paper-2026-i/%';
           `)
           writeFileSync(path.join(temp, 'assets', ref.paperId, 'latest', 'canonical-paper-publication-ref-v1.json'), JSON.stringify(ref))
+          rebuildGroupOwnershipFixture(historicalBank, path.join(temp, 'assets'))
           assert.equal(runtime.load({ paperId: ref.paperId, consumerId: 'print_pdf' }).authorityRef.manifestVersion, '43')
         } finally { historicalBank.close() }
 
@@ -910,7 +919,10 @@ async function withActualDraftApi({
     bankDbPath,
     copyPaperAssets: false,
   })
-  if (!prepareBank) setCanonicalReference(bankDbPath, canonicalReference, { bindSeededSource: true })
+  if (prepareBank) prepareBank(bankDbPath)
+  else setCanonicalReference(bankDbPath, canonicalReference, { bindSeededSource: true })
+  const ownershipDb = new DatabaseSync(bankDbPath)
+  try { migrateGroupOwnershipFixture(ownershipDb, paperAssetsRoot) } finally { ownershipDb.close() }
   const port = await availablePort()
   const baseUrl = `http://127.0.0.1:${port}`
   const child = spawn('node', ['server/api.mjs'], {
@@ -921,6 +933,9 @@ async function withActualDraftApi({
       QUESTION_BANK_DB: bankDbPath,
       QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsRoot,
       QUESTION_BANK_USER_SPACE_ROOT: path.join(fixtureRoot, 'user-space'),
+      QUESTION_BANK_IMPORT_OPS_ROOT: path.join(fixtureRoot, 'import-ops'),
+      QUESTION_BANK_IMPORT_OPS_DB: path.join(fixtureRoot, 'import-review.sqlite'),
+      QUESTION_BANK_BLOB_ROOT: path.join(fixtureRoot, 'blobs'),
       USER_DATA_DB: userDbPath,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -930,7 +945,6 @@ async function withActualDraftApi({
   child.stderr.on('data', (chunk) => { child.output += chunk.toString() })
   try {
     await waitForHttp(`${baseUrl}/api/health`, child)
-    prepareBank?.(bankDbPath)
     const draft = seedDraftRows(userDbPath, groupIds)
     await callback({ baseUrl, bankDbPath, userDbPath, ...draft })
   } finally {

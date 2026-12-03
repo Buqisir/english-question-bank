@@ -12,6 +12,7 @@ import {
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
+import { invalidateGroupOwnership, ownershipState } from '../../server/paper-canonical/groupOwnership.mjs'
 import { createCanonicalConsumerRuntime } from '../../server/paper-canonical/consumerRuntime.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from '../../server/paper-canonical/publication.mjs'
 
@@ -318,12 +319,28 @@ function verifyTargetRuntime({ targetDbPath, targetAssetsRoot, paperIds }) {
   }
 }
 
+// Keep the readiness receipt invalid across a file-only repair, including
+// interruption after the first rename. The operator reconciles the final bank
+// and assets in the same maintenance window before returning them to service.
+function invalidateOwnershipForBackfill(targetDbPath, { write, exclusiveOwnershipMaintenance }) {
+  const reader = new DatabaseSync(targetDbPath, { readOnly: true })
+  let migrated
+  try { migrated = ownershipState(reader) !== null } finally { reader.close() }
+  if (!migrated) return
+  const db = new DatabaseSync(targetDbPath)
+  try { invalidateGroupOwnership(db) } finally { db.close() }
+  if (write && !exclusiveOwnershipMaintenance) {
+    fail('CANONICAL_BACKFILL_ARGUMENT_INVALID', 'Ownership maintenance requires exclusive bank and asset access')
+  }
+}
+
 export async function runCanonicalPublicationBackfill({
   repoRoot,
   targetDbPath,
   targetAssetsRoot,
   write = false,
   runtimeOnly = false,
+  exclusiveOwnershipMaintenance = false,
 }) {
   const inventory = loadAcceptedSourceInventory(repoRoot)
   const expected = {
@@ -344,6 +361,10 @@ export async function runCanonicalPublicationBackfill({
   }
 
   const inspection = inspectTarget({ inventory, targetDbPath, targetAssetsRoot })
+  if (inspection.conflictingRows.length || inspection.conflictingAssets.length
+    || inspection.missingRows.length || inspection.missingAssets.length) {
+    invalidateOwnershipForBackfill(targetDbPath, { write, exclusiveOwnershipMaintenance })
+  }
   if (inspection.conflictingRows.length || inspection.conflictingAssets.length) {
     fail(
       'CANONICAL_PRODUCTION_BACKFILL_CONFLICT',

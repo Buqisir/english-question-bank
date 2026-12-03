@@ -196,6 +196,21 @@ such a row is not registrable. `--list-json` shows the registry and packs;
 Install app dependencies with `pnpm install --frozen-lockfile` from `app/` and
 server dependencies with `npm ci` from `server/` before a clean release run.
 
+### Local paper group ownership maintenance
+
+Run against a bank and its matching paper-assets directory while both are isolated
+from service traffic, publishers, and file changes.
+
+```bash
+node scripts/paper-group-ownership.mjs migrate --db=/path/to/bank.sqlite --exclusive
+node scripts/paper-group-ownership.mjs backfill --db=/path/to/bank.sqlite --assets=/path/to/paper-assets --exclusive
+node scripts/paper-group-ownership.mjs check --db=/path/to/bank.sqlite --assets=/path/to/paper-assets --exclusive
+```
+
+For a file repair, run `invalidate --db=/path/to/bank.sqlite --exclusive` before
+changing files. After replacing the bank, invalidate and reconcile the final
+bank in the same maintenance window. Service startup does not run these commands.
+
 ### SQLite verification authority
 
 `init-db.sh` creates the nine-passage V0 development seed, not a mirror of the
@@ -354,6 +369,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-paper-canonical-import-admission.mjs` | Ticket 18 public new-import latch: compile-first canonical-only admission, four blocked dispositions with byte-identical store state, in-memory/staged/committed Consumer Contract validation, and exact reload | yes |
 | `verify-paper-canonical-registered-confirmation-admission.mjs` | Rejects unregistered or proof-mutated historical confirmation authorities before publication and proves v41/v42/v37 recovery remains atomic | yes |
 | `verify-paper-canonical-import-recovery.mjs` | Ticket 19 public canonical import recovery: byte-exact pre-commit restoration, committed-target restart recovery, idempotent retry, digest-identity conflict rejection, strict stale/corrupt load failure, and validated whole-Publication rollback without legacy or generated-DOCX fallback | yes |
+| `verify-paper-group-ownership.mjs` | Real SQLite and asset fixtures for registered group ownership, visibility, publication journals, bank snapshots, and bounded reads | yes |
 | `verify-universal-nck1-publish.mjs` | Universal NCK1 analysis and Seven Choices role closure: nine staged analysis bytes bind immutable Review and five authenticated sidecars; incomplete/question/blank/answer/role joins fail closed; source-bound title/body roles remain identical across Review, publication, Screen, Student/Teacher Print HTML, and Chromium PDF; shared DB/version/latest/Canonical commit rolls back and recovers without mixed assets | yes |
 | `verify-promotion-worker.mjs` | Independent bounded promotion supervisor/executor: durable receipts, cache invalidation, exact replay, host-slot exclusion, same-lease retained native-group admission, and named independent exit/forged/truncated/out-of-order/native deadline/RSS/OOM failures with exact durable reasons and process-group death before cleanup | yes |
 | `verify-paper-header-title.mjs` | Subject-free first-page title: suffix/bracket/adjacent-grade rules and lexical counterexamples; opt-in only via import config; Publication `paperHeader` binding rejects invalid, digest-recomputed or compatibility-asset injected titles; historical papers keep their title | yes |

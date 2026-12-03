@@ -42,12 +42,6 @@ assert('print-ready validates writing material', /group\.group_type === 'writing
 assert('print-ready validates continuation material', /group\.group_type === 'continuation'[\s\S]{0,220}缺少材料/.test(server))
 assert('print-ready validates paper-asset dangling questionIds', server.includes('paper-asset 引用了不存在的小题'))
 assert('print-ready validates paper-asset source groups', server.includes('getPaperAssetPrintReady'))
-// list-groups-perf (docs/cuts/list-groups-perf/plan.md): the paper-asset-bypass
-// check moved into the shared computePrintReadyJudgment (used by both the
-// single-row isGroupPrintReady and the batch getPrintReadyByGroupId), so it no
-// longer sits directly under the findPaperAssetGroup(db, groupId) call site.
-assert('isGroupPrintReady looks up a paper-asset match', /const paperAssetMatch = findPaperAssetGroup\(db,\s*groupId\)/.test(server))
-assert('paper-asset groups bypass DB-only option rows', /if \(paperAssetMatch\) return getPaperAssetPrintReady/.test(server))
 assert('search derives print-ready field canAddToDraftPaper', server.includes('canAddToDraftPaper: printReady.ok'))
 assert('search derives draftPaperButtonState', server.includes('draftPaperButtonState'))
 assert('search derives currentDraftPaperId', server.includes('currentDraftPaperId: draftContext.currentDraftPaperId'))
@@ -164,7 +158,10 @@ async function verifyPrintReadyBehavior() {
       group.grammarText = group.passage.paragraphs.map((paragraph) => paragraph.text).join('\n')
       group.passage.paragraphs = []
     }, 'grammar-fill'), { ok: true, reason: null })
-    expectJudgment('materialized reading group is print-ready', judge(null, 'reading'), { ok: true, reason: null })
+    const readingId = groupFor('reading')
+    db.prepare('DELETE FROM options WHERE question_id IN (SELECT id FROM questions WHERE group_id = ?)').run(readingId)
+    expectJudgment('materialized reading uses asset options even when the bank has none',
+      judge(null, 'reading'), { ok: true, reason: null })
     expectJudgment('reading question with an empty stem is still rejected', judge((asset) => {
       firstQuestion(asset, 'reading').stem = '  '
     }, 'reading'), { ok: false, reason: '存在空题干' })
@@ -186,6 +183,43 @@ async function verifyPrintReadyBehavior() {
     db.prepare('INSERT INTO options VALUES (?, ?, ?)').run('legacy-cloze-41-A', 'legacy-cloze-41', 'word')
     expectJudgment('legacy bank-only cloze row with a numbered stem is print-ready',
       isGroupPrintReady(db, 'legacy-cloze'), { ok: true, reason: null })
+
+    // A single binding can select different compatible bytes for current and
+    // historical views. The old gate must judge material from the selected bytes.
+    const { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } = await import('./lib/groupOwnershipFixture.mjs')
+    const { invalidateGroupOwnership } = await import('../server/paper-canonical/groupOwnership.mjs')
+    const { withPublicationReader } = await import('../server/paper-canonical/visibility.mjs')
+    const compatibilityBank = new DatabaseSync(':memory:')
+    try {
+      compatibilityBank.exec(read('data/sql/schema.sql'))
+      const paperId = source.paperId
+      const latest = path.join(assetsRoot, paperId, 'latest')
+      const archived = path.join(assetsRoot, paperId, 'versions', 'v7')
+      mkdirSync(archived, { recursive: true })
+      const invalidArchive = structuredClone(pristine)
+      firstQuestion(invalidArchive, 'reading').options = []
+      writeFileSync(path.join(archived, 'paper-asset.json'), JSON.stringify(invalidArchive))
+      writeFileSync(path.join(latest, 'paper-asset.json'), JSON.stringify(pristine))
+      const refPath = path.join(latest, 'canonical-paper-publication-ref-v1.json')
+      writeFileSync(refPath, JSON.stringify({ paperId, versionName: 'v7', sourceAssetVersion: 1, publicationDigest: 'same-binding' }))
+      migrateGroupOwnershipFixture(compatibilityBank, assetsRoot)
+      compatibilityBank.exec(`
+        INSERT INTO sources (id, source_type) VALUES ('binding', 'other');
+        INSERT INTO passages (id, source_id, title, difficulty) VALUES ('binding', 'binding', 'Reading', 'low');
+      `)
+      compatibilityBank.prepare("INSERT INTO question_groups(id,passage_id,title,group_type,difficulty) VALUES (?,'binding','A','reading','low')").run(readingId)
+      compatibilityBank.prepare(`INSERT INTO canonical_paper_publications
+        (paper_id,version_name,source_asset_version,publication_digest,is_current)
+        VALUES (?,'v7',1,'same-binding',1)`).run(paperId)
+      rebuildGroupOwnershipFixture(compatibilityBank, assetsRoot)
+      const run = () => withPublicationReader(null, () => { throw new Error('duplicate bank connection') },
+        { setHeader() {} }, () => getPrintReadyByGroupId(compatibilityBank, [readingId]).get(readingId))
+      expectJudgment('current binding judges complete latest compatibility bytes', await run(), { ok: true, reason: null })
+      invalidateGroupOwnership(compatibilityBank)
+      writeFileSync(refPath, '{}')
+      rebuildGroupOwnershipFixture(compatibilityBank, assetsRoot)
+      expectJudgment('same binding falls back to version bytes with empty options', await run(), { ok: false, reason: '存在空选项' })
+    } finally { compatibilityBank.close() }
   } finally {
     db.close()
     rmSync(temp, { recursive: true, force: true })

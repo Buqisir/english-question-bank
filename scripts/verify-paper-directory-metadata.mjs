@@ -20,7 +20,11 @@ const env = {
 }
 const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]))
 try {
-  cpSync(path.join(root, 'data/question-bank.sqlite'), env.QUESTION_BANK_DB)
+  const fixtureBank = new DatabaseSync(env.QUESTION_BANK_DB)
+  try {
+    fixtureBank.exec(readFileSync(path.join(root, 'data/sql/schema.sql'), 'utf8'))
+    fixtureBank.exec(readFileSync(path.join(root, 'data/sql/seed-v0.sql'), 'utf8'))
+  } finally { fixtureBank.close() }
   cpSync(path.join(root, 'test-fixtures/retired-paper-assets', paperId), path.join(assetRoot, paperId), { recursive: true })
   Object.assign(process.env, env)
   const { getQuestionGroupDetail, getPrintReadyByGroupId, isGroupPrintReady } = await import('../server/api.mjs')

@@ -14,6 +14,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 
+import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
+import { ownershipReady, ownershipState, reconcileGroupOwnership } from '../server/paper-canonical/groupOwnership.mjs'
 import { runCanonicalPublicationBackfill } from './lib/productionCanonicalBackfill.mjs'
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -52,6 +54,10 @@ function createProductionShapedBankFixture() {
       CREATE TABLE questions (
         id TEXT PRIMARY KEY,
         group_id TEXT NOT NULL
+      );
+      CREATE TABLE options (question_id TEXT);
+      CREATE TABLE paper_asset_versions (
+        paper_id TEXT, asset_version INTEGER, version_name TEXT, source_file_sha256 TEXT, status TEXT
       );
 
       INSERT INTO sources (
@@ -204,6 +210,36 @@ try {
     )),
     'Canonical source bytes use the dedicated source-asset path instead of overwriting the imported version asset',
   )
+
+  // The maintenance helper must invalidate a bank even when only a file is missing.
+  const groupBank = new DatabaseSync(targetDbPath)
+  try {
+    assert.equal(migrateGroupOwnershipFixture(groupBank, targetAssetsRoot).ready, true)
+    const previousEpoch = ownershipState(groupBank).source_epoch
+    const latestRef = path.join(targetAssetsRoot, 'paper-2026-i/latest/canonical-paper-publication-ref-v1.json')
+    const canonicalRows = groupBank.prepare('SELECT * FROM canonical_paper_publications ORDER BY paper_id, version_name').all()
+    const immutable = path.join(targetAssetsRoot, 'paper-2026-i/versions/v1/canonical/source-asset.bin')
+    const immutableDigest = sha256(immutable)
+    rmSync(latestRef)
+    await assert.rejects(() => runCanonicalPublicationBackfill({
+      repoRoot, targetDbPath, targetAssetsRoot, write: true,
+    }), { code: 'CANONICAL_BACKFILL_ARGUMENT_INVALID' })
+    assert.equal(ownershipState(groupBank).verified_epoch, null)
+    assert.equal(ownershipState(groupBank).source_epoch, previousEpoch)
+    assert.deepEqual(groupBank.prepare('SELECT * FROM canonical_paper_publications ORDER BY paper_id, version_name').all(), canonicalRows)
+    assert.equal(existsSync(latestRef), false)
+    assert.equal(sha256(immutable), immutableDigest)
+    assert.equal(reconcileGroupOwnership(groupBank, targetAssetsRoot, { rebuild: true }).ready, true)
+    const repaired = await runCanonicalPublicationBackfill({
+      repoRoot, targetDbPath, targetAssetsRoot, write: true, exclusiveOwnershipMaintenance: true,
+    })
+    assert.equal(repaired.write.databaseRows, 0)
+    assert.equal(repaired.write.assetFiles, 1)
+    assert.equal(ownershipState(groupBank).source_epoch, previousEpoch)
+    assert.equal(ownershipState(groupBank).verified_epoch, null)
+    assert.equal(ownershipReady(ownershipState(groupBank)), false)
+    assert.equal(reconcileGroupOwnership(groupBank, targetAssetsRoot, { rebuild: true }).ready, true)
+  } finally { groupBank.close() }
 
   console.log('PASS: production Canonical publication backfill restores 33/33 Screen and Print/PDF consumption without changing bank content')
 } finally {

@@ -36,6 +36,7 @@ export function loadCanonicalSourceAssetRepresentation({
   reject,
   label,
   allowMaterialization = false,
+  readEvidence = (file) => existsSync(file) ? readFileSync(file) : null,
 }) {
   // These consumers already have a validated Canonical projection. Materialized
   // sources have no legacy Paper Asset chrome or page-break hints to supplement it.
@@ -49,16 +50,16 @@ export function loadCanonicalSourceAssetRepresentation({
   if (sourceAsset?.schemaVersion !== 'source-capture-v1') {
     reject(`${label} blocks are invalid`)
   }
-  const documents = sourceAsset.documents?.filter(
-    (document) => document.roles?.includes('asset-projection'),
+  const documents = Array.isArray(sourceAsset.documents) && sourceAsset.documents.filter(
+    (document) => Array.isArray(document?.roles) && document.roles.includes('asset-projection'),
   )
   if (documents?.length !== 1) reject(`${label} identity is ambiguous`)
   const document = documents[0]
   const ref = document.immutableArtifactRef
   safeEvidencePath(ref?.relativePath, reject, label)
   const sourcePath = path.join(versionDir, ref.relativePath)
-  if (!existsSync(sourcePath)) reject(`${label} is unavailable`)
-  const sourceBytes = readFileSync(sourcePath)
+  const sourceBytes = readEvidence(sourcePath)
+  if (!sourceBytes) reject(`${label} is unavailable`)
   const sourceDigest = digestBytes(sourceBytes)
   if (
     sourceDigest !== document.sha256

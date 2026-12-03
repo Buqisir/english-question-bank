@@ -1,3 +1,4 @@
+import { migrateGroupOwnershipFixture } from '../../scripts/lib/groupOwnershipFixture.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -93,6 +94,7 @@ export function seedBankDatabaseWithConfirmedCanonicalGroups(dbPath, paperAssets
     ),
     fixture.sourceAsset,
   )
+  migrateGroupOwnershipFixture(db, paperAssetsDir)
   db.close()
   return { groupIds, sourcePublication: {
     paperId: asset.paper.paperId, versionName: published.versionName, publicationDigest: published.publicationDigest,

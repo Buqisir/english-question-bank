@@ -136,12 +136,31 @@ export function createPaperSurfaceAnalysisAvailability({ paperAssetsDir, warn = 
     return availabilityByGroupId
   }
 
+  function getForRepresentations(representations) {
+    const availabilityByGroupId = new Map()
+    for (const { sourceAsset: asset, baseDir } of representations) {
+      const paperId = asset?.paper?.paperId
+      if (!paperId) continue
+      for (const config of analysisConfigs) {
+        const analysisPath = path.join(baseDir, 'analyses', config.fileName)
+        if (!existsSync(analysisPath)) continue
+        try {
+          addAvailabilityForAnalysis({ availabilityByGroupId, asset, analysis: readJsonFile(analysisPath), config, paperId })
+        } catch (error) {
+          warn(`[paper-surface-analysis] ignored invalid paper asset analysis in ${baseDir}:`, error)
+        }
+      }
+    }
+    return availabilityByGroupId
+  }
+
   function invalidate() {
     availabilityByGroupIdCache = null
   }
 
   return {
     getByGroupId,
+    getForRepresentations,
     invalidate,
   }
 }

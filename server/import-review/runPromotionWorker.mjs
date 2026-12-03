@@ -529,10 +529,6 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
     },
     promoteScoped: (paperId, requestId, secretHash, actor) => start(paperId, 'scoped', { requestId }, actor, secretHash),
     reconcile,
-    canCleanup() {
-      try { return operations.unresolved().length === 0 && !operations.legacyPublishing() }
-      catch { return false }
-    },
     ready() {
       recoveryTimer ||= setInterval(() => { void reconcile().catch(() => {}) }, 5000)
       recoveryTimer.unref()

@@ -67,6 +67,10 @@ function sendDraftMutationError(response, context, error) {
 }
 
 function sendTransientDraftError(response, context, error) {
+  if (error?.code === 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE') {
+    context.sendJson(response, 503, { error: routeError(error), code: error.code })
+    return true
+  }
   // 试卷字体检查没过（paper-fonts.mjs）：固定中文；加载失败可重试，HTML 没声明字体则不可重试。
   const font = paperFontUnavailableResponse(error)
   if (font) {

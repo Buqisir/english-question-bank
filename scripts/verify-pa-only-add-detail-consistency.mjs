@@ -21,16 +21,17 @@
 // Boots the real server with disposable tracked V0 seed data and exercises the
 // API plus the real React App. Never opens a developer/production database.
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { once } from 'node:events'
 import { DatabaseSync } from 'node:sqlite'
+import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
-const paperAssetsDir = process.env.QUESTION_BANK_PAPER_ASSET_ROOT || path.join(rootDir, 'app/public/paper-assets')
+const sourceAssetsDir = process.env.QUESTION_BANK_PAPER_ASSET_ROOT || path.join(rootDir, 'test-fixtures/retired-paper-assets')
 
 let passed = 0
 let failed = 0
@@ -46,17 +47,28 @@ function assert(name, condition, details = '') {
 
 console.log('pa-only-add-detail-consistency verify: listing/add/detail alignment for paper-asset-only groups')
 
-if (!existsSync(paperAssetsDir)) {
-  console.log(`SKIP: no paper-assets directory at ${paperAssetsDir}`)
+if (!existsSync(sourceAssetsDir)) {
+  console.log(`SKIP: no paper-assets directory at ${sourceAssetsDir}`)
   process.exit(2)
 }
 
 const apiPort = Number(process.env.QUESTION_BANK_API_PORT || '9321')
 const userDataDb = mkdtempSync(path.join(tmpdir(), 'eqb-pa-only-verify-'))
 const dbPath = path.join(userDataDb, 'question-bank.sqlite')
+const paperAssetsDir = path.join(userDataDb, 'assets')
+const fixturePaper = 'paper-2020-bing'
+const input = path.join(sourceAssetsDir, fixturePaper, 'latest')
+const fixtureAsset = JSON.parse(readFileSync(path.join(input, 'paper-asset.json'), 'utf8'))
+const version = Number(fixtureAsset.paper.assetVersion) || 1
+const versionDir = path.join(paperAssetsDir, fixturePaper, 'versions', `v${version}`)
+mkdirSync(path.dirname(versionDir), { recursive: true })
+cpSync(input, versionDir, { recursive: true })
 const seedDb = new DatabaseSync(dbPath)
 seedDb.exec(readFileSync(path.join(rootDir, 'data/sql/schema.sql'), 'utf8'))
 seedDb.exec(readFileSync(path.join(rootDir, 'data/sql/seed-v0.sql'), 'utf8'))
+seedDb.prepare(`INSERT INTO paper_asset_versions (id, paper_id, asset_version, version_name, version_dir)
+  VALUES (?, ?, ?, ?, ?)`).run('asset-only-fixture', fixturePaper, version, `v${version}`, versionDir)
+migrateGroupOwnershipFixture(seedDb, paperAssetsDir)
 seedDb.close()
 
 function startServer() {
@@ -68,6 +80,10 @@ function startServer() {
       QUESTION_BANK_DB: dbPath,
       QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir,
       USER_DATA_DB: path.join(userDataDb, 'user-data.sqlite'),
+      QUESTION_BANK_IMPORT_OPS_ROOT: path.join(userDataDb, 'import-ops'),
+      QUESTION_BANK_IMPORT_OPS_DB: path.join(userDataDb, 'review.sqlite'),
+      QUESTION_BANK_BLOB_ROOT: path.join(userDataDb, 'blobs'),
+      QUESTION_BANK_USER_SPACE_ROOT: path.join(userDataDb, 'user-space'),
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
@@ -222,7 +238,7 @@ try {
       await openDetail(card.id)
       await page.locator('.peek-actions-menu button').click()
       await page.getByRole('menuitem', { name: '编辑', exact: true }).click()
-      await page.getByRole('dialog', { name: '录题' }).waitFor()
+      await page.getByRole('dialog', { name: '编辑题组', exact: true }).waitFor()
       assert(`React App: DB ${card.id} opens edit dialog (draft=${card.draftPaperButtonState})`, true)
       await page.getByRole('button', { name: '关闭录题面板' }).click()
       await page.locator('.peek-actions-menu button').click()

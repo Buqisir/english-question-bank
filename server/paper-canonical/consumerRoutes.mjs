@@ -12,13 +12,13 @@ export function createPaperCanonicalConsumerRoutes() {
           return
         }
         try {
-          const consumption = context.loadCanonicalConsumption({
-            paperId,
-            consumerId: 'screen',
-          })
+          const input = { paperId, consumerId: 'screen' }
+          const consumption = context.withReadablePaperGroupWorkset
+            ? context.withReadablePaperGroupWorkset(input, ({ consumption: result }) => result)
+            : context.loadCanonicalConsumption(input)
           context.sendJson(response, 200, consumption)
         } catch (error) {
-          context.sendJson(response, error.code === 'PUBLICATION_NOT_FOUND' ? 404 : 409, {
+          context.sendJson(response, error.status === 503 ? 503 : error.code === 'PUBLICATION_NOT_FOUND' ? 404 : 409, {
             error: error instanceof Error ? error.message : String(error),
             code: error?.code || 'CANONICAL_CONSUMPTION_REJECTED',
             diagnostics: error?.diagnostics || [],

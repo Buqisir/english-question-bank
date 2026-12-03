@@ -71,6 +71,7 @@ const registry = {
   'scripts/verify-paper-canonical-import-admission.mjs',
   'scripts/verify-paper-canonical-registered-confirmation-admission.mjs',
   'scripts/verify-paper-canonical-import-recovery.mjs',
+  'scripts/verify-paper-group-ownership.mjs',
   'scripts/verify-import-pagination-qa.mjs',
   'scripts/verify-student-product-pdf.mjs',
   'scripts/verify-paper-font-assets.mjs',
@@ -289,10 +290,12 @@ const paperDataScripts = [
   'scripts/verify-paper-canonical-import-admission.mjs',
   'scripts/verify-paper-canonical-registered-confirmation-admission.mjs',
   'scripts/verify-paper-canonical-import-recovery.mjs',
+  'scripts/verify-paper-group-ownership.mjs',
   'scripts/verify-import-pagination-qa.mjs',
   'scripts/verify-paper-canonical-import-pilot-fixes.mjs',
 ]
 const securityScripts = [
+  'scripts/verify-paper-group-ownership.mjs',
   'scripts/verify-agent-api.mjs',
   ...storageScripts,
   'scripts/verify-ai-server-key-fallback.mjs',
@@ -390,6 +393,7 @@ const importPaperScripts = uniqueRegistered([
   'scripts/verify-paper-canonical-registered-confirmation-admission.mjs',
   'scripts/verify-paper-canonical-publication.mjs',
   'scripts/verify-paper-canonical-import-recovery.mjs',
+  'scripts/verify-paper-group-ownership.mjs',
   'scripts/verify-paper-canonical-listening-first-section-playback-slot-gating.mjs',
   'scripts/verify-universal-nck1-publish.mjs',
   'scripts/verify-import-review-source-pairing.mjs',

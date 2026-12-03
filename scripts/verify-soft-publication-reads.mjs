@@ -16,6 +16,8 @@ import { readCurrentListeningMaterialProjection } from '../server/search/listeni
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
 import { createSinglePaperPromotionService } from '../server/import-review/singlePaperPromotion.mjs'
 import { createBlobStore } from '../server/paper-import/blobStore.mjs'
+import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
+import { beginOwnershipWrite, invalidateGroupOwnership, refreshPublishedOwnership } from '../server/paper-canonical/groupOwnership.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { finalizeReviewFixture, freezeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 
@@ -28,6 +30,8 @@ const bankPath = path.join(directory, 'bank.sqlite')
 const usersPath = path.join(directory, 'users.sqlite')
 const space = path.join(directory, 'space')
 const demotionMarker = path.join(directory, 'demote-during-render')
+const metricMarker = path.join(directory, 'measure-request')
+const metricFile = path.join(directory, 'request-sql.jsonl')
 const db = new DatabaseSync(bankPath)
 const users = new DatabaseSync(usersPath)
 const paperId = 'paper-visibility-probe'
@@ -61,7 +65,13 @@ try {
   const latest = path.join(staffRoot, 'latest')
   assert.equal(existsSync(latest), false)
   assert.equal(existsSync(publishedAssetPaths(assets, paperId).assetPath), false)
-  const setVisibility = db.prepare('UPDATE canonical_paper_publications SET visibility = ? WHERE paper_id = ?')
+  function reconcileOwnership() {
+    assert.equal(rebuildGroupOwnershipFixture(db, assets).ready, true)
+  }
+  function setVisibility(value) {
+    db.prepare('UPDATE canonical_paper_publications SET visibility = ? WHERE paper_id = ?').run(value, paperId)
+    reconcileOwnership()
+  }
   const publicationRef = id => ({ ...db.prepare(`SELECT paper_id AS paperId, version_name AS versionName,
     publication_digest AS publicationDigest FROM canonical_paper_publications WHERE paper_id = ? AND is_current = 1`).get(id) })
   const source = publicationRef(paperId)
@@ -87,6 +97,49 @@ try {
   await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve))
   const port = reservation.address().port
   await new Promise(resolve => reservation.close(resolve))
+  const sqliteProbe = String.raw`
+    export * from 'node:sqlite'
+    import { DatabaseSync as RealDatabase } from 'node:sqlite'
+    import { appendFileSync, existsSync } from 'node:fs'
+    const bank = ${JSON.stringify(bankPath)}
+    const users = ${JSON.stringify(usersPath)}
+    const marker = ${JSON.stringify(metricMarker)}
+    const log = ${JSON.stringify(metricFile)}
+    globalThis.fixtureOpenBanks = new Set()
+    function record(database, action) {
+      if (database && existsSync(marker)) appendFileSync(log, JSON.stringify({ database, action }) + '\n')
+    }
+    export class DatabaseSync extends RealDatabase {
+      constructor(...args) {
+        super(...args)
+        const [file] = args
+        this.database = file === bank ? 'bank' : file === users ? 'user' : null
+        if (this.database === 'bank') globalThis.fixtureOpenBanks.add(this)
+        record(this.database, 'open')
+      }
+      close() {
+        super.close()
+        globalThis.fixtureOpenBanks.delete(this)
+        record(this.database, 'close')
+      }
+      exec(sql) {
+        record(this.database, 'exec')
+        return super.exec(sql)
+      }
+      prepare(sql) {
+        const statement = super.prepare(sql)
+        const database = this.database
+        return new Proxy(statement, { get(target, property) {
+          const value = Reflect.get(target, property, target)
+          if (typeof value !== 'function') return value
+          return (...args) => {
+            if (['all', 'get', 'run', 'iterate'].includes(property)) record(database, property)
+            return value.apply(target, args)
+          }
+        } })
+      }
+    }
+  `
   // Arm one demotion at the PDF step of a real Chromium render.
   const preload = `
     import assert from 'node:assert/strict'
@@ -96,6 +149,7 @@ try {
     const marker = ${JSON.stringify(demotionMarker)}
     globalThis.demoteFixtureOwner = () => {
       if (!existsSync(marker)) return
+      assert.equal(globalThis.fixtureOpenBanks.size, 0, 'no bank connection survives into the PDF wait')
       const db = new DatabaseSync(${JSON.stringify(usersPath)})
       try {
         assert.equal(db.prepare("UPDATE users SET role = 'member' WHERE id = ? AND role = 'owner'")
@@ -103,7 +157,14 @@ try {
         unlinkSync(marker)
       } finally { db.close() }
     }
-    registerHooks({ load(url, context, next) {
+    registerHooks({
+      resolve(specifier, context, next) {
+        if (specifier === 'node:sqlite' && context.parentURL?.startsWith(${JSON.stringify(new URL('../server/', import.meta.url).href)})) {
+          return { url: ${JSON.stringify(`data:text/javascript,${encodeURIComponent(sqliteProbe)}`)}, shortCircuit: true }
+        }
+        return next(specifier, context)
+      },
+      load(url, context, next) {
       const loaded = next(url, context)
       if (url !== ${JSON.stringify(new URL('../server/draft-paper/paginationRenderer.mjs', import.meta.url).href)}) return loaded
       const source = String(loaded.source)
@@ -141,13 +202,37 @@ try {
     }
     return text
   }
+  async function measure(label, action) {
+    writeFileSync(metricFile, '')
+    writeFileSync(metricMarker, label)
+    try {
+      const result = await action()
+      const events = readFileSync(metricFile, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line))
+      const totals = Object.fromEntries(['bank', 'user'].map(database => {
+        const selected = events.filter(event => event.database === database)
+        return [database, { opened: selected.filter(event => event.action === 'open').length,
+          closed: selected.filter(event => event.action === 'close').length,
+          exec: selected.filter(event => event.action === 'exec').length,
+          statements: selected.filter(event => !['open', 'close', 'exec'].includes(event.action)).length }]
+      }))
+      assert.equal(totals.bank.opened, 1, label)
+      assert.equal(totals.bank.closed, 1, label)
+      assert.equal(totals.user.opened, totals.user.closed, label)
+      console.log(JSON.stringify({ ownershipRequest: label, ...totals }))
+      return result
+    } finally {
+      rmSync(metricMarker, { force: true })
+    }
+  }
   async function verify(headers, visible) {
     const status = visible ? 200 : 404
     const list = JSON.parse(await check(headers, '/api/question-groups', 200)).questionGroups
     assert.equal(list.find(group => group.id === groupId)?.canonicalPaperId, visible ? paperId : undefined)
     assert.ok(list.some(group => group.id === publicPaper.groupIds[0]))
     await check(headers, `/api/question-groups/${groupId}`, status)
-    await check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, status)
+    if (visible && headers === owner) {
+      await measure('whole canonical screen', () => check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, status))
+    } else await check(headers, `/api/paper-canonical/consumption?paperId=${paperId}`, status)
     await check(headers, `/api/papers/${paperId}/listening-materials`, status)
     const trace = JSON.parse(await check(headers, '/api/ai/verify-trace?traceId=probe', status))
     if (visible) assert.deepEqual(trace.events, events)
@@ -173,7 +258,8 @@ try {
     })
     await check(headers, `/paper-assets/${paperId}/versions/v1/listening/playback.mp3`, status, { method: 'HEAD' })
     await check(headers, `/paper-assets/${paperId}/versions/v1/listening/playback.mp3`, visible ? 206 : 404, { range: 'bytes=1-4' })
-    const add = await check(headers, '/api/draft-papers/current/items', visible ? 201 : 404, { body: { groupId } })
+    const addItem = () => check(headers, '/api/draft-papers/current/items', visible ? 201 : 404, { body: { groupId } })
+    const add = visible && headers === owner ? await measure('first group into draft', addItem) : await addItem()
     if (visible) return JSON.parse(add).draftPaper.id
   }
   const legacyId = 'paper-legacy-probe'
@@ -186,10 +272,12 @@ try {
   }))
   // Files exist while the publisher's rows are still invisible to a second connection.
   db.exec('BEGIN IMMEDIATE')
+  const beforeLegacyPublish = beginOwnershipWrite(db)
   db.prepare(`INSERT INTO paper_asset_versions (id,paper_id,asset_version,version_name,version_dir,status)
     VALUES ('legacy-row',?,1,'v1',?,'published')`).run(legacyId, versionDir)
   await check(member, '/api/question-groups/pending-probe', 404)
   await check(member, `/paper-assets/${legacyId}/latest/paper-asset.json`, 404)
+  refreshPublishedOwnership(db, assets, legacyId, beforeLegacyPublish)
   db.exec('COMMIT')
   const committedGroup = JSON.parse(await check(member, '/api/question-groups/pending-probe', 200))
   assert.equal(committedGroup.questionGroup.paperId, legacyId)
@@ -210,6 +298,7 @@ try {
   for (const privateValue of [sample.text, examplePaper, sample.source.paperTitle, sample.source.groupId]) assert.ok(!filtered.includes(privateValue))
   db.prepare('DELETE FROM canonical_paper_publications WHERE paper_id = ?').run(examplePaper)
   assert.ok(examples(await check(member, word, 200)).some(item => item.exampleId === sample.exampleId))
+  reconcileOwnership()
 
   const queries = []
   const reader = createPublicationReader({ prepare(sql) { queries.push(sql); return db.prepare(sql) } }, null)
@@ -222,7 +311,21 @@ try {
     const plan = db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args).map(row => row.detail)
     assert.ok(plan.every(step => !step.startsWith('SCAN ')), plan.join(', '))
   }
+  invalidateGroupOwnership(db)
+  const hiddenWholePaper = `/api/paper-canonical/consumption?paperId=${paperId}`
+  const draftItem = '/api/draft-papers/current/items'
+  await check(member, hiddenWholePaper, 404)
+  await check(member, `/api/question-groups/${groupId}`, 404)
+  await check(member, draftItem, 404, { body: { groupId } })
+  await check({}, draftItem, 401, { body: { groupId } })
+  const unavailable = JSON.parse(await check(owner, draftItem, 503, { body: { groupId } }))
+  assert.deepEqual(unavailable, { error: 'Paper group ownership is unavailable', code: 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE' })
+  const ownerWholePaper = JSON.parse(await check(owner, hiddenWholePaper, 503))
+  assert.equal(ownerWholePaper.code, unavailable.code)
+  assert.equal(users.prepare('SELECT count(*) AS n FROM draft_papers').get().n, 0, 'failed ownership admission did not write a draft')
+  reconcileOwnership()
   const draft = await verify(owner, true)
+  assert.equal(users.prepare('SELECT count(*) AS n FROM draft_paper_items WHERE draft_paper_id = ?').get(draft).n, 1)
   await verify(member, false)
   assert.ok(!(await check(bearer, '/api/agent/v1/papers', 200)).includes(paperId))
   await check(bearer, `/api/agent/v1/papers/${paperId}`, 404)
@@ -237,6 +340,10 @@ try {
   const save = (headers = owner, status = 201) => check(headers, '/api/my-space/artifacts', status, {
     body: { draftPaperId: draft, product: 'student', folderId: folder.id },
   }).then(JSON.parse)
+  invalidateGroupOwnership(db)
+  assert.deepEqual(await save(owner, 503), unavailable)
+  assert.equal(users.prepare('SELECT count(*) AS n FROM my_space_artifacts').get().n, 0)
+  reconcileOwnership()
   const first = await save()
   assert.equal(first.reusedRecentPdf, false)
   await check(owner, preview, 200)
@@ -316,6 +423,7 @@ try {
   db.prepare(`INSERT INTO canonical_paper_publications
     (paper_id, version_name, source_asset_version, publication_digest, is_current, visibility)
     VALUES (?, 'v99', 99, 'newer-public-version', 1, 'public')`).run(paperId)
+  reconcileOwnership()
   await verifySavedPdf(true)
   users.prepare("UPDATE users SET role = 'member' WHERE id = ?").run(savedRow.user_id)
   await verifySavedPdf(false)
@@ -329,8 +437,9 @@ try {
   db.prepare("UPDATE canonical_paper_publications SET publication_digest = 'mismatch' WHERE paper_id = ?").run(paperId)
   await verifySavedPdf(false)
   db.prepare('UPDATE canonical_paper_publications SET publication_digest = ? WHERE paper_id = ?').run(source.publicationDigest, paperId)
+  reconcileOwnership()
   await check(owner, '/api/draft-papers/current/items', 201, { body: { groupId } })
-  setVisibility.run('withdrawn', paperId)
+  setVisibility('withdrawn')
   await verifySavedPdf(false)
   for (const actor of [member, owner]) await verify(actor, false)
   for (const route of ['pagination', 'pagination?product=student', 'print-html?product=student']) {
@@ -342,7 +451,7 @@ try {
   cpSync(path.join(staffRoot, 'versions/v1'), latest, { recursive: true })
   writeFileSync(path.join(latest, 'canonical-paper-publication-ref-v1.json'),
     JSON.stringify({ ...source, sourceAssetVersion: 1 }))
-  setVisibility.run('public', paperId)
+  setVisibility('public')
   await verifySavedPdf(true, false)
   await verify(member, true)
   await check(bearer, `/api/agent/v1/papers/${paperId}`, 200)
@@ -379,7 +488,7 @@ try {
   })
   assert.equal(db.prepare('SELECT visibility FROM canonical_paper_publications WHERE paper_id=?').get(paperId).visibility, 'staff')
 
-  const shipped = new DatabaseSync(path.join(root, 'data/question-bank.sqlite'), { readOnly: true })
+  const shipped = new DatabaseSync(process.env.EQB_READ_GATE_SHIPPED_BANK || path.join(root, 'data/question-bank.sqlite'), { readOnly: true })
   try {
     for (const id of ['paper-960d0f8d', 'paper-mock-gd-2026-m1', 'paper-mock-sz-2026-m1']) {
       const latest = path.join(assets, id, 'latest')
@@ -390,6 +499,7 @@ try {
       const pub = shipped.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(id)
       if (pub) db.prepare('INSERT INTO canonical_paper_publications(paper_id,version_name,source_asset_version,publication_digest,is_current) VALUES(?,?,?,?,1)')
         .run(id, pub.version_name, pub.source_asset_version, pub.publication_digest)
+      reconcileOwnership()
       const route = `/paper-assets/${id}/latest/paper-asset.json`
       const current = JSON.parse(await check(member, route, 200))
       assert.equal(current.paper.paperId, id)
@@ -413,12 +523,14 @@ try {
       await check(member, `/paper-assets/${id}/latest/raw/absent.docx`, 404)
       current.content.groups[group].title = 'Latest editorial correction'
       const corrected = JSON.stringify(current)
+      invalidateGroupOwnership(db)
       writeFileSync(path.join(latest, 'paper-asset.json'), corrected)
       const { filePath } = persistWritingAnalysisGroup({ paperAssetsDir: assets }, { paperId: id, groupId: group },
         { taskType: 'application', modelAnswer: 'Latest backfill' })
       const analysis = `analyses/writing-analysis-v1.json`
       assert.equal(filePath, path.join(latest, analysis))
       assert.equal(await check(member, `/paper-assets/${id}/latest/${analysis}`, 200), readFileSync(filePath, 'utf8'))
+      reconcileOwnership()
       assert.equal(await check(member, route, 200, { cacheControl: 'private, no-cache' }), corrected)
       assert.equal(JSON.parse(await check(member, `/api/question-groups/${group}`, 200)).questionGroup.passage.title, current.content.groups[group].title)
       assert.equal(await check(member, `/paper-assets/${id}/versions/${asset.version_name}/paper-asset.json`, 200,
@@ -436,10 +548,13 @@ try {
   const lease = acquireReviewCompatibilityLeader()
   assert.ok(lease)
   try {
+    db.exec('DROP TRIGGER paper_group_ownership_canonical_paper_publications_update')
     db.exec('ALTER TABLE canonical_paper_publications DROP COLUMN visibility')
     assert.ok(createPublicationReader(db, null).resolveReadablePublication(publicPaper.paperId))
     await startApi()
     assert.equal(db.prepare('SELECT visibility FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(publicPaper.paperId).visibility, 'public')
+    // Complete the explicit ownership migration for the old-column fixture.
+    migrateGroupOwnershipFixture(db, assets)
     await check(member, `/api/paper-canonical/consumption?paperId=${publicPaper.paperId}`, 200)
   } finally { lease.release() }
   console.log('PASS migration under compatibility lock, legacy and pending assets, point query plans and dictionary examples')

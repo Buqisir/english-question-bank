@@ -227,6 +227,9 @@ export function createMySpaceRoutes() {
           db.close()
         }
       } catch (error) {
+        if (error?.code === 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE') {
+          return context.sendJson(response, 503, { error: routeError(error), code: error.code })
+        }
         const font = paperFontUnavailableResponse(error)
         if (font) return context.sendJson(response, font.status, font.body)
         const message = routeError(error)
