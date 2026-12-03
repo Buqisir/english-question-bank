@@ -789,7 +789,7 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
     desktop.on('request', countDelete)
     const delayedDelete = await holdRequest(desktop, `**${entryPath}`, { dropResponse: !acknowledged })
     const verification = await holdExchange(desktop, detailRequest, { dropResponse: loseRead })
-    const refreshingPeer = listPeer.waitForResponse(readList)
+    let refreshingPeer = acknowledged || stayOnSheet ? listPeer.waitForResponse(readList) : undefined
     const removal = desktop.getByRole('alertdialog')
     await target.click()
     await removal.getByRole('button', { name: '删除词条', exact: true }).click()
@@ -812,6 +812,11 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
       assert.equal(await entryCount(naturalList), 0)
       await removal.waitFor({ state: 'hidden' })
       await listing(desktop).waitFor({ state: 'hidden' })
+      if (!acknowledged) {
+        assert.equal(await listing(listPeer).getByText('1 个生词', { exact: true }).isVisible(), true)
+        assert.deepEqual(await peerMessages(), [])
+        refreshingPeer = listPeer.waitForResponse(readList)
+      }
       activeFocus = await desktop.evaluateHandle(() => document.activeElement)
     }
     const detailDelivered = loseRead
