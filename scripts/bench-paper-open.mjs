@@ -22,6 +22,7 @@
 //     [--list] [--cross-paper A,B] [--redeploy-dist DIR] [--legacy-dist OLD_DIR --legacy-font-manifest OLD_JSON] [--store DIR] [--assert-targets] [--verify-glyphs]
 //     [--verify-accounting] [--census-motion normal] [--expect-app-revision VALUE]
 //     [--screenshot DIR] [--json OUT.json]      (--profiles skip runs no timed pages)
+import assert from 'node:assert/strict'
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -1018,6 +1019,37 @@ async function verifyExtensionlessFontReceipt(page, front, events, order) {
   log('real extensionless CDP Font receipt and controlled phase', { accessId: request.accessId, status: request.wireStatus, type: request.type })
 }
 
+async function verifyCrossFontProbeRecheck(page, asset) {
+  const token = await page.evaluate(() => window.__bench.visibleToken)
+  const unexpectedFont = { isCustomFont: false, postScriptName: 'fixture-system-font', glyphCount: 1 }
+  for (const { mode, reads, reason, providerCheck } of [
+    { mode: 'first-empty', reads: 2, providerCheck: 'empty-recheck' },
+    { mode: 'still-empty', reads: 2, reason: 'font probe returned no glyphs after one recheck', providerCheck: 'empty-recheck' },
+    { mode: 'wrong-provider', reads: 1, reason: 'font probe used an unexpected provider', providerCheck: 'initial' },
+    { mode: 'replace-original-node', reads: 1, reason: 'signed font witness node or text changed', providerCheck: 'empty-recheck' },
+  ]) {
+    let calls = 0
+    const result = await confirmCrossFontWitness(page, token, asset, async read => {
+      calls++
+      if (mode === 'wrong-provider') return [...await read(), unexpectedFont]
+      if (mode === 'replace-original-node') {
+        await page.locator('[data-cross-font-fixture]').evaluate(element => {
+          const original = element.firstChild
+          original.replaceWith(document.createTextNode(original.data))
+        })
+      }
+      // Return a controlled empty CDP result. The recovery reads real CDP glyphs.
+      return mode === 'first-empty' && calls === 2 ? read() : []
+    })
+    assert.equal(calls, reads, mode)
+    assert.equal(result.reason, reason, mode)
+    assert.equal(result.providerCheck, providerCheck, mode)
+    assert.equal(result.witness?.provider, reason ? undefined : asset.provider, mode)
+    assert.equal(await page.locator('[data-cross-font-witness]').count(), 0, mode)
+    log('controlled cross-paper probe result', { mode, calls, result })
+  }
+}
+
 async function verifyCrossPaperFontReceipts(browser, front, contextOptions, storageState, source, target) {
   let fixture
   const layouts = {
@@ -1215,6 +1247,9 @@ async function verifyCrossPaperFontReceipts(browser, front, contextOptions, stor
         business: row.listBusinessRequests, businessOneControl: evaluateTargets([oneBusiness]), exactFonts: row.crossFontRequests,
         violations: row.crossFontViolations, exceptions: row.crossFontExceptions, unresolved: row.crossFontUnresolved,
         capture: row.crossFontEvidenceCost, statuses: statuses.map(row => row.status) }))
+      if (mode === 'present' && !mutation) {
+        await verifyCrossFontProbeRecheck(page, crossFontCandidates().assets.find(asset => asset.path === fixture.path))
+      }
     } finally { await context.close() }
   }
 }
@@ -1630,40 +1665,77 @@ export function captureCrossFontWitnesses(shell, { assets, termes, source }, sta
   return { paths: [...witnesses.keys()], candidates: candidates.length }
 }
 
-async function confirmCrossFontWitness(page, token, asset) {
-  const witness = await page.evaluate(({ token, assetPath }) => {
-    if (window.__bench?.visibleToken !== token) return false
+async function confirmCrossFontWitness(page, token, asset, readProbeFonts = read => read()) {
+  const checkWitness = async retry => page.evaluate(async ({ token, assetPath, retry }) => {
+    if (retry) {
+      const nextFrame = await new Promise(resolve => {
+        const frame = requestAnimationFrame(() => {
+          clearTimeout(timer)
+          resolve(true)
+        })
+        const timer = setTimeout(() => {
+          cancelAnimationFrame(frame)
+          resolve(false)
+        }, 100)
+      })
+      if (!nextFrame) return { reason: 'font probe frame timed out' }
+    }
+    if (window.__bench?.visibleToken !== token) return { documentChanged: true }
     const witness = window.__benchCrossFontWitnesses?.get(assetPath)
     if (!witness?.node.isConnected || witness.node.parentElement !== witness.element
-        || witness.node.data.slice(witness.index, witness.index + witness.char.length) !== witness.char) return null
-    const element = witness.node.parentElement
-    const style = getComputedStyle(element)
-    if (witness.css.some(([key, value]) => style.getPropertyValue(key) !== value)) return null
-    const probe = document.createElement('div')
-    probe.dataset.crossFontWitness = ''
-    probe.style.cssText = 'position:fixed;left:-10000px;top:0;width:max-content;pointer-events:none'
-    for (const [key, value] of witness.css) probe.style.setProperty(key, value)
-    probe.lang = witness.lang
-    probe.textContent = witness.char
-    document.body.append(probe)
-    return { codepoint: witness.char.codePointAt(0), weight: witness.weight, italic: witness.italic, rects: witness.rects }
-  }, { token, assetPath: asset.path })
-  if (witness === false) throw new TargetDocumentChangedError('Target document changed while checking the signed font witness')
-  if (!witness) return null
-  const cdp = await page.context().newCDPSession(page)
+        || witness.node.data.slice(witness.index, witness.index + witness.char.length) !== witness.char) {
+      return { reason: 'signed font witness node or text changed' }
+    }
+    const style = getComputedStyle(witness.element)
+    if (witness.css.some(([key, value]) => style.getPropertyValue(key) !== value)) {
+      return { reason: 'signed font witness computed style changed' }
+    }
+    if (!retry) {
+      const probe = document.createElement('div')
+      probe.dataset.crossFontWitness = ''
+      probe.style.cssText = 'position:fixed;left:-10000px;top:0;width:max-content;pointer-events:none'
+      for (const [key, value] of witness.css) probe.style.setProperty(key, value)
+      probe.lang = witness.lang
+      probe.textContent = witness.char
+      document.body.append(probe)
+      witness.probe = probe
+    }
+    if (!witness.probe?.isConnected || witness.probe.textContent !== witness.char) {
+      return { reason: 'font probe node or text changed' }
+    }
+    // Materialize the offscreen probe's layout before asking CDP for its used glyphs.
+    witness.probe.getBoundingClientRect()
+    return { witness: { codepoint: witness.char.codePointAt(0), weight: witness.weight, italic: witness.italic, rects: witness.rects } }
+  }, { token, assetPath: asset.path, retry })
+
+  let cdp
   try {
-    await cdp.send('DOM.enable')
-    await cdp.send('CSS.enable')
-    const { root } = await cdp.send('DOM.getDocument')
-    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-cross-font-witness]' })
-    if (!nodeId) return null
-    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
-    const active = fonts.filter(font => font.glyphCount > 0)
-    return active.length && active.every(font => font.isCustomFont && font.postScriptName === asset.provider)
-      ? { ...witness, provider: asset.provider, sha256: asset.sha256 } : null
+    for (const providerCheck of ['initial', 'empty-recheck']) {
+      const prepared = await checkWitness(providerCheck === 'empty-recheck')
+      if (prepared.documentChanged) throw new TargetDocumentChangedError('Target document changed while checking the signed font witness')
+      if (prepared.reason) return { reason: prepared.reason, providerCheck }
+      if (!cdp) {
+        cdp = await page.context().newCDPSession(page)
+        await cdp.send('DOM.enable')
+        await cdp.send('CSS.enable')
+      }
+      const { root } = await cdp.send('DOM.getDocument')
+      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-cross-font-witness]' })
+      if (!nodeId) return { reason: 'font probe missing from CDP', providerCheck }
+      const fonts = await readProbeFonts(async () => (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts)
+      const active = fonts.filter(font => font.glyphCount > 0)
+      if (active.length) {
+        if (active.every(font => font.isCustomFont && font.postScriptName === asset.provider)) {
+          return { witness: { ...prepared.witness, provider: asset.provider, sha256: asset.sha256 }, providerCheck }
+        }
+        return { reason: 'font probe used an unexpected provider', providerCheck, fonts: active }
+      }
+    }
+    return { reason: 'font probe returned no glyphs after one recheck', providerCheck: 'empty-recheck' }
   } finally {
-    await cdp.detach()
-    await page.locator('[data-cross-font-witness]').evaluateAll(elements => elements.forEach(element => element.remove()))
+    try { await cdp?.detach() } finally {
+      await page.locator('[data-cross-font-witness]').evaluateAll(elements => elements.forEach(element => element.remove()))
+    }
   }
 }
 
@@ -1692,14 +1764,16 @@ export async function settleCrossFonts(front, events, cursor, page, bench) {
       : eventIndex < cursor.eventStart || receipt.wireStatus !== 200 || receipt.status !== 200 ? 'no uniquely matched network 200'
       : previousAccess || previousEvent ? 'font already observed in this context'
       : !bench.crossFontWitnesses?.paths.includes(asset.path) ? 'no original-frame layout witness' : null
-    if (!reason) {
-      const witness = await confirmCrossFontWitness(page, cursor.token, asset)
-      if (witness) {
-        exceptions.push({ ...receipt, ...witness })
-        continue
-      }
+    if (reason) {
+      violations.push({ ...receipt, reason })
+      continue
     }
-    violations.push({ ...receipt, reason: reason ?? 'signed text does not currently prove its fallback provider' })
+    const { witness, ...check } = await confirmCrossFontWitness(page, cursor.token, asset)
+    if (witness) {
+      exceptions.push({ ...receipt, ...witness, ...check })
+    } else {
+      violations.push({ ...receipt, ...check })
+    }
   }
   return {
     crossFontRequests: split.listBusinessRequests,
