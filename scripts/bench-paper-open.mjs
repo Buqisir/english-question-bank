@@ -443,7 +443,11 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
       await expectHeldRequests(held, 2)
       const [clickAt, visibleAt] = await page.evaluate(() => {
         window.visibleAt = performance.timeOrigin + performance.now()
-        window.excluded = window.fetchBusiness('after-visible')
+        // Put the negative-control fetch on a later frame rather than rely
+        // on ordering two nearly equal timestamps from different clocks.
+        window.excluded = new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+          resolve(window.fetchBusiness('after-visible'))
+        })))
         return [window.clickAt, window.visibleAt]
       })
       if (!front.access.slice(cursor.accessStart).every(row => !row.url.includes('probe=same-url'))) {
@@ -469,6 +473,11 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
       }
       log('wire partition fixture', JSON.stringify({ clickAt, visibleAt, ...split }))
       await page.evaluate(() => Promise.all([window.prefetch, window.opened, window.excluded]))
+      const excluded = events.slice(cursor.eventStart).find(row => row.url.includes('probe=after-visible'))
+      if (!excluded || excluded.wall <= visibleAt
+          || !front.access.slice(cursor.accessStart).some(row => row.id === excluded.accessId)) {
+        throw new Error(`Expected a real proxy receipt for a fetch initiated after visible: ${JSON.stringify(excluded)}`)
+      }
     } finally {
       held.forEach(release => release())
       await page.unroute(sameUrl)
