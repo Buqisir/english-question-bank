@@ -522,7 +522,12 @@ async function verifyPhaseEvidence(browser, contextOptions, page, front, events,
     log(`same-URL ${mode} phases and same-click concurrent hops`, JSON.stringify(split))
   }
 
-  for (const probe of ['unwrapped', 'redirect']) {
+  const matrixRows = []
+  const matrixFailures = []
+  const matrix = createPaperScenarioLedger(['unwrapped', 'redirect', 'continued'].map(kind => ({
+    kind, paperId: 'accounting-fixture', run: 0,
+  })), matrixRows, matrixFailures)
+  for (const probe of ['unwrapped', 'redirect']) await matrix.run(probe, async () => {
     const cursor = await armAccounting(page, front, events, order, probe === 'redirect' ? 'hover' : 'click')
     const redirect = '**/api/paper-browse/open?probe=redirect-first'
     const held = []
@@ -558,11 +563,33 @@ async function verifyPhaseEvidence(browser, contextOptions, page, front, events,
         probe === 'redirect' ? /no page phase for hop .*\/1 .*redirect-final/ : /no page phase for hop .*unwrapped/)
       if (probe === 'redirect' && error.accounting?.prefetchRequests !== 1) throw error
       log(`real ${probe} lacking phase evidence rejected`, error.message)
+      return error.accounting
     } finally {
       held.forEach(release => release())
       if (probe === 'redirect') await page.unroute(redirect)
     }
+  })
+  await matrix.run('continued', async () => {
+    const cursor = await armAccounting(page, front, events, order)
+    await page.evaluate(() => {
+      document.querySelector('#open').onclick = () => {
+        window.evidence = window.fetchBusiness('continued', { cache: 'no-store' })
+      }
+    })
+    await page.locator('#open').evaluate(element => element.click())
+    await page.evaluate(async () => {
+      await window.evidence
+      window.__eqbPaperOpenOrder.markVisible()
+    })
+    return settleListAccess(front, events, cursor, page)
+  })
+  const statuses = matrix.close('unexecuted browser accounting case')
+  if (statuses.map(row => row.status).join(',') !== 'unresolved,unresolved,measured'
+      || matrixRows.at(-1)?.clickRequests !== 1 || matrixFailures.length !== 2) {
+    throw new Error(`Browser scenario matrix did not preserve later execution: ${JSON.stringify({ statuses, matrixRows })}`)
   }
+  log('real unresolved browser scenarios preserve next case', JSON.stringify(statuses))
+
 }
 
 async function verifyAccounting(browser, front, contextOptions, storageState, target) {
