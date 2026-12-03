@@ -387,7 +387,7 @@ try {
     },
   })
   for (const [index, laneShell] of laneShells.entries()) {
-    for (const [pack, counts] of [['all', [1, 5]], ['ui', [0, 0]], ['feature', [0, 0]], ['paper-data', [0, 0]], ['import-paper', [1, 2]]]) {
+    for (const [pack, counts] of [['all', [1, 6]], ['ui', [0, 0]], ['feature', [0, 1]], ['paper-data', [0, 0]], ['import-paper', [1, 2]]]) {
       const count = counts[index]
       const output = runLanePlan(pack, laneShell).toString()
       assert(readFileSync(path.join(runnerTemp, 'lane-output'), 'utf8').endsWith(`count=${count}\n`),
