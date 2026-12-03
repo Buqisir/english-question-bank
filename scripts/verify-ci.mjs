@@ -257,6 +257,8 @@ const registry = {
   'scripts/verify-add-to-draft-feel.mjs',
   'scripts/verify-draft-workbench-visual-unify.mjs',
   'scripts/verify-my-space-shelf.mjs',
+  'scripts/verify-c8-my-space-contracts.mjs',
+  'scripts/smoke-c8-my-space.mjs',
   'scripts/verify-shared-menu-scroll.mjs',
   'scripts/verify-draft-student-field.mjs',
   'scripts/verify-genre-truth.mjs',

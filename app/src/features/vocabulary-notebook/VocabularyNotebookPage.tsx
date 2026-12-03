@@ -111,7 +111,7 @@ function NotebookSheet({
   pendingRemovals: { current: Map<string, RemovalReceipt | null> }
   readDetail: (quiet?: boolean) => Promise<NotebookPaperDetail | undefined>
   onRemovalFailure: (message: string) => void
-  notifyChanged: () => void
+  notifyChanged: (refreshActiveView?: boolean) => void
 }) {
   const [removal, setRemoval] = useState<NotebookRemoval | null>(null)
   const [busy, setBusy] = useState(false)
@@ -173,7 +173,7 @@ function NotebookSheet({
             receipt = { entryId: entry.id, entryRemoved: true }
           }
           pending.set(key, receipt)
-          notifyChanged()
+          notifyChanged(!mounted.current)
         } catch (error) {
           if (error instanceof ApiError && error.status > 0 && error.status < 500 && error.status !== 404 && error.status !== 408) {
             pending.delete(key)
@@ -343,21 +343,34 @@ export function VocabularyNotebookPage({
   const [error, setError] = useState('')
   const userId = useCurrentUser()?.id ?? 'local'
   const readToken = useRef(0)
+  const detailVisit = useRef(0)
+  const acceptedDetail = useRef<{ visit: number; token: number; value: NotebookPaperDetail } | null>(null)
+  const reloadActiveView = useRef<(() => void) | null>(null)
   const channelRef = useRef<BroadcastChannel | null>(null)
   const pendingRemovals = useRef(new Map<string, RemovalReceipt | null>())
 
-  useLayoutEffect(() => () => { readToken.current += 1 }, [paperId])
+  useLayoutEffect(() => () => {
+    readToken.current += 1
+    detailVisit.current += 1
+    acceptedDetail.current = null
+  }, [paperId])
 
   const readDetail = useCallback((quiet = false): Promise<NotebookPaperDetail | undefined> => {
     if (!paperId) return Promise.resolve(undefined)
+    const visit = detailVisit.current
     const token = ++readToken.current
+    const newerDetail = () => {
+      const accepted = acceptedDetail.current
+      return accepted?.visit === visit && accepted.token >= token ? accepted.value : undefined
+    }
     return fetchNotebookPaper(paperId).then((next) => {
-      if (readToken.current !== token) return undefined
+      if (readToken.current !== token) return newerDetail()
+      acceptedDetail.current = { visit, token, value: next }
       setDetail(next)
       setError('')
       return next
     }, (reason) => {
-      if (readToken.current !== token) return undefined
+      if (readToken.current !== token) return newerDetail()
       if (quiet) throw reason
       setError(describeError('打开生词本', reason))
       return undefined
@@ -378,6 +391,7 @@ export function VocabularyNotebookPage({
         if (!cancelled && readToken.current === token) setError(describeError('打开生词本', reason))
       })
     }
+    reloadActiveView.current = reload
     reload()
     if (paperId) {
       loadPaperTitles(paperId).catch(() => null).then((nextTitles) => {
@@ -391,6 +405,7 @@ export function VocabularyNotebookPage({
     channel?.addEventListener('message', reload)
     return () => {
       cancelled = true
+      reloadActiveView.current = null
       channelRef.current = null
       channel?.close()
     }
@@ -430,7 +445,10 @@ export function VocabularyNotebookPage({
               <PaperFontGate>
                 <NotebookSheet key={paperId} detail={detail} titles={titles} userId={userId}
                   pendingRemovals={pendingRemovals} readDetail={readDetail}
-                  notifyChanged={() => notifyNotebookChanged(channelRef.current)} onRemovalFailure={setError} />
+                  notifyChanged={(refreshActiveView) => {
+                    if (refreshActiveView) reloadActiveView.current?.()
+                    notifyNotebookChanged(channelRef.current)
+                  }} onRemovalFailure={setError} />
               </PaperFontGate>
             ) : null}
           </SkeletonGate>

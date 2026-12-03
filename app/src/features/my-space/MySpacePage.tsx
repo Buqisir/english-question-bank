@@ -195,6 +195,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
   const [snapshot, setSnapshot] = useState(EMPTY_SNAPSHOT)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [loadState, setLoadState] = useState<LoadState>('loading')
+  const [readError, setReadError] = useState('')
   const [message, setMessage] = useState<PageMessage | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
@@ -234,7 +235,10 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
 
   // The same snapshot supplies all three views and the visible folder counts.
   const loadTokenRef = useRef(0)
+  const snapshotAvailable = useRef(false)
+  const pdfVisible = useRef(false)
   const replaceSnapshot = useCallback((next: MySpaceSnapshot) => {
+    snapshotAvailable.current = true
     setSnapshot(next)
     setSelectedFolderId((id) => id && id !== UNCLASSIFIED && !next.folders.some((folder) => folder.id === id) ? null : id)
   }, [])
@@ -244,18 +248,24 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
       if (loadTokenRef.current !== token) return
       replaceSnapshot(next)
       setLoadState('loaded')
+      setReadError('')
       return next
     }, (error) => {
       if (loadTokenRef.current !== token) return
       if (!reportError) throw error
-      setLoadState('error')
-      setMessage({ kind: 'error', text: describeError('加载个人空间', error) })
+      setLoadState(snapshotAvailable.current ? 'loaded' : 'error')
+      setReadError(describeError('加载个人空间', error))
+      return null
     })
   }, [replaceSnapshot])
 
-  useLayoutEffect(() => () => {
-    viewGeneration.current += 1
-    loadTokenRef.current += 1
+  useLayoutEffect(() => {
+    pdfVisible.current = !notebooksActive
+    return () => {
+      pdfVisible.current = false
+      viewGeneration.current += 1
+      loadTokenRef.current += 1
+    }
   }, [notebooksActive])
 
   useEffect(() => {
@@ -263,8 +273,9 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
   }, [readSnapshot, notebooksActive])
 
   function load() {
-    setLoadState('loading')
-    setMessage(null)
+    if (submitting.current) return
+    if (!snapshotAvailable.current) setLoadState('loading')
+    setReadError('')
     return readSnapshot()
   }
 
@@ -363,7 +374,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
   }
 
   async function runAction(
-    write: (commit: (apply: () => void) => void) => Promise<void>,
+    write: (commit: (apply: () => void, refresh?: boolean) => Promise<void>) => Promise<void>,
     confirmOutcome: (next: MySpaceSnapshot) => boolean,
     onConfirmed: () => void,
   ) {
@@ -374,11 +385,22 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
     const generation = viewGeneration.current
     const isCurrent = () => generation === viewGeneration.current
     const key = deletionKey(userId, action)
-    const commit = (apply: () => void) => {
+    const commit = async (apply: () => void, refresh = false) => {
       if (key) pendingDeletions.current.delete(key)
-      if (!isCurrent()) return
-      loadTokenRef.current += 1
-      apply()
+      const current = isCurrent()
+      if (current) {
+        loadTokenRef.current += 1
+        apply()
+      }
+      // A late receipt still changes the active shelf. Keep batched folder
+      // migrations under this submission lock until their full read settles.
+      if (refresh || !current) {
+        while (pdfVisible.current) {
+          // A section change may invalidate this read. If PDF is already
+          // visible again, keep the write locked through a current response.
+          if (await readSnapshot() !== undefined) break
+        }
+      }
     }
     const verify = async () => {
       if (!isCurrent()) return
@@ -462,7 +484,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
       const finish = () => finishAction('文件已改名。')
       void runAction(async (commit) => {
         const updated = await updateMySpaceArtifact(artifact.id, { fileName: editName })
-        commit(() => { storeArtifact(updated); finish() })
+        await commit(() => { storeArtifact(updated); finish() })
       }, (next) => next.artifacts.some((item) => item.id === artifact.id && item.fileName === `${title}.pdf`), finish)
     } else if (action.kind === 'move-file' && destination !== NEW_FOLDER) {
       const { artifact } = action
@@ -471,7 +493,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
       const finish = () => finishAction('文件已移动。', focus)
       void runAction(async (commit) => {
         const updated = await updateMySpaceArtifact(artifact.id, { folderId })
-        commit(() => { storeArtifact(updated); finish() })
+        await commit(() => { storeArtifact(updated); finish() })
       }, (next) => next.artifacts.some((item) => item.id === artifact.id && item.folderId === folderId), finish)
     } else if (action.kind === 'delete-file') {
       const { artifact } = action
@@ -479,7 +501,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
       const finish = () => finishAction('文件已删除。', focus)
       void runAction(async (commit) => {
         await deleteMySpaceArtifact(artifact.id)
-        commit(() => {
+        await commit(() => {
           setSnapshot((current) => ({ ...current, artifacts: current.artifacts.filter((item) => item.id !== artifact.id) }))
           finish()
         })
@@ -492,19 +514,13 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
       }
       void runAction(async (commit) => {
         await deleteMySpaceFolder(folder.id)
-        commit(() => {
+        await commit(() => {
           setSnapshot((current) => ({
             folders: current.folders.filter((item) => item.id !== folder.id),
             artifacts: current.artifacts.map((item) => item.folderId === folder.id ? { ...item, folderId: null } : item),
           }))
           finish()
-          const currentView = viewGeneration.current
-          void readSnapshot(false).catch(() => {
-            if (currentView === viewGeneration.current) {
-              setMessage({ kind: 'info', text: '文件夹已删除。请刷新页面以查看全部文件。' })
-            }
-          })
-        })
+        }, true)
       }, (next) => !next.folders.some((item) => item.id === folder.id), finish)
     } else {
       const name = editName.trim().replace(/\s+/g, ' ')
@@ -526,7 +542,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
       void runAction(async (commit) => {
         const saved = folderId ? await renameMySpaceFolder(folderId, name) : await createMySpaceFolder(name)
         resolvedFolder = saved
-        commit(() => { storeFolder(saved); finish() })
+        await commit(() => { storeFolder(saved); finish() })
       }, (next) => {
         resolvedFolder = next.folders.find((folder) => folder.name === name
           && (folderId ? folder.id === folderId : !folders.some((previous) => previous.id === folder.id)))
@@ -568,6 +584,13 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
         {/* 页面提示行换成共用 Notice（构件收尾，2026-11-15）：一行次要灰字加 16px 图标；出错读屏马上念（role=alert）。
             位置照原来（.my-space-message 的外边距）。 */}
         {!notebooksActive && message && loadState !== 'error' && <Notice kind={message.kind} className="my-space-message">{message.text}</Notice>}
+
+        {!notebooksActive && loadState === 'loaded' && readError && (
+          <Notice kind="error" className="my-space-message"
+            action={actionBusy ? undefined : { label: '重新读取文件', onClick: () => void load() }}>
+            {readError}
+          </Notice>
+        )}
 
         <div hidden={notebooksActive} className="my-space-workspace">
           <aside className="my-space-rail" aria-label="文件夹导航">
@@ -633,7 +656,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
             )}
             {!listWaiting && loadState === 'error' && (
               <div className="my-space-empty-state">
-                <Notice kind="error" className="my-space-error">{message?.text || '个人空间读取失败。'}</Notice>
+                <Notice kind="error" className="my-space-error">{readError || '个人空间读取失败。'}</Notice>
                 <Button className="my-space-empty-cta" tone="primary" size="lg" onClick={() => void load()}>重新加载</Button>
               </div>
             )}

@@ -176,10 +176,6 @@ assert('App can navigate from draft to My Space', app.includes('onOpenMySpace={o
 const gitignore = read('.gitignore')
 assert('user-space generated PDFs are gitignored', gitignore.includes('data/user-space/files/'))
 
-const changed = [
-  ...git(['diff', '--name-only', scopeBaseline()]).split('\n').filter(Boolean),
-  ...git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean),
-]
 const forbidden = [
   'app/src/shared-ui/papersurface/',
   'shared/papersurface/',
@@ -188,8 +184,17 @@ const forbidden = [
   'app/public/reports/',
   'server/print-renderer.mjs',
 ]
-for (const prefix of forbidden) {
-  assert(`forbidden scope untouched: ${prefix}`, !changed.some((file) => file.startsWith(prefix) || file === prefix))
+const scopeRequested = process.argv.includes('--scope-bub330') || process.env.BASELINE_REF !== undefined
+if (scopeRequested || process.env.GITHUB_ACTIONS !== 'true') {
+  const changed = [
+    ...git(['diff', '--name-only', scopeBaseline()]).split('\n').filter(Boolean),
+    ...git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean),
+  ]
+  for (const prefix of forbidden) {
+    assert(`forbidden scope untouched: ${prefix}`, !changed.some((file) => file.startsWith(prefix) || file === prefix))
+  }
+} else {
+  console.log(`SKIP BUB-330 fixed history scope (${forbidden.length} checks). Run with --scope-bub330 in the candidate worktree.`)
 }
 
 const modulePath = path.join(rootDir, 'server/my-space/mySpace.mjs')

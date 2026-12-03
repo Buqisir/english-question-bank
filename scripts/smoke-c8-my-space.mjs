@@ -102,7 +102,7 @@ async function awaitedSignal(signal, label) {
   }
 }
 
-async function holdResponse(page, pattern, override) {
+async function holdExchange(page, pattern, { beforeRequest = false, override } = {}) {
   const held = Promise.withResolvers()
   const proceed = Promise.withResolvers()
   const delivery = Promise.withResolvers()
@@ -111,9 +111,15 @@ async function holdResponse(page, pattern, override) {
     if (intercepted) return route.continue()
     intercepted = true
     try {
+      if (beforeRequest) {
+        held.resolve()
+        await proceed.promise
+      }
       const reply = override ?? { response: await route.fetch() }
-      held.resolve()
-      await proceed.promise
+      if (!beforeRequest) {
+        held.resolve()
+        await proceed.promise
+      }
       await route.fulfill(reply)
       delivery.resolve()
     } catch (error) {
@@ -131,6 +137,9 @@ async function holdResponse(page, pattern, override) {
     dispose: () => page.unroute(pattern, handler),
   }
 }
+
+const holdResponse = (page, pattern, override) => holdExchange(page, pattern, { override })
+const holdRequest = (page, pattern) => holdExchange(page, pattern, { beforeRequest: true })
 
 async function savePdf(page, origin, groupId, folderName) {
   const add = await page.request.post(`${origin}/api/draft-papers/current/items`, { data: { groupId } })
@@ -172,7 +181,7 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
   const fileRequest = `**/api/my-space/artifacts/${artifact.id}`
   const filePath = path.join(userSpaceRoot, `${artifact.id}.pdf`)
   const originalSha = sha256(readFileSync(filePath))
-  const renamed = `${prefix} 已改名`
+  let renamed = `${prefix} 已改名`
   const initialFolderName = `${prefix} 起始文件夹`
   const folderButton = (name) => page.getByRole('button', { name: new RegExp(`^${name}(?:\\s|$)`) })
   const spaceTabs = page.getByRole('navigation', { name: '个人空间分区' })
@@ -212,15 +221,67 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
   assert.equal(await row.getByRole('heading', { name: renamed }).count(), 1)
   console.log(`PASS ${prefix}: stale snapshot cannot replace rename, and conflicting controls are disabled`)
 
+  if (!touch) {
+    const topbar = page.locator('header.topbar')
+    const readShelf = (response) => response.url().endsWith('/api/my-space') && response.request().method() === 'GET'
+    const submitRename = async (title) => {
+      await openFileMenu()
+      await menu('改名').click()
+      await editor.fill(title)
+      await row.getByRole('button', { name: '保存', exact: true }).click()
+    }
+    const leaveShelf = () => topbar.getByRole('button', { name: '听力题本', exact: true }).click()
+    const returnToShelf = () => topbar.getByRole('button', { name: '个人空间', exact: true }).click()
+    const lateTitle = `${prefix} 切回后提交`
+    const lateWrite = await holdRequest(page, fileRequest)
+    await submitRename(lateTitle)
+    await awaitedSignal(lateWrite.held, 'rename before server submission')
+    await leaveShelf()
+    const [returned] = await Promise.all([page.waitForResponse(readShelf), returnToShelf()])
+    assert.equal((await returned.json()).artifacts.find((item) => item.id === artifact.id).title, renamed)
+    await row.getByRole('heading', { name: renamed }).waitFor()
+    assert.equal((await folderSnapshot(page, origin)).artifacts.find((item) => item.id === artifact.id).title, renamed)
+    lateWrite.release()
+    await awaitedSignal(lateWrite.delivered, 'rename committed after returning to shelf')
+    await row.getByRole('heading', { name: lateTitle }).waitFor()
+    await lateWrite.dispose()
+    console.log('PASS desktop: commit delayed until after PDF re-entry triggers a fresh shelf read')
+
+    await leaveShelf()
+    const failedRead = await holdResponse(page, '**/api/my-space', { status: 500, json: { error: '验证后台读取失败' } })
+    await returnToShelf()
+    await awaitedSignal(failedRead.held, 'failed background read response')
+    const goodWrite = await holdResponse(page, fileRequest)
+    await submitRename(renamed)
+    await awaitedSignal(goodWrite.held, 'committed rename response')
+    assert.equal((await folderSnapshot(page, origin)).artifacts.find((item) => item.id === artifact.id).title, renamed)
+    failedRead.release()
+    const refreshError = page.getByRole('alert').filter({ hasText: '加载个人空间没成功' })
+    await refreshError.waitFor()
+    await row.waitFor()
+    assert.equal(await editor.inputValue(), renamed)
+    goodWrite.release()
+    await row.getByRole('heading', { name: renamed }).waitFor()
+    await page.getByRole('status').filter({ hasText: '文件已改名。' }).waitFor()
+    assert.equal(await page.getByRole('alert').filter({ hasText: '文件已改名。' }).count(), 0)
+    await Promise.all([failedRead.dispose(), goodWrite.dispose()])
+    await page.getByRole('button', { name: '重新读取文件' }).click()
+    await refreshError.waitFor({ state: 'hidden' })
+    await row.getByRole('heading', { name: renamed }).waitFor()
+    console.log('PASS desktop: background read failure keeps old rows and separate error, successful PATCH renders normal status')
+  }
+
   await page.reload()
   await row.getByRole('heading', { name: renamed }).waitFor()
-  const [download] = await Promise.all([
-    page.waitForResponse((response) => response.url().endsWith(artifact.fileUrl)),
+  const [downloadResponse, savedDownload] = await Promise.all([
+    page.waitForResponse((response) => response.url().endsWith(artifact.fileUrl) && response.request().method() === 'GET'),
+    page.waitForEvent('download'),
     row.getByRole('button', { name: '下载', exact: true }).click(),
   ])
-  assert.ok(download.ok())
-  assert.equal(sha256(await download.body()), originalSha)
-  assert.equal((await download.allHeaders())['x-file-name'], encodeURIComponent(`${renamed}.pdf`))
+  assert.ok(downloadResponse.ok())
+  assert.equal((await downloadResponse.allHeaders())['x-file-name'], encodeURIComponent(`${renamed}.pdf`))
+  assert.equal(savedDownload.suggestedFilename(), `${renamed}.pdf`)
+  assert.equal(sha256(readFileSync(await savedDownload.path())), originalSha)
 
   await page.getByRole('button', { name: '新建文件夹', exact: true }).click()
   const newFolder = page.getByRole('dialog', { name: '新建文件夹' })
@@ -289,13 +350,28 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
       await peer.close()
     }
   }
+  const migrationRead = concurrent ? await holdResponse(page, '**/api/my-space') : null
   await removeFolder.getByRole('button', { name: '删除文件夹', exact: true }).click()
   await heading('未分类').waitFor()
   await row.waitFor()
   await page.locator('dialog[open]').waitFor({ state: 'hidden' })
   if (concurrent) {
     const otherRow = page.locator(`[data-artifact-id="${concurrent.added.id}"]`)
+    await awaitedSignal(migrationRead.held, 'full read after folder migration')
+    assert.equal(await trigger().isDisabled(), true)
+    assert.equal(await page.getByRole('button', { name: '新建文件夹', exact: true }).isDisabled(), true)
+    assert.equal(await otherRow.count(), 0)
+    migrationRead.release()
     await otherRow.waitFor()
+    await migrationRead.dispose()
+    await openFileMenu()
+    await menu('改名').click()
+    renamed = `${prefix} 迁移后改名`
+    await editor.fill(renamed)
+    await row.getByRole('button', { name: '保存', exact: true }).click()
+    await row.getByRole('heading', { name: renamed }).waitFor()
+    await otherRow.waitFor()
+    console.log('PASS desktop: post-migration full read is protected from another local write and retains the concurrently saved file')
     assert.equal(sha256(readFileSync(concurrent.diskPath)), concurrent.digest)
     const stored = (await folderSnapshot(page, origin)).artifacts.find((item) => item.id === concurrent.added.id)
     assert.equal(stored.folderId, null)
@@ -614,14 +690,53 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   oldDetail.release()
   await (await lateReply).finished()
   await oldDetail.dispose()
-  await confirm.getByText('已删除，暂时无法刷新列表。').waitFor()
-  assert.equal(await desktop.getByText('这一卷还没有生词。').isVisible(), true)
-  await confirm.getByRole('button', { name: '取消', exact: true }).click()
   await confirm.waitFor({ state: 'hidden' })
+  assert.equal(await desktop.getByText('这一卷还没有生词。').isVisible(), true)
   assert.equal(await desktop.locator('.notebook-sheet h1').evaluate((el) => el === document.activeElement), true)
   await latePeer.close()
   await desktop.reload()
   await desktop.getByText('这一卷还没有生词。').waitFor()
+  console.log('PASS notebook: newer rendered detail settles a confirmed deletion and restores focus')
+
+  await desktop.goto(paperUrl)
+  const detachedWord = await addWordFromPaper(desktop, group, 'dates')
+  const listUrl = `${origin}/?view=vocabulary-notebook`
+  const readList = (response) => response.url().endsWith('/api/vocabulary-notebook/papers')
+  const listing = (tab) => tab.getByRole('button', { name: 'Canonical User Scope Verify', exact: true })
+  await desktop.goto(listUrl)
+  const listPeer = await desktop.context().newPage()
+  await listPeer.goto(listUrl)
+  await listing(listPeer).getByText('1 个生词', { exact: true }).waitFor()
+  await listing(desktop).click()
+  const detachedRequest = `**/api/vocabulary-notebook/entries/${detachedWord.entryId}`
+  const delayedDelete = await holdRequest(desktop, detachedRequest)
+  let detachedDeleteCount = 0
+  const countDelete = (request) => {
+    if (request.method() === 'DELETE' && request.url().endsWith(`/entries/${detachedWord.entryId}`)) detachedDeleteCount += 1
+  }
+  desktop.on('request', countDelete)
+  await desktop.locator(`[data-entry-id="${detachedWord.entryId}"] .notebook-delete-word`).click()
+  await desktop.getByRole('alertdialog').getByRole('button', { name: '删除词条', exact: true }).click()
+  await awaitedSignal(delayedDelete.held, 'entry deletion before server submission')
+  // Browser back is a same-document navigation even while the sheet modal is open.
+  const [beforeDelete] = await Promise.all([desktop.waitForResponse(readList), desktop.goBack()])
+  assert.equal((await beforeDelete.json()).papers.find((paper) => paper.paperId === paperId).entryCount, 1)
+  await listing(desktop).getByText('1 个生词', { exact: true }).waitFor()
+  const refreshedLists = Promise.all([desktop.waitForResponse(readList), listPeer.waitForResponse(readList)])
+  delayedDelete.release()
+  for (const refreshedList of await refreshedLists) {
+    assert.ok(refreshedList.ok())
+    assert.ok(!(await refreshedList.json()).papers.some((paper) => paper.paperId === paperId))
+  }
+  await Promise.all([listing(desktop).waitFor({ state: 'hidden' }), listing(listPeer).waitFor({ state: 'hidden' })])
+  assert.equal(detachedDeleteCount, 1)
+  desktop.off('request', countDelete)
+  await delayedDelete.dispose()
+  await listPeer.close()
+  await Promise.all([desktop.waitForResponse(readList), desktop.reload()])
+  await listing(desktop).waitFor({ state: 'hidden' })
+  console.log('PASS notebook: one DELETE starts after leaving sheet; current same tab and peer list both refresh')
+
   await mobile.addInitScript(() => {
     const Channel = window.BroadcastChannel
     window.BroadcastChannel = class extends Channel {
@@ -699,7 +814,7 @@ async function main() {
   }).catch((error) => console.error(error))
   await waitForHttp(origin)
 
-  const browser = await chromium.launch({ headless: true, channel: process.env.BUB330_SMOKE_BROWSER_CHANNEL || 'chromium' })
+  const browser = await chromium.launch({ headless: true, channel: 'chromium' })
   const errors = []
   const notebookOnly = process.argv.includes('--notebook-only')
   try {
