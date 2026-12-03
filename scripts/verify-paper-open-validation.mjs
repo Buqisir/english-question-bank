@@ -552,8 +552,13 @@ for (const mode of ['observed-navigation', 'unobserved-navigation', 'stable-dela
   }
 }
 
-function sourceCensusFixture(mutate) {
-  const browser = { performance: { timeOrigin: 100 }, window: { __bench: { visible: 33 } }, Node: { TEXT_NODE: 3 } }
+function sourceAnimation(playState, { pending = false, endTime = 10 } = {}) {
+  return { playState, pending, effect: { getComputedTiming: () => ({ endTime }) } }
+}
+
+function sourceCensusFixture(mutate, { ancestorAnimations = [], now = 40 } = {}) {
+  const browser = { performance: { timeOrigin: 100, now: () => now }, window: { __bench: { visible: 33 } },
+    Node: { TEXT_NODE: 3 }, setTimeout, clearTimeout }
   const target = { paperId: 'source', version: 1, digest: 'sha256:source', expectedGroupIds: ['first'] }
   const frame = { timeOrigin: 100, visible: 33, target }
   const rect = { width: 5, height: 5 }
@@ -561,10 +566,14 @@ function sourceCensusFixture(mutate) {
   const group = { dataset: { paperBrowseAnchor: 'first', paperGroupStatus: 'rendered' }, querySelectorAll: () => [surface] }
   const originalText = { nodeType: 3, data: '甲' }
   const bold = { parentElement: null, closest: () => null, childNodes: [{ nodeType: 3, data: '重' }] }
+  const initialAnimation = sourceAnimation('running')
+  Object.defineProperty(initialAnimation, 'finished', { get: () => Promise.resolve().then(() => {
+    initialAnimation.playState = 'finished'
+    mutate?.({ browser, shell, shells, group, rect, originalText, zooms, groups, zoom, bold })
+  }) })
   const zoom = {
     childNodes: [originalText], closest: () => null, parentElement: null,
-    getAnimations: () => [{ effect: { getComputedTiming: () => ({ endTime: 10 }) },
-      get finished() { return Promise.resolve().then(() => mutate?.({ browser, shell, shells, group, rect, originalText, zooms, groups })) } }],
+    getAnimations: () => [initialAnimation],
     querySelectorAll: selector => selector === '*'
       ? [bold] : selector === '.ps-page, .wp-page' ? [surface] : [],
   }
@@ -572,17 +581,19 @@ function sourceCensusFixture(mutate) {
   const zooms = [zoom]
   const shell = {
     dataset: { paperId: 'source', sourceAssetVersion: '1', publicationDigest: 'sha256:source' },
+    getAnimations: () => ancestorAnimations,
     querySelector: selector => selector.includes('.ps-page') ? surface : null,
     querySelectorAll: selector => selector === '.paper-browse-zoom' ? zooms : groups,
   }
   const shells = [shell]
+  zoom.parentElement = shell
   bold.parentElement = zoom
   browser.document = {
     fonts: { status: 'loaded' },
     querySelector: () => null, querySelectorAll: selector => selector === '.paper-browse-shell' ? shells : [],
   }
   browser.getComputedStyle = element => ({
-    display: 'block', visibility: 'visible', opacity: '1', contentVisibility: 'visible',
+    display: 'block', visibility: 'visible', opacity: element.opacity ?? '1', contentVisibility: 'visible',
     fontWeight: element === bold ? '700' : '400', fontStyle: 'normal',
   })
   let evaluations = 0
@@ -596,6 +607,7 @@ const complete = await completeCrossFontSource(sourceCensus.page, sourceCensus.c
 assert.equal(complete.census.regularChars, '甲')
 assert.equal(complete.census.boldChars, '重')
 assert.equal(sourceCensus.evaluations(), 2)
+assert(Number.isFinite(complete.animationCheckMs))
 for (const [mutate, reason] of [
   [({ shell, originalText }) => { shell.dataset.paperId = 'replacement'; originalText.data = '乙' }, /shell or publication changed/],
   [({ shells }) => { shells.length = 0 }, /shell or publication changed/],
@@ -614,6 +626,48 @@ for (const [mutate, reason] of [
   assert.match(result.error, reason)
   assert(Number.isFinite(result.collectionMs))
 }
+
+for (const state of [
+  sourceAnimation('running'), sourceAnimation('idle', { pending: true }), sourceAnimation('paused'), sourceAnimation('unknown'),
+]) {
+  const fixture = sourceCensusFixture(({ zoom, zooms, bold }) => {
+    const replacement = { ...zoom, getAnimations: () => [state] }
+    zooms[0] = replacement
+    bold.parentElement = replacement
+    bold.opacity = '0'
+  })
+  const result = await completeCrossFontSource(fixture.page, fixture.cold)
+  assert.equal(result.census, null)
+  assert.match(result.error, /unfinished entrance animations/)
+  assert.equal(fixture.evaluations(), 2)
+}
+
+const ancestors = []
+const lateAncestor = sourceCensusFixture(() => ancestors.push(sourceAnimation('running')), { ancestorAnimations: ancestors })
+assert.match((await completeCrossFontSource(lateAncestor.page, lateAncestor.cold)).error, /unfinished entrance animations/)
+
+const harmlessAnimations = [
+  sourceAnimation('finished'), sourceAnimation('idle'), sourceAnimation('running', { endTime: Infinity }),
+]
+const stable = sourceCensusFixture(({ zoom }) => { zoom.getAnimations = () => harmlessAnimations }, { ancestorAnimations: harmlessAnimations })
+const stableResult = await completeCrossFontSource(stable.page, stable.cold)
+assert.equal(stableResult.census.regularChars, '甲')
+assert.equal(stableResult.census.boldChars, '重')
+const staticallyHidden = sourceCensusFixture(({ bold }) => { bold.opacity = '0' })
+const staticResult = await completeCrossFontSource(staticallyHidden.page, staticallyHidden.cold)
+assert.equal(staticResult.census.regularChars, '甲')
+assert.equal(staticResult.census.boldChars, '')
+
+const paused = sourceAnimation('paused')
+Object.defineProperty(paused, 'finished', { get: () => { throw new Error('Paused promise was read') } })
+const pausedBeforeWait = sourceCensusFixture(undefined, { ancestorAnimations: [paused] })
+assert.match((await completeCrossFontSource(pausedBeforeWait.page, pausedBeforeWait.cold)).error, /cannot finish while waiting/)
+assert.equal(pausedBeforeWait.evaluations(), 1)
+
+const neverFinishes = { ...sourceAnimation('running'), finished: new Promise(() => {}) }
+const overBudget = sourceCensusFixture(undefined, { ancestorAnimations: [neverFinishes], now: 29995 })
+assert.match((await completeCrossFontSource(overBudget.page, overBudget.cold)).error, /exceeded the scenario timeout/)
+assert.equal(overBudget.evaluations(), 1)
 
 for (const response of [undefined, { path: '/assets/paper-fonts/han-400-fallback-114.657a610d0086ff9d.woff2', status: 200 },
   { path: wireFont, status: 304 }, 'skip-cross']) {
