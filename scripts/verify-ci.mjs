@@ -160,6 +160,7 @@ const registry = {
   'scripts/verify-concierge-desk.mjs',
   'scripts/verify-c8-draft-paper-contracts.mjs',
   'scripts/verify-c8-draft-paper-render-model.mjs',
+  'scripts/verify-draft-paper-numbering.mjs',
   'scripts/verify-draft-pagination-cache-trigger.mjs',
   'scripts/verify-draft-chromium-pool-lifecycle.mjs',
   'scripts/verify-print-pdf-error-classification.mjs',
