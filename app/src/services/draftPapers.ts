@@ -21,6 +21,24 @@ export async function fetchDraftPapers(): Promise<DraftPaperSummary[]> {
   return data.draftPapers
 }
 
+export async function fetchCurrentDraftPaperSummary(): Promise<{ id: string; count: number } | null> {
+  const response = await apiFetch(apiPath('/api/draft-papers/current?summary=1'))
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const data: unknown = await response.json()
+  if (!data || typeof data !== 'object' || !Object.hasOwn(data, 'draftSummary') || !('draftSummary' in data) || Object.keys(data).length !== 1) {
+    throw new Error('草稿卷摘要回执无效')
+  }
+  const summary = data.draftSummary
+  if (summary === null) return null
+  if (!summary || typeof summary !== 'object' || !('id' in summary) || !('count' in summary)
+    || typeof summary.id !== 'string' || !summary.id.trim()
+    || typeof summary.count !== 'number' || !Number.isSafeInteger(summary.count) || summary.count < 0
+    || Object.keys(summary).length !== 2) {
+    throw new Error('草稿卷摘要回执无效')
+  }
+  return { id: summary.id, count: summary.count }
+}
+
 export async function fetchCurrentDraftPaper(create = true): Promise<DraftPaper> {
   const response = await apiFetch(apiPath(`/api/draft-papers/current${create ? '?create=1' : ''}`))
   if (!response.ok) {
@@ -66,7 +84,7 @@ export async function fetchDraftPaper(id: string, versionType: 'student' | 'teac
   return data.draftPaper
 }
 
-export async function addGroupToCurrentDraftPaper(groupId: string): Promise<DraftPaper> {
+export async function addGroupToCurrentDraftPaper(groupId: string): Promise<{ draftPaper: DraftPaper; addedItemId: string | null }> {
   const response = await apiFetch(apiPath('/api/draft-papers/current/items'), {
     body: JSON.stringify({ groupId }),
     headers: { 'content-type': 'application/json' },
@@ -75,8 +93,8 @@ export async function addGroupToCurrentDraftPaper(groupId: string): Promise<Draf
   if (!response.ok) {
     throw await apiErrorFromResponse(response)
   }
-  const data = (await response.json()) as { draftPaper: DraftPaper }
-  return data.draftPaper
+  const data = (await response.json()) as { draftPaper: DraftPaper; addedItemId?: string | null }
+  return { draftPaper: data.draftPaper, addedItemId: data.addedItemId ?? null }
 }
 
 export async function migrateAssemblyBasketToDraftPaper(groupIds: string[]): Promise<{

@@ -36,13 +36,16 @@
 // browser-heavy pagination routes.
 import { execFileSync, spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DatabaseSync } from 'node:sqlite'
 
+import { derivePageBreakSuggestions } from '../server/draft-paper/draftPaperStore.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
+import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -213,35 +216,95 @@ function buildFixtureHtml(pageCount) {
 // ─────────────────────────────────────────────────────────────────────────
 // Phase B: live dev server + real-click interaction re-anchor
 // ─────────────────────────────────────────────────────────────────────────
-export async function cleanupA3Fixture(children, tempRoot) {
-  for (const { child, closed } of [...children].reverse()) {
-    const signalGroup = (signal) => {
-      try {
-        process.kill(-child.pid, signal)
-        return true
-      } catch (error) {
-        if (error.code === 'ESRCH') return false
-        // macOS may reject a negative-PID signal even when the exact
-        // child can be signalled. The live fixture launches both directly.
-        if (error.code === 'EPERM') return signal === 0
-          ? child.exitCode === null && child.signalCode === null
-          : child.kill(signal)
-        throw error
-      }
-    }
-    signalGroup('SIGTERM')
-    // npm can exit before its Vite grandchild. Reap the whole group, not
-    // merely the leader, and wait for inherited stdio to close before rm.
-    const deadline = Date.now() + 1000
-    while (signalGroup(0) && Date.now() < deadline) {
-      await new Promise((resolve) => setTimeout(resolve, 25))
-    }
-    if (signalGroup(0)) signalGroup('SIGKILL')
-    await closed
+async function verifyOverlappingRenderIsolation(page, draftId, gateDirectory) {
+  const draftUrl = new URL(`/api/draft-papers/${draftId}`, page.url()).href
+  const studentUrl = `${draftUrl}/pagination?product=student`
+  const patch = async data => {
+    const response = await page.request.patch(draftUrl, { data })
+    if (!response.ok()) throw new Error(`A3 render isolation fixture PATCH failed: ${response.status()}`)
+    return (await response.json()).draftPaper
   }
-  if (existsSync(tempRoot)) rmSync(tempRoot, {
-    recursive: true, force: true, maxRetries: 5, retryDelay: 100,
-  })
+  const waitForGate = async predicate => {
+    const deadline = Date.now() + 15_000
+    while (Date.now() < deadline) {
+      if (predicate()) return
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+    throw new Error('A3 render isolation fixture did not reach its held checkpoint')
+  }
+  const initial = await patch({ title: 'QA render signature A', printForm: 'a4' })
+  const itemsByGroupId = new Map(initial.items.map(item => [item.groupId, item.id]))
+  const otherDraftId = 'a3-qa-different-draft'
+  const userDb = new DatabaseSync(path.join(gateDirectory, 'user-data.sqlite'))
+  try {
+    userDb.prepare(`
+      INSERT INTO draft_papers (id, user_id, title, print_form)
+      SELECT ?, user_id, title, print_form FROM draft_papers WHERE id = ?
+    `).run(otherDraftId, draftId)
+    userDb.prepare(`
+      INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before)
+      SELECT ? || id, ?, group_id, source_paper_id, order_index, page_break_before
+      FROM draft_paper_items WHERE draft_paper_id = ?
+    `).run('other-', otherDraftId, draftId)
+  } finally {
+    userDb.close()
+  }
+  const arrivals = path.join(gateDirectory, 'product-requests.log')
+  const publicationHandles = path.join(gateDirectory, 'publication-handles.log')
+  writeFileSync(publicationHandles, '')
+  const readPublicationHandles = () => readFileSync(publicationHandles, 'utf8').trim().split('\n')
+    .filter(Boolean).map(line => JSON.parse(line))
+  writeFileSync(arrivals, '')
+  writeFileSync(path.join(gateDirectory, 'hold-next-render'), '')
+  // Guard both started promises immediately so a failed assertion can still
+  // release the fixture without creating an unhandled rejection.
+  const a4 = page.request.get(studentUrl).catch(error => error)
+  let a3
+  try {
+    await waitForGate(() => existsSync(path.join(gateDirectory, 'render-held')))
+    await patch({ printForm: 'a3' })
+    a3 = page.request.get(studentUrl).catch(error => error)
+    await waitForGate(() => existsSync(arrivals) && readFileSync(arrivals, 'utf8').split('\n').filter(Boolean).length >= 2)
+    const waiting = readPublicationHandles().filter(entry => entry.phase === 'waiting-for-product')
+    assert('the real HTTP publication-reader connection is measured while both product callers are waiting', waiting.length >= 2)
+    console.log(`A3 publication-reader handles while the product is pending: ${JSON.stringify(waiting)}`)
+    const answerUrl = `${draftUrl}/pagination?product=answerOnly`
+    const noAnswerSource = await page.request.get(answerUrl, { timeout: 10_000 })
+    assert('the actual answer route first rejects an unreviewed answer source',
+      noAnswerSource.status() === 400 && /同版本已审源参考答案/.test(await noAnswerSource.text()))
+    writeFileSync(path.join(gateDirectory, 'allow-fixture-answer-body'), '')
+    const answerRender = page.request.get(answerUrl, { timeout: 25_000 })
+    await patch({ title: 'QA render signature B' })
+    const [revised, answer, otherDraft] = await Promise.all([
+      page.request.get(studentUrl, { timeout: 25_000 }),
+      answerRender,
+      page.request.get(new URL(`/api/draft-papers/${otherDraftId}/pagination?product=student`, page.url()).href, { timeout: 25_000 }),
+    ])
+    const [studentBody, answerBody, otherBody] = await Promise.all([revised.json(), answer.json(), otherDraft.json()])
+    assert('distinct signature, product and draft complete independently while an older render is held',
+      revised.ok() && answer.ok() && otherDraft.ok() && !studentBody.reused && !answerBody.reused && !otherBody.reused
+      && /data-qa-answer-product/.test(answerBody.paginatedHtml)
+      && !/data-qa-answer-product/.test(studentBody.paginatedHtml),
+      `student=${revised.status()} answer=${answer.status()} other=${otherDraft.status()}`)
+  } finally {
+    writeFileSync(path.join(gateDirectory, 'release-render'), '')
+  }
+  const [first, joined] = await Promise.all([a4, a3])
+  if (first instanceof Error || joined instanceof Error) throw new Error('A3 original render did not finish', { cause: first ?? joined })
+  const [firstBody, joinedBody] = await Promise.all([first.json(), joined.json()])
+  await waitForGate(() => readPublicationHandles().filter(entry => entry.phase === 'request-closed').length >= 6)
+  const closedReaders = readPublicationHandles().filter(entry => entry.phase === 'request-closed')
+  assert('outer HTTP publication-reader handles close on request completion',
+    closedReaders.every(entry => entry.opened === entry.closed), JSON.stringify(closedReaders))
+  const expectedA4 = derivePageBreakSuggestions(firstBody.paginatedHtml, { itemsByGroupId, printForm: 'a4' })
+  const expectedA3 = derivePageBreakSuggestions(joinedBody.paginatedHtml, { itemsByGroupId, printForm: 'a3' })
+  assert('unchanged content shares the pending bytes and computes suggestions for each caller’s print form',
+    first.ok() && joined.ok() && firstBody.reused === false && joinedBody.reused === true
+    && firstBody.paginatedHtml === joinedBody.paginatedHtml
+    && JSON.stringify(firstBody.pageBreakSuggestions) === JSON.stringify(expectedA4)
+    && JSON.stringify(joinedBody.pageBreakSuggestions) === JSON.stringify(expectedA3)
+    && JSON.stringify(expectedA4) !== JSON.stringify(expectedA3),
+    JSON.stringify({ a4: expectedA4, a3: expectedA3, firstStatus: first.status(), joinedStatus: joined.status() }))
 }
 
 async function verifyDraftNavigation(page, draftId) {
@@ -289,6 +352,28 @@ async function verifyDraftNavigation(page, draftId) {
   await page.waitForFunction(() => window.scrollY === 4500 && document.documentElement.style.overflowAnchor === 'auto',
     undefined, { timeout: 15_000 })
   pass('two consecutive returns restore distinct scroll points and release their temporary styles')
+
+  const viewport = page.viewportSize()
+  const savedBottom = await page.evaluate(() => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
+    return window.scrollY
+  })
+  await draftEntry.click()
+  await page.waitForURL(/view=draft-paper/)
+  await page.setViewportSize({ ...viewport, height: viewport.height + 350 })
+  await page.getByRole('button', { name: '返回找题', exact: true }).click()
+  await page.waitForFunction(savedTop => {
+    const maxTop = document.documentElement.scrollHeight - document.documentElement.clientHeight
+    return maxTop > 0 && maxTop < savedTop && window.scrollY === maxTop
+      && document.documentElement.style.overflowAnchor === 'auto'
+  }, savedBottom, { timeout: 15_000 })
+  const callsAfterClamp = await page.evaluate(() => window.__draftReturnScrollTrace.length)
+  await page.setViewportSize(viewport)
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  assert('completed shorter layout clamps once, releases anchoring, and never steals scroll after growing',
+    await page.evaluate(calls => window.__draftReturnScrollTrace.length === calls, callsAfterClamp))
+  await page.evaluate(() => window.scrollTo({ top: 4500, behavior: 'instant' }))
+
 
   // Hold a real late layout response while the teacher wheels on the Screen.
   // Releasing it afterwards must not resurrect the cancelled position.
@@ -380,7 +465,6 @@ async function runPhaseB(browser) {
     throw new Error(`Timed out waiting for ${url}`)
   }
 
-  const fivePageCase = process.env.BUB327_A3_FIVE_PAGE === '1'
   const { groupIds } = seedConfirmedCanonicalDraftFixture({
     repositoryRoot: rootDir,
     bankDbPath: dbPath,
@@ -391,7 +475,7 @@ async function runPhaseB(browser) {
       'group-2026-i-reading-c', 'group-2026-i-reading-d'],
   })
 
-  startProcess('node', ['server/api.mjs'], {
+  startProcess(process.execPath, ['--import', './scripts/lib/a3RenderFaultFixture.mjs', 'server/api.mjs'], {
     cwd: rootDir,
     name: 'api',
     env: {
@@ -400,6 +484,7 @@ async function runPhaseB(browser) {
       USER_DATA_DB: userDataDbPath,
       QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir,
       QUESTION_BANK_API_PORT: String(apiPort),
+      A3_FIXTURE_GATE_DIR: tempRoot,
     },
   })
   await waitForHttp(`http://127.0.0.1:${apiPort}/api/health`)
@@ -559,16 +644,14 @@ async function runPhaseB(browser) {
       return
     }
 
-    if (fivePageCase) {
+    {
       const paginationUrl = new URL(`/api/draft-papers/${draftId}/pagination?product=student`, page.url()).href
-      if (process.env.BUB327_RENDER_FAULT_ONCE === '1') {
-        const failedPair = await Promise.all([page.request.get(paginationUrl), page.request.get(paginationUrl)])
-        const failures = await Promise.all(failedPair.map(response => response.json()))
-        assert('one failed render reaches both waiting requests as a retryable 503',
-          failedPair.every(response => response.status() === 503)
-            && failures.every(result => result.code === 'RENDER_TIMEOUT' && result.retryable === true),
-          JSON.stringify(failures))
-      }
+      const failedPair = await Promise.all([page.request.get(paginationUrl), page.request.get(paginationUrl)])
+      const failures = await Promise.all(failedPair.map(response => response.json()))
+      assert('one failed render reaches both waiting requests as a retryable 503',
+        failedPair.every(response => response.status() === 503)
+          && failures.every(result => result.code === 'RENDER_TIMEOUT' && result.retryable === true),
+        JSON.stringify(failures))
       const concurrent = await Promise.all([page.request.get(paginationUrl), page.request.get(paginationUrl)])
       const snapshots = await Promise.all(concurrent.map(response => response.json()))
       assert('two simultaneous real student requests reuse one render',
@@ -660,7 +743,7 @@ async function runPhaseB(browser) {
       { timeout: Math.max(1, toggleDeadline - Date.now()) })
     await waitForRevisedA3Preview(0, toggleDeadline, requestsBeforeToggle)
 
-    if (fivePageCase) {
+    {
       assert('A3 Screen imposes 5 actual A4 pages as 3 faces and 2 sheets', a3Structure.pageCount === 5
         && a3Structure.faceCount === 3 && a3Structure.sheetCount === 2, JSON.stringify(a3Structure))
       const lastFace = page.frameLocator('.draft-a4-sheet iframe').locator('.a3-face').last()
@@ -680,9 +763,16 @@ async function runPhaseB(browser) {
       const pdfDirectory = process.env.A3_QA_ARTIFACT_DIR || tempRoot
       mkdirSync(pdfDirectory, { recursive: true })
       const pdfPath = path.join(pdfDirectory, 'a3-screen-student-a4.pdf')
-      writeFileSync(pdfPath, await pdf.body())
-      const pdfInfo = execFileSync('pdfinfo', [pdfPath], { encoding: 'utf8' })
-      assert('student PDF still has five physical A4 pages', pdf.ok() && /^Pages:\s+5$/m.test(pdfInfo) && /^Page size:.*\(A4\)/m.test(pdfInfo), pdfInfo)
+      const pdfBytes = await pdf.body()
+      writeFileSync(pdfPath, pdfBytes)
+      // The server's pinned Vivliostyle install includes the PDF parser.
+      const requirePdfParser = createRequire(path.join(rootDir, 'server/node_modules/@vivliostyle/cli/package.json'))
+      const { PDFDocument } = requirePdfParser('pdf-lib')
+      const document = await PDFDocument.load(pdfBytes)
+      const pageSizes = document.getPages().map(pdfPage => pdfPage.getSize())
+      assert('student PDF still has five physical A4 pages', pdf.ok() && pageSizes.length === 5
+        && pageSizes.every(({ width, height }) => Math.abs(width - 595.28) < 2 && Math.abs(height - 841.89) < 2),
+      JSON.stringify(pageSizes))
     }
 
     // ── Real click: persistent overlay buttons re-anchor correctly in A3 ──
@@ -748,7 +838,7 @@ async function runPhaseB(browser) {
     assert('real click on 下移 menu action in A3 mode triggers a successful PATCH', reorderResponse.ok(), String(reorderResponse.status()))
     await waitForRevisedA3Preview(reorderPatch, reorderDeadline)
 
-    if (fivePageCase) {
+    {
       const fullDraftPath = new URL(`/api/draft-papers/${draftId}`, page.url()).href
       const currentRead = await page.request.get(fullDraftPath)
       const currentDraft = (await currentRead.json()).draftPaper
@@ -910,7 +1000,9 @@ async function runPhaseB(browser) {
     assert('the workbench never requests the retired reorder, pdf-editions, economy-check or edition endpoints',
       retiredDraftRequests.length === 0, retiredDraftRequests.join(', '))
 
-    if (process.env.BUB327_DRAFT_NAVIGATION === '1') await verifyDraftNavigation(page, draftId)
+    await page.goto(new URL('/', page.url()).href)
+    await verifyOverlappingRenderIsolation(page, draftId, tempRoot)
+    await verifyDraftNavigation(page, draftId)
 
     if (pageErrors.length > 0) {
       failed += 1
@@ -944,7 +1036,7 @@ async function runPhaseB(browser) {
     }
     throw error
   } finally {
-    try { await page.close() } finally { await cleanupA3Fixture(children, tempRoot) }
+    try { await page.close() } finally { await cleanupDraftBrowserFixture(children, tempRoot) }
   }
 }
 
@@ -954,7 +1046,7 @@ function pass(name) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ headless: true, channel: process.env.DRAFT_VERIFY_CHROME_CHANNEL || 'chromium' })
+  const browser = await chromium.launch({ headless: true, channel: 'chromium' })
   try {
     await runPhaseA(browser)
     await runPhaseB(browser)
@@ -962,6 +1054,11 @@ async function main() {
     await browser.close()
   }
 
+  if (!failed && process.env.BUB327_DRAFT_NAVIGATION_ONLY !== '1') {
+    for (const script of ['verify-a3-cleanup.mjs', 'verify-draft-switch-mutations.mjs']) {
+      execFileSync(process.execPath, [path.join(__dirname, script)], { cwd: rootDir, stdio: 'inherit', timeout: 480_000 })
+    }
+  }
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) process.exitCode = 1
 }

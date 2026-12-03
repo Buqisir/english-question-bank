@@ -19,12 +19,14 @@
 //     avoid local port clashes when smokes run in parallel.
 import { spawn, spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DatabaseSync } from 'node:sqlite'
 
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
+import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -65,33 +67,13 @@ function fail(name, details = '') {
 function startProcess(command, args, options) {
   const child = spawn(command, args, {
     ...options,
-    // detached: true puts the child in its own process group. On Linux, `npm
-    // run dev:vite` spawns vite as a grandchild; a plain SIGTERM to the npm
-    // wrapper does not reach that grandchild, and its still-open stdio pipes
-    // keep our event loop alive even after main() has returned (CI
-    // hang/timeout observed on PR #276 — did not repro on macOS, where the
-    // wrapper happens to forward the signal). Killing the whole group with
-    // `-pid` in cleanup() below is what actually reaps the grandchild too.
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
-  children.push(child)
+  children.push({ child, closed: new Promise(resolve => child.once('close', resolve)) })
   child.stdout.on('data', (chunk) => process.stdout.write(`[${options.name}] ${chunk}`))
   child.stderr.on('data', (chunk) => process.stderr.write(`[${options.name}] ${chunk}`))
   return child
-}
-
-function cleanup() {
-  for (const child of children.reverse()) {
-    try {
-      // Negative pid targets the whole process group created by detached: true,
-      // which is what reaches grandchildren (e.g. vite under `npm run dev:vite`).
-      process.kill(-child.pid, 'SIGTERM')
-    } catch {
-      // Process (group) may already be gone — nothing to do.
-    }
-  }
-  if (existsSync(tempRoot)) rmSync(tempRoot, { recursive: true, force: true })
 }
 
 async function waitForHttp(url, timeoutMs = 20_000) {
@@ -311,6 +293,200 @@ async function verifySearchResetRaces(page) {
   }
 }
 
+async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) {
+  const currentUrl = new URL('/api/draft-papers/current', page.url()).href
+  const { draftPaper: current } = await (await context.request.get(currentUrl)).json()
+  const item = current.items.find(row => row.groupId === OWNER_GROUP_ID)
+  const draftUrl = new URL(`/api/draft-papers/${current.id}`, page.url()).href
+  const deleted = await context.request.delete(`${draftUrl}/items/${item.id}`)
+  if (!deleted.ok()) fail('External undo fixture must delete the previously added row', String(deleted.status()))
+  if (mode === 'absent') {
+    const db = new DatabaseSync(userDataDbPath)
+    try {
+      db.prepare('UPDATE draft_papers SET current_marker = 0 WHERE id = ?').run(current.id)
+    } finally {
+      db.close()
+    }
+  }
+  const targetedDraft = `${draftUrl}?versionType=student`
+  const summaryUrl = `${currentUrl}?summary=1`
+  const rejectDetail = route => route.fulfill({ status: 503, json: { error: 'fixture detail unavailable' } })
+  let held
+  const summaryReady = page.waitForEvent('console', {
+    predicate: message => message.text() === 'fixture-held-current-summary',
+    timeout: 15_000,
+  })
+  const holdSummary = async route => {
+    held = { route, response: await route.fetch() }
+    await page.evaluate(() => console.log('fixture-held-current-summary'))
+  }
+  const count = number => page.locator('.basket-chip').getByText(`草稿卷（${number} 组）`, { exact: true })
+  await page.route(targetedDraft, rejectDetail)
+  await page.route(summaryUrl, holdSummary)
+  try {
+    const corpusRequest = page.waitForRequest(request => new URL(request.url()).pathname === '/api/question-groups')
+    await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).click()
+    await summaryReady
+    const corpus = await corpusRequest
+    const deadline = Date.now() + 5000
+    while (!pendingCorpus.some(route => route.request() === corpus) && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 20))
+    }
+    if (!pendingCorpus.some(route => route.request() === corpus)) fail('The request for new corpus cards was not held by the fixture')
+    if (!(await count(1).isVisible())) fail('An outstanding invalidation must keep the known count')
+    const summary = (await held.response.json()).draftSummary
+    if (mode === 'superseded') {
+      if (summary?.id !== current.id || summary.count !== 0) fail('Expected the real empty current draft summary', JSON.stringify(summary))
+      await Promise.allSettled(pendingCorpus.splice(0).map(route => route.continue()))
+      await page.getByRole('button', { name: '加入草稿卷' }).click()
+      await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).waitFor()
+    } else if (mode === 'absent' && summary !== null) {
+      fail('The no-current endpoint should explicitly return null', JSON.stringify(summary))
+    }
+    if (mode === 'failed') {
+      await held.route.fulfill({ status: 503, json: { error: 'fixture summary unavailable' } })
+    } else {
+      await held.route.fulfill({ response: held.response })
+    }
+    held = undefined
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    if (mode === 'superseded') {
+      if (!(await count(1).isVisible())) fail('A summary read started before the newer write overrode it')
+      pass('No-argument refresh holds the last count and ignores the old response after a new write')
+    } else if (mode === 'failed') {
+      if (!(await count(1).isVisible())) fail('A failed summary erased the last confirmed count')
+      pass('A failed no-argument summary retains the last confirmed count')
+      await Promise.allSettled(pendingCorpus.splice(0).map(route => route.continue()))
+      await page.getByRole('button', { name: '加入草稿卷' }).click()
+      await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).waitFor()
+    } else {
+      await count(0).waitFor()
+      if (await page.locator('.detail-view').getByRole('link', { name: '已加入，打开草稿卷' }).count()) {
+        fail('An older corpus card retained a link to a draft the summary no longer exposes')
+      }
+      pass('Explicit null summary clears the old count and draft links while older corpus cards are present')
+      await Promise.allSettled(pendingCorpus.splice(0).map(route => route.continue()))
+    }
+  } finally {
+    if (held) await held.route.fulfill({ response: held.response }).catch(() => {})
+    await page.unroute(summaryUrl, holdSummary)
+    await page.unroute(targetedDraft, rejectDetail)
+  }
+}
+
+async function verifyRetiredDraftRead(page, draftId) {
+  const url = new URL('/api/draft-papers/' + encodeURIComponent(draftId), page.url()).href
+  const similarPath = '**/api/similar-passages'
+  const replacePath = '**/api/draft-papers/*/items/*/replace'
+  await page.route(similarPath, route => route.fulfill({ json: {
+    seedProfile: { groupType: 'reading' },
+    results: [{ groupId: MEMBER_GROUP_ID, title: MEMBER_GROUP_TITLE, reasons: [] }],
+    poolStats: { totalInPool: 1, returned: 1 },
+  } }))
+  await page.route(replacePath, route => route.fulfill({ status: 502, json: { error: 'fixture lost the replace result' } }))
+  let reads = 0
+  let staleRead
+  const readReady = page.waitForEvent('console', {
+    predicate: message => message.text() === 'fixture-held-retired-draft-read',
+    timeout: 15_000,
+  })
+  const draftRead = async route => {
+    reads += 1
+    if (reads === 1) return route.fulfill({ status: 502, json: { error: 'fixture automatic verification unavailable' } })
+    const snapshot = await route.fetch()
+    if (!snapshot.ok()) fail('Old draft snapshot was unavailable', String(snapshot.status()))
+    staleRead = { route, snapshot }
+    await page.evaluate(() => console.log('fixture-held-retired-draft-read'))
+  }
+  await page.route(url + '?versionType=student', draftRead)
+  try {
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
+    await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
+    await page.getByRole('button', { name: '核实保存结果', exact: true }).click()
+    await readReady
+    await page.getByRole('button', { name: '返回找题', exact: true }).click()
+    await page.locator('.detail-back').click()
+    const memberCard = await searchAndOpenGroupCard(page, MEMBER_GROUP_TITLE, MEMBER_GROUP_ID)
+    await openGroupDetailFromRow(page, memberCard)
+    await page.getByRole('button', { name: '加入草稿卷' }).click()
+    const newCount = page.locator('.basket-chip').getByText('草稿卷（2 组）', { exact: true })
+    await newCount.waitFor()
+    await staleRead.route.fulfill({ response: staleRead.snapshot })
+    staleRead = undefined
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    if (!(await newCount.isVisible())) fail('A retired manual verification overwrote the new draft chip')
+    if (!(await page.getByRole('link', { name: '已加入，打开草稿卷' }).isVisible())) {
+      fail('A retired manual verification overwrote a newer group membership')
+    }
+    pass('Retired manual draft verification cannot publish its old snapshot after another write')
+  } finally {
+    if (staleRead) await staleRead.route.fulfill({ response: staleRead.snapshot }).catch(() => {})
+    await page.unroute(url + '?versionType=student', draftRead)
+    await page.unroute(similarPath)
+    await page.unroute(replacePath)
+  }
+}
+
+async function verifyAutomaticDraftReadKeepsWriteOrder(page, context, draftId) {
+  const detail = new URL(`/?view=detail&groupId=${MEMBER_GROUP_ID}`, page.url()).href
+  const draftUrl = new URL(`/api/draft-papers/${draftId}`, page.url()).href
+  const document = (await (await context.request.get(draftUrl)).json()).draftPaper
+  const item = document.items.find(row => row.groupId === MEMBER_GROUP_ID)
+  const removed = await context.request.delete(`${draftUrl}/items/${item.id}`)
+  if (!removed.ok()) fail('Automatic reconciliation fixture could not remove its prior item', String(removed.status()))
+  await page.goto(detail)
+  await page.getByRole('button', { name: '加入草稿卷' }).waitFor()
+  await page.locator('.basket-chip').click()
+  await page.waitForURL(/view=draft-paper/)
+  await page.locator('.draft-paper-rail').waitFor()
+
+  const similarPath = '**/api/similar-passages'
+  const replacePath = '**/api/draft-papers/*/items/*/replace'
+  const verifyPath = draftUrl + '?versionType=student'
+  let pending
+  let addRequests = 0
+  const observeAdd = request => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/draft-papers/current/items') addRequests += 1
+  }
+  await page.route(similarPath, route => route.fulfill({ json: {
+    seedProfile: { groupType: 'reading' },
+    results: [{ groupId: MEMBER_GROUP_ID, title: MEMBER_GROUP_TITLE, reasons: [] }],
+    poolStats: { totalInPool: 1, returned: 1 },
+  } }))
+  await page.route(replacePath, route => route.fulfill({ status: 502, json: { error: 'fixture lost the replace result' } }))
+  const readHeld = page.waitForEvent('console', {
+    predicate: message => message.text() === 'fixture-held-automatic-draft-read',
+    timeout: 15_000,
+  })
+  const holdRead = async route => {
+    pending = { route, response: await route.fetch() }
+    await page.evaluate(() => console.log('fixture-held-automatic-draft-read'))
+  }
+  await page.route(verifyPath, holdRead)
+  page.on('request', observeAdd)
+  try {
+    await page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true }).first().click()
+    await page.getByRole('button', { name: '⇄ 替换这篇', exact: true }).click()
+    await readHeld
+    await page.getByRole('button', { name: '返回找题', exact: true }).click()
+    await page.locator('.detail-view').getByRole('button', { name: '加入草稿卷' }).click()
+    await page.locator('.detail-view [data-draft-add="adding"]').waitFor()
+    if (addRequests !== 0) fail('A newer write escaped before the automatic UNKNOWN read settled')
+    await pending.route.fulfill({ response: pending.response })
+    pending = undefined
+    await page.locator('.basket-chip').getByText('草稿卷（2 组）', { exact: true }).waitFor()
+    if (addRequests !== 1) fail('Exactly one newer write should follow the automatic read', String(addRequests))
+    pass('Automatic UNKNOWN verification holds the App write queue until its read settles')
+  } finally {
+    if (pending) await pending.route.fulfill({ response: pending.response }).catch(() => {})
+    page.off('request', observeAdd)
+    await page.unroute(verifyPath, holdRead)
+    await page.unroute(similarPath)
+    await page.unroute(replacePath)
+  }
+}
+
 async function runOwnerFlow(browser) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 920 } })
   const page = await context.newPage()
@@ -358,14 +534,32 @@ async function runOwnerFlow(browser) {
 
     // Hold the full-corpus GET during add. The visible count must come
     // from the successful write even if the background request cannot return.
-    const holdCorpus = async route => pendingCorpus.push(route)
+    const firstCorpus = []
     const pendingCorpus = []
+    let capturedBeforeWrite
+    const staleCorpusReady = new Promise(resolve => { capturedBeforeWrite = resolve })
+    let captureStaleCorpus = true
+    const holdCorpus = async (route) => {
+      if (!captureStaleCorpus) {
+        pendingCorpus.push(route)
+        return
+      }
+      const snapshot = await route.fetch()
+      if (!snapshot.ok()) fail('Pre-write corpus snapshot should be successful', String(snapshot.status()))
+      firstCorpus.push({ route, snapshot })
+      if (firstCorpus.length === 2) capturedBeforeWrite()
+    }
     await page.route('**/api/question-groups', holdCorpus)
     try {
       // The detail endpoint can resolve first on a direct visit. Holding the
       // initial corpus makes a legacy count derived from its list stay unknown.
       await page.reload({ waitUntil: 'domcontentloaded' })
       await page.locator('.detail-view').waitFor({ timeout: 10_000 })
+      await Promise.race([
+        staleCorpusReady,
+        page.waitForTimeout(10_000).then(() => fail('Both strict-mode pre-write corpus snapshots must arrive')),
+      ])
+      captureStaleCorpus = false
       const ownerAddSaved = page.waitForResponse(
         (response) => response.url().includes('/api/draft-papers/current/items') && response.request().method() === 'POST',
         { timeout: 10_000 },
@@ -379,15 +573,55 @@ async function runOwnerFlow(browser) {
       const confirmedCount = draftPaper.items.length
       await page.locator('.basket-chip').getByText(`草稿卷（${confirmedCount} 组）`, { exact: true }).waitFor({ timeout: 10_000 })
       pass('Owner adds a group and the draft chip displays its authoritative count while the full corpus is held')
+      await Promise.all(firstCorpus.splice(0).map(({ route, snapshot }) => route.fulfill({ response: snapshot })))
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      if (await page.locator('.detail-view').getByRole('link', { name: '已加入，打开草稿卷' }).count() !== 1) {
+        fail('A successful stale corpus response must preserve the confirmed per-group membership')
+      }
+      pass('The stale successful corpus cannot overwrite the new group membership')
+
       await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).click()
       await page.locator('.basket-chip').getByText('草稿卷（0 组）', { exact: true }).waitFor({ timeout: 10_000 })
       await page.getByRole('button', { name: '加入草稿卷' }).click({ clickCount: 2 })
       await page.locator('.basket-chip').getByText('草稿卷（1 组）', { exact: true }).waitFor({ timeout: 10_000 })
       pass('Undo and repeated add update the chip from the server while the corpus remains blocked')
+      await verifyNoArgumentDraftRefresh(page, context, pendingCorpus, 'failed')
+      await verifyNoArgumentDraftRefresh(page, context, pendingCorpus, 'superseded')
+      await verifyNoArgumentDraftRefresh(page, context, pendingCorpus, 'absent')
+      await page.locator('.detail-view').getByRole('button', { name: '加入草稿卷' }).waitFor()
+      // Another same-account session adds the group while this page still
+      // displays the last confirmed empty draft. Lose the retry's duplicate
+      // response to exercise ambiguity rather than an ordinary duplicate ack.
+      const currentAddPath = new URL('/api/draft-papers/current/items', page.url()).href
+      const external = await context.request.post(currentAddPath, { data: { groupId: OWNER_GROUP_ID } })
+      const externalReceipt = await external.json()
+      if (!external.ok() || typeof externalReceipt.addedItemId !== 'string') fail('External add must create the row')
+      const loseDuplicateAcknowledgement = async route => {
+        const duplicate = await route.fetch()
+        const receipt = await duplicate.json()
+        if (receipt.addedItemId !== null) fail('A deduplicated add must have no new row receipt', JSON.stringify(receipt))
+        await route.fulfill({ status: 502, json: { error: 'fixture lost the duplicate add acknowledgement' } })
+      }
+      await page.route(currentAddPath, loseDuplicateAcknowledgement)
+      try {
+        await page.getByRole('button', { name: '加入草稿卷' }).click()
+        await page.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
+        await page.locator('.basket-chip').getByText('草稿卷（1 组）', { exact: true }).waitFor()
+        if (await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).count()) {
+          fail('UNKNOWN add cannot create an undo receipt for an existing row')
+        }
+        pass('UNKNOWN add reconciles membership and leaves the other session’s item without an undo action')
+      } finally {
+        await page.unroute(currentAddPath, loseDuplicateAcknowledgement)
+      }
+
 
     } finally {
       await page.unroute('**/api/question-groups', holdCorpus)
-      await Promise.allSettled(pendingCorpus.map(route => route.continue()))
+      await Promise.allSettled([
+        ...firstCorpus.map(({ route, snapshot }) => route.fulfill({ response: snapshot })),
+        ...pendingCorpus.map(route => route.continue()),
+      ])
     }
 
     // C3: open workbench via basket-chip.
@@ -433,6 +667,8 @@ async function runOwnerFlow(browser) {
       fail('Owner PDF export should return 200 with a %PDF body', JSON.stringify(pdfResult))
     }
     pass(`Owner PDF export returns 200 with a %PDF body (${pdfResult.byteLength} bytes)`)
+    await verifyRetiredDraftRead(page, draftPaperId)
+    await verifyAutomaticDraftReadKeepsWriteOrder(page, context, draftPaperId)
 
     if (pageErrors.length > 0) {
       fail('No browser page errors expected in owner flow', pageErrors.join('\n'))
@@ -538,11 +774,95 @@ async function runMemberFlow(browser, ownerDraftPaperId) {
   }
 }
 
+async function verifyBatchStopsOnAccountChange(browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 920 } })
+  const base = `http://127.0.0.1:${vitePort}`
+  const firstTab = await context.newPage()
+  const secondTab = await context.newPage()
+  firstTab.setDefaultTimeout(12_000)
+  const addPath = `${base}/api/draft-papers/current/items`
+  const writes = []
+  let held
+  try {
+    const login = await context.request.post(base + '/api/auth/login', {
+      data: { username: OWNER_USERNAME, password: OWNER_PASSWORD },
+    })
+    if (!login.ok()) fail('Batch fixture cannot sign in the first user', String(login.status()))
+    const ownerDraft = (await (await context.request.get(base + '/api/draft-papers/current')).json()).draftPaper
+    for (const item of ownerDraft.items) {
+      const removed = await context.request.delete(base + `/api/draft-papers/${ownerDraft.id}/items/${item.id}`)
+      if (!removed.ok()) fail('Batch fixture cannot empty existing draft', String(removed.status()))
+    }
+    await secondTab.goto(base)
+    const groupIds = [MEMBER_GROUP_ID, OWNER_GROUP_ID]
+    await firstTab.route('**/api/similar-questions', route => route.fulfill({ json: {
+      seedProfile: { groupType: 'reading' },
+      results: groupIds.map(groupId => ({ groupId, title: groupId, sourceLabel: '测试卷', reasons: [], matchedQuestionIds: [] })),
+      poolStats: { totalInPool: 2, returned: 2 },
+    } }))
+    const firstWriteHeld = Promise.withResolvers()
+    await firstTab.route(addPath, async route => {
+      writes.push(route.request().postDataJSON().groupId)
+      if (writes.length !== 1) return route.continue()
+      const snapshot = await route.fetch()
+      if (!snapshot.ok()) fail('First batch write must commit in the old account', String(snapshot.status()))
+      held = { route, snapshot }
+      firstWriteHeld.resolve()
+    })
+    await firstTab.goto(base + '/?view=paper-browse&paperId=paper-2026-i&focusGroupId=group-2026-i-reading-a&questionId=q-2026-i-021&lecture=1&similar=1')
+    const choices = firstTab.locator('.similar-rcard input[type=checkbox]')
+    await choices.nth(0).check()
+    await choices.nth(1).check()
+    let timeout
+    try {
+      await Promise.all([
+        firstTab.locator('.similar-rail-foot').getByRole('button', { name: '加入草稿卷' }).click(),
+        Promise.race([firstWriteHeld.promise, new Promise((_, reject) => {
+          timeout = setTimeout(() => reject(new Error('First batch add was not dispatched')), 15_000)
+        })]),
+      ])
+    } finally {
+      clearTimeout(timeout)
+    }
+    await firstTab.evaluate(() => { window.__batchRailBeforeAccountChange = document.querySelector('.similar-rail-foot') })
+    await secondTab.evaluate(async ({ username, password }) => {
+      const { login, logout } = await import('/src/auth/session.ts')
+      await logout()
+      await login(username, password)
+    }, { username: MEMBER_USERNAME, password: MEMBER_PASSWORD })
+    await firstTab.waitForFunction(async username => {
+      const result = await fetch('/api/auth/me')
+      return (await result.json()).user?.username === username && window.__batchRailBeforeAccountChange?.isConnected === false
+    }, MEMBER_USERNAME, { timeout: 15_000 })
+    const delivered = firstTab.waitForResponse(response => response.url() === addPath)
+    await held.route.fulfill({ response: held.snapshot })
+    held = undefined
+    await delivered
+    await firstTab.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    if (writes.length !== 1) fail('The retired account dispatched another batch add', JSON.stringify(writes))
+    const memberDraft = (await (await context.request.get(base + '/api/draft-papers/current')).json()).draftPaper
+    if (!memberDraft || memberDraft.items.some(item => item.groupId === OWNER_GROUP_ID)) {
+      fail('The old batch must leave the newly signed-in account’s draft unchanged', JSON.stringify(memberDraft))
+    }
+    pass('Cross-tab account switch retires a real in-flight batch and never dispatches its remaining group')
+  } catch (error) {
+    console.error('Cross-tab fixture:', JSON.stringify({
+      url: firstTab.url(),
+      writes,
+      panel: await firstTab.locator('.similar-rcard-list,.similar-rail-error,.similar-rail-foot').allTextContents(),
+    }))
+    throw error
+  } finally {
+    if (held) await held.route.fulfill({ response: held.snapshot }).catch(() => {})
+    await context.close()
+  }
+}
+
 async function main() {
   seedSmokeDatabase()
   createTestUsers()
 
-  startProcess('node', ['server/api.mjs'], {
+  startProcess(process.execPath, ['server/api.mjs'], {
     cwd: rootDir,
     name: 'api',
     env: {
@@ -557,7 +877,7 @@ async function main() {
   pass('API started with temp DB and enforced-mode users')
 
   const viteConfig = process.env.DRAFT_VERIFY_VITE_CONFIG
-  startProcess('npm', ['run', 'dev:vite', '--', '--host', '127.0.0.1', '--port', String(vitePort),
+  startProcess(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(vitePort),
     ...(viteConfig ? ['--config', viteConfig] : [])], {
     cwd: path.join(rootDir, 'app'),
     name: 'vite',
@@ -569,10 +889,11 @@ async function main() {
   await waitForHttp(`http://127.0.0.1:${vitePort}/`)
   pass('Vite app started')
 
-  const browser = await chromium.launch({ headless: true, channel: process.env.DRAFT_VERIFY_CHROME_CHANNEL || 'chromium' })
+  const browser = await chromium.launch({ headless: true, channel: 'chromium' })
   try {
     const { draftPaperId } = await runOwnerFlow(browser)
     await runMemberFlow(browser, draftPaperId)
+    await verifyBatchStopsOnAccountChange(browser)
   } finally {
     await browser.close()
   }
@@ -585,8 +906,13 @@ main()
     console.error(error)
     process.exitCode = 1
   })
-  .finally(() => {
-    cleanup()
+  .finally(async () => {
+    try {
+      await cleanupDraftBrowserFixture(children, tempRoot)
+    } catch (error) {
+      console.error(error)
+      process.exitCode = 1
+    }
     // Explicit exit is the actual fix for the CI hang (PR #276): detached
     // process groups can still leave dangling fds/handles referenced by this
     // process even after every child is killed, which keeps Node's event loop

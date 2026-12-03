@@ -106,20 +106,23 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
   // to stay caught up with an external prop (react-hooks/set-state-in-effect).
   const [titleDraft, setTitleDraft] = useState('')
   const titleInputRef = useRef<HTMLInputElement | null>(null)
+  const originalTitleRef = useRef('')
 
   useEffect(() => {
     if (editingTitle) titleInputRef.current?.focus()
   }, [editingTitle])
 
   function startTitleEdit() {
-    setTitleDraft(props.pageTitle ?? '')
+    const original = props.pageTitle ?? ''
+    originalTitleRef.current = original
+    setTitleDraft(original)
     setEditingTitle(true)
   }
 
   function commitTitleEdit() {
     const next = titleDraft.trim()
     setEditingTitle(false)
-    if (next && next !== props.pageTitle) {
+    if (next && next !== originalTitleRef.current.trim() && next !== props.pageTitle) {
       props.onPageTitleChange?.(next)
     }
   }

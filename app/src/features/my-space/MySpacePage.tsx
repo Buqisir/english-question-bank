@@ -37,6 +37,7 @@ import './MySpacePage.css'
 
 export type MySpacePageProps = {
   onBackToWorkbench: () => void
+  onReturnContentReady?: (state: 'pending' | 'ready' | 'unavailable') => void
   onOpenDraft: (draftPaperId: string) => void
   shellNav: AppTopbarNav
   notebookUser?: string
@@ -189,7 +190,7 @@ function MySpaceListSkeleton(): ReactNode {
   )
 }
 
-export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebookUser, showNotebooks, onSelectNotebooks, onOpenNotebook }: MySpacePageProps): ReactNode {
+export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebookUser, showNotebooks, onSelectNotebooks, onOpenNotebook, onReturnContentReady }: MySpacePageProps): ReactNode {
   const notebooksActive = Boolean(notebookUser && showNotebooks)
   const userId = useCurrentUser()?.id ?? 'local'
   const [snapshot, setSnapshot] = useState(EMPTY_SNAPSHOT)
@@ -271,6 +272,10 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
   useEffect(() => {
     if (!notebooksActive) void readSnapshot()
   }, [readSnapshot, notebooksActive])
+  useEffect(() => {
+    onReturnContentReady?.(loadState === 'loading' ? 'pending' : loadState === 'loaded' ? 'ready' : 'unavailable')
+  }, [loadState, onReturnContentReady])
+
 
   function load() {
     if (submitting.current) return

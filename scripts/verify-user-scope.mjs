@@ -102,7 +102,7 @@ function makeReq(apiPort) {
     } catch {
       // some responses are not JSON (e.g. print-html)
     }
-    return { status: response.status, json, setCookie }
+    return { status: response.status, json, setCookie, cacheControl: response.headers.get('cache-control') }
   }
 }
 
@@ -282,6 +282,46 @@ async function verifyTwoUserIsolation() {
     assert('2. B (member) login succeeds', loginB.status === 200 && Boolean(loginB.setCookie))
     const cookieB = cookieHeaderFrom(loginB.setCookie)
 
+    const summaryPath = '/api/draft-papers/current?summary=1'
+    const assertSummary = async (label, cookie, summary) => {
+      const actual = await req(summaryPath, { cookie })
+      assert(`2. ${label}`, actual.status === 200 && actual.cacheControl === 'private, no-store'
+        && JSON.stringify(actual.json) === JSON.stringify({ draftSummary: summary }),
+      `status=${actual.status} cache=${actual.cacheControl} body=${JSON.stringify(actual.json)}`)
+    }
+    await assertSummary('no current draft yields explicit null without creating a row', cookieB, null)
+    assert('2. anonymous summary is gated', (await req(summaryPath)).status === 401)
+    for (const query of ['summary=1&create=1', 'summary=0', 'summary=1&summary=1']) {
+      const result = await req('/api/draft-papers/current?' + query, { cookie: cookieA })
+      assert(`2. summary rejects ambiguous parameters (${query})`,
+        result.status === 400 && result.cacheControl === 'private, no-store')
+    }
+    await assertSummary('invalid parameters do not create a current draft', cookieA, null)
+    await runCli(['--username', 'verify-scope-agent', '--password', 'Verify-Pass-123', '--role', 'member',
+      '--account-kind', 'import_agent'], env)
+    const agentLogin = await req('/api/auth/login', { method: 'POST', body: {
+      username: 'verify-scope-agent', password: 'Verify-Pass-123',
+    } })
+    assert('2. import agent cannot read a draft summary', agentLogin.status === 200
+      && (await req(summaryPath, { cookie: cookieHeaderFrom(agentLogin.setCookie) })).status === 403)
+
+    const coldUserId = loginA.json.user.id
+    const coldDb = new DatabaseSync(fixture.userDataDbPath)
+    try {
+      coldDb.prepare("INSERT INTO draft_papers (id, user_id, title, current_marker) VALUES ('scope-cold', ?, 'Cold draft', 1)").run(coldUserId)
+      coldDb.exec(`INSERT INTO draft_paper_items (id, draft_paper_id, group_id, order_index)
+        VALUES ('scope-cold-item', 'scope-cold', 'fixture-missing-group', 1)`)
+      const hasLateColumns = () => coldDb.prepare('PRAGMA table_info(draft_papers)').all()
+        .some(row => row.name === 'student_label' || row.name === 'print_form')
+      assert('2. cold summary begins before lazy metadata columns', !hasLateColumns())
+      await assertSummary('cold summary counts a missing group without loading its card', cookieA, { id: 'scope-cold', count: 1 })
+      assert('2. a cold summary leaves the schema untouched', !hasLateColumns())
+      coldDb.exec("DELETE FROM draft_paper_items WHERE draft_paper_id = 'scope-cold'; DELETE FROM draft_papers WHERE id = 'scope-cold'")
+    } finally {
+      coldDb.close()
+    }
+
+
     // A and B each create an empty current draft without colliding on the
     // composite (user_id, current_marker) unique index.
     const addA = await req('/api/draft-papers/current?create=1', { cookie: cookieA })
@@ -310,6 +350,9 @@ async function verifyTwoUserIsolation() {
     assert('2. GET current for A returns A\'s own draft', currentA.status === 200 && currentA.json?.draftPaper?.id === draftIdA)
     const currentB = await req('/api/draft-papers/current', { cookie: cookieB })
     assert('2. GET current for B returns B\'s own draft', currentB.status === 200 && currentB.json?.draftPaper?.id === draftIdB)
+
+    await assertSummary('owner sees own populated summary only', cookieA, { id: draftIdA, count: 1 })
+    await assertSummary('member sees own empty summary only', cookieB, { id: draftIdB, count: 0 })
 
     // B's list only shows B's own draft (listDraftPapers scoped by userId).
     const listB = await req('/api/draft-papers', { cookie: cookieB })
@@ -360,6 +403,9 @@ async function verifyTwoUserIsolation() {
 
     const printHtmlByB = await req(`/api/draft-papers/${draftIdA}/print-html?product=student`, { cookie: cookieB })
     assert('2. B GET A\'s print-html -> 404', printHtmlByB.status === 404, `status=${printHtmlByB.status}`)
+
+    const paginationByB = await req(`/api/draft-papers/${draftIdA}/pagination?product=student`, { cookie: cookieB })
+    assert("2. B cannot join or reuse A's student pagination", paginationByB.status === 404)
 
     // owner has no private-data privilege: A (owner) using B's draftId also 404s.
     const getAOnB = await req(`/api/draft-papers/${draftIdB}`, { cookie: cookieA })
@@ -521,6 +567,38 @@ async function verifyTwoUserIsolation() {
     assert('2. member folder removal leaves owner’s folder intact',
       (await req('/api/my-space', { cookie: cookieA })).json?.folders?.some((folder) => folder.id === ownerFolderId))
 
+    const publicationDb = new DatabaseSync(fixture.dbPath)
+    const draftDb = new DatabaseSync(fixture.userDataDbPath)
+    try {
+      // The ordinary fixture models a legacy source without a file reference.
+      // Bind this group's source to the publication for the legacy-key check.
+      publicationDb.prepare(`
+        UPDATE sources SET file_ref = ? WHERE id = (
+          SELECT p.source_id FROM passages p JOIN question_groups g ON g.passage_id = p.id WHERE g.id = ?
+        )
+      `).run(`paper-assets/${sourcePublication.paperId}/versions/${sourcePublication.versionName}/paper-asset.json`, canonicalGrammarFillGroupId)
+      draftDb.prepare(`
+        INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index)
+        VALUES ('scope-summary-member-item', ?, ?, 'legacy-source-key', 1)
+      `).run(draftIdB, canonicalGrammarFillGroupId)
+      publicationDb.prepare("UPDATE canonical_paper_publications SET visibility = 'staff' WHERE paper_id = ?").run(sourcePublication.paperId)
+      await assertSummary('human owner can see the staff publication count', cookieA, { id: draftIdA, count: 1 })
+      await assertSummary('member cannot infer a staff draft through a legacy group source binding', cookieB, null)
+      draftDb.prepare(`
+        UPDATE draft_paper_items SET group_id = 'fixture-missing-group', source_paper_id = ?
+        WHERE id = 'scope-summary-member-item'
+      `).run(sourcePublication.paperId)
+      await assertSummary('member cannot infer a staff draft through the stored paper id of a missing group', cookieB, null)
+      publicationDb.prepare('UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = ?').run(sourcePublication.paperId)
+      await assertSummary('archived-only publication also hides the owner summary', cookieA, null)
+      await assertSummary('archived-only summary has the same explicit null as no current draft', cookieB, null)
+      draftDb.prepare('UPDATE draft_papers SET current_marker = 0 WHERE id = ?').run(draftIdB)
+      await assertSummary('existing drafts without a current marker stay null', cookieB, null)
+    } finally {
+      draftDb.close()
+      publicationDb.close()
+    }
+
   } finally {
     await stopServerAndCleanup(fixture)
   }
@@ -601,6 +679,14 @@ async function verifyCanonicalDraftMutationPreflight() {
         method: 'POST',
         body: { groupId: clozeGroupId },
       })
+      const addDuplicate = await req('/api/draft-papers/current/items', {
+        method: 'POST', body: { groupId: grammarFillGroupId },
+      })
+      const addedGrammar = addGrammar.json?.draftPaper?.items.find(item => item.groupId === grammarFillGroupId)
+      assert(`3.${mode}: add receipt identifies only a row inserted by this transaction`,
+        typeof addedGrammar?.id === 'string' && addGrammar.json?.addedItemId === addedGrammar.id
+          && addDuplicate.status === 201 && addDuplicate.json?.addedItemId === null
+          && addDuplicate.json?.draftPaper?.items.some(item => item.id === addedGrammar.id))
       const clozeItemId = addCloze.json?.draftPaper?.items?.find(
         (item) => item.groupId === clozeGroupId,
       )?.id
@@ -694,27 +780,35 @@ async function verifyCanonicalDraftMutationPreflight() {
         method: 'POST', body: { ...replacementBody, expectedFingerprint: null },
       })
       assert(`3.${mode}: replacement requires a nonempty precondition`, missingCondition.status === 400)
-      const replaced = await req(directItemPath, { method: 'POST', body: replacementBody })
-      const receipt = replaced.json?.replaced
-      assert(`3.${mode}: atomic replacement returns the exact committed new item and its undo fingerprint`,
-        replaced.status === 200 && receipt?.previousItemId === directGrammarItemId && receipt?.newItemId === replacementBody.replacementItemId
-        && receipt?.expectedFingerprint === draftEditFingerprint(replaced.json.draftPaper),
-        JSON.stringify(replaced.json))
-      const repeated = await req(directItemPath, { method: 'POST', body: replacementBody })
-      assert(`3.${mode}: repeat against the gone source item cannot write again`,
-        repeated.status === 404 && repeated.json?.error === 'Draft item not found', JSON.stringify(repeated.json))
+      const replacementResults = await Promise.all([
+        req(directItemPath, { method: 'POST', body: replacementBody }),
+        req(directItemPath, { method: 'POST', body: replacementBody }),
+      ])
+      const replaced = replacementResults.find(result => result.status === 200)
+      const lateReplacement = replacementResults.find(result => result.status === 409)
+      const committed = replaced?.json?.draftPaper
+      assert(`3.${mode}: concurrent atomic replacement commits the exact new item once`,
+        committed?.items?.length === 1 && committed.items[0].id === replacementBody.replacementItemId
+        && committed.items[0].groupId === clozeGroupId && committed.items[0].pageBreakBefore === true
+        && lateReplacement?.json?.code === 'DRAFT_EDIT_CONFLICT',
+        JSON.stringify(replacementResults.map(result => ({ status: result.status, code: result.json?.code }))))
+      const missingItem = await req(directItemPath, {
+        method: 'POST', body: { ...replacementBody, expectedFingerprint: committed ? draftEditFingerprint(committed) : 'unavailable' },
+      })
+      assert(`3.${mode}: owner with the latest fingerprint sees 404 for the gone item`,
+        missingItem.status === 404 && missingItem.json?.error === 'Draft item not found', JSON.stringify(missingItem.json))
       const reverted = await req(`/api/draft-papers/${directDraftId}/items/${replacementBody.replacementItemId}/replace`, {
         method: 'POST',
         body: {
           targetGroupId: grammarFillGroupId,
           replacementItemId: `draft-item-${randomUUID()}`,
-          expectedFingerprint: replaced.json?.replaced?.expectedFingerprint ?? 'unavailable',
+          expectedFingerprint: committed ? draftEditFingerprint(committed) : 'unavailable',
         },
       })
       assert(`3.${mode}: undo uses the same single atomic mutation`,
         reverted.status === 200 && reverted.json?.draftPaper?.items[0]?.groupId === grammarFillGroupId, JSON.stringify(reverted.json))
 
-      const validDelete = await req(`/api/draft-papers/${directDraftId}/items/${reverted.json?.replaced?.newItemId ?? directGrammarItemId}`, {
+      const validDelete = await req(`/api/draft-papers/${directDraftId}/items/${reverted.json?.draftPaper?.items[0]?.id ?? directGrammarItemId}`, {
         method: 'DELETE',
       })
       assert(

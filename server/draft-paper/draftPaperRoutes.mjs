@@ -125,6 +125,17 @@ export function createDraftPaperRoutes() {
 
     defineRoute('GET', /^\/api\/draft-papers\/current$/, ({ response, url, context }) => {
       const userId = context.resolveDataUserId(context)
+      const summary = url.searchParams.getAll('summary')
+      if (summary.length) {
+        response.setHeader('cache-control', 'private, no-store')
+        if (summary.length !== 1 || summary[0] !== '1' || url.searchParams.getAll('create').includes('1')) {
+          context.sendJson(response, 400, { error: '草稿卷摘要参数无效' })
+          return
+        }
+        const draftSummary = context.draftPaperStore.getCurrentDraftPaperSummary(userId)
+        context.sendJson(response, 200, { draftSummary })
+        return
+      }
       const createIfMissing = url.searchParams.get('create') === '1'
       const draftPaper = context.draftPaperStore.getOrCreateCurrentDraftPaper(userId, { createIfMissing })
       if (!draftPaper) {
@@ -138,8 +149,8 @@ export function createDraftPaperRoutes() {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request)
       try {
-        const draftPaper = context.draftPaperStore.addGroupToCurrentDraftPaper(userId, String(input.groupId || ''))
-        context.sendJson(response, 201, { draftPaper })
+        const result = context.draftPaperStore.addGroupToCurrentDraftPaper(userId, String(input.groupId || ''), { includeReceipt: true })
+        context.sendJson(response, 201, result)
       } catch (error) {
         if (sendTransientDraftError(response, context, error)) return
         context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : 400, { error: routeError(error) })
@@ -224,10 +235,10 @@ export function createDraftPaperRoutes() {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request)
       try {
-        const result = context.draftPaperStore.replaceDraftPaperItem(
+        const draftPaper = context.draftPaperStore.replaceDraftPaperItem(
           userId, decodeURIComponent(match[1]), decodeURIComponent(match[2]), input,
         )
-        context.sendJson(response, 200, result)
+        context.sendJson(response, 200, { draftPaper })
       } catch (error) {
         if (error?.code === 'ERR_SQLITE_ERROR' && !transientDraftErrorCode(error, routeError(error))) {
           console.error('[draft-paper] DRAFT_STORAGE_ERROR:', error)

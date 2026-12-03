@@ -15,12 +15,13 @@ type Data = Awaited<ReturnType<typeof readNotebook>>
 type Operation = 'up' | 'down' | 'remove' | 'restore'
 type Problem = { text: string; action?: NoticeAction; blocksWrites?: boolean }
 
-export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, onBrowse }: {
+export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturnContentReady }: {
   notebookId: string
   userId: string | undefined
   shellNav: AppTopbarNav
   onBack: () => void
   onBrowse: () => void
+  onReturnContentReady?: (state: 'pending' | 'ready' | 'unavailable') => void
 }) {
   const [data, setData] = useState<Data | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
@@ -63,6 +64,10 @@ export function ListeningNotebookPage({ notebookId, userId, shellNav, onBack, on
     })
     return () => { current = false }
   }, [notebookId, userId, attempt, retryRead])
+
+  useEffect(() => {
+    onReturnContentReady?.(data ? 'ready' : problem || !userId || !notebookId ? 'unavailable' : 'pending')
+  }, [data, notebookId, onReturnContentReady, problem, userId])
 
   const items = data?.items ?? []
   const current = items.find(item => item.id === selected) ?? items[0]

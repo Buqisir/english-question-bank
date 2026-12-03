@@ -30,6 +30,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -64,7 +65,7 @@ assert(
 )
 assert(
   'addGroupsToBasket publishes the authoritative draft without waiting on the corpus',
-  /applyAuthoritativeDraft\(draftPaper,/.test(fnBody) && /onDraftChanged\(confirmed\)/.test(fnBody),
+  /await addToCurrentDraft\(/.test(fnBody) && /onDraftChanged\(latest\)/.test(fnBody),
 )
 assert(
   'addGroupsToBasket patches draftPaperButtonState optimistically before the add request resolves',
@@ -78,6 +79,39 @@ const singleBody = singleStart === -1 ? '' : appSrc.slice(singleStart, appSrc.sl
 assert('addGroupToDraft found in App.tsx', singleBody.length > 0)
 assert('addGroupToDraft confirms with the write response and does not await refreshQuestionGroups',
   !/await refreshQuestionGroups\(/.test(singleBody) && /onDraftChanged\(draftPaper\)/.test(singleBody), singleBody)
+
+const { fetchCurrentDraftPaperSummary } = await import('../app/src/services/draftPapers.ts')
+const originalFetch = globalThis.fetch
+try {
+  const provide = (body, status = 200) => {
+    globalThis.fetch = async (url) => {
+      assertStrict.equal(url, '/api/draft-papers/current?summary=1')
+      return Response.json(body, { status })
+    }
+  }
+  for (const summary of [null, { id: 'readable-empty', count: 0 }, { id: 'readable-populated', count: 2 }]) {
+    provide({ draftSummary: summary })
+    assertStrict.deepEqual(await fetchCurrentDraftPaperSummary(), summary)
+  }
+  for (const invalid of [
+    { draftPaper: { id: 'legacy', items: [] } },
+    { draftSummary: null, draftPaper: {} },
+    { draftSummary: { id: ' ', count: 1 } },
+    { draftSummary: { id: 'draft', count: -1 } },
+    { draftSummary: { id: 'draft', count: 1.5 } },
+    { draftSummary: { id: 'draft', count: Number.MAX_SAFE_INTEGER + 1 } },
+    { draftSummary: { id: 'draft', count: '1' } },
+    { draftSummary: { id: 'draft', count: 1, extra: true } },
+  ]) {
+    provide(invalid)
+    await assertStrict.rejects(fetchCurrentDraftPaperSummary, /草稿卷摘要回执无效/)
+  }
+  provide({ error: 'fixture unavailable' }, 503)
+  await assertStrict.rejects(fetchCurrentDraftPaperSummary, { status: 503 })
+  assert('summary client distinguishes explicit absence from every invalid or failed acknowledgement', true)
+} finally {
+  globalThis.fetch = originalFetch
+}
 
 // --- B. behavioral: getDraftPaper -> getDraftPaperItems batches print-ready lookups ---
 const { createDraftPaperStore } = await import(path.join(rootDir, 'server/draft-paper/draftPaperStore.mjs'))
@@ -195,7 +229,7 @@ try {
       groupTypeLabels: { cloze: '完形填空' },
       isGroupPrintReady: () => ({ ok: true }),
       openDatabase: () => ({ close() {} }),
-      openUserDatabase: () => new DatabaseSync(legacyDbPath),
+      openUserDatabase: options => new DatabaseSync(legacyDbPath, { readOnly: options?.readOnly ?? false }),
       resolveCanonicalConsumption: () => {
         resolutions += 1
         return null
@@ -205,6 +239,60 @@ try {
         ? { year: group.year, region: group.region, paperName: group.paperName }
         : null),
     })
+    const coldUser = 'cold-replace-user'
+    const coldDraft = 'cold-replace-draft'
+    const coldItem = 'cold-replace-item'
+    legacyDb.prepare('INSERT INTO draft_papers (id, user_id, title) VALUES (?, ?, ?)').run(coldDraft, coldUser, 'Cold draft')
+    legacyDb.prepare(`
+      INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before)
+      VALUES (?, ?, ?, 'stored-historical-source', 1, 1)
+    `).run(coldItem, coldDraft, group.id)
+    assertStrict(!legacyDb.prepare('PRAGMA table_info(draft_papers)').all().some(row => row.name === 'print_form'))
+    const coldFingerprint = draftEditFingerprint({
+      title: 'Cold draft', studentLabel: null, printForm: 'a4',
+      items: [{ id: coldItem, groupId: group.id, orderIndex: 1, pageBreakBefore: true }],
+    })
+    const coldRequest = {
+      targetGroupId: validReplacement.id,
+      replacementItemId: `draft-item-${randomUUID()}`,
+      expectedFingerprint: coldFingerprint,
+    }
+    assertStrict.throws(() => legacyStore.replaceDraftPaperItem(userId, coldDraft, coldItem, {
+      ...coldRequest, expectedFingerprint: 'unrelated',
+    }), /Draft paper not found/)
+    const beforeHidden = { items: items(), drafts: drafts() }
+    await withPublicationReader({}, () => ({
+      prepare(sql) {
+        if (sql.startsWith('SELECT * FROM canonical_paper_publications')) {
+          return { all: id => id === 'stored-historical-source' ? [{ visibility: 'staff' }] : [] }
+        }
+        return { get: () => undefined }
+      },
+      close() {},
+    }), {}, async () => {
+      assertStrict.throws(() => legacyStore.replaceDraftPaperItem(coldUser, coldDraft, coldItem, coldRequest), {
+        code: 'PUBLICATION_NOT_FOUND',
+      })
+    })
+    assertStrict.deepEqual({ items: items(), drafts: drafts() }, beforeHidden,
+      'a hidden old source leaves both the original row and current marker unchanged')
+    const coldReplacement = legacyStore.replaceDraftPaperItem(coldUser, coldDraft, coldItem, coldRequest)
+    assertStrict.equal(coldReplacement.printForm, 'a4')
+    assertStrict.equal(coldReplacement.studentLabel, null)
+    assertStrict.deepEqual(coldReplacement.items.map(row => [row.id, row.groupId, row.orderIndex, row.pageBreakBefore]),
+      [[coldRequest.replacementItemId, validReplacement.id, 1, true]])
+    assert('cold replace handles both existing lazy columns and preserves old publication visibility', true)
+    assertStrict.deepEqual(legacyStore.getCurrentDraftPaperSummary(coldUser), { id: coldDraft, count: 1 })
+    assertStrict.equal(legacyStore.getCurrentDraftPaperSummary('no-current-user'), null)
+    const brokenReader = new Error('fixture cannot open the publication database')
+    await assertStrict.rejects(withPublicationReader({}, () => { throw brokenReader }, {}, async () =>
+      legacyStore.getCurrentDraftPaperSummary(coldUser)), error => error === brokenReader)
+    assert('summary distinguishes bank failures from the absence of a readable current draft', true)
+    legacyDb.prepare('DELETE FROM draft_paper_items WHERE draft_paper_id = ?').run(coldDraft)
+    legacyDb.prepare('DELETE FROM draft_papers WHERE id = ?').run(coldDraft)
+    detailReads = 0
+    resolutions = 0
+
     // Force the legacy renderer branch so its actual pattern check runs, even
     // though live Canonical-only active families are rejected earlier.
     assertStrict.throws(() => legacyStore.addGroupToCurrentDraftPaper(userId, group.id), /in-text blank count/)
@@ -229,7 +317,7 @@ try {
     assertStrict.throws(() => legacyStore.replaceDraftPaperItem(userId, valid.id, seed.id, replaceRequest(badReplacement.id)), /in-text blank count/)
     assertStrict.deepEqual(items(), beforeReplacement, 'final validation failure rolls back the replacement DELETE and INSERT')
     assertStrict.deepEqual(drafts(), beforeReplacementDrafts, 'final validation failure rolls back draft metadata')
-    const replaced = legacyStore.replaceDraftPaperItem(userId, valid.id, seed.id, replaceRequest(validReplacement.id)).draftPaper
+    const replaced = legacyStore.replaceDraftPaperItem(userId, valid.id, seed.id, replaceRequest(validReplacement.id))
     const added = replaced.items[0]
     assertStrict.notEqual(added.id, seed.id)
     assertStrict.equal(added.groupId, validReplacement.id)
@@ -251,7 +339,7 @@ try {
     const reverted = legacyStore.replaceDraftPaperItem(userId, valid.id, added.id, {
       ...replaceRequest(group.id),
       expectedFingerprint: draftEditFingerprint(replaced),
-    }).draftPaper
+    })
     assertStrict.equal(reverted.items[0].groupId, group.id)
     assertStrict.equal(reverted.items[0].pageBreakBefore, true)
     group.passage.materialText = 'Invalid legacy source with no blanks'

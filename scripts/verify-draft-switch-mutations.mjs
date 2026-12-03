@@ -51,7 +51,7 @@ const server = await createServer({
   }],
 })
 await server.listen()
-const browser = await chromium.launch({ headless: true, channel: process.env.DRAFT_VERIFY_CHROME_CHANNEL || 'chromium' })
+const browser = await chromium.launch({ headless: true, channel: 'chromium' })
 const url = `http://127.0.0.1:${server.httpServer.address().port}/draft-switch-test`
 const item = (id, n) => ({ id: `${id}-${n}`, draftPaperId: id, groupId: `group-${id}-${n}`, orderIndex: n,
   pageBreakBefore: false, printReady: true, questionGroup: { id: `group-${id}-${n}`, title: `Group ${id} ${n}`, groupType: 'reading', questionCount: 1 } })
@@ -414,6 +414,9 @@ async function orderFailureScenario(mode) {
 async function replacementReceiptScenario(mode) {
   const page = await browser.newPage()
   page.setDefaultTimeout(8000)
+  if (mode === 'no-random-uuid') {
+    await page.addInitScript(() => Object.defineProperty(Crypto.prototype, 'randomUUID', { value: undefined }))
+  }
   const draft = paper('A')
   const writes = []
   let reads = 0
@@ -436,6 +439,7 @@ async function replacementReceiptScenario(mode) {
         writes.push(pathname)
         if (!pathname.endsWith('/replace')) return route.fulfill({ status: 502, json: { error: 'missing atomic path' } })
         const body = request.postDataJSON()
+        assert.match(body.replacementItemId, /^draft-item-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
         assert.equal(body.expectedFingerprint, draftEditFingerprint(draft))
         draft.items[0] = { ...draft.items[0], id: body.replacementItemId, groupId: body.targetGroupId }
         if (mode === 'changed') draft.items[1].pageBreakBefore = true
@@ -475,6 +479,109 @@ async function replacementReceiptScenario(mode) {
   } catch (error) {
     failures++
     console.error(`FAIL replacement lost receipt /${mode}: ${error.message}; reads=${reads}; writes=${JSON.stringify(writes)}`)
+  } finally {
+    await page.close()
+  }
+}
+
+async function unknownAfterFailedSwitchScenario(inFlight) {
+  const page = await browser.newPage()
+  page.setDefaultTimeout(8000)
+  const draft = paper('A')
+  const writeStarted = deferred()
+  const releaseWrite = deferred()
+  let readsBlocked = false
+  let writes = 0
+  try {
+    await page.route('**/api/**', async route => {
+      const request = route.request()
+      const pathname = new URL(request.url()).pathname
+      const json = value => route.fulfill({ json: value })
+      const unavailable = () => route.fulfill({ status: 502, json: { error: 'fixture unavailable' } })
+      if (pathname === '/api/draft-papers') return json({ draftPapers: [draft, paper('B')] })
+      if (pathname.endsWith('/pagination')) return json({
+        paginatedHtml: '<html><body><div class="preview-page"></div></body></html>', pageCount: 1, pageBreakSuggestions: [],
+      })
+      if (request.method() === 'PATCH') {
+        writes += 1
+        readsBlocked = true
+        writeStarted.resolve()
+        if (inFlight) await releaseWrite.promise
+        return unavailable()
+      }
+      if (pathname.endsWith('/B') || readsBlocked) return unavailable()
+      return json({ draftPaper: draft })
+    })
+    await page.goto(url)
+    await page.locator('[data-flip-key="A-1"] [data-rail-move="down"]').click()
+    await writeStarted.promise
+    const verify = page.getByRole('button', { name: '核实保存结果', exact: true })
+    if (!inFlight) await verify.waitFor()
+    await page.locator('.draft-more-menu-trigger').click()
+    await page.locator('.draft-recent-select').selectOption('B')
+    releaseWrite.resolve()
+    await verify.waitFor()
+    if (await page.locator('.draft-more-menu-trigger').getAttribute('aria-expanded') === 'true') {
+      await page.locator('.draft-more-menu-trigger').click()
+    }
+    const move = page.locator('[data-flip-key="A-1"] [data-rail-move="down"]')
+    await move.click()
+    await settle(page)
+    assert.equal(writes, 1, 'edits are blocked while the original draft is unconfirmed')
+    readsBlocked = false
+    await verify.click()
+    await verify.waitFor({ state: 'hidden' })
+    assert.equal(writes, 1, 'a verification read never replays the unknown operation')
+    const newWrite = page.waitForRequest(request => request.method() === 'PATCH')
+    await move.click()
+    await newWrite
+    assert.equal(writes, 2, 'the original draft accepts a new edit after verification')
+    console.log(`PASS failed switch retains a recovery read for ${inFlight ? 'in-flight' : 'already-unknown'} A`)
+  } catch (error) {
+    failures++
+    console.error(`FAIL failed switch with unknown A / ${inFlight}: ${error.message}; DOM=${await page.locator('body').innerText()}`)
+  } finally {
+    releaseWrite.resolve()
+    await page.close()
+  }
+}
+
+async function metadataRefreshScenario() {
+  const page = await browser.newPage()
+  page.setDefaultTimeout(8000)
+  const draft = paper('A')
+  const writes = []
+  try {
+    await page.route('**/api/**', async route => {
+      const request = route.request()
+      const pathname = new URL(request.url()).pathname
+      if (pathname === '/api/draft-papers') return route.fulfill({ json: { draftPapers: [draft] } })
+      if (pathname.endsWith('/pagination')) return route.fulfill({ json: {
+        paginatedHtml: '<html><body><div class="preview-page"></div></body></html>', pageCount: 1, pageBreakSuggestions: [],
+      } })
+      if (request.method() === 'PATCH') {
+        writes.push(request.postDataJSON())
+        draft.title = 'Externally edited title'
+        draft.studentLabel = 'Externally edited student'
+        return route.fulfill({ status: 409, json: { code: 'DRAFT_EDIT_CONFLICT', error: 'stale condition' } })
+      }
+      return route.fulfill({ json: { draftPaper: draft } })
+    })
+    await page.goto(url)
+    await page.locator('[data-flip-key="A-1"] [data-rail-move="down"]').click()
+    await page.locator('.topbar-page-title').filter({ hasText: 'Externally edited title' }).waitFor()
+    assert.equal(await page.locator('.topbar-page-title').innerText(), 'Externally edited title')
+    await page.locator('.draft-more-menu-trigger').click()
+    const student = page.locator('.draft-student-field input')
+    assert.equal(await student.inputValue(), 'Externally edited student')
+    await student.focus()
+    await student.blur()
+    await settle(page)
+    assert.equal(writes.length, 1, 'blur without a local edit must not send a metadata PATCH')
+    console.log('PASS authoritative conflict read synchronizes untouched title and student fields')
+  } catch (error) {
+    failures++
+    console.error(`FAIL external metadata refresh: ${error.message}; writes=${JSON.stringify(writes)}`)
   } finally {
     await page.close()
   }
@@ -693,8 +800,12 @@ try {
   }
   if (!process.env.CASE || process.env.BUB327_REGRESSIONS_ONLY) {
     for (const mode of ['uncommitted', 'committed', 'unverified']) await orderFailureScenario(mode)
-    for (const mode of ['committed', 'changed', 'unverified']) await replacementReceiptScenario(mode)
+    for (const mode of ['committed', 'changed', 'unverified', 'no-random-uuid']) await replacementReceiptScenario(mode)
     for (const width of [1440, 390]) await railGeometryScenario(width)
+    if (!baseline || process.env.BUB327_REVIEW_REGRESSIONS === '1') {
+      for (const inFlight of [false, true]) await unknownAfterFailedSwitchScenario(inFlight)
+      await metadataRefreshScenario()
+    }
     await orderAndRemoveScenario()
     await previewAndExportScenario()
   }

@@ -221,6 +221,15 @@ function DraftSheetSkeleton() {
   )
 }
 
+function createReplacementItemId() {
+  if (typeof crypto.randomUUID === 'function') return `draft-item-${crypto.randomUUID()}`
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
+  return `draft-item-${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
 export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode {
   const { draftPaperId, focusGroupId, onBackToWorkbench, onDraftChanged, runDraftWrite, waitForDraftWrites, shellNav, questionGroupById } = props
   const [draftPaper, setDraftPaper] = useState<DraftPaper | null>(null)
@@ -235,6 +244,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [saveAction, setSaveAction] = useState<{ label: string; run: () => void } | null>(null)
   const [writeUncertain, setWriteUncertain] = useState(false)
   const writeUncertainRef = useRef(false)
+  const verifyOnFailedSwitchRef = useRef<string | null>(null)
   const draftGenerationRef = useRef(0)
   const hasLoadedDraftRef = useRef(false)
   const [draftGeneration, setDraftGeneration] = useState(0)
@@ -244,6 +254,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [recentDrafts, setRecentDrafts] = useState<DraftPaperSummary[]>([])
   const [titleDraft, setTitleDraft] = useState('')
   const [studentLabelDraft, setStudentLabelDraft] = useState('')
+  const studentInputEditedRef = useRef(false)
   const [loadStatus, setLoadStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
   const [loadError, setLoadError] = useState<Failure | null>(null)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
@@ -411,6 +422,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // Stable (only refs + setState setters) so the [] deps are exact.
   const resetTransientStateForDraftSwitch = useCallback(() => {
     draftGenerationRef.current += 1
+    studentInputEditedRef.current = false
     if (titleSaveTimerRef.current) window.clearTimeout(titleSaveTimerRef.current)
     setSaveStatus('idle')
     setSaveError('')
@@ -470,6 +482,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         try {
           next = await fetchCurrentDraftPaper(false)
         } catch {
+          if (generation !== draftGenerationRef.current) return
           const groupIds = getLegacyBasketGroupIds()
           if (groupIds.length > 0) {
             const migration = await migrateAssemblyBasketToDraftPaper(groupIds)
@@ -485,6 +498,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       }
       if (generation !== draftGenerationRef.current) return
       hasLoadedDraftRef.current = true
+      verifyOnFailedSwitchRef.current = null
       setDraftGeneration(generation)
       confirmedDraftRef.current = next
       setDraftPaper(next)
@@ -499,7 +513,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     }
   }, [draftPaperId, loadRecentDrafts, resetTransientStateForDraftSwitch, waitForDraftWrites])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     void loadDraft()
     return () => {
       draftGenerationRef.current += 1
@@ -720,7 +734,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     void settled.then(() => {
       if (pendingWriteByDraftRef.current.get(id) === settled) pendingWriteByDraftRef.current.delete(id)
     })
-    return next
+    return next.catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+    })
   }
 
   async function withLayoutSave(run: () => Promise<void>, owner: 'order' | 'edit' = 'edit') {
@@ -743,8 +759,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   function acceptDraft(next: DraftPaper, notify = true) {
     if (notify) onDraftChanged?.(next)
     if (!isCurrentDraft()) return false
+    const previous = confirmedDraftRef.current
     confirmedDraftRef.current = next
     setDraftPaper(next)
+    setTitleDraft(value => value === previous?.title ? next.title : value)
+    setStudentLabelDraft(value => value === (previous?.studentLabel || '') ? next.studentLabel || '' : value)
     return true
   }
 
@@ -1275,7 +1294,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   function saveStudentLabel(nextValue: string) {
     if (!draftPaper || !isCurrentDraft() || writeUncertainRef.current) return
     const trimmed = nextValue.trim()
-    if ((draftPaper.studentLabel || '') === trimmed) return
+    if ((confirmedDraftRef.current?.studentLabel || '') === trimmed) return
     clearReplaceUndo()
     return saveDraftFields(draftPaper.id, { studentLabel: trimmed })
   }
@@ -1292,7 +1311,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         if (input.title !== undefined) {
           setTitleDraft((value) => value === input.title ? next.title : value)
         }
-        if (input.studentLabel !== undefined) setStudentLabelDraft(next.studentLabel || '')
+        if (input.studentLabel !== undefined) {
+          setStudentLabelDraft(value => value.trim() === input.studentLabel ? next.studentLabel || '' : value)
+        }
         setSaveStatus('saved')
       } catch (error) {
         if (!isCurrentDraft()) return
@@ -1486,7 +1507,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
     const request: DraftReplacement = {
       targetGroupId,
-      replacementItemId: `draft-item-${crypto.randomUUID()}`,
+      replacementItemId: createReplacementItemId(),
       expectedFingerprint: undoFingerprint ?? baseline,
     }
     const expected = draftEditFingerprint({
@@ -1552,13 +1573,13 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         }
         let reconciling = false
         let reconciled = false
-        async function reconcile() {
+        async function reconcile(inWriteQueue: boolean) {
           if (!isCurrentDraft() || reconciling || reconciled) return
           reconciling = true
           const next = await fetchDraftPaper(confirmedId).catch(() => null)
           reconciling = false
           if (!isCurrentDraft()) {
-            if (next) onDraftChanged?.(next)
+            if (inWriteQueue && next) onDraftChanged?.(next)
             return
           }
           if (next) {
@@ -1569,9 +1590,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           setUnknownWrite(true)
           setSaveStatus('error')
           setSaveError(uncertain ? `${operation}结果待核实，暂时显示上次确认的内容。` : '草稿卷已变动，暂时无法读取当前内容。')
-          setSaveAction({ label: '核实保存结果', run: () => void reconcile() })
+          setSaveAction({ label: '核实保存结果', run: () => void reconcile(false) })
         }
-        await reconcile()
+        await reconcile(true)
       }
     }
 
@@ -1866,8 +1887,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                   className="draft-student-field"
                   value={studentLabelDraft}
                   placeholder="未填写"
-                  onChange={(event) => setStudentLabelDraft(event.target.value)}
-                  onBlur={(event) => void saveStudentLabel(event.target.value)}
+                  onChange={(event) => {
+                    studentInputEditedRef.current = true
+                    setStudentLabelDraft(event.target.value)
+                  }}
+                  onBlur={(event) => {
+                    if (!studentInputEditedRef.current) return
+                    studentInputEditedRef.current = false
+                    void saveStudentLabel(event.target.value)
+                  }}
                 />
                 <SelectField
                   label="最近草稿卷"
@@ -1880,8 +1908,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                     // In-component switch path (pushState + setDraftPaper,
                     // loadDraft never re-runs): clear the previous draft's
                     // undo snapshots so undo can't fire against the new one.
-                    const previous = confirmedDraftRef.current
-                    const previousWrite = previous && pendingWriteByDraftRef.current.get(previous.id)
+                    const previous = confirmedDraftRef.current ?? draftPaper
+                    const previousWrite = pendingWriteByDraftRef.current.get(previous.id)
+                    const mustVerifyPrevious = writeUncertainRef.current || Boolean(previousWrite)
+                      || verifyOnFailedSwitchRef.current === previous.id
+                    if (mustVerifyPrevious) verifyOnFailedSwitchRef.current = previous.id
                     resetTransientStateForDraftSwitch()
                     const generation = draftGenerationRef.current
                     const url = new URL(window.location.href)
@@ -1891,6 +1922,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                       .then(() => fetchDraftPaper(id)).then((next) => {
                       if (generation !== draftGenerationRef.current) return
                       setDraftGeneration(generation)
+                      verifyOnFailedSwitchRef.current = null
                       window.history.pushState(window.history.state, '', `${url.pathname}?${url.searchParams.toString()}`)
                       confirmedDraftRef.current = next
                       setDraftPaper(next)
@@ -1898,25 +1930,39 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                       setStudentLabelDraft(next.studentLabel || '')
                     }).catch(async (error) => {
                       if (generation !== draftGenerationRef.current) return
-                      if (previous && previousWrite) {
-                        await previousWrite
-                        if (generation !== draftGenerationRef.current) return
-                        const latest = await fetchDraftPaper(previous.id).catch(() => null)
-                        if (generation !== draftGenerationRef.current) return
-                        if (latest) {
-                          confirmedDraftRef.current = latest
-                          setDraftPaper(latest)
-                          setTitleDraft(latest.title)
-                          setStudentLabelDraft(latest.studentLabel || '')
-                        } else {
-                          setUnknownWrite(true)
-                        }
-                      } else if (previous) {
-                        confirmedDraftRef.current = previous
-                      }
                       setDraftGeneration(generation)
                       setSaveStatus('error')
                       setSaveError(saveFailureLine('切换草稿卷', error))
+                      if (!mustVerifyPrevious) {
+                        confirmedDraftRef.current = previous
+                        return
+                      }
+                      setUnknownWrite(true)
+                      let verifying = false
+                      async function verifyPrevious() {
+                        if (generation !== draftGenerationRef.current || verifying) return
+                        verifying = true
+                        await previousWrite
+                        const latest = generation === draftGenerationRef.current
+                          ? await fetchDraftPaper(previous.id).catch(() => null) : null
+                        verifying = false
+                        if (generation !== draftGenerationRef.current) return
+                        if (!latest) {
+                          setSaveError('暂时无法核实原草稿卷的保存结果。')
+                          setSaveAction({ label: '核实保存结果', run: () => void verifyPrevious() })
+                          return
+                        }
+                        confirmedDraftRef.current = latest
+                        setDraftPaper(latest)
+                        setTitleDraft(latest.title)
+                        setStudentLabelDraft(latest.studentLabel || '')
+                        setUnknownWrite(false)
+                        verifyOnFailedSwitchRef.current = null
+                        setSaveAction(null)
+                        setSaveError(saveFailureLine('切换草稿卷', error))
+                        if (latest.isCurrent !== false) onDraftChanged?.()
+                      }
+                      await verifyPrevious()
                     })
                   }}
                   options={recentDrafts.map((draft) => ({ value: draft.id, label: draft.title }))}

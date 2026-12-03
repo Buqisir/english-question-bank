@@ -4,7 +4,7 @@ import { once } from 'node:events'
 import { mkdtempSync, existsSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { cleanupA3Fixture } from './verify-a3-imposition.mjs'
+import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
 
 // Exercises the actual cleanup seam with a late writer, not a claimed
 // reproduction of the original CI ENOTEMPTY interleaving.
@@ -21,7 +21,7 @@ const child = spawn(process.execPath, ['-e', `
 const closed = once(child, 'close')
 try {
   await once(child.stdout, 'data')
-  await cleanupA3Fixture([{ child, closed }], root)
+  await cleanupDraftBrowserFixture([{ child, closed }], root)
   assert.notEqual(child.exitCode, null, 'cleanup must wait for the delayed writer to close before deleting its fixture')
   assert.equal(child.exitCode, 0, 'fixture must remain present for the final shutdown write')
   assert.equal(existsSync(root), false)
@@ -46,7 +46,7 @@ const groupClosed = once(leader, 'close')
 try {
   await once(leader.stdout, 'data')
   const started = Date.now()
-  await cleanupA3Fixture([{ child: leader, closed: groupClosed }], groupRoot)
+  await cleanupDraftBrowserFixture([{ child: leader, closed: groupClosed }], groupRoot)
   assert.equal(leader.exitCode, 0)
   assert.ok(Date.now() - started >= 900, 'stubborn grandchild receives the bounded grace period')
   assert.ok(Date.now() - started < 5000, 'cleanup is bounded despite a SIGTERM-ignoring grandchild')
@@ -70,10 +70,39 @@ try {
     throw Object.assign(new Error('persistent cleanup failure'), { code: 'ENOTEMPTY' })
   }
   syncBuiltinESMExports()
-  await assert.rejects(cleanupA3Fixture([], failedRoot), { code: 'ENOTEMPTY' })
+  await assert.rejects(cleanupDraftBrowserFixture([], failedRoot), { code: 'ENOTEMPTY' })
   console.log('PASS A3 cleanup requests bounded filesystem retries and propagates persistent failure')
 } finally {
   fs.default.rmSync = originalRm
   syncBuiltinESMExports()
   rmSync(failedRoot, { recursive: true, force: true })
+}
+
+const deniedRoot = mkdtempSync(path.join(tmpdir(), 'a3-cleanup-denied-'))
+const originalKill = process.kill
+try {
+  const leader = { pid: 424242, exitCode: null, signalCode: null, kill() { this.exitCode = 0 } }
+  process.kill = pid => {
+    assert.equal(pid, -leader.pid)
+    throw Object.assign(new Error('fixture denies signals to the process group'), { code: 'EPERM' })
+  }
+  const started = Date.now()
+  await assert.rejects(cleanupDraftBrowserFixture([{ child: leader, closed: new Promise(() => {}) }], deniedRoot), error => {
+    assert.match(error.message, /cleanup failed; preserved/)
+    assert.match(error.errors[0].message, /did not close its pipes.*unverified/)
+    return true
+  })
+  assert.equal(leader.exitCode, 0)
+  assert.ok(Date.now() - started < 5000)
+  assert.ok(existsSync(deniedRoot), 'leave diagnostic fixture when group and inherited pipes cannot be reaped')
+  console.log('PASS A3 cleanup reports bounded EPERM with exited leader and open inherited pipes')
+  await assert.rejects(cleanupDraftBrowserFixture([{ child: leader, closed: Promise.resolve() }], deniedRoot), error => {
+    assert.match(error.errors[0].message, /could not verify process group/)
+    return true
+  })
+  assert.ok(existsSync(deniedRoot), 'closed pipes cannot prove that an unobservable process group exited')
+  console.log('PASS A3 cleanup preserves evidence if group exit cannot be verified even after its pipes close')
+} finally {
+  process.kill = originalKill
+  rmSync(deniedRoot, { recursive: true, force: true })
 }
