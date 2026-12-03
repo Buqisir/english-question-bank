@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
+import { assertPaperFonts } from './lib/assert-paper-fonts.mjs'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
 import { closeChromiumPool, withChromiumPage } from '../server/draft-paper/chromiumPool.mjs'
@@ -257,6 +258,7 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
     import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';
     import {PaperFontGate, VerifiedPaperFontScope} from '/src/shared-ui/papersurface/PaperFontGate.tsx';
     import {ensurePaperFontRuns, requiredPaperFontRuns} from '/src/shared-ui/papersurface/paperFontLoader.ts';
+    import {PaperSurface} from '/src/shared-ui/papersurface/PaperSurface.tsx';
     import {paperSurfaceFontRuns} from '/src/shared-ui/papersurface/paperSurfaceFontRuns.ts';
     import {preloadPaperFonts} from '/src/shared-ui/papersurface/preloadPaperFonts.ts';
     const root=ReactDOM.createRoot(document.querySelector('#root'));
@@ -272,15 +274,34 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
         preloadPaperFonts();
         const text=paperSurfaceFontRuns();
         text.surface({questions:[],textMap:{paragraphs:[{figure:{kind:'table'}}]}});
-        text.richBlocks([
-          {kind:'table',rows:[{cells:[{inlines:[{kind:'text',text:'English',marks:['bold','italic']}]}]}]},
-          {kind:'figure',captionInlines:[{text:'图注'}]},
-        ]);
+        const image = {
+          mimeType:'image/png', sha256:'qa-only',
+          encodedBytes:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a4hQAAAAASUVORK5CYII=',
+        };
+        const blocks = [
+          {kind:'table',nodeId:'table',columnCount:1,rows:[{rowId:'row',cells:[{
+            cellId:'english',columnStart:1,columnSpan:1,rowSpan:1,role:'body',text:'English',
+            inlines:[{kind:'text',nodeId:'marked',text:'English',marks:['bold','italic']}],
+          }]}]},
+          {kind:'figure',nodeId:'figure',mediaId:'pixel',caption:'图注',
+            media:{mimeType:image.mimeType,sha256:image.sha256,sourceArtifactRef:{artifactId:'pixel'}},
+            mediaArtifact:image,captionInlines:[{kind:'text',nodeId:'caption',text:'图注'}]},
+        ];
+        text.richBlocks(blocks);
+        text.add('A', true);
         const assets=requiredPaperFontRuns(text.runs);
-        await ensurePaperFontRuns(text.runs);
-        root.render(React.createElement(VerifiedPaperFontScope,null,React.createElement(PaperFontGate,null,
-          React.createElement('div',{id:'sample'},...text.runs.map(({text,bold,italic},i)=>
-            React.createElement('p',{key:i,style:{fontWeight:bold?700:400,fontStyle:italic?'italic':'normal'}},text))))));
+        // Load an actual alternative face for the later provider mutation.
+        await Promise.all([ensurePaperFontRuns(text.runs), ensurePaperFontRuns([{text:'第',bold:true}])]);
+        root.render(React.createElement(VerifiedPaperFontScope,null,
+          React.createElement('div',{id:'sample'},
+            React.createElement(PaperSurface,{
+              textMap:{paperId:'qa',paragraphs:[]},annotations:[],evidence:[],questions:[],mode:'reading',lectureFocus:null,
+              readingFocusBySection:{},onFocusIntent:()=>{},canonicalReadingBlocks:blocks,canonicalReadingPassageLetter:'A',
+            }),
+            React.createElement(PaperSurface,{
+              textMap:{paperId:'qa',paragraphs:[{id:'legacy-table',section:'s',figure:{kind:'table'},sentences:[]}]},
+              annotations:[],evidence:[],questions:[],mode:'reading',lectureFocus:null,readingFocusBySection:{},onFocusIntent:()=>{},
+            }))));
         let rejected=false;
         try { requiredPaperFontRuns([{text:String.fromCodePoint(0x10FFFF)}]); } catch { rejected=true; }
         return {assets: assets.map(asset=>asset.path), rejected};
@@ -383,6 +404,14 @@ try {
   assert(mainPath.rejected, 'main-text run selector rejects a missing glyph')
   assert(mainPath.assets.some(asset => /termes-bolditalic/.test(asset)))
   assert.match(await page.locator('#sample').textContent(), /〔表格：见原卷〕/)
+  assert.equal(await page.locator('#sample table').innerText(), 'English')
+  assert.equal(await page.locator('#sample figcaption').innerText(), '图注')
+  await assertPaperFonts(page, '#sample table', { paperLaneOnly: true })
+  await assertPaperFonts(page, '#sample figcaption', { paperLaneOnly: true })
+  const marked = page.locator('#sample table em').first()
+  await marked.evaluate(element => { element.style.fontFamily = 'EQB Source Han Serif' })
+  await assert.rejects(assertPaperFonts(page, '#sample table', { paperLaneOnly: true }), /Wrong paper face/)
+  await marked.evaluate(element => { element.style.removeProperty('font-family') })
   for (const asset of new Set([...screenCore.map(font => font.path), ...mainPath.assets])) {
     assert.equal(fontRequests.slice(runStart).filter(row => '/' + row.relative === asset).length, 1, asset)
   }

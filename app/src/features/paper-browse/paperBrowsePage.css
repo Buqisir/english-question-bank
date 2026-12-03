@@ -2924,3 +2924,8 @@
     display: none;
   }
 }
+
+/* Keep layout while newly shown lecture glyphs are verified. */
+.paper-browse-shell [data-pending-lecture-paper-font] {
+  visibility: hidden;
+}

@@ -1599,6 +1599,28 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     screenProjection = projection
 
     const writingGroup = Object.keys(projection.analysisSidecars['writing-analysis-v1.json'].groups)[0]
+    const hanBold = JSON.parse(readFileSync(path.join(root, 'app/src/shared-ui/papersurface/paperWebFonts.json')))[1]
+    const usedCodes = [...new Set(JSON.stringify(projection) + '非官方参考范文AI参考范文官方范文讲评解析')].map(char => char.codePointAt(0))
+    const shardHas = (shard, code) => shard.ranges.some(([from, to]) => code >= from && code <= to)
+    const isolated = shard => !usedCodes.some(code => shardHas(shard, code))
+    const rareRegular = hanRegular.shards.find(shard => shard.path.includes('fallback-') && isolated(shard)
+      && shard.ranges.some(([from, to]) => from >= 0x4e00 && to <= 0x9fff
+        && hanBold.shards.some(bold => shardHas(bold, from) && isolated(bold))))
+    assert(rareRegular, 'fixture needs a Han shard unused by the shown lecture')
+    const extraCode = rareRegular.ranges.find(([from, to]) => from >= 0x4e00 && to <= 0x9fff
+      && hanBold.shards.some(bold => shardHas(bold, from) && isolated(bold)))[0]
+    const rareBold = hanBold.shards.find(shard => shardHas(shard, extraCode))
+    const lectureGlyph = String.fromCodePoint(extraCode)
+    const lectureFontUrls = new Set([rareRegular.path, rareBold.path])
+    const lectureShardMatcher = url => lectureFontUrls.has(url.pathname)
+    let blockedLectureFaces = 0
+    let breakLectureFonts = true
+    let referenceText = 'A reference survives a malformed sibling.'
+    await screenPage.route(lectureShardMatcher, route => {
+      if (!breakLectureFonts) return route.continue()
+      blockedLectureFaces++
+      return route.fulfill({ status: 200, body: 'broken fixture font' })
+    })
     let referenceRequests = 0
     let writingRequests = 0
     screenPage.on('request', request => {
@@ -1609,8 +1631,8 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
       return route.fulfill({ status: 200, json: {
         schemaVersion: 'source-references-v7', paperId: projection.paperId,
         groups: [{ groupId: writingGroup, essays: { entries: [null, {
-          referenceId: 'fixture-reference', provenance: 'unofficial',
-          paragraphs: [{ paragraphId: 'first', role: 'body', text: 'A reference survives a malformed sibling.' }],
+          referenceId: 'fixture-reference-' + lectureGlyph, provenance: 'unofficial',
+          paragraphs: [{ paragraphId: 'first-' + lectureGlyph, role: 'body', text: referenceText }],
         }] } }],
       } })
     })
@@ -1653,6 +1675,24 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
       await screenPage.getByRole('button', { name: '讲评', exact: true }).click()
       await screenPage.getByRole('complementary', { name: '讲评' }).waitFor({ state: 'hidden' })
     }
+    assert.equal(blockedLectureFaces, 0, 'the same visible lecture requests no fonts for changed IDs')
+
+    referenceText += ' ' + lectureGlyph
+    await screenPage.goto(writingUrl.href)
+    const firstAnswer = screenPage.locator(`[data-paper-browse-anchor=${JSON.stringify(writingGroup)}]`)
+      .getByRole('button', { name: /点击打开讲评/ })
+    await firstAnswer.click()
+    const fontNotice = screenPage.locator('.paper-browse-export-error').filter({ hasText: '试卷字体加载失败' })
+    await fontNotice.waitFor()
+    assert(blockedLectureFaces > 0, 'the same glyph in actual prose requires verified bytes')
+    assert(!(await screenPage.locator('body').innerText()).includes(lectureGlyph), 'damaged glyph does not paint')
+    await screenPage.getByRole('button', { name: '讲评', exact: true }).click()
+    breakLectureFonts = false
+    await firstAnswer.click()
+    await screenPage.getByText(referenceText, { exact: true }).waitFor()
+    await fontNotice.waitFor({ state: 'hidden' })
+    await assertPaperFonts(screenPage, '.paper-browse-zoom', { paperLaneOnly: true })
+    await screenPage.unroute(lectureShardMatcher)
     await screenPage.unroute('**/source-references-v1.json')
 
     if (screenContractOnly) return
@@ -2145,17 +2185,17 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     await screenPage.goto(screenUrl.href)
     await Promise.race([fontRequested, new Promise((_, reject) => setTimeout(() => reject(new Error('late font not requested')), 15_000))])
     await screenPage.locator('.paper-browse-listening').first().waitFor()
-    assert(!(await screenPage.locator('body').textContent()).includes(rare), 'late text cannot render before its glyph provider')
+    assert(!(await screenPage.locator('body').innerText()).includes(rare), 'late text cannot render before its glyph provider')
     releaseFonts()
     await screenPage.locator('[data-paper-question-id="question:listening:1"]').click()
-    await screenPage.waitForFunction(text => document.querySelector('.listening-analysis-panel')?.textContent.includes(text), rare)
+    await screenPage.waitForFunction(text => document.querySelector('.listening-analysis-panel')?.innerText.includes(text), rare)
     await assertPaperFonts(screenPage, '.paper-browse-listening')
     if (process.env.LISTENING_QA_ARTIFACT_DIR) await screenPage.screenshot({ path: path.join(process.env.LISTENING_QA_ARTIFACT_DIR, 'late-analysis-ready.png') })
     corruptLateFont = true
     await screenPage.reload()
     await screenPage.locator('.paper-browse-lecture-panel').getByRole('alert').filter({ hasText: '试卷字体加载失败' }).waitFor()
     assert(await screenPage.locator('.paper-browse-listening').count() > 0, 'late font failure keeps the admitted paper mounted')
-    assert(!(await screenPage.locator('body').textContent()).includes(rare), 'failed late text cannot fall back to a system font')
+    assert(!(await screenPage.locator('body').innerText()).includes(rare), 'failed late text cannot fall back to a system font')
     if (process.env.LISTENING_QA_ARTIFACT_DIR) await screenPage.screenshot({ path: path.join(process.env.LISTENING_QA_ARTIFACT_DIR, 'late-analysis-font-error.png') })
     await screenPage.close()
 

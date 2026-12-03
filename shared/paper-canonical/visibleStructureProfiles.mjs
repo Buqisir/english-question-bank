@@ -183,6 +183,9 @@ const manifestV50Profiles = new Map([
     profileDigest: digestJson(profile),
   },
 ]))
+// When admitting a new authority/profile version, update this exact binding
+// alongside authority.mjs and check any profileByVersion consumer in Screen.
+// projectVisibleStructureProfiles verifies the registered digests at build time.
 const registeredManifestProfiles = new Map([
   [
     `${manifestV85.manifestId}@${manifestV85.version}@${digestJson(manifestV85)}`,

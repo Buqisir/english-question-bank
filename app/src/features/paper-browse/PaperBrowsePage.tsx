@@ -64,8 +64,9 @@ import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
 import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
-import { ensurePaperFontRuns, ensurePaperFonts, PaperFontError } from '../../shared-ui/papersurface/paperFontLoader'
+import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
 import { paperSurfaceFontRuns } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
+import { useLecturePaperFonts } from './useLecturePaperFonts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { PaperReviewControls } from './PaperReviewControls'
@@ -175,7 +176,6 @@ import { ContinuationAnalysisPanel } from './ContinuationAnalysisPanel'
 import { ListeningAnalysisPanel } from './ListeningAnalysisPanel'
 import {
   getRetainedWritingLecture,
-  writingReferenceLabels,
   RetainedReviewCard,
 } from './RetainedWritingLecture.tsx'
 import {
@@ -1075,7 +1075,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [analysisPdfBusy, setAnalysisPdfBusy] = useState(false)
   const analysisPdfSlow = useSlowWait(analysisPdfBusy)
   const [analysisPdfError, setAnalysisPdfError] = useState('')
-  const [analysisFontError, setAnalysisFontError] = useState('')
+  const [analysisLoadError, setAnalysisLoadError] = useState('')
+  const [lecturePaperFontError, setLecturePaperFontError] = useState('')
+  const [lectureRailFontError, setLectureRailFontError] = useState('')
+  const lecturePaperRef = useRef<HTMLDivElement | null>(null)
   const { editions: pdfEditions, edition: pdfEdition, setEdition: setPdfEdition,
     error: pdfProductsError, retry: retryPdfProducts } = usePaperPdfProducts({
     paperId, publicationDigest: reviewRevision ? undefined : canonicalConsumption?.publicationDigest,
@@ -1278,7 +1281,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     setLoading(true)
     setError(null)
     setErrorReason('')
-    setAnalysisFontError('')
+    setAnalysisLoadError('')
+    setLecturePaperFontError('')
+    setLectureRailFontError('')
     setAsset(null)
     setAssetBase(null)
     setUnofficialEssays({})
@@ -1714,18 +1719,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           ? ((await listeningResponse.json()) as ListeningAnalysisV1)
           : null
         if (cancelled) return
-        await Promise.all([
-          ensurePaperFonts([raw, listening]),
-          ensurePaperFontRuns(writingGroupIds.flatMap(groupId => {
-            const writing = raw?.groups?.[groupId]?.writing
-            if (!isRenderableWritingAnalysis(writing)) return []
-            return [
-              ...(writing.modelAnswer ? [{ text: writingReferenceLabels.ai, bold: true }] : []),
-              ...(writing.officialModelAnswer ? [{ text: writingReferenceLabels.official, bold: true }] : []),
-            ]
-          })),
-        ])
-        if (cancelled) return
         setLectureAnalysisByGroupId((previous) => {
           const next = { ...previous }
           for (const groupId of writingGroupIds) {
@@ -1743,12 +1736,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           }
           return next
         })
-      } catch (error) {
+      } catch {
         if (cancelled) return
-        if (error instanceof PaperFontError) {
-          setAnalysisFontError(error.message)
-          return
-        }
         setLectureAnalysisByGroupId((previous) => {
           const next = { ...previous }
           for (const groupId of writingGroupIds) {
@@ -1912,13 +1901,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       }
 
       if (cancelled) return
-      const referenceTitles = new Set(Object.values(unofficialByGroup).flatMap(essays =>
-        essays.map(essay => essay.provenance === 'unofficial' ? writingReferenceLabels.unofficial : writingReferenceLabels.source)))
-      await Promise.all([
-        ensurePaperFonts([entries, additions, unofficialByGroup]),
-        ensurePaperFontRuns([...referenceTitles].map(text => ({ text, bold: true }))),
-      ])
-      if (cancelled) return
+      setAnalysisLoadError('')
       setGroupModels(previous => ({ ...previous, ...additions }))
       setUnofficialEssays(unofficialByGroup)
       setLectureAnalysisByGroupId((previous) => ({ ...previous, ...entries }))
@@ -1926,7 +1909,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
 
     void loadLectureAnalyses().catch(error => {
-      if (!cancelled) setAnalysisFontError(errorText(error))
+      if (!cancelled) setAnalysisLoadError(errorText(error))
     }).finally(() => {
       if (!cancelled) setLectureAnalysisLoading(false)
     })
@@ -3656,6 +3639,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         <section
           className={cardClassName}
           data-paper-browse-anchor={groupId}
+          data-paper-group-status={entry?.kind === 'unsupported' ? 'unsupported' : !entry || entry.kind === 'error' ? 'failed' : 'rendered'}
           data-canonical-group-type={group?.groupType}
           data-canonical-semantic-signature={
             canonicalGroupIdentity?.semanticSignature
@@ -3797,9 +3781,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const entry = groupModels[groupId]
     const lectureEntry = lectureAnalysisByGroupId[groupId]
 
-    if (analysisFontError && !lectureEntry
+    if (analysisLoadError && !lectureEntry
       && ['listening', 'writing', 'cloze', 'grammarFill'].includes(group.groupType)) {
-      return <p className="paper-browse-lecture-empty" role="alert">{analysisFontError}</p>
+      return <p className="paper-browse-lecture-empty" role="alert">{analysisLoadError}</p>
     }
 
     if (group.groupType === 'sevenChoices' && entry?.kind === 'sevenChoices') {
@@ -4022,7 +4006,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           : null}
         onActivate={activateAudio}
         onReturnToPlayback={!followPlayback && playbackGroup ? () => setFollowPlayback(true) : undefined}
-        fontError={analysisFontError}
+        fontError={analysisLoadError}
         unavailable={lectureAnalysisLoading ? '解析加载中…' : '解析未发布'}
       />
     }
@@ -4669,6 +4653,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
   }
 
+  const fontScope = `${paperId}:${reviewRevision ?? ''}`
+  const gateLectureFonts = lectureOpen && !loading && !error && Boolean(asset)
+  useLecturePaperFonts(lecturePaperRef, gateLectureFonts, fontScope, setLecturePaperFontError)
+  useLecturePaperFonts(rightPanelRef, gateLectureFonts && !paperSelection.dictionaryPanel, fontScope, setLectureRailFontError)
+
   if (loading) {
     return (
       <div className="paper-browse-page">
@@ -4770,7 +4759,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           「刷新 PDF 版本」是 Notice 自带的小号键；放在导出出错那一行的位置，不进顶栏。只在顶栏有 PDF 控件时出（非审阅、非内嵌）。 */}
       {!embeddedReview && !reviewRevision && pdfProductsError && <Notice kind="error" className="paper-browse-export-error"
         action={{ label: '刷新 PDF 版本', onClick: retryPdfProducts }}>{pdfProductsError}</Notice>}
-      {analysisFontError && !lectureOpen && <Notice kind="error" className="paper-browse-export-error">{analysisFontError}</Notice>}
+      {(lecturePaperFontError || (!lectureOpen && (lectureRailFontError || analysisLoadError))) && (
+        <Notice kind="error" className="paper-browse-export-error">{lecturePaperFontError || lectureRailFontError || analysisLoadError}</Notice>
+      )}
       <div
         className={`paper-browse-shell${
           lectureOpen || paperSelection.dictionaryPanel ? ' paper-browse-shell--lecture-open' : ''
@@ -4795,7 +4786,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         {paperSelection.overlay}
         <div className="paper-browse-content" ref={scrollerRef} style={paperBrowseContentMergedStyle}>
           <VerifiedPaperFontScope>
-          <div className="paper-browse-zoom">
+          <div className="paper-browse-zoom" ref={lecturePaperRef}>
             {showListeningOpening && (
               // 卷头是 div 不是 <header>：它在 main 地标里面，用 <header> 会多出一个放错地方的 banner（axe landmark-banner-is-top-level）。
               // 样子只靠 class，Print 那边的卷头（print-renderer）不归这里管。
@@ -4859,6 +4850,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         {paperSelection.dictionaryPanel ?? (lectureOpen && (
           <aside className="paper-browse-lecture-panel" aria-label="讲评" ref={rightPanelRef}>
             {renderLecturePanel()}
+            {lectureRailFontError && <p className="paper-browse-lecture-empty" role="alert" data-paper-ui="">{lectureRailFontError}</p>}
           </aside>
         ))}
         {/*

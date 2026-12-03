@@ -25,11 +25,15 @@ export function paperOpenCriticalChain({ requests, marks, timeOrigin }) {
   }
 
   const memo = new Map()
+  const empty = { rounds: 0, chain: [] }
+  const weight = row => Number(!row.cache || row.wireStatus === 304)
+  const longest = paths => paths.reduce((best, candidate) => candidate.rounds > best.rounds
+    || (candidate.rounds === best.rounds && candidate.chain.length > best.chain.length) ? candidate : best, empty)
   function visit(row) {
-    if (!row) return []
-    if (row === document) return [row]
+    if (!row) return empty
+    if (row === document) return { rounds: weight(row), chain: [row] }
     if (memo.has(row)) return memo.get(row)
-    memo.set(row, [])
+    memo.set(row, empty)
     const path = new URL(row.url).pathname
     const explicit = dependencies.findLast(mark => mark.detail?.url && urlOf(mark.detail.url) === row.url
       && timeOrigin + mark.startTime <= row.wall + 2)
@@ -60,25 +64,24 @@ export function paperOpenCriticalChain({ requests, marks, timeOrigin }) {
         && parent.wall < row.wall && completedBefore(parent, row.wall))
       if (previous) parents = [...parents, previous]
     }
-    const parentPath = parents.map(visit).reduce((best, candidate) => candidate.length > best.length ? candidate : best, [])
-    const chain = [...parentPath, row]
-    memo.set(row, chain)
-    return chain
+    const parent = longest(parents.map(visit))
+    const result = { rounds: parent.rounds + weight(row), chain: [...parent.chain, row] }
+    memo.set(row, result)
+    return result
   }
 
   const roots = ready.detail?.after ?? []
   if (!roots.length) unknown.add('ready requests')
-  const chain = roots.map(url => {
+  const result = longest(roots.map(url => {
     const row = requests.findLast(entry => entry.url === urlOf(url) && entry.done != null)
     if (!row) unknown.add(url)
     return visit(row)
-  })
-    .reduce((best, candidate) => candidate.length > best.length ? candidate : best, [])
+  }))
   // The marker is registered immediately before awaiting the font promises.
   // Include their completion up to visible via the observed request set.
   return {
-    rounds: unknown.size ? null : chain.filter(row => !row.cache || row.wireStatus === 304).length,
-    chain: chain.map(row => ({ id: row.id, url: row.url })),
+    rounds: unknown.size ? null : result.rounds,
+    chain: result.chain.map(row => ({ id: row.id, url: row.url })),
     unknown: [...unknown],
   }
 }

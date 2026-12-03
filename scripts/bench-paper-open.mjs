@@ -127,7 +127,7 @@ function startFront(dist) {
   // Last-Modified and no Cache-Control; /api, /paper-assets, /user-space reverse-proxied.
   const handler = (req, res) => {
     const url = new URL(req.url, 'https://local')
-    const entry = { url: url.pathname + url.search, method: req.method, started: Date.now() }
+    const entry = { url: url.pathname + url.search, method: req.method, started: performance.timeOrigin + performance.now() }
     access.push(entry)
     res.once('finish', () => {
       entry.status = res.statusCode
@@ -238,8 +238,8 @@ function serveAccountingFixture(url, response) {
   return true
 }
 
-async function verifyAccounting(browser, front, contextOptions) {
-  const context = await browser.newContext(contextOptions)
+async function verifyAccounting(browser, front, contextOptions, storageState, target) {
+  const context = await browser.newContext({ ...contextOptions, storageState })
   try {
     const page = await context.newPage()
     const { events } = await observeNetwork(context, page, PROFILES.fast)
@@ -266,7 +266,30 @@ async function verifyAccounting(browser, front, contextOptions) {
       clickRequests: count, prefetchRequests: 0,
     }])
     if (count !== 2 || misses[0]?.value !== 2) throw new Error(`Sidecar undercount: ${JSON.stringify(misses)}`)
-    log('PASS accounting: parallel 4 rounds, serial 5 fails, an extra real sidecar counts and fails')
+    await context.addInitScript(PROBE, target)
+    await context.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        const groups = document.querySelectorAll('.paper-browse-zoom [data-paper-group-status="rendered"]')
+        if (groups.length < 2) return
+        const failed = groups[1]
+        const placeholder = document.createElement('div')
+        placeholder.className = 'paper-browse-placeholder'
+        placeholder.textContent = '受支持题组渲染失败'
+        failed.replaceChildren(placeholder)
+        observer.disconnect()
+      })
+      observer.observe(document, { subtree: true, childList: true })
+    })
+    for (const kind of ['cold', 'census']) {
+      try {
+        await measure(page, front, events, kind, () => page.goto(front.base + paperUrl(target), { waitUntil: 'commit' }))
+      } catch (error) {
+        if (!error.message.startsWith('Incomplete paper groups:')) throw error
+        continue
+      }
+      throw new Error(`${kind} incorrectly accepted a paper with a missing supported group`)
+    }
+    log('PASS accounting: parallel 4 rounds, serial 5 fails, an extra real sidecar counts and fails, incomplete paper fails timing and census')
   } finally {
     await context.close()
   }
@@ -284,7 +307,8 @@ const PROBE = (expected) => {
   const tick = () => {
     if (b.visible != null) { requestAnimationFrame(tick); return }
     const now = performance.now()
-    const gate = [...document.querySelectorAll('[role=status]')].some(n => n.textContent.includes('正在加载试卷字体'))
+    const gate = document.querySelector('[data-pending-lecture-paper-font]')
+      || [...document.querySelectorAll('[role=status]')].some(n => n.textContent.includes('正在加载试卷字体'))
     if (gate) { b.gateFirst ??= now; b.gateLast = now }
     // Page-level waits only (a busy button elsewhere is not the paper).
     const busy = document.querySelector('.paper-browse-skeleton-shell, .auth-gate-loading')
@@ -342,7 +366,14 @@ function isBusinessAccess(row) {
   return /^\/(api|paper-assets|user-space)\//.test(row.url) && !/^\/api\/auth\//.test(row.url)
 }
 
-async function measure(page, front, events, kind, navigate) {
+export function splitListBusinessAccess(access, cursor, clickAt, visibleAt) {
+  const total = access.slice(cursor).filter(row => isBusinessAccess(row) && row.started <= visibleAt)
+  const prefetchAccess = total.filter(row => row.started < clickAt)
+  const clickAccess = total.filter(row => row.started >= clickAt)
+  return { prefetchAccess, clickAccess, prefetchRequests: prefetchAccess.length, clickRequests: clickAccess.length, listBusinessRequests: total.length }
+}
+
+async function measure(page, front, events, kind, navigate, listCursor) {
   const accessStart = front.access.length
   const eventStart = events.length
   const t0 = Date.now()
@@ -391,6 +422,14 @@ async function measure(page, front, events, kind, navigate) {
   const businessAccess = apiAccess.filter(isBusinessAccess)
   const byUrl = new Map(requests.map(request => [request.url, request]))
   // Which non-ASCII characters the mounted page actually renders, and in which weight.
+  const listBusiness = listCursor === undefined ? {} : splitListBusinessAccess(front.access, listCursor,
+    data.timeOrigin + started, data.timeOrigin + visible)
+  const groups = await page.locator('.paper-browse-zoom [data-paper-group-status]').evaluateAll(cards => cards.map(card => ({
+    id: card.dataset.paperBrowseAnchor,
+    status: card.dataset.paperGroupStatus,
+    hasSurface: Boolean(card.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')),
+  })))
+  assertCompletePaperGroups(data.bench.expected.expectedGroupIds, groups)
   data.census = await page.locator('.paper-browse-zoom').evaluateAll(collectPaperText)
   const before = data.resources.filter(r => r.startTime >= started && r.startTime <= visible)
   const byType = {}
@@ -416,6 +455,7 @@ async function measure(page, front, events, kind, navigate) {
   return {
     kind, wallMs: Date.now() - t0,
     gateFirst: data.bench.gateFirst && Math.round(data.bench.gateFirst), gateLast: data.bench.gateLast && Math.round(data.bench.gateLast),
+    ...listBusiness, paperGroups: groups,
     visible: Math.round(visible - started), target: data.bench.expected, census: data.census, navTransfer: data.nav.transferSize, protocol: data.nav.protocol,
     byType, requestsBefore: before.length, bytesBefore: before.reduce((s, r) => s + r.transferSize, 0),
     fontAccess, fontBodyBytes: fontAccess.reduce((total, row) => total + (row.status === 200 ? row.bodyBytes : 0), 0),
@@ -495,12 +535,26 @@ function paperUrl(target, suffix = '') {
   return `/?view=paper-browse&paperId=${encodeURIComponent(target.paperId)}${suffix}`
 }
 
+const SCREEN_FAMILIES = new Set([
+  'listening', 'reading', 'seven-choices', 'cloze', 'grammar-fill',
+  'application-writing', 'continuation-writing', 'error-correction',
+])
+
+export function assertCompletePaperGroups(expectedGroupIds, groups) {
+  const successes = new Set(groups.filter(group => group.status === 'rendered' && group.hasSurface).map(group => group.id))
+  const missing = [...new Set(expectedGroupIds)].filter(id => !successes.has(id))
+  const failed = groups.filter(group => group.status !== 'unsupported' && !successes.has(group.id)).map(group => group.id)
+  if (missing.length || failed.length) throw new Error(`Incomplete paper groups: ${[...new Set([...missing, ...failed])].join(', ')}`)
+}
+
 async function resolveTarget(context, front, paperId) {
   const response = await context.request.get(`${front.base}/api/paper-canonical/consumption?paperId=${encodeURIComponent(paperId)}`)
   if (!response.ok()) throw new Error(`Cannot resolve publication for ${paperId} (${response.status()})`)
   const { sourceAssetVersion: version, publicationDigest: digest, selections } = await response.json()
   if (!Number.isSafeInteger(version) || !digest) throw new Error(`Missing exact publication for ${paperId}`)
-  return { paperId, version, digest, families: selections.map(({ mode, familyContractId }) => ({ mode, familyContractId })) }
+  const expectedGroupIds = selections.filter(selection => SCREEN_FAMILIES.has(selection.familyContractId))
+    .flatMap(selection => selection.groupIds)
+  return { paperId, version, digest, expectedGroupIds, families: selections.map(({ mode, familyContractId }) => ({ mode, familyContractId })) }
 }
 
 async function observeNetwork(context, page, net) {
@@ -552,8 +606,8 @@ async function openFromList(page, front, target, events, prefetch) {
   // The no-prefetch scenario clicks without sending pointerenter or focus first.
   // Dispatch click on the actual route button once actionability has been checked.
   await button.waitFor({ state: 'visible' })
-  await button.scrollIntoViewIfNeeded()
   const prefetchStart = front.access.length
+  await button.scrollIntoViewIfNeeded()
   if (prefetch === 'hover') {
     await button.hover()
     await page.waitForTimeout(350)
@@ -561,14 +615,11 @@ async function openFromList(page, front, target, events, prefetch) {
     await button.focus()
     await page.waitForTimeout(350)
   }
-  const prefetchAccess = front.access.slice(prefetchStart)
-    .filter(isBusinessAccess)
-  const row = await measure(page, front, events, prefetch ? `list-${prefetch}` : 'list-click', () =>
+  return measure(page, front, events, prefetch ? `list-${prefetch}` : 'list-click', () =>
     button.evaluate((element, expected) => {
       Object.assign(window.__bench, { expected, started: performance.now(), visible: null })
       element.click()
-    }, target))
-  return { ...row, prefetchAccess, prefetchRequests: prefetchAccess.length, clickRequests: row.businessAccess.length }
+    }, target), prefetchStart)
 }
 
 function evaluateTargets(results) {
@@ -587,7 +638,7 @@ function evaluateTargets(results) {
       add('font requests on server', fontAccess.length, 0)
     }
     if (kind.startsWith('list-') || kind === 'cross-paper') {
-      const requests = row.clickRequests + row.prefetchRequests
+      const requests = row.listBusinessRequests ?? row.clickRequests + row.prefetchRequests
       if (requests !== 1) add('business requests including prefetch', requests, 1)
     }
   }
@@ -690,7 +741,7 @@ async function main() {
   const { chromium, request } = requireFromApp('playwright')
   const launchArgs = front.spki ? [`--ignore-certificate-errors-spki-list=${front.spki}`] : []
   const executablePath = CHROMIUM ?? (existsSync(chromium.executablePath()) ? chromium.executablePath() : undefined)
-  const browserOptions = { executablePath, args: launchArgs }
+  const browserOptions = { channel: 'chromium', executablePath, args: launchArgs }
   const contextOptions = { ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } }
   const results = []
   const failures = []
@@ -709,7 +760,7 @@ async function main() {
 
     if (flag('verify-accounting')) {
       const browser = await chromium.launch(browserOptions)
-      try { await verifyAccounting(browser, front, contextOptions) }
+      try { await verifyAccounting(browser, front, contextOptions, storageState, targets.get(TARGETS[0])) }
       finally { await browser.close() }
     }
 
@@ -735,7 +786,7 @@ async function main() {
       results.push({ profile, page, run, paperId: target.paperId, loginMs, ...row })
       log(profile, target.paperId, page, run, row.kind, `visible=${row.visible}ms`,
         `font=${row.fontTransferBytes}B/${row.fontAccess.length} requests`,
-        `business=${row.businessAccess.length} timingHops=${row.chain.length}`)
+        `business=${row.listBusinessRequests ?? row.businessAccess.length} timingHops=${row.chain.length}`)
     }
     for (const profileName of profileNames) {
       for (const pageName of PAGES) {
@@ -985,7 +1036,7 @@ function printSummary(out) {
   for (const [key, rs] of groups) {
     const max = f => Math.max(...rs.map(f))
     console.log([key, med(rs.map(r => r.visible)), max(r => r.visible), max(r => r.fontTransferBytes),
-      max(r => r.fontAccess.length), max(r => (r.clickRequests ?? r.businessAccess.length) + (r.prefetchRequests ?? 0)), max(r => r.chain.length),
+      max(r => r.fontAccess.length), max(r => r.listBusinessRequests ?? r.businessAccess.length), max(r => r.chain.length),
       max(r => Math.max(0, ...r.longtasks.map(([, duration]) => duration)))].join(' | '))
 
   }
@@ -1009,4 +1060,4 @@ function printSummary(out) {
   }
 }
 
-await main()
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main()
