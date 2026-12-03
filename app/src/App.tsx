@@ -199,14 +199,16 @@ function App() {
   const questionGroups = useMemo(() => loadedQuestionGroups.map(group =>
     group.currentDraftPaperId === currentDraftPaperId ? group : withoutCurrentDraft(group)),
   [currentDraftPaperId, loadedQuestionGroups])
-  const confirmedDraftIdRef = useRef<string | null>(null)
+  const confirmedDraftIdentityRef = useRef<{ id: string | null; generation: number }>({ id: null, generation: 0 })
   const publishDraftSummary = useCallback((summary: { id: string | null; count: number }) => {
-    if (confirmedDraftIdRef.current !== summary.id) {
+    const identity = confirmedDraftIdentityRef.current
+    // Returning to an earlier ID must not revive an undo already in the queue.
+    if (identity.id !== summary.id) {
+      confirmedDraftIdentityRef.current = { id: summary.id, generation: identity.generation + 1 }
       setQuestionGroups(groups => groups.map(group =>
         group.currentDraftPaperId === summary.id ? group : withoutCurrentDraft(group)))
       setSelectedDetail(detail => detail && detail.currentDraftPaperId !== summary.id ? withoutCurrentDraft(detail) : detail)
     }
-    confirmedDraftIdRef.current = summary.id
     setDraftSummary(summary)
   }, [])
   const draftRevisionRef = useRef(0)
@@ -280,7 +282,22 @@ function App() {
     const isCurrent = () => Boolean(session?.active && !ignore?.()
       && request === questionGroupsRequestRef.current && revision === draftRevisionRef.current)
     const applyCards = (groups: QuestionGroupCard[], acceptMembership: boolean) => {
-      const readableDraftId = confirmedDraftIdRef.current
+      const readableDraftId = confirmedDraftIdentityRef.current.id
+      if (acceptMembership && readableDraftId) {
+        // A later response can omit this group. Keep the last confirmed
+        // membership in the existing detail as well as in the list.
+        setSelectedDetail(detail => {
+          if (!detail) return detail
+          const card = groups.find(group => group.id === detail.id && group.currentDraftPaperId === readableDraftId)
+          return card ? {
+            ...detail,
+            currentDraftPaperId: card.currentDraftPaperId,
+            draftPaperButtonState: card.draftPaperButtonState,
+            canAddToDraftPaper: card.canAddToDraftPaper,
+            printUnavailableReason: card.printUnavailableReason,
+          } : detail
+        })
+      }
       setQuestionGroups(previous => {
         const previousById = new Map(previous.map(group => [group.id, group]))
         return groups.map(group => {
@@ -514,17 +531,23 @@ function App() {
   }
 
   function undoAddGroupToDraft(receipt: DraftAddReceipt): Promise<void> {
+    const { itemId, draftPaperId } = receipt
+    const queuedIdentity = confirmedDraftIdentityRef.current
+    if (itemId === null) return Promise.reject(new Error('找不到刚加入的那一条，没法撤回'))
+    if (queuedIdentity.id !== draftPaperId) return Promise.reject(new Error('当前草稿卷已变更，无法撤回'))
     return queueDraftWrite(async (assertSession) => {
-      if (receipt.itemId === null) throw new Error('找不到刚加入的那一条，没法撤回')
-      if (confirmedDraftIdRef.current !== receipt.draftPaperId) throw new Error('当前草稿卷已变更，无法撤回')
+      const currentIdentity = confirmedDraftIdentityRef.current
+      if (currentIdentity.id !== draftPaperId || currentIdentity.generation !== queuedIdentity.generation) {
+        throw new Error('当前草稿卷已变更，无法撤回')
+      }
       let removed: DraftPaper | undefined
       try {
-        removed = (await deleteDraftPaperItem(receipt.draftPaperId, receipt.itemId)).draftPaper
+        removed = (await deleteDraftPaperItem(draftPaperId, itemId)).draftPaper
       } catch (error) {
         assertSession()
         if (!(isDraftItemAlreadyGone(error) || isUncertainDraftWrite(error))) throw error
-        const latest = await fetchDraftPaper(receipt.draftPaperId).catch(() => null)
-        if (latest && !latest.items.some(item => item.id === receipt.itemId)) removed = latest
+        const latest = await fetchDraftPaper(draftPaperId).catch(() => null)
+        if (latest && !latest.items.some(item => item.id === itemId)) removed = latest
         else if (!isDraftItemAlreadyGone(error)) throw error
       }
       assertSession()
@@ -674,7 +697,8 @@ function App() {
     // A detail write may have provided membership while the initial corpus
     // was still held. A public-only card cannot replace that observation.
     const membership = currentDraftPaperId && card.currentDraftPaperId !== currentDraftPaperId
-      && selectedDetail.currentDraftPaperId === currentDraftPaperId ? selectedDetail : card
+      && selectedDetail.currentDraftPaperId === currentDraftPaperId
+      && selectedDetail.draftPaperButtonState === 'in_current_draft' ? selectedDetail : card
     return {
       ...selectedDetail,
       canAddToDraftPaper: membership.canAddToDraftPaper,

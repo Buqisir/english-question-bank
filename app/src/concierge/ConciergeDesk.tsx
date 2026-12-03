@@ -236,7 +236,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     currentDraftGroupCount = 0,
     onOpenDraftPaper,
   } = props
-  const { intent, state, paperResults, expandedPaperKey } = retrieval
+  const { intent, state, liveHits, paperResults, expandedPaperKey } = retrieval
   const { setIntent, submit, togglePaper } = actions
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -358,11 +358,11 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // (home, browse, a search that found nothing and shows the catalog) count
   // the whole bank. The chip set stays the whole-bank set either way.
   const searchHitGroups = useMemo(() => {
-    if (state.kind !== 'results' || state.hits.length === 0) return null
+    if (liveHits.length === 0) return null
     const byId = new Map<string, QuestionGroupCard>()
-    for (const hit of state.hits) byId.set(hit.group.id, hit.group)
+    for (const hit of liveHits) byId.set(hit.group.id, hit.group)
     return Array.from(byId.values())
-  }, [state])
+  }, [liveHits])
   const filterOptions = useMemo(
     () => buildFacetedFilterOptions(questionGroups, filters, searchHitGroups ?? questionGroups),
     [questionGroups, filters, searchHitGroups],
@@ -570,22 +570,15 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const catalogFeed = useMemo(() => buildDefaultFeed(questionGroups), [questionGroups])
   const catalogPaperCount = catalogFeed.length
 
-  // C2: search-result rows narrow the same way, but by construction from
-  // `state.hits` rather than by editing the already-aggregated
-  // `paperResults` — filter each hit's `group` down with
-  // applyConciergeFilters, drop hits that no longer pass, then re-run the
-  // exact same `aggregatePaperResults` bucketing the search path already
-  // uses. `state.hits` itself is never mutated (this is a derived useMemo),
-  // so clearing filters restores the full result set without re-running
-  // the search.
+  // Filter the same live hits used by the unfiltered view, then regroup them
+  // by paper. Clearing filters restores the full results without a search.
   const filteredPaperResults = useMemo(() => {
     if (!hasActiveFilters) return paperResults
-    if (state.kind !== 'results') return paperResults
-    const filteredHits = state.hits.filter(
+    const filteredHits = liveHits.filter(
       (hit) => applyConciergeFilters([hit.group], filters).length > 0,
     )
     return aggregatePaperResults(filteredHits)
-  }, [paperResults, filters, hasActiveFilters, state])
+  }, [paperResults, filters, hasActiveFilters, liveHits])
 
   // home-blank 硬契约 — placeholder 轮换: only in the pure-blank static stage
   // (!showListSurface), only while the input isn't focused, only outside

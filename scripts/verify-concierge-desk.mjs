@@ -295,8 +295,8 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
   const appProvidesDraftAdd = /<DraftAddContext\.Provider value=\{draftAddActions\}>/.test(appSource)
   assert('Add-to-draft comes from DraftAddContext (App provides it), not an onAdd prop',
     !/onAdd\s*:/.test(deskSource) && appProvidesDraftAdd, '')
-  assert('Desk destructures intent/state/paperResults/expandedPaperKey from retrieval',
-    /const\s*\{\s*intent,\s*state,\s*paperResults,\s*expandedPaperKey\s*\}\s*=\s*retrieval/.test(deskSource), '')
+  assert('Desk receives state, live hits and paper results from retrieval',
+    /const\s*\{\s*intent,\s*state,\s*liveHits,\s*paperResults,\s*expandedPaperKey\s*\}\s*=\s*retrieval/.test(deskSource), '')
   // similar-entrypoints (E3): triggerSimilar retired along with the whole
   // text-search-fill 找类似 flow — Desk no longer destructures it.
   assert('Desk destructures setIntent/submit/togglePaper from actions',
@@ -481,8 +481,11 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
     /<DraftAddButton[\s\S]{0,120}target=\{group\}/.test(groupCardSource), '')
   assert('Group card has C8 draft labels (via DraftAddButton)',
     /已加入/.test(draftAddSource) && /加入草稿卷/.test(draftAddSource) && /暂不可组卷/.test(draftAddSource), '')
-  assert('Joined state opens the draft; only a just-added item offers 撤回',
-    /aria-label="已加入，打开草稿卷"/.test(draftAddSource) && /const undoable = added && receipt !== null/.test(draftAddSource) && />\s*撤回\s*</.test(draftAddSource), '')
+  assert('Joined state opens the draft and only a current group and draft receipt with an item offers 撤回',
+    /aria-label="已加入，打开草稿卷"/.test(draftAddSource)
+      && /receipt\?\.groupId === target\.id && receipt\.draftPaperId === draftPaperId/.test(draftAddSource)
+      && /added && matchingReceipt !== null && matchingReceipt\.itemId !== null/.test(draftAddSource)
+      && />\s*撤回\s*</.test(draftAddSource), '')
   assert('Joined state is derived from in_current_draft',
     /const added = state === 'in_current_draft'/.test(draftAddSource), '')
   assert('Group card disables only unavailable draft state (never the joined state)',
@@ -880,11 +883,13 @@ console.log('\nTest 16: paperResults aggregation (找类似/triggerSimilar retir
   // 配相似 is now a plain deep-link, not a search round-trip through this hook.
   assert('hook does not declare triggerSimilar (retired)', !/triggerSimilar/.test(hook), '')
   assert('hook does not import buildSimilarIntent (retired)', !/buildSimilarIntent/.test(hook), '')
-  // paperResults memo derives from state.hits and then swaps in live group
-  // card data so C8 draft-button state can update without a new search.
+  const desk = readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'ConciergeDesk.tsx'), 'utf8')
   assert(
-    'paperResults memo aggregates live-mapped state.hits',
-    /state\.hits\.map/.test(hook) && /latestGroupById\.get\(hit\.group\.id\)/.test(hook) && /aggregatePaperResults\(/.test(hook),
+    'Paper results, filtered results and chip counts consume the same live-mapped hits',
+    /state\.hits\.map/.test(hook) && /latestGroupById\.get\(hit\.group\.id\)/.test(hook)
+      && /aggregatePaperResults\(liveHits\)/.test(hook)
+      && /const filteredHits = liveHits\.filter/.test(desk)
+      && /for \(const hit of liveHits\) byId\.set/.test(desk),
     '',
   )
 }

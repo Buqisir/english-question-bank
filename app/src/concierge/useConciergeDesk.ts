@@ -54,6 +54,7 @@ export type UseConciergeDeskInput = {
 export type ConciergeRetrievalView = {
   intent: string
   state: ConciergeDeskState
+  liveHits: ConciergeSearchHit[]
   paperResults: PaperResult[]
   expandedPaperKey: string | null
 }
@@ -124,15 +125,20 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
   // Aggregate hits → paper buckets. Hits keep the query/reason context, but
   // the card data itself must stay live so add-to-draft state can update in
   // the existing result list without forcing the teacher to search again.
-  const paperResults = useMemo<PaperResult[]>(() => {
+  const liveHits = useMemo<ConciergeSearchHit[]>(() => {
     if (state.kind !== 'results') return []
-    return aggregatePaperResults(
-      state.hits.map((hit) => ({
-        ...hit,
-        group: latestGroupById.get(hit.group.id) || hit.group,
-      })),
-    )
+    return state.hits.map(hit => ({
+      ...hit,
+      group: latestGroupById.get(hit.group.id) ?? {
+        ...hit.group,
+        currentDraftPaperId: null,
+        draftPaperButtonState: 'disabled',
+        canAddToDraftPaper: false,
+        printUnavailableReason: null,
+      },
+    }))
   }, [latestGroupById, state])
+  const paperResults = useMemo(() => aggregatePaperResults(liveHits), [liveHits])
 
   useEffect(() => {
     if (paperResults.length === 1) {
@@ -243,10 +249,11 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
     () => ({
       intent,
       state,
+      liveHits,
       paperResults,
       expandedPaperKey,
     }),
-    [intent, state, paperResults, expandedPaperKey],
+    [intent, state, liveHits, paperResults, expandedPaperKey],
   )
 
   const actions = useMemo<ConciergeRetrievalActions>(

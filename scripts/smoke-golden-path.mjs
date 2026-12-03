@@ -301,6 +301,74 @@ async function visitAppRoute(page, path) {
   }, path)
 }
 
+async function signInDraftFixture(context, base) {
+  const response = await context.request.post(base + '/api/auth/login', {
+    data: { username: OWNER_USERNAME, password: OWNER_PASSWORD },
+  })
+  if (!response.ok()) fail('Draft fixture could not sign in', String(response.status()))
+  return (await response.json()).user
+}
+
+function setFixtureCurrent(userId, draftId = null) {
+  const db = new DatabaseSync(userDataDbPath)
+  try {
+    db.exec('PRAGMA busy_timeout = 4000')
+    db.prepare('UPDATE draft_papers SET current_marker = 0 WHERE user_id = ?').run(userId)
+    if (draftId) db.prepare('UPDATE draft_papers SET current_marker = 1 WHERE id = ? AND user_id = ?').run(draftId, userId)
+  } finally {
+    db.close()
+  }
+}
+
+async function writeFixtureAdd(request, base, groupId) {
+  const response = await request.post(base + '/api/draft-papers/current/items', { data: { groupId } })
+  if (!response.ok()) fail('Fixture add did not complete', String(response.status()))
+  return (await response.json()).draftPaper
+}
+
+async function clickFixtureAdd(page, base, button) {
+  const added = page.waitForResponse(response => response.url() === base + '/api/draft-papers/current/items'
+    && response.request().method() === 'POST')
+  await button.click()
+  const response = await added
+  if (!response.ok()) fail('Visible add did not complete', String(response.status()))
+  return (await response.json()).draftPaper
+}
+
+async function drainView(page) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+}
+
+async function refreshFromMySpace(page, base) {
+  await page.getByRole('button', { name: '个人空间', exact: true }).click()
+  const read = path => page.waitForResponse(response => response.url() === base + path && response.ok())
+  const summary = read('/api/draft-papers/current?summary=1')
+  const cards = read('/api/question-groups')
+  await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
+  for (const response of await Promise.all([summary, cards])) await response.finished()
+  await drainView(page)
+}
+
+async function waitForDraftHref(page, surface, draftId) {
+  const link = surface.getByRole('link', { name: '已加入，打开草稿卷' })
+    .and(page.locator(`a[href*="draftPaperId=${draftId}"]`))
+  await link.waitFor()
+  const href = new URL(await link.getAttribute('href'), page.url())
+  if (href.searchParams.get('draftPaperId') !== draftId || href.searchParams.get('focusGroupId') !== OWNER_GROUP_ID) {
+    fail('Draft href must point to the current draft and the original group', href.href)
+  }
+  return link
+}
+
+async function openDraftHrefInNewTab(context, link, draftId) {
+  const [opened] = await Promise.all([context.waitForEvent('page'), link.click({ button: 'middle' })])
+  try {
+    await opened.waitForURL(url => url.searchParams.get('view') === 'draft-paper' && url.searchParams.get('draftPaperId') === draftId)
+  } finally {
+    await opened.close()
+  }
+}
+
 async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) {
   const currentUrl = new URL('/api/draft-papers/current', page.url()).href
   const { draftPaper: current } = await (await context.request.get(currentUrl)).json()
@@ -1239,6 +1307,330 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
   }
 }
 
+async function verifyQueuedUndoDraftIdentity(browser, mode) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 920 } })
+  const page = await context.newPage()
+  page.setDefaultTimeout(12_000)
+  const base = `http://127.0.0.1:${vitePort}`
+  const addUrl = base + '/api/draft-papers/current/items'
+  const groupsUrl = base + '/api/question-groups'
+  const dock = page.locator('.paper-browse-group-dock')
+  const groupIds = [MEMBER_GROUP_ID, RETRY_GROUP_ID]
+  const batchWrites = []
+  const deletes = []
+  const firstRelease = Promise.withResolvers()
+  const secondRelease = Promise.withResolvers()
+  try {
+    const user = await signInDraftFixture(context, base)
+    setFixtureCurrent(user.id)
+    const d2 = mode === 'stable' ? null : await writeFixtureAdd(context.request, base, OWNER_GROUP_ID)
+    setFixtureCurrent(user.id)
+    await page.route('**/api/similar-questions', route => route.fulfill({ json: {
+      seedProfile: { groupType: 'reading' },
+      results: groupIds.map(groupId => ({ groupId, title: groupId, sourceLabel: '测试卷', reasons: [], matchedQuestionIds: [] })),
+      poolStats: { totalInPool: groupIds.length, returned: groupIds.length },
+    } }))
+    await page.goto(base + `/?view=paper-browse&paperId=paper-2026-i&focusGroupId=${OWNER_GROUP_ID}&questionId=q-2026-i-021&lecture=1&similar=1`)
+    const lecture = page.getByRole('button', { name: '讲评', exact: true })
+    await page.locator('.similar-rail-foot').waitFor()
+    await page.keyboard.press('Escape')
+    const d1 = await clickFixtureAdd(page, base, dock.getByRole('button', { name: '加入草稿卷', exact: true }))
+    const undo = dock.getByRole('button', { name: '撤回', exact: true })
+    await undo.waitFor()
+    const originalItem = d1.items.find(item => item.groupId === OWNER_GROUP_ID)
+    if (!originalItem || d1.id === d2?.id) fail('Queued undo fixture needs a distinct D1 item')
+    await lecture.click()
+    const choices = page.locator('.similar-rcard input[type=checkbox]')
+    await choices.nth(0).check()
+    await choices.nth(1).check()
+
+    await page.route(addUrl, async route => {
+      const groupId = route.request().postDataJSON().groupId
+      batchWrites.push(groupId)
+      if (groupId === MEMBER_GROUP_ID) {
+        const response = await route.fetch()
+        await firstRelease.promise
+        await route.fulfill({ response }).catch(() => {})
+      } else {
+        await secondRelease.promise
+        await route.continue().catch(() => {})
+      }
+    })
+    page.on('request', request => {
+      if (request.method() === 'DELETE' && request.url().startsWith(base + '/api/draft-papers/')) deletes.push(request.url())
+    })
+    if (d2) setFixtureCurrent(user.id, d2.id)
+    const batchButton = page.locator('.similar-rail-foot').getByRole('button', { name: '加入草稿卷' })
+    const batchFirst = page.waitForRequest(request => request.url() === addUrl)
+    await batchButton.click()
+    await batchFirst
+    await page.keyboard.press('Escape')
+    await undo.click()
+    await dock.locator('[data-draft-add="undoing"]:visible').waitFor()
+    if (deletes.length) fail('Undo must be queued while the first batch response is held', JSON.stringify(deletes))
+
+    const batchSecond = page.waitForRequest(request => request.url() === addUrl
+      && request.postDataJSON().groupId === RETRY_GROUP_ID)
+    firstRelease.resolve()
+    await batchSecond
+    await page.getByText('草稿卷（2 组）', { exact: true }).last().waitFor()
+    await waitForDraftHref(page, dock, d2?.id ?? d1.id)
+    if (mode !== 'stable') await lecture.focus()
+    if (mode === 'return') setFixtureCurrent(user.id, d1.id)
+    const batchRefreshed = page.waitForResponse(response => response.url() === groupsUrl && response.ok())
+    secondRelease.resolve()
+    await (await batchRefreshed).finished()
+    if (mode === 'stable') {
+      await dock.getByRole('button', { name: '加入草稿卷', exact: true }).waitFor()
+    } else {
+      await waitForDraftHref(page, dock, mode === 'return' ? d1.id : d2.id)
+    }
+    await drainView(page)
+    const storedResponse = await context.request.get(base + `/api/draft-papers/${d1.id}`)
+    const { draftPaper: stored } = await storedResponse.json()
+    const hasOriginal = stored.items.some(item => item.id === originalItem.id)
+    const expectedGroups = mode === 'stable' ? groupIds
+      : mode === 'return' ? [OWNER_GROUP_ID, RETRY_GROUP_ID] : [OWNER_GROUP_ID]
+    const expectedDeletes = mode === 'stable' ? [base + `/api/draft-papers/${d1.id}/items/${originalItem.id}`] : []
+    if (JSON.stringify(batchWrites) !== JSON.stringify(groupIds)
+      || JSON.stringify(deletes) !== JSON.stringify(expectedDeletes)
+      || hasOriginal !== (mode !== 'stable')
+      || JSON.stringify(stored.items.map(item => item.groupId).sort()) !== JSON.stringify(expectedGroups.toSorted())
+      || await dock.locator('.eqb-draft-add-error').count()
+      || (mode !== 'stable' && !await lecture.evaluate(button => button === document.activeElement))) {
+      fail(`Unexpected queued undo result for ${mode}`, JSON.stringify({ batchWrites, deletes, items: stored.items }))
+    }
+    pass(`Queued real undo follows draft identity at dispatch (${mode})`)
+  } finally {
+    await context.close()
+    firstRelease.resolve()
+    secondRelease.resolve()
+  }
+}
+
+async function verifySearchUsesCurrentDraftCards(browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 920 } })
+  const page = await context.newPage()
+  page.setDefaultTimeout(12_000)
+  const base = `http://127.0.0.1:${vitePort}`
+  const groupsUrl = base + '/api/question-groups'
+  const row = page.locator(`.concierge-results [data-group-id="${OWNER_GROUP_ID}"]`)
+  const readingFilter = page.getByRole('button', { name: '阅读理解 1', exact: true })
+  const filterToggle = page.getByRole('button', { name: /^筛选(?: · \d+)?$/ })
+  let searches = 0
+  try {
+    const user = await signInDraftFixture(context, base)
+    setFixtureCurrent(user.id)
+    const d2 = await writeFixtureAdd(context.request, base, OWNER_GROUP_ID)
+    setFixtureCurrent(user.id)
+    const d1 = await writeFixtureAdd(context.request, base, OWNER_GROUP_ID)
+    const cards = await context.request.get(groupsUrl)
+    const { questionGroups } = await cards.json()
+    const originalCard = questionGroups.find(group => group.id === OWNER_GROUP_ID)
+    if (!originalCard || originalCard.currentDraftPaperId !== d1.id) fail('Search fixture requires a D1 member card')
+
+    await page.route('**/api/ai/status', route => route.fulfill({
+      json: { serverKeyAvailable: true, dailyLimit: { exceeded: false } },
+    }))
+    await page.route('**/api/ai/question-bank-steward', route => {
+      searches += 1
+      return route.fulfill({ json: {
+        assistantMessage: '测试推荐理由',
+        needsClarification: false,
+        matches: [{ questionGroupId: originalCard.id, questionGroup: originalCard, score: 0.95, reason: '测试推荐理由' }],
+      } })
+    })
+    await page.goto(base)
+    await page.getByText('草稿卷（1 组）', { exact: true }).waitFor()
+    await page.getByRole('textbox', { name: '自然语言搜索' }).fill('找一篇海洋生态保护的阅读')
+    await page.getByRole('button', { name: '搜索', exact: true }).click()
+    await waitForDraftHref(page, row, d1.id)
+    await filterToggle.click()
+    await readingFilter.click()
+    await waitForDraftHref(page, row, d1.id)
+    const originalTitle = await row.locator('.concierge-group-row-title').textContent()
+
+    setFixtureCurrent(user.id, d2.id)
+    await refreshFromMySpace(page, base)
+    const appliedFilter = page.getByRole('button', { name: /题型：阅读理解，移除这个筛选/ })
+    await appliedFilter.waitFor()
+    let link = await waitForDraftHref(page, row, d2.id)
+    await row.hover()
+    await openDraftHrefInNewTab(context, link, d2.id)
+    await appliedFilter.click()
+    await waitForDraftHref(page, row, d2.id)
+    await filterToggle.click()
+    await readingFilter.click()
+    link = await waitForDraftHref(page, row, d2.id)
+    await row.hover()
+    await openDraftHrefInNewTab(context, link, d2.id)
+    if (searches !== 1) fail('Filter and draft changes must keep the same search', String(searches))
+    pass('Search filter toggles keep the current member href before and after a draft switch')
+
+    const itemId = d2.items.find(item => item.groupId === OWNER_GROUP_ID).id
+    const removed = await context.request.delete(base + `/api/draft-papers/${d2.id}/items/${itemId}`)
+    if (!removed.ok()) fail('Search fixture could not remove the D2 row', String(removed.status()))
+    const nextYear = originalCard.year + 1
+    let omitGroup = false
+    await page.route(groupsUrl, async route => {
+      const response = await route.fetch()
+      if (!response.ok()) return route.fulfill({ response })
+      const data = await response.json()
+      const questionGroups = data.questionGroups.flatMap(group => {
+        if (group.id !== OWNER_GROUP_ID) return [group]
+        return omitGroup ? [] : [{ ...group, year: nextYear }]
+      })
+      return route.fulfill({ json: { ...data, questionGroups } })
+    })
+    await refreshFromMySpace(page, base)
+    const currentAdd = row.getByRole('button', { name: '加入草稿卷', exact: true })
+    await row.hover()
+    await currentAdd.waitFor()
+    if (await currentAdd.isDisabled() || await row.getByRole('link', { name: '已加入，打开草稿卷' }).count()) {
+      fail('A current nonmember card should remain printable without a stale draft link')
+    }
+    await page.getByRole('button', { name: /题型：阅读理解，移除这个筛选/ }).click()
+    await filterToggle.click()
+    const currentYear = page.getByRole('button', { name: `${nextYear} 1`, exact: true })
+    await currentYear.click()
+    await row.hover()
+    await currentAdd.waitFor()
+    if (await row.getByRole('link', { name: '已加入，打开草稿卷' }).count()) fail('Current-year filter restored a stale draft link')
+    await currentYear.click()
+
+    omitGroup = true
+    await refreshFromMySpace(page, base)
+    const unavailable = row.getByRole('button', { name: '暂不可组卷' })
+    const assertMissing = async () => {
+      await row.hover()
+      await unavailable.waitFor()
+      if (!(await unavailable.isDisabled()) || await row.locator('.concierge-group-row-title').textContent() !== originalTitle
+        || await row.getByRole('link', { name: '已加入，打开草稿卷' }).count()
+        || await row.getByRole('button', { name: '撤回', exact: true }).count()) {
+        fail('A missing current card must keep search text and retire draft actions')
+      }
+    }
+    await assertMissing()
+    await filterToggle.click()
+    await readingFilter.click()
+    await assertMissing()
+    if (searches !== 1) fail('Card removal must keep the same search', String(searches))
+    pass('Search chips follow current card fields and a missing card keeps public text without draft actions')
+  } finally {
+    await context.close()
+  }
+}
+
+async function verifyIsolatedDetailDraftEvidence(browser, removal) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 920 } })
+  const page = await context.newPage()
+  page.setDefaultTimeout(12_000)
+  const base = `http://127.0.0.1:${vitePort}`
+  const groupsUrl = base + '/api/question-groups'
+  const detail = page.locator('.detail-view')
+  const add = detail.getByRole('button', { name: '加入草稿卷', exact: true })
+  const undo = detail.getByRole('button', { name: '撤回', exact: true })
+  const memberLink = detail.getByRole('link', { name: '已加入，打开草稿卷' })
+  const unavailable = detail.getByRole('button', { name: '暂不可组卷', exact: true })
+  const printReason = '测试夹具：当前公开卡不可组卷'
+  const cardsRelease = Promise.withResolvers()
+  let cardEvidence = 'public'
+  let addPosts = 0
+  let detailReads = 0
+  try {
+    const user = await signInDraftFixture(context, base)
+    setFixtureCurrent(user.id)
+    page.on('request', request => {
+      if (request.method() === 'POST' && request.url() === base + '/api/draft-papers/current/items') addPosts += 1
+      if (request.url() === groupsUrl + '/' + OWNER_GROUP_ID) detailReads += 1
+    })
+    await page.route(groupsUrl, async route => {
+      await cardsRelease.promise
+      const response = await route.fetch()
+      if (!response.ok()) return route.fulfill({ response })
+      const data = await response.json()
+      const questionGroups = data.questionGroups.flatMap(group => {
+        if (group.id !== OWNER_GROUP_ID) return [group]
+        if (cardEvidence === 'missing') return []
+        return [{
+          ...group,
+          currentDraftPaperId: cardEvidence === 'public' ? null : group.currentDraftPaperId,
+          draftPaperButtonState: 'disabled',
+          canAddToDraftPaper: false,
+          printUnavailableReason: printReason,
+        }]
+      })
+      return route.fulfill({ json: { ...data, questionGroups } })
+    })
+    const initialCorpus = page.waitForRequest(request => request.url() === groupsUrl)
+    await page.goto(base + `/?view=detail&groupId=${OWNER_GROUP_ID}`)
+    await initialCorpus
+    await add.waitFor()
+    const detailTitle = await detail.getByRole('heading', { level: 3 }).first().textContent()
+    const readsAtOpen = detailReads
+    const afterAdd = page.waitForRequest(request => request.url() === groupsUrl)
+    const d1 = await clickFixtureAdd(page, base, add)
+    const addedCards = await afterAdd
+    await waitForDraftHref(page, detail, d1.id)
+
+    const assertIneligible = async () => {
+      await unavailable.waitFor()
+      if (!(await unavailable.isDisabled()) || await unavailable.getAttribute('title') !== printReason
+        || await memberLink.count() || await undo.count()
+        || await detail.getByRole('heading', { level: 3 }).first().textContent() !== detailTitle
+        || detailReads !== readsAtOpen) {
+        fail('The same detail must retain the latest public printing restriction and no old draft action')
+      }
+      await unavailable.click({ force: true })
+      await drainView(page)
+      if (addPosts !== 1) fail('The disabled detail must not issue another add POST', String(addPosts))
+    }
+    const releaseCards = async request => {
+      const delivered = page.waitForResponse(response => response.request() === request && response.ok())
+      cardsRelease.resolve()
+      await (await delivered).finished()
+      await drainView(page)
+    }
+
+    if (removal === 'undo') {
+      await undo.waitFor()
+      const afterUndo = page.waitForRequest(request => request.url() === groupsUrl)
+      await undo.click()
+      await detail.getByRole('button', { name: '加入草稿卷', exact: true }).waitFor()
+      await releaseCards(await afterUndo)
+      await assertIneligible()
+      pass('Detail uses current public print eligibility after a real undo while cards were held')
+      return
+    }
+
+    await releaseCards(addedCards)
+    const publicLink = await waitForDraftHref(page, detail, d1.id)
+    await openDraftHrefInNewTab(context, publicLink, d1.id)
+    cardEvidence = 'missing'
+    await refreshFromMySpace(page, base)
+    await waitForDraftHref(page, detail, d1.id)
+    if (detailReads !== readsAtOpen || addPosts !== 1) fail('Public-only and missing cards must preserve the isolated ACK')
+    pass('An isolated member ACK keeps its real draft href through public-only and missing cards')
+
+    const originalItem = d1.items.find(item => item.groupId === OWNER_GROUP_ID)
+    const removed = await context.request.delete(base + `/api/draft-papers/${d1.id}/items/${originalItem.id}`)
+    if (!removed.ok()) fail('External detail fixture remove failed', String(removed.status()))
+    const summary = await context.request.get(base + '/api/draft-papers/current?summary=1')
+    const { draftSummary } = await summary.json()
+    if (draftSummary?.id !== d1.id || draftSummary?.count !== 0) fail('Detail fixture must stay in an empty D1')
+    cardEvidence = 'nonmember'
+    await refreshFromMySpace(page, base)
+    await assertIneligible()
+    cardEvidence = 'missing'
+    await refreshFromMySpace(page, base)
+    await assertIneligible()
+    pass('Explicit same-draft nonmember retires the detail href and undo through later missing cards')
+  } finally {
+    await context.close()
+    cardsRelease.resolve()
+  }
+}
+
 async function main() {
   seedSmokeDatabase()
   createTestUsers()
@@ -1276,6 +1668,9 @@ async function main() {
     await runMemberFlow(browser, draftPaperId)
     await verifyActiveDraftRefreshAndMySpaceReturn(browser)
     await verifyCurrentDraftReadAndReceiptBoundaries(browser)
+    for (const mode of ['stable', 'switch', 'return']) await verifyQueuedUndoDraftIdentity(browser, mode)
+    await verifySearchUsesCurrentDraftCards(browser)
+    for (const removal of ['undo', 'external']) await verifyIsolatedDetailDraftEvidence(browser, removal)
     await verifyBatchWriteBoundary(browser, 'unknown')
     await verifyBatchWriteBoundary(browser, 'mixed')
     await verifyBatchWriteBoundary(browser, 'account-change')
