@@ -158,7 +158,8 @@ function closeRollbackReservation(db, config, request, authority, outcome, retai
         const expected = recordedVersion(db, paperId, expectedVersion)
         const target = recordedVersion(db, paperId, targetVersion)
         if (value.outcomeStatus !== actual.status || !matches(actual.current, value.currentRef)
-          || !matches(expected, value.retainedRef) || expected.visibility !== 'public' || target?.visibility !== 'public'
+          || !matches(expected, value.retainedRef) || expected.visibility !== 'public'
+          || !matches(target, value.targetRef) || target.visibility !== 'public'
           || (actual.status === 'committed' && !matches(target, value.currentRef))) throw retainedTreeChanged()
         try {
           retained.witness.assertUnchanged()
@@ -214,8 +215,7 @@ export function createPaperRollbackService(config, { canStart, afterPublish }) {
           observed = evidence(db, config, request)
         }
         if (failure?.code === 'ROLLBACK_EVIDENCE_AMBIGUOUS') observed = { ...observed, status: 'unknown' }
-        const preflight = !retained && (Boolean(before.reason) || failure?.rollbackBeforeMutation === true
-          || failure?.code === 'CANONICAL_PUBLICATION_ROLLBACK_TARGET_MISSING')
+        const preflight = !retained && (Boolean(before.reason) || failure?.rollbackBeforeMutation === true)
         const result = { ...request, operationId, ...observed,
           ...(failure ? { reason: failure.code || failure.message } : {}) }
         // An exception can follow COMMIT. Invalidate even on ambiguous evidence.

@@ -129,6 +129,8 @@ function snapshotTree(rootDir) {
       if (entry.isDirectory()) {
         entries.push({ path: `${relativePath}/`, bytes: null })
         visit(path.join(dir, entry.name), relativePath)
+      } else if (entry.isSymbolicLink()) {
+        entries.push({ path: relativePath, bytes: null, symlink: fs.readlinkSync(path.join(dir, entry.name)) })
       } else {
         entries.push({
           path: relativePath,
@@ -1022,6 +1024,195 @@ function interceptRecoveryFs(hooks, action) {
   finally { Object.assign(fs, original); syncBuiltinESMExports() }
 }
 
+function withRollbackService(ctx, action) {
+  assert.equal(ctx.ordinary().status, 'published')
+  assert.equal(ctx.ordinary().status, 'published')
+  const dir = path.dirname(ctx.root)
+  const env = {
+    EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT: path.join(dir, 'lock'),
+    QUESTION_BANK_DB: path.join(dir, 'bank.sqlite'),
+    QUESTION_BANK_IMPORT_OPS_DB: path.join(dir, 'review.sqlite'),
+    QUESTION_BANK_PAPER_ASSET_ROOT: ctx.root,
+  }
+  const saved = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]))
+  Object.assign(process.env, env)
+  try {
+    new DatabaseSync(env.QUESTION_BANK_IMPORT_OPS_DB).close()
+    const config = promotionBootstrap()
+    const service = afterPublish => createPaperRollbackService(config, { canStart: () => true, afterPublish })
+    const operationId = randomUUID()
+    const input = { expectedVersion: 'v2', targetVersion: 'v1', confirm: true }
+    action({ service, operationId, input, active: path.join(env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT, 'promotion') })
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+}
+
+function rollbackChild(ctx, operationId, markerless = false) {
+  return spawnSync(process.execPath, [fileURLToPath(import.meta.url)], {
+    env: { ...process.env, EQB_CANONICAL_IMPORT_RECOVERY_CHILD: JSON.stringify({
+      dbPath: path.join(path.dirname(ctx.root), 'bank.sqlite'), paperAssetsDir: ctx.root,
+      reviewDbPath: path.join(path.dirname(ctx.root), 'review.sqlite'), rollback: true, operationId, markerless,
+    }) }, encoding: 'utf8',
+  })
+}
+
+function verifyRound10Boundaries() {
+  let tested = 0
+  const check = (name, action) => {
+    if (process.env.EQB_ROUND10_BOUNDARY && process.env.EQB_ROUND10_BOUNDARY !== name) return
+    withRecoveryFixture(`round10-${name}`, action)
+    tested++
+    console.log('ROUND10_PASS', name)
+  }
+
+  for (const altered of [false, true]) check(`H-target-${altered ? 'changed' : 'matching'}`, ctx =>
+    withRollbackService(ctx, ({ service, operationId, active }) => {
+      const child = rollbackChild(ctx, operationId)
+      assert.equal(child.status, 88, child.stderr || child.stdout)
+      const slot = inspectPromotionReservation()
+      const stop = new Error('bank marker removed before host receipt')
+      interceptRecoveryFs({
+        rmSync(original, file, ...args) {
+          const result = original(file, ...args)
+          if (file === ctx.importMarker) throw stop
+          return result
+        },
+      }, () => assert.throws(() => service(() => {}).reconcileRollback(slot), error => error === stop || error.cause === stop))
+      const witness = path.join(active, 'retained-tree-witness.json')
+      const inode = fs.lstatSync(witness).ino
+      assert.equal(ctx.currentVersion(), 'v2')
+      assert.equal(existsSync(ctx.importMarker), false)
+      assert.equal(existsSync(path.join(active, 'rollback-result.json')), false)
+      if (altered) {
+        assert.equal(ctx.bank.prepare(`UPDATE canonical_paper_publications SET publication_digest = ?
+          WHERE paper_id = ? AND version_name = 'v1' AND visibility = 'public'`).run(`sha256:${'42'.repeat(32)}`, importPaperId).changes, 1)
+      }
+      const sql = snapshotDatabase(ctx.bank)
+      const disk = snapshotTree(ctx.paperDir)
+      const result = service(() => {}).reconcileRollback(slot)
+      assert.deepEqual(snapshotDatabase(ctx.bank), sql)
+      assert.deepEqual(snapshotTree(ctx.paperDir), disk)
+      const closed = path.join(path.dirname(active), `.promotion-closed-${operationId}`)
+      if (altered) {
+        assert.deepEqual(result, { blocked: 'ROLLBACK_EVIDENCE_AMBIGUOUS', operationId })
+        assert.deepEqual(inspectPromotionReservation(), slot)
+        assert.equal(fs.lstatSync(witness).ino, inode)
+        assert.equal(existsSync(path.join(active, 'rollback-result.json')), false)
+        assert.equal(existsSync(closed), false)
+      } else {
+        assert.equal(result.rollback.status, 'not_committed')
+        assert.equal(result.rollback.reservationRetained, false)
+        assert.equal(inspectPromotionReservation().state, 'missing')
+        assert.equal(fs.lstatSync(path.join(closed, path.basename(witness))).ino, inode)
+        assert.ok(existsSync(path.join(closed, 'rollback-result.json')))
+      }
+    }))
+
+  check('H-readonly-preflight', ctx => withRollbackService(ctx, ({ service, operationId, input, active }) => {
+    const canonical = path.join(ctx.paperDir, 'versions/v1/canonical')
+    const file = path.join(canonical, readdirSync(canonical).find(name => /^canonical-paper-publication-v\d+\.json$/u.test(name)))
+    const bytes = readFileSync(file)
+    writeFileSync(file, '{}')
+    const sql = snapshotDatabase(ctx.bank)
+    const disk = snapshotTree(ctx.paperDir)
+    const refused = service(() => {}).rollback(importPaperId, operationId, input)
+    assert.equal(refused.status, 'not_committed')
+    assert.equal(refused.reservationRetained, false)
+    assert.equal(inspectPromotionReservation().state, 'missing')
+    assert.equal(existsSync(ctx.importMarker), false)
+    assert.deepEqual(snapshotDatabase(ctx.bank), sql)
+    assert.deepEqual(snapshotTree(ctx.paperDir), disk)
+    const closed = path.join(path.dirname(active), `.promotion-closed-${operationId}`)
+    assert.ok(existsSync(path.join(closed, 'rollback-result.json')))
+    assert.equal(existsSync(path.join(closed, 'retained-tree-witness.json')), false)
+    writeFileSync(file, bytes)
+    assert.equal(service(() => {}).rollback(importPaperId, randomUUID(), input).status, 'committed')
+  }))
+
+  check('H-reuse-witness', ctx => withRollbackService(ctx, ({ service, operationId, input, active }) => {
+    const stop = new Error('interrupt before bank marker deletion')
+    interceptRecoveryFs({
+      rmSync(original, file, ...args) {
+        if (file === ctx.importMarker) throw stop
+        return original(file, ...args)
+      },
+    }, () => {
+      const result = service(() => {}).rollback(importPaperId, operationId, input)
+      assert.equal(result.reservationRetained, true)
+    })
+    const witness = path.join(active, 'retained-tree-witness.json')
+    const stat = fs.lstatSync(witness)
+    const bytes = readFileSync(witness)
+    const slot = inspectPromotionReservation()
+    assert.ok(existsSync(ctx.importMarker))
+    assert.equal(existsSync(path.join(active, 'rollback-result.json')), false)
+    assert.equal(service(() => {}).reconcileRollback(slot).rollback.status, 'committed')
+    assert.equal(inspectPromotionReservation().state, 'missing')
+    assert.equal(existsSync(ctx.importMarker), false)
+    const closed = path.join(path.dirname(active), `.promotion-closed-${operationId}`)
+    const archived = path.join(closed, path.basename(witness))
+    assert.equal(fs.lstatSync(archived).ino, stat.ino)
+    assert.deepEqual(readFileSync(archived), bytes)
+    assert.ok(existsSync(path.join(closed, 'rollback-result.json')))
+  }))
+
+  for (const repeated of [null, 'ref', 'prepared', 'paper']) check(`C-fsync-${repeated ?? 'retry'}`, ctx => {
+    assert.equal(ctx.canonical(1).status, 'published')
+    assert.throws(() => ctx.canonical(2, 'after-commit'))
+    const journal = JSON.parse(readFileSync(ctx.canonicalMarker))
+    fs.renameSync(ctx.latest, path.join(ctx.paperDir, 'held-target'))
+    fs.renameSync(journal.previousLatest, ctx.latest)
+    const expected = new Map([
+      [path.join(journal.preparedLatest, ctx.refName), 'ref'],
+      [journal.preparedLatest, 'prepared'],
+      [ctx.paperDir, 'paper'],
+    ])
+    function recoverAtSync(failAt) {
+      const fdToRole = new Map()
+      const called = []
+      const stop = Object.assign(new Error(`fsync failed before syscall: ${failAt}`), { code: 'EIO' })
+      const recover = () => interceptRecoveryFs({
+        openSync(original, file, ...args) {
+          const fd = original(file, ...args)
+          if (expected.has(file)) fdToRole.set(fd, expected.get(file))
+          return fd
+        },
+        closeSync(original, fd) {
+          fdToRole.delete(fd)
+          return original(fd)
+        },
+        fsyncSync(original, fd) {
+          const role = fdToRole.get(fd)
+          if (role) called.push(role)
+          if (role && role === failAt) throw stop
+          return original(fd)
+        },
+      }, ctx.recoverCanonical)
+      if (failAt) assert.throws(recover, error => error === stop || error.cause === stop)
+      else assert.equal(recover().status, 'post_commit_recovered')
+      return called
+    }
+    const sql = snapshotDatabase(ctx.bank)
+    assert.deepEqual(recoverAtSync('ref'), ['ref'])
+    assert.equal(ctx.reference(journal.preparedLatest).versionName, 'v2')
+    const interrupted = snapshotTree(ctx.paperDir)
+    if (repeated) {
+      assert.deepEqual(recoverAtSync(repeated), ['ref', 'prepared', 'paper'].slice(0, ['ref', 'prepared', 'paper'].indexOf(repeated) + 1))
+      assert.deepEqual(snapshotTree(ctx.paperDir), interrupted)
+    }
+    assert.deepEqual(recoverAtSync(null), ['ref', 'prepared', 'paper'])
+    assert.deepEqual(snapshotDatabase(ctx.bank), sql)
+    assert.equal(ctx.reference(ctx.latest).versionName, 'v2')
+    assert.equal(existsSync(ctx.canonicalMarker), false)
+  })
+
+  assert.ok(tested, 'unknown round 10 boundary')
+}
+
 function verifyRound9Boundaries() {
   let tested = 0
   const round9 = (name, action) => {
@@ -1117,33 +1308,6 @@ function verifyRound9Boundaries() {
     assert.equal(ctx.currentVersion(), 'v2')
   })
 
-  function withRollbackService(ctx, action) {
-    assert.equal(ctx.ordinary().status, 'published')
-    assert.equal(ctx.ordinary().status, 'published')
-    const dir = path.dirname(ctx.root)
-    const env = {
-      EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT: path.join(dir, 'lock'),
-      QUESTION_BANK_DB: path.join(dir, 'bank.sqlite'),
-      QUESTION_BANK_IMPORT_OPS_DB: path.join(dir, 'review.sqlite'),
-      QUESTION_BANK_PAPER_ASSET_ROOT: ctx.root,
-    }
-    const saved = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]))
-    Object.assign(process.env, env)
-    try {
-      new DatabaseSync(env.QUESTION_BANK_IMPORT_OPS_DB).close()
-      const config = promotionBootstrap()
-      const service = afterPublish => createPaperRollbackService(config, { canStart: () => true, afterPublish })
-      const operationId = randomUUID()
-      const input = { expectedVersion: 'v2', targetVersion: 'v1', confirm: true }
-      action({ service, operationId, input, active: path.join(env.EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT, 'promotion') })
-    } finally {
-      for (const [key, value] of Object.entries(saved)) {
-        if (value === undefined) delete process.env[key]
-        else process.env[key] = value
-      }
-    }
-  }
-
   round9('R-backup', ctx => withRollbackService(ctx, ({ service, operationId, input, active }) => {
     const exec = DatabaseSync.prototype.exec
     let displaced
@@ -1224,15 +1388,6 @@ function verifyRound9Boundaries() {
     assert.deepEqual(inspectPromotionReservation(), slot)
     assert.equal(existsSync(path.join(active, 'rollback-result.json')), false)
   }))
-
-  function rollbackChild(ctx, operationId, markerless = false) {
-    return spawnSync(process.execPath, [fileURLToPath(import.meta.url)], {
-      env: { ...process.env, EQB_CANONICAL_IMPORT_RECOVERY_CHILD: JSON.stringify({
-        dbPath: path.join(path.dirname(ctx.root), 'bank.sqlite'), paperAssetsDir: ctx.root,
-        reviewDbPath: path.join(path.dirname(ctx.root), 'review.sqlite'), rollback: true, operationId, markerless,
-      }) }, encoding: 'utf8',
-    })
-  }
 
   round9('R-restored-answer', ctx => withRollbackService(ctx, ({ service, operationId, active }) => {
     const child = rollbackChild(ctx, operationId)
@@ -1618,6 +1773,16 @@ function verifyRound9Boundaries() {
       assert.equal(ctx.currentVersion(), 'v1')
       assert.equal(ctx.reference(ctx.latest).versionName, 'v1')
       assert.equal(inspectPromotionReservation().token, operationId)
+      assert.equal(existsSync(path.join(active, 'retained-tree-witness.json')), false)
+      assert.equal(existsSync(path.join(active, 'rollback-result.json')), false)
+      const retained = inspectPromotionReservation()
+      const disk = snapshotTree(ctx.paperDir)
+      const sql = snapshotDatabase(ctx.bank)
+      assert.deepEqual(service(() => {}).reconcileRollback(retained), { blocked: 'ROLLBACK_EVIDENCE_AMBIGUOUS', operationId })
+      assert.deepEqual(snapshotTree(ctx.paperDir), disk)
+      assert.deepEqual(snapshotDatabase(ctx.bank), sql)
+      assert.deepEqual(inspectPromotionReservation(), retained)
+      assert.ok(existsSync(ctx.importMarker))
       assert.equal(existsSync(path.join(active, 'retained-tree-witness.json')), false)
       assert.equal(existsSync(path.join(active, 'rollback-result.json')), false)
     }))
@@ -3521,8 +3686,9 @@ function getCurrentCanonicalPublicationVersion(database, paperId) {
 try {
   mkdirSync(importAssets)
   migrateGroupOwnershipFixture(importDb, importAssets)
-  if (process.env.EQB_ROUND9_BOUNDARY) {
-    verifyRound9Boundaries()
+  if (process.env.EQB_ROUND9_BOUNDARY || process.env.EQB_ROUND10_BOUNDARY) {
+    if (process.env.EQB_ROUND10_BOUNDARY) verifyRound10Boundaries()
+    else verifyRound9Boundaries()
     importDb.close()
     rmSync(importRoot, { recursive: true, force: true })
     process.exit(0)
@@ -3532,7 +3698,10 @@ try {
   verifyStagedLatestOwnership()
   verifyPreparedPredecessor()
   verifyRound8Boundaries()
-  if (!process.env.EQB_ROUND8_BOUNDARY) verifyRound9Boundaries()
+  if (!process.env.EQB_ROUND8_BOUNDARY) {
+    verifyRound9Boundaries()
+    verifyRound10Boundaries()
+  }
   verifyImportLegacyPredecessor()
   verifyRollbackCoordinator()
   verifyJournalFailureBoundaries()

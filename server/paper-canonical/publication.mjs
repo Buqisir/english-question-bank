@@ -808,32 +808,54 @@ function canonicalNaming(action) {
 }
 
 function syncCanonicalDirectory(directory) {
-  const fd = openSync(directory, constants.O_RDONLY | constants.O_NOFOLLOW)
+  const fd = openSync(directory, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_DIRECTORY)
   try { fsyncSync(fd) } finally { closeSync(fd) }
+}
+
+function syncExistingCanonicalRef(preparedLatest, prepared) {
+  const file = path.join(preparedLatest, latestRefFileName)
+  const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+  try {
+    const opened = fstatSync(fd, { bigint: true })
+    const stamp = publicationPathStamp(opened)
+    prepared.assertUnchanged()
+    if (!opened.isFile() || publicationPathStamp(lstatSync(file, { bigint: true })) !== stamp) {
+      throw canonicalRecoveryConflict()
+    }
+    fsyncSync(fd)
+    if (publicationPathStamp(fstatSync(fd, { bigint: true })) !== stamp) throw canonicalRecoveryConflict()
+    prepared.assertUnchanged()
+  } finally { closeSync(fd) }
 }
 
 function setLatestRef(paths, ref, swap, failurePoint, { predecessor, previous, prepared, assertPending, repairObservation }) {
   const { preparedLatest, previousLatest } = swap
-  if (!prepared?.exists) {
-    assertPending()
-    prepared?.assertUnchanged()
-    if (repairObservation) {
-      try {
+  if (repairObservation) {
+    try {
+      assertPending()
+      prepared?.assertUnchanged()
+      if (prepared?.exists) {
+        if (!samePublicationRef(prepared.ref, ref)) throw canonicalRecoveryConflict()
+        syncExistingCanonicalRef(preparedLatest, prepared)
+      } else {
         mkdirSync(preparedLatest)
         const fd = openSync(path.join(preparedLatest, latestRefFileName), 'wx')
         try {
           writeFileSync(fd, stableBytes(ref))
           fsyncSync(fd)
         } finally { closeSync(fd) }
-        syncCanonicalDirectory(preparedLatest)
-        syncCanonicalDirectory(paths.paperDir)
         prepared = observePreparedCanonicalLatest(preparedLatest)
-      } catch (cause) { throw canonicalPreparedConflict(ref, repairObservation, preparedLatest, cause) }
-    } else {
-      mkdirSync(preparedLatest)
-      writeJson(path.join(preparedLatest, latestRefFileName), ref)
-      prepared = observePreparedCanonicalLatest(preparedLatest)
-    }
+      }
+      syncCanonicalDirectory(preparedLatest)
+      syncCanonicalDirectory(paths.paperDir)
+      prepared.assertUnchanged()
+    } catch (cause) { throw canonicalPreparedConflict(ref, repairObservation, preparedLatest, cause) }
+  } else if (!prepared?.exists) {
+    assertPending()
+    prepared?.assertUnchanged()
+    mkdirSync(preparedLatest)
+    writeJson(path.join(preparedLatest, latestRefFileName), ref)
+    prepared = observePreparedCanonicalLatest(preparedLatest)
   }
   if (!samePublicationRef(prepared.ref, ref)) throw canonicalRecoveryConflict()
   let activePrevious = previous ?? observeCanonicalLatest(previousLatest)

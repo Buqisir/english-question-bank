@@ -513,7 +513,7 @@ function proveUnreservedRollback({ db, paperAssetsDir, paperId }, observation, l
 }
 
 function retainedRollbackEvidence({
-  db, paperAssetsDir, paperId, authority, retainedPath, status, proof, onRetainedEvidence,
+  db, paperAssetsDir, paperId, authority, retainedPath, status, proof, targetVersion, onRetainedEvidence,
 }) {
   const paperDir = path.join(paperAssetsDir, paperId)
   const assertRetained = () => {
@@ -522,8 +522,10 @@ function retainedRollbackEvidence({
   }
   assertRetained()
   const currentRef = getCurrentCanonicalPublication(db, paperId)
+  const targetRef = publicationRefByName(db, paperId, targetVersion)
+  if (!targetRef) throw rollbackRecoveryAmbiguous()
   const witness = writeRollbackWitness(authority, {
-    relativePath: path.relative(paperDir, retainedPath), outcomeStatus: status, currentRef, tree: proof.tree,
+    relativePath: path.relative(paperDir, retainedPath), outcomeStatus: status, currentRef, targetRef, tree: proof.tree,
   })
   const assertWitness = () => { witness.assertUnchanged(); assertRetained() }
   onRetainedEvidence?.({ witness, assertUnchanged: assertWitness })
@@ -575,7 +577,8 @@ function recoverPaperImportWithJournalLock(input, { lease, originalObservation, 
         return { result: recoverPaperImportUnderWriterLock(input, observation, validate, cleanupWriterBackupRoot,
           (retainedPath, committed) => retainedRollbackEvidence({
             db, paperAssetsDir, paperId, authority: rollbackAuthority, retainedPath,
-            status: committed ? 'committed' : 'not_committed', proof, onRetainedEvidence,
+            status: committed ? 'committed' : 'not_committed', proof,
+            targetVersion: observation.journal.targetVersion, onRetainedEvidence,
           })),
         }
       }
@@ -2472,6 +2475,21 @@ function requireRollbackTarget(db, paperId, versionName) {
   return target
 }
 
+function markRollbackBeforeMutation(error) {
+  if (!error.journalInstalled && !error.preserveRecoveryState
+    && !['SLOT_CHANGED', 'ROLLBACK_EVIDENCE_AMBIGUOUS'].includes(error.code)) {
+    error.rollbackBeforeMutation = true
+  }
+}
+
+function readRollbackPreflight(action, canMark = true) {
+  try { return action() }
+  catch (error) {
+    if (canMark) markRollbackBeforeMutation(error)
+    throw error
+  }
+}
+
 function rollbackPaperImportWithLeader({
   db,
   paperAssetsDir,
@@ -2498,93 +2516,99 @@ function rollbackPaperImportWithLeader({
     }
     return target
   }
-  assertRollbackVersions()
-  recoverPaperImportWithJournalLock({ db, paperAssetsDir, paperId, rollbackAuthority }, { lease })
-  const row = assertRollbackVersions()
-  const target = {
-    paperId: row.paper_id,
-    versionName: row.version_name,
-    sourceAssetVersion: Number(row.source_asset_version),
-    publicationDigest: row.publication_digest,
-  }
-  const store = createFileSystemCanonicalPublicationStore({
-    rootDir: paperAssetsDir,
-    db,
-  })
-  const targetConsumers = loadCanonicalOnlyConsumers({ ref: target, store })
-  const targetReferences = readSourceReferencePublication({ db, paperAssetsDir, consumption: Object.values(targetConsumers)[0] })
-  readPublishedProducts({ db, paperAssetsDir, consumption: Object.values(targetConsumers)[0] })
-  const targetVersionDir = path.join(paperAssetsDir, paperId, 'versions', versionName)
-  assertPaperImportSourceReferences({ baseDir: targetVersionDir, packageData: targetReferences || {} })
-  const targetPlanDigest = assertRollbackPaginationVersion({
-    target,
-    consumers: targetConsumers,
-    baseDir: targetVersionDir,
-  })
-  const current = getCurrentCanonicalPublication(db, paperId)
-  if (
-    current
-    && current.versionName === target.versionName
-    && current.sourceAssetVersion === target.sourceAssetVersion
-    && current.publicationDigest === target.publicationDigest
-  ) {
-    const latestDir = path.join(paperAssetsDir, paperId, 'latest')
-    let latestRef = null
-    try {
-      latestRef = JSON.parse(
-        readFileSync(
-          path.join(latestDir, 'canonical-paper-publication-ref-v1.json'),
-          'utf8',
-        ),
-      )
-    } catch {
-      // The mismatch below reports one stable fail-closed error.
+  readRollbackPreflight(assertRollbackVersions)
+  const preRecovery = recoverPaperImportWithJournalLock({ db, paperAssetsDir, paperId, rollbackAuthority }, { lease })
+  const mayMarkBeforeMutation = !preRecovery?.recovered && !preRecovery?.finalized
+  const prepared = readRollbackPreflight(() => {
+    const row = assertRollbackVersions()
+    const target = {
+      paperId: row.paper_id,
+      versionName: row.version_name,
+      sourceAssetVersion: Number(row.source_asset_version),
+      publicationDigest: row.publication_digest,
     }
-    if (
-      !latestRef
-      || latestRef.paperId !== target.paperId
-      || latestRef.versionName !== target.versionName
-      || latestRef.sourceAssetVersion !== target.sourceAssetVersion
-      || latestRef.publicationDigest !== target.publicationDigest
-    ) {
-      const error = new Error('Canonical current and latest Publication references disagree')
-      error.code = 'PUBLICATION_REF_DISAGREEMENT'
-      throw error
-    }
-    let latestAssetVersion = null
-    try {
-      latestAssetVersion = Number(
-        JSON.parse(readFileSync(path.join(latestDir, 'paper-asset.json'), 'utf8'))
-          ?.paper?.assetVersion,
-      )
-    } catch {
-      // The mismatch below reports one stable fail-closed error.
-    }
-    if (latestAssetVersion !== target.sourceAssetVersion) {
-      const error = new Error('Canonical latest asset does not match the current Publication')
-      error.code = 'PUBLICATION_REF_DISAGREEMENT'
-      throw error
-    }
-    const latestPlanDigest = assertRollbackPaginationVersion({
+    const store = createFileSystemCanonicalPublicationStore({
+      rootDir: paperAssetsDir,
+      db,
+    })
+    const targetConsumers = loadCanonicalOnlyConsumers({ ref: target, store })
+    const targetReferences = readSourceReferencePublication({ db, paperAssetsDir, consumption: Object.values(targetConsumers)[0] })
+    readPublishedProducts({ db, paperAssetsDir, consumption: Object.values(targetConsumers)[0] })
+    const targetVersionDir = path.join(paperAssetsDir, paperId, 'versions', versionName)
+    assertPaperImportSourceReferences({ baseDir: targetVersionDir, packageData: targetReferences || {} })
+    const targetPlanDigest = assertRollbackPaginationVersion({
       target,
       consumers: targetConsumers,
-      baseDir: latestDir,
+      baseDir: targetVersionDir,
     })
-    if (latestPlanDigest !== targetPlanDigest) {
-      const error = new Error('Canonical version and latest pagination commitments disagree')
-      error.code = 'PUBLICATION_REF_DISAGREEMENT'
-      throw error
+    const current = getCurrentCanonicalPublication(db, paperId)
+    if (
+      current
+      && current.versionName === target.versionName
+      && current.sourceAssetVersion === target.sourceAssetVersion
+      && current.publicationDigest === target.publicationDigest
+    ) {
+      const latestDir = path.join(paperAssetsDir, paperId, 'latest')
+      let latestRef = null
+      try {
+        latestRef = JSON.parse(
+          readFileSync(
+            path.join(latestDir, 'canonical-paper-publication-ref-v1.json'),
+            'utf8',
+          ),
+        )
+      } catch {
+        // The mismatch below reports one stable fail-closed error.
+      }
+      if (
+        !latestRef
+        || latestRef.paperId !== target.paperId
+        || latestRef.versionName !== target.versionName
+        || latestRef.sourceAssetVersion !== target.sourceAssetVersion
+        || latestRef.publicationDigest !== target.publicationDigest
+      ) {
+        const error = new Error('Canonical current and latest Publication references disagree')
+        error.code = 'PUBLICATION_REF_DISAGREEMENT'
+        throw error
+      }
+      let latestAssetVersion = null
+      try {
+        latestAssetVersion = Number(
+          JSON.parse(readFileSync(path.join(latestDir, 'paper-asset.json'), 'utf8'))
+            ?.paper?.assetVersion,
+        )
+      } catch {
+        // The mismatch below reports one stable fail-closed error.
+      }
+      if (latestAssetVersion !== target.sourceAssetVersion) {
+        const error = new Error('Canonical latest asset does not match the current Publication')
+        error.code = 'PUBLICATION_REF_DISAGREEMENT'
+        throw error
+      }
+      const latestPlanDigest = assertRollbackPaginationVersion({
+        target,
+        consumers: targetConsumers,
+        baseDir: latestDir,
+      })
+      if (latestPlanDigest !== targetPlanDigest) {
+        const error = new Error('Canonical version and latest pagination commitments disagree')
+        error.code = 'PUBLICATION_REF_DISAGREEMENT'
+        throw error
+      }
+      assertPaperImportSourceReferences({ baseDir: latestDir, packageData: targetReferences || {} })
+      verifyPublishedOwnership(db, paperAssetsDir, paperId)
+      return {
+        status: 'idempotent',
+        paperId,
+        versionName,
+        publicationDigest: target.publicationDigest,
+        consumers: targetConsumers,
+      }
     }
-    assertPaperImportSourceReferences({ baseDir: latestDir, packageData: targetReferences || {} })
-    verifyPublishedOwnership(db, paperAssetsDir, paperId)
-    return {
-      status: 'idempotent',
-      paperId,
-      versionName,
-      publicationDigest: target.publicationDigest,
-      consumers: targetConsumers,
-    }
-  }
+    return { target, store, targetConsumers, targetReferences, targetVersionDir, targetPlanDigest }
+  }, mayMarkBeforeMutation)
+  if (prepared.status === 'idempotent') return prepared
+  const { target, store, targetConsumers, targetReferences, targetVersionDir, targetPlanDigest } = prepared
 
   let latestSwap = null
   let dbCommitted = false
@@ -2673,7 +2697,8 @@ function rollbackPaperImportWithLeader({
       try {
         commitPaperImportLatestSwap(latestSwap, rollbackAuthority ? (relative, proof) => retainedRollbackEvidence({
           db, paperAssetsDir, paperId, authority: rollbackAuthority,
-          retainedPath: path.join(paperAssetsDir, paperId, relative), status: 'committed', proof, onRetainedEvidence,
+          retainedPath: path.join(paperAssetsDir, paperId, relative), status: 'committed', proof,
+          targetVersion: versionName, onRetainedEvidence,
         }) : null)
       } catch (cause) {
         if (cause.code === 'SLOT_CHANGED') throw cause
@@ -2689,9 +2714,7 @@ function rollbackPaperImportWithLeader({
     }
   } catch (error) {
     if (transactionStarted && db.isTransaction) db.exec('ROLLBACK')
-    if (!reservedObservation && !error.journalInstalled && !error.preserveRecoveryState && !dbCommitted) {
-      error.rollbackBeforeMutation = true
-    }
+    if (mayMarkBeforeMutation && !reservedObservation && !dbCommitted) markRollbackBeforeMutation(error)
     if (!dbCommitted && reservedObservation && !error.journalInstalled && !error.preserveRecoveryState) {
       try {
         recoverPaperImportWithJournalLock({ db, paperAssetsDir, paperId, rollbackAuthority, onRetainedEvidence },

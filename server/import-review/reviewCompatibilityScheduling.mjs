@@ -589,6 +589,7 @@ export function observeRollbackWitness(authority) {
       || value.targetVersion !== targetVersion || !/^\d+:\d+$/u.test(value.rootIdentity)
       || !/^[a-f0-9]{64}$/u.test(value.treeDigest) || !/^[a-f0-9]{64}$/u.test(value.metadataDigest)
       || !validRef(value.retainedRef, expectedVersion)
+      || !validRef(value.targetRef, targetVersion)
       || !validRef(value.currentRef, committed ? targetVersion : expectedVersion)
       || (committed ? value.role !== 'persistent_backup' || !/^\.rollback-backups\/[a-f0-9-]+$/u.test(value.relativePath)
         : value.outcomeStatus !== 'not_committed' || value.role !== 'restored_latest' || value.relativePath !== 'latest')) {
@@ -607,7 +608,7 @@ export function observeRollbackWitness(authority) {
   }
 }
 
-export function writeRollbackWitness(authority, { relativePath, outcomeStatus, currentRef, tree }) {
+export function writeRollbackWitness(authority, { relativePath, outcomeStatus, currentRef, targetRef, tree }) {
   const { file, directory, slot, assertActive } = rollbackWitnessContext(authority)
   const refFields = ({ paperId, versionName, sourceAssetVersion, publicationDigest }) =>
     ({ paperId, versionName, sourceAssetVersion, publicationDigest })
@@ -615,7 +616,7 @@ export function writeRollbackWitness(authority, { relativePath, outcomeStatus, c
     schemaVersion: 'rollback-retained-tree-witness-v1',
     operationId: slot.operationId, token: slot.token, ...slot.rollback,
     outcomeStatus, role: outcomeStatus === 'committed' ? 'persistent_backup' : 'restored_latest', relativePath,
-    retainedRef: refFields(tree.ref), currentRef: refFields(currentRef),
+    retainedRef: refFields(tree.ref), currentRef: refFields(currentRef), targetRef: refFields(targetRef),
     rootIdentity: tree.rootIdentity, treeDigest: tree.digest, metadataDigest: tree.metadataDigest,
   }
   try {
