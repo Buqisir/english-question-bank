@@ -499,7 +499,10 @@ console.log('\nTest 29: home-blank — browseActive/onEnterBrowse/onExitBrowse p
 
   const app = readSrc('app/src/App.tsx')
   assert('App.tsx derives browse mode from the shared URL route', /useState\(parseAppRoute\)/.test(app) && /browseRouteActive = route\.view === 'browse'/.test(app), '')
-  assert('App.tsx popstate handler replays the URL route', /function onPopState\(\) \{\s*const next = parseAppRoute\(\)\s*setRoute\(next\)/.test(app), '')
+  const popstateBody = app.match(/function onPopState\(\) \{([\s\S]*?)\n    \}/)?.[1] || ''
+  assert('App.tsx popstate handler replays the URL route',
+    /const next = parseAppRoute\(\)\s*setRoute\(next\)/.test(popstateBody)
+      && /window\.addEventListener\('popstate', onPopState\)/.test(app), '')
   assert('ConciergeDesk receives browseActive={browseRouteActive}', /browseActive=\{browseRouteActive\}/.test(app), '')
   assert('ConciergeDesk receives onEnterBrowse={enterBrowse}', /onEnterBrowse=\{enterBrowse\}/.test(app), '')
   assert('ConciergeDesk receives onExitBrowse={exitBrowse}', /onExitBrowse=\{exitBrowse\}/.test(app), '')
@@ -560,12 +563,19 @@ console.log('\nTest 32: Detail #362 — full-route open/back handlers leave the 
     ['openDraftPaperWorkbench', "'draft-paper'"],
     ['openPaperBrowse', "'paper-browse'"],
     ['mySpaceOnBackToWorkbench', 'null'],
-    ['draftPaperOnBackToWorkbench', 'null'],
     ['paperBrowseOnBackToWorkbench', 'null'],
   ]) {
     const body = handlerBody(name)
     assert(`${name} changes the active route`, body.includes(`navigate(${target},`), '')
   }
+  const draftBack = handlerBody('draftPaperOnBackToWorkbench')
+  const navigate = handlerBody('navigate')
+  assert('draftPaperOnBackToWorkbench restores the scoped origin or returns to the bare home route',
+    /const origin = readDraftReturnOrigin\(window\.history\.state\?\.draftReturnOrigin, draftReturnScope\)\s*\?\? \{ scope: draftReturnScope, search: '', hash: '', top: 0 \}/.test(draftBack)
+      && /const destination = parseAppRoute\(origin\.search\)/.test(draftBack)
+      && /navigate\(destination\.view, \{\}, \{ replace: true, returnOrigin: origin \}\)/.test(draftBack)
+      && /if \(options\.returnOrigin\) \{\s*url\.search = options\.returnOrigin\.search\s*url\.hash = options\.returnOrigin\.hash/.test(navigate)
+      && /setRoute\(parseAppRoute\(url\.search\)\)/.test(navigate), '')
 }
 
 console.log(`\n=== Results: ${passed} passed, ${failed} failed ===`)

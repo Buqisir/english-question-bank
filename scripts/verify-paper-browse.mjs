@@ -1520,10 +1520,11 @@ assert(
     /lecture=\{route\.lecture\}/.test(appSrc),
   'missing questionId/lecture prop pass-through to PaperBrowsePage',
 )
+const popstateBody = appSrc.match(/function onPopState\(\) \{([\s\S]*?)\n    \}/)?.[1] || ''
 assert(
   'App.tsx uses the shared parser on browser Back/Forward',
   /window\.addEventListener\('popstate', onPopState\)/.test(appSrc) &&
-    /function onPopState\(\) \{\s*const next = parseAppRoute\(\)\s*setRoute\(next\)/.test(appSrc) &&
+    /const next = parseAppRoute\(\)\s*setRoute\(next\)/.test(popstateBody) &&
     /isOwnerView && route\.view === 'admin'/.test(appSrc),
   'missing popstate route sync or admin permission gate',
 )
@@ -1836,14 +1837,19 @@ assert(
   'similarQuestions.ts request shape or error-handling convention drifted from the E1 contract / draftPapers.ts pattern',
 )
 const handleSimilarAddToDraftBody =
-  pageSrc.match(/function handleSimilarAddToDraft\(\): (?:void|Promise<void>) \{([\s\S]*?)\n  \}\n/)?.[1] || ''
+  pageSrc.match(/async function handleSimilarAddToDraft\(ids: Iterable<string>, retry = false\): Promise<void> \{([\s\S]*?)\n  \}/)?.[1] || ''
 assert(
-  '59. handleSimilarAddToDraft reuses App.addGroupsToBasket (no new draft-add endpoint/path) and clears the selection Set after adding, without closing the result list (view stays \'similar\')',
-  handleSimilarAddToDraftBody.length > 0 &&
-    /onAddGroupsToBasket\(cards\)/.test(handleSimilarAddToDraftBody) &&
-    /setSimilarSelectedGroupIds\(new Set\(\)\)/.test(handleSimilarAddToDraftBody) &&
+  '59. Similar add uses App.addGroupsToBasket, clears selection on success, and retries only current cards for definite failures without closing results',
+  /onAddGroupsToBasket=\{addGroupsToBasket\}/.test(appSrc) &&
+    /Array\.from\(ids, groupId => questionGroupById\.get\(groupId\)\)/.test(handleSimilarAddToDraftBody) &&
+    /!retry \|\| \(card\.draftPaperButtonState === 'add' && card\.canAddToDraftPaper\)/.test(handleSimilarAddToDraftBody) &&
+    /outcome = await onAddGroupsToBasket\(cards\)/.test(handleSimilarAddToDraftBody) &&
+    /if \(outcome\.kind === 'failed'\) \{\s*setSimilarSelectedGroupIds\(new Set\(outcome\.failedIds\)\)[\s\S]*?\bretryIds: outcome\.failedIds,\s*\}\)\s*return\s*\}/.test(handleSimilarAddToDraftBody) &&
+    /if \(outcome\.kind === 'blocked'\) \{[^\n]*\n[\s\S]*?\breturn\s*\}\s*setSimilarSelectedGroupIds\(new Set\(\)\)/.test(handleSimilarAddToDraftBody) &&
+    /onAddToDraft=\{\(\) => void handleSimilarAddToDraft\(similarSelectedGroupIds\)\}/.test(pageSrc) &&
+    /onRetryAdd=\{ids => void handleSimilarAddToDraft\(ids, true\)\}/.test(pageSrc) &&
     !handleSimilarAddToDraftBody.includes('setSimilarView'),
-  'handleSimilarAddToDraft does not reuse onAddGroupsToBasket(cards), does not clear selection, or wrongly closes the result list',
+  'the shared add path, current-card retry, selection handling, or open result list drifted',
 )
 
 // ─── 60-67. lecture-rail-scroll-fix (讲评态 cloze/七选五 点空显解析) ───
