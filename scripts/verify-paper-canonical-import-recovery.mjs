@@ -1150,7 +1150,43 @@ function verifyRound10Boundaries() {
     const slot = inspectPromotionReservation()
     assert.ok(existsSync(ctx.importMarker))
     assert.equal(existsSync(path.join(active, 'rollback-result.json')), false)
-    assert.equal(service(() => {}).reconcileRollback(slot).rollback.status, 'committed')
+    const directoryStat = fs.lstatSync(active)
+    const opened = new Map()
+    const synced = []
+    let syncedBeforeMarker
+    const result = interceptRecoveryFs({
+      openSync(original, file, ...args) {
+        const fd = original(file, ...args)
+        if (file === witness || file === active) opened.set(fd, file)
+        return fd
+      },
+      closeSync(original, fd) {
+        opened.delete(fd)
+        return original(fd)
+      },
+      fsyncSync(original, fd) {
+        const result = original(fd)
+        const file = opened.get(fd)
+        if (file) {
+          const actual = fs.fstatSync(fd)
+          const expected = file === witness ? stat : directoryStat
+          assert.equal(actual.dev, expected.dev)
+          assert.equal(actual.ino, expected.ino)
+          synced.push(file)
+        }
+        return result
+      },
+      rmSync(original, file, ...args) {
+        if (file === ctx.importMarker) syncedBeforeMarker = [...synced]
+        return original(file, ...args)
+      },
+    }, () => service(() => {}).reconcileRollback(slot))
+    assert.equal(result.rollback.status, 'committed')
+    assert.ok(syncedBeforeMarker, 'recovery must delete the bank marker')
+    const witnessSync = syncedBeforeMarker.indexOf(witness)
+    assert.notEqual(witnessSync, -1, 'original witness fd must be synced before deleting the bank marker')
+    assert.ok(syncedBeforeMarker.includes(active, witnessSync + 1),
+      'active reservation directory must be synced after the witness and before deleting the bank marker')
     assert.equal(inspectPromotionReservation().state, 'missing')
     assert.equal(existsSync(ctx.importMarker), false)
     const closed = path.join(path.dirname(active), `.promotion-closed-${operationId}`)
