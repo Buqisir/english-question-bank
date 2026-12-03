@@ -258,6 +258,8 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
     import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';
     import {PaperFontGate, VerifiedPaperFontScope} from '/src/shared-ui/papersurface/PaperFontGate.tsx';
     import {ensurePaperFontRuns, requiredPaperFontRuns} from '/src/shared-ui/papersurface/paperFontLoader.ts';
+    import {useLecturePaperFonts} from '/src/features/paper-browse/useLecturePaperFonts.ts';
+    import '/src/features/paper-browse/paperBrowsePage.css';
     import {PaperSurface} from '/src/shared-ui/papersurface/PaperSurface.tsx';
     import {paperSurfaceFontRuns} from '/src/shared-ui/papersurface/paperSurfaceFontRuns.ts';
     import {preloadPaperFonts} from '/src/shared-ui/papersurface/preloadPaperFonts.ts';
@@ -269,7 +271,20 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
         React.createElement('p',{key:style,style:{fontWeight:index===1?700:400,fontStyle:index===2?'italic':'normal'}},text)));
     }
     window.renderText=text=>root.render(React.createElement(PaperFontGate,null,React.createElement(Sample,{text})));
-    if (location.search === '?runs') {
+    if (location.search === '?scopes') {
+      function FontScope({name, enabled, text, weight}) {
+        const ref=React.useRef(null);
+        const [error, setError]=React.useState('');
+        useLecturePaperFonts(ref,enabled,name,setError);
+        return React.createElement('section',null,
+          React.createElement('div',{id:name,ref,style:{fontWeight:weight,fontFamily:'EQB Termes, EQB Source Han Serif'}},
+            enabled ? React.createElement('p',null,text) : null),
+          React.createElement('output',{'data-font-error':name},error));
+      }
+      window.renderScopes=(paper,rail)=>root.render(React.createElement('div',{className:'paper-browse-shell'},
+        React.createElement(FontScope,{name:'paper',enabled:paper,text:'龘',weight:400}),
+        React.createElement(FontScope,{name:'rail',enabled:rail,text:'龘',weight:700})));
+    } else if (location.search === '?runs') {
       window.runMainFontPath=async()=>{
         preloadPaperFonts();
         const text=paperSurfaceFontRuns();
@@ -416,6 +431,40 @@ try {
     assert.equal(fontRequests.slice(runStart).filter(row => '/' + row.relative === asset).length, 1, asset)
   }
   console.log('PASS: warm-up and real run selector share bytes for table, caption, and bold italic text')
+
+  const rarePaths = webFaces.map(face => face.shards.find(shard => shard.ranges.some(([lo, hi]) => lo <= 0x9f98 && hi >= 0x9f98)).path)
+  let repairPaper = false
+  let releaseRail
+  const holdRail = new Promise(resolve => { releaseRail = resolve })
+  const scopeFault = url => rarePaths.includes(url.pathname)
+  await page.route(scopeFault, async route => {
+    const file = new URL(route.request().url()).pathname
+    if (file === rarePaths[1]) await holdRail
+    if (file === rarePaths[0] && !repairPaper) return route.fulfill({ status: 200, body: 'bad face' })
+    return route.continue()
+  })
+  await page.goto(`${gateOrigin}/__font-gate?scopes`)
+  try {
+    await page.evaluate(() => window.renderScopes(true, true))
+    const paperError = page.locator('[data-font-error="paper"]')
+    await paperError.getByText(/试卷字体加载失败/).waitFor()
+    await page.locator('#paper p').waitFor({ state: 'hidden' })
+    releaseRail()
+    await page.locator('#rail p').waitFor({ state: 'visible' })
+    await assertPaperFonts(page, '#rail', { paperLaneOnly: true })
+    assert.match(await paperError.innerText(), /试卷字体加载失败/, 'successful rail does not erase the current paper error')
+    await page.evaluate(() => window.renderScopes(false, true))
+    await page.locator('#paper p').waitFor({ state: 'detached' })
+    repairPaper = true
+    await page.evaluate(() => window.renderScopes(true, true))
+    await page.locator('#paper p').waitFor({ state: 'visible' })
+    await assertPaperFonts(page, '#paper', { paperLaneOnly: true })
+    assert.equal(await paperError.innerText(), '', 'only the recovered paper clears its error')
+    console.log('PASS: independent lecture font scopes preserve and recover their own errors')
+  } finally {
+    releaseRail()
+    await page.unroute(scopeFault)
+  }
 
   // Playwright routing disables the cache. This separate un-routed context
   // uses the origin to populate and read a genuinely damaged immutable entry.

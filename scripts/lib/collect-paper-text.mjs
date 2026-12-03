@@ -34,7 +34,12 @@ export function collectPaperText(roots, { probe = false, paperLaneOnly = true } 
       for (const char of text) characters.add(char.codePointAt(0))
       if (probe) {
         element.setAttribute('data-font-probe', String(probes.length))
-        probes.push({ text, weight, italic, leaf: !element.childElementCount, element: element.tagName + "." + element.className })
+        probes.push({
+          text, weight, italic, leaf: !element.childElementCount,
+          hasListMarker: style.display === 'list-item' && style.listStyleType !== 'none'
+            && getComputedStyle(element, '::marker').content !== 'none',
+          element: element.tagName + "." + element.className,
+        })
       }
     }
   }
