@@ -106,6 +106,7 @@ import {
   mockPaperCoverName,
   ownsCompletePaperOpening,
   projectListeningGroupPresentation,
+  listeningSegmentCue,
 } from '../shared/paper-canonical/listeningPresentation.mjs'
 import { resolveGroupFigures } from './figures/paperFigures.mjs'
 
@@ -1250,8 +1251,17 @@ export function buildPrintHtml({
   // 排的顺序重排篇目字母。groupId → 卷面字母，由 draftPaperStore 传入；不传
   // 时仍印 Canonical 投影自带的源卷字母。
   readingPassageLetterByGroupId = null,
+  // DP2-SPEC-3 (docs/cuts/draft-paper-v2/spec.md section 1): a teacher
+  // draft's 学生卷 numbers every Canonical Question by the continuous counter
+  // below (draft order, from `questionNumberStart`) instead of its source
+  // number, so it matches the 答案. In-passage blank numbers and the listening
+  // 「回答第 X 至 Y 题」 range follow; the segment ordinal and the short/long
+  // listening chrome stay source-keyed. Only renderDraftProduct's student
+  // render passes true; every other caller keeps source numbers.
+  sequentialQuestionNumbers = false,
 }) {
   assertPrintVisibleStructure(canonicalConsumption)
+  const renumberCanonical = sequentialQuestionNumbers === true
   // draft-numbering-style v2 (owner 拍板 2026-07-10 二轮改判): small-question
   // numbering in the `blocks`-array path is WHOLE-PAPER continuous again
   // (round-1's per-group reset to `(1)` is retired — owner QA verdict B).
@@ -1935,9 +1945,25 @@ export function buildPrintHtml({
         let groupHtml = canonicalGroup
           ? `<section class="question-group"${roleLayoutAttribute(canonicalGroup.groupId)} data-canonical-group-id="${escapeHtml(canonicalGroup.groupId)}" data-canonical-group-type="${escapeHtml(canonicalGroup.groupType)}" data-canonical-semantic-signature="${escapeHtml(canonicalGroup.semanticSignature)}"${canonicalGroup.occurrenceSignature ? ` data-canonical-occurrence-signature="${escapeHtml(canonicalGroup.occurrenceSignature)}"` : ''}${collapsedSevenChoicesBoundaryAttr}${collapsedClozeBoundaryAttr}${collapsedGrammarFillBoundaryAttr}>`
           : '<section class="question-group">'
-        const listeningPresentation = canonicalGroup?.groupType === 'listening'
+        // Under DP2-SPEC-3 this group's Questions take the next continuous
+        // numbers in `detail.questions` order, the order the loop below and
+        // the answer renderer both count in.
+        const sequentialNumberByQuestionId = canonicalGroup && renumberCanonical
+          ? new Map(detail.questions.map((question, index) => [question.id, questionNum + index]))
+          : null
+        const sourceListeningPresentation = canonicalGroup?.groupType === 'listening'
           ? projectListeningGroupPresentation(canonicalGroup)
           : null
+        // Short/long chrome and the 「听第 N 段材料」 ordinal stay as projected
+        // from the source numbers; only the cue's Question range is rebuilt.
+        const listeningPresentation = sourceListeningPresentation && sequentialNumberByQuestionId
+          ? { ...sourceListeningPresentation,
+              // Cues are projected one per segment, in order (long-form only).
+              segmentCues: sourceListeningPresentation.segmentCues.map((cue, index) => ({ ...cue,
+                text: listeningSegmentCue(canonicalGroup.segments[index], index + 6,
+                  canonicalGroup.questions.map(({ questionId }) => ({
+                    questionId, questionNo: sequentialNumberByQuestionId.get(questionId) }))) })) }
+          : sourceListeningPresentation
 
         let groupLeadHtml = ''
         if (
@@ -2008,7 +2034,7 @@ export function buildPrintHtml({
             )
           } else {
             groupHtml += groupLeadHtml
-            const displayNumberByQuestionId = new Map(
+            const displayNumberByQuestionId = sequentialNumberByQuestionId ?? new Map(
               canonicalGroup.questions.map((question) => [
                 question.questionId,
                 question.questionNo,
@@ -2132,7 +2158,7 @@ export function buildPrintHtml({
             : question
           const stemText = String(printQuestion.stem || '').trim()
           const hasOptions = Array.isArray(printQuestion.options) && printQuestion.options.length > 0
-          const displayQuestionNo = canonicalQuestion
+          const displayQuestionNo = canonicalQuestion && !renumberCanonical
             ? canonicalQuestion.questionNo
             : questionNum
           const canonicalQuestionAttrs = canonicalQuestion

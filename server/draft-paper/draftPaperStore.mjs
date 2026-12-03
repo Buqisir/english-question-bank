@@ -996,6 +996,8 @@ export function createDraftPaperStore({
       images: exportOptions.images ?? [],
       canonicalConsumption,
       grammarFillChrome,
+      // DP2-SPEC-3: only renderDraftProduct's 学生卷 opts in (see buildPrintHtml).
+      sequentialQuestionNumbers: exportOptions.sequentialQuestionNumbers === true,
     })
   }
 
@@ -1907,12 +1909,16 @@ export function createDraftPaperStore({
 
   // answerOnly's HTML is string assembly (no Chromium), and its per-group answer
   // source check lives in the answer renderer, so availability builds it too.
-  function buildAnswerOnlyProductHtml(draftPaper, { canonicalConsumption, selected, exportItems, sourceByPaper }) {
+  // DP2-SPEC-3: a teacher draft (`teacherDraft`) never takes the whole-paper
+  // source-number booklet; it always counts from 1 in draft order, the same
+  // as its 学生卷. Standard papers and assembly editions keep the branch.
+  function buildAnswerOnlyProductHtml(draftPaper, { canonicalConsumption, selected, exportItems, sourceByPaper },
+    { teacherDraft = false } = {}) {
         const paperName = draftPaper.title || '未命名英语练习卷'
         const fullSource = sourceByPaper.size === 1 ? [...sourceByPaper.values()][0] : null
         const sourceGroupCount = fullSource ? fullSource.materialization.groups.length
           + (fullSource.materialization.listening.state === 'captured' ? 2 : 0) : 0
-        const wholePaper = (draftPaper.questionNumberStart ?? 1) === 1
+        const wholePaper = !teacherDraft && (draftPaper.questionNumberStart ?? 1) === 1
           && selected.length === sourceGroupCount
           && ownsCompletePaperOpening(canonicalConsumption, selected.map(item => item.groupId))
         return wholePaper && fullSource
@@ -2020,10 +2026,11 @@ export function createDraftPaperStore({
 
     // The browser may stop reading one response, but the render also serves
     // exports. Shared rendering consumes only the prepared product data.
+    // DP2-SPEC-3: both products number every Question from 1 in draft order.
     const html = product === 'answerOnly'
-      ? buildAnswerOnlyProductHtml(draftPaper, prepared)
+      ? buildAnswerOnlyProductHtml(draftPaper, prepared, { teacherDraft: true })
       : applyDraftStudentLayout(buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
-        includeListening: true, canonicalConsumption, exportItems }))
+        includeListening: true, canonicalConsumption, exportItems, sequentialQuestionNumbers: true }))
     const groupIds = product === 'answerOnly' ? null : selected.map(item => item.groupId)
     const render = renderPaginatedPaper(html).then(rendered => {
       const paginatedHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })

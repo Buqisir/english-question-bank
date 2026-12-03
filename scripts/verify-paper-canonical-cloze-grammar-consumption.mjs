@@ -976,7 +976,9 @@ function fetchPublic(url, options = {}) {
   })
 }
 
-function readPdfColumnStarts(pdfBytes, outputRoot, label) {
+// DP2-SPEC-3: draft products number Questions from 1 in draft order, so the
+// caller names where the 15 Cloze qnums sit in its draft.
+function readPdfColumnStarts(pdfBytes, outputRoot, label, [firstClozeNo, lastClozeNo]) {
   const pdfPath = path.join(outputRoot, `${label.replaceAll(' ', '-')}.pdf`)
   const bboxPath = `${pdfPath}.bbox.html`
   writeFileSync(pdfPath, pdfBytes)
@@ -1003,7 +1005,7 @@ function readPdfColumnStarts(pdfBytes, outputRoot, label) {
   const rows = []
   const questionStarts = []
   const clozeQuestions = words.filter((word) =>
-    Number(word.questionNo) >= 41 && Number(word.questionNo) <= 55,
+    Number(word.questionNo) >= firstClozeNo && Number(word.questionNo) <= lastClozeNo,
   )
   assert.equal(clozeQuestions.length, 15, `${label}: all 15 Cloze qnums render`)
   for (const question of clozeQuestions) {
@@ -1138,7 +1140,8 @@ async function assertActualDraftPrintPdfBoundary({
     const pdfBytes = Buffer.from(await pdfResponse.arrayBuffer())
     assert.equal(pdfResponse.status, 200, 'real HTTP draft PDF succeeds')
     assert.equal(pdfBytes.subarray(0, 4).toString(), '%PDF')
-    readPdfColumnStarts(pdfBytes, rootDir, 'Draft public PDF')
+    // Draft order: Cloze, Grammar Fill.
+    readPdfColumnStarts(pdfBytes, rootDir, 'Draft public PDF', [1, 15])
 
     copyFileSync(
       path.join(
@@ -2343,6 +2346,8 @@ async function assertTicket35CompletePublication({ rootDir }) {
           pdfBytes,
           outputDir || rootDir,
           `v3 complete ${edition} public Print PDF`,
+          // Four Reading Groups (15) and Seven Choices (5) precede Cloze.
+          [21, 35],
         )
         if (outputDir) {
           writeFileSync(path.join(outputDir, `print-${edition}.html`), html)
