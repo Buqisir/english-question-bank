@@ -671,27 +671,27 @@ async function runPhaseB(browser) {
     await drawer.getByRole('button', { name: '返回目录' }).click()
     await page.unroute('**/api/similar-passages')
     await page.setViewportSize({ width: 1440, height: 920 })
-    // 「导出」在顶栏，前面的步骤把页面滚到了下面。直接点的话 Playwright 会先把键滚进视口，这次滚动的 scroll 事件
-    // 下一帧才派发，正好落在菜单刚打开之后；当时共用 Menu 见到页面滚动就收起，菜单一开就关（CI main e61a157d1，
-    // 2026-11-16：菜单项先 not stable 再 detached；本地打点：菜单出现 4ms 后来了一次 document scroll，随即被移除）。
-    // 2026-12-03 起 Menu 遇到滚动只跟着触发键重放、不关（verify-shared-menu-scroll.mjs），这一步已不是必需；
-    // 老师不会去点一个不在屏幕上的键，所以仍由脚本先滚回顶部，等滚动位置连续几帧不动再点。
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'auto' }))
-    await page.evaluate(() => new Promise((resolve) => {
-      let last = window.scrollY
-      let still = 0
-      const tick = () => {
-        if (window.scrollY === last) still += 1
-        else { last = window.scrollY; still = 0 }
-        if (still >= 3) resolve()
-        else requestAnimationFrame(tick)
-      }
-      requestAnimationFrame(tick)
-    }))
+    // 「导出」在顶栏，前面的步骤把页面滚到了下面，就在这个位置点（老师也是滚到下面再点导出）。
+    // 这里原来先滚回顶部再点：CI main e61a157d1（2026-11-16）菜单项先 not stable 再 detached，菜单出现 4ms 后来了一次
+    // document scroll。根因（2026-12-03 查实）：样式表顺序让 .fluid-hover-list { position: relative } 盖过了
+    // .eqb-menu { position: fixed }，面板落在 body 末尾、视口外，Playwright 滚过去点项，那次滚动又把当时见滚就关的菜单关了。
+    // 两处都修了（App.css :where、Menu 跟着触发键走），所以不再滚回顶部，改成直接查面板浮在视口里。
+    // （Playwright 点「导出」前可能把页面滚一点让键整个露出来，这次滚动正好也验了菜单不因滚动而关。）
+    const scrollBeforeExport = await page.evaluate(() => window.scrollY)
+    await page.getByRole('button', { name: '导出', exact: true }).click()
+    const exportPanel = await page.locator('.eqb-menu').evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return { position: getComputedStyle(el).position, top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, scrollY: window.scrollY, vw: window.innerWidth, vh: window.innerHeight }
+    })
+    assert(
+      'export menu panel is position: fixed, inside the viewport and not page-wide',
+      exportPanel.position === 'fixed' && exportPanel.top >= 0 && exportPanel.left >= 0 &&
+        exportPanel.bottom <= exportPanel.vh && exportPanel.right <= exportPanel.vw && exportPanel.width < 400,
+      JSON.stringify({ ...exportPanel, scrollBeforeExport }),
+    )
 
     // Save modal uses real native modality; it must not strand keyboard users
     // on the now-unmounted export menu item or allow focus behind the dialog.
-    await page.getByRole('button', { name: '导出', exact: true }).click()
     await page.getByRole('menuitem', { name: '学生卷存到个人空间', exact: true }).click()
     const saveDialog = page.getByRole('dialog', { name: '保存学生卷到个人空间', exact: true })
     await saveDialog.waitFor({ state: 'visible' })

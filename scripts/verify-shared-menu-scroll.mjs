@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 // verify-resource: browser-render
 //
-// 共用菜单（app/src/shared-ui/Menu.tsx）遇到滚动时的行为，真浏览器、真构件。
+// 共用菜单（app/src/shared-ui/Menu.tsx）的位置和遇到滚动时的行为，真浏览器、真构件。
+//
+// 根因（2026-12-03 线上查实）：.fluid-hover-list { position: relative }（App.css）和 .eqb-menu { position: fixed }
+// （menu.css）一样的特异度，后插进来的样式表赢；草稿卷页 PaperBrowsePage-*.css 晚于 OptionField-*.css，面板变成
+// relative 挂在 body 末尾、视口外，所有菜单「点了打不开」。App.css 的底子规则改成 :where(.fluid-hover-list) 后，
+// 这里按最坏顺序加载样式（App.css、paperBrowsePage.css 最后），查面板是 fixed、在视口里、贴着触发键。
 //
 // 2026-12-03 线上：Owner 在 Mac 的 Chrome 上用触控板，草稿卷题组「⋯」（A4、A3 都一样）点了打不开。
 // 原因是菜单开着时见到外面任何一次 scroll 就关；触控板手指离开后还会连着发小幅惯性滚动，菜单一开就被关上。
@@ -41,6 +46,12 @@ import { createElement as h, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '/src/index.css'
 import { Menu } from '/src/shared-ui/Menu.tsx'
+import { FluidHoverList } from '/src/components/FluidHoverList.tsx'
+import '/src/features/vocabulary-dictation-workbench/vocabularyDictationWorkbench.css'
+// 最坏的样式表顺序：App.css（.fluid-hover-list 的底子规则）和 PaperBrowsePage 的样式排在构件样式后面，
+// 和线上草稿卷页一样（PaperBrowsePage-*.css 晚于 OptionField-*.css 插进来）。
+import '/src/App.css'
+import '/src/features/paper-browse/paperBrowsePage.css'
 
 const items = (prefix, count = 4) => Array.from({ length: count }, (_, i) => ({
   key: prefix + i,
@@ -70,6 +81,13 @@ function App() {
     ),
     h('div', { style: { height: '20px' } }),
     h('div', { id: 'long-menu', style: { display: 'flex' } }, h(Menu, { label: '长菜单', items: items('长', 40) })),
+    // 听写工作台的「下载」下拉（<details> 里绝对定位的 FluidHoverList），和工作台里的结构一样。
+    h('div', { style: { height: '40px' } }),
+    h('details', { id: 'dictation-download', className: 'dictation-download-menu', style: { marginTop: '420px', width: 'max-content' } },
+      h('summary', null, '下载'),
+      h(FluidHoverList, { as: 'div', className: 'dictation-download-items', axis: 'y', itemSelector: '.dictation-download-option' },
+        h('div', { className: 'dictation-download-option' }, h('button', { type: 'button' }, '下载听写纸')),
+        h('div', { className: 'dictation-download-option' }, h('button', { type: 'button' }, '下载答案')))),
     h('div', { id: 'filler', style: { height: '3000px' } }),
   )
 }
@@ -176,6 +194,17 @@ function anchoredBelow(g) {
     && Math.abs(g.panel.right - g.trigger.right) <= 1)
 }
 
+async function panelLayout(selector) {
+  return page.evaluate((sel) => {
+    const el = document.querySelector(sel)
+    if (!el) return null
+    const r = el.getBoundingClientRect()
+    return { position: getComputedStyle(el).position, top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width }
+  }, selector)
+}
+
+const inViewport = (box) => Boolean(box && box.top >= 0 && box.left >= 0 && box.bottom <= 720 && box.right <= 1000 && box.width > 0)
+
 async function center(name) {
   const box = await trigger(name).boundingBox()
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
@@ -184,6 +213,54 @@ async function center(name) {
 try {
   await page.goto(`http://127.0.0.1:${port}/`)
   await trigger('页面菜单').waitFor()
+
+  // ── 0. 样式表最坏顺序下，面板真的浮在触发键旁边、在视口里（线上 2026-12-03 的根因：
+  //    .fluid-hover-list { position: relative } 排在 .eqb-menu { position: fixed } 后面，面板落到 body 末尾、视口外）──
+  const order = await page.evaluate(() => {
+    const sheets = [...document.querySelectorAll('style[data-vite-dev-id]')].map((el) => el.getAttribute('data-vite-dev-id'))
+    const at = (suffix) => sheets.findIndex((id) => id.endsWith(suffix))
+    return { menu: at('/shared-ui/menu.css'), app: at('/src/App.css'), browse: at('/paper-browse/paperBrowsePage.css') }
+  })
+  check('the harness loads App.css and paperBrowsePage.css after menu.css (worst order)',
+    order.menu >= 0 && order.app > order.menu && order.browse > order.menu, JSON.stringify(order))
+  // 不让 Playwright 自己去滚：按坐标点，量面板，不点项。
+  {
+    const at0 = await center('页面菜单')
+    await page.mouse.click(at0.x, at0.y)
+    await page.locator('.eqb-menu').waitFor({ state: 'attached' })
+    await settle()
+    const layout = await panelLayout('.eqb-menu')
+    const g = await geometry('页面菜单')
+    check('menu panel computed position is fixed', layout?.position === 'fixed', JSON.stringify(layout))
+    check('menu panel is inside the viewport', inViewport(layout), JSON.stringify(layout))
+    check('menu panel sits right next to its trigger', anchoredBelow(g), JSON.stringify(g))
+    check('menu panel is not stretched to the page width (< 400px)', Boolean(layout) && layout.width < 400, JSON.stringify(layout))
+    check('opening the menu did not scroll the page', await page.evaluate(() => window.scrollY === 0))
+    const first = await page.evaluate(() => {
+      const item = document.querySelector('.eqb-menu .eqb-menu-item')
+      if (!item) return null
+      const r = item.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return { visible: r.top >= 0 && r.bottom <= window.innerHeight, hitsItem: Boolean(hit && item.contains(hit)) }
+    })
+    check('the first menu item is on screen and is what a click there would hit', Boolean(first?.visible && first?.hitsItem), JSON.stringify(first))
+    await page.keyboard.press('Escape')
+    await settle()
+  }
+  {
+    await page.evaluate(() => document.getElementById('dictation-download').scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await settle()
+    await page.locator('#dictation-download > summary').click()
+    await settle()
+    const layout = await panelLayout('#dictation-download .dictation-download-items')
+    const summary = await panelLayout('#dictation-download > summary')
+    check('dictation download dropdown keeps its own position: absolute', layout?.position === 'absolute', JSON.stringify(layout))
+    check('dictation download dropdown opens inside the viewport, just above its summary',
+      inViewport(layout) && Math.abs(layout.bottom - (summary.top - 6)) <= 2, JSON.stringify({ layout, summary }))
+    await page.locator('#dictation-download > summary').click()
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await settle()
+  }
 
   // ── 1. 触控板惯性滚动：点开的同时每 16ms 来一次 0.5px 滚轮，菜单要开着 ──
   await page.evaluate(() => {

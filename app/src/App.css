@@ -23,8 +23,14 @@
    stacking context on the container, which would trap popovers (export
    menus in the topbar) beneath later page content.
    Since 2026-11-20 (Owner) it no longer slides: it appears in place on each
-   item and only its opacity animates (DESIGN.md §5 Motion). */
-.fluid-hover-list {
+   item and only its opacity animates (DESIGN.md §5 Motion).
+   The base rule is :where() (zero specificity) so a list's own class always
+   wins, whatever order the bundled stylesheets load in. As a plain
+   .fluid-hover-list it tied with .eqb-menu { position: fixed } (menu.css), and
+   on the draft page the PaperBrowsePage chunk loaded later, so every shared
+   Menu panel became position: relative at the end of <body>, far below the
+   viewport (2026-12-03, Owner: menus would not open). */
+:where(.fluid-hover-list) {
   position: relative;
   --fh-x: 0px;
   --fh-y: 0px;
