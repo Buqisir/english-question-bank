@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CheckRevealIcon } from '../../icons/MotionIcons'
 import { iconMotionInput } from '../../icons/motionInput'
 import { InlineWaitDots } from '../../shared-ui/WaitDots.tsx'
-import { addNotebookContext, enrichNotebookContext, fetchNotebookSelectionState } from '../../services/vocabularyNotebook.ts'
+import { addNotebookContext, enrichNotebookContext, fetchNotebookSelectionState, NOTEBOOK_CHANGE_CHANNEL, notifyNotebookChanged } from '../../services/vocabularyNotebook.ts'
 
 type Segment = { streamId: string; start: number; end: number; selectedText: string }
 
@@ -22,27 +22,41 @@ export function NotebookAddButton({
   // 检查出来是「词已在生词本、这个语境还没有」时，键上写「加入此语境」；忙着加入、加入失败后重试时都照这个写。
   const [contextOnly, setContextOnly] = useState(false)
 
+  const { streamId, start, end, selectedText } = segment
+  const addingRef = useRef(false)
+  const selectionReadRef = useRef(0)
+  const channelRef = useRef<BroadcastChannel | null>(null)
   useEffect(() => {
-    const controller = new AbortController()
-    setState('checking')
-    setNote('')
-    setJustAdded(false)
-    setContextOnly(false)
-    fetchNotebookSelectionState({
-      paperId,
-      sourceRevision,
-      segments: [segment],
-    }).then((result) => {
-      if (controller.signal.aborted) return
-      setState(result.state)
-      setContextOnly(result.state === 'entry-exists')
-    }).catch(() => {
-      if (!controller.signal.aborted) setState('failed')
-    })
-    return () => controller.abort()
-  }, [paperId, sourceRevision, segment.streamId, segment.start, segment.end, segment.selectedText])
+    const check = () => {
+      if (addingRef.current) return
+      const read = ++selectionReadRef.current
+      setState('checking')
+      setNote('')
+      setJustAdded(false)
+      setContextOnly(false)
+      fetchNotebookSelectionState({ paperId, sourceRevision, segments: [{ streamId, start, end, selectedText }] }).then((result) => {
+        if (selectionReadRef.current !== read) return
+        setState(result.state)
+        setContextOnly(result.state === 'entry-exists')
+      }).catch(() => {
+        if (selectionReadRef.current === read) setState('failed')
+      })
+    }
+    check()
+    const channel = new BroadcastChannel(NOTEBOOK_CHANGE_CHANNEL)
+    channelRef.current = channel
+    channel.addEventListener('message', check)
+    return () => {
+      selectionReadRef.current += 1
+      channelRef.current = null
+      channel.close()
+    }
+  }, [paperId, sourceRevision, streamId, start, end, selectedText])
 
   async function add() {
+    if (addingRef.current) return
+    addingRef.current = true
+    selectionReadRef.current += 1
     setState('saving')
     setNote('')
     try {
@@ -54,15 +68,15 @@ export function NotebookAddButton({
       })
       setState('occurrence-exists')
       setJustAdded(true)
-      const channel = new BroadcastChannel('eqb-vocabulary-notebook')
-      channel.postMessage({ type: 'changed' })
-      channel.close()
-      await enrichNotebookContext(saved.contextId).catch(() => {
+      notifyNotebookChanged(channelRef.current)
+      void enrichNotebookContext(saved.contextId).catch(() => {
         setNote('译文待补全')
       })
     } catch (error) {
       setState('failed')
       setNote(error instanceof Error ? error.message : '没有加入成功')
+    } finally {
+      addingRef.current = false
     }
   }
 

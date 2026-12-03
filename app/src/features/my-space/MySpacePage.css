@@ -50,7 +50,7 @@
   margin-top: 28px;
 }
 
-.my-space-workspace--no-folders { grid-template-columns: minmax(0, 1fr); }
+.my-space-workspace[hidden] { display: none; }
 
 .my-space-rail {
   background: color-mix(in srgb, var(--desk-surface) 48%, transparent);
@@ -291,3 +291,17 @@ button.my-space-folder-button { cursor: pointer; }
    * 换成 Button 后不再单独收（12），这一行在 390 宽下放得下。 */
   .my-space-row-actions .eqb-button[data-size='lg'] { height: 34px; }
 }
+
+.my-space-new-folder { margin-top: 8px; }
+.my-space-section-head { gap: 8px; }
+.my-space-section-head h2 { overflow-wrap: anywhere; }
+.my-space-section-head > :first-child { min-width: 0; }
+
+.my-space-inline-rename {
+  display: grid;
+  gap: var(--eqb-space-2);
+  justify-items: start;
+}
+
+.my-space-inline-rename > :first-child { width: 100%; }
+.my-space-rename-actions { display: flex; gap: var(--eqb-space-1); }

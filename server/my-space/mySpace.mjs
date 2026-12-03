@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { mySpacePdfStem } from '../../shared/mySpaceFileName.mjs'
 import { matchesReadablePublication, publicationNotFound, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 
 // M0-4 user data isolation (docs/cuts/m0-4-user-scope/plan.md decisions 4-6):
@@ -67,11 +68,16 @@ function cleanName(value, fallback) {
   return String(value || '').trim().replace(/\s+/g, ' ') || fallback
 }
 
-function safePdfFileName(value) {
-  const name = cleanName(value, '英语草稿卷-学生卷.pdf')
-    .replace(/[\\/:*?"<>|]/g, '-')
-    .replace(/\.pdf$/i, '')
-  return `${name || '英语草稿卷-学生卷'}.pdf`
+function mySpaceTransaction(db, write) {
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    const result = write()
+    db.exec('COMMIT')
+    return result
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
 }
 
 export function countPdfPages(buffer) {
@@ -148,6 +154,31 @@ function artifactSourcesReadable(row) {
   return sources.every(source => matchesReadablePublication(reader, source))
 }
 
+function artifactProjection(db, where) {
+  return `
+    SELECT a.*, dp.title AS source_draft_title,
+      ${studentLabelSelectExpr(db)} AS source_draft_student_label,
+      CASE WHEN dp.id IS NULL THEN 0 ELSE 1 END AS source_draft_exists
+    FROM my_space_artifacts a
+    LEFT JOIN draft_papers dp ON dp.id = a.source_draft_paper_id AND dp.status = 'active' AND dp.user_id = a.user_id
+    WHERE ${where}
+  `
+}
+
+function findArtifactRow(db, userId, artifactId) {
+  return db.prepare('SELECT * FROM my_space_artifacts WHERE id = ? AND user_id = ?').get(artifactId, userId)
+}
+
+function findArtifact(db, userId, artifactId) {
+  return db.prepare(artifactProjection(db, 'a.id = ? AND a.user_id = ?')).get(artifactId, userId)
+}
+
+function requireFolder(db, userId, folderId) {
+  if (!db.prepare('SELECT id FROM my_space_folders WHERE id = ? AND user_id = ?').get(folderId, userId)) {
+    throw new Error('文件夹不存在')
+  }
+}
+
 export function listMySpace(db, userId, { folderId = null } = {}) {
   requireUserId(userId)
   // PA SW-3 (plan.md decision 3): both sides of the LEFT JOIN are scoped
@@ -156,22 +187,8 @@ export function listMySpace(db, userId, { folderId = null } = {}) {
   // same-user draft, but without this, a cross-user artifact whose
   // source_draft_paper_id happens to collide with another user's draft id could
   // make source_draft_exists misreport true.
-  const visibleRows = db
-    .prepare(
-      `
-      SELECT
-        a.*,
-        dp.title AS source_draft_title,
-        ${studentLabelSelectExpr(db)} AS source_draft_student_label,
-        CASE WHEN dp.id IS NULL THEN 0 ELSE 1 END AS source_draft_exists
-      FROM my_space_artifacts a
-      LEFT JOIN draft_papers dp ON dp.id = a.source_draft_paper_id AND dp.status = 'active' AND dp.user_id = a.user_id
-      WHERE a.user_id = ?
-      ORDER BY a.generated_at DESC, a.created_at DESC
-      `,
-    )
-    .all(userId)
-    .filter(artifactSourcesReadable)
+  const visibleRows = db.prepare(artifactProjection(db, 'a.user_id = ? ORDER BY a.generated_at DESC, a.created_at DESC'))
+    .all(userId).filter(artifactSourcesReadable)
   const artifactCounts = new Map()
   for (const row of visibleRows) {
     if (row.folder_id) artifactCounts.set(row.folder_id, (artifactCounts.get(row.folder_id) || 0) + 1)
@@ -220,11 +237,53 @@ export function renameMySpaceFolder(db, userId, folderId, input) {
 
 export function deleteMySpaceFolder(db, userId, folderId) {
   requireUserId(userId)
-  const count = db.prepare('SELECT COUNT(*) AS count FROM my_space_artifacts WHERE folder_id = ? AND user_id = ?').get(folderId, userId)?.count || 0
-  if (Number(count) > 0) throw new Error('文件夹中还有文件，不能删除')
-  const result = db.prepare('DELETE FROM my_space_folders WHERE id = ? AND user_id = ?').run(folderId, userId)
-  if (result.changes === 0) throw new Error('文件夹不存在')
-  return { ok: true }
+  return mySpaceTransaction(db, () => {
+    requireFolder(db, userId, folderId)
+    db.prepare("UPDATE my_space_artifacts SET folder_id = NULL, updated_at = datetime('now') WHERE folder_id = ? AND user_id = ?")
+      .run(folderId, userId)
+    db.prepare('DELETE FROM my_space_folders WHERE id = ? AND user_id = ?').run(folderId, userId)
+    return { ok: true }
+  })
+}
+
+function invalidArtifactUpdate(message) {
+  return Object.assign(new Error(message), { code: 'MY_SPACE_INPUT_INVALID' })
+}
+
+export function updateMySpaceArtifact(db, userId, artifactId, input) {
+  requireUserId(userId)
+  const keys = input && typeof input === 'object' && !Array.isArray(input) ? Object.keys(input) : []
+  if (!keys.length || keys.some((key) => key !== 'fileName' && key !== 'folderId')) {
+    throw invalidArtifactUpdate('只能修改文件名或文件夹')
+  }
+  const assignments = []
+  const values = []
+  if (keys.includes('fileName')) {
+    if (typeof input.fileName !== 'string') throw invalidArtifactUpdate('文件名必须为文本')
+    const title = mySpacePdfStem(input.fileName)
+    if (!/[^.\s-]/.test(title)) throw invalidArtifactUpdate('文件名不能为空')
+    assignments.push('title = ?', 'file_name = ?')
+    values.push(title, `${title}.pdf`)
+  }
+  const move = keys.includes('folderId')
+  if (move && input.folderId !== null && (typeof input.folderId !== 'string' || !input.folderId.trim())) {
+    throw invalidArtifactUpdate('文件夹无效')
+  }
+
+  if (move) {
+    assignments.push('folder_id = ?')
+    values.push(input.folderId)
+  }
+  assignments.push("updated_at = datetime('now')")
+
+  return mySpaceTransaction(db, () => {
+    const current = findArtifactRow(db, userId, artifactId)
+    if (!current || !artifactSourcesReadable(current)) throw new Error('文件不存在')
+    if (move && input.folderId !== null) requireFolder(db, userId, input.folderId)
+    db.prepare(`UPDATE my_space_artifacts SET ${assignments.join(', ')} WHERE id = ? AND user_id = ?`)
+      .run(...values, artifactId, userId)
+    return rowToArtifact(findArtifact(db, userId, artifactId))
+  })
 }
 
 // PA MF-3 (plan.md decision 3, "协作路径点名"): folderId existence check is scoped
@@ -251,10 +310,7 @@ export function saveMySpaceArtifact(db, userId, {
   ensureMySpaceFilesRoot(filesRoot)
 
   const selectedFolderId = String(folderId || '').trim() || null
-  if (selectedFolderId) {
-    const folder = db.prepare('SELECT id FROM my_space_folders WHERE id = ? AND user_id = ?').get(selectedFolderId, userId)
-    if (!folder) throw new Error('文件夹不存在')
-  }
+  if (selectedFolderId) requireFolder(db, userId, selectedFolderId)
   if (!validSourcePublications(sourcePublications)) throw new Error('缺少 PDF 来源版本')
   // Recheck the exact result against fresh visibility and the session
   // revalidated after rendering, before committing the bytes and bindings.
@@ -264,50 +320,41 @@ export function saveMySpaceArtifact(db, userId, {
   }
 
   const id = `artifact-${randomUUID()}`
-  const finalFileName = safePdfFileName(fileName || `${draftPaper.title || '英语草稿卷'}-学生卷.pdf`)
+  const title = mySpacePdfStem(fileName || `${draftPaper.title || '英语草稿卷'}-学生卷.pdf`) || '英语草稿卷-学生卷'
+  const finalFileName = `${title}.pdf`
   const filePath = path.resolve(filesRoot, `${id}.pdf`)
   const body = Buffer.isBuffer(pdfBody) ? pdfBody : readFileSync(sourcePdfPath)
   mkdirSync(path.dirname(filePath), { recursive: true })
-  writeFileSync(filePath, body)
   const pageCount = countPdfPages(body)
   const generatedAt = nowIso()
+  writeFileSync(filePath, body)
   try {
-    db.prepare(
+    // The INSERT and target ownership check share one SQLite write statement.
+    // A concurrent folder deletion either moves this row or precedes this check.
+    const result = db.prepare(
       `
       INSERT INTO my_space_artifacts (
         id, user_id, folder_id, title, file_name, file_path, artifact_type,
         source_draft_paper_id, source_publications_json, page_count, generated_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, 'student-paper', ?, ?, ?, ?)
+      SELECT ?, ?, ?, ?, ?, ?, 'student-paper', ?, ?, ?, ?
+      WHERE ? IS NULL OR EXISTS (SELECT 1 FROM my_space_folders WHERE id = ? AND user_id = ?)
       `,
-    ).run(id, userId, selectedFolderId, finalFileName.replace(/\.pdf$/i, ''), finalFileName, filePath,
-      draftPaper.id, JSON.stringify(sourcePublications), pageCount, generatedAt)
+    ).run(id, userId, selectedFolderId, title, finalFileName, filePath,
+      draftPaper.id, JSON.stringify(sourcePublications), pageCount, generatedAt,
+      selectedFolderId, selectedFolderId, userId)
+    if (result.changes === 0) throw new Error('文件夹不存在')
   } catch (error) {
     rmSync(filePath, { force: true })
     throw error
   }
 
-  return rowToArtifact(
-    db
-      .prepare(
-        `
-        SELECT
-          a.*,
-          dp.title AS source_draft_title,
-          ${studentLabelSelectExpr(db)} AS source_draft_student_label,
-          CASE WHEN dp.id IS NULL THEN 0 ELSE 1 END AS source_draft_exists
-        FROM my_space_artifacts a
-        LEFT JOIN draft_papers dp ON dp.id = a.source_draft_paper_id AND dp.status = 'active' AND dp.user_id = a.user_id
-        WHERE a.id = ? AND a.user_id = ?
-        `,
-      )
-      .get(id, userId),
-  )
+  return rowToArtifact(findArtifact(db, userId, id))
 }
 
 export function deleteMySpaceArtifact(db, userId, filesRoot, artifactId) {
   requireUserId(userId)
-  const row = db.prepare('SELECT * FROM my_space_artifacts WHERE id = ? AND user_id = ?').get(artifactId, userId)
+  const row = findArtifactRow(db, userId, artifactId)
   if (!row) throw new Error('文件不存在')
   const file = resolveMySpaceArtifactPath(filesRoot, row.file_path)
   db.prepare('DELETE FROM my_space_artifacts WHERE id = ? AND user_id = ?').run(artifactId, userId)
@@ -317,7 +364,7 @@ export function deleteMySpaceArtifact(db, userId, filesRoot, artifactId) {
 
 export function resolveMySpaceArtifactForDownload(db, userId, filesRoot, artifactId) {
   requireUserId(userId)
-  const row = db.prepare('SELECT * FROM my_space_artifacts WHERE id = ? AND user_id = ?').get(artifactId, userId)
+  const row = findArtifactRow(db, userId, artifactId)
   if (!row || !artifactSourcesReadable(row)) return null
   const filePath = resolveMySpaceArtifactPath(filesRoot, row.file_path)
   if (!existsSync(filePath) || statSync(filePath).isDirectory()) return null

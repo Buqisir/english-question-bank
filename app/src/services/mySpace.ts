@@ -57,6 +57,17 @@ export async function saveDraftPaperToMySpace(input: {
   return (await response.json()) as { artifact: MySpaceArtifact; reusedRecentPdf: boolean; pageCount: number }
 }
 
+export async function updateMySpaceArtifact(id: string, changes: { fileName?: string; folderId?: string | null }): Promise<MySpaceArtifact> {
+  const response = await apiFetch(apiPath(`/api/my-space/artifacts/${encodeURIComponent(id)}`), {
+    body: JSON.stringify(changes),
+    headers: { 'content-type': 'application/json' },
+    method: 'PATCH',
+  })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const { artifact } = (await response.json()) as { artifact: MySpaceArtifact }
+  return artifact
+}
+
 export async function deleteMySpaceArtifact(id: string): Promise<void> {
   const response = await apiFetch(apiPath(`/api/my-space/artifacts/${encodeURIComponent(id)}`), { method: 'DELETE' })
   if (!response.ok) throw await apiErrorFromResponse(response)

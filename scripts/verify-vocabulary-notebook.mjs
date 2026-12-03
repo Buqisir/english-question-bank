@@ -6,6 +6,8 @@ import path from 'node:path'
 import { alignGloss } from '../shared/vocabulary-notebook/highlight.mjs'
 import { extractNotebookOccurrence } from '../shared/vocabulary-notebook/occurrence.mjs'
 import { parseNotebookGloss, parseNotebookHeadword } from '../server/vocabulary-notebook/flashSense.mjs'
+import { runRoutes } from '../server/router/index.mjs'
+import { createVocabularyNotebookRoutes } from '../server/vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from '../server/vocabulary-notebook/runtime.mjs'
 
 let failed = 0
@@ -177,6 +179,38 @@ check('a client cannot supply its own user id', await (async () => {
     return error.code === 'NOTEBOOK_REQUEST_INVALID'
   }
 })())
+
+const otherUser = await runtime.add('other', stateBody('other-account'))
+const notebookRoutes = createVocabularyNotebookRoutes()
+async function deleteThroughRoute(userId, group, id, headers = {}) {
+  const request = { method: 'DELETE', headers: { host: 'localhost:5173', ...headers } }
+  const url = new URL(`http://localhost:5173/api/vocabulary-notebook/${group}/${id}`)
+  let status
+  let body
+  const response = {
+    writeHead(code) { status = code },
+    end(json) { body = JSON.parse(json) },
+  }
+  await runRoutes(notebookRoutes, {
+    request, response, url, context: { authMode: 'enforced', session: { userId }, vocabularyNotebook: runtime },
+  })
+  return { status, body }
+}
+const deniedCrossSiteContext = await deleteThroughRoute('local', 'contexts', first.contextId, { origin: 'https://unrelated.test' })
+check('cross-site context deletion is forbidden', deniedCrossSiteContext.status === 403)
+const deniedCrossSiteEntry = await deleteThroughRoute('local', 'entries', otherPassage.entryId, { 'sec-fetch-site': 'cross-site' })
+check('cross-site entry deletion without Origin is forbidden', deniedCrossSiteEntry.status === 403)
+check('another member cannot delete this entry or context by id',
+  (await deleteThroughRoute('other', 'entries', first.entryId)).status === 404
+  && (await deleteThroughRoute('other', 'contexts', first.contextId)).status === 404)
+const lastContext = await deleteThroughRoute('local', 'contexts', first.contextId, { origin: 'http://localhost:5173' })
+check('same-origin deletion of last context deletes entry and returns its id',
+  lastContext.status === 200 && lastContext.body.entryRemoved === true && lastContext.body.entryId === first.entryId)
+check('legacy no-Origin client can delete its own entry',
+  (await deleteThroughRoute('local', 'entries', otherPassage.entryId)).body?.contexts === 1)
+check('entry removal persists for this user and leaves the other user’s same word',
+  runtime.listPaper('local', 'paper-a').entryCount === 0
+    && runtime.listPaper('other', 'paper-a').revisions[0]?.groups[0]?.entries[0]?.id === otherUser.entryId)
 
 const finishedText = 'By the time I finished, I saw procrastination differently.'
 const finishedAt = finishedText.indexOf('finished')

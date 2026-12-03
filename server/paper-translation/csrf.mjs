@@ -21,7 +21,11 @@ function hostOrigin(request) {
   }
 }
 
-export function assertSameOrigin(request, { publicOrigin } = {}) {
+export function assertSameOrigin(request, { publicOrigin, allowMissingOrigin = false } = {}) {
+  const headers = request.headers || {}
+  // Preserve older non-browser clients without relaxing browser cross-site checks.
+  if (allowMissingOrigin && headers.origin === undefined && headers.referer === undefined
+    && (headers['sec-fetch-site'] === undefined || headers['sec-fetch-site'] === 'same-origin')) return
   const allowed = new Set()
   const host = hostOrigin(request)
   if (host) allowed.add(host)

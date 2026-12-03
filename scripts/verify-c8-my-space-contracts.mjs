@@ -1,6 +1,7 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -13,6 +14,10 @@ const rootDir = path.resolve(__dirname, '..')
 
 let passed = 0
 let failed = 0
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
+function throwsMessage(run, pattern) {
+  try { run(); return false } catch (error) { return pattern.test(error.message) }
+}
 
 function read(relPath) {
   return readFileSync(path.join(rootDir, relPath), 'utf8')
@@ -37,12 +42,14 @@ function git(args) {
 }
 
 function baselineRef() {
-  try {
-    git(['rev-parse', '--verify', 'github/main'])
-    return 'github/main'
-  } catch {
-    return 'main'
+  if (process.env.BASELINE_REF) return process.env.BASELINE_REF
+  for (const ref of ['origin/main', 'github/main']) {
+    try {
+      git(['rev-parse', '--verify', ref])
+      return ref
+    } catch {}
   }
+  return 'main'
 }
 
 console.log('C8 verify: My Space artifact contracts')
@@ -148,7 +155,7 @@ assert('Draft workbench does not print source metadata in A4', !workbench.includ
 
 const mySpacePage = read('app/src/features/my-space/MySpacePage.tsx')
 assert('My Space route page exists', mySpacePage.includes('export function MySpacePage'))
-assert('My Space page has one-level folder list', mySpacePage.includes('my-space-folders') && !mySpacePage.includes('children'))
+assert('My Space page has one-level folder list', mySpacePage.includes('my-space-folders') && !/parentFolderId|folder.children/.test(mySpacePage))
 assert('My Space page downloads artifacts', mySpacePage.includes('downloadMySpaceArtifact'))
 assert('My Space page opens source draft', mySpacePage.includes('onOpenDraft'))
 assert('My Space page handles missing source draft', mySpacePage.includes('原草稿卷已删除，PDF 仍可下载'))
@@ -156,7 +163,7 @@ assert('My Space page handles missing source draft', mySpacePage.includes('原�
 // replaced with a self-built confirm modal (verify-my-space-shelf.mjs owns
 // the full contract for it) — this assertion now checks its absence plus
 // the presence of the custom dialog, instead of asserting window.confirm.
-assert('My Space page deletes artifacts with a custom confirm dialog, not window.confirm', !mySpacePage.includes('window.confirm') && mySpacePage.includes('<Dialog') && mySpacePage.includes('tone="alert"'))
+assert('My Space page deletes artifacts with a custom confirm dialog, not window.confirm', !mySpacePage.includes('window.confirm') && mySpacePage.includes('<Dialog') && mySpacePage.includes("tone={deleting ? 'alert' : 'dialog'}"))
 
 const app = read('app/src/App.tsx')
 assert('App branches on the parsed my-space route', app.includes("route.view === 'my-space'"))
@@ -249,18 +256,110 @@ try {
   }
   assert('resolveMySpaceArtifactPath blocks traversal outside root', traversalBlocked)
 
-  const blockedFolderDelete = (() => {
-    try {
-      mySpace.deleteMySpaceFolder(db, USER_ID, folder.id)
-      return false
-    } catch {
-      return true
+  const target = mySpace.createMySpaceFolder(db, USER_ID, { name: '移动目标' })
+  const rename = await readArtifact(() => mySpace.updateMySpaceArtifact(db, USER_ID, artifact.id, { fileName: '重/命名.PDF' }))
+  assert('PATCH rename normalizes title and file name together', rename.title === '重-命名' && rename.fileName === '重-命名.pdf' && rename.folderId === folder.id)
+  const moved = await readArtifact(() => mySpace.updateMySpaceArtifact(db, USER_ID, artifact.id, { folderId: target.id }))
+  assert('moving only changes the folder', moved.folderId === target.id && moved.fileName === rename.fileName)
+  await readArtifact(() => mySpace.updateMySpaceArtifact(db, USER_ID, artifact.id, { fileName: '第二次改名' }))
+  const movedBack = await readArtifact(() => mySpace.updateMySpaceArtifact(db, USER_ID, artifact.id, { folderId: folder.id }))
+  assert('move retry does not overwrite a newer name', movedBack.fileName === '第二次改名.pdf')
+  const renamedDownload = await readArtifact(() => mySpace.resolveMySpaceArtifactForDownload(db, USER_ID, filesRoot, artifact.id))
+  assert('rename updates the download name and preserves original bytes', renamedDownload.fileName === '第二次改名.pdf' && sha256(renamedDownload.body) === sha256(body))
+
+  for (const input of [{}, [], { filepath: 'bad' }, { fileName: 42 }, { fileName: ' // .pdf ' }, { folderId: '' }, { folderId: 42 }]) {
+    assert(`PATCH rejects invalid input ${JSON.stringify(input)}`, throwsMessage(
+      () => mySpace.updateMySpaceArtifact(db, USER_ID, artifact.id, input), /只能修改|文件名|文件夹无效/,
+    ))
+  }
+
+  const hidden = mySpace.saveMySpaceArtifact(db, USER_ID, {
+    filesRoot, draftPaper: { id: 'draft-1' }, pdfBody: body, folderId: folder.id,
+    sourcePublications: [{ ...source, publicationDigest: `sha256:${'b'.repeat(64)}` }],
+  })
+  const checkFolder = await readArtifact(() => mySpace.listMySpace(db, USER_ID))
+  assert('folder counts exclude hidden source files', checkFolder.folders.find((item) => item.id === folder.id).artifactCount === 1)
+  await readArtifact(() => assert('PATCH refuses an unreadable artifact', throwsMessage(
+    () => mySpace.updateMySpaceArtifact(db, USER_ID, hidden.id, { folderId: null }), /文件不存在/,
+  )))
+
+  db.exec("CREATE TEMP TRIGGER refuse_folder_delete BEFORE DELETE ON my_space_folders BEGIN SELECT RAISE(ABORT, 'test rollback'); END")
+  assert('folder delete rolls back updates if the final delete fails', throwsMessage(
+    () => mySpace.deleteMySpaceFolder(db, USER_ID, folder.id), /test rollback/,
+  ) && db.prepare('SELECT folder_id FROM my_space_artifacts WHERE id = ?').get(artifact.id).folder_id === folder.id)
+  db.exec('DROP TRIGGER refuse_folder_delete; PRAGMA foreign_keys = OFF')
+
+  const otherDb = new DatabaseSync(path.join(tempRoot, 'test.sqlite'), { enableForeignKeyConstraints: false })
+  try {
+    const saveOptions = {
+      filesRoot, draftPaper: { id: 'draft-1' }, pdfBody: body, folderId: folder.id, sourcePublications: [source],
     }
-  })()
-  assert('deleteMySpaceFolder blocks non-empty folders', blockedFolderDelete)
+    const savedFirst = mySpace.saveMySpaceArtifact(otherDb, USER_ID, saveOptions)
+    const result = mySpace.deleteMySpaceFolder(db, USER_ID, folder.id)
+    assert('folder delete exposes no physical migration count', JSON.stringify(result) === '{"ok":true}')
+    for (const id of [artifact.id, hidden.id, savedFirst.id]) {
+      const kept = otherDb.prepare('SELECT * FROM my_space_artifacts WHERE id = ?').get(id)
+      assert(`non-empty folder deletion retains ${id} with external FK off`,
+        kept?.folder_id === null && kept.id === id && sha256(readFileSync(kept.file_path)) === sha256(body))
+    }
+    const migrated = otherDb.prepare('SELECT * FROM my_space_artifacts WHERE id = ?').get(artifact.id)
+    assert('migration leaves storage path and publication binding intact', migrated.file_path === row.file_path
+      && migrated.source_publications_json === row.source_publications_json)
+    assert('second connection observes folder removal', !otherDb.prepare('SELECT id FROM my_space_folders WHERE id = ?').get(folder.id))
+
+    const raceFolder = mySpace.createMySpaceFolder(db, USER_ID, { name: '并发测试' })
+    const filesBefore = readdirSync(filesRoot).sort().join(',')
+    // Schedule the deletion on the second real connection after the first
+    // save's initial lookup and file write, immediately before its guarded INSERT.
+    const saveConnection = {
+      prepare(sql) {
+        if (sql.includes('INSERT INTO my_space_artifacts')) mySpace.deleteMySpaceFolder(otherDb, USER_ID, raceFolder.id)
+        return db.prepare(sql)
+      },
+    }
+    assert('deletion between save preflight and insert rejects the save', throwsMessage(
+      () => mySpace.saveMySpaceArtifact(saveConnection, USER_ID, { ...saveOptions, folderId: raceFolder.id }), /文件夹不存在/,
+    ))
+    assert('failed save cleans only the new PDF', readdirSync(filesRoot).sort().join(',') === filesBefore)
+
+    const lockedFolder = mySpace.createMySpaceFolder(db, USER_ID, { name: '写锁测试' })
+    let secondWriterRejected = false
+    const deletingConnection = {
+      exec: (sql) => db.exec(sql),
+      prepare(sql) {
+        if (sql.startsWith('UPDATE my_space_artifacts SET folder_id')) {
+          secondWriterRejected = throwsMessage(() => mySpace.saveMySpaceArtifact(
+            otherDb, USER_ID, { ...saveOptions, folderId: lockedFolder.id },
+          ), /locked|busy/i)
+        }
+        return db.prepare(sql)
+      },
+    }
+    mySpace.deleteMySpaceFolder(deletingConnection, USER_ID, lockedFolder.id)
+    assert('a second save connection cannot insert while the deletion write lock is held', secondWriterRejected)
+    assert('the second writer leaves no PDF or dangling row', readdirSync(filesRoot).sort().join(',') === filesBefore
+      && !otherDb.prepare('SELECT id FROM my_space_artifacts WHERE folder_id = ?').get(lockedFolder.id))
+
+    const projectionFailure = {
+      prepare(sql) {
+        if (sql.includes('PRAGMA table_info(draft_papers)')) throw new Error('test response projection failure')
+        return db.prepare(sql)
+      },
+    }
+    assert('post-commit projection failure still surfaces', throwsMessage(
+      () => mySpace.saveMySpaceArtifact(projectionFailure, USER_ID, {
+        ...saveOptions, folderId: null, fileName: '已提交.pdf',
+      }), /test response projection failure/,
+    ))
+    const committed = otherDb.prepare("SELECT * FROM my_space_artifacts WHERE file_name = '已提交.pdf'").get()
+    assert('post-commit failure retains committed row and PDF', committed?.folder_id === null
+      && sha256(readFileSync(committed.file_path)) === sha256(body))
+  } finally {
+    otherDb.close()
+  }
 
   db.prepare("UPDATE draft_papers SET status = 'deleted' WHERE id = 'draft-1'").run()
-  const afterSourceGone = await readArtifact(() => mySpace.listMySpace(db, USER_ID, { folderId: folder.id }).artifacts[0])
+  const afterSourceGone = await readArtifact(() => mySpace.listMySpace(db, USER_ID).artifacts.find((item) => item.id === artifact.id))
   assert('artifact survives source draft deletion', afterSourceGone.sourceDraftExists === false && existsSync(row.file_path))
 
   mySpace.deleteMySpaceArtifact(db, USER_ID, filesRoot, artifact.id)
@@ -268,8 +367,8 @@ try {
   assert('deleteMySpaceArtifact removes PDF file', !existsSync(row.file_path))
   assert('deleteMySpaceArtifact does not delete source draft row', !!db.prepare("SELECT id FROM draft_papers WHERE id = 'draft-1'").get())
 
-  mySpace.deleteMySpaceFolder(db, USER_ID, folder.id)
-  assert('deleteMySpaceFolder removes empty folder', !db.prepare('SELECT id FROM my_space_folders WHERE id = ?').get(folder.id))
+  mySpace.deleteMySpaceFolder(db, USER_ID, target.id)
+  assert('deleteMySpaceFolder removes empty folder', !db.prepare('SELECT id FROM my_space_folders WHERE id = ?').get(target.id))
 } finally {
   db.close()
   rmSync(tempRoot, { recursive: true, force: true })

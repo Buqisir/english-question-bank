@@ -53,15 +53,17 @@ export function createVocabularyNotebookRoutes() {
         send(response, error.status || 500, { error: error.message, code: error.code || 'NOTEBOOK_FAILED', requestId })
       }
     }),
-    defineRoute('DELETE', /^\/api\/vocabulary-notebook\/contexts\/([^/]+)$/, ({ response, context, match }) => {
+    defineRoute('DELETE', /^\/api\/vocabulary-notebook\/contexts\/([^/]+)$/, ({ request, response, context, match }) => {
       try {
+        assertSameOrigin(request, { publicOrigin: runtimePublicOrigin(context), allowMissingOrigin: true })
         send(response, 200, context.vocabularyNotebook.deleteContext(userIdFrom(context), decodeURIComponent(match[1])))
       } catch (error) {
         send(response, error.status || 500, { error: error.message, code: error.code || 'NOTEBOOK_FAILED' })
       }
     }),
-    defineRoute('DELETE', /^\/api\/vocabulary-notebook\/entries\/([^/]+)$/, ({ response, context, match }) => {
+    defineRoute('DELETE', /^\/api\/vocabulary-notebook\/entries\/([^/]+)$/, ({ request, response, context, match }) => {
       try {
+        assertSameOrigin(request, { publicOrigin: runtimePublicOrigin(context), allowMissingOrigin: true })
         send(response, 200, context.vocabularyNotebook.deleteEntry(userIdFrom(context), decodeURIComponent(match[1])))
       } catch (error) {
         send(response, error.status || 500, { error: error.message, code: error.code || 'NOTEBOOK_FAILED' })

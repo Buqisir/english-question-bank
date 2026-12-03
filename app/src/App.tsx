@@ -533,6 +533,13 @@ function App() {
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: null })
   }, [navigate])
 
+  const openListeningNotebooks = useCallback(() => {
+    navigate('my-space', {
+      spaceSection: 'listening-notebooks', draftPaperId: null, focusGroupId: null, groupId: null,
+      paperId: null, questionId: null, focusParagraphId: null, lecture: null, similar: null,
+    })
+  }, [navigate])
+
   const openVocabularyNotebook = useCallback((nextPaperId?: string | null) => {
     navigate('vocabulary-notebook', {
       paperId: nextPaperId || null, draftPaperId: null, focusGroupId: null, groupId: null,
@@ -639,6 +646,7 @@ function App() {
     onOpenVocabularyReview: openVocabularyReview,
     onOpenVocabularyNotebook: () => openVocabularyNotebook(null),
     onOpenMySpace: openMySpace,
+    onOpenListeningNotebooks: notebookUserId ? openListeningNotebooks : undefined,
   }
 
   if (route.view === 'draft-paper') {
@@ -708,11 +716,17 @@ function App() {
   }
 
   if (route.view === 'my-space') {
+    const listeningActive = Boolean(notebookUserId && route.spaceSection === 'listening-notebooks')
     return (
       <MySpacePage
         onBackToWorkbench={mySpaceOnBackToWorkbench}
         onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
-        shellNav={{ ...shellNav, onOpenMySpace: undefined, currentNav: 'my-space' }}
+        shellNav={{
+          ...shellNav,
+          onOpenMySpace: listeningActive ? openMySpace : undefined,
+          onOpenListeningNotebooks: listeningActive ? undefined : shellNav.onOpenListeningNotebooks,
+          currentNav: listeningActive ? 'listening-notebooks' : 'my-space',
+        }}
         notebookUser={notebookUserId}
         showNotebooks={route.spaceSection === 'listening-notebooks'}
         onSelectNotebooks={open => navigate('my-space', { spaceSection: open ? 'listening-notebooks' : null }, { replace: true })}
@@ -727,7 +741,7 @@ function App() {
   if (route.view === 'listening-notebook') {
     return <ListeningNotebookPage key={JSON.stringify([notebookUserId, route.notebookId])}
       userId={notebookUserId} notebookId={route.notebookId ?? ''}
-      shellNav={{ ...shellNav, currentNav: 'my-space' }}
+      shellNav={{ ...shellNav, currentNav: notebookUserId ? 'listening-notebooks' : 'my-space' }}
       onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks' }, { replace: true })}
       onBrowse={enterBrowse} />
   }
@@ -784,6 +798,7 @@ function App() {
         onOpenVocabularyNotebook={() => openVocabularyNotebook(null)}
         onOpenVocabularyReview={openVocabularyReview}
         onOpenMySpace={openMySpace}
+        onOpenListeningNotebooks={shellNav.onOpenListeningNotebooks}
         showAdmin={isOwnerView}
         adminActive={adminRouteActive}
         onToggleAdmin={toggleAdminRoute}

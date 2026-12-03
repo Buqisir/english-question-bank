@@ -119,3 +119,22 @@
     padding: 28px 20px 48px;
   }
 }
+
+.notebook-edit-row {
+  align-items: start;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+}
+
+.notebook-edit-row > :first-child { min-width: 0; }
+
+.notebook-removal-sentence {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .notebook-sheet .notebook-delete-control { display: none; }
+  .notebook-edit-row { display: block; }
+}

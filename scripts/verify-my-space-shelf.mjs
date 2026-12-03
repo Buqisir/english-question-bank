@@ -42,14 +42,14 @@ assert('MySpacePage.tsx does not use window.confirm', !tsx.includes('window.conf
 assert(
   'named permanent delete uses a custom alert dialog and preserves original-draft wording',
   // 2026-11-14 换成共用 Dialog 的 alert 语气（Dialog 渲染 role="alertdialog"）。
-  tsx.includes('tone="alert"') && tsx.includes('删除草稿卷 PDF') && tsx.includes('此操作不可恢复。原草稿不受影响。'),
+  tsx.includes('tone={deleting ? \'alert\' : \'dialog\'}') && tsx.includes('删除草稿卷 PDF') && tsx.includes('此操作不可恢复。原草稿不受影响。'),
 )
 assert('delete dialog retains cancel and explicit PDF deletion actions', tsx.includes('取消') && tsx.includes('删除 PDF'))
 assert('missing original draft still explains that its PDF remains downloadable', tsx.includes('原草稿卷已删除，PDF 仍可下载'))
 
 assert('approved workspace renders a bounded folder rail and flexible main list', tsx.includes('my-space-workspace') && tsx.includes('my-space-rail') && tsx.includes('my-space-file-list'))
 assert('file rows replace the obsolete card grid and fake thumbnails', tsx.includes('my-space-file-row') && !tsx.includes('my-space-grid') && !tsx.includes('my-space-card-thumb'))
-assert('folder rail includes real all-files and folder counts', tsx.includes('全部文件') && tsx.includes('folder.artifactCount'))
+assert('folder rail includes real all-files and folder counts', tsx.includes('全部文件') && tsx.includes('visibleCounts.get(folder.id)'))
 assert('no global total is fabricated beside the all-files rail entry', !/全部文件<\/span>[\s\S]{0,120}artifacts\.length/.test(tsx))
 assert('artifacts remain grouped into newest-first month sections', tsx.includes('my-space-month-group') && tsx.includes('b.localeCompare(a)'))
 assert('row metadata preserves folder, page count, date, and student label', tsx.includes('folderNames.get') && tsx.includes('artifact.pageCount || 1') && tsx.includes('dateLabel') && tsx.includes('artifact.sourceDraftStudentLabel'))
@@ -60,11 +60,9 @@ assert('save-as remains connected to the existing download path', tsx.includes("
 const fileMenuStart = tsx.indexOf('<Menu')
 const fileMenuBlock = fileMenuStart === -1 ? '' : tsx.slice(fileMenuStart, tsx.indexOf('/>', tsx.indexOf("key: 'delete'", fileMenuStart)))
 assert(
-  'ellipsis menu exposes exactly save-as and delete as menu item buttons',
-  // 构件收尾（2026-11-15）起本页另有一处 `key: 'data-artifact-id'`（删后焦点 planFocusAfterRemoval 用的行属性名），
-  // 不是菜单项；只数菜单那一块里的项。
-  tsx.includes('<Menu') && (fileMenuBlock.match(/key: '(save-as|delete)'/g) || []).length === 2 && (fileMenuBlock.match(/\bkey: '/g) || []).length === 2 &&
-    tsx.includes('另存为…') && tsx.includes('删除文件') && menuTsx.includes("role: 'menuitem'"),
+  'ellipsis menu exposes save-as, rename, move and delete as menu item buttons',
+  (fileMenuBlock.match(/key: '(save-as|rename|move|delete)'/g) || []).length === 4
+    && (fileMenuBlock.match(/\bkey: '/g) || []).length === 4 && menuTsx.includes("role: 'menuitem'"),
 )
 assert('row and menu FluidHoverList instances disable gap clicks', (tsx.match(/gapClick=\{false\}/g) || []).length >= 3)
 assert('row FluidHoverList and the shared Menu panel pass gapClick through', menuTsx.includes('gapClick={gapClick}'))
@@ -84,11 +82,17 @@ assert(
 )
 
 assert('load token stale-response guard remains intact', tsx.includes('loadTokenRef.current !== token'))
-assert('folder filtering still calls fetchMySpace with the selected folder', tsx.includes('fetchMySpace(folderId)'))
+assert('folder filtering uses the visible snapshot for all files, folders and unclassified', tsx.includes('await fetchMySpace()')
+  && tsx.includes('artifact.folderId === (selectedFolderId === UNCLASSIFIED ? null : selectedFolderId)'))
 assert('download picker is prepared before the artifact becomes busy', tsx.indexOf('prepareFileSaveTarget') < tsx.indexOf('setBusyId(artifact.id)'))
-assert('delete still reloads the current folder after the API succeeds', tsx.includes('await deleteMySpaceArtifact(artifact.id)') && /await load\(selectedFolderId(?:, \{ keepList: true \})?\)/.test(tsx))
+assert('delete keeps the list mounted and reconciles an unknown result with a read', tsx.includes('await deleteMySpaceArtifact(artifact.id)')
+  && tsx.includes('!next.artifacts.some((item) => item.id === artifact.id)') && tsx.includes('planFocusAfterRemoval'))
+assert('folder and file actions connect to real mutations', ['createMySpaceFolder(name)', 'renameMySpaceFolder(folderId, name)',
+  'deleteMySpaceFolder(folder.id)', 'updateMySpaceArtifact(artifact.id, { fileName: editName })',
+  'updateMySpaceArtifact(artifact.id, { folderId })'].every((call) => tsx.includes(call)))
+assert('folder confirmation only uses visible counts', tsx.includes('visibleCounts.get(deleteFolder.id)'))
 
-const forbiddenFutureControls = ['未分类', '新建文件夹', '预览 PDF', '重命名', '移动到', '复制为新草稿', '下一页', '搜索文件名']
+const forbiddenFutureControls = ['预览 PDF', '复制为新草稿', '下一页', '搜索文件名']
 const renderedFutureControls = forbiddenFutureControls.filter((label) => tsx.includes(`>${label}<`) || tsx.includes(`>${label}…<`))
 assert('future-only controls are not rendered as placeholders', renderedFutureControls.length === 0, renderedFutureControls.join(', '))
 

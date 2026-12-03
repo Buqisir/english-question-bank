@@ -6,14 +6,26 @@ import {
   renameMySpaceFolder,
   resolveMySpaceArtifactForDownload,
   saveMySpaceArtifact,
+  updateMySpaceArtifact,
 } from './mySpace.mjs'
 import { readSession, readSessionTokenFromRequest } from '../auth/auth.mjs'
+import { assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 import { requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 
 function routeError(error) {
   return error instanceof Error ? error.message : String(error)
+}
+
+function allowMySpaceWrite(request, response, context) {
+  try {
+    assertSameOrigin(request, { publicOrigin: context.paperTranslation?.config?.publicOrigin, allowMissingOrigin: true })
+    return true
+  } catch (error) {
+    context.sendJson(response, error.status, { error: routeError(error), code: error.code })
+    return false
+  }
 }
 
 function sendMySpaceArtifactStatic(response, urlPath, context) {
@@ -101,6 +113,7 @@ export function createMySpaceRoutes() {
     }),
 
     defineRoute('POST', /^\/api\/my-space\/folders$/, async ({ request, response, context }) => {
+      if (!allowMySpaceWrite(request, response, context)) return
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request, { maxBytes: 100_000 })
       const db = context.openUserDatabase({ readOnly: false })
@@ -115,6 +128,7 @@ export function createMySpaceRoutes() {
     }),
 
     defineRoute('PATCH', /^\/api\/my-space\/folders\/([^/]+)$/, async ({ request, response, match, context }) => {
+      if (!allowMySpaceWrite(request, response, context)) return
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request, { maxBytes: 100_000 })
       const db = context.openUserDatabase({ readOnly: false })
@@ -122,19 +136,24 @@ export function createMySpaceRoutes() {
         const folder = renameMySpaceFolder(db, userId, decodeURIComponent(match[1]), input)
         context.sendJson(response, 200, { folder })
       } catch (error) {
-        context.sendJson(response, 400, { error: routeError(error) })
+        const message = routeError(error)
+        context.sendJson(response, message === '文件夹不存在' ? 404 : 400, { error: message })
       } finally {
         db.close()
       }
     }),
 
-    defineRoute('DELETE', /^\/api\/my-space\/folders\/([^/]+)$/, ({ response, match, context }) => {
+    defineRoute('DELETE', /^\/api\/my-space\/folders\/([^/]+)$/, ({ request, response, match, context }) => {
+      if (!allowMySpaceWrite(request, response, context)) return
       const userId = context.resolveDataUserId(context)
       const db = context.openUserDatabase({ readOnly: false })
       try {
         context.sendJson(response, 200, deleteMySpaceFolder(db, userId, decodeURIComponent(match[1])))
       } catch (error) {
-        context.sendJson(response, 400, { error: routeError(error) })
+        const message = routeError(error)
+        if (message === '文件夹不存在') context.sendJson(response, 404, { error: message })
+        else if (error instanceof URIError) context.sendJson(response, 400, { error: message })
+        else throw error
       } finally {
         db.close()
       }
@@ -224,11 +243,40 @@ export function createMySpaceRoutes() {
       }
     }),
 
-    defineRoute('DELETE', /^\/api\/my-space\/artifacts\/([^/]+)$/, ({ response, match, context }) => {
+    defineRoute('PATCH', /^\/api\/my-space\/artifacts\/([^/]+)$/, async ({ request, response, match, context }) => {
+      if (!allowMySpaceWrite(request, response, context)) return
+      const userId = context.resolveDataUserId(context)
+      let input
+      try {
+        input = await context.readJsonBody(request, { maxBytes: 100_000 })
+      } catch (error) {
+        context.sendJson(response, 400, { error: routeError(error) })
+        return
+      }
+      const db = context.openUserDatabase({ readOnly: false })
+      try {
+        const artifact = updateMySpaceArtifact(db, userId, decodeURIComponent(match[1]), input)
+        context.sendJson(response, 200, { artifact })
+      } catch (error) {
+        const message = routeError(error)
+        if (message === '文件不存在' || message === '文件夹不存在') {
+          context.sendJson(response, 404, { error: message })
+        } else if (error.code === 'MY_SPACE_INPUT_INVALID' || error instanceof URIError) {
+          context.sendJson(response, 400, { error: message })
+        } else {
+          throw error
+        }
+      } finally {
+        db.close()
+      }
+    }),
+
+    defineRoute('DELETE', /^\/api\/my-space\/artifacts\/([^/]+)$/, ({ request, response, match, context }) => {
       // M0-4 (docs/cuts/m0-4-user-scope/plan.md verification 2): "B uses A's
       // artifactId" must 404 here, matching the download route's 404 for the same
       // case — deleteMySpaceArtifact throws the same '文件不存在' message whether
       // the id is genuinely unknown or just not owned by this userId.
+      if (!allowMySpaceWrite(request, response, context)) return
       const userId = context.resolveDataUserId(context)
       const db = context.openUserDatabase({ readOnly: false })
       try {
@@ -238,7 +286,7 @@ export function createMySpaceRoutes() {
         if (message === '文件不存在') {
           context.sendJson(response, 404, { error: message })
         } else {
-          context.sendJson(response, 400, { error: message })
+          throw error
         }
       } finally {
         db.close()

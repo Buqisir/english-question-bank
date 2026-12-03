@@ -1,3 +1,13 @@
+import { apiErrorFromResponse, apiFetch } from './httpClient.ts'
+
+export const NOTEBOOK_CHANGE_CHANNEL = 'eqb-vocabulary-notebook'
+
+export function notifyNotebookChanged(sender?: BroadcastChannel | null) {
+  const channel = sender ?? new BroadcastChannel(NOTEBOOK_CHANGE_CHANNEL)
+  channel.postMessage({ type: 'changed' })
+  if (!sender) channel.close()
+}
+
 export type NotebookPaper = {
   paperId: string
   paperTitle: string
@@ -97,12 +107,20 @@ export function enrichNotebookContext(contextId: string) {
     .then((response) => readJson<{ saved?: boolean; discarded?: boolean }>(response))
 }
 
+async function deleteNotebookItem<T>(url: string): Promise<T> {
+  const response = await apiFetch(url, { method: 'DELETE' })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return (await response.json()) as T
+}
+
 export function deleteNotebookContext(contextId: string) {
-  return fetch(`/api/vocabulary-notebook/contexts/${encodeURIComponent(contextId)}`, { method: 'DELETE' })
-    .then((response) => readJson<{ deleted: boolean }>(response))
+  return deleteNotebookItem<{ deleted: true; entryId: string; entryRemoved: boolean }>(
+    `/api/vocabulary-notebook/contexts/${encodeURIComponent(contextId)}`,
+  )
 }
 
 export function deleteNotebookEntry(entryId: string) {
-  return fetch(`/api/vocabulary-notebook/entries/${encodeURIComponent(entryId)}`, { method: 'DELETE' })
-    .then((response) => readJson<{ deleted: boolean; contexts: number }>(response))
+  return deleteNotebookItem<{ deleted: true; contexts: number }>(
+    `/api/vocabulary-notebook/entries/${encodeURIComponent(entryId)}`,
+  )
 }

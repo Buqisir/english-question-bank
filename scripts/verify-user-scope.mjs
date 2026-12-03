@@ -22,18 +22,14 @@
 //      (draft_papers already has user_id, my_space_folders does not,
 //      user_version still 2) -> ensure -> converges to v3 with folder data intact
 //      (PA MF-2 crash-reentry path).
+import { createHash } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
-import {
-  publishCanonicalPaperPublication,
-} from '../server/paper-canonical/publication.mjs'
-import {
-  makeClozeGrammarCanonicalReferenceFixture,
-} from '../test-fixtures/paper-canonical/clozeGrammarReferenceFixture.mjs'
+import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -88,8 +84,9 @@ async function waitForHttp(url, timeoutMs = 20_000) {
 }
 
 function makeReq(apiPort) {
-  return async function req(urlPath, { method = 'GET', body, cookie } = {}) {
+  return async function req(urlPath, { method = 'GET', body, cookie, origin } = {}) {
     const headers = {}
+    if (origin) headers.origin = origin
     if (body !== undefined) headers['content-type'] = 'application/json'
     if (cookie) headers.cookie = cookie
     const response = await fetch(`http://127.0.0.1:${apiPort}${urlPath}`, {
@@ -168,101 +165,6 @@ function seedBankDatabaseWithPrintableGroup(dbPath, groupId) {
     }
   }
   db.close()
-}
-
-function seedBankDatabaseWithConfirmedCanonicalGroups(dbPath, paperAssetsDir) {
-  const fixture = makeClozeGrammarCanonicalReferenceFixture()
-  const asset = JSON.parse(new TextDecoder().decode(fixture.sourceAsset))
-  const groupIds = [
-    'group-2026-i-cloze',
-    'group-2026-i-grammar-fill',
-  ]
-  const db = new DatabaseSync(dbPath)
-  db.exec(readFileSync(path.join(rootDir, 'data/sql/schema.sql'), 'utf8'))
-  db.exec(`
-    INSERT INTO sources (id, source_type, year, region, paper_name, section, note)
-    VALUES ('src-user-scope-canonical', 'self_made', 2026, 'M0-4', 'Canonical User Scope Verify', '完形填空', 'verified Canonical fixture');
-  `)
-  const insertPassage = db.prepare(`
-    INSERT INTO passages (id, source_id, title, material_text, summary, theme, discourse_type, difficulty)
-    VALUES (?, 'src-user-scope-canonical', ?, ?, ?, '人与自我', ?, 'medium')
-  `)
-  const insertGroup = db.prepare(`
-    INSERT INTO question_groups (id, passage_id, group_type, title, instruction, display_order, default_score, difficulty, note)
-    VALUES (?, ?, ?, ?, 'Canonical fixture', ?, 1, 'medium', 'verified Canonical fixture')
-  `)
-  const insertQuestion = db.prepare(`
-    INSERT INTO questions (id, group_id, question_no, question_type, stem, answer, explanation, difficulty, score, display_order, note)
-    VALUES (?, ?, ?, 'Canonical fixture', ?, 'A', 'verified Canonical fixture', 'medium', 1, ?, '')
-  `)
-  const insertOption = db.prepare(`
-    INSERT INTO options (id, question_id, label, content, display_order)
-    VALUES (?, ?, ?, ?, ?)
-  `)
-  for (const [groupIndex, groupId] of groupIds.entries()) {
-    const group = asset.content.groups[groupId]
-    if (!group) throw new Error(`Canonical fixture group is missing: ${groupId}`)
-    const passageId = `passage-user-scope-canonical-${groupIndex + 1}`
-    const paragraphs = group.passage?.paragraphs ?? []
-    insertPassage.run(
-      passageId,
-      group.title,
-      paragraphs.map((paragraph) => paragraph.text).join('\n'),
-      group.title,
-      group.groupType,
-    )
-    insertGroup.run(
-      groupId,
-      passageId,
-      group.groupType === 'grammarFill' ? 'grammar_cloze' : group.groupType,
-      group.title,
-      groupIndex + 1,
-    )
-    for (const [questionIndex, questionId] of group.questionIds.entries()) {
-      const question = asset.content.questions[questionId]
-      if (!question) throw new Error(`Canonical fixture question is missing: ${questionId}`)
-      insertQuestion.run(
-        questionId,
-        groupId,
-        String(question.questionNo),
-        String(question.stem ?? question.questionNo),
-        questionIndex + 1,
-      )
-      for (const [optionIndex, option] of (question.options ?? []).entries()) {
-        insertOption.run(
-          `${questionId}-${option.label}`,
-          questionId,
-          option.label,
-          option.text,
-          optionIndex + 1,
-        )
-      }
-    }
-  }
-  const published = publishCanonicalPaperPublication({
-    rootDir: paperAssetsDir,
-    db,
-    request: fixture.request,
-    sourceAssetVersion: 1,
-    sourceAsset: fixture.sourceAsset,
-  })
-  if (published.status !== 'published') {
-    throw new Error(`Canonical fixture publication failed: ${JSON.stringify(published)}`)
-  }
-  writeFileSync(
-    path.join(
-      paperAssetsDir,
-      asset.paper.paperId,
-      'versions',
-      published.versionName,
-      'paper-asset.json',
-    ),
-    fixture.sourceAsset,
-  )
-  db.close()
-  return { groupIds, sourcePublication: {
-    paperId: asset.paper.paperId, versionName: published.versionName, publicationDigest: published.publicationDigest,
-  } }
 }
 
 function makeTempFixture(prefix) {
@@ -527,6 +429,70 @@ async function verifyTwoUserIsolation() {
       misfileDb.close()
     }
     assert('2. B files an artifact into A\'s folderId -> saveMySpaceArtifact rejects (PA MF-3 folderId ownership check)', misfileRejected)
+
+    const patchPath = `/api/my-space/artifacts/${artifactIdA}`
+    const memberFolderId = folderB.json.folder.id
+    const ownerFolderId = folderA.json.folder.id
+    const sameOrigin = `http://127.0.0.1:${apiPort}`
+    const artifactPatch = (cookie, body, origin) => req(patchPath, { method: 'PATCH', cookie, body, origin })
+    assert('2. member cannot rename another account’s artifact',
+      (await artifactPatch(cookieB, { fileName: '不可改名' })).status === 404)
+    assert('2. owner cannot move an artifact to a member’s folder',
+      (await artifactPatch(cookieA, { folderId: memberFolderId })).status === 404)
+    assert('2. artifact PATCH rejects unauthorized fields',
+      (await artifactPatch(cookieA, { fileName: '不应改名', userId: userIdB })).status === 400)
+    const crossSite = 'https://unrelated.test'
+    assert('2. cross-site artifact PATCH is forbidden',
+      (await artifactPatch(cookieA, { fileName: '不应改名' }, crossSite)).status === 403)
+    assert('2. cross-site artifact DELETE is forbidden',
+      (await req(patchPath, { method: 'DELETE', cookie: cookieA, origin: crossSite })).status === 403)
+    assert('2. cross-site folder DELETE is forbidden',
+      (await req(`/api/my-space/folders/${ownerFolderId}`, { method: 'DELETE', cookie: cookieA, origin: crossSite })).status === 403)
+    const renamedA = await artifactPatch(cookieA, { fileName: '改名后', folderId: null }, sameOrigin)
+    assert('2. same-origin PATCH updates both file name and folder',
+      renamedA.status === 200 && renamedA.json?.artifact?.title === '改名后' && renamedA.json?.artifact?.folderId === null)
+    const renamedDownload = await fetch(`${sameOrigin}${downloadUrlA}`, { headers: { cookie: cookieA } })
+    assert('2. download headers reflect the new name', renamedDownload.headers.get('x-file-name') === encodeURIComponent('改名后.pdf')
+      && renamedDownload.headers.get('content-disposition')?.includes(`filename*=UTF-8''${encodeURIComponent('改名后.pdf')}`))
+    const sha = async (response) => createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex')
+    assert('2. download SHA survives metadata updates', await sha(downloadByAResponse) === await sha(renamedDownload))
+
+    const memberDb = new DatabaseSync(fixture.userDataDbPath)
+    let memberArtifact
+    let hiddenArtifact
+    try {
+      const memberSave = {
+        filesRoot: fixture.userSpaceRoot, draftPaper: { id: draftIdB, title: 'B draft' },
+        pdfBody: Buffer.from('%PDF-1.4\n%%EOF'), folderId: memberFolderId,
+      }
+      memberArtifact = mySpaceModule.saveMySpaceArtifact(memberDb, userIdB, { ...memberSave, sourcePublications: [sourcePublication] })
+      hiddenArtifact = mySpaceModule.saveMySpaceArtifact(memberDb, userIdB, {
+        ...memberSave, sourcePublications: [{ ...sourcePublication, publicationDigest: `sha256:${'0'.repeat(64)}` }],
+      })
+    } finally {
+      memberDb.close()
+    }
+    const memberPath = `/api/my-space/artifacts/${memberArtifact.id}`
+    const memberFolderPath = `/api/my-space/folders/${memberFolderId}`
+    assert('2. owner cannot edit member artifact',
+      (await req(memberPath, { method: 'PATCH', cookie: cookieA, body: { fileName: '不可改名' } })).status === 404)
+    assert('2. owner cannot delete member folder',
+      (await req(memberFolderPath, { method: 'DELETE', cookie: cookieA })).status === 404)
+    assert('2. member cannot edit own unreadable-source artifact',
+      (await req(`/api/my-space/artifacts/${hiddenArtifact.id}`, { method: 'PATCH', cookie: cookieB, body: { fileName: '不可改名' } })).status === 404)
+    const memberRename = await req(memberPath, { method: 'PATCH', cookie: cookieB, body: { fileName: '成员试卷' }, origin: sameOrigin })
+    assert('2. member renames own artifact', memberRename.status === 200 && memberRename.json?.artifact?.fileName === '成员试卷.pdf')
+    const memberSnapshot = await req('/api/my-space', { cookie: cookieB })
+    assert('2. member sees only visible accounts and publications', memberSnapshot.json?.artifacts?.length === 1
+      && memberSnapshot.json?.folders?.find((folder) => folder.id === memberFolderId)?.artifactCount === 1)
+    const memberDelete = await req(memberFolderPath, { method: 'DELETE', cookie: cookieB, origin: sameOrigin })
+    assert('2. member removes own non-empty folder with no hidden count', memberDelete.status === 200 && JSON.stringify(memberDelete.json) === '{"ok":true}')
+    const memberAfter = await req('/api/my-space', { cookie: cookieB })
+    assert('2. member rename and folder removal survive reread', memberAfter.json?.artifacts?.some((item) =>
+      item.id === memberArtifact.id && item.fileName === '成员试卷.pdf' && item.folderId === null))
+    assert('2. member folder removal leaves owner’s folder intact',
+      (await req('/api/my-space', { cookie: cookieA })).json?.folders?.some((folder) => folder.id === ownerFolderId))
+
   } finally {
     await stopServerAndCleanup(fixture)
   }

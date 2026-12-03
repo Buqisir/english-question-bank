@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeft, VocabularyNotebook, VocabularyReview, LogOut, Pencil, Settings } from '../icons'
+import { Archive, ArrowLeft, Headphones, VocabularyNotebook, VocabularyReview, LogOut, Pencil, Settings } from '../icons'
 import { Button } from '../shared-ui/Button.tsx'
 import { FluidHoverList } from './FluidHoverList.tsx'
 
@@ -54,9 +54,10 @@ export type AppTopbarNav = {
   onOpenVocabularyReview?: () => void
   onOpenVocabularyNotebook?: () => void
   onOpenMySpace?: () => void
+  onOpenListeningNotebooks?: () => void
   /* 当前在哪一页：这一项照样留在顶栏（不在自己页上消失），图标用实心、aria-current="page"（DESIGN §5 Navigation「激活项 variant="fill"」）。
      没传它的处理函数时点了不动；传了就照常走（比如从一张生词纸回到生词本列表）。 */
-  currentNav?: 'vocabulary-notebook' | 'vocabulary-review' | 'my-space'
+  currentNav?: 'vocabulary-notebook' | 'vocabulary-review' | 'my-space' | 'listening-notebooks'
   showAdmin?: boolean
   adminActive?: boolean
   onToggleAdmin?: () => void
@@ -234,6 +235,16 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
             aria-current={props.currentNav === 'my-space' ? 'page' : undefined}
           >
             个人空间
+          </Button>
+        )}
+        {(props.onOpenListeningNotebooks || props.currentNav === 'listening-notebooks') && (
+          <Button
+            size={navSize}
+            icon={<Headphones size={16} variant={props.currentNav === 'listening-notebooks' ? 'fill' : 'line'} />}
+            onClick={props.onOpenListeningNotebooks}
+            aria-current={props.currentNav === 'listening-notebooks' ? 'page' : undefined}
+          >
+            听力题本
           </Button>
         )}
         {props.showAdmin && props.onToggleAdmin && (

@@ -1,6 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { ChevronRight, Paper } from '../../icons'
+import { ChevronRight, Paper, Trash } from '../../icons'
+import { Button } from '../../shared-ui/Button.tsx'
+import { Dialog } from '../../shared-ui/Dialog.tsx'
+import { planFocusAfterRemoval, programmaticFocusTarget } from '../../shared-ui/focusAfterRemoval.ts'
+import { ApiError } from '../../services/httpClient.ts'
+import { describeError } from '../shared/errorCopy.ts'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
@@ -9,8 +14,12 @@ import { PaperFontGate } from '../../shared-ui/papersurface/PaperFontGate.tsx'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader.ts'
 import { fetchQuestionGroups } from '../../services/questionGroups.ts'
 import {
+  deleteNotebookContext,
+  deleteNotebookEntry,
   fetchNotebookPaper,
   fetchNotebookPapers,
+  NOTEBOOK_CHANGE_CHANNEL,
+  notifyNotebookChanged,
   type NotebookContext,
   type NotebookEntry,
   type NotebookPaper,
@@ -77,41 +86,143 @@ async function loadPaperTitles(paperId: string): Promise<PaperTitles | null> {
   return { title: named?.paperName.trim() || asset.paper?.title || '', groups }
 }
 
+type NotebookRemoval = { entry: NotebookEntry; context?: NotebookContext }
+
 function NotebookSheet({
   detail,
   titles,
+  onUpdate,
+  onRemovalFailure,
+  notifyChanged,
 }: {
   detail: NotebookPaperDetail
   titles: PaperTitles | null
+  onUpdate: (next: NotebookPaperDetail) => void
+  onRemovalFailure: (message: string) => void
+  notifyChanged: () => void
 }) {
+  const [removal, setRemoval] = useState<NotebookRemoval | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [verifying, setVerifying] = useState(false)
+  const [removalError, setRemovalError] = useState('')
+  const submitting = useRef(false)
+  const acknowledged = useRef<{ entryId: string; entryRemoved: boolean } | null>(null)
+  const sheet = useRef<HTMLElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const returnFocus = useRef<(() => HTMLElement | null) | null>(null)
+  const removalPlans = useRef<{ entry: () => HTMLElement | null; context?: () => HTMLElement | null } | null>(null)
+
+  function requestRemoval(entry: NotebookEntry, trigger: HTMLElement, context?: NotebookContext) {
+    const word = trigger.closest<HTMLElement>('.notebook-word')
+    removalPlans.current = {
+      entry: planFocusAfterRemoval(trigger, {
+        item: '.notebook-word', key: 'data-entry-id', control: '.notebook-delete-word',
+        fallback: () => programmaticFocusTarget(heading.current), scope: sheet.current ?? undefined,
+      }),
+      context: context && word ? planFocusAfterRemoval(trigger, {
+        item: '.notebook-example', key: 'data-context-id', control: '.notebook-delete-context',
+        fallback: () => word.querySelector<HTMLElement>('.notebook-delete-word'),
+        scope: word,
+      }) : undefined,
+    }
+    acknowledged.current = null
+    returnFocus.current = () => trigger.isConnected ? trigger
+      : word?.querySelector<HTMLElement>('.notebook-delete-word') || removalPlans.current?.entry() || null
+    setRemovalError('')
+    setVerifying(false)
+    setRemoval({ entry, context })
+  }
+
+  async function confirmRemoval() {
+    if (!removal || submitting.current) return
+    submitting.current = true
+    setBusy(true)
+    setRemovalError('')
+    const { context, entry } = removal
+    try {
+      if (!verifying) {
+        try {
+          if (context) {
+            acknowledged.current = await deleteNotebookContext(context.id)
+          } else {
+            await deleteNotebookEntry(entry.id)
+            acknowledged.current = { entryId: entry.id, entryRemoved: true }
+          }
+          notifyChanged()
+        } catch (error) {
+          if (error instanceof ApiError && error.status > 0 && error.status < 500 && error.status !== 404 && error.status !== 408) {
+            onRemovalFailure(describeError(context ? '删除例句' : '删除词条', error))
+            setRemoval(null)
+            return
+          }
+        }
+      }
+
+      try {
+        const next = await fetchNotebookPaper(detail.paperId)
+        const entryId = acknowledged.current?.entryId ?? entry.id
+        const remaining = next.revisions.flatMap((revision) => revision.groups)
+          .flatMap((group) => group.entries).find((item) => item.id === entryId)
+        if (!remaining || (context && !remaining.contexts.some((item) => item.id === context.id))) {
+          const entryRemoved = acknowledged.current?.entryRemoved || !remaining
+          returnFocus.current = (entryRemoved ? removalPlans.current?.entry : removalPlans.current?.context)
+            ?? (() => programmaticFocusTarget(heading.current))
+          onUpdate(next)
+          if (!acknowledged.current) notifyChanged()
+          setRemoval(null)
+          return
+        }
+      } catch {
+        // Keep the dialog in read-only verification after a lost response.
+      }
+      setVerifying(true)
+      setRemovalError(acknowledged.current ? '已删除，暂时无法刷新列表。' : '暂时无法确认删除结果，请核实结果。')
+    } finally {
+      submitting.current = false
+      setBusy(false)
+    }
+  }
+
   const title = titles?.title || (detail.paperTitle === '未命名试卷' ? detail.paperId : detail.paperTitle)
   return (
-    <article className="notebook-sheet" aria-label={title}>
-      <h1 className="canonical-paper-cover-title">{title}</h1>
+    <article ref={sheet} className="notebook-sheet" aria-label={title}>
+      <h1 ref={heading} className="canonical-paper-cover-title">{title}</h1>
       {detail.revisions.map((revision) => (
         <section key={revision.sourceRevision}>
           {revision.groups.map((group) => (
             <div key={group.groupId}>
               <h2 className="notebook-passage">{titles?.groups[group.groupId] || group.groupLabel}</h2>
               {group.entries.map((entry) => (
-                <section key={entry.id} className="notebook-word">
-                  <p className="notebook-head">
-                    <strong>{entry.headword}</strong>
-                    <span>{pronounce(entry)}</span>
-                  </p>
+                <section key={entry.id} className="notebook-word" data-entry-id={entry.id}>
+                  <div className="notebook-edit-row">
+                    <p className="notebook-head">
+                      <strong>{entry.headword}</strong>
+                      <span>{pronounce(entry)}</span>
+                    </p>
+                    <Button tone="subtle" className="notebook-delete-word notebook-delete-control"
+                      icon={<Trash size={16} />} label={`删除词条 ${entry.headword}`}
+                      onClick={(event) => requestRemoval(entry, event.currentTarget)} />
+                  </div>
                   <p>{entry.meanings.length ? entry.meanings.join('；') : '待补全'}</p>
-                  {entry.contexts.map((context) => (
-                    <div key={context.id} className="notebook-example">
-                      <p>
-                        <MarkedSentence
-                          text={context.source.sentenceText}
-                          start={context.source.selectionInSentence.start}
-                          end={context.source.selectionInSentence.end}
-                        />
-                      </p>
-                      {context.translationZh ? (
-                        <p><MarkedTranslation text={context.translationZh} ranges={context.targetRanges} /></p>
-                      ) : null}
+                  {entry.contexts.map((context, index) => (
+                    <div key={context.id} className="notebook-example notebook-edit-row" data-context-id={context.id}>
+                      <div>
+                        <p>
+                          <MarkedSentence
+                            text={context.source.sentenceText}
+                            start={context.source.selectionInSentence.start}
+                            end={context.source.selectionInSentence.end}
+                          />
+                        </p>
+                        {context.translationZh ? (
+                          <p><MarkedTranslation text={context.translationZh} ranges={context.targetRanges} /></p>
+                        ) : null}
+                      </div>
+                      {entry.contexts.length > 1 && (
+                        <Button tone="subtle" className="notebook-delete-context notebook-delete-control"
+                          icon={<Trash size={16} />} label={`删除 ${entry.headword} 的第 ${index + 1} 条例句`}
+                          onClick={(event) => requestRemoval(entry, event.currentTarget, context)} />
+                      )}
                     </div>
                   ))}
                 </section>
@@ -121,6 +232,20 @@ function NotebookSheet({
         </section>
       ))}
       {detail.entryCount === 0 ? <p>这一卷还没有生词。</p> : null}
+      <Dialog tone="alert" open={removal !== null} busy={busy}
+        onClose={() => setRemoval(null)}
+        title={removal?.context ? `删除「${removal.entry.headword}」的例句？` : `删除词条「${removal?.entry.headword || ''}」？`}
+        description={removal?.context
+          ? '此操作不可恢复。如果这是最后一条例句，词条也会一并删除。'
+          : `词条及其 ${removal?.entry.contexts.length ?? 0} 条例句将一并删除。此操作不可恢复。`}
+        returnFocus={() => returnFocus.current?.()}
+        cancel={{ label: '取消' }}
+        confirm={{ label: verifying ? '核实结果' : removal?.context ? '删除例句' : '删除词条', busy,
+          onClick: () => void confirmRemoval() }}
+      >
+        {removal?.context && <p className="notebook-removal-sentence">{removal.context.source.sentenceText}</p>}
+        {removalError && <Notice kind="error">{removalError}</Notice>}
+      </Dialog>
     </article>
   )
 }
@@ -180,19 +305,26 @@ export function VocabularyNotebookPage({
   const [resolvedTitles, setResolvedTitles] = useState<{ paperId: string; titles: PaperTitles | null } | null>(null)
   const titles = resolvedTitles?.paperId === paperId ? resolvedTitles.titles : null
   const [error, setError] = useState('')
+  const readToken = useRef(0)
+  const channelRef = useRef<BroadcastChannel | null>(null)
+  const activePaper = useRef(paperId)
+  useLayoutEffect(() => { activePaper.current = paperId }, [paperId])
+
 
   useEffect(() => {
     let cancelled = false
     const reload = () => {
+      const token = ++readToken.current
+      const current = () => !cancelled && readToken.current === token
       const request = paperId
         ? fetchNotebookPaper(paperId).then((nextDetail) => {
-          if (!cancelled) setDetail(nextDetail)
+          if (current()) { setDetail(nextDetail); setError('') }
         })
         : fetchNotebookPapers().then((result) => {
-          if (!cancelled) setPapers(result.papers)
+          if (current()) { setPapers(result.papers); setError('') }
         })
       request.catch((reason) => {
-        if (!cancelled) setError(reason instanceof Error ? reason.message : '生词本没有打开')
+        if (current()) setError(reason instanceof Error ? reason.message : '生词本没有打开')
       })
     }
     reload()
@@ -203,10 +335,12 @@ export function VocabularyNotebookPage({
     }
     // 纸面字体和这张纸一起读（灰块挪出 PaperFontGate 以后，免得等纸到了才开始读字体）。读不到由 PaperFontGate 照旧报。
     if (paperId) void ensurePaperFonts('').catch(() => undefined)
-    const channel = new BroadcastChannel('eqb-vocabulary-notebook')
+    const channel = new BroadcastChannel(NOTEBOOK_CHANGE_CHANNEL)
+    channelRef.current = channel
     channel.addEventListener('message', reload)
     return () => {
       cancelled = true
+      channelRef.current = null
       channel.removeEventListener('message', reload)
       channel.close()
     }
@@ -242,7 +376,15 @@ export function VocabularyNotebookPage({
           <SkeletonGate pending={detail?.paperId !== paperId && !error} label="正在打开这张纸" skeleton={<NotebookSheetSkeleton />}>
             {detail?.paperId === paperId ? (
               <PaperFontGate>
-                <NotebookSheet detail={detail} titles={titles} />
+                <NotebookSheet key={paperId} detail={detail} titles={titles}
+                  notifyChanged={() => notifyNotebookChanged(channelRef.current)} onRemovalFailure={(message) => {
+                  if (activePaper.current === paperId) setError(message)
+                }} onUpdate={(next) => {
+                  if (activePaper.current !== paperId) return
+                  readToken.current += 1
+                  setDetail(next)
+                  setError('')
+                }} />
               </PaperFontGate>
             ) : null}
           </SkeletonGate>
