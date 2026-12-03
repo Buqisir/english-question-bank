@@ -511,7 +511,9 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
   assert('Row menu is a role=menu with menuitem children', /role=['"]menu['"]/.test(rowMenuSource) && /role[=:]\s*['"]menuitem['"]/.test(rowMenuSource), '')
   assert('Row menu trigger has aria-haspopup=menu and aria-expanded', /['"]?aria-haspopup['"]?[=:]\s*['"]menu['"]/.test(rowMenuSource) && /['"]?aria-expanded['"]?(=\{|:\s*)open\b/.test(rowMenuSource), '')
   assert('Row menu moves focus with ArrowDown/ArrowUp', /ArrowDown/.test(rowMenuSource) && /ArrowUp/.test(rowMenuSource), '')
-  assert('Row menu closes on Esc, outside click, and scroll', /Escape/.test(rowMenuSource) && /pointerdown/.test(rowMenuSource) && /scroll/.test(rowMenuSource), '')
+  // 2026-12-03：外面滚动不再关菜单（触控板惯性滚动会把刚开的菜单关掉），改成面板跟着触发键走、触发键滚出去才关；
+  // 滚动行为由 verify-shared-menu-scroll.mjs 在真浏览器里查，这里只查源码还在听 scroll。
+  assert('Row menu closes on Esc and outside click, and tracks scroll', /Escape/.test(rowMenuSource) && /pointerdown/.test(rowMenuSource) && /scroll/.test(rowMenuSource), '')
   assert('hover-reveal .concierge-group-row-actions CSS is gone', !/\.concierge-group-row-actions/.test(readFileSync(path.join(srcRoot, 'App.css'), 'utf8')), '')
 
   // 9.9 Aggregator contract.

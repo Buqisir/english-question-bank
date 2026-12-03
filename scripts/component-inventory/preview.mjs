@@ -277,7 +277,9 @@ try {
 
   await trigger.click(); await page.waitForSelector('.eqb-menu')
   await page.evaluate(() => document.dispatchEvent(new Event('scroll'))); await page.waitForTimeout(50)
-  ok('外面滚动关菜单', (await page.locator('.eqb-menu').count()) === 0)
+  // 2026-12-03 起外面滚动不关菜单（面板跟着触发键走，触发键滚出去才关），见 scripts/verify-shared-menu-scroll.mjs。
+  ok('外面滚动不关菜单', (await page.locator('.eqb-menu').count()) === 1)
+  await page.keyboard.press('Escape'); await page.waitForTimeout(50)
 
   await trigger.click(); await page.waitForSelector('.eqb-menu')
   await page.locator('[data-menu="text"] .eqb-button').click(); await page.waitForTimeout(50)
