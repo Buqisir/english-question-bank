@@ -249,6 +249,22 @@ const disputed = incomplete([knownHop(1), knownHop(2), unknownHop, { ...knownHop
 assert.equal(disputed.confirmedBusinessRequestsLowerBound, 1)
 assert.equal(businessMisses(disputed).length, 0)
 
+const sameUrl = '/api/paper-browse/open?probe=receipt-conflict'
+const collisionReceipts = [1, 2, 3].map(id => ({
+  id: String(id), url: id === 3 ? business : sameUrl,
+  method: 'GET', started: 12 + id,
+}))
+const cancellation = { ...knownHop(2), id: 'cancelled', url: origin + sameUrl,
+  wall: 11, accessId: undefined, failed: { wall: 17 } }
+assert.throws(() => splitBusiness(collisionReceipts, [knownHop(1), cancellation, knownHop(3)],
+  { token, eventStart: 0, accessStart: 0 }, origin), error => {
+  assert.equal(error.accounting.listBusinessRequests, null)
+  assert.equal(error.accounting.confirmedBusinessRequestsLowerBound, 1)
+  assert.deepEqual(businessMisses(error.accounting), [])
+  assert.match(error.message, /loadingFailed \(2 candidate receipts\)/)
+  return true
+})
+
 const listeners = new Map()
 const nativeCalls = []
 const returned = {}
@@ -322,16 +338,16 @@ assert.equal(nativeCalls.length, callsBeforeNew)
 assert.equal(conversions, 5)
 assert.equal(methodReads, 5)
 
-function bindinglessCDP(changeDocument = false) {
+function bindinglessCDP(changeAfter = Infinity) {
   let reads = 0
   return Object.assign(new EventEmitter(), {
     send: async method => method === 'Page.getFrameTree'
-      ? { frameTree: { frame: { id: 'frame', loaderId: changeDocument && ++reads > 1 ? 'new-loader' : 'loader' } } }
+      ? { frameTree: { frame: { id: 'frame', loaderId: ++reads > changeAfter ? 'new-loader' : 'loader' } } }
       : {},
   })
 }
 const bindingless = await installPaperOrderObserver(bindinglessCDP())
-const vanished = await installPaperOrderObserver(bindinglessCDP(true))
+const vanished = await installPaperOrderObserver(bindinglessCDP(1))
 const actions = []
 const target = { paperId: 'fixture' }
 const fakePage = {
@@ -341,7 +357,7 @@ const fakePage = {
       waitFor: async () => {},
       scrollIntoViewIfNeeded: async () => { actions.push('scroll') },
       evaluate: async (callback, expected) => runInNewContext(`(${callback})(button, expected)`, {
-        window: { __bench: {} }, performance,
+        window: { __bench: {}, __eqbPaperOpenOrder: { snapshot: () => ({ token: 'doc' }) } }, performance,
         button: { click() { actions.push('click') } }, expected,
       }),
     }) }
@@ -349,7 +365,7 @@ const fakePage = {
   async waitForFunction() { assert.equal(actions.at(-1), 'click') },
   async waitForTimeout() {},
   async evaluate(_callback, args) {
-    if (args) return 'doc'
+    if (typeof args === 'object') return 'doc'
     return { bench: { visible: 441, started: 10, expected: target, visibleGroups: [], longtasks: [] },
       timeOrigin: 0, marks: [], nav: { responseEnd: 1, transferSize: 1, protocol: 'h2' },
       resources: [{ name: origin + '/assets/paper-fonts/han-400-test.woff2', startTime: 11, transferSize: 760 }],
@@ -372,6 +388,40 @@ assert.equal(measurements[0].fontTransferBytes, 760)
 assert.equal(measurements[0].listBusinessRequests, null)
 assert.match(errors[1].error, /Target document changed/)
 assert.match(errors[2].error, /button disappeared/)
+
+for (const changeAfter of [2, 5]) {
+  const changed = await installPaperOrderObserver(bindinglessCDP(changeAfter))
+  const replacementRows = []
+  const replacementFailures = []
+  const replacementLedger = createPaperScenarioLedger([{ kind: 'list-click' }, { kind: 'warm-reload' }],
+    replacementRows, replacementFailures)
+  await replacementLedger.run('list-click', () => openFromList(fakePage, { base: origin, access: [] }, target, [], changed))
+  await replacementLedger.run('warm-reload', async () => ({ visible: 212 }))
+  assert.deepEqual(replacementLedger.close().map(row => row.status), ['failed', 'measured'])
+  assert.match(replacementFailures[0].error, /Target document changed/)
+  assert.equal(replacementRows.some(row => row.visible === 431 || row.fontTransferBytes === 760), false)
+}
+
+const termReceipt = { id: '91', status: 304, url: '/assets/paper-fonts/termes-regular.32f7f7b9ff3749d7.woff2' }
+for (const { unknown, receipts, metric } of [
+  { unknown: true, receipts: [], metric: null },
+  { unknown: true, receipts: [termReceipt], metric: 'cross-paper font requests on server (confirmed lower bound)' },
+  { unknown: false, receipts: [termReceipt], metric: 'cross-paper font requests on server' },
+]) {
+  const rows = []
+  const failures = []
+  const ledger = createPaperScenarioLedger([{ kind: 'cross-paper' }, { kind: 'warm-reload' }], rows, failures)
+  await ledger.run('cross-paper', async () => ({
+    profile: 'fast', protocol: 'h2', listBusinessRequests: 1, fontAccess: receipts, fontTransferBytes: 0,
+    crossFontRequests: unknown ? null : receipts.length, crossFontViolations: receipts,
+    crossFontUnresolved: unknown ? ['unclassified font receipt'] : undefined,
+  }))
+  await ledger.run('warm-reload', async () => ({ visible: 812 }))
+  assert.deepEqual(ledger.close().map(row => row.status), [unknown ? 'unresolved' : 'measured', 'measured'])
+  assert.equal(rows[0].listBusinessRequests, 1)
+  assert.equal(failures.length, Number(unknown))
+  assert.deepEqual(evaluateTargets(rows).map(item => [item.metric, item.value, item.limit]), metric ? [[metric, 1, 0]] : [])
+}
 
 const ledgerRows = []
 const ledgerFailures = []

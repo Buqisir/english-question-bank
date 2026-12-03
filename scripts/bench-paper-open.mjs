@@ -135,7 +135,7 @@ function startFront(dist) {
       started: performance.timeOrigin + performance.now(),
     }
     access.push(entry)
-    if (isBusinessAccess(entry)) res.setHeader(ACCESS_HEADER, entry.id)
+    if (isBusinessAccess(entry) || isFontResource(url.href)) res.setHeader(ACCESS_HEADER, entry.id)
     res.once('finish', () => {
       entry.status = res.statusCode
       entry.bodyBytes = Number(res.getHeader('content-length') ?? 0)
@@ -429,8 +429,9 @@ async function verifyWindowEdges(page, front, events, order) {
         window.aborts.forEach(controller => controller.abort())
         const names = await Promise.all(window.abortedFetches)
         if (!names.every(name => name === 'AbortError')) throw new Error('Expected Chromium AbortError')
-        window.__eqbPaperOpenOrder.markVisible()
       })
+      if (probe === 'abort-ambiguous') await page.evaluate(() => window.fetchBusiness('verified-independent'))
+      await page.evaluate(() => window.__eqbPaperOpenOrder.markVisible())
       if (count === 1) {
         const split = await settleListAccess(front, events, attempt, page)
         if (split.clickRequests !== 1 || split.clickAccess[0]?.matchedBy !== 'unique-failure') {
@@ -440,6 +441,24 @@ async function verifyWindowEdges(page, front, events, order) {
       } else {
         const error = await expectUnresolved(() => settleListAccess(front, events, attempt, page), /unresolved loadingFailed \(2 candidate receipts\)/)
         log('ambiguous loadingFailed receipts rejected', error.message)
+        if (probe === 'abort-ambiguous') {
+          const ordered = await order.collect(page, events, attempt.token)
+          const actual = front.access.slice(attempt.accessStart).filter(row => row.url.endsWith(probe))
+          const [first, second] = ordered.filter(row => row.failed && row.url.endsWith(probe))
+          if (!first || !second || actual.length !== 2) throw new Error('Missing actual canceled calls and server receipts')
+          // Use the actual receipts and one actual failed hop. Inject only the
+          // mismatched wire association from the originally reviewed example.
+          const evidence = ordered.filter(row => row !== second)
+          evidence.push({ ...second, url: front.base + '/api/paper-browse/open?probe=controlled-mismatch', accessId: actual[0].id })
+          const failure = await expectUnresolved(() => splitListBusinessAccess(front.access, evidence, attempt, front.base),
+            /loadingFailed \(2 candidate receipts\)/)
+          const row = failure.accounting
+          if (row.listBusinessRequests !== null || row.confirmedBusinessRequestsLowerBound !== 1
+              || evaluateTargets([{ ...row, kind: 'list-click', profile: 'fast', protocol: 'h2' }]).length) {
+            throw new Error('A disputed receipt inflated the lower bound', { cause: failure })
+          }
+          log('real canceled receipts with controlled wire mismatch', JSON.stringify(row))
+        }
       }
     } finally {
       pendingPrior.forEach(release => release())
@@ -665,7 +684,183 @@ async function verifyBindinglessPaperOpen(browser, front, contextOptions, storag
   } finally { await context.close() }
 }
 
-async function verifyAccounting(browser, front, contextOptions, storageState, target) {
+async function verifyReplacedPaperDocument(browser, front, contextOptions, storageState, target) {
+  for (const boundary of ['scroll', 'signed']) {
+    const context = await browser.newContext({ ...contextOptions, storageState })
+    try {
+      await addPaperProbe(context, target)
+      const page = await context.newPage()
+      const { cdp, events, order } = await observeNetwork(context, page, PROFILES.fast, undefined, true)
+      await page.goto(front.base + '/?view=browse', { waitUntil: 'commit' })
+      const replacement = async () => {
+        const loader = async () => (await cdp.send('Page.getFrameTree')).frameTree.frame.loaderId
+        const before = await loader()
+        await page.goto(front.base + (boundary === 'scroll' ? '/?view=browse&replacement=1' : paperUrl(target)))
+        if (boundary === 'signed') await page.waitForFunction(() => window.__bench.visible !== null)
+        else await page.locator(`[data-open-paper-id="${target.paperId}"]`).first().waitFor()
+        const after = await loader()
+        if (before === after) throw new Error('Fixture failed to replace the actual top-level loader')
+        log('real replacement loader', { boundary, before, after })
+      }
+      const observedPage = new Proxy(page, {
+        get(actual, key) {
+          if (key === 'waitForTimeout' && boundary === 'signed') return replacement
+          if (key === 'locator' && boundary === 'scroll') return selector => ({ first() {
+            const button = actual.locator(selector).first()
+            return {
+              waitFor: (...args) => button.waitFor(...args),
+              async scrollIntoViewIfNeeded() { await button.scrollIntoViewIfNeeded(); await replacement() },
+              evaluate: (...args) => button.evaluate(...args),
+            }
+          } })
+          const value = actual[key]
+          return typeof value === 'function' ? value.bind(actual) : value
+        },
+      })
+      const rows = []
+      const failures = []
+      const ledger = createPaperScenarioLedger([{ kind: 'list-click' }], rows, failures)
+      await ledger.run('list-click', () => openFromList(observedPage, front, target, events, order))
+      if (rows.length || ledger.close()[0].status !== 'failed' || !failures[0].error.includes('Target document changed')) {
+        throw new Error(`Replacement ${boundary} document entered original measurements: ${JSON.stringify({ rows, failures })}`)
+      }
+    } finally { await context.close() }
+  }
+}
+
+async function verifyCrossPaperFontReceipts(browser, front, contextOptions, storageState, source, target) {
+  let fixture
+  for (const mode of ['present', 'late', 'clipped', '304', 'unresolved', '304-and-unresolved']) {
+    const context = await browser.newContext({ ...contextOptions, storageState })
+    try {
+      await addPaperProbe(context, source)
+      const page = await context.newPage()
+      const { cdp, events, order } = await observeNetwork(context, page, PROFILES.fast, undefined, true)
+      const historyStart = front.access.length
+      const cold = await measure(page, front, events, 'cold', () => page.goto(front.base + paperUrl(source)))
+      if (!fixture) {
+        for (const asset of crossFontCandidates().assets) {
+          if (asset.weight !== 400 || events.some(row => row.url === front.base + asset.path)) continue
+          const [first, last] = asset.ranges.find(([start, end]) => end >= 0x9F00 && start <= 0x9FFF) ?? []
+          for (let code = Math.max(first, 0x9F00); code <= Math.min(last, 0x9FFF); code++) {
+            if (cold.census.regularChars.includes(String.fromCodePoint(code))) continue
+            fixture = { path: asset.path, char: String.fromCodePoint(code), code, provider: asset.provider }
+            break
+          }
+          if (fixture) break
+        }
+      }
+      if (!fixture || events.some(row => row.url === front.base + fixture.path)) throw new Error('Cross-font fixture requires an unseen fallback shard')
+      await page.goto(front.base + '/?view=browse')
+      const termes = crossFontCandidates().termes.find(font => font.weight === '400' && font.style === 'normal')
+      if (!events.some(row => row.url === front.base + termes.path && row.status === 200)) throw new Error('The source must load the common Termes font')
+      await page.locator(`[data-open-paper-id="${target.paperId}"]`).first().evaluate((button, { fixture, mode, termes, paperId }) => {
+        button.addEventListener('click', () => {
+          const gate = document.createElement('div')
+          gate.dataset.pendingLecturePaperFont = ''
+          document.body.append(gate)
+          const fontFixture = async () => {
+            if (mode.includes('304')) await fetch(termes, { cache: 'no-cache' }).then(response => response.arrayBuffer())
+            if (mode.includes('unresolved')) {
+              await new Promise(resolve => {
+                const image = new Image()
+                image.onload = image.onerror = resolve
+                image.src = fixture.path
+              })
+            }
+            if (mode.includes('304') || mode.includes('unresolved')) return
+            const bytes = await fetch(fixture.path).then(response => {
+              if (!response.ok) throw new Error(`Fixture font returned ${response.status}`)
+              return response.arrayBuffer()
+            })
+            const face = new FontFace('EQB Source Han Serif', bytes, { weight: '400', unicodeRange: `U+${fixture.code.toString(16)}` })
+            document.fonts.add(await face.load())
+            const surface = await new Promise(resolve => {
+              function find() {
+                const node = document.querySelector(`[data-paper-id="${paperId}"] .paper-browse-zoom`)
+                if (node) resolve(node)
+                else requestAnimationFrame(find)
+              }
+              find()
+            })
+            const clip = document.createElement('div')
+            const span = document.createElement('span')
+            span.dataset.crossFontFixture = ''
+            span.style.cssText = 'font-family:"EQB Source Han Serif";font-weight:400;font-style:normal'
+            span.textContent = fixture.char
+            clip.append(span)
+            if (mode === 'clipped') clip.style.cssText = 'height:0;overflow:hidden'
+            if (mode !== 'late') surface.prepend(clip)
+            window.__crossFixtureTiming = { beforeFrame: clip.isConnected, initialClipHeight: clip.getBoundingClientRect().height }
+            if (mode === 'late' || mode === 'clipped') {
+              function waitForSignedFrame() {
+                if (window.__bench.visible === null) return requestAnimationFrame(waitForSignedFrame)
+                setTimeout(() => {
+                  clip.style.cssText = ''
+                  if (!clip.isConnected) surface.prepend(clip)
+                  window.__crossFixtureTiming.afterVisibleMs = performance.now() - window.__bench.visible
+                }, 300)
+              }
+              requestAnimationFrame(waitForSignedFrame)
+            }
+          }
+          void fontFixture().catch(error => { window.__crossFixtureError = error.message })
+            .finally(() => gate.remove())
+        }, { once: true })
+      }, { fixture, mode, termes: termes.path, paperId: target.paperId })
+      const failures = []
+      const rows = []
+      const ledger = createPaperScenarioLedger([{ kind: 'cross-paper', profile: 'fast' }, { kind: 'warm-reload' }], rows, failures)
+      await ledger.run('cross-paper', () => openFromList(page, front, target, events, order, undefined,
+        { historyStart, source: cold.census }))
+      await ledger.run('warm-reload', async () => ({ visible: 812 }))
+      const row = rows[0]
+      const statuses = ledger.close()
+      const pageError = await page.evaluate(() => window.__crossFixtureError)
+      if (!row || pageError || statuses[1].status !== 'measured') {
+        throw new Error(`Cross font ${mode} failed: ${JSON.stringify({ failures, pageError })}`)
+      }
+      const hits = front.access.slice(historyStart).filter(receipt => receipt.url === fixture.path)
+      if (mode.includes('304')) {
+        if (!row.crossFontViolations.some(receipt => receipt.url === termes.path && receipt.status === 304)) {
+          throw new Error(`Did not observe the actual Termes 304 in the cross-paper window: ${JSON.stringify(row.crossFontViolations)}`)
+        }
+      }
+      if (mode.includes('unresolved')) {
+        if (hits.length !== 1 || row.crossFontRequests !== null || statuses[0].status !== 'unresolved') {
+          throw new Error(`A real without-phase font request was not retained as unresolved: ${JSON.stringify({ hits, statuses })}`)
+        }
+      } else if (!mode.includes('304')) {
+        const locator = page.locator('[data-cross-font-fixture]')
+        await locator.waitFor({ state: 'visible' })
+        await cdp.send('DOM.enable')
+        await cdp.send('CSS.enable')
+        const { root } = await cdp.send('DOM.getDocument')
+        const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-cross-font-fixture]' })
+        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
+        const provider = fonts.some(font => font.isCustomFont && font.glyphCount > 0 && font.postScriptName === fixture.provider)
+        const included = row.crossFontExceptions.some(receipt => receipt.url === fixture.path && receipt.codepoint === fixture.code)
+        const rejected = row.crossFontViolations.some(receipt => receipt.url === fixture.path)
+        const timing = await page.evaluate(() => window.__crossFixtureTiming)
+        if (hits.length !== 1 || hits[0].status !== 200 || !provider || included !== (mode === 'present') || rejected !== (mode !== 'present')
+            || timing.beforeFrame !== (mode !== 'late') || (mode === 'clipped' && timing.initialClipHeight !== 0)
+            || (mode !== 'present' && !(timing.afterVisibleMs >= 300))) {
+          throw new Error(`Cross font signed layout mismatch ${mode}: ${JSON.stringify({ hits, fonts, captured: row.crossFontEvidenceCost,
+            included, rejected, timing, violations: row.crossFontViolations, unresolved: row.crossFontUnresolved })}`)
+        }
+        log('real cross-paper original node layout control', JSON.stringify({ mode, timing, laterProvider: fonts }))
+      }
+      const oneBusiness = { ...row, listBusinessRequests: 1 }
+      log('real cross-paper font acceptance', JSON.stringify({ mode, codepoint: fixture.code,
+        business: row.listBusinessRequests, businessOneControl: evaluateTargets([oneBusiness]), exactFonts: row.crossFontRequests,
+        violations: row.crossFontViolations, exceptions: row.crossFontExceptions, unresolved: row.crossFontUnresolved,
+        capture: row.crossFontEvidenceCost, statuses: statuses.map(row => row.status) }))
+    } finally { await context.close() }
+  }
+}
+
+async function verifyAccounting(browser, front, contextOptions, storageState, target, crossTarget) {
+  if (crossTarget) await verifyCrossPaperFontReceipts(browser, front, contextOptions, storageState, target, crossTarget)
   const context = await browser.newContext({ ...contextOptions, storageState })
   try {
     const page = await context.newPage()
@@ -704,6 +899,7 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
     await verifyPhaseEvidence(browser, contextOptions, page, front, events, order)
     await verifyWindowEdges(page, front, events, order)
     await verifyBindinglessPaperOpen(browser, front, contextOptions, storageState, target)
+    await verifyReplacedPaperDocument(browser, front, contextOptions, storageState, target)
 
     // No Playwright routes: observe native immutable hits and revalidation.
     const cacheContext = await browser.newContext(contextOptions)
@@ -862,10 +1058,10 @@ function paperFrame(shell) {
 }
 
 export function addPaperProbe(context, target) {
-  return context.addInitScript({ content: `(${PROBE})(${JSON.stringify(target)}, ${assertCompletePaperGroups}, ${paperFrame})` })
+  return context.addInitScript({ content: `(${PROBE})(${JSON.stringify(target)}, ${assertCompletePaperGroups}, ${paperFrame}, ${captureCrossFontWitnesses})` })
 }
 
-const PROBE = (expected, assertGroups, readFrame) => {
+const PROBE = (expected, assertGroups, readFrame, captureFontWitnesses) => {
   const b = window.__bench = { longtasks: [], gateFirst: null, gateLast: null, skeletonLast: null, visible: null, visibleGroups: null, groupCheckMs: null, groupError: null, started: 0, expected }
   try { performance.setResourceTimingBufferSize(2000) } catch {}
   try {
@@ -898,8 +1094,14 @@ const PROBE = (expected, assertGroups, readFrame) => {
         b.visibleGroups = groups
         b.visible = performance.now()
         window.__eqbPaperOpenOrder?.markVisible()
+        b.visibleToken = window.__eqbPaperOpenOrder?.snapshot().token
         b.groupCheckMs = b.visible - groupCheckStarted
         b.groupError = null
+        if (b.crossFontCandidates) {
+          const started = performance.now()
+          b.crossFontWitnesses = captureFontWitnesses(shell, b.crossFontCandidates, b.started, b.visible)
+          b.crossFontCaptureMs = performance.now() - started
+        }
       } catch (error) {
         b.groupError = error.message
       }
@@ -945,6 +1147,173 @@ function isBusinessAccess(row) {
   return /^\/(api|paper-assets|user-space)\//.test(row.url) && !/^\/api\/auth\//.test(row.url)
 }
 
+function isFontResource(url, type) {
+  return classify(url, type).startsWith('font-')
+}
+
+const includeFontAccess = (row, origin) => isFontResource(new URL(row.url, origin).href, row.type)
+
+let crossFontAssets
+function crossFontCandidates() {
+  if (!crossFontAssets) {
+    const read = file => JSON.parse(readFileSync(path.join(ROOT, file)))
+    const directory = 'app/src/shared-ui/papersurface'
+    const han = read(`${directory}/paperWebFonts.json`)
+    const termes = read(`${directory}/paperTermesFonts.json`)
+    const partition = read('scripts/paper-font-fallback-partition.json')
+    const assets = han.flatMap(face => {
+      const pinned = new Map(partition[face.weight].shards.map(shard => [shard.path, shard.sha256]))
+      return face.shards.filter(shard => pinned.get(shard.path) === shard.sha256).map(shard => ({
+        ...shard, weight: Number(face.weight),
+        provider: `EQBWebHanSerif-${face.weight === '700' ? 'Bold' : 'Regular'}-${shard.path.match(/fallback-\d+/)[0]}`,
+      }))
+    })
+    crossFontAssets = { assets, termes }
+  }
+  return crossFontAssets
+}
+
+function captureCrossFontWitnesses(shell, { assets, termes, source }, started, visible) {
+  const seen = new Set(performance.getEntriesByType('resource')
+    .filter(row => row.startTime >= started && row.responseEnd <= visible && new URL(row.name).origin === location.origin)
+    .map(row => new URL(row.name).pathname))
+  const candidates = assets.filter(asset => seen.has(asset.path))
+  const witnesses = new Map()
+  window.__benchCrossFontWitnesses = witnesses
+  if (!candidates.length) return { paths: [], candidates: 0 }
+
+  const covers = (ranges, code) => ranges.some(([first, last]) => code >= first && code <= last)
+  const properties = ['font-family', 'font-style', 'font-weight', 'font-stretch', 'font-size', 'font-variant',
+    'font-kerning', 'font-feature-settings', 'font-variation-settings', 'font-optical-sizing',
+    'font-synthesis', 'letter-spacing', 'word-spacing', 'direction', 'unicode-bidi', 'text-transform']
+  const old = { 400: new Set(source.regularChars), 700: new Set(source.boldChars) }
+  const range = document.createRange()
+  const root = shell.querySelector('.paper-browse-zoom')
+  if (!root) return { paths: [], candidates: candidates.length }
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node && witnesses.size < candidates.length; node = walker.nextNode()) {
+    const element = node.parentElement
+    if (element.closest('style, script, .visually-hidden, [data-paper-ui], .paper-browse-placeholder')) continue
+    const style = getComputedStyle(element)
+    const weight = Number(style.fontWeight) >= 600 ? 700 : 400
+    const italic = /^(italic|oblique)/.test(style.fontStyle)
+    const primary = termes.find(face => Number(face.weight) === weight && face.style === (italic ? 'italic' : 'normal'))
+    for (const { 0: char, index } of node.data.matchAll(/[^\s\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu)) {
+      const code = char.codePointAt(0)
+      if (old[weight].has(char) || covers(primary.ranges, code)) continue
+      const asset = candidates.find(item => item.weight === weight && !witnesses.has(item.path) && covers(item.ranges, code))
+      if (!asset) continue
+      range.setStart(node, index)
+      range.setEnd(node, index + char.length)
+      let rects = [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0)
+        .map(({ left, top, right, bottom }) => ({ left, top, right, bottom }))
+      for (let parent = element; parent && rects.length; parent = parent.parentElement) {
+        const computed = getComputedStyle(parent)
+        if (computed.display === 'none' || computed.visibility !== 'visible' || Number(computed.opacity) === 0
+            || computed.contentVisibility === 'hidden' || computed.clipPath !== 'none' || computed.clip !== 'auto'
+            || computed.maskImage !== 'none') {
+          rects = []
+          break
+        }
+        const clipX = ['hidden', 'clip'].includes(computed.overflowX)
+        const clipY = ['hidden', 'clip'].includes(computed.overflowY)
+        if (!(clipX || clipY) || parent === document.documentElement || parent === document.body) continue
+        const box = parent.getBoundingClientRect()
+        const scaleX = box.width / (parent.offsetWidth || 1)
+        const scaleY = box.height / (parent.offsetHeight || 1)
+        const left = box.left + parent.clientLeft * scaleX
+        const top = box.top + parent.clientTop * scaleY
+        rects = rects.map(rect => ({
+          left: clipX ? Math.max(rect.left, left) : rect.left,
+          right: clipX ? Math.min(rect.right, left + parent.clientWidth * scaleX) : rect.right,
+          top: clipY ? Math.max(rect.top, top) : rect.top,
+          bottom: clipY ? Math.min(rect.bottom, top + parent.clientHeight * scaleY) : rect.bottom,
+        })).filter(rect => rect.right > rect.left && rect.bottom > rect.top)
+      }
+      if (!rects.length) continue
+      witnesses.set(asset.path, { node, index, char, rects, weight, italic,
+        css: properties.map(key => [key, style.getPropertyValue(key)]),
+        lang: element.closest('[lang]')?.lang || document.documentElement.lang })
+    }
+  }
+  return { paths: [...witnesses.keys()], candidates: candidates.length }
+}
+
+async function confirmCrossFontWitness(page, token, asset) {
+  const witness = await page.evaluate(({ token, assetPath }) => {
+    if (window.__bench.visibleToken !== token) throw new Error('Target document changed while checking the signed font witness')
+    const witness = window.__benchCrossFontWitnesses?.get(assetPath)
+    if (!witness?.node.isConnected || witness.node.data.slice(witness.index, witness.index + witness.char.length) !== witness.char) return null
+    const element = witness.node.parentElement
+    const style = getComputedStyle(element)
+    if (witness.css.some(([key, value]) => style.getPropertyValue(key) !== value)) return null
+    const probe = document.createElement('div')
+    probe.dataset.crossFontWitness = ''
+    probe.style.cssText = 'position:fixed;left:-10000px;top:0;width:max-content;pointer-events:none'
+    for (const [key, value] of witness.css) probe.style.setProperty(key, value)
+    probe.lang = witness.lang
+    probe.textContent = witness.char
+    document.body.append(probe)
+    return { codepoint: witness.char.codePointAt(0), weight: witness.weight, italic: witness.italic, rects: witness.rects }
+  }, { token, assetPath: asset.path })
+  if (!witness) return null
+  const cdp = await page.context().newCDPSession(page)
+  try {
+    await cdp.send('DOM.enable')
+    await cdp.send('CSS.enable')
+    const { root } = await cdp.send('DOM.getDocument')
+    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-cross-font-witness]' })
+    if (!nodeId) return null
+    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
+    const active = fonts.filter(font => font.glyphCount > 0)
+    return active.length && active.every(font => font.isCustomFont && font.postScriptName === asset.provider)
+      ? { ...witness, provider: asset.provider, sha256: asset.sha256 } : null
+  } finally {
+    await cdp.detach()
+    await page.locator('[data-cross-font-witness]').evaluateAll(elements => elements.forEach(element => element.remove()))
+  }
+}
+
+async function settleCrossFonts(front, events, cursor, page, bench) {
+  let split
+  try {
+    split = await settleListAccess(front, events, cursor, page, includeFontAccess)
+  } catch (error) {
+    split = error.accounting ?? { listBusinessRequests: null, unresolved: [error.message], clickAccess: [], prefetchAccess: [] }
+  }
+  const violations = []
+  const exceptions = []
+  const checked = performance.now()
+  for (const receipt of [...split.prefetchAccess, ...split.clickAccess]) {
+    const asset = crossFontCandidates().assets.find(item => receipt.url === item.path)
+    const eventIndex = events.findIndex(row => row.id === receipt.requestId && row.accessId === receipt.id)
+    const previousAccess = front.access.slice(cursor.crossFonts.historyStart, Number(receipt.id) - 1)
+      .some(row => new URL(row.url, front.base).pathname === asset?.path)
+    const previousEvent = events.slice(0, eventIndex)
+      .some(row => new URL(row.url).pathname === asset?.path)
+    const reason = !asset ? 'not a pinned fallback shard'
+      : eventIndex < cursor.eventStart || receipt.wireStatus !== 200 || receipt.status !== 200 ? 'no uniquely matched network 200'
+      : previousAccess || previousEvent ? 'font already observed in this context'
+      : !bench.crossFontWitnesses?.paths.includes(asset.path) ? 'no original-frame layout witness' : null
+    if (!reason) {
+      const witness = await confirmCrossFontWitness(page, cursor.token, asset)
+      if (witness) {
+        exceptions.push({ ...receipt, ...witness })
+        continue
+      }
+    }
+    violations.push({ ...receipt, reason: reason ?? 'signed text does not currently prove its fallback provider' })
+  }
+  return {
+    crossFontRequests: split.listBusinessRequests,
+    crossFontUnresolved: split.unresolved,
+    crossFontViolations: violations,
+    crossFontExceptions: exceptions,
+    crossFontEvidenceCost: { captureMs: bench.crossFontCaptureMs, candidates: bench.crossFontWitnesses?.candidates,
+      providerMs: performance.now() - checked },
+  }
+}
+
 function listCursor(front, events) {
   return {
     started: performance.timeOrigin + performance.now(),
@@ -953,8 +1322,8 @@ function listCursor(front, events) {
   }
 }
 
-export function splitListBusinessAccess(access, events, cursor, origin) {
-  const serverRows = access.slice(cursor.accessStart).filter(isBusinessAccess)
+export function splitListBusinessAccess(access, events, cursor, origin, include = isBusinessAccess) {
+  const serverRows = access.slice(cursor.accessStart).filter(row => include(row, origin))
   const byId = new Map(serverRows.map(row => [row.id, row]))
   const claims = new Map()
   const disputed = new Set()
@@ -971,7 +1340,7 @@ export function splitListBusinessAccess(access, events, cursor, origin) {
   for (const [index, request] of events.entries()) {
     const url = new URL(request.url)
     const resource = url.pathname + url.search
-    if (url.origin !== origin || !isBusinessAccess({ url: resource })) continue
+    if (url.origin !== origin || !include({ url: resource, type: request.type }, origin)) continue
     const phase = !request.order ? undefined : request.order.token === cursor.token ? request.order.phase : 'before'
     const arrival = byId.get(request.accessId)
     if (arrival) {
@@ -994,18 +1363,22 @@ export function splitListBusinessAccess(access, events, cursor, origin) {
   for (const entry of requests) {
     const { request, resource } = entry
     if (request.accessId || request.wireObserved) continue
+    const matchingIds = new Set()
     for (const row of serverRows) {
-      if (disputed.has(row.id) || claims.has(row.id) || row.url !== resource || row.method !== request.method || row.started < request.wall
+      if ((!disputed.has(row.id) && claims.has(row.id)) || row.url !== resource || row.method !== request.method || row.started < request.wall
           || (request.failed && row.started > request.failed.wall)) continue
-      if (!candidates.has(entry)) candidates.set(entry, [])
-      candidates.get(entry).push(row.id)
-      competing.set(row.id, (competing.get(row.id) ?? 0) + 1)
+      matchingIds.add(row.id)
+    }
+    candidates.set(entry, [...matchingIds])
+    for (const id of matchingIds) {
+      competing.set(id, (competing.get(id) ?? 0) + 1)
     }
   }
   for (const entry of requests) {
     const { request, phase, resource, collected } = entry
     const possible = candidates.get(entry) ?? []
-    if (request.failed && !request.expectedWire && possible.length === 1 && competing.get(possible[0]) === 1) {
+    if (request.failed && !request.expectedWire && possible.length === 1
+        && !disputed.has(possible[0]) && competing.get(possible[0]) === 1) {
       claims.set(possible[0], { request, phase, source: 'unique-failure' })
       continue
     }
@@ -1047,7 +1420,7 @@ export function splitListBusinessAccess(access, events, cursor, origin) {
   return result
 }
 
-async function settleListAccess(front, events, cursor, page) {
+async function settleListAccess(front, events, cursor, page, include) {
   if (cursor.bindingIssue) throw new Error(`Unresolved paper opening network: ${cursor.bindingIssue}`)
   // The browser-visible timestamp is already fixed. Await wire receipts for
   // this opening only, including requests that reach the proxy after visible.
@@ -1055,7 +1428,7 @@ async function settleListAccess(front, events, cursor, page) {
   for (;;) {
     try {
       const ordered = await cursor.order.collect(page, events, cursor.token)
-      return splitListBusinessAccess(front.access, ordered, cursor, front.base)
+      return splitListBusinessAccess(front.access, ordered, cursor, front.base, include)
     } catch (error) {
       if (performance.now() >= deadline) throw error
       await new Promise(resolve => setTimeout(resolve, 40))
@@ -1068,6 +1441,7 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
   const eventStart = listIntent?.eventStart ?? events.length
   const t0 = Date.now()
   await navigate()
+  await listIntent?.order.assertDocument(listIntent)
   try {
     await page.waitForFunction(() => window.__bench?.visible != null, null, { timeout: readyTimeout, polling: 100 })
   } catch (error) {
@@ -1094,7 +1468,10 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
       await Promise.allSettled(entrances.map(animation => animation.finished))
     })
   }
-  const data = await page.evaluate(() => {
+  const data = await page.evaluate(token => {
+    if (token && (window.__eqbPaperOpenOrder?.snapshot().token !== token || window.__bench.visibleToken !== token)) {
+      throw new Error('Target document changed before collecting the signed frame')
+    }
     const nav = performance.getEntriesByType('navigation')[0]
     return {
       bench: window.__bench, timeOrigin: performance.timeOrigin,
@@ -1105,7 +1482,7 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
         startTime: r.startTime, responseStart: r.responseStart, responseEnd: r.responseEnd,
         transferSize: r.transferSize, encodedBodySize: r.encodedBodySize, decodedBodySize: r.decodedBodySize, protocol: r.nextHopProtocol })),
     }
-  })
+  }, listIntent?.token)
   const visible = data.bench.visible
   const started = data.bench.started
   const requests = events.slice(eventStart).filter(event => event.wall >= data.timeOrigin + started - 1 && event.wall <= data.timeOrigin + visible)
@@ -1123,6 +1500,7 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
       listBusiness = error.accounting ?? { listBusinessRequests: null, confirmedBusinessRequestsLowerBound: 0, unresolved: [error.message] }
     }
   }
+  const crossFonts = listIntent?.crossFonts && await settleCrossFonts(front, events, listIntent, page, data.bench)
   const groups = data.bench.visibleGroups
   if (kind === 'census') {
     const current = await page.locator('.paper-browse-shell').evaluate(paperFrame)
@@ -1130,6 +1508,7 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
     assertCompletePaperGroups(data.bench.expected.expectedGroupIds, current.groups, data.bench.expected.unsupportedGroupIds)
   }
   data.census = await page.locator('.paper-browse-zoom').evaluateAll(collectPaperText)
+  await listIntent?.order.assertDocument(listIntent)
   const before = data.resources.filter(r => r.startTime >= started && r.startTime <= visible)
   const byType = {}
   for (const r of before) {
@@ -1155,6 +1534,7 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
     kind, wallMs: elapsedAtReady,
     gateFirst: data.bench.gateFirst && Math.round(data.bench.gateFirst), gateLast: data.bench.gateLast && Math.round(data.bench.gateLast),
     ...listBusiness, paperGroups: groups, groupCheckMs: data.bench.groupCheckMs,
+    ...crossFonts,
     visible: Math.round(visible - started), target: data.bench.expected, census: data.census, navTransfer: data.nav.transferSize, protocol: data.nav.protocol,
     byType, requestsBefore: before.length, bytesBefore: before.reduce((s, r) => s + r.transferSize, 0),
     fontAccess, fontBodyBytes: fontAccess.reduce((total, row) => total + (row.status === 200 ? row.bodyBytes : 0), 0),
@@ -1356,27 +1736,34 @@ export async function observeNetwork(context, page, net, deliverExtraInfo = (eve
   return { cdp, events, order }
 }
 
-export async function openFromList(page, front, target, events, order, prefetch) {
+export async function openFromList(page, front, target, events, order, prefetch, crossFonts) {
   const button = page.locator(`[data-open-paper-id="${target.paperId}"]`).first()
   // The no-prefetch scenario clicks without sending pointerenter or focus first.
   // Dispatch click on the actual route button once actionability has been checked.
   await button.waitFor({ state: 'visible' })
   const intent = listCursor(front, events)
   intent.order = order
+  intent.crossFonts = crossFonts
   Object.assign(intent, await order.arm(page, `[data-open-paper-id="${target.paperId}"]`, prefetch ?? 'click'))
   await button.scrollIntoViewIfNeeded()
+  await order.assertDocument(intent)
   if (prefetch === 'hover') {
     await button.hover()
+    await order.assertDocument(intent)
     await page.waitForTimeout(350)
   } else if (prefetch === 'focus') {
     await button.focus()
+    await order.assertDocument(intent)
     await page.waitForTimeout(350)
   }
-  return measure(page, front, events, prefetch ? `list-${prefetch}` : 'list-click', () =>
-    button.evaluate((element, expected) => {
-      Object.assign(window.__bench, { expected, started: performance.now(), visible: null, visibleGroups: null, groupCheckMs: null, groupError: null })
+  await order.assertDocument(intent)
+  return measure(page, front, events, crossFonts ? 'cross-paper' : prefetch ? `list-${prefetch}` : 'list-click', () =>
+    button.evaluate((element, { expected, token, crossFontCandidates }) => {
+      if (window.__eqbPaperOpenOrder?.snapshot().token !== token) throw new Error('Target document changed before clicking')
+      Object.assign(window.__bench, { expected, started: performance.now(), visible: null, visibleToken: null, visibleGroups: null, groupCheckMs: null, groupError: null, crossFontCandidates })
       element.click()
-    }, target), intent)
+    }, { expected: target, token: intent.token,
+      crossFontCandidates: crossFonts && { ...crossFontCandidates(), source: crossFonts.source } }), intent)
 }
 
 export function evaluateTargets(results) {
@@ -1393,6 +1780,13 @@ export function evaluateTargets(results) {
     if (fontTransferBytes > 700_000) add('font transfer bytes', fontTransferBytes, 700_000)
     if ((kind.startsWith('warm-') || kind === 'redeploy') && fontAccess.length) {
       add('font requests on server', fontAccess.length, 0)
+    }
+    if (kind === 'cross-paper') {
+      const violations = row.crossFontViolations?.length ?? fontAccess.length
+      if (violations) {
+        add(row.crossFontRequests === null ? 'cross-paper font requests on server (confirmed lower bound)'
+          : 'cross-paper font requests on server', violations, 0)
+      }
     }
     if (kind.startsWith('list-') || kind === 'cross-paper') {
       const requests = row.listBusinessRequests === null ? null : (row.listBusinessRequests ?? row.clickRequests + row.prefetchRequests)
@@ -1508,8 +1902,9 @@ export function createPaperScenarioLedger(cases, results, failures) {
       }
       try {
         const row = await measureCase()
-        const unresolved = row.listBusinessRequests === null
-        const scenario = finish(kind, unresolved ? 'unresolved' : 'measured', row.unresolved?.join('; '))
+        const unresolved = row.listBusinessRequests === null || row.crossFontRequests === null
+        const reasons = [...row.unresolved ?? [], ...row.crossFontUnresolved ?? []]
+        const scenario = finish(kind, unresolved ? 'unresolved' : 'measured', reasons.join('; '))
         results.push({ ...row, ...scenario, status: unresolved ? 'unresolved' : 'measured' })
         return true
       } catch (error) {
@@ -1572,7 +1967,7 @@ async function main() {
 
     if (flag('verify-accounting')) {
       const browser = await chromium.launch(browserOptions)
-      try { await verifyAccounting(browser, front, contextOptions, storageState, targets.get(TARGETS[0])) }
+      try { await verifyAccounting(browser, front, contextOptions, storageState, targets.get(TARGETS[0]), targets.get(next)) }
       finally { await browser.close() }
     }
 
@@ -1640,8 +2035,10 @@ async function main() {
                 }
               })
               const { cdp, events, order } = await observeNetwork(context, page, PROFILES[profileName], undefined, Boolean(list || crossTarget))
+              const historyStart = front.access.length
               const url = front.base + paperUrl(target, pageName === 'lecture' ? '&lecture=1' : '')
               let hasWarmVisit = false
+              let crossFontSource
               await ledger.run('cold', async () => {
                 if (profiling) {
                   await cdp.send('Profiler.enable')
@@ -1650,6 +2047,7 @@ async function main() {
                 }
                 const cold = await measure(page, front, events, 'cold', () => page.goto(url, { waitUntil: 'commit' }))
                 hasWarmVisit = true
+                if (crossTarget) crossFontSource = cold.census
                 if (flag('verify-glyphs')) cold.glyphProviders = await assertPaperFonts(page, '.paper-browse-zoom', { paperLaneOnly: true })
                 if (profiling) {
                   const { profile } = await cdp.send('Profiler.stop')
@@ -1690,7 +2088,8 @@ async function main() {
               }, revisited ? undefined : 'the warm revisit did not establish the same-paper deployment state')
               if (crossTarget) await ledger.run('cross-paper', async () => {
                 await page.goto(front.base + '/?view=browse', { waitUntil: 'commit' })
-                return openFromList(page, front, targets.get(crossTarget), events, order)
+                return openFromList(page, front, targets.get(crossTarget), events, order, undefined,
+                  { historyStart, source: crossFontSource })
               }, targetErrors.get(crossTarget) ?? warmBlocked)
               if (list) {
                 for (const prefetch of [undefined, 'hover', 'focus']) {

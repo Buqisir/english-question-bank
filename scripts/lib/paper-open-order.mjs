@@ -105,7 +105,11 @@ export async function installPaperOrderObserver(cdp) {
   const scripts = new Map()
   const checked = new Set()
   const candidates = new Map()
-  cdp.on('Page.frameNavigated', ({ frame }) => frameLoaders.set(frame.id, frame.loaderId))
+  let topDocumentRevision = 0
+  cdp.on('Page.frameNavigated', ({ frame }) => {
+    if (!frame.parentId && frameLoaders.get(frame.id) !== frame.loaderId) topDocumentRevision++
+    frameLoaders.set(frame.id, frame.loaderId)
+  })
   cdp.on('Runtime.executionContextCreated', ({ context }) => {
     if (context.auxData?.isDefault) contexts.set(context.id, context.auxData.frameId)
   })
@@ -123,24 +127,37 @@ export async function installPaperOrderObserver(cdp) {
   await cdp.send('Runtime.addBinding', { name: '__eqbPaperOrderDocument' })
   await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: paperOrderSource })
   let debugging = false
+  async function topFrame() {
+    const { frameTree: { frame } } = await cdp.send('Page.getFrameTree')
+    return frame
+  }
   return {
     async arm(page, selector, mode) {
       if (!debugging) {
         await cdp.send('Debugger.enable')
         debugging = true
       }
-      const { frameTree: { frame: before } } = await cdp.send('Page.getFrameTree')
+      const before = await topFrame()
+      const revision = topDocumentRevision
       const token = await page.evaluate(({ selector, mode }) => window.__eqbPaperOpenOrder.arm(selector, mode), { selector, mode })
-      const { frameTree: { frame: after } } = await cdp.send('Page.getFrameTree')
+      const after = await topFrame()
       const document = [...documents.values()].find(entry => entry.token === token)
-      if (before.id !== after.id || before.loaderId !== after.loaderId) {
+      if (before.id !== after.id || before.loaderId !== after.loaderId || revision !== topDocumentRevision) {
         throw new Error('Target document changed while preparing paper ordering')
       }
+      const identity = { token, frameId: after.id, loaderId: after.loaderId, revision }
       if (!document || document.frameId !== after.id) {
-        return { token, bindingIssue: 'cannot bind target arm to its CDP document' }
+        return { ...identity, bindingIssue: 'cannot bind target arm to its CDP document' }
       }
       document.loaderId = after.loaderId
-      return { token }
+      return identity
+    },
+    async assertDocument({ frameId, loaderId, revision }) {
+      const frame = await topFrame()
+      if (frame.id !== frameId || frame.loaderId !== loaderId || revision !== topDocumentRevision
+          || (frameLoaders.has(frameId) && frameLoaders.get(frameId) !== loaderId)) {
+        throw new Error('Target document changed after preparing paper ordering')
+      }
     },
     async collect(page, events, token) {
       const snapshot = await page.evaluate(() => window.__eqbPaperOpenOrder?.snapshot())
