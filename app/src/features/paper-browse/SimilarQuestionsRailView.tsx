@@ -97,6 +97,7 @@ export type SimilarQuestionsRailViewProps = {
   onBack: () => void
   onRetry: () => void
   onAddToDraft: () => void
+  onRetryAdd: (ids: string[]) => void
   /** `null` = no toast. 要说什么由父组件（PaperBrowsePage 的 `similarToast`）定；
    * 2026-11-15 起停留计时在共用 Toast 里（成功 2.2 秒，鼠标停在上面、焦点在里面时停住），到时叫 onToastClose。 */
   toastMessage: SimilarToast | null
@@ -106,7 +107,7 @@ export type SimilarQuestionsRailViewProps = {
 /** 「加入草稿卷」之后那一行：成功（2.2 秒后收起）或没加入（原话照登，带「重试」时行尾一个键，不自动收起）。 */
 export type SimilarToast =
   | { kind: 'success'; text: string }
-  | { kind: 'error'; text: string; detail: string; retry?: () => void }
+  | { kind: 'error'; text: string; detail: string; retryIds?: string[] }
 
 function renderChips(matchedQuestionIds: string[], reasons: SimilarQuestionReason[]): ReactNode {
   return (
@@ -124,9 +125,10 @@ function renderChips(matchedQuestionIds: string[], reasons: SimilarQuestionReaso
 }
 
 export function SimilarQuestionsRailView(props: SimilarQuestionsRailViewProps): ReactNode {
-  const { seed, request, questionGroupById, selectedGroupIds, onToggleGroup, onBack, onRetry, onAddToDraft, toastMessage, onToastClose } =
+  const { seed, request, questionGroupById, selectedGroupIds, onToggleGroup, onBack, onRetry, onAddToDraft, onRetryAdd, toastMessage, onToastClose } =
     props
 
+  const retryIds = toastMessage?.kind === 'error' ? toastMessage.retryIds : undefined
   const questionLabel = seed.questionNo != null ? `第${seed.questionNo}题` : ''
   const seedLine = [seed.groupTitle, questionLabel].filter(Boolean).join(' · ')
   const headLabel = seed.mode === 'passages' ? '相似篇章' : '配相似'
@@ -247,8 +249,8 @@ export function SimilarQuestionsRailView(props: SimilarQuestionsRailViewProps): 
         duration={toastMessage?.kind === 'error' ? null : 2200}
         className="similar-toast"
         detail={toastMessage?.kind === 'error' ? toastMessage.detail : null}
-        action={toastMessage?.kind === 'error' && toastMessage.retry
-          ? { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: toastMessage.retry }
+        action={retryIds?.length
+          ? { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: () => onRetryAdd(retryIds) }
           : undefined}
         onClose={onToastClose}
       />

@@ -52,6 +52,7 @@ const OWNER_GROUP_TITLE = '黄金路径E2E专用题组Owner'
 const MEMBER_GROUP_TITLE = '黄金路径E2E专用题组Member'
 const OWNER_GROUP_ID = 'group-2026-i-reading-a'
 const MEMBER_GROUP_ID = 'group-2026-i-reading-b'
+const RETRY_GROUP_ID = 'group-2026-i-reading-c'
 
 let passed = 0
 
@@ -115,7 +116,7 @@ function seedSmokeDatabase() {
     repositoryRoot: rootDir,
     bankDbPath: dbPath,
     paperAssetsDir,
-    groupIds: [OWNER_GROUP_ID, MEMBER_GROUP_ID],
+    groupIds: [OWNER_GROUP_ID, MEMBER_GROUP_ID, RETRY_GROUP_ID],
     titlesByGroupId: {
       [OWNER_GROUP_ID]: OWNER_GROUP_TITLE,
       [MEMBER_GROUP_ID]: MEMBER_GROUP_TITLE,
@@ -293,6 +294,13 @@ async function verifySearchResetRaces(page) {
   }
 }
 
+async function visitAppRoute(page, path) {
+  await page.evaluate(url => {
+    history.pushState(null, '', url)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }, path)
+}
+
 async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) {
   const currentUrl = new URL('/api/draft-papers/current', page.url()).href
   const { draftPaper: current } = await (await context.request.get(currentUrl)).json()
@@ -345,7 +353,8 @@ async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) 
     if (mode === 'superseded') {
       if (summary?.id !== current.id || summary.count !== 0) fail('Expected the real empty current draft summary', JSON.stringify(summary))
       await Promise.allSettled(pendingCorpus.splice(0).map(route => route.continue()))
-      await page.getByRole('button', { name: '加入草稿卷' }).click()
+      await visitAppRoute(page, `/?view=detail&groupId=${MEMBER_GROUP_ID}`)
+      await page.locator('.detail-view').getByRole('button', { name: '加入草稿卷' }).click()
       await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).waitFor()
     } else if (mode === 'absent' && summary !== null) {
       fail('The no-current endpoint should explicitly return null', JSON.stringify(summary))
@@ -360,6 +369,12 @@ async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) 
     if (mode === 'superseded') {
       if (!(await count(1).isVisible())) fail('A summary read started before the newer write overrode it')
       pass('No-argument refresh holds the last count and ignores the old response after a new write')
+      await page.unroute(targetedDraft, rejectDetail)
+      await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).click()
+      await count(0).waitFor()
+      await visitAppRoute(page, `/?view=detail&groupId=${OWNER_GROUP_ID}`)
+      await page.locator('.detail-view').getByRole('button', { name: '加入草稿卷' }).click()
+      await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).waitFor()
     } else if (mode === 'both-failed') {
       const retry = page.waitForResponse(response => response.url() === summaryUrl && response.status() === 503)
       await Promise.allSettled(pendingCorpus.splice(0).map(route => route.continue()))
@@ -368,7 +383,15 @@ async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) 
       if (!(await count(1).isVisible()) || summaryRequests !== 2) {
         fail('Two failed summaries must retain the count and stop retrying', String(summaryRequests))
       }
+      if (!(await page.locator('.detail-view').getByRole('link', { name: '已加入，打开草稿卷' }).isVisible())) {
+        fail('Double summary failure should preserve the last confirmed member link')
+      }
       pass('A summary read and its single failed retry leave the last confirmed count intact')
+      await page.unroute(summaryUrl, holdSummary)
+      await visitAppRoute(page, '/?view=my-space')
+      await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
+      await count(0).waitFor()
+      await visitAppRoute(page, `/?view=detail&groupId=${OWNER_GROUP_ID}`)
       await page.getByRole('button', { name: '加入草稿卷' }).click()
       await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).waitFor()
     } else if (mode === 'failed') {
@@ -938,19 +961,23 @@ async function verifyBatchWriteBoundary(browser, mode) {
       if (!removed.ok()) fail('Batch fixture cannot empty existing draft', String(removed.status()))
     }
     await secondTab.goto(base)
-    const groupIds = [MEMBER_GROUP_ID, OWNER_GROUP_ID]
+    const mixed = mode === 'mixed'
+    const unknown = mixed || mode === 'unknown'
+    const groupIds = mixed ? [MEMBER_GROUP_ID, OWNER_GROUP_ID, RETRY_GROUP_ID] : [MEMBER_GROUP_ID, OWNER_GROUP_ID]
     await firstTab.route('**/api/similar-questions', route => route.fulfill({ json: {
       seedProfile: { groupType: 'reading' },
       results: groupIds.map(groupId => ({ groupId, title: groupId, sourceLabel: '测试卷', reasons: [], matchedQuestionIds: [] })),
-      poolStats: { totalInPool: 2, returned: 2 },
+      poolStats: { totalInPool: groupIds.length, returned: groupIds.length },
     } }))
     const firstWriteHeld = Promise.withResolvers()
     const summaryGate = Promise.withResolvers()
     let summaryRequests = 0
-    if (mode === 'unknown') {
+    let batchStarted = false
+    if (unknown) {
       await firstTab.route(base + '/api/draft-papers/current', route =>
         route.fulfill({ status: 503, json: { error: 'fixture current detail unavailable' } }))
       await firstTab.route(base + '/api/draft-papers/current?summary=1', async route => {
+        if (!batchStarted) return route.continue()
         summaryRequests += 1
         if (summaryRequests === 1) return route.fulfill({ status: 503, json: { error: 'fixture first summary unavailable' } })
         held = { route, snapshot: await route.fetch() }
@@ -959,7 +986,8 @@ async function verifyBatchWriteBoundary(browser, mode) {
     }
     await firstTab.route(addPath, async route => {
       writes.push(route.request().postDataJSON().groupId)
-      if (mode === 'unknown') {
+      if (unknown) {
+        if (mixed && writes.length === 3) return route.fulfill({ status: 400, json: { error: 'fixture definite reject' } })
         if (writes.length !== 2) return route.continue()
         const snapshot = await route.fetch()
         if (!snapshot.ok()) fail('The UNKNOWN fixture must commit', String(snapshot.status()))
@@ -976,6 +1004,8 @@ async function verifyBatchWriteBoundary(browser, mode) {
     const choices = firstTab.locator('.similar-rcard input[type=checkbox]')
     await choices.nth(0).check()
     await choices.nth(1).check()
+    if (mixed) await choices.nth(2).check()
+    batchStarted = true
     let timeout
     try {
       await Promise.all([
@@ -987,8 +1017,8 @@ async function verifyBatchWriteBoundary(browser, mode) {
     } finally {
       clearTimeout(timeout)
     }
-    if (mode === 'unknown') {
-      await firstTab.getByText(/已加入 1 篇，1 篇待核实/).waitFor()
+    if (unknown) {
+      await firstTab.getByText(mixed ? /已加入 1 篇，1 篇没加入，1 篇待核实/ : /已加入 1 篇，1 篇待核实/).waitFor()
       await firstTab.getByText('草稿卷（1 组）', { exact: true }).last().waitFor()
       let timer
       try {
@@ -1001,11 +1031,20 @@ async function verifyBatchWriteBoundary(browser, mode) {
       await held.route.fulfill({ response: held.snapshot })
       held = undefined
       await firstTab.getByText('草稿卷（2 组）', { exact: true }).last().waitFor()
-      if (writes.length !== 2 || summaryRequests !== 2
+      if (writes.length !== groupIds.length || summaryRequests !== 2
         || await firstTab.getByRole('button', { name: '撤回', exact: true }).count()) {
         fail('UNKNOWN batch must retain G1 and perform only one POST per group with no undo', JSON.stringify({ writes, summaryRequests }))
       }
-      pass('Batch UNKNOWN keeps its first confirmed group and latest summary retry verifies the second without replay')
+      if (mixed) {
+        await firstTab.locator('.similar-toast').getByRole('button', { name: '重试' }).click({ clickCount: 2 })
+        await firstTab.getByText('草稿卷（3 组）', { exact: true }).last().waitFor()
+        if (JSON.stringify(writes) !== JSON.stringify([...groupIds, RETRY_GROUP_ID])) {
+          fail('Mixed retry must dispatch only the definitely failed G3, once', JSON.stringify(writes))
+        }
+        pass('Real mixed-batch retry submits only the definite failure, never success or UNKNOWN')
+      } else {
+        pass('Batch UNKNOWN keeps its first confirmed group and latest summary retry verifies the second without replay')
+      }
       return
     }
     await firstTab.evaluate(() => { window.__batchRailBeforeAccountChange = document.querySelector('.similar-rail-foot') })
@@ -1038,6 +1077,164 @@ async function verifyBatchWriteBoundary(browser, mode) {
     throw error
   } finally {
     if (held) await held.route.fulfill({ response: held.snapshot }).catch(() => {})
+    await context.close()
+  }
+}
+
+async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 920 } })
+  const page = await context.newPage()
+  page.setDefaultTimeout(12_000)
+  const base = `http://127.0.0.1:${vitePort}`
+  const currentUrl = base + '/api/draft-papers/current'
+  const summaryUrl = currentUrl + '?summary=1'
+  const groupsUrl = base + '/api/question-groups'
+  const detailUrl = `/?view=detail&groupId=${OWNER_GROUP_ID}`
+  const browseUrl = `/?view=paper-browse&paperId=paper-2026-i&focusGroupId=${OWNER_GROUP_ID}`
+  const badge = page.getByRole('button', { name: /^草稿卷(?:（|$)/ }).last()
+  const dock = page.locator('.paper-browse-group-dock')
+  const dockAdd = dock.getByRole('button', { name: '加入草稿卷', exact: true })
+  const dockUndo = dock.getByRole('button', { name: '撤回', exact: true })
+  const dockOpen = dock.getByRole('link', { name: '已加入，打开草稿卷' })
+  const switchGroup = async groupId => {
+    const target = page.locator(`[data-paper-browse-rail-anchor="${groupId}"]`)
+    await target.click()
+    await target.waitFor()
+    await page.waitForFunction(selector => document.querySelector(selector)?.getAttribute('aria-current') === 'true',
+      `[data-paper-browse-rail-anchor="${groupId}"]`)
+  }
+  const activeDraft = async () => (await (await context.request.get(currentUrl + '?create=1')).json()).draftPaper
+  const readSummary = async () => (await (await context.request.get(summaryUrl)).json()).draftSummary
+  const add = async groupId => {
+    const response = await context.request.post(currentUrl + '/items', { data: { groupId } })
+    if (!response.ok()) fail('External fixture add did not complete', String(response.status()))
+    return (await response.json()).draftPaper
+  }
+  const clickDockAdd = async () => {
+    const saved = page.waitForResponse(response => response.url() === currentUrl + '/items' && response.request().method() === 'POST')
+    await dockAdd.click()
+    const response = await saved
+    if (!response.ok()) fail('Visible button add did not complete', String(response.status()))
+    return (await response.json()).draftPaper
+  }
+  try {
+    const login = await context.request.post(base + '/api/auth/login', { data: { username: OWNER_USERNAME, password: OWNER_PASSWORD } })
+    if (!login.ok()) fail('The review fixture could not sign in')
+    const { user } = await login.json()
+    const setCurrent = (draftId = null) => {
+      const db = new DatabaseSync(userDataDbPath)
+      try {
+        db.exec('PRAGMA busy_timeout = 4000')
+        db.prepare('UPDATE draft_papers SET current_marker = 0 WHERE user_id = ?').run(user.id)
+        if (draftId) db.prepare('UPDATE draft_papers SET current_marker = 1 WHERE id = ? AND user_id = ?').run(draftId, user.id)
+      } finally { db.close() }
+    }
+    setCurrent()
+    await page.goto(base + browseUrl)
+    await dockAdd.waitFor()
+    const d1 = await clickDockAdd()
+    await dockUndo.waitFor()
+    const trackedButton = await dockOpen.locator('xpath=ancestor::*[@data-draft-add][1]').elementHandle()
+    if (!trackedButton) fail('Could not track the existing group button')
+    let deletes = 0
+    page.on('request', request => {
+      if (request.method() === 'DELETE' && request.url().includes('/api/draft-papers/')) deletes += 1
+    })
+
+    setCurrent()
+    const d2 = await add(OWNER_GROUP_ID)
+    await switchGroup(MEMBER_GROUP_ID)
+    const d2Receipt = await clickDockAdd()
+    if (d2Receipt.id !== d2.id) fail('New write must confirm D2')
+    await switchGroup(OWNER_GROUP_ID)
+    await dockOpen.waitFor()
+    if (!(await trackedButton.evaluate(node => node.isConnected)) || await dockUndo.count()
+      || !(await dockOpen.getAttribute('href'))?.includes(d2.id)) {
+      fail('Mounted D1 button leaked its obsolete undo or target after confirmation of D2')
+    }
+    const [openedD2] = await Promise.all([
+      context.waitForEvent('page', { timeout: 12_000 }),
+      dockOpen.click({ button: 'middle' }),
+    ])
+    await openedD2.waitForURL(url => url.searchParams.get('view') === 'draft-paper' && url.searchParams.get('draftPaperId') === d2.id)
+    await openedD2.close()
+    setCurrent(d1.id)
+    await switchGroup(RETRY_GROUP_ID)
+    const d1Receipt = await clickDockAdd()
+    if (d1Receipt.id !== d1.id) fail('New write must confirm D1 again')
+    await switchGroup(OWNER_GROUP_ID)
+    if (await dockUndo.count() || !(await dockOpen.getAttribute('href'))?.includes(d1.id) || deletes) {
+      fail('D1→D2→D1 must not resurrect stale undo')
+    }
+    const storedD1 = (await (await context.request.get(base + `/api/draft-papers/${d1.id}`)).json()).draftPaper
+    if (!storedD1.items.some(item => item.id === d1.items[0].id)) fail('The original D1 row should remain intact')
+    pass('The same mounted add button keeps valid first-add undo, then retires it across D1→D2→D1')
+
+    // An unconfirmed first load must not infer either an ID or zero from
+    // the actual corpus (which contains current draft cards in this fixture).
+    const unavailableSummary = route => route.fulfill({ status: 503, json: { error: 'fixture summary unavailable' } })
+    let initialSummaryCalls = 0
+    const rejectInitialSummaries = route => {
+      initialSummaryCalls += 1
+      return unavailableSummary(route)
+    }
+    await page.route(summaryUrl, rejectInitialSummaries)
+    const firstDenied = page.waitForResponse(response => response.url() === summaryUrl && response.status() === 503)
+    await page.goto(base + browseUrl)
+    await firstDenied
+    await page.locator('.paper-browse-content').waitFor()
+    await badge.waitFor()
+    const initialDeadline = Date.now() + 10_000
+    while (initialSummaryCalls < 3 && Date.now() < initialDeadline) await new Promise(resolve => setTimeout(resolve, 25))
+    if (initialSummaryCalls !== 3) fail('Strict-mode startup plus one active retry should finish', String(initialSummaryCalls))
+    if (await badge.getAttribute('aria-label') !== '草稿卷' || !(await badge.isDisabled()) || await dockOpen.count()) {
+      fail('Only an authorized summary may establish first draft count or membership')
+    }
+    await page.unroute(summaryUrl, rejectInitialSummaries)
+    pass('First load with summary unavailable keeps the PaperBrowse badge unknown, disabled and without member links')
+
+    await page.goto(base + detailUrl)
+    const detail = page.locator('.detail-view')
+    const ownerLink = detail.getByRole('link', { name: '已加入，打开草稿卷' })
+    await ownerLink.waitFor()
+    setCurrent(d2.id)
+    const failCards = route => route.fulfill({ status: 503, json: { error: 'fixture cards unavailable' } })
+    await page.route(groupsUrl, failCards)
+    await visitAppRoute(page, '/?view=my-space')
+    await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
+    const d2Summary = await readSummary()
+    await page.getByText(`草稿卷（${d2Summary.count} 组）`, { exact: true }).last().waitFor()
+    await visitAppRoute(page, detailUrl)
+    await detail.getByRole('button', { name: '加入草稿卷' }).waitFor()
+    if (await ownerLink.count()) fail('Failed cards must not retain the old D1 member link after D2 confirmation')
+    await page.locator('.basket-chip').click()
+    await page.waitForURL(url => url.searchParams.get('draftPaperId') === d2.id)
+    pass('D2 summary disarms old D1 links on cards failure while keeping the public detail')
+    await page.unroute(groupsUrl, failCards)
+
+    // D2 currently has owner and member. Keep a known unadded RETRY group
+    // visible, then add it from another session during an explicit verify.
+    await page.goto(base + `/?view=detail&groupId=${RETRY_GROUP_ID}`)
+    await detail.getByRole('button', { name: '加入草稿卷' }).waitFor()
+    await page.getByText('草稿卷（2 组）', { exact: true }).last().waitFor()
+    await add(RETRY_GROUP_ID)
+    let denied = 0
+    const rejectVerification = route => {
+      denied += 1
+      return unavailableSummary(route)
+    }
+    await page.route(summaryUrl, rejectVerification)
+    await visitAppRoute(page, '/?view=my-space')
+    await page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
+    const deadline = Date.now() + 10_000
+    while (denied < 2 && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 25))
+    await visitAppRoute(page, `/?view=detail&groupId=${RETRY_GROUP_ID}`)
+    await detail.getByRole('button', { name: '加入草稿卷' }).waitFor()
+    if (denied !== 2 || await ownerLink.count() || !(await page.getByText('草稿卷（2 组）', { exact: true }).last().isVisible())) {
+      fail('Same-ID cards must not promote a new member when both summaries fail', String(denied))
+    }
+    pass('Same-ID cards cannot promote new membership when both verification summaries fail')
+  } finally {
     await context.close()
   }
 }
@@ -1078,7 +1275,9 @@ async function main() {
     const { draftPaperId } = await runOwnerFlow(browser)
     await runMemberFlow(browser, draftPaperId)
     await verifyActiveDraftRefreshAndMySpaceReturn(browser)
+    await verifyCurrentDraftReadAndReceiptBoundaries(browser)
     await verifyBatchWriteBoundary(browser, 'unknown')
+    await verifyBatchWriteBoundary(browser, 'mixed')
     await verifyBatchWriteBoundary(browser, 'account-change')
   } finally {
     await browser.close()

@@ -436,7 +436,7 @@ export type PaperBrowsePageProps = {
   /** 加入草稿卷；结果交回来，由「配相似」栏用共用提示行说（成功、没加入的原话），不弹浏览器警告框。 */
   onAddGroupsToBasket: (groups: QuestionGroupCard[]) => Promise<AddGroupsOutcome>
   currentDraftPaperId: string | null
-  currentDraftGroupCount: number
+  currentDraftGroupCount: number | null
   onOpenDraftPaperWorkbench: (draftPaperId?: string | null) => void
   onBackToWorkbench: () => void
   shellNav: AppTopbarNav
@@ -1052,6 +1052,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
   const [similarRequest, setSimilarRequest] = useState<SimilarRailRequestState>({ status: 'loading' })
   const [similarSelectedGroupIds, setSimilarSelectedGroupIds] = useState<Set<string>>(new Set())
   const [similarToast, setSimilarToast] = useState<SimilarToast | null>(null)
+  const similarAddPendingRef = useRef(false)
   const scrollerRef = useRef<HTMLDivElement | null>(null)
   const groupDockRef = useRef<HTMLDivElement | null>(null)
   const paperSelection = usePaperSelectionTranslation({
@@ -2806,13 +2807,23 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
 
   // 原来不等加入结果就说「已把 N 篇加入草稿卷」，加入失败时另弹一个浏览器警告框（两句互相打架）。
   // 现在等结果：成功说加入了几篇（2.2 秒后收起）；没加入的照登原话、留着勾选、给「重试」，不自动收起。
-  async function handleSimilarAddToDraft(): Promise<void> {
-    const cards = [...similarSelectedGroupIds]
-      .map((groupId) => questionGroupById.get(groupId))
+  async function handleSimilarAddToDraft(ids: Iterable<string>, retry = false): Promise<void> {
+    if (similarAddPendingRef.current) return
+    const cards = Array.from(ids, groupId => questionGroupById.get(groupId))
       .filter((card): card is QuestionGroupCard => Boolean(card))
-    if (cards.length === 0) return
+      .filter(card => !retry || (card.draftPaperButtonState === 'add' && card.canAddToDraftPaper))
+    if (cards.length === 0) {
+      if (retry) setSimilarToast(null)
+      return
+    }
+    similarAddPendingRef.current = true
     setSimilarToast(null)
-    const outcome = await onAddGroupsToBasket(cards)
+    let outcome
+    try {
+      outcome = await onAddGroupsToBasket(cards)
+    } finally {
+      similarAddPendingRef.current = false
+    }
     if (outcome.kind === 'failed') {
       setSimilarSelectedGroupIds(new Set(outcome.failedIds))
       setSimilarToast({
@@ -2825,7 +2836,7 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
             ? `加入了 ${outcome.addedIds.length} 篇，${outcome.failedIds.length} 篇没加入，还勾着`
             : `${outcome.failedIds.length} 篇没加入草稿卷，还勾着`,
         detail: outcome.message,
-        retry: outcome.failedIds.length ? () => void handleSimilarAddToDraft() : undefined,
+        retryIds: outcome.failedIds,
       })
       return
     }
@@ -3826,7 +3837,8 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
           onToggleGroup={handleSimilarToggleGroup}
           onBack={() => setSimilarView('analysis')}
           onRetry={handleSimilarRetry}
-          onAddToDraft={handleSimilarAddToDraft}
+          onAddToDraft={() => void handleSimilarAddToDraft(similarSelectedGroupIds)}
+          onRetryAdd={ids => void handleSimilarAddToDraft(ids, true)}
           toastMessage={similarToast}
           onToastClose={() => setSimilarToast(null)}
         />
@@ -4810,17 +4822,17 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
             size="md"
             className="paper-browse-group-dock-draft"
             onClick={() => onOpenDraftPaperWorkbench(currentDraftPaperId)}
-            aria-label={`草稿卷（${currentDraftGroupCount} 组）：打开草稿卷`}
-            disabled={!currentDraftPaperId || currentDraftGroupCount === 0}
+            aria-label={currentDraftGroupCount === null ? '草稿卷' : `草稿卷（${currentDraftGroupCount} 组）：打开草稿卷`}
+            disabled={!currentDraftPaperId || !currentDraftGroupCount}
             icon={<>
               <BoardList size={16} />
-              {currentDraftGroupCount > 0 && (
+              {currentDraftGroupCount !== null && currentDraftGroupCount > 0 && (
                 <span key={currentDraftGroupCount} className="basket-chip-dot" aria-hidden="true" />
               )}
             </>}
           >
-            <span className="paper-browse-group-dock-draft-full">草稿卷（{currentDraftGroupCount} 组）</span>
-            <span className="paper-browse-group-dock-draft-short" aria-hidden="true">草稿 · {currentDraftGroupCount}</span>
+            <span className="paper-browse-group-dock-draft-full">{currentDraftGroupCount === null ? '草稿卷' : `草稿卷（${currentDraftGroupCount} 组）`}</span>
+            <span className="paper-browse-group-dock-draft-short" aria-hidden="true">{currentDraftGroupCount === null ? '草稿' : `草稿 · ${currentDraftGroupCount}`}</span>
           </Button>
         </div>
       )}
@@ -4832,11 +4844,11 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
           size="sm"
           className="basket-chip"
           onClick={() => onOpenDraftPaperWorkbench(currentDraftPaperId)}
-          aria-label={`草稿卷（${currentDraftGroupCount} 组）：打开草稿卷`}
-          disabled={!currentDraftPaperId || currentDraftGroupCount === 0}
+          aria-label={currentDraftGroupCount === null ? '草稿卷' : `草稿卷（${currentDraftGroupCount} 组）：打开草稿卷`}
+          disabled={!currentDraftPaperId || !currentDraftGroupCount}
           icon={<BoardList size={16} />}
         >
-          草稿卷（{currentDraftGroupCount} 组）
+          {currentDraftGroupCount === null ? '草稿卷' : `草稿卷（${currentDraftGroupCount} 组）`}
         </Button>
       )}
     </div>

@@ -22,7 +22,7 @@
  * 加入、撤回两件事从 DraftAddContext 拿（App 提供）。
  */
 
-import { useContext, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { AlertTriangle, Plus } from '../icons'
 import { Button, type ButtonSize, type ButtonTone } from './Button.tsx'
 import { describeError, isDraftItemAlreadyGone, notFoundSubject } from '../features/shared/errorCopy'
@@ -61,11 +61,38 @@ export function DraftAddButton({ target, tone = 'strong', size = 'md', compact =
   // 键换了样子以后焦点该去哪（只在点之前焦点就在这个加入键里时才挪）。
   const focusNextRef = useRef<'main' | 'undo' | 'open' | null>(null)
 
+  const draftPaperId = target.currentDraftPaperId ?? null
+  const state = target.draftPaperButtonState ?? 'add'
+  const added = state === 'in_current_draft'
+  const unavailable = state === 'disabled' || (!added && target.canAddToDraftPaper === false)
+  const [scope, setScope] = useState({ groupId: target.id, draftPaperId, added, generation: 0 })
+  const switched = scope.groupId !== target.id || (scope.draftPaperId !== null && scope.draftPaperId !== draftPaperId)
+  if (switched || scope.draftPaperId !== draftPaperId || scope.added !== added) {
+    setScope({ groupId: target.id, draftPaperId, added, generation: scope.generation + (switched ? 1 : 0) })
+    if (switched || (scope.added && !added)) {
+      setReceipt(null)
+      setError(null)
+    }
+    if (switched) {
+      setBusy(null)
+      setAnnouncement('')
+    }
+  }
+  const matchingReceipt = receipt?.groupId === target.id && receipt.draftPaperId === draftPaperId ? receipt : null
+  const undoable = added && matchingReceipt !== null && matchingReceipt.itemId !== null
+  const showPaper = added && draftPaperId !== null && busy !== 'adding'
+  const committedScope = useRef<typeof scope | null>(null)
+  const activeOperation = useRef<{ generation: number } | null>(null)
+  useLayoutEffect(() => {
+    committedScope.current = scope
+    return () => { committedScope.current = null }
+  }, [scope])
+  useLayoutEffect(() => { focusNextRef.current = null }, [scope.generation])
+
   useEffect(() => {
     const next = focusNextRef.current
     if (!next) return
     const element = next === 'undo' ? undoRef.current : next === 'open' ? openRef.current : mainRef.current
-    // 停用的键接不住焦点；等下一次渲染换成能点的键再挪过去。
     if (element && !(element instanceof HTMLButtonElement && element.disabled)) {
       focusNextRef.current = null
       element.focus()
@@ -75,46 +102,63 @@ export function DraftAddButton({ target, tone = 'strong', size = 'md', compact =
   if (!actions) throw new Error('DraftAddButton 要放在 DraftAddContext.Provider 里')
   const draftAdd: DraftAddActions = actions
 
-  const state = target.draftPaperButtonState ?? 'add'
-  const added = state === 'in_current_draft'
-  const unavailable = state === 'disabled' || (!added && target.canAddToDraftPaper === false)
-  const undoable = added && receipt !== null && receipt.groupId === target.id && receipt.itemId !== null
-  const showPaper = added && busy !== 'adding'
-
   const hasFocus = () => Boolean(wrapRef.current?.contains(document.activeElement))
 
-  async function handleAdd() {
-    const hadFocus = hasFocus()
+  function startOperation(kind: 'adding' | 'undoing') {
+    if (activeOperation.current?.generation === scope.generation) return null
+    const operation = { generation: scope.generation }
+    activeOperation.current = operation
     setError(null)
-    setReceipt(null)
     setAnnouncement('')
-    setBusy('adding')
+    setBusy(kind)
+    return operation
+  }
+
+  function isCurrentOperation(operation: { generation: number }) {
+    return activeOperation.current === operation && committedScope.current?.generation === operation.generation
+  }
+
+  function finishOperation(operation: { generation: number }) {
+    if (activeOperation.current !== operation) return
+    if (isCurrentOperation(operation)) setBusy(null)
+    activeOperation.current = null
+  }
+
+  async function handleAdd() {
+    const operation = startOperation('adding')
+    if (!operation) return
+    const hadFocus = hasFocus()
+    setReceipt(null)
     try {
       const next = await draftAdd.add(target.id)
+      const currentId = committedScope.current?.draftPaperId
+      if (!isCurrentOperation(operation) || next.groupId !== target.id
+        || (currentId !== null && currentId !== next.draftPaperId)) return
       setReceipt(next)
       setAnnouncement('已加入草稿卷')
       if (hadFocus) focusNextRef.current = next.itemId !== null ? 'undo' : 'open'
     } catch (addError) {
+      if (!isCurrentOperation(operation)) return
       setError(describeError('加入草稿卷', addError, { subject: notFoundSubject(addError) ?? '这个题组' }))
       if (hadFocus) focusNextRef.current = 'main'
     } finally {
-      setBusy(null)
+      finishOperation(operation)
     }
   }
 
   async function handleUndo() {
-    if (!receipt) return
+    if (!undoable || !matchingReceipt) return
+    const operation = startOperation('undoing')
+    if (!operation) return
     const hadFocus = hasFocus()
-    setError(null)
-    setAnnouncement('')
-    setBusy('undoing')
     try {
-      await draftAdd.undo(receipt)
+      await draftAdd.undo(matchingReceipt)
+      if (!isCurrentOperation(operation)) return
       setReceipt(null)
       setAnnouncement('已从草稿卷移出')
       if (hadFocus) focusNextRef.current = 'main'
     } catch (undoError) {
-      // 那一组本来就不在草稿卷里了：等于已经撤回，不说「没成功」（App 的 undo 已经按撤回成功处理，这里兜底别的提供方）。
+      if (!isCurrentOperation(operation)) return
       if (isDraftItemAlreadyGone(undoError)) {
         setReceipt(null)
         setAnnouncement('这一组已经移除了')
@@ -123,12 +167,9 @@ export function DraftAddButton({ target, tone = 'strong', size = 'md', compact =
         setError(describeError('撤回', undoError, { subject: notFoundSubject(undoError) ?? '这一组' }))
       }
     } finally {
-      setBusy(null)
+      finishOperation(operation)
     }
   }
-
-  // 去哪一份草稿卷：这一次加的用回执上的，本来就在的用题组上的；都没有时只带 view，工作台自己开当前草稿卷。
-  const draftPaperId = receipt?.draftPaperId ?? target.currentDraftPaperId ?? null
 
   function handleOpen(event: MouseEvent<HTMLAnchorElement>) {
     // 中键、带修饰键的点（新标签、新窗口、下载）交给浏览器照 href 去。

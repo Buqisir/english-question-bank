@@ -193,13 +193,19 @@ function App() {
   const [dataError, setDataError] = useState<string | null>(null)
   // 题库没拿到时草稿丸的数：单独问一次当前草稿卷（不新建）拿真数；问不到就是不知道（不写 0）。
   const [draftSummary, setDraftSummary] = useState<{ id: string | null; count: number } | null>(null)
-  const hasNoReadableDraft = draftSummary?.id === null
-  const questionGroups = useMemo(
-    () => hasNoReadableDraft ? loadedQuestionGroups.map(withoutCurrentDraft) : loadedQuestionGroups,
-    [hasNoReadableDraft, loadedQuestionGroups],
-  )
-  const confirmedDraftIdRef = useRef<string | null | undefined>(undefined)
+  const currentDraftPaperId = draftSummary?.id ?? null
+  const currentDraftGroupCount = draftSummary?.count ?? null
+  const draftCountKnown = draftSummary !== null
+  const questionGroups = useMemo(() => loadedQuestionGroups.map(group =>
+    group.currentDraftPaperId === currentDraftPaperId ? group : withoutCurrentDraft(group)),
+  [currentDraftPaperId, loadedQuestionGroups])
+  const confirmedDraftIdRef = useRef<string | null>(null)
   const publishDraftSummary = useCallback((summary: { id: string | null; count: number }) => {
+    if (confirmedDraftIdRef.current !== summary.id) {
+      setQuestionGroups(groups => groups.map(group =>
+        group.currentDraftPaperId === summary.id ? group : withoutCurrentDraft(group)))
+      setSelectedDetail(detail => detail && detail.currentDraftPaperId !== summary.id ? withoutCurrentDraft(detail) : detail)
+    }
     confirmedDraftIdRef.current = summary.id
     setDraftSummary(summary)
   }, [])
@@ -266,26 +272,28 @@ function App() {
 
   const refreshQuestionGroups = useCallback(async (
     ignore?: () => boolean,
-    draftRead: 'initial' | 'confirmed' | 'verify' = 'initial',
+    draftRead: 'confirmed' | 'verify' = 'verify',
   ) => {
     const request = ++questionGroupsRequestRef.current
     const revision = draftRevisionRef.current
     const session = draftSessionRef.current
     const isCurrent = () => Boolean(session?.active && !ignore?.()
       && request === questionGroupsRequestRef.current && revision === draftRevisionRef.current)
-    const applyCards = (groups: QuestionGroupCard[]) => {
+    const applyCards = (groups: QuestionGroupCard[], acceptMembership: boolean) => {
       const readableDraftId = confirmedDraftIdRef.current
       setQuestionGroups(previous => {
-        if (readableDraftId === undefined && draftRead === 'initial') return groups
         const previousById = new Map(previous.map(group => [group.id, group]))
         return groups.map(group => {
-          if (readableDraftId && group.currentDraftPaperId === readableDraftId) return group
+          if (acceptMembership && readableDraftId && group.currentDraftPaperId === readableDraftId) return group
+          const publicCard = withoutCurrentDraft(group)
           const known = previousById.get(group.id)
           if (readableDraftId && known?.currentDraftPaperId === readableDraftId) {
-            return { ...group, currentDraftPaperId: readableDraftId, draftPaperButtonState: known.draftPaperButtonState,
-              canAddToDraftPaper: known.canAddToDraftPaper }
+            const added = known.draftPaperButtonState === 'in_current_draft'
+            return { ...publicCard, currentDraftPaperId: readableDraftId,
+              draftPaperButtonState: added ? 'in_current_draft' : publicCard.draftPaperButtonState,
+              canAddToDraftPaper: !added && publicCard.canAddToDraftPaper }
           }
-          return withoutCurrentDraft(group)
+          return publicCard
         })
       })
     }
@@ -294,21 +302,20 @@ function App() {
     try {
       groups = await fetchQuestionGroups()
       if (!isCurrent()) return
-      applyCards(groups)
+      applyCards(groups, draftRead === 'confirmed')
       setDataStatus('sqlite')
       setDataError(null)
     } catch (error) {
       if (!isCurrent()) return
       setDataStatus((status) => (status === 'sqlite' ? status : 'error'))
       setDataError(errorCopy(error).kind === 'temporary' ? null : errorText(error))
-      if (draftRead === 'initial') void refreshDraftSummary(isCurrent)
       return
     }
     if (!summary) return
     const result = await summary
     if (!isCurrent() || result === 'retired') return
     if (result === 'unavailable' && await refreshDraftSummary(isCurrent) !== 'confirmed') return
-    if (isCurrent()) applyCards(groups)
+    if (isCurrent()) applyCards(groups, true)
   }, [refreshDraftSummary])
   const retryQuestionGroups = useCallback(() => {
     setDataStatus((status) => (status === 'error' ? 'loading' : status))
@@ -509,6 +516,7 @@ function App() {
   function undoAddGroupToDraft(receipt: DraftAddReceipt): Promise<void> {
     return queueDraftWrite(async (assertSession) => {
       if (receipt.itemId === null) throw new Error('找不到刚加入的那一条，没法撤回')
+      if (confirmedDraftIdRef.current !== receipt.draftPaperId) throw new Error('当前草稿卷已变更，无法撤回')
       let removed: DraftPaper | undefined
       try {
         removed = (await deleteDraftPaperItem(receipt.draftPaperId, receipt.itemId)).draftPaper
@@ -653,11 +661,6 @@ function App() {
     setEntryInitialDetail(null)
   }
 
-  const draftCountKnown = draftSummary !== null || dataStatus === 'sqlite'
-  const currentDraftPaperId = draftSummary ? draftSummary.id
-    : questionGroups.find((group) => group.currentDraftPaperId)?.currentDraftPaperId ?? null
-  const currentDraftGroupCount = draftSummary?.count
-    ?? questionGroups.filter((group) => group.draftPaperButtonState === 'in_current_draft').length
   // Detail fetch (GET /api/question-groups/:id) omits draftContext, so
   // selectedDetail.draftPaperButtonState lags the list cards that
   // addGroupsToBasket patches via questionGroups. Mirror ConciergeGroupCard:
@@ -666,16 +669,20 @@ function App() {
   const selectedDetailForView = useMemo(() => {
     if (!selectedDetail) return null
     const card = questionGroupById.get(selectedDetail.id)
-    if (!card) return draftSummary && selectedDetail.currentDraftPaperId !== draftSummary.id
+    if (!card) return selectedDetail.currentDraftPaperId !== currentDraftPaperId
       ? withoutCurrentDraft(selectedDetail) : selectedDetail
+    // A detail write may have provided membership while the initial corpus
+    // was still held. A public-only card cannot replace that observation.
+    const membership = currentDraftPaperId && card.currentDraftPaperId !== currentDraftPaperId
+      && selectedDetail.currentDraftPaperId === currentDraftPaperId ? selectedDetail : card
     return {
       ...selectedDetail,
-      canAddToDraftPaper: card.canAddToDraftPaper,
-      draftPaperButtonState: card.draftPaperButtonState,
-      currentDraftPaperId: card.currentDraftPaperId,
+      canAddToDraftPaper: membership.canAddToDraftPaper,
+      draftPaperButtonState: membership.draftPaperButtonState,
+      currentDraftPaperId: membership.currentDraftPaperId,
       printUnavailableReason: card.printUnavailableReason,
     }
-  }, [questionGroupById, selectedDetail, draftSummary])
+  }, [questionGroupById, selectedDetail, currentDraftPaperId])
 
   const openDraftPaperWorkbench = useCallback((draftPaperId?: string | null, focusGroupId?: string | null) => {
     const { search, hash } = window.location
@@ -1144,7 +1151,7 @@ function App() {
                 onExitBrowse={exitBrowse}
                 recentlyOpened={recentlyOpened}
                 currentDraftPaperId={currentDraftPaperId}
-                currentDraftGroupCount={currentDraftGroupCount}
+                currentDraftGroupCount={currentDraftGroupCount ?? undefined}
                 onOpenDraftPaper={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
               />
           ) : viewMode === 'detail' ? (
@@ -1179,11 +1186,11 @@ function App() {
         className="basket-chip"
         onClick={() => openDraftPaperWorkbench(currentDraftPaperId)}
         aria-label={draftCountKnown ? `草稿卷（${currentDraftGroupCount} 组）：打开草稿卷` : '草稿卷：打开草稿卷'}
-        disabled={!currentDraftPaperId || (draftCountKnown && currentDraftGroupCount === 0)}
+        disabled={!currentDraftPaperId || !currentDraftGroupCount}
         icon={
           <>
             <BoardList size={16} />
-            {currentDraftGroupCount > 0 && (
+            {currentDraftGroupCount !== null && currentDraftGroupCount > 0 && (
               // key 随组数变：每加一组就重挂一次，小圆点跳一下，告诉老师"落袋了"。
               <span key={currentDraftGroupCount} className="basket-chip-dot" aria-hidden="true" />
             )}
