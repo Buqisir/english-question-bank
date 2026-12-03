@@ -3,8 +3,9 @@ import { EventEmitter } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
-import { addPaperProbe, assertCompletePaperGroups, captureCrossFontWitnesses, createPaperScenarioLedger, evaluateTargets,
-  includeFontAccess, observeNetwork, openFromList, settleListAccess, splitListBusinessAccess as splitBusiness } from './bench-paper-open.mjs'
+import { addPaperProbe, assertCompletePaperGroups, captureCrossFontWitnesses, completeCrossFontSource, createPaperScenarioLedger,
+  evaluateTargets, includeFontAccess, observeNetwork, openFromList, settleCrossFonts, settleListAccess,
+  splitListBusinessAccess as splitBusiness } from './bench-paper-open.mjs'
 import { identifyPaperOrder, installPaperOrderObserver, paperOrderSource, TargetDocumentChangedError } from './lib/paper-open-order.mjs'
 import { expectedPaperFamilies, matchesPaperFace } from './lib/assert-paper-fonts.mjs'
 
@@ -299,6 +300,36 @@ assert.equal(splitBusiness([wireServer('42', business)],
 assert.equal(splitBusiness([], [wireHop('42', business, 'click', { order: undefined })],
   wireCursor, origin, includeFontAccess).listBusinessRequests, 0)
 
+const extensionlessFont = '/paper-assets/resource?id=font'
+const extensionlessReceipts = [{ ...wireServer('42', extensionlessFont), status: 304 }]
+const extensionless = wireHop('42', extensionlessFont, 'click', { type: 'Font', wireStatus: 304 })
+for (const include of [undefined, includeFontAccess]) {
+  assert.throws(() => splitBusiness(extensionlessReceipts, [{ ...extensionless, order: undefined }],
+    wireCursor, origin, include), /no page phase.*access 42/)
+  assert.equal(splitBusiness(extensionlessReceipts, [extensionless], wireCursor, origin, include).clickRequests, 1)
+  for (const phase of ['before', 'after']) {
+    assert.equal(splitBusiness(extensionlessReceipts, [{ ...extensionless, order: { token, phase } }],
+      wireCursor, origin, include).listBusinessRequests, 0)
+  }
+}
+const cancelledFont = { ...extensionless, id: 'cancel-font', accessId: undefined, wall: 25,
+  failed: { wall: 35 }, wireStatus: undefined }
+const cancelledOther = { ...cancelledFont, id: 'cancel-other', type: 'Fetch', order: { token, phase: 'before' } }
+assert.equal(splitBusiness(extensionlessReceipts, [cancelledFont], wireCursor, origin, includeFontAccess).clickAccess[0].matchedBy, 'unique-failure')
+for (const cancels of [[cancelledOther, cancelledFont], [cancelledFont, cancelledOther]]) {
+  assert.throws(() => splitBusiness(extensionlessReceipts, cancels, wireCursor, origin, includeFontAccess), error => {
+    assert.equal(error.accounting.listBusinessRequests, null)
+    assert.equal(error.accounting.confirmedBusinessRequestsLowerBound, 0)
+    return /loadingFailed/.test(error.message)
+  })
+}
+const replyViaOtherType = '/assets/plain-resource'
+const reverseReply = [{ ...wireServer('42', replyViaOtherType), status: 200 }]
+assert.equal(splitBusiness(reverseReply, [wireHop('42', replyViaOtherType, 'click', { type: 'Font' })],
+  wireCursor, origin, includeFontAccess).clickRequests, 1)
+assert.equal(splitBusiness(reverseReply, [wireHop('42', replyViaOtherType, 'click', { type: 'Font' })],
+  wireCursor, origin).clickRequests, 0)
+
 function clippedWitness({ styles = {}, height = 0, boxTop = 2500, textTop = 2505, bodyClips = false } = {}) {
   const rect = (top, height) => ({ left: 0, right: 14, top, bottom: top + height, width: 14, height })
   const style = {
@@ -503,14 +534,113 @@ for (const mode of ['observed-navigation', 'unobserved-navigation', 'stable-dela
   } }
   const cursor = { ...await order.arm(page, '#open', 'click'), order, eventStart: 0, accessStart: 0 }
   if (mode === 'stable-delay') {
-    const settled = await settleListAccess(front, wireEvents, cursor, page)
+    const cost = {}
+    const settled = await settleListAccess(front, wireEvents, cursor, page, undefined, cost)
     assert.equal(settled.clickRequests, 1)
     assert.equal(collections, 3)
     assert.equal(checks, 2)
+    assert.equal(cost.polls, 3)
+    assert.equal(cost.splits, 3)
+    assert.equal(cost.sessionEvents, 1)
+    assert.equal(cost.scannedEvents, 1)
+    assert.equal(cost.scannedProxyRows, 3)
+    assert(cost.totalMs >= cost.collectMs + cost.splitMs)
   } else {
     await assert.rejects(settleListAccess(front, wireEvents, cursor, page), TargetDocumentChangedError)
     assert.equal(collections, 1)
     assert.equal(checks, mode === 'unobserved-navigation' ? 3 : 2)
+  }
+}
+
+function sourceCensusFixture(mutate) {
+  const browser = { performance: { timeOrigin: 100 }, window: { __bench: { visible: 33 } }, Node: { TEXT_NODE: 3 } }
+  const target = { paperId: 'source', version: 1, digest: 'sha256:source', expectedGroupIds: ['first'] }
+  const frame = { timeOrigin: 100, visible: 33, target }
+  const rect = { width: 5, height: 5 }
+  const surface = { getClientRects: () => [rect] }
+  const group = { dataset: { paperBrowseAnchor: 'first', paperGroupStatus: 'rendered' }, querySelectorAll: () => [surface] }
+  const originalText = { nodeType: 3, data: '甲' }
+  const bold = { parentElement: null, closest: () => null, childNodes: [{ nodeType: 3, data: '重' }] }
+  const zoom = {
+    childNodes: [originalText], closest: () => null, parentElement: null,
+    getAnimations: () => [{ effect: { getComputedTiming: () => ({ endTime: 10 }) },
+      get finished() { return Promise.resolve().then(() => mutate?.({ browser, shell, shells, group, rect, originalText, zooms, groups })) } }],
+    querySelectorAll: selector => selector === '*'
+      ? [bold] : selector === '.ps-page, .wp-page' ? [surface] : [],
+  }
+  const groups = [group]
+  const zooms = [zoom]
+  const shell = {
+    dataset: { paperId: 'source', sourceAssetVersion: '1', publicationDigest: 'sha256:source' },
+    querySelector: selector => selector.includes('.ps-page') ? surface : null,
+    querySelectorAll: selector => selector === '.paper-browse-zoom' ? zooms : groups,
+  }
+  const shells = [shell]
+  bold.parentElement = zoom
+  browser.document = {
+    fonts: { status: 'loaded' },
+    querySelector: () => null, querySelectorAll: selector => selector === '.paper-browse-shell' ? shells : [],
+  }
+  browser.getComputedStyle = element => ({
+    display: 'block', visibility: 'visible', opacity: '1', contentVisibility: 'visible',
+    fontWeight: element === bold ? '700' : '400', fontStyle: 'normal',
+  })
+  let evaluations = 0
+  const page = { evaluate: code => { evaluations++; return runInNewContext(code, browser) } }
+  return { page, cold: { sourceFrame: frame, visible: 33, fontTransferBytes: 1500, census: { regular: 1 } },
+    evaluations: () => evaluations }
+}
+
+const sourceCensus = sourceCensusFixture()
+const complete = await completeCrossFontSource(sourceCensus.page, sourceCensus.cold)
+assert.equal(complete.census.regularChars, '甲')
+assert.equal(complete.census.boldChars, '重')
+assert.equal(sourceCensus.evaluations(), 2)
+for (const [mutate, reason] of [
+  [({ shell, originalText }) => { shell.dataset.paperId = 'replacement'; originalText.data = '乙' }, /shell or publication changed/],
+  [({ shells }) => { shells.length = 0 }, /shell or publication changed/],
+  [({ shells, shell }) => { shells.push(shell) }, /shell or publication changed/],
+  [({ zooms }) => { zooms.length = 0 }, /no unique Paper surface/],
+  [({ groups }) => { groups.length = 0 }, /Incomplete paper groups/],
+  [({ rect }) => { rect.height = 0 }, /no positive area/],
+  [({ shell }) => { delete shell.dataset.publicationDigest }, /shell or publication changed/],
+  [({ shell }) => { shell.dataset.sourceAssetVersion = '2' }, /shell or publication changed/],
+  [({ browser }) => { browser.performance.timeOrigin = 101 }, /document or signed frame changed/],
+  [({ browser }) => { browser.document.fonts.status = 'loading' }, /still loading/],
+]) {
+  const fixture = sourceCensusFixture(mutate)
+  const result = await completeCrossFontSource(fixture.page, fixture.cold)
+  assert.equal(result.census, null)
+  assert.match(result.error, reason)
+  assert(Number.isFinite(result.collectionMs))
+}
+
+for (const response of [undefined, { path: '/assets/paper-fonts/han-400-fallback-114.657a610d0086ff9d.woff2', status: 200 },
+  { path: wireFont, status: 304 }, 'skip-cross']) {
+  const rows = []
+  const failures = []
+  const measurement = { ...sourceCensus.cold, crossFontSource: null, crossFontSourceError: 'source replaced' }
+  const ledger = createPaperScenarioLedger(['cold', 'cross-paper', 'list-click'].map(kind => ({ kind, profile: 'fast' })), rows, failures)
+  await ledger.run('cold', async () => measurement)
+  const front = { base: origin, access: response?.path ? [{ ...wireServer('42', response.path), status: response.status }] : [] }
+  const events = response?.path ? [wireHop('42', response.path, 'click', { type: 'Font', wireStatus: response.status })] : []
+  const cursor = { ...wireCursor, crossFonts: { source: null, sourceError: measurement.crossFontSourceError, historyStart: 0 },
+    order: { assertObservedDocument() {}, collect: async () => events } }
+  await ledger.run('cross-paper', async () => ({
+    ...await settleCrossFonts(front, events, cursor, {}, { crossFontWitnesses: { paths: [response?.path] } }),
+    listBusinessRequests: 1, protocol: 'h2',
+  }), response === 'skip-cross' ? 'target missing' : undefined)
+  await ledger.run('list-click', async () => ({ listBusinessRequests: 1 }))
+  assert.deepEqual(ledger.close().map(row => row.status), ['unresolved', response === 'skip-cross' ? 'missing' : 'unresolved', 'measured'])
+  assert.equal(rows[0].visible, 33)
+  assert.equal(rows[0].fontTransferBytes, 1500)
+  assert.equal(failures.length, 2)
+  assert.match(failures[0].error, /source replaced/)
+  if (response !== 'skip-cross') {
+    assert.equal(rows[1].crossFontRequests, Number(Boolean(response)))
+    assert.equal(rows[1].crossFontExceptions.length, 0)
+    assert.equal(rows[1].crossFontViolations.length, Number(Boolean(response)))
+    assert.equal(evaluateTargets([rows[1]]).filter(miss => miss.metric.startsWith('cross-paper font')).length, Number(Boolean(response)))
   }
 }
 
