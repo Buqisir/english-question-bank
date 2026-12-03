@@ -82,11 +82,14 @@ assert(
 )
 
 assert('load token stale-response guard remains intact', tsx.includes('loadTokenRef.current !== token'))
-assert('folder filtering uses the visible snapshot for all files, folders and unclassified', tsx.includes('await fetchMySpace()')
+assert('folder filtering uses the visible snapshot for all files, folders and unclassified', tsx.includes('return fetchMySpace().then')
   && tsx.includes('artifact.folderId === (selectedFolderId === UNCLASSIFIED ? null : selectedFolderId)'))
 assert('download picker is prepared before the artifact becomes busy', tsx.indexOf('prepareFileSaveTarget') < tsx.indexOf('setBusyId(artifact.id)'))
 assert('delete keeps the list mounted and reconciles an unknown result with a read', tsx.includes('await deleteMySpaceArtifact(artifact.id)')
-  && tsx.includes('!next.artifacts.some((item) => item.id === artifact.id)') && tsx.includes('planFocusAfterRemoval'))
+  && tsx.includes('await readSnapshot(false)') && tsx.includes('planFocusAfterRemoval'))
+assert('unknown file deletion retains an operation lock without inferring success from list visibility',
+  tsx.includes('pendingDeletions.current.has(key)') && tsx.includes('当前列表中已没有此文件，无法确认删除结果。')
+    && tsx.includes('}, () => false, finish)'))
 assert('folder and file actions connect to real mutations', ['createMySpaceFolder(name)', 'renameMySpaceFolder(folderId, name)',
   'deleteMySpaceFolder(folder.id)', 'updateMySpaceArtifact(artifact.id, { fileName: editName })',
   'updateMySpaceArtifact(artifact.id, { folderId })'].every((call) => tsx.includes(call)))

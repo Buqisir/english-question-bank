@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CheckRevealIcon } from '../../icons/MotionIcons'
 import { iconMotionInput } from '../../icons/motionInput'
 import { InlineWaitDots } from '../../shared-ui/WaitDots.tsx'
-import { addNotebookContext, enrichNotebookContext, fetchNotebookSelectionState, NOTEBOOK_CHANGE_CHANNEL, notifyNotebookChanged } from '../../services/vocabularyNotebook.ts'
+import { addNotebookContext, enrichNotebookContext, fetchNotebookSelectionState, notifyNotebookChanged, openNotebookChannel } from '../../services/vocabularyNotebook.ts'
 
 type Segment = { streamId: string; start: number; end: number; selectedText: string }
 
@@ -23,40 +23,50 @@ export function NotebookAddButton({
   const [contextOnly, setContextOnly] = useState(false)
 
   const { streamId, start, end, selectedText } = segment
-  const addingRef = useRef(false)
-  const selectionReadRef = useRef(0)
+  const selection = useRef<{
+    check: () => void; request: number; adding: boolean; needsRecheck: boolean
+  } | null>(null)
   const channelRef = useRef<BroadcastChannel | null>(null)
+
+  // Invalidate a previous selection at commit, before an old receipt can update the new card.
+  useLayoutEffect(() => () => { selection.current = null }, [paperId, sourceRevision, streamId, start, end, selectedText])
+
   useEffect(() => {
-    const check = () => {
-      if (addingRef.current) return
-      const read = ++selectionReadRef.current
+    const active = { check, request: 0, adding: false, needsRecheck: false }
+    function check() {
+      const request = ++active.request
       setState('checking')
       setNote('')
       setJustAdded(false)
       setContextOnly(false)
       fetchNotebookSelectionState({ paperId, sourceRevision, segments: [{ streamId, start, end, selectedText }] }).then((result) => {
-        if (selectionReadRef.current !== read) return
+        if (selection.current !== active || active.request !== request) return
         setState(result.state)
         setContextOnly(result.state === 'entry-exists')
       }).catch(() => {
-        if (selectionReadRef.current === read) setState('failed')
+        if (selection.current === active && active.request === request) setState('failed')
       })
     }
+    selection.current = active
     check()
-    const channel = new BroadcastChannel(NOTEBOOK_CHANGE_CHANNEL)
+    const channel = openNotebookChannel()
     channelRef.current = channel
-    channel.addEventListener('message', check)
+    channel?.addEventListener('message', () => {
+      if (selection.current !== active) return
+      if (active.adding) active.needsRecheck = true
+      else check()
+    })
     return () => {
-      selectionReadRef.current += 1
       channelRef.current = null
-      channel.close()
+      channel?.close()
     }
   }, [paperId, sourceRevision, streamId, start, end, selectedText])
 
   async function add() {
-    if (addingRef.current) return
-    addingRef.current = true
-    selectionReadRef.current += 1
+    const active = selection.current
+    if (!active || active.adding) return
+    active.adding = true
+    active.request += 1
     setState('saving')
     setNote('')
     try {
@@ -66,17 +76,26 @@ export function NotebookAddButton({
         sourceRevision,
         segments: [segment],
       })
-      setState('occurrence-exists')
-      setJustAdded(true)
+      if (selection.current === active && !active.needsRecheck) {
+        setState('occurrence-exists')
+        setJustAdded(true)
+      }
       notifyNotebookChanged(channelRef.current)
+      const request = active.request
       void enrichNotebookContext(saved.contextId).catch(() => {
-        setNote('译文待补全')
+        if (selection.current === active && request === active.request && !active.needsRecheck) setNote('译文待补全')
       })
     } catch (error) {
-      setState('failed')
-      setNote(error instanceof Error ? error.message : '没有加入成功')
+      if (selection.current === active && !active.needsRecheck) {
+        setState('failed')
+        setNote(error instanceof Error ? error.message : '没有加入成功')
+      }
     } finally {
-      addingRef.current = false
+      active.adding = false
+      if (selection.current === active && active.needsRecheck) {
+        active.needsRecheck = false
+        active.check()
+      }
     }
   }
 

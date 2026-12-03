@@ -1,11 +1,26 @@
 import { apiErrorFromResponse, apiFetch } from './httpClient.ts'
 
-export const NOTEBOOK_CHANGE_CHANNEL = 'eqb-vocabulary-notebook'
+const NOTEBOOK_CHANGE_CHANNEL = 'eqb-vocabulary-notebook'
 
-export function notifyNotebookChanged(sender?: BroadcastChannel | null) {
-  const channel = sender ?? new BroadcastChannel(NOTEBOOK_CHANGE_CHANNEL)
-  channel.postMessage({ type: 'changed' })
-  if (!sender) channel.close()
+export function openNotebookChannel() {
+  try {
+    return new BroadcastChannel(NOTEBOOK_CHANGE_CHANNEL)
+  } catch {
+    return null
+  }
+}
+
+export function notifyNotebookChanged(sender: BroadcastChannel | null) {
+  const channel = sender ?? openNotebookChannel()
+  try {
+    try {
+      channel?.postMessage({ type: 'changed' })
+    } finally {
+      if (!sender) channel?.close()
+    }
+  } catch {
+    // The saving view still has its own receipt and can refresh without messaging.
+  }
 }
 
 export type NotebookPaper = {

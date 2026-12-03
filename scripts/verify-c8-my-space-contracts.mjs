@@ -41,15 +41,18 @@ function git(args) {
   }).trim()
 }
 
-function baselineRef() {
-  if (process.env.BASELINE_REF) return process.env.BASELINE_REF
-  for (const ref of ['origin/main', 'github/main']) {
-    try {
-      git(['rev-parse', '--verify', ref])
-      return ref
-    } catch {}
+const SCOPE_BASELINE = '68bceba08c13cf68c92ae90d81a7463230a38c92'
+
+function scopeBaseline() {
+  const base = process.env.BASELINE_REF ?? SCOPE_BASELINE
+  const head = git(['rev-parse', 'HEAD'])
+  if (base !== SCOPE_BASELINE || git(['merge-base', base, head]) !== base) {
+    throw new Error(`BUB-330 scope requires the fixed base ${SCOPE_BASELINE} and a descendant checkout`)
   }
-  return 'main'
+  if (base === head && !git(['status', '--porcelain'])) {
+    throw new Error('Scope is unverified: the worktree is still the unchanged base')
+  }
+  return base
 }
 
 console.log('C8 verify: My Space artifact contracts')
@@ -174,7 +177,7 @@ const gitignore = read('.gitignore')
 assert('user-space generated PDFs are gitignored', gitignore.includes('data/user-space/files/'))
 
 const changed = [
-  ...git(['diff', '--name-only', baselineRef()]).split('\n').filter(Boolean),
+  ...git(['diff', '--name-only', scopeBaseline()]).split('\n').filter(Boolean),
   ...git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean),
 ]
 const forbidden = [
@@ -257,8 +260,8 @@ try {
   assert('resolveMySpaceArtifactPath blocks traversal outside root', traversalBlocked)
 
   const target = mySpace.createMySpaceFolder(db, USER_ID, { name: '移动目标' })
-  const rename = await readArtifact(() => mySpace.updateMySpaceArtifact(db, USER_ID, artifact.id, { fileName: '重/命名.PDF' }))
-  assert('PATCH rename normalizes title and file name together', rename.title === '重-命名' && rename.fileName === '重-命名.pdf' && rename.folderId === folder.id)
+  const rename = await readArtifact(() => mySpace.updateMySpaceArtifact(db, USER_ID, artifact.id, { fileName: '重/命名 .PDF' }))
+  assert('PATCH rename trims the stem after removing the PDF extension', rename.title === '重-命名' && rename.fileName === '重-命名.pdf' && rename.folderId === folder.id)
   const moved = await readArtifact(() => mySpace.updateMySpaceArtifact(db, USER_ID, artifact.id, { folderId: target.id }))
   assert('moving only changes the folder', moved.folderId === target.id && moved.fileName === rename.fileName)
   await readArtifact(() => mySpace.updateMySpaceArtifact(db, USER_ID, artifact.id, { fileName: '第二次改名' }))
@@ -348,11 +351,11 @@ try {
     }
     assert('post-commit projection failure still surfaces', throwsMessage(
       () => mySpace.saveMySpaceArtifact(projectionFailure, USER_ID, {
-        ...saveOptions, folderId: null, fileName: '已提交.pdf',
+        ...saveOptions, folderId: null, fileName: ' .pdf ',
       }), /test response projection failure/,
     ))
-    const committed = otherDb.prepare("SELECT * FROM my_space_artifacts WHERE file_name = '已提交.pdf'").get()
-    assert('post-commit failure retains committed row and PDF', committed?.folder_id === null
+    const committed = otherDb.prepare("SELECT * FROM my_space_artifacts WHERE file_name = '英语草稿卷-学生卷.pdf' AND folder_id IS NULL ORDER BY rowid DESC LIMIT 1").get()
+    assert('post-commit failure retains committed row and PDF with the legacy default file name', committed?.folder_id === null
       && sha256(readFileSync(committed.file_path)) === sha256(body))
   } finally {
     otherDb.close()

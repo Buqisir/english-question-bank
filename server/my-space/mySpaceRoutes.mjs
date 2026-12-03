@@ -167,6 +167,7 @@ export function createMySpaceRoutes() {
       // someone else's draftId through the export path" vector PA flagged. Both
       // must receive the SAME resolved userId; B supplying A's draftPaperId must
       // 404 out of exportDraftPaperPdf before saveMySpaceArtifact is ever reached.
+      if (!allowMySpaceWrite(request, response, context)) return
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request, { maxBytes: 500_000 })
       const draftPaperId = String(input.draftPaperId || '').trim()
@@ -285,6 +286,8 @@ export function createMySpaceRoutes() {
         const message = routeError(error)
         if (message === '文件不存在') {
           context.sendJson(response, 404, { error: message })
+        } else if (error instanceof URIError) {
+          context.sendJson(response, 400, { error: message })
         } else {
           throw error
         }

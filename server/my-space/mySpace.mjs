@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { mySpacePdfStem } from '../../shared/mySpaceFileName.mjs'
+import { mySpacePdfStem, mySpaceRenameTitle } from '../../shared/mySpaceFileName.mjs'
 import { matchesReadablePublication, publicationNotFound, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 
 // M0-4 user data isolation (docs/cuts/m0-4-user-scope/plan.md decisions 4-6):
@@ -260,8 +260,8 @@ export function updateMySpaceArtifact(db, userId, artifactId, input) {
   const values = []
   if (keys.includes('fileName')) {
     if (typeof input.fileName !== 'string') throw invalidArtifactUpdate('文件名必须为文本')
-    const title = mySpacePdfStem(input.fileName)
-    if (!/[^.\s-]/.test(title)) throw invalidArtifactUpdate('文件名不能为空')
+    const title = mySpaceRenameTitle(input.fileName)
+    if (title === null) throw invalidArtifactUpdate('文件名不能为空')
     assignments.push('title = ?', 'file_name = ?')
     values.push(title, `${title}.pdf`)
   }

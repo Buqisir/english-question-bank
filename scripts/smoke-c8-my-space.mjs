@@ -21,6 +21,9 @@ const userSpaceRoot = path.join(tempRoot, 'user-space-files')
 const paperAssetsDir = path.join(tempRoot, 'paper-assets')
 const children = []
 const stopping = new Set()
+process.once('exit', () => {
+  for (const child of children) if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM')
+})
 const password = 'Only-for-local-smoke-330'
 const evidenceDir = process.env.BUB330_SMOKE_ARTIFACT_DIR
 
@@ -68,9 +71,9 @@ async function waitForHttp(url) {
   throw new Error(`Timed out waiting for ${url}`)
 }
 
-async function clickAtNaturalPosition(page, control, touch = false) {
+async function clickAtNaturalPosition(page, control, touch = false, mayScroll = true) {
   await control.waitFor()
-  if (await control.getAttribute('role') !== 'menuitem') await control.scrollIntoViewIfNeeded()
+  if (mayScroll && await control.getAttribute('role') !== 'menuitem') await control.scrollIntoViewIfNeeded()
   const hits = await control.evaluate((button) => {
     const { x, y, width, height } = button.getBoundingClientRect()
     const center = { x: x + width / 2, y: y + height / 2 }
@@ -85,6 +88,50 @@ async function clickAtNaturalPosition(page, control, touch = false) {
   else await page.mouse.click(hits.x, hits.y)
 }
 
+async function awaitedSignal(signal, label) {
+  let timer
+  try {
+    const result = await Promise.race([
+      signal,
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`No signal for ${label}`)), 15_000) }),
+    ])
+    if (result instanceof Error) throw result
+    return result
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function holdResponse(page, pattern, override) {
+  const held = Promise.withResolvers()
+  const proceed = Promise.withResolvers()
+  const delivery = Promise.withResolvers()
+  let intercepted = false
+  const handler = async (route) => {
+    if (intercepted) return route.continue()
+    intercepted = true
+    try {
+      const reply = override ?? { response: await route.fetch() }
+      held.resolve()
+      await proceed.promise
+      await route.fulfill(reply)
+      delivery.resolve()
+    } catch (error) {
+      held.resolve(error)
+      delivery.resolve(error)
+      await route.abort().catch(() => undefined)
+    }
+  }
+  // Keep the interceptor active while Chromium is holding the response.
+  await page.route(pattern, handler)
+  return {
+    held: held.promise,
+    release: proceed.resolve,
+    delivered: delivery.promise,
+    dispose: () => page.unroute(pattern, handler),
+  }
+}
+
 async function savePdf(page, origin, groupId, folderName) {
   const add = await page.request.post(`${origin}/api/draft-papers/current/items`, { data: { groupId } })
   assert.ok(add.ok(), await add.text())
@@ -96,13 +143,17 @@ async function savePdf(page, origin, groupId, folderName) {
   await save.getByPlaceholder('新建文件夹').fill(folderName)
   await save.getByRole('button', { name: '新建', exact: true }).click()
   await save.getByRole('combobox', { name: '文件夹' }).locator('option').filter({ hasText: folderName }).waitFor({ state: 'attached' })
-  const response = page.waitForResponse((result) =>
-    result.url().endsWith('/api/my-space/artifacts') && result.request().method() === 'POST', { timeout: 60_000 })
-  await save.getByRole('button', { name: '保存', exact: true }).click()
-  const result = await response
+  const [result] = await Promise.all([
+    page.waitForResponse((response) =>
+      response.url().endsWith('/api/my-space/artifacts') && response.request().method() === 'POST', { timeout: 60_000 }),
+    save.getByRole('button', { name: '保存', exact: true }).click(),
+  ])
   assert.ok(result.ok(), await result.text())
   const { artifact } = await result.json()
   await save.waitFor({ state: 'hidden' })
+  await page.getByRole('button', { name: '查看个人空间', exact: true }).click()
+  await page.waitForURL(/view=my-space/)
+  await page.locator(`[data-artifact-id="${artifact.id}"]`).waitFor()
   return artifact
 }
 
@@ -122,8 +173,15 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
   const filePath = path.join(userSpaceRoot, `${artifact.id}.pdf`)
   const originalSha = sha256(readFileSync(filePath))
   const renamed = `${prefix} 已改名`
+  const initialFolderName = `${prefix} 起始文件夹`
+  const folderButton = (name) => page.getByRole('button', { name: new RegExp(`^${name}(?:\\s|$)`) })
+  const spaceTabs = page.getByRole('navigation', { name: '个人空间分区' })
+  await folderButton(initialFolderName).click()
+  await spaceTabs.getByRole('button', { name: '听力题本' }).click()
+  const staleSnapshot = await holdResponse(page, '**/api/my-space')
+  await spaceTabs.getByRole('button', { name: '已保存的 PDF' }).click()
+  await awaitedSignal(staleSnapshot.held, 'old space snapshot')
 
-  await page.goto(`${origin}/?view=my-space`)
   await openFileMenu()
   await capture(page, `${touch ? '390' : '1440'}-file-menu`)
   await clickAtNaturalPosition(page, menu('改名'), touch)
@@ -137,21 +195,33 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
   await row.getByText(/验证保存失败/).waitFor()
   assert.equal(await editor.inputValue(), renamed)
   assert.equal((await folderSnapshot(page, origin)).artifacts.find((item) => item.id === artifact.id).title, artifact.title)
+  const slowRename = await holdResponse(page, fileRequest)
   await row.getByRole('button', { name: '保存', exact: true }).click()
+  await awaitedSignal(slowRename.held, 'rename receipt')
+  assert.equal(await page.getByRole('button', { name: '新建文件夹', exact: true }).isDisabled(), true)
+  assert.equal(await page.getByRole('button', { name: `管理文件夹：${initialFolderName}` }).isDisabled(), true)
+  slowRename.release()
   await row.getByRole('heading', { name: renamed }).waitFor()
   assert.equal(await trigger().evaluate((el) => el === document.activeElement), true)
+  const staleReply = page.waitForResponse((response) => response.url().endsWith('/api/my-space'))
+  staleSnapshot.release()
+  const [staleResponse] = await Promise.all([staleReply, awaitedSignal(staleSnapshot.delivered, 'delivery of old space response')])
+  await staleResponse.finished()
+  await Promise.all([staleSnapshot.dispose(), slowRename.dispose()])
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  assert.equal(await row.getByRole('heading', { name: renamed }).count(), 1)
+  console.log(`PASS ${prefix}: stale snapshot cannot replace rename, and conflicting controls are disabled`)
 
   await page.reload()
   await row.getByRole('heading', { name: renamed }).waitFor()
-  const downloadReply = page.waitForResponse((result) => result.url().endsWith(artifact.fileUrl))
-  await row.getByRole('button', { name: '下载', exact: true }).click()
-  const download = await downloadReply
+  const [download] = await Promise.all([
+    page.waitForResponse((response) => response.url().endsWith(artifact.fileUrl)),
+    row.getByRole('button', { name: '下载', exact: true }).click(),
+  ])
   assert.ok(download.ok())
   assert.equal(sha256(await download.body()), originalSha)
   assert.equal((await download.allHeaders())['x-file-name'], encodeURIComponent(`${renamed}.pdf`))
 
-  const initialFolderName = `${prefix} 起始文件夹`
-  const folderButton = (name) => page.getByRole('button', { name: new RegExp(`^${name}(?:\\s|$)`) })
   await page.getByRole('button', { name: '新建文件夹', exact: true }).click()
   const newFolder = page.getByRole('dialog', { name: '新建文件夹' })
   await newFolder.getByRole('textbox', { name: '文件夹名称' }).fill(`${prefix} 既有目标`)
@@ -203,9 +273,41 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
   const removeFolder = page.getByRole('alertdialog', { name: '删除文件夹' })
   assert.match(await removeFolder.innerText(), /当前显示 1 份文件/)
   assert.ok((await removeFolder.innerText()).includes(folderName))
+  let concurrent
+  if (!touch) {
+    const folderId = (await folderSnapshot(page, origin)).folders.find((folder) => folder.name === folderName).id
+    const peer = await page.context().newPage()
+    try {
+      const response = await peer.request.post(`${origin}/api/my-space/artifacts`, {
+        data: { draftPaperId: artifact.sourceDraftPaperId, product: 'student', folderId, fileName: '同期保存.pdf' },
+      })
+      assert.ok(response.ok(), await response.text())
+      const { artifact: added } = await response.json()
+      const diskPath = path.join(userSpaceRoot, `${added.id}.pdf`)
+      concurrent = { added, diskPath, digest: sha256(readFileSync(diskPath)) }
+    } finally {
+      await peer.close()
+    }
+  }
   await removeFolder.getByRole('button', { name: '删除文件夹', exact: true }).click()
   await heading('未分类').waitFor()
   await row.waitFor()
+  await page.locator('dialog[open]').waitFor({ state: 'hidden' })
+  if (concurrent) {
+    const otherRow = page.locator(`[data-artifact-id="${concurrent.added.id}"]`)
+    await otherRow.waitFor()
+    assert.equal(sha256(readFileSync(concurrent.diskPath)), concurrent.digest)
+    const stored = (await folderSnapshot(page, origin)).artifacts.find((item) => item.id === concurrent.added.id)
+    assert.equal(stored.folderId, null)
+    await clickAtNaturalPosition(page, otherRow.getByRole('button', { name: /^更多操作/ }))
+    await clickAtNaturalPosition(page, menu('删除文件'))
+    await page.getByRole('alertdialog', { name: '删除草稿卷 PDF' })
+      .getByRole('button', { name: '删除 PDF', exact: true }).click()
+    await page.getByText('文件已删除。').waitFor()
+    await page.locator('dialog[open]').waitFor({ state: 'hidden' })
+    assert.equal(existsSync(concurrent.diskPath), false)
+    console.log('PASS concurrent save: refreshed unclassified shelf contains both UUIDs, pending PDF bytes remain intact')
+  }
   await page.reload()
   await page.getByRole('button', { name: '未分类', exact: true }).click()
   await row.waitFor()
@@ -229,33 +331,70 @@ async function fileWorkflow(page, origin, artifact, prefix, touch) {
     assert.equal(await trigger().evaluate((el) => el === document.activeElement), true)
     assert.equal(sha256(readFileSync(filePath)), originalSha)
 
-    // Real DELETE commits before its browser receipt is dropped.
     let deletes = 0
     await page.route(fileRequest, async (route) => {
       assert.equal(route.request().method(), 'DELETE')
       deletes += 1
-      const committed = await route.fetch()
-      assert.ok(committed.ok(), await committed.text())
+      if (touch) {
+        const committed = await route.fetch()
+        assert.ok(committed.ok(), await committed.text())
+      }
       await route.abort()
     })
+    if (!touch) {
+      await page.route('**/api/my-space', (route) => route.abort(), { times: 1 })
+    }
     await openFileMenu()
     await clickAtNaturalPosition(page, menu('删除文件'), touch)
     assert.ok((await dialog.innerText()).includes(renamed))
     await dialog.getByRole('button', { name: '删除 PDF', exact: true }).click()
-    await page.getByText('文件已删除。').waitFor()
+    const unavailable = '当前列表中已没有此文件，无法确认删除结果。'
+    if (!touch) {
+      // The first DELETE never reached the server and the first GET also failed.
+      await dialog.getByText('暂时无法确认操作结果，请核实结果。').waitFor()
+      await dialog.getByRole('button', { name: '取消', exact: true }).click()
+      await page.locator('dialog[open]').waitFor({ state: 'hidden' })
+      await openFileMenu()
+      await clickAtNaturalPosition(page, menu('删除文件'))
+      await page.route('**/api/my-space', async (route) => {
+        const response = await route.fetch()
+        const snapshot = await response.json()
+        snapshot.artifacts = snapshot.artifacts.filter((item) => item.id !== artifact.id)
+        await route.fulfill({ response, json: snapshot })
+      }, { times: 1 })
+      await dialog.getByRole('button', { name: '核实结果', exact: true }).click()
+    }
+    await dialog.getByText(unavailable).waitFor()
     await row.waitFor({ state: 'hidden' })
-    await dialog.waitFor({ state: 'hidden' })
+    assert.equal(await page.getByText('文件已删除。').count(), 0)
     assert.equal(deletes, 1)
-    assert.equal(existsSync(filePath), false)
+    assert.equal(existsSync(filePath), !touch)
+    await dialog.getByRole('button', { name: '取消', exact: true }).click()
+    await page.locator('dialog[open]').waitFor({ state: 'hidden' })
+
+    if (!touch) {
+      // The resource is visible again. An ambiguous absence must not have cleared its lock.
+      await spaceTabs.getByRole('button', { name: '听力题本' }).click()
+      await spaceTabs.getByRole('button', { name: '已保存的 PDF' }).click()
+      await row.waitFor()
+      await openFileMenu()
+      await clickAtNaturalPosition(page, menu('删除文件'))
+      await dialog.getByRole('button', { name: '核实结果', exact: true }).click()
+      await dialog.getByText('暂时无法确认操作结果，请核实结果。').waitFor()
+      assert.equal(deletes, 1)
+      assert.equal(sha256(readFileSync(filePath)), originalSha)
+      await dialog.getByRole('button', { name: '取消', exact: true }).click()
+      await page.locator('dialog[open]').waitFor({ state: 'hidden' })
+    }
     await page.unroute(fileRequest)
     await page.reload()
     await heading('全部文件').waitFor()
-    assert.ok(!(await folderSnapshot(page, origin)).artifacts.some((item) => item.id === artifact.id))
-    console.log(`PASS ${prefix}: lost DELETE receipt reconciles without replay`)
+    assert.equal((await folderSnapshot(page, origin)).artifacts.some((item) => item.id === artifact.id), !touch)
+    console.log(`PASS ${prefix}: lost DELETE receipt stays read-only and reports ambiguous visibility`)
   }
 }
 
-async function addWordFromPaper(page, group, word, occurrence = 0) {
+async function selectWordFromPaper(page, group, word, occurrence = 0) {
   const paragraph = group.locator('[data-canonical-block-kind="paragraph"], [data-paper-paragraph-id]')
     .filter({ hasText: new RegExp(`\\b${word}\\b`, 'i') }).first()
   await paragraph.scrollIntoViewIfNeeded()
@@ -279,7 +418,11 @@ async function addWordFromPaper(page, group, word, occurrence = 0) {
   assert.ok(point, `No visible occurrence ${occurrence} of ${word}`)
   await page.mouse.dblclick(point.x, point.y)
   await page.getByRole('button', { name: '查词', exact: true }).click()
-  const add = page.getByRole('button', { name: /加入生词本|加入此语境/ }).filter({ visible: true })
+  return page.getByRole('button', { name: /加入生词本|加入此语境/ }).filter({ visible: true })
+}
+
+async function addWordFromPaper(page, group, word, occurrence = 0) {
+  const add = await selectWordFromPaper(page, group, word, occurrence)
   const [result] = await Promise.all([
     page.waitForResponse((response) =>
       response.url().endsWith('/api/vocabulary-notebook/contexts') && response.request().method() === 'POST'),
@@ -294,12 +437,63 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   const paperUrl = `${origin}/?view=paper-browse&paperId=${paperId}&focusGroupId=${groupId}`
   await desktop.goto(paperUrl)
   const group = desktop.locator(`[data-paper-browse-anchor="${groupId}"]`)
-  const first = await addWordFromPaper(desktop, group, 'region')
+  const delayedFirst = await holdResponse(desktop, '**/api/vocabulary-notebook/contexts')
+  const delayedEnrich = await holdResponse(desktop, '**/api/vocabulary-notebook/contexts/*/enrich', {
+    status: 503, json: { error: '验证旧译文失败' },
+  })
+  await (await selectWordFromPaper(desktop, group, 'region')).click()
+  await awaitedSignal(delayedFirst.held, 'old word add receipt')
+  await desktop.mouse.click(4, 125)
+  const enabledButton = desktop.locator('button:not(:disabled):not([aria-disabled="true"])')
+  const otherSelection = await selectWordFromPaper(desktop, group, 'calendar')
+  await otherSelection.and(enabledButton).waitFor()
+  const firstReply = desktop.waitForResponse((response) => response.url().endsWith('/api/vocabulary-notebook/contexts'))
+  delayedFirst.release()
+  const first = await (await firstReply).json()
+  await awaitedSignal(delayedEnrich.held, 'old word enrichment')
+  const oldEnrich = desktop.waitForResponse((response) => response.url().endsWith('/enrich'))
+  delayedEnrich.release()
+  const [enrichResponse] = await Promise.all([oldEnrich, awaitedSignal(delayedEnrich.delivered, 'old enrichment receipt')])
+  await enrichResponse.finished()
+  await Promise.all([delayedFirst.dispose(), delayedEnrich.dispose()])
+  await desktop.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await otherSelection.and(enabledButton).waitFor()
+  assert.equal(await desktop.getByText('译文待补全', { exact: true }).count(), 0)
+  console.log('PASS notebook: switched selection stays enabled after the previous add and failed enrichment')
+  await desktop.mouse.click(4, 125)
+
   const second = await addWordFromPaper(desktop, group, 'region', 1)
   const another = await addWordFromPaper(desktop, group, 'calendar')
+  const lateWord = await addWordFromPaper(desktop, group, 'dates')
   assert.equal(first.entryId, second.entryId)
   assert.notEqual(first.contextId, second.contextId)
   const detailUrl = `${origin}/?view=vocabulary-notebook&paperId=${paperId}`
+
+  const delayedBroadcast = await holdResponse(desktop, '**/api/vocabulary-notebook/contexts')
+  await (await selectWordFromPaper(desktop, group, 'lunar')).click()
+  await awaitedSignal(delayedBroadcast.held, 'current word add receipt')
+  const peer = await desktop.context().newPage()
+  await peer.goto(detailUrl)
+  await desktop.evaluate(() => {
+    window.notebookSmokeReceived = false
+    const receiver = new BroadcastChannel('eqb-vocabulary-notebook')
+    receiver.addEventListener('message', () => {
+      window.notebookSmokeReceived = true
+      receiver.close()
+    }, { once: true })
+  })
+  await peer.getByRole('button', { name: '删除词条 lunar', exact: true }).click()
+  await peer.getByRole('alertdialog').getByRole('button', { name: '删除词条', exact: true }).click()
+  await peer.getByRole('button', { name: '删除词条 lunar', exact: true }).waitFor({ state: 'hidden' })
+  await desktop.waitForFunction(() => window.notebookSmokeReceived === true)
+  const recheck = desktop.waitForResponse((response) => response.url().endsWith('/selection-state'))
+  delayedBroadcast.release()
+  await (await recheck).finished()
+  await delayedBroadcast.dispose()
+  const addAgain = desktop.getByRole('button', { name: /加入生词本|加入此语境/ }).filter({ visible: true })
+  await addAgain.and(enabledButton).waitFor()
+  console.log('PASS notebook: same-account deletion during add triggers a current selection reread')
+  await peer.close()
   await mobile.goto(detailUrl)
   await mobile.getByText('这一卷还没有生词。').waitFor()
   const memberBDesktop = await mobile.context().browser().newPage({
@@ -307,6 +501,9 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   })
   let memberBWord
   try {
+    await memberBDesktop.addInitScript(() => {
+      window.BroadcastChannel = class { constructor() { throw new Error('Messaging unavailable') } }
+    })
     await memberBDesktop.goto(paperUrl)
     memberBWord = await addWordFromPaper(memberBDesktop, memberBDesktop.locator(`[data-paper-browse-anchor="${groupId}"]`), 'region')
     assert.notEqual(memberBWord.entryId, first.entryId)
@@ -326,17 +523,73 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   await observer.goto(detailUrl)
   const observedContext = observer.locator(`[data-context-id="${first.contextId}"]`)
   await observedContext.waitFor()
+  const list = await desktop.context().newPage()
+  const [initialCatalog] = await Promise.all([
+    list.waitForResponse((response) => new URL(response.url()).pathname === '/api/question-groups'),
+    list.goto(`${origin}/?view=vocabulary-notebook`, { waitUntil: 'networkidle' }),
+  ])
+  await initialCatalog.finished()
+  // The App's initial catalog can finish before the list's title lookup.
+  // Start measuring only after the title supplied by that lookup renders.
+  await list.getByRole('button', { name: 'Canonical User Scope Verify', exact: true }).waitFor()
+  const catalogReads = []
+  const network = await list.context().newCDPSession(list)
+  await network.send('Network.enable')
+  network.on('Network.requestWillBeSent', ({ request, initiator }) => {
+    if (new URL(request.url).pathname === '/api/question-groups') {
+      catalogReads.push(initiator.stack?.callFrames?.map(({ url, lineNumber, functionName }) => ({ url, lineNumber, functionName })) ?? [])
+    }
+  })
   assert.equal(await word.locator('.notebook-delete-context').count(), 2)
+  const contextRequest = `**/api/vocabulary-notebook/contexts/${first.contextId}`
+  const detailRequest = `**/api/vocabulary-notebook/papers/${paperId}`
+  let contextDeletes = 0
+  await desktop.route(contextRequest, (route) => {
+    contextDeletes += 1
+    return route.abort()
+  })
+  await desktop.route(detailRequest, (route) => route.abort(), { times: 1 })
   await context(first.contextId).locator('.notebook-delete-context').click()
   let confirm = desktop.getByRole('alertdialog')
   assert.match(await confirm.innerText(), /最后一条例句/)
   await confirm.getByRole('button', { name: '删除例句', exact: true }).click()
-  await context(first.contextId).waitFor({ state: 'hidden' })
-  await observedContext.waitFor({ state: 'hidden' })
-  await observer.close()
+  await confirm.getByText(/暂时无法确认删除结果/).waitFor()
+  await confirm.getByRole('button', { name: '取消', exact: true }).click()
   await confirm.waitFor({ state: 'hidden' })
+  await context(first.contextId).locator('.notebook-delete-context').click()
+  await desktop.route(detailRequest, async (route) => {
+    const response = await route.fetch()
+    const next = await response.json()
+    const entries = next.revisions.flatMap((revision) => revision.groups).flatMap((group) => group.entries)
+    const original = entries.find((entry) => entry.id === first.entryId)
+    const reparented = entries.find((entry) => entry.id === another.entryId)
+    const found = original.contexts.find((item) => item.id === first.contextId)
+    original.contexts = original.contexts.filter((item) => item.id !== found.id)
+    reparented.contexts.push({ ...found, entryId: reparented.id })
+    await route.fulfill({ response, json: next })
+  }, { times: 1 })
+  await confirm.getByRole('button', { name: '核实结果', exact: true }).click()
+  await confirm.getByText(/暂时无法确认删除结果/).waitFor()
+  assert.equal(contextDeletes, 1)
+
+  await observedContext.locator('.notebook-delete-context').click()
+  const [listRefresh, crossTabRefresh] = await Promise.all([
+    list.waitForResponse((response) => response.url().endsWith('/api/vocabulary-notebook/papers')),
+    desktop.waitForResponse((response) => response.url().endsWith(`/api/vocabulary-notebook/papers/${paperId}`)),
+    observer.getByRole('alertdialog').getByRole('button', { name: '删除例句', exact: true }).click(),
+  ])
+  await Promise.all([listRefresh.finished(), crossTabRefresh.finished()])
+  await desktop.locator(`[data-context-id="${first.contextId}"]`).waitFor({ state: 'hidden' })
+  await confirm.getByRole('button', { name: '核实结果', exact: true }).click()
+  await confirm.waitFor({ state: 'hidden' })
+  assert.equal(contextDeletes, 1)
+  assert.deepEqual(catalogReads, [])
   assert.equal(await word.locator('.notebook-delete-context').count(), 0)
   assert.equal(await word.locator('.notebook-delete-word').evaluate((el) => el === document.activeElement), true)
+  await desktop.unroute(contextRequest)
+  await list.close()
+  await observer.close()
+  console.log('PASS notebook: reopen only reads, reparented context keeps the lock, same paper set does not refetch catalog')
   await desktop.reload()
   await context(second.contextId).waitFor()
   await word.locator('.notebook-delete-word').click()
@@ -346,13 +599,38 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   await confirm.waitFor({ state: 'hidden' })
   const last = desktop.locator(`[data-entry-id="${another.entryId}"] .notebook-delete-word`)
   assert.equal(await last.evaluate((el) => el === document.activeElement), true)
+  const latePeer = await desktop.context().newPage()
+  await latePeer.goto(detailUrl)
+  const remainingPeerWord = latePeer.locator(`[data-entry-id="${lateWord.entryId}"] .notebook-delete-word`)
+  await remainingPeerWord.waitFor()
+  const oldDetail = await holdResponse(desktop, detailRequest)
   await last.click()
   await confirm.getByRole('button', { name: '删除词条', exact: true }).click()
+  await awaitedSignal(oldDetail.held, 'old notebook detail')
+  await remainingPeerWord.click()
+  await latePeer.getByRole('alertdialog').getByRole('button', { name: '删除词条', exact: true }).click()
   await desktop.getByText('这一卷还没有生词。').waitFor()
+  const lateReply = desktop.waitForResponse((response) => response.url().endsWith(`/api/vocabulary-notebook/papers/${paperId}`))
+  oldDetail.release()
+  await (await lateReply).finished()
+  await oldDetail.dispose()
+  await confirm.getByText('已删除，暂时无法刷新列表。').waitFor()
+  assert.equal(await desktop.getByText('这一卷还没有生词。').isVisible(), true)
+  await confirm.getByRole('button', { name: '取消', exact: true }).click()
   await confirm.waitFor({ state: 'hidden' })
   assert.equal(await desktop.locator('.notebook-sheet h1').evaluate((el) => el === document.activeElement), true)
+  await latePeer.close()
   await desktop.reload()
   await desktop.getByText('这一卷还没有生词。').waitFor()
+  await mobile.addInitScript(() => {
+    const Channel = window.BroadcastChannel
+    window.BroadcastChannel = class extends Channel {
+      postMessage(message) {
+        if (this.name === 'eqb-vocabulary-notebook') throw new Error('Messaging send unavailable')
+        super.postMessage(message)
+      }
+    }
+  })
   await mobile.reload()
   await mobileWord.waitFor()
   await capture(mobile, '390-notebook')
@@ -416,12 +694,12 @@ async function main() {
   for (const username of users) {
     await start('node', ['scripts/create-user.mjs', '--username', username, '--password', password, '--role', 'member'], { env })
   }
-  void start('pnpm', ['exec', 'vite', '--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'], {
+  void start('node', ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'], {
     cwd: path.join(rootDir, 'app'), env,
   }).catch((error) => console.error(error))
   await waitForHttp(origin)
 
-  const browser = await chromium.launch({ headless: true, channel: 'chrome' })
+  const browser = await chromium.launch({ headless: true, channel: process.env.BUB330_SMOKE_BROWSER_CHANNEL || 'chromium' })
   const errors = []
   const notebookOnly = process.argv.includes('--notebook-only')
   try {
@@ -441,7 +719,7 @@ async function main() {
       const listening = topbar.getByRole('button', { name: '听力题本', exact: true })
       await listening.waitFor()
       await capture(page, `${index ? '390' : '1440'}-home`)
-      await clickAtNaturalPosition(page, listening, index === 1)
+      await clickAtNaturalPosition(page, listening, index === 1, false)
       await page.waitForURL(/view=my-space.*spaceSection=listening-notebooks/)
       await topbar.locator('[aria-current="page"]').getByText('听力题本').waitFor({ state: 'attached' })
       assert.equal(await listening.getAttribute('aria-current'), 'page')

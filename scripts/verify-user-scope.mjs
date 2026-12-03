@@ -448,6 +448,17 @@ async function verifyTwoUserIsolation() {
       (await req(patchPath, { method: 'DELETE', cookie: cookieA, origin: crossSite })).status === 403)
     assert('2. cross-site folder DELETE is forbidden',
       (await req(`/api/my-space/folders/${ownerFolderId}`, { method: 'DELETE', cookie: cookieA, origin: crossSite })).status === 403)
+    const neighboringOrigin = `http://127.0.0.1:${apiPort + 1}`
+    assert('2. same host on an unconfigured different port is rejected',
+      (await artifactPatch(cookieA, { fileName: '不应改名' }, neighboringOrigin)).status === 403)
+    for (const origin of [crossSite, neighboringOrigin]) {
+      assert(`2. export and save rejects ${origin} before rendering`,
+        (await req('/api/my-space/artifacts', {
+          method: 'POST', cookie: cookieA, origin, body: { draftPaperId: draftIdA, product: 'student' },
+        })).status === 403)
+    }
+    assert('2. malformed artifact DELETE route id is a bad request',
+      (await req('/api/my-space/artifacts/%E0%A4%A', { method: 'DELETE', cookie: cookieA, origin: sameOrigin })).status === 400)
     const renamedA = await artifactPatch(cookieA, { fileName: '改名后', folderId: null }, sameOrigin)
     assert('2. same-origin PATCH updates both file name and folder',
       renamedA.status === 200 && renamedA.json?.artifact?.title === '改名后' && renamedA.json?.artifact?.folderId === null)

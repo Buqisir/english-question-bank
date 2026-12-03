@@ -1,3 +1,4 @@
+import { useCurrentUser } from '../../auth/AuthGate.tsx'
 import { Folder, FolderPlus, Paper, Pencil, Save, Trash } from '../../icons'
 import { DownloadFeedbackIcon } from '../../icons/MotionIcons'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
@@ -17,7 +18,7 @@ import {
   fetchMySpace, renameMySpaceFolder, updateMySpaceArtifact, type MySpaceSnapshot,
 } from '../../services/mySpace'
 import { ApiError } from '../../services/httpClient.ts'
-import { mySpacePdfStem } from '../../../../shared/mySpaceFileName.mjs'
+import { mySpaceRenameTitle } from '../../../../shared/mySpaceFileName.mjs'
 import { prepareFileSaveTarget, type FileSaveMode } from '../../services/fileDownload.ts'
 import { describeError } from '../shared/errorCopy'
 import { Button } from '../../shared-ui/Button.tsx'
@@ -107,6 +108,12 @@ type SpaceAction =
   | { kind: 'rename-folder' | 'delete-folder'; folder: MySpaceFolder }
   | { kind: 'create-folder' }
 
+function deletionKey(userId: string, action: SpaceAction | null) {
+  if (action?.kind === 'delete-file') return JSON.stringify([userId, action.kind, action.artifact.id])
+  if (action?.kind === 'delete-folder') return JSON.stringify([userId, action.kind, action.folder.id])
+  return null
+}
+
 const ACTION_LABELS = {
   'rename-file': '改名',
   'move-file': '移动文件',
@@ -183,7 +190,8 @@ function MySpaceListSkeleton(): ReactNode {
 }
 
 export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebookUser, showNotebooks, onSelectNotebooks, onOpenNotebook }: MySpacePageProps): ReactNode {
-  const notebooksActive = !!notebookUser && showNotebooks
+  const notebooksActive = Boolean(notebookUser && showNotebooks)
+  const userId = useCurrentUser()?.id ?? 'local'
   const [snapshot, setSnapshot] = useState(EMPTY_SNAPSHOT)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [loadState, setLoadState] = useState<LoadState>('loading')
@@ -196,7 +204,17 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
   const [actionError, setActionError] = useState('')
   const [actionBusy, setActionBusy] = useState(false)
   const [checkOutcome, setCheckOutcome] = useState<(() => Promise<void>) | null>(null)
+  const [verifyDeletion, setVerifyDeletion] = useState(false)
+  const pendingDeletions = useRef(new Set<string>())
   const submitting = useRef(false)
+  const viewGeneration = useRef(0)
+  const [previousSection, setPreviousSection] = useState(notebooksActive)
+  if (previousSection !== notebooksActive) {
+    setPreviousSection(notebooksActive)
+    setAction(null)
+    setCheckOutcome(null)
+    setVerifyDeletion(false)
+  }
 
   const { folders } = snapshot
   const selectedFolder = folders.find((folder) => folder.id === selectedFolderId)
@@ -220,22 +238,28 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
     setSnapshot(next)
     setSelectedFolderId((id) => id && id !== UNCLASSIFIED && !next.folders.some((folder) => folder.id === id) ? null : id)
   }, [])
-  const readSnapshot = useCallback(() => {
+  const readSnapshot = useCallback((reportError = true) => {
     const token = ++loadTokenRef.current
     return fetchMySpace().then((next) => {
       if (loadTokenRef.current !== token) return
       replaceSnapshot(next)
       setLoadState('loaded')
+      return next
     }, (error) => {
       if (loadTokenRef.current !== token) return
+      if (!reportError) throw error
       setLoadState('error')
       setMessage({ kind: 'error', text: describeError('加载个人空间', error) })
     })
   }, [replaceSnapshot])
 
+  useLayoutEffect(() => () => {
+    viewGeneration.current += 1
+    loadTokenRef.current += 1
+  }, [notebooksActive])
+
   useEffect(() => {
     if (!notebooksActive) void readSnapshot()
-    return () => { loadTokenRef.current += 1 }
   }, [readSnapshot, notebooksActive])
 
   function load() {
@@ -300,9 +324,13 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
   }
 
   function requestAction(next: SpaceAction, trigger: HTMLElement) {
+    if (submitting.current) return
+    const key = deletionKey(userId, next)
+    const pending = key !== null && pendingDeletions.current.has(key)
+    setVerifyDeletion(pending)
     restoreFocusRef.current = () => trigger.isConnected ? trigger : programmaticFocusTarget(sectionHeadingRef.current)
     setCheckOutcome(null)
-    setActionError('')
+    setActionError(pending ? '上一次删除结果待核实。' : '')
     setMessage(null)
     setEditName(next.kind === 'rename-file' ? next.artifact.fileName
       : next.kind === 'rename-folder' ? next.folder.name : '')
@@ -314,6 +342,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
     if (action?.kind === 'rename-file') restoreInlineFocus.current = true
     setAction(null)
     setCheckOutcome(null)
+    setVerifyDeletion(false)
   }
 
   function finishAction(text: string, focus?: () => HTMLElement | null) {
@@ -333,40 +362,66 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
     }) : fallback
   }
 
-  async function runAction(write: () => Promise<void>, confirmOutcome: (next: MySpaceSnapshot) => boolean, onConfirmed: () => void) {
+  async function runAction(
+    write: (commit: (apply: () => void) => void) => Promise<void>,
+    confirmOutcome: (next: MySpaceSnapshot) => boolean,
+    onConfirmed: () => void,
+  ) {
     if (submitting.current) return
     submitting.current = true
     setActionBusy(true)
     setActionError('')
+    const generation = viewGeneration.current
+    const isCurrent = () => generation === viewGeneration.current
+    const key = deletionKey(userId, action)
+    const commit = (apply: () => void) => {
+      if (key) pendingDeletions.current.delete(key)
+      if (!isCurrent()) return
+      loadTokenRef.current += 1
+      apply()
+    }
     const verify = async () => {
+      if (!isCurrent()) return
+      let missingFile = false
       try {
-        const next = await fetchMySpace()
-        if (confirmOutcome(next)) {
-          replaceSnapshot(next)
+        const next = await readSnapshot(false)
+        if (!isCurrent()) return
+        if (next && confirmOutcome(next)) {
+          if (key) pendingDeletions.current.delete(key)
           setCheckOutcome(null)
           onConfirmed()
           return
         }
+        if (next && action?.kind === 'delete-file') {
+          missingFile = !next.artifacts.some((item) => item.id === action.artifact.id)
+        }
       } catch {
-        // Keep the operation in verification mode until a read confirms the result.
+        if (!isCurrent()) return
       }
-      setActionError('暂时无法确认操作结果，请核实结果。')
-      setCheckOutcome(() => verify)
+      setActionError(missingFile
+        ? '当前列表中已没有此文件，无法确认删除结果。'
+        : '暂时无法确认操作结果，请核实结果。')
+      if (key) setVerifyDeletion(true)
+      else setCheckOutcome(() => verify)
     }
     try {
-      if (checkOutcome) {
+      if (key && pendingDeletions.current.has(key)) {
+        await verify()
+      } else if (checkOutcome) {
         await checkOutcome()
       } else {
+        if (key) pendingDeletions.current.add(key)
         try {
-          await write()
+          await write(commit)
         } catch (error) {
-          const deleting = action?.kind === 'delete-file' || action?.kind === 'delete-folder'
           if (!(error instanceof ApiError) || error.status === 0 || error.status === 408
-            || error.status >= 500 || (error.status === 404 && deleting)) {
+            || error.status >= 500 || (error.status === 404 && key)) {
             await verify()
           } else {
+            if (key) pendingDeletions.current.delete(key)
+            if (!isCurrent()) return
             const text = describeError(action ? ACTION_LABELS[action.kind] : '保存', error)
-            if (deleting) {
+            if (key) {
               setMessage({ kind: 'error', text })
               closeAction()
             } else {
@@ -399,47 +454,57 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
     if (!action) return
     if (action.kind === 'rename-file') {
       const { artifact } = action
-      const title = mySpacePdfStem(editName)
-      if (!checkOutcome && !/[^.\s-]/.test(title)) {
+      const title = mySpaceRenameTitle(editName)
+      if (!checkOutcome && title === null) {
         setActionError('请输入有效的文件名。')
         return
       }
       const finish = () => finishAction('文件已改名。')
-      void runAction(async () => {
-        storeArtifact(await updateMySpaceArtifact(artifact.id, { fileName: editName }))
-        finish()
+      void runAction(async (commit) => {
+        const updated = await updateMySpaceArtifact(artifact.id, { fileName: editName })
+        commit(() => { storeArtifact(updated); finish() })
       }, (next) => next.artifacts.some((item) => item.id === artifact.id && item.fileName === `${title}.pdf`), finish)
     } else if (action.kind === 'move-file' && destination !== NEW_FOLDER) {
       const { artifact } = action
       const folderId = destination || null
       const focus = selectedFolderId && artifact.folderId !== folderId ? fileRemovalFocus() : undefined
       const finish = () => finishAction('文件已移动。', focus)
-      void runAction(async () => {
-        storeArtifact(await updateMySpaceArtifact(artifact.id, { folderId }))
-        finish()
+      void runAction(async (commit) => {
+        const updated = await updateMySpaceArtifact(artifact.id, { folderId })
+        commit(() => { storeArtifact(updated); finish() })
       }, (next) => next.artifacts.some((item) => item.id === artifact.id && item.folderId === folderId), finish)
     } else if (action.kind === 'delete-file') {
       const { artifact } = action
       const focus = fileRemovalFocus()
       const finish = () => finishAction('文件已删除。', focus)
-      void runAction(async () => {
+      void runAction(async (commit) => {
         await deleteMySpaceArtifact(artifact.id)
-        setSnapshot((current) => ({ ...current, artifacts: current.artifacts.filter((item) => item.id !== artifact.id) }))
-        finish()
-      }, (next) => !next.artifacts.some((item) => item.id === artifact.id), finish)
+        commit(() => {
+          setSnapshot((current) => ({ ...current, artifacts: current.artifacts.filter((item) => item.id !== artifact.id) }))
+          finish()
+        })
+      }, () => false, finish)
     } else if (action.kind === 'delete-folder') {
       const { folder } = action
       const finish = () => {
         setSelectedFolderId(UNCLASSIFIED)
         finishAction('文件夹已删除，文件已归入未分类。', () => programmaticFocusTarget(sectionHeadingRef.current))
       }
-      void runAction(async () => {
+      void runAction(async (commit) => {
         await deleteMySpaceFolder(folder.id)
-        setSnapshot((current) => ({
-          folders: current.folders.filter((item) => item.id !== folder.id),
-          artifacts: current.artifacts.map((item) => item.folderId === folder.id ? { ...item, folderId: null } : item),
-        }))
-        finish()
+        commit(() => {
+          setSnapshot((current) => ({
+            folders: current.folders.filter((item) => item.id !== folder.id),
+            artifacts: current.artifacts.map((item) => item.folderId === folder.id ? { ...item, folderId: null } : item),
+          }))
+          finish()
+          const currentView = viewGeneration.current
+          void readSnapshot(false).catch(() => {
+            if (currentView === viewGeneration.current) {
+              setMessage({ kind: 'info', text: '文件夹已删除。请刷新页面以查看全部文件。' })
+            }
+          })
+        })
       }, (next) => !next.folders.some((item) => item.id === folder.id), finish)
     } else {
       const name = editName.trim().replace(/\s+/g, ' ')
@@ -458,10 +523,10 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
         if (!folderId && resolvedFolder) setSelectedFolderId(resolvedFolder.id)
         finishAction(folderId ? '文件夹已改名。' : '文件夹已新建。')
       }
-      void runAction(async () => {
-        resolvedFolder = folderId ? await renameMySpaceFolder(folderId, name) : await createMySpaceFolder(name)
-        storeFolder(resolvedFolder)
-        finish()
+      void runAction(async (commit) => {
+        const saved = folderId ? await renameMySpaceFolder(folderId, name) : await createMySpaceFolder(name)
+        resolvedFolder = saved
+        commit(() => { storeFolder(saved); finish() })
       }, (next) => {
         resolvedFolder = next.folders.find((folder) => folder.name === name
           && (folderId ? folder.id === folderId : !folders.some((previous) => previous.id === folder.id)))
@@ -477,7 +542,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
   const dialogOpen = action !== null && action.kind !== 'rename-file'
   const newDestination = moveAction && destination === NEW_FOLDER
   const unchangedDestination = action?.kind === 'move-file' && (destination || null) === action.artifact.folderId
-  const dialogAction = checkOutcome ? '核实结果' : deleteFile ? '删除 PDF' : deleteFolder ? '删除文件夹'
+  const dialogAction = checkOutcome || verifyDeletion ? '核实结果' : deleteFile ? '删除 PDF' : deleteFolder ? '删除文件夹'
     : newDestination ? '新建文件夹' : moveAction ? '移动' : '保存'
   const deleteFolderCount = deleteFolder ? visibleCounts.get(deleteFolder.id) || 0 : 0
   const dialogDescription = deleteFile
@@ -530,7 +595,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
                 ))}
               </FluidHoverList>
               <Button className="my-space-new-folder" size="lg" tone="strong" icon={<FolderPlus size={16} />}
-                disabled={loadState !== 'loaded'}
+                disabled={loadState !== 'loaded' || actionBusy}
                 onClick={(event) => requestAction({ kind: 'create-folder' }, event.currentTarget)}>
                 新建文件夹
               </Button>
@@ -549,6 +614,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
               {selectedFolder && (
                 <Menu
                   label={`管理文件夹：${selectedFolder.name}`}
+                  triggerDisabled={actionBusy}
                   triggerSize="lg"
                   gapClick={false}
                   items={[
