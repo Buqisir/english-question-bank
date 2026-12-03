@@ -65,11 +65,11 @@ assert(
 )
 assert(
   'addGroupsToBasket publishes the authoritative draft without waiting on the corpus',
-  /await addToCurrentDraft\(/.test(fnBody) && /onDraftChanged\(latest\)/.test(fnBody),
+  /await addToCurrentDraft\(/.test(fnBody) && /observe\(draftPaper\)/.test(fnBody) && /refreshAfterDraftChange\(!hasAuthoritativeDraft\)/.test(fnBody),
 )
 assert(
   'addGroupsToBasket patches draftPaperButtonState optimistically before the add request resolves',
-  /patchDraftButtonState\(/.test(fnBody) && fnBody.indexOf('patchDraftButtonState(') < fnBody.indexOf('await queueDraftWrite('),
+  /patchDraftButtonState\(/.test(fnBody) && fnBody.indexOf('patchDraftButtonState(') < fnBody.indexOf('return queueDraftWrite('),
 )
 
 // 单组加入（共用加入键）按 Owner 定的「键先忙、服务器确认后才算加入」走，不乐观翻状态；

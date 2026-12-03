@@ -312,11 +312,18 @@ async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) 
   const summaryUrl = `${currentUrl}?summary=1`
   const rejectDetail = route => route.fulfill({ status: 503, json: { error: 'fixture detail unavailable' } })
   let held
+  let summaryRequests = 0
   const summaryReady = page.waitForEvent('console', {
     predicate: message => message.text() === 'fixture-held-current-summary',
     timeout: 15_000,
   })
   const holdSummary = async route => {
+    summaryRequests += 1
+    if (summaryRequests > 1) {
+      return mode === 'both-failed'
+        ? route.fulfill({ status: 503, json: { error: 'fixture summary retry unavailable' } })
+        : route.continue()
+    }
     held = { route, response: await route.fetch() }
     await page.evaluate(() => console.log('fixture-held-current-summary'))
   }
@@ -343,7 +350,7 @@ async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) 
     } else if (mode === 'absent' && summary !== null) {
       fail('The no-current endpoint should explicitly return null', JSON.stringify(summary))
     }
-    if (mode === 'failed') {
+    if (mode === 'failed' || mode === 'both-failed') {
       await held.route.fulfill({ status: 503, json: { error: 'fixture summary unavailable' } })
     } else {
       await held.route.fulfill({ response: held.response })
@@ -353,10 +360,24 @@ async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) 
     if (mode === 'superseded') {
       if (!(await count(1).isVisible())) fail('A summary read started before the newer write overrode it')
       pass('No-argument refresh holds the last count and ignores the old response after a new write')
+    } else if (mode === 'both-failed') {
+      const retry = page.waitForResponse(response => response.url() === summaryUrl && response.status() === 503)
+      await Promise.allSettled(pendingCorpus.splice(0).map(route => route.continue()))
+      await retry
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      if (!(await count(1).isVisible()) || summaryRequests !== 2) {
+        fail('Two failed summaries must retain the count and stop retrying', String(summaryRequests))
+      }
+      pass('A summary read and its single failed retry leave the last confirmed count intact')
+      await page.getByRole('button', { name: '加入草稿卷' }).click()
+      await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).waitFor()
     } else if (mode === 'failed') {
       if (!(await count(1).isVisible())) fail('A failed summary erased the last confirmed count')
       pass('A failed no-argument summary retains the last confirmed count')
       await Promise.allSettled(pendingCorpus.splice(0).map(route => route.continue()))
+      await count(0).waitFor()
+      if (summaryRequests !== 2) fail('Summary and successful corpus should retry the summary once', String(summaryRequests))
+      pass('A successful corpus after an unavailable summary triggers exactly one authoritative read')
       await page.getByRole('button', { name: '加入草稿卷' }).click()
       await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).waitFor()
     } else {
@@ -585,6 +606,7 @@ async function runOwnerFlow(browser) {
       await page.getByRole('button', { name: '加入草稿卷' }).click({ clickCount: 2 })
       await page.locator('.basket-chip').getByText('草稿卷（1 组）', { exact: true }).waitFor({ timeout: 10_000 })
       pass('Undo and repeated add update the chip from the server while the corpus remains blocked')
+      await verifyNoArgumentDraftRefresh(page, context, pendingCorpus, 'both-failed')
       await verifyNoArgumentDraftRefresh(page, context, pendingCorpus, 'failed')
       await verifyNoArgumentDraftRefresh(page, context, pendingCorpus, 'superseded')
       await verifyNoArgumentDraftRefresh(page, context, pendingCorpus, 'absent')
@@ -774,7 +796,129 @@ async function runMemberFlow(browser, ownerDraftPaperId) {
   }
 }
 
-async function verifyBatchStopsOnAccountChange(browser) {
+async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 920 } })
+  const page = await context.newPage()
+  const base = `http://127.0.0.1:${vitePort}`
+  const summaryPath = base + '/api/draft-papers/current?summary=1'
+  const mySpacePath = base + '/api/my-space'
+  try {
+    const login = await context.request.post(base + '/api/auth/login', {
+      data: { username: OWNER_USERNAME, password: OWNER_PASSWORD },
+    })
+    if (!login.ok()) fail('Active-draft fixture user could not sign in')
+    const { user } = await login.json()
+    const inUserDatabase = change => {
+      const db = new DatabaseSync(userDataDbPath)
+      try {
+        db.exec('PRAGMA busy_timeout = 4000')
+        return change(db)
+      } finally { db.close() }
+    }
+    const deselect = () => inUserDatabase(db => db.prepare('UPDATE draft_papers SET current_marker = 0 WHERE user_id = ?').run(user.id))
+    const insertMissingGroup = (draftId, suffix) => inUserDatabase(db => db.prepare(`
+      INSERT INTO draft_paper_items (id, draft_paper_id, group_id, order_index)
+      VALUES (?, ?, ?, ?)
+    `).run('summary-probe-item-' + suffix, draftId, 'summary-probe-missing-' + suffix, 10 + suffix))
+    const getCurrent = async () => (await (await context.request.get(base + '/api/draft-papers/current?create=1')).json()).draftPaper
+    const badge = number => page.locator('.basket-chip').getByText(`草稿卷（${number} 组）`, { exact: true })
+    const waitSummary = () => page.waitForResponse(response => response.url() === summaryPath && response.ok())
+    const assertSummary = async (response, expected) => {
+      const { draftSummary } = await response.json()
+      if (JSON.stringify(draftSummary) !== JSON.stringify(expected)) fail('Unexpected current draft summary', JSON.stringify(draftSummary))
+    }
+    deselect()
+    let unavailable = true
+    await page.route(base + '/api/question-groups', route => unavailable
+      ? route.fulfill({ status: 503, json: { error: 'fixture corpus unavailable' } }) : route.continue())
+    const initialSummary = waitSummary()
+    await page.goto(base)
+    await assertSummary(await initialSummary, null)
+    await badge(0).waitFor()
+    const first = await getCurrent()
+    const add = await context.request.post(base + '/api/draft-papers/current/items', { data: { groupId: OWNER_GROUP_ID } })
+    if (!add.ok()) fail('External add for active-draft refresh failed')
+    insertMissingGroup(first.id, 1)
+    unavailable = false
+    const retrySummary = waitSummary()
+    await page.locator('.concierge-data-error').getByRole('button', { name: '重试' }).click()
+    await assertSummary(await retrySummary, { id: first.id, count: 2 })
+    await badge(2).waitFor()
+    pass('Active retry recovers from confirmed null with the actual count including an absent card')
+
+    const openMySpace = () => page.evaluate(() => {
+      history.pushState(null, '', '/?view=my-space')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    const backFromMySpace = () => page.locator('.my-space-page').getByRole('button', { name: '返回找题', exact: true }).click()
+    await openMySpace()
+    await page.locator('.my-space-page').waitFor()
+    insertMissingGroup(first.id, 2)
+    const sameDraftSummary = waitSummary()
+    await backFromMySpace()
+    await assertSummary(await sameDraftSummary, { id: first.id, count: 3 })
+    await badge(3).waitFor()
+    pass('Returning from My Space reads same-draft count changes even when visible cards are unchanged')
+
+    await openMySpace()
+    await page.locator('.my-space-page').waitFor()
+    deselect()
+    const second = await getCurrent()
+    insertMissingGroup(second.id, 3)
+    const differentDraftSummary = waitSummary()
+    await backFromMySpace()
+    await assertSummary(await differentDraftSummary, { id: second.id, count: 1 })
+    await badge(1).waitFor()
+    await page.locator('.basket-chip').click()
+    await page.waitForURL(url => url.searchParams.get('draftPaperId') === second.id)
+    pass('Returning from My Space opens the newly confirmed draft when the previous summary named a different draft')
+
+    const time = '2026-11-20T00:00:00Z'
+    const artifacts = Array.from({ length: 75 }, (_, index) => ({
+      id: 'scroll-fixture-' + index, title: '返回定位文件 ' + index, folderId: null, artifactType: 'student-paper',
+      fileName: 'synthetic-scroll-fixture.pdf', fileUrl: '/unused.pdf', sourceDraftPaperId: first.id,
+      sourceDraftTitle: '返回定位用草稿', sourceDraftStudentLabel: '', sourceDraftExists: true,
+      pageCount: 1, generatedAt: time, createdAt: time, updatedAt: time,
+    }))
+    let holdList = false
+    let heldList
+    await page.route(mySpacePath, route => {
+      if (holdList) {
+        heldList = route
+        return
+      }
+      return route.fulfill({ json: { folders: [], artifacts } })
+    })
+    try {
+      await openMySpace()
+      const deepLink = page.getByRole('button', { name: '打开原草稿' }).nth(64)
+      await deepLink.scrollIntoViewIfNeeded()
+      await deepLink.click()
+      await page.waitForURL(url => url.searchParams.get('view') === 'draft-paper' && url.searchParams.get('draftPaperId') === first.id)
+      const originalTop = await page.evaluate(() => history.state.draftReturnOrigin.top)
+      if (originalTop < 2000) fail('My Space artifact did not exercise a deep scroll', String(originalTop))
+      await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'auto' })
+      holdList = true
+      await page.getByRole('button', { name: '返回找题', exact: true }).click()
+      await page.locator('.my-space-list-skeleton').waitFor()
+      if (!heldList) fail('My Space return did not dispatch the held list request')
+      const listReceived = page.waitForResponse(response => response.url() === mySpacePath)
+      await heldList.fulfill({ json: { folders: [], artifacts } })
+      heldList = undefined
+      await listReceived
+      if (!(await page.locator('.my-space-list-skeleton').isVisible())) fail('Fixture must deliver its response before the mounted skeleton expires')
+      await page.waitForFunction(top => window.scrollY === top
+        && document.documentElement.style.overflowAnchor === 'auto', originalTop)
+      pass('My Space restores the deep artifact position only after the visible file list mounts')
+    } finally {
+      if (heldList) await heldList.abort()
+    }
+  } finally {
+    await context.close()
+  }
+}
+
+async function verifyBatchWriteBoundary(browser, mode) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 920 } })
   const base = `http://127.0.0.1:${vitePort}`
   const firstTab = await context.newPage()
@@ -801,8 +945,27 @@ async function verifyBatchStopsOnAccountChange(browser) {
       poolStats: { totalInPool: 2, returned: 2 },
     } }))
     const firstWriteHeld = Promise.withResolvers()
+    const summaryGate = Promise.withResolvers()
+    let summaryRequests = 0
+    if (mode === 'unknown') {
+      await firstTab.route(base + '/api/draft-papers/current', route =>
+        route.fulfill({ status: 503, json: { error: 'fixture current detail unavailable' } }))
+      await firstTab.route(base + '/api/draft-papers/current?summary=1', async route => {
+        summaryRequests += 1
+        if (summaryRequests === 1) return route.fulfill({ status: 503, json: { error: 'fixture first summary unavailable' } })
+        held = { route, snapshot: await route.fetch() }
+        summaryGate.resolve()
+      })
+    }
     await firstTab.route(addPath, async route => {
       writes.push(route.request().postDataJSON().groupId)
+      if (mode === 'unknown') {
+        if (writes.length !== 2) return route.continue()
+        const snapshot = await route.fetch()
+        if (!snapshot.ok()) fail('The UNKNOWN fixture must commit', String(snapshot.status()))
+        firstWriteHeld.resolve()
+        return route.fulfill({ status: 502, json: { error: 'fixture second add acknowledgement lost' } })
+      }
       if (writes.length !== 1) return route.continue()
       const snapshot = await route.fetch()
       if (!snapshot.ok()) fail('First batch write must commit in the old account', String(snapshot.status()))
@@ -823,6 +986,27 @@ async function verifyBatchStopsOnAccountChange(browser) {
       ])
     } finally {
       clearTimeout(timeout)
+    }
+    if (mode === 'unknown') {
+      await firstTab.getByText(/已加入 1 篇，1 篇待核实/).waitFor()
+      await firstTab.getByText('草稿卷（1 组）', { exact: true }).last().waitFor()
+      let timer
+      try {
+        await Promise.race([summaryGate.promise, new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('The second summary GET was not dispatched')), 12_000)
+        })])
+      } finally {
+        clearTimeout(timer)
+      }
+      await held.route.fulfill({ response: held.snapshot })
+      held = undefined
+      await firstTab.getByText('草稿卷（2 组）', { exact: true }).last().waitFor()
+      if (writes.length !== 2 || summaryRequests !== 2
+        || await firstTab.getByRole('button', { name: '撤回', exact: true }).count()) {
+        fail('UNKNOWN batch must retain G1 and perform only one POST per group with no undo', JSON.stringify({ writes, summaryRequests }))
+      }
+      pass('Batch UNKNOWN keeps its first confirmed group and latest summary retry verifies the second without replay')
+      return
     }
     await firstTab.evaluate(() => { window.__batchRailBeforeAccountChange = document.querySelector('.similar-rail-foot') })
     await secondTab.evaluate(async ({ username, password }) => {
@@ -893,7 +1077,9 @@ async function main() {
   try {
     const { draftPaperId } = await runOwnerFlow(browser)
     await runMemberFlow(browser, draftPaperId)
-    await verifyBatchStopsOnAccountChange(browser)
+    await verifyActiveDraftRefreshAndMySpaceReturn(browser)
+    await verifyBatchWriteBoundary(browser, 'unknown')
+    await verifyBatchWriteBoundary(browser, 'account-change')
   } finally {
     await browser.close()
   }

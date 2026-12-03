@@ -4155,7 +4155,9 @@ const server = createServer(async (request, response) => {
   }
 
   const url = new URL(request.url, `http://${request.headers.host || '127.0.0.1'}`)
-  if (publicListeningNotebookRoutes.some(route => route.method === request.method && route.pattern.test(url.pathname))) {
+  const isDraftSummaryRequest = request.method === 'GET' && url.pathname === '/api/draft-papers/current'
+    && url.searchParams.has('summary')
+  if (isDraftSummaryRequest || publicListeningNotebookRoutes.some(route => route.method === request.method && route.pattern.test(url.pathname))) {
     response.setHeader('cache-control', 'private, no-store')
   }
 

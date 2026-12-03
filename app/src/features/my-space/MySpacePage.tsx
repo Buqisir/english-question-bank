@@ -272,10 +272,6 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
   useEffect(() => {
     if (!notebooksActive) void readSnapshot()
   }, [readSnapshot, notebooksActive])
-  useEffect(() => {
-    onReturnContentReady?.(loadState === 'loading' ? 'pending' : loadState === 'loaded' ? 'ready' : 'unavailable')
-  }, [loadState, onReturnContentReady])
-
 
   function load() {
     if (submitting.current) return
@@ -320,6 +316,9 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
   const listPending = loadState === 'loading'
   const listPhase = useDelayedBusy(listPending)
   const listWaiting = listPending || listPhase === 'waiting'
+  useEffect(() => {
+    onReturnContentReady?.(listWaiting ? 'pending' : loadState === 'loaded' ? 'ready' : 'unavailable')
+  }, [listWaiting, loadState, onReturnContentReady])
   useRowReveal(fileListRef, '.my-space-month-head, .my-space-file-row', !listWaiting && loadState === 'loaded' && artifacts.length > 0, { once: true })
 
   useLayoutEffect(() => {

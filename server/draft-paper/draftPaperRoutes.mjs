@@ -127,7 +127,6 @@ export function createDraftPaperRoutes() {
       const userId = context.resolveDataUserId(context)
       const summary = url.searchParams.getAll('summary')
       if (summary.length) {
-        response.setHeader('cache-control', 'private, no-store')
         if (summary.length !== 1 || summary[0] !== '1' || url.searchParams.getAll('create').includes('1')) {
           context.sendJson(response, 400, { error: '草稿卷摘要参数无效' })
           return

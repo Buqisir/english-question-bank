@@ -198,6 +198,11 @@ function App() {
     () => hasNoReadableDraft ? loadedQuestionGroups.map(withoutCurrentDraft) : loadedQuestionGroups,
     [hasNoReadableDraft, loadedQuestionGroups],
   )
+  const confirmedDraftIdRef = useRef<string | null | undefined>(undefined)
+  const publishDraftSummary = useCallback((summary: { id: string | null; count: number }) => {
+    confirmedDraftIdRef.current = summary.id
+    setDraftSummary(summary)
+  }, [])
   const draftRevisionRef = useRef(0)
   const draftSessionRef = useRef<{ active: boolean } | null>(null)
   useLayoutEffect(() => {
@@ -247,42 +252,67 @@ function App() {
     thinkingMode: aiThinkingMode,
   })
   const detailRequestRef = useRef(0)
-  const refreshDraftSummary = useCallback(async () => {
+  const refreshDraftSummary = useCallback(async (isCurrent: () => boolean) => {
     const request = ++draftSummaryRequestRef.current
-    const revision = draftRevisionRef.current
-    const session = draftSessionRef.current
     try {
       const summary = await fetchCurrentDraftPaperSummary()
-      if (session?.active && request === draftSummaryRequestRef.current && revision === draftRevisionRef.current) {
-        setDraftSummary(summary ?? { id: null, count: 0 })
-      }
+      if (!isCurrent() || request !== draftSummaryRequestRef.current) return 'retired'
+      publishDraftSummary(summary ?? { id: null, count: 0 })
+      return 'confirmed'
     } catch {
-      // Keep the most recent confirmed count when the summary is unavailable.
+      return isCurrent() && request === draftSummaryRequestRef.current ? 'unavailable' : 'retired'
     }
-  }, [])
+  }, [publishDraftSummary])
 
-  const refreshQuestionGroups = useCallback(async (ignore?: () => boolean, refreshSummaryOnFailure = true) => {
+  const refreshQuestionGroups = useCallback(async (
+    ignore?: () => boolean,
+    draftRead: 'initial' | 'confirmed' | 'verify' = 'initial',
+  ) => {
     const request = ++questionGroupsRequestRef.current
     const revision = draftRevisionRef.current
     const session = draftSessionRef.current
-    const isCurrent = () => session?.active && !ignore?.()
-      && request === questionGroupsRequestRef.current && revision === draftRevisionRef.current
+    const isCurrent = () => Boolean(session?.active && !ignore?.()
+      && request === questionGroupsRequestRef.current && revision === draftRevisionRef.current)
+    const applyCards = (groups: QuestionGroupCard[]) => {
+      const readableDraftId = confirmedDraftIdRef.current
+      setQuestionGroups(previous => {
+        if (readableDraftId === undefined && draftRead === 'initial') return groups
+        const previousById = new Map(previous.map(group => [group.id, group]))
+        return groups.map(group => {
+          if (readableDraftId && group.currentDraftPaperId === readableDraftId) return group
+          const known = previousById.get(group.id)
+          if (readableDraftId && known?.currentDraftPaperId === readableDraftId) {
+            return { ...group, currentDraftPaperId: readableDraftId, draftPaperButtonState: known.draftPaperButtonState,
+              canAddToDraftPaper: known.canAddToDraftPaper }
+          }
+          return withoutCurrentDraft(group)
+        })
+      })
+    }
+    const summary = draftRead === 'verify' ? refreshDraftSummary(isCurrent) : undefined
+    let groups
     try {
-      const groups = await fetchQuestionGroups()
+      groups = await fetchQuestionGroups()
       if (!isCurrent()) return
-      setQuestionGroups(groups)
+      applyCards(groups)
       setDataStatus('sqlite')
       setDataError(null)
     } catch (error) {
       if (!isCurrent()) return
       setDataStatus((status) => (status === 'sqlite' ? status : 'error'))
       setDataError(errorCopy(error).kind === 'temporary' ? null : errorText(error))
-      if (refreshSummaryOnFailure) void refreshDraftSummary()
+      if (draftRead === 'initial') void refreshDraftSummary(isCurrent)
+      return
     }
+    if (!summary) return
+    const result = await summary
+    if (!isCurrent() || result === 'retired') return
+    if (result === 'unavailable' && await refreshDraftSummary(isCurrent) !== 'confirmed') return
+    if (isCurrent()) applyCards(groups)
   }, [refreshDraftSummary])
   const retryQuestionGroups = useCallback(() => {
     setDataStatus((status) => (status === 'error' ? 'loading' : status))
-    void refreshQuestionGroups()
+    void refreshQuestionGroups(undefined, 'verify')
   }, [refreshQuestionGroups])
   useEffect(() => {
     let ignore = false
@@ -314,7 +344,7 @@ function App() {
 
   function applyAuthoritativeDraft(draftPaper: DraftPaper, revision: number): boolean {
     if (revision !== draftRevisionRef.current || draftPaper.isCurrent === false) return false
-    setDraftSummary({ id: draftPaper.id, count: draftPaper.items.length })
+    publishDraftSummary({ id: draftPaper.id, count: draftPaper.items.length })
     const groupIds = new Set(draftPaper.items.map(item => item.groupId))
     const withDraftMembership = <T extends QuestionGroupCard,>(group: T): T => {
       const added = groupIds.has(group.id)
@@ -334,9 +364,12 @@ function App() {
     if (!draftSessionRef.current?.active) return
     const revision = ++draftRevisionRef.current
     const needsSummary = !draftPaper || !applyAuthoritativeDraft(draftPaper, revision)
-    if (needsSummary) void refreshDraftSummary()
+    refreshAfterDraftChange(needsSummary)
+  }
+
+  function refreshAfterDraftChange(needsSummary: boolean) {
     // BUB-322 connects the shared draft-context prefetch invalidation here.
-    void refreshQuestionGroups(undefined, !needsSummary)
+    void refreshQuestionGroups(undefined, needsSummary ? 'verify' : 'confirmed')
   }
 
   function queueDraftWrite<T>(write: (assertSession: () => void) => Promise<T>): Promise<T> {
@@ -382,56 +415,61 @@ function App() {
       ),
     )
 
-    const { results: outcomes, hasAuthoritativeDraft } = await queueDraftWrite(async (assertSession) => {
+    return queueDraftWrite(async (assertSession): Promise<AddGroupsOutcome> => {
       questionGroupsRequestRef.current += 1
-      const results: Array<
-        | { group: QuestionGroupCard; ok: true }
-        | { group: QuestionGroupCard; ok: false; error: unknown }
-      > = []
-      let latest: DraftPaper | undefined
+      let hasAuthoritativeDraft = false
+      let firstError: unknown = null
+      const addedIds: string[] = []
+      const failedIds: string[] = []
+      const unknownIds: string[] = []
+      const pending = new Set(addableGroups.map(group => group.id))
+      function observe(current?: DraftPaper) {
+        const revision = ++draftRevisionRef.current
+        hasAuthoritativeDraft = Boolean(current && applyAuthoritativeDraft(current, revision))
+        if (current && hasAuthoritativeDraft) {
+          patchDraftButtonState(new Map([...pending].map(id => [id, {
+            draftPaperButtonState: 'in_current_draft' as const,
+            currentDraftPaperId: current.id,
+          }])))
+        }
+      }
+
       for (const group of addableGroups) {
         assertSession()
+        pending.delete(group.id)
+        let unverified = false
+        let observed = false
         try {
-          const { draftPaper } = await addToCurrentDraft(group.id, assertSession, current => { latest = current })
-          latest = draftPaper
-          results.push({ group, ok: true })
+          const { draftPaper } = await addToCurrentDraft(group.id, assertSession, current => {
+            observed = true
+            unverified = current === undefined
+            observe(current)
+          })
+          observe(draftPaper)
+          addedIds.push(group.id)
         } catch (error) {
-          results.push({ group, ok: false, error })
+          assertSession()
+          if (unverified) unknownIds.push(group.id)
+          else failedIds.push(group.id)
+          firstError ??= error
+          const previous = previousStateByGroupId.get(group.id)
+          if (!observed || unverified) {
+            if (previous) patchDraftButtonState(new Map([[group.id, previous]]))
+          }
         }
       }
       assertSession()
-      onDraftChanged(latest)
-      return { results, hasAuthoritativeDraft: latest !== undefined }
+      refreshAfterDraftChange(!hasAuthoritativeDraft)
+      if (failedIds.length || unknownIds.length) {
+        return { kind: 'failed', addedIds, failedIds, unknownIds, message: errorText(firstError, { subject: '这个题组' }) }
+      }
+      return { kind: 'added', addedIds }
     }).catch((error) => ({
-      results: addableGroups.map((group) => ({ group, ok: false as const, error })),
-      hasAuthoritativeDraft: false,
+      kind: 'failed' as const,
+      addedIds: [],
+      failedIds: addableGroups.map(group => group.id),
+      message: errorText(error, { subject: '这个题组' }),
     }))
-
-    const addedIds: string[] = []
-    const rollbackPatches = new Map<string, Pick<QuestionGroupCard, 'draftPaperButtonState' | 'currentDraftPaperId'>>()
-    let firstError: unknown = null
-    for (const outcome of outcomes) {
-      if (outcome.ok) {
-        addedIds.push(outcome.group.id)
-      } else {
-        rollbackPatches.set(
-          outcome.group.id,
-          previousStateByGroupId.get(outcome.group.id) || { draftPaperButtonState: 'add', currentDraftPaperId: null },
-        )
-        firstError = firstError ?? outcome.error
-      }
-    }
-    if (!hasAuthoritativeDraft && draftSessionRef.current?.active) patchDraftButtonState(rollbackPatches)
-
-    if (rollbackPatches.size) {
-      return {
-        kind: 'failed',
-        addedIds,
-        failedIds: [...rollbackPatches.keys()],
-        message: errorText(firstError, { subject: '这个题组' }),
-      }
-    }
-    return { kind: 'added', addedIds }
   }
 
   // 加入键（shared-ui/DraftAddButton）用的加入和撤回，走查第四节第 6 条。
@@ -447,7 +485,10 @@ function App() {
       if (!isUncertainDraftWrite(error)) throw error
       const current = await fetchCurrentDraftPaper(false).catch(() => null)
       assertSession()
-      if (!current) throw error
+      if (!current) {
+        observeCurrent(undefined)
+        throw error
+      }
       if (!current.items.some(item => item.groupId === groupId)) {
         observeCurrent(current)
         throw error
@@ -625,7 +666,8 @@ function App() {
   const selectedDetailForView = useMemo(() => {
     if (!selectedDetail) return null
     const card = questionGroupById.get(selectedDetail.id)
-    if (!card) return hasNoReadableDraft ? withoutCurrentDraft(selectedDetail) : selectedDetail
+    if (!card) return draftSummary && selectedDetail.currentDraftPaperId !== draftSummary.id
+      ? withoutCurrentDraft(selectedDetail) : selectedDetail
     return {
       ...selectedDetail,
       canAddToDraftPaper: card.canAddToDraftPaper,
@@ -633,7 +675,7 @@ function App() {
       currentDraftPaperId: card.currentDraftPaperId,
       printUnavailableReason: card.printUnavailableReason,
     }
-  }, [questionGroupById, selectedDetail, hasNoReadableDraft])
+  }, [questionGroupById, selectedDetail, draftSummary])
 
   const openDraftPaperWorkbench = useCallback((draftPaperId?: string | null, focusGroupId?: string | null) => {
     const { search, hash } = window.location
@@ -866,7 +908,7 @@ function App() {
 
   const mySpaceOnBackToWorkbench = useCallback(() => {
     navigate(null, {}, { replace: true })
-    void refreshQuestionGroups()
+    void refreshQuestionGroups(undefined, 'verify')
   }, [navigate, refreshQuestionGroups])
 
   const toggleAdminRoute = useCallback(() => {

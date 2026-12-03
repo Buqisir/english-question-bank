@@ -290,7 +290,9 @@ async function verifyTwoUserIsolation() {
       `status=${actual.status} cache=${actual.cacheControl} body=${JSON.stringify(actual.json)}`)
     }
     await assertSummary('no current draft yields explicit null without creating a row', cookieB, null)
-    assert('2. anonymous summary is gated', (await req(summaryPath)).status === 401)
+    const anonymousSummary = await req(summaryPath)
+    assert('2. anonymous summary is gated and private', anonymousSummary.status === 401
+      && anonymousSummary.cacheControl === 'private, no-store' && !Object.hasOwn(anonymousSummary.json ?? {}, 'draftSummary'))
     for (const query of ['summary=1&create=1', 'summary=0', 'summary=1&summary=1']) {
       const result = await req('/api/draft-papers/current?' + query, { cookie: cookieA })
       assert(`2. summary rejects ambiguous parameters (${query})`,
@@ -302,8 +304,10 @@ async function verifyTwoUserIsolation() {
     const agentLogin = await req('/api/auth/login', { method: 'POST', body: {
       username: 'verify-scope-agent', password: 'Verify-Pass-123',
     } })
-    assert('2. import agent cannot read a draft summary', agentLogin.status === 200
-      && (await req(summaryPath, { cookie: cookieHeaderFrom(agentLogin.setCookie) })).status === 403)
+    const agentSummary = await req(summaryPath, { cookie: cookieHeaderFrom(agentLogin.setCookie) })
+    assert('2. import agent cannot read a draft summary and its denial is private', agentLogin.status === 200
+      && agentSummary.status === 403 && agentSummary.cacheControl === 'private, no-store'
+      && !Object.hasOwn(agentSummary.json ?? {}, 'draftSummary'))
 
     const coldUserId = loginA.json.user.id
     const coldDb = new DatabaseSync(fixture.userDataDbPath)

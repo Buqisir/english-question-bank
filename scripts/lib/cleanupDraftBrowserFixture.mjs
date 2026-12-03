@@ -14,21 +14,25 @@ export async function cleanupDraftBrowserFixture(children, tempRoot) {
         return 'unverified'
       }
     }
-    let didClose = false
-    const waitForClose = closed.then(() => { didClose = true })
+
     try {
       signalGroup('SIGTERM')
-      const deadline = Date.now() + 1000
-      let group = signalGroup(0)
-      while (group !== 'gone' && Date.now() < deadline) {
-        await new Promise(resolve => setTimeout(resolve, 25))
-        group = signalGroup(0)
+      async function waitForGroupExit() {
+        const deadline = Date.now() + 1000
+        let state = signalGroup(0)
+        while (state !== 'gone' && Date.now() < deadline) {
+          await new Promise(resolve => setTimeout(resolve, 25))
+          state = signalGroup(0)
+        }
+        return state
       }
-      if (group !== 'gone' && !(group === 'unverified' && didClose)) signalGroup('SIGKILL')
+      let group = await waitForGroupExit()
+      const finalSignal = group === 'gone' ? null : signalGroup('SIGKILL')
+      if (finalSignal !== null) group = finalSignal === 'gone' ? 'gone' : await waitForGroupExit()
       let timeout
       try {
         await Promise.race([
-          waitForClose,
+          closed,
           new Promise((_, reject) => {
             timeout = setTimeout(() => reject(new Error(
               `Draft browser fixture process ${child.pid} did not close its pipes (group ${group}); preserved ${tempRoot}`,
@@ -38,8 +42,8 @@ export async function cleanupDraftBrowserFixture(children, tempRoot) {
       } finally {
         clearTimeout(timeout)
       }
-      if (group === 'unverified' && signalGroup(0) === 'unverified') {
-        throw new Error(`Draft browser fixture could not verify process group ${child.pid} exited; preserved ${tempRoot}`)
+      if (group !== 'gone') {
+        throw new Error(`Draft browser fixture could not verify process group ${child.pid} exited (SIGKILL ${finalSignal}, probe ${group}); preserved ${tempRoot}`)
       }
     } catch (error) {
       failures.push(error)

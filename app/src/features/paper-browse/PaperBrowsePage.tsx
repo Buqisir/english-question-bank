@@ -396,7 +396,7 @@ type SimilarSeedSnapshot = {
 /** App.addGroupsToBasket 的结果。 */
 export type AddGroupsOutcome =
   | { kind: 'added'; addedIds: string[] }
-  | { kind: 'failed'; addedIds: string[]; failedIds: string[]; message: string }
+  | { kind: 'failed'; addedIds: string[]; failedIds: string[]; unknownIds?: string[]; message: string }
   | { kind: 'blocked'; reason: string }
   | { kind: 'opened' }
   | { kind: 'none' }
@@ -2817,11 +2817,15 @@ function PaperBrowsePageContent(props: PaperBrowsePageProps): ReactNode {
       setSimilarSelectedGroupIds(new Set(outcome.failedIds))
       setSimilarToast({
         kind: 'error',
-        text: outcome.addedIds.length > 0
-          ? `加入了 ${outcome.addedIds.length} 篇，${outcome.failedIds.length} 篇没加入，还勾着`
-          : `${outcome.failedIds.length} 篇没加入草稿卷，还勾着`,
+        text: outcome.unknownIds?.length
+          ? [outcome.addedIds.length && `已加入 ${outcome.addedIds.length} 篇`,
+            outcome.failedIds.length && `${outcome.failedIds.length} 篇没加入`,
+            `${outcome.unknownIds.length} 篇待核实`].filter(Boolean).join('，')
+          : outcome.addedIds.length > 0
+            ? `加入了 ${outcome.addedIds.length} 篇，${outcome.failedIds.length} 篇没加入，还勾着`
+            : `${outcome.failedIds.length} 篇没加入草稿卷，还勾着`,
         detail: outcome.message,
-        retry: () => void handleSimilarAddToDraft(),
+        retry: outcome.failedIds.length ? () => void handleSimilarAddToDraft() : undefined,
       })
       return
     }

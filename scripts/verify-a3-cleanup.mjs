@@ -106,3 +106,38 @@ try {
   process.kill = originalKill
   rmSync(deniedRoot, { recursive: true, force: true })
 }
+
+for (const finalProbe of ['unverified', 'present', 'gone']) {
+  const fixture = mkdtempSync(path.join(tmpdir(), 'draft-cleanup-last-signal-'))
+  let killDenied = false
+  const child = { pid: 424243, exitCode: 0, signalCode: null }
+  try {
+    process.kill = (pid, signal) => {
+      assert.equal(pid, -child.pid)
+      if (signal === 'SIGKILL') {
+        killDenied = true
+        throw Object.assign(new Error('group denied final signal'), { code: 'EPERM' })
+      }
+      if (!killDenied || finalProbe === 'present') return true
+      throw Object.assign(new Error('group state after final signal'), {
+        code: finalProbe === 'gone' ? 'ESRCH' : 'EPERM',
+      })
+    }
+    const cleanup = cleanupDraftBrowserFixture([{ child, closed: Promise.resolve() }], fixture)
+    if (finalProbe === 'gone') {
+      await cleanup
+      assert.equal(existsSync(fixture), false)
+    } else {
+      await assert.rejects(cleanup, error => {
+        assert.match(error.errors[0].message, new RegExp(`SIGKILL unverified, probe ${finalProbe}`))
+        return true
+      })
+      assert.ok(existsSync(fixture), 'retain the fixture if there is no proof that the group exited')
+    }
+    assert.equal(killDenied, true, 'the final denied signal must be exercised')
+    console.log(`PASS A3 cleanup handles final SIGKILL denial followed by ${finalProbe}`)
+  } finally {
+    process.kill = originalKill
+    rmSync(fixture, { recursive: true, force: true })
+  }
+}
