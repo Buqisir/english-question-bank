@@ -748,25 +748,109 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
     assert.ok(response.ok())
     return (await response.json()).papers.find((paper) => paper.paperId === paperId)?.entryCount ?? 0
   }
-  for (const receipt of ['acknowledged', 'lost-after-commit', 'lost-before-submit']) {
-    const commitOnServer = receipt !== 'lost-before-submit'
-    const expectedCount = commitOnServer ? 0 : 1
+  const openLastWord = async (headword) => {
     await desktop.goto(paperUrl)
-    const detachedWord = await addWordFromPaper(desktop, group, 'dates')
+    const savedWord = await addWordFromPaper(desktop, group, headword)
     await desktop.goto(listUrl)
     const listPeer = await desktop.context().newPage()
     const [initialPeerList] = await Promise.all([listPeer.waitForResponse(readList), listPeer.goto(listUrl)])
     assert.equal(await entryCount(initialPeerList), 1)
     await listing(listPeer).getByText('1 个生词', { exact: true }).waitFor()
     await listing(desktop).click()
-    const entryPath = `/api/vocabulary-notebook/entries/${detachedWord.entryId}`
+    const entryPath = `/api/vocabulary-notebook/entries/${savedWord.entryId}`
+    const target = desktop.locator(`[data-entry-id="${savedWord.entryId}"] .notebook-delete-word`)
+    await target.waitFor()
+    return { listPeer, entryPath, target }
+  }
+  const watchPeerChanges = async (tab) => {
+    await tab.evaluate(() => {
+      window.notebookVerificationChanges = []
+      window.notebookVerificationChannel = new BroadcastChannel('eqb-vocabulary-notebook')
+      window.notebookVerificationChannel.onmessage = (event) => window.notebookVerificationChanges.push(event.data)
+    })
+    return () => tab.evaluate(() => window.notebookVerificationChanges)
+  }
+  const detailPath = `/api/vocabulary-notebook/papers/${paperId}`
+
+  // Hold the actual verification response until the old sheet has unmounted.
+  const verificationCases = [
+    { name: 'UNKNOWN with a successful GET' },
+    { name: 'UNKNOWN with a lost GET response', loseRead: true },
+    { name: 'acknowledged write', acknowledged: true },
+    { name: 'mounted verification', stayOnSheet: true },
+  ]
+  for (const { name, loseRead, acknowledged, stayOnSheet } of verificationCases) {
+    const { listPeer, entryPath, target } = await openLastWord('dates')
+    const peerMessages = await watchPeerChanges(listPeer)
+    let deleteCount = 0
+    const countDelete = (request) => {
+      if (request.method() === 'DELETE' && request.url().endsWith(entryPath)) deleteCount += 1
+    }
+    desktop.on('request', countDelete)
+    const delayedDelete = await holdRequest(desktop, `**${entryPath}`, { dropResponse: !acknowledged })
+    const verification = await holdExchange(desktop, detailRequest, { dropResponse: loseRead })
+    const refreshingPeer = listPeer.waitForResponse(readList)
+    const removal = desktop.getByRole('alertdialog')
+    await target.click()
+    await removal.getByRole('button', { name: '删除词条', exact: true }).click()
+    await awaitedSignal(delayedDelete.held, 'DELETE before notebook verification')
+    delayedDelete.release()
+    assert.equal(await awaitedSignal(delayedDelete.delivered, name), 200)
+    await awaitedSignal(verification.held, 'server handled notebook verification GET')
+    await removal.waitFor()
+    assert.equal(await entryCount(await desktop.request.get(`${origin}/api/vocabulary-notebook/papers`)), 0)
+    if (acknowledged) {
+      await listing(listPeer).waitFor({ state: 'hidden' })
+    } else {
+      await listing(listPeer).getByText('1 个生词', { exact: true }).waitFor()
+      assert.deepEqual(await peerMessages(), [])
+    }
+
+    let activeFocus
+    if (!stayOnSheet) {
+      const [naturalList] = await Promise.all([desktop.waitForResponse(readList), desktop.goBack()])
+      assert.equal(await entryCount(naturalList), 0)
+      await removal.waitFor({ state: 'hidden' })
+      await listing(desktop).waitFor({ state: 'hidden' })
+      activeFocus = await desktop.evaluateHandle(() => document.activeElement)
+    }
+    const detailDelivered = loseRead
+      ? desktop.waitForEvent('requestfailed', { predicate: (request) => request.url().endsWith(detailPath) })
+      : desktop.waitForResponse((response) => response.url().endsWith(detailPath))
+    verification.release()
+    const [serverReadStatus] = await Promise.all([awaitedSignal(verification.delivered, name), detailDelivered])
+    assert.equal(serverReadStatus, 200)
+
+    assert.equal(await entryCount(await refreshingPeer), 0)
+    await listing(listPeer).waitFor({ state: 'hidden' })
+    await listPeer.waitForFunction(() => window.notebookVerificationChanges.length > 0)
+    if (stayOnSheet) {
+      await removal.waitFor({ state: 'hidden' })
+      assert.equal(await desktop.locator('.notebook-sheet h1').evaluate((element) => element === document.activeElement), true)
+    } else {
+      await desktop.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      assert.equal(await activeFocus.evaluate((element) => element === document.activeElement), true)
+      await activeFocus.dispose()
+      assert.equal(await removal.count(), 0)
+    }
+    assert.deepEqual(await peerMessages(), [{ type: 'changed' }])
+    assert.equal(deleteCount, 1)
+    desktop.off('request', countDelete)
+    await Promise.all([verification.dispose(), delayedDelete.dispose()])
+    await listPeer.close()
+    console.log(`PASS notebook: ${name} settles a real verification GET with one DELETE attempt and the expected peer notifications`)
+  }
+
+  for (const receipt of ['acknowledged', 'lost-after-commit', 'lost-before-submit']) {
+    const commitOnServer = receipt !== 'lost-before-submit'
+    const expectedCount = commitOnServer ? 0 : 1
+    const { listPeer, entryPath, target } = await openLastWord('dates')
     const delayedDelete = await holdRequest(desktop, `**${entryPath}`, { dropResponse: receipt !== 'acknowledged' })
     let detachedDeleteCount = 0
     const countDelete = (request) => {
       if (request.method() === 'DELETE' && request.url().endsWith(entryPath)) detachedDeleteCount += 1
     }
     desktop.on('request', countDelete)
-    const target = desktop.locator(`[data-entry-id="${detachedWord.entryId}"] .notebook-delete-word`)
     await target.click()
     const removal = desktop.getByRole('alertdialog')
     await removal.getByRole('button', { name: '删除词条', exact: true }).click()
@@ -798,6 +882,23 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
       await removal.getByRole('button', { name: '取消', exact: true }).click()
       await removal.waitFor({ state: 'hidden' })
       await target.waitFor()
+      const peerMessages = await watchPeerChanges(listPeer)
+      const manualRead = await holdResponse(desktop, detailRequest)
+      await target.click()
+      await removal.getByRole('button', { name: '核实结果', exact: true }).click()
+      await awaitedSignal(manualRead.held, 'manual notebook verification before leaving')
+      const [naturalList] = await Promise.all([desktop.waitForResponse(readList), desktop.goBack()])
+      assert.equal(await entryCount(naturalList), 1)
+      const readDelivered = desktop.waitForResponse((response) => response.url().endsWith(detailPath))
+      manualRead.release()
+      assert.equal(await awaitedSignal(manualRead.delivered, 'manual verification response'), 200)
+      await (await readDelivered).finished()
+      await desktop.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await removal.waitFor({ state: 'hidden' })
+      await listing(listPeer).getByText('1 个生词', { exact: true }).waitFor()
+      assert.deepEqual(await peerMessages(), [])
+      await manualRead.dispose()
+      console.log('PASS notebook: leaving during a manual verification sends no additional notification')
     }
     assert.equal(detachedDeleteCount, 1)
     desktop.off('request', countDelete)

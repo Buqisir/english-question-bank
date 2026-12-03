@@ -161,6 +161,7 @@ function NotebookSheet({
     const { context, entry } = removal
     const key = removalKey(userId, removal)
     const pending = pendingRemovals.current
+    let notifyIfVerificationDetaches = false
     try {
       if (!pending.has(key)) {
         pending.set(key, null)
@@ -185,6 +186,7 @@ function NotebookSheet({
           }
           // The active view can reread after an uncertain write without settling this removal.
           if (!mounted.current) notifyChanged(true)
+          else notifyIfVerificationDetaches = true
         }
       }
       if (!mounted.current) return
@@ -218,6 +220,7 @@ function NotebookSheet({
     } finally {
       submitting.current = false
       if (mounted.current) setBusy(false)
+      else if (notifyIfVerificationDetaches) notifyChanged(true)
     }
   }
 
