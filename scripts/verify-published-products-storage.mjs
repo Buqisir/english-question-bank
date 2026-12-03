@@ -23,6 +23,7 @@ import { SOURCE_REFERENCES_FILE } from '../server/paper-import/sourceReferences.
 import { syntheticReviewReferences } from './lib/syntheticReviewAnswerFixture.mjs'
 import { publishUniversalNck1Import } from '../server/paper-import/publisher.mjs'
 import { loadCanonicalImportRequest } from '../server/paper-canonical/importRequest.mjs'
+import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publicationSchema.mjs'
 import { finalizeReviewFixture, freezeReviewFixture, publicationFixtureInput } from './lib/reviewPublicationFixture.mjs'
 
 const digest = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`
@@ -209,12 +210,15 @@ try {
   const report = { paperId: manifest.paperId, assetVersion: 2, versionName: 'v2', canonicalPublicationDigest: consumption.publicationDigest,
     pdfProducts: { approvalId: 'approval-two', revisionId: 'revision-two', bundleDigest: digest(Buffer.from('review-two')), manifestDigest: digest(bytes[PRODUCT_MANIFEST]) } }
   report.fileStorage = { schemaVersion: 'review-file-storage-v1', store: local.identity, bundleDigest: report.pdfProducts.bundleDigest, files }
-  db.exec(`CREATE TABLE paper_import_runs(paper_id, asset_version, status, publish_report_json);
-    CREATE TABLE canonical_paper_publications(paper_id, version_name, publication_digest);
-    CREATE TABLE paper_asset_versions(paper_id, asset_version, status);`)
-  db.prepare('INSERT INTO paper_import_runs VALUES (?,2,\'published\',?)').run(manifest.paperId, JSON.stringify(report))
-  db.prepare('INSERT INTO canonical_paper_publications VALUES (?,\'v2\',?)').run(manifest.paperId, consumption.publicationDigest)
-  db.prepare('INSERT INTO paper_asset_versions VALUES (?,2,\'published\')').run(manifest.paperId)
+  db.exec(await readFile(new URL('../data/sql/schema.sql', import.meta.url), 'utf8'))
+  ensureCanonicalPublicationDatabaseShape(db)
+  db.prepare(`INSERT INTO paper_import_runs (id, paper_id, asset_version, status, publish_report_json)
+    VALUES ('products-run', ?, 2, 'published', ?)`).run(manifest.paperId, JSON.stringify(report))
+  db.prepare(`INSERT INTO canonical_paper_publications
+    (paper_id, version_name, source_asset_version, publication_digest, is_current)
+    VALUES (?, 'v2', 2, ?, 1)`).run(manifest.paperId, consumption.publicationDigest)
+  db.prepare(`INSERT INTO paper_asset_versions (id, paper_id, asset_version, version_name, version_dir)
+    VALUES ('products-v2', ?, 2, 'v2', ?)`).run(manifest.paperId, path.join(directory, manifest.paperId, 'versions/v2'))
   const calls = []
   const blobStore = { identity: local.identity, get(file) { calls.push(file.sha256); return local.get(file) } }
   const load = edition => loadStoredProducts({ db, consumption, edition, blobStore })

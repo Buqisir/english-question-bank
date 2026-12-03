@@ -25,8 +25,12 @@ const materialization = plan(
 )
 assert.equal(materialization.risk, 'single-paper-import')
 assert.equal(materialization.pack, 'import-paper')
-assert(materialization.scripts.length >= 10, 'import pack keeps independent failure layers')
-assert(materialization.scripts.length <= 32, 'import pack includes signal audio, Review target, summary, search metadata and public consumer failure layers')
+const ownershipGuard = 'scripts/verify-paper-group-ownership.mjs'
+assert.equal(materialization.scripts.filter(script => script === ownershipGuard).length, 1,
+  'import pack runs the ownership layer exactly once')
+const importFailureLayers = materialization.scripts.filter(script => script !== ownershipGuard)
+assert(importFailureLayers.length >= 10, 'import pack keeps independent failure layers')
+assert(importFailureLayers.length <= 32, 'import pack includes signal audio, Review target, summary, search metadata and public consumer failure layers')
 for (const required of [
   'scripts/verify-listening-signal.mjs',
   'scripts/verify-paragraph-summaries-v1.mjs',

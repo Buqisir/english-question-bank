@@ -30,6 +30,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -87,7 +88,7 @@ function startMockDeepSeek() {
 // ── Bank DB fixture (adapted from verify-user-scope.mjs's proven minimal recipe:
 //    needs >=1 question_group row or semanticSearchQuestionGroups short-circuits
 //    before ever calling DeepSeek) ────────────────────────────────────────────
-function seedBankDatabaseWithOneGroup(dbPath) {
+function seedBankDatabaseWithOneGroup({ dbPath, paperAssetsDir }) {
   const db = new DatabaseSync(dbPath)
   db.exec(readFileSync(path.join(rootDir, 'data/sql/schema.sql'), 'utf8'))
   db.exec(`
@@ -111,6 +112,7 @@ function seedBankDatabaseWithOneGroup(dbPath) {
     INSERT INTO options (id, question_id, label, content, display_order)
     VALUES ('opt-daily-limit-verify-a', 'q-daily-limit-verify', 'A', 'To make verify-question-group perform a gated out-station call.', 1);
   `)
+  migrateGroupOwnershipFixture(db, paperAssetsDir)
   db.close()
 }
 
@@ -215,7 +217,7 @@ async function stopAllAndCleanup(fixture) {
 let port = 8901
 const mock = await startMockDeepSeek()
 const fixture = makeTempFixture('verify-ai-daily-limit-')
-seedBankDatabaseWithOneGroup(fixture.dbPath)
+seedBankDatabaseWithOneGroup(fixture)
 
 let server = startServer(envFor(fixture, port, { limit: 2, deepSeekUrl: mock.url }))
 await waitForHttp(`http://127.0.0.1:${port}/api/ai/status`)
@@ -290,7 +292,7 @@ console.log('\n=== Assertion 5: stale dayKey snapshot resets on first request of
 {
   const mock2 = await startMockDeepSeek()
   const fixture2 = makeTempFixture('verify-ai-daily-limit-rollover-')
-  seedBankDatabaseWithOneGroup(fixture2.dbPath)
+  seedBankDatabaseWithOneGroup(fixture2)
 
   // Hand-write a snapshot with an obviously-stale dayKey and a nonzero count, so a
   // naive "always add to whatever count is on disk" implementation would start at

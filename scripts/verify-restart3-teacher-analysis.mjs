@@ -377,6 +377,9 @@ try {
     const report = { paperId, assetVersion: 1, versionName: 'v1', canonicalPublicationDigest: canonicalConsumption.publicationDigest,
       answerCorrections: { approvalId: 'approval', revisionId: 'revision', bundleDigest: 'bundle', approvedBy: 'owner',
         approvedAt: new Date().toISOString(), declaration: { paperId, corrections: [{ questionId: questionIds[0], correctedAnswer: 'A' }] } } }
+    // The copied Canonical store has no ordinary import row until this fixture adds the report.
+    db.prepare(`INSERT INTO paper_asset_versions (id, paper_id, asset_version, version_name, version_dir)
+      VALUES ('teacher-correction-v1', ?, 1, 'v1', ?)`).run(paperId, path.join(root, paperId, 'versions/v1'))
     db.prepare(`INSERT INTO paper_import_runs (id,paper_id,asset_version,status,publish_report_json) VALUES ('run',?,1,'published',?)`)
       .run(paperId, JSON.stringify(report))
     const pinnedHtml = store.buildDraftPrintHtml(draft, options)

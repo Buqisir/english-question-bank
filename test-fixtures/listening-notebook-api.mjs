@@ -542,6 +542,10 @@ export async function verifyListeningNotebookApi() {
     assert.deepEqual((await move(ownerPath, first, 'up')).positions.slice(0, 2).map(item => item.id), [first.id, second.id])
 
     const a2 = publish(fixtureA, 2, { visibility: 'staff', analysis: true })
+    // The import writer commits the ordinary asset row alongside its report, including for staff.
+    bank.prepare(`INSERT INTO paper_asset_versions (id, paper_id, asset_version, version_name, version_dir)
+      VALUES ('fixture-correction-v2', ?, ?, ?, ?)`)
+      .run(fixtureA, a2.sourceAssetVersion, a2.versionName, path.join(assets, fixtureA, 'versions', a2.versionName))
     bank.prepare(`INSERT INTO paper_import_runs (id, paper_id, asset_version, status, publish_report_json)
       VALUES ('fixture-correction', ?, 2, 'published', ?)`).run(fixtureA, JSON.stringify({
       paperId: fixtureA, assetVersion: 2, versionName: 'v2', canonicalPublicationDigest: a2.publicationDigest,
