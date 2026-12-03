@@ -637,11 +637,14 @@ function paperFrame(shell) {
     .some(rect => rect.width > 0 && rect.height > 0))
   return {
     firstPageHasArea: hasArea(shell.querySelector('.paper-browse-zoom :is(.ps-page, .wp-page)')),
-    groups: [...shell.querySelectorAll('.paper-browse-zoom [data-paper-group-status]')].map(card => ({
-      id: card.dataset.paperBrowseAnchor,
-      status: card.dataset.paperGroupStatus,
-      hasSurface: hasArea(card.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')),
-    })),
+    groups: [...shell.querySelectorAll('.paper-browse-zoom [data-paper-group-status]')].map(card => {
+      const surfaces = [...card.querySelectorAll('.ps-surface, .pi-writing-page, .canonical-error-correction')]
+      return {
+        id: card.dataset.paperBrowseAnchor,
+        status: card.dataset.paperGroupStatus,
+        hasSurface: surfaces.length > 0 && surfaces.every(hasArea),
+      }
+    }),
   }
 }
 

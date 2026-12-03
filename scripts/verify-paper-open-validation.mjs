@@ -141,16 +141,16 @@ assert.throws(() => assertCompletePaperGroups(['first'], [{ ...rendered, status:
 const frame = []
 let now = 10
 const positive = { width: 200, height: 300 }
-let secondRects = []
+let secondSurfaces = []
 let firstPageRects = [positive]
-const card = (id, rects) => ({
+const card = (id, surfaces) => ({
   dataset: { paperBrowseAnchor: id, paperGroupStatus: 'rendered' },
-  querySelector: () => ({ getClientRects: () => rects }),
+  querySelectorAll: () => surfaces.map(rects => ({ getClientRects: () => rects })),
 })
 const shell = {
   dataset: { paperId: 'fixture', sourceAssetVersion: '1', publicationDigest: 'fixture-digest' },
   querySelector: () => ({ getClientRects: () => firstPageRects }),
-  querySelectorAll: () => [card('first', [positive]), card('second', secondRects)],
+  querySelectorAll: () => [card('first', [[positive]]), card('second', secondSurfaces)],
 }
 const sandbox = {
   window: {},
@@ -169,11 +169,14 @@ frame.shift()()
 assert.equal(sandbox.window.__bench.visible, null, 'a laid-out first group cannot sign an incomplete frame')
 assert.match(sandbox.window.__bench.groupError, /failed second/)
 for (const empty of [{ width: 0, height: 0 }, { width: 200, height: 0 }, { width: 0, height: 300 }]) {
-  secondRects = [empty]
+  secondSurfaces = [[empty]]
   frame.shift()()
   assert.equal(sandbox.window.__bench.visible, null, 'a rect without positive area does not sign a complete frame')
 }
-secondRects = [{ width: 200, height: 0 }, positive]
+secondSurfaces = [[positive], [{ width: 200, height: 0 }]]
+frame.shift()()
+assert.equal(sandbox.window.__bench.visible, null, 'a second surface of the same group must also have area')
+secondSurfaces = [[{ width: 200, height: 0 }, positive], [positive]]
 firstPageRects = [{ width: 0, height: 300 }]
 frame.shift()()
 assert.equal(sandbox.window.__bench.visible, null, 'first page needs positive area even when all groups have it')
