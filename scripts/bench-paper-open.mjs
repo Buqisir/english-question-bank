@@ -823,6 +823,34 @@ async function verifyReplacementWhileSettling(browser, front, contextOptions, st
   }
 }
 
+async function remountPaperWithDelayedEntrance(page) {
+  const remount = await page.locator('.paper-browse-zoom').evaluate(async zoom => {
+    const replacement = zoom.cloneNode(true)
+    zoom.replaceWith(replacement)
+    const row = replacement.querySelector('[data-paper-group-status="rendered"]')
+    const entrance = row.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 5000, duration: 300, fill: 'backwards' })
+    await entrance.ready
+    const { width, height } = row.getBoundingClientRect()
+    return { replaced: replacement.isConnected && !zoom.isConnected, group: row.dataset.paperBrowseAnchor,
+      positiveArea: width > 0 && height > 0, opacity: getComputedStyle(row).opacity,
+      playState: entrance.playState, endTime: entrance.effect.getComputedTiming().endTime }
+  })
+  if (!remount.replaced || !remount.group || !remount.positiveArea || remount.opacity !== '0'
+      || remount.playState !== 'running' || !Number.isFinite(remount.endTime)) {
+    throw new Error(`Same-publication remount did not reproduce a delayed row: ${JSON.stringify(remount)}`)
+  }
+  return remount
+}
+
+function pausePaperAncestor(page) {
+  return page.locator('.paper-browse-zoom').evaluate(async zoom => {
+    const animation = zoom.parentElement.animate([{ opacity: 1 }, { opacity: 0.5 }], { duration: 3000 })
+    animation.pause()
+    await animation.ready
+    return animation.playState
+  })
+}
+
 async function completeMutatedSource(page, cold, mutation, sourceUrl) {
   let remount
   let entranceWaitObserved = false
@@ -834,8 +862,10 @@ async function completeMutatedSource(page, cold, mutation, sourceUrl) {
         if (mutation === 'new-document') {
           await page.goto(sourceUrl)
           await page.waitForFunction(() => window.__bench?.visible != null)
+        } else if (mutation === 'entrance-remount') {
+          remount = await remountPaperWithDelayedEntrance(page)
         } else {
-          remount = await page.locator('.paper-browse-shell').evaluate(async (shell, mutation) => {
+          await page.locator('.paper-browse-shell').evaluate((shell, mutation) => {
             const zoom = shell.querySelector('.paper-browse-zoom')
             if (mutation === 'replace') {
               const replacement = zoom.cloneNode(false)
@@ -846,17 +876,6 @@ async function completeMutatedSource(page, cold, mutation, sourceUrl) {
             else if (mutation === 'group') zoom.querySelector('[data-paper-group-status="rendered"]').remove()
             else if (mutation === 'version') shell.dataset.sourceAssetVersion += '0'
             else if (mutation === 'digest') delete shell.dataset.publicationDigest
-            else if (mutation === 'entrance-remount') {
-              const replacement = zoom.cloneNode(true)
-              zoom.replaceWith(replacement)
-              const row = replacement.querySelector('[data-paper-group-status="rendered"]')
-              const entrance = row.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 5000, duration: 300, fill: 'backwards' })
-              await entrance.ready
-              const { width, height } = row.getBoundingClientRect()
-              return { replaced: replacement.isConnected && !zoom.isConnected, group: row.dataset.paperBrowseAnchor,
-                positiveArea: width > 0 && height > 0, opacity: getComputedStyle(row).opacity,
-                playState: entrance.playState, endTime: entrance.effect.getComputedTiming().endTime }
-            }
           }, mutation)
         }
       }
@@ -865,8 +884,7 @@ async function completeMutatedSource(page, cold, mutation, sourceUrl) {
   }
   const result = await completeCrossFontSource(instrumented, cold)
   if (result.census || !result.error) throw new Error(`Changed source ${mutation} was accepted`)
-  if (mutation === 'entrance-remount' && (!remount?.replaced || !remount.group || !remount.positiveArea || remount.opacity !== '0'
-      || remount.playState !== 'running' || !Number.isFinite(remount.endTime) || !/unfinished entrance animations/.test(result.error))) {
+  if (mutation === 'entrance-remount' && (!remount || !/unfinished entrance animations/.test(result.error))) {
     throw new Error(`Same-publication remount did not reproduce a delayed row: ${JSON.stringify({ remount, error: result.error })}`)
   }
   log('real source changed after entrance wait (controlled)', { mutation, error: result.error, collectionMs: result.collectionMs, remount })
@@ -883,12 +901,7 @@ async function verifyOtherSourceChanges(browser, front, contextOptions, storageS
       const sourceUrl = front.base + paperUrl(source)
       const cold = await measure(page, front, events, 'cold', () => page.goto(sourceUrl), undefined, undefined, true)
       if (mutation === 'paused-ancestor') {
-        const state = await page.locator('.paper-browse-zoom').evaluate(async zoom => {
-          const animation = zoom.parentElement.animate([{ opacity: 1 }, { opacity: 0.5 }], { duration: 3000 })
-          animation.pause()
-          await animation.ready
-          return animation.playState
-        })
+        const state = await pausePaperAncestor(page)
         const result = await completeCrossFontSource(page, cold)
         if (state !== 'paused' || result.census || !/cannot finish while waiting/.test(result.error)) {
           throw new Error(`Real paused ancestor did not fail the source wait: ${JSON.stringify({ state, result })}`)
@@ -902,6 +915,63 @@ async function verifyOtherSourceChanges(browser, front, contextOptions, storageS
       if (!reason.test(result.error)) throw new Error(`Unexpected source ${mutation} failure: ${result.error}`)
     } finally { await context.close() }
   }
+}
+
+async function verifyCensusRemount(browser, front, contextOptions, storageState, source, target) {
+  let remount
+  let contexts = 0
+  const instrumented = {
+    async newContext(options) {
+      const context = await browser.newContext(options)
+      if (contexts++ > 0) return context
+      const newPage = context.newPage.bind(context)
+      context.newPage = async () => {
+        const page = await newPage()
+        const evaluate = page.evaluate.bind(page)
+        page.evaluate = async (...args) => {
+          const value = await evaluate(...args)
+          // Normal census first evaluates its entrance wait after reading the signed frame.
+          if (!remount && typeof args[0] === 'string') remount = await remountPaperWithDelayedEntrance(page)
+          return value
+        }
+        return page
+      }
+      return context
+    },
+  }
+  const targets = new Map([[source.paperId, source], [target.paperId, target]])
+  const plan = { paperIds: [...targets.keys()], unavailable: new Map() }
+  const { scenarios, failures, papers } = await renderedCensus(instrumented, front, plan, targets, new Map(), storageState)
+  if (!remount || scenarios.length !== 2 || failures.length !== 1 || failures[0].paperId !== source.paperId
+      || !/unfinished entrance animations/.test(failures[0].error)
+      || scenarios[1].status !== 'measured' || papers.length !== 1 || papers[0].paperId !== target.paperId
+      || !papers[0].regular || !papers[0].bold || !papers[0].groups) {
+    throw new Error(`Formal census remount did not fail one paper and continue: ${JSON.stringify({ remount, scenarios })}`)
+  }
+  log('real formal census rejects remount and continues', { remount, scenarios,
+    nextPaper: { paperId: papers[0].paperId, regular: papers[0].regular, bold: papers[0].bold } })
+
+  const context = await browser.newContext({ ...contextOptions, storageState, reducedMotion: 'no-preference' })
+  try {
+    await addPaperProbe(context, source)
+    const page = await context.newPage()
+    const { events } = await observeNetwork(context, page, PROFILES.none)
+    const waitForFunction = page.waitForFunction.bind(page)
+    let state
+    page.waitForFunction = async (...args) => {
+      const signed = await waitForFunction(...args)
+      state = await pausePaperAncestor(page)
+      return signed
+    }
+    try {
+      await measure(page, front, events, 'census', () => page.goto(front.base + paperUrl(source), { waitUntil: 'commit' }))
+    } catch (error) {
+      if (state !== 'paused' || !/cannot finish while waiting/.test(error.message)) throw error
+      log('real formal census rejects paused ancestor', { state, error: error.message })
+      return
+    }
+    throw new Error('Formal census accepted a paused ancestor')
+  } finally { await context.close() }
 }
 
 async function verifyExtensionlessFontReceipt(page, front, events, order) {
@@ -1140,6 +1210,7 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
   if (crossTarget) {
     await verifyCrossPaperFontReceipts(browser, front, contextOptions, storageState, target, crossTarget)
     await verifyOtherSourceChanges(browser, front, contextOptions, storageState, target)
+    if (option('census-motion') === 'normal') await verifyCensusRemount(browser, front, contextOptions, storageState, target, crossTarget)
     await verifyReplacementWhileSettling(browser, front, contextOptions, storageState, target, crossTarget)
   }
   const context = await browser.newContext({ ...contextOptions, storageState })
@@ -1830,7 +1901,7 @@ function unfinishedFiniteAnimations(zoom) {
 
 async function waitForPaperEntrances(page, frame, timeoutMs = Number(option('timeout-ms', '30000'))) {
   await page.evaluate(`(async (frame, sourcePaperRoot, unfinishedFiniteAnimations, timeoutMs) => {
-    const paper = frame ? sourcePaperRoot(frame).zoom : document.querySelector('.paper-browse-zoom')
+    const paper = sourcePaperRoot(frame).zoom
     const entrances = unfinishedFiniteAnimations(paper)
     if (!entrances.length) return
     if (entrances.some(animation => animation.playState === 'paused' || animation.playbackRate === 0
@@ -1850,28 +1921,32 @@ async function waitForPaperEntrances(page, frame, timeoutMs = Number(option('tim
     } finally {
       clearTimeout(timer)
     }
-  })(${JSON.stringify(frame ?? null)}, ${sourcePaperRoot}, ${unfinishedFiniteAnimations}, ${timeoutMs})`)
+  })(${JSON.stringify(frame)}, ${sourcePaperRoot}, ${unfinishedFiniteAnimations}, ${timeoutMs})`)
+}
+
+async function captureSignedPaperCensus(page, frame) {
+  return page.evaluate(`((frame, sourcePaperRoot, paperFrame, assertCompletePaperGroups, collectPaperText, unfinishedFiniteAnimations) => {
+    const { shell, zoom } = sourcePaperRoot(frame)
+    const gate = document.querySelector('[data-pending-lecture-paper-font], .paper-browse-skeleton-shell, .auth-gate-loading')
+      || [...document.querySelectorAll('[role=status]')].some(node => node.textContent.includes('正在加载试卷字体'))
+    if (gate || document.fonts.status !== 'loaded') throw new Error('Source paper or fonts are still loading')
+    const { firstPageHasArea, groups } = paperFrame(shell)
+    if (!firstPageHasArea) throw new Error('Incomplete paper groups: first page has no positive area')
+    assertCompletePaperGroups(frame.target.expectedGroupIds, groups, frame.target.unsupportedGroupIds)
+    const animationCheckStarted = performance.now()
+    if (unfinishedFiniteAnimations(zoom).length) throw new Error('Source paper has unfinished entrance animations')
+    const animationCheckMs = performance.now() - animationCheckStarted
+    const census = collectPaperText([zoom])
+    if (!census.groups || !census.union) throw new Error('Source paper has no rendered character census')
+    return { census, animationCheckMs }
+  })(${JSON.stringify(frame)}, ${sourcePaperRoot}, ${paperFrame}, ${assertCompletePaperGroups}, ${collectPaperText}, ${unfinishedFiniteAnimations})`)
 }
 
 export async function completeCrossFontSource(page, cold) {
   const started = performance.now()
   try {
     await waitForPaperEntrances(page, cold.sourceFrame)
-    const { census, animationCheckMs } = await page.evaluate(`((frame, sourcePaperRoot, paperFrame, assertCompletePaperGroups, collectPaperText, unfinishedFiniteAnimations) => {
-      const { shell, zoom } = sourcePaperRoot(frame)
-      const gate = document.querySelector('[data-pending-lecture-paper-font], .paper-browse-skeleton-shell, .auth-gate-loading')
-        || [...document.querySelectorAll('[role=status]')].some(node => node.textContent.includes('正在加载试卷字体'))
-      if (gate || document.fonts.status !== 'loaded') throw new Error('Source paper or fonts are still loading')
-      const { firstPageHasArea, groups } = paperFrame(shell)
-      if (!firstPageHasArea) throw new Error('Source paper first page has no positive area')
-      assertCompletePaperGroups(frame.target.expectedGroupIds, groups, frame.target.unsupportedGroupIds)
-      const animationCheckStarted = performance.now()
-      if (unfinishedFiniteAnimations(zoom).length) throw new Error('Source paper has unfinished entrance animations')
-      const animationCheckMs = performance.now() - animationCheckStarted
-      const census = collectPaperText([zoom])
-      if (!census.groups || !census.union) throw new Error('Source paper has no rendered character census')
-      return { census, animationCheckMs }
-    })(${JSON.stringify(cold.sourceFrame)}, ${sourcePaperRoot}, ${paperFrame}, ${assertCompletePaperGroups}, ${collectPaperText}, ${unfinishedFiniteAnimations})`)
+    const { census, animationCheckMs } = await captureSignedPaperCensus(page, cold.sourceFrame)
     return { census, animationCheckMs, collectionMs: performance.now() - started }
   } catch (error) {
     return { census: null, error: error.message, collectionMs: performance.now() - started }
@@ -1884,13 +1959,14 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
   const t0 = Date.now()
   await navigate()
   await listIntent?.order.assertDocument(listIntent)
+  const captureFrame = needsCrossSource || kind === 'census'
   let signed
   try {
-    signed = await page.waitForFunction(needsCrossSource => {
+    signed = await page.waitForFunction(captureFrame => {
       const bench = window.__bench
       if (bench?.visible == null) return false
-      return needsCrossSource ? { timeOrigin: performance.timeOrigin, visible: bench.visible, target: bench.expected } : true
-    }, needsCrossSource, { timeout: readyTimeout, polling: 100 })
+      return captureFrame ? { timeOrigin: performance.timeOrigin, visible: bench.visible, target: bench.expected } : true
+    }, captureFrame, { timeout: readyTimeout, polling: 100 })
   } catch (error) {
     const evidence = await page.evaluate(() => ({
       bench: window.__bench,
@@ -1906,10 +1982,10 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
     throw error
   }
   const elapsedAtReady = Date.now() - t0
-  const sourceFrame = needsCrossSource ? await signed.jsonValue() : undefined
+  const signedFrame = captureFrame ? await signed.jsonValue() : undefined
   await page.waitForTimeout(300)
   if (kind === 'census' && option('census-motion') === 'normal') {
-    await waitForPaperEntrances(page, undefined, readyTimeout)
+    await waitForPaperEntrances(page, signedFrame, readyTimeout)
   }
   const data = await page.evaluate(({ token }) => {
     if (token && (window.__eqbPaperOpenOrder?.snapshot().token !== token || window.__bench.visibleToken !== token)) {
@@ -1927,8 +2003,8 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
     }
   }, { token: listIntent?.token })
   if (!data) throw new TargetDocumentChangedError('Target document changed before collecting the signed frame')
-  if (sourceFrame && (data.timeOrigin !== sourceFrame.timeOrigin || data.bench.visible !== sourceFrame.visible)) {
-    throw new TargetDocumentChangedError('Cold document changed before measuring the signed source frame')
+  if (signedFrame && (data.timeOrigin !== signedFrame.timeOrigin || data.bench.visible !== signedFrame.visible)) {
+    throw new TargetDocumentChangedError('Target document changed before measuring the signed frame')
   }
   const visible = data.bench.visible
   const started = data.bench.started
@@ -1951,12 +2027,14 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
   }
   const crossFonts = listIntent?.crossFonts && await settleCrossFonts(front, events, listIntent, page, data.bench)
   const groups = data.bench.visibleGroups
+  let censusAnimationCheckMs
   if (kind === 'census') {
-    const current = await page.locator('.paper-browse-shell').evaluate(paperFrame)
-    if (!current.firstPageHasArea) throw new Error('Incomplete paper groups: first page has no positive area')
-    assertCompletePaperGroups(data.bench.expected.expectedGroupIds, current.groups, data.bench.expected.unsupportedGroupIds)
+    const captured = await captureSignedPaperCensus(page, signedFrame)
+    data.census = captured.census
+    censusAnimationCheckMs = captured.animationCheckMs
+  } else {
+    data.census = await page.locator('.paper-browse-zoom').evaluateAll(collectPaperText)
   }
-  data.census = await page.locator('.paper-browse-zoom').evaluateAll(collectPaperText)
   await listIntent?.order.assertDocument(listIntent)
   const before = data.resources.filter(r => r.startTime >= started && r.startTime <= visible)
   const byType = {}
@@ -1986,7 +2064,8 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
     ...(businessSettlementCost && { businessSettlementCost }),
     ...crossFonts,
     visible: Math.round(visible - started), target: data.bench.expected, census: data.census, navTransfer: data.nav.transferSize, protocol: data.nav.protocol,
-    ...(sourceFrame && { sourceFrame }),
+    ...(needsCrossSource && { sourceFrame: signedFrame }),
+    ...(kind === 'census' && { censusAnimationCheckMs }),
     byType, requestsBefore: before.length, bytesBefore: before.reduce((s, r) => s + r.transferSize, 0),
     fontAccess, fontBodyBytes: fontAccess.reduce((total, row) => total + (row.status === 200 ? row.bodyBytes : 0), 0),
     fontTransferBytes: before.filter(row => classify(row.name, byUrl.get(row.name)?.type).startsWith('font-')).reduce((total, row) => total + row.transferSize, 0),
@@ -2646,7 +2725,8 @@ async function renderedCensus(browser, front, censusPlan, targets, targetErrors,
       const glyphProviders = flag('verify-glyphs')
         ? await assertPaperFonts(page, '.paper-browse-zoom', { paperLaneOnly: true }) : undefined
       papers.push({ ...target, ...row.census, fontBodyBytes: row.fontBodyBytes,
-        fontTransferBytes: row.fontTransferBytes, fontAccess: row.fontAccess, glyphProviders })
+        fontTransferBytes: row.fontTransferBytes, fontAccess: row.fontAccess, glyphProviders,
+        animationCheckMs: row.censusAnimationCheckMs })
       scenarios.push({ paperId, kind: 'census', status: 'measured' })
       log('census', target.paperId, row.fontTransferBytes, row.visible)
     } catch (error) {
