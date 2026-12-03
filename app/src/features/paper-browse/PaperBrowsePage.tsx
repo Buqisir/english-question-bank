@@ -554,8 +554,10 @@ function grammarFillScreenRulingFromSurfaceData(
 // — a third read-only consumer of the same shared primitives, not a new
 // source of truth.
 type PaperBrowseContentStyle = CSSProperties & Record<`--${string}`, string | number>
-const paperBrowseContentStyle: PaperBrowseContentStyle = {
+const paperBrowseShellStyle: PaperBrowseContentStyle = {
   '--ps-font-stack': paperSurfaceTokens.paperFontStack,
+}
+const paperBrowseContentStyle: PaperBrowseContentStyle = {
   '--ps-font-stack-zh': paperSurfaceTokens.paperFontStackZh,
   '--ps-font-stack-heading': paperSurfaceTokens.paperFontStackHeading,
   '--ps-font-size': paperSurfaceTokens.paperFontSizePx,
@@ -4767,6 +4769,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           lectureOpen || paperSelection.dictionaryPanel ? ' paper-browse-shell--lecture-open' : ''
         }`}
         ref={shellRef}
+        style={paperBrowseShellStyle}
         data-paper-id={asset.paper.paperId}
         data-source-asset-version={canonicalConsumption?.sourceAssetVersion ?? asset.paper.assetVersion}
         data-publication-digest={canonicalConsumption?.publicationDigest}

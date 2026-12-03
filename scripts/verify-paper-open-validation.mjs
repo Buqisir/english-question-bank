@@ -38,23 +38,46 @@ const merged = paperOpenCriticalChain({
 assert.equal(merged.rounds, 6, 'intermediate merge also selects the heavier network chain')
 assert.equal(merged.chain.at(-2).id, 'network4')
 
+const business = '/api/paper-browse/open'
 const accesses = [
-  { started: 20, url: '/api/before-hover' },
-  { started: 95, url: '/api/paper-browse/open?source=prefetch' },
-  { started: 100, url: '/api/auth/me' },
-  { started: 105, url: '/api/paper-browse/open?source=click' },
-  { started: 150, url: '/api/after-visible' },
+  { id: '1', started: 20, method: 'GET', url: business },
+  { id: '2', started: 107, method: 'GET', url: business },
+  { id: '3', started: 150, method: 'GET', url: business },
+  { id: '4', started: 155, method: 'GET', url: business },
 ]
-const partition = splitListBusinessAccess(accesses, 1, 100, 110)
+const listEvents = [
+  { id: 'old', accessId: '1', wall: 20, method: 'GET', url: origin + business },
+  { id: 'prefetch', accessId: '2', wall: 95, method: 'GET', url: origin + business, wireStatus: 200 },
+  { id: 'auth', wall: 100, method: 'GET', url: origin + '/api/auth/me' },
+  { id: 'click', accessId: '3', wall: 105, method: 'GET', url: origin + business, wireStatus: 304, cache: 'disk' },
+  { id: 'cache', wall: 106, method: 'GET', url: origin + business, cache: 'memory' },
+  { id: 'after', accessId: '4', wall: 115, method: 'GET', url: origin + business },
+]
+const cursor = { accessStart: 1, eventStart: 1, started: 90 }
+const partition = splitListBusinessAccess(accesses, listEvents, cursor, origin, 100, 110)
 assert.equal(partition.listBusinessRequests, 2)
-assert.deepEqual(partition.prefetchAccess, [accesses[1]])
-assert.deepEqual(partition.clickAccess, [accesses[3]])
+assert.deepEqual(partition.prefetchAccess.map(row => row.id), ['2'])
+assert.deepEqual(partition.clickAccess.map(row => row.id), ['3'])
+assert.throws(() => splitListBusinessAccess(accesses, [...listEvents, {
+  id: 'duplicate', accessId: '2', wall: 99, method: 'GET', url: origin + business,
+}], cursor, origin, 100, 110), /duplicate wire/)
+assert.throws(() => splitListBusinessAccess(accesses, [...listEvents, {
+  id: 'queued', wall: 99, method: 'GET', url: origin + business,
+}], cursor, origin, 100, 110), /unmatched/)
+assert.throws(() => splitListBusinessAccess(accesses, listEvents.map(row => row.id === 'click' ? {
+  ...row, expectedWire: true, wireObserved: false,
+} : row), cursor, origin, 100, 110), /wire response pending/)
 
 const rendered = { id: 'first', status: 'rendered', hasSurface: true }
 const second = { id: 'second', status: 'rendered', hasSurface: true }
-assert.doesNotThrow(() => assertCompletePaperGroups(['first', 'second'], [rendered, second, { id: 'historical', status: 'unsupported' }]))
+assert.doesNotThrow(() => assertCompletePaperGroups(['first', 'second'], [rendered, second, { id: 'historical', status: 'unsupported' }], ['historical']))
 assert.throws(() => assertCompletePaperGroups(['first', 'second'], [rendered, { ...second, hasSurface: false }]), /second/)
 assert.throws(() => assertCompletePaperGroups(['first', 'second'], [rendered]), /second/)
+
+assert.throws(() => assertCompletePaperGroups(['first'], [rendered, second]), /second expected 0, got 1/)
+assert.throws(() => assertCompletePaperGroups(['first'], [rendered, rendered]), /first expected 1, got 2/)
+assert.throws(() => assertCompletePaperGroups(['first'], [rendered, { ...rendered, status: 'failed' }]), /failed first/)
+assert.throws(() => assertCompletePaperGroups(['first'], [{ ...rendered, status: 'unsupported' }], ['first']), /failed first/)
 
 assert.deepEqual(expectedPaperFamilies('English', 400, true), new Set(['termes']))
 assert.deepEqual(expectedPaperFamilies('龘', 700, false), new Set(['han']))

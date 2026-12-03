@@ -1460,6 +1460,75 @@ function sevenChoicesSelection(consumption) {
   return selection
 }
 
+async function assertPlainListeningFonts(page, url, projection) {
+  const faces = JSON.parse(readFileSync(path.join(root, 'app/src/shared-ui/papersurface/paperWebFonts.json')))
+  const analysis = projection.analysisSidecars['listening-analysis-v1.json']
+  const question = analysis.questions['question:listening:1']
+  const material = analysis.materials[question.segmentId]
+  delete material.sentences
+  const transcript = '.listening-transcript-plain > p[lang=en]'
+  const quote = '.listening-analysis-question[data-question-number="1"] blockquote'
+  const notice = page.locator('.paper-browse-lecture-panel').getByRole('alert').filter({ hasText: '试卷字体加载失败' })
+  const fontCases = [transcript, quote].map((selector, index) => {
+    const asset = faces[0].shards.at(-1 - index)
+    return { selector, asset, glyph: String.fromCodePoint(asset.ranges.at(-1)[1]) }
+  })
+  material.transcript += ` ${fontCases[0].glyph}`
+  question.evidence.quote += ` ${fontCases[1].glyph}`
+
+  async function open() {
+    await page.goto(url.href)
+    await page.locator('[data-paper-question-id="question:listening:1"]').click()
+    const disclosure = page.locator('.listening-analysis-question[data-question-number="1"]')
+    await disclosure.locator('summary').waitFor()
+    if (await disclosure.getAttribute('open') === null) await disclosure.locator('summary').click()
+  }
+
+  for (const { selector, asset, glyph } of fontCases) {
+    const ownPath = address => address.pathname === asset.path
+    let stage = 'hold'
+    let requested = 0
+    let release
+    const hold = new Promise(resolve => { release = resolve })
+    await page.route(ownPath, async route => {
+      requested++
+      if (stage === 'hold') {
+        await hold
+        return route.continue()
+      }
+      if (stage === 'corrupt') return route.fulfill({ status: 200, body: 'broken font' })
+      return route.continue()
+    })
+    try {
+      await open()
+      await page.locator(`${selector}[data-pending-lecture-paper-font]`).waitFor({ state: 'attached' })
+      assert(requested > 0, `${selector} requested its exact Paper face`)
+      assert(!(await page.locator('body').innerText()).includes(glyph), 'unverified right-rail glyph must not paint')
+      release()
+      await page.locator(selector).waitFor()
+      await assertPaperFonts(page, selector, { paperLaneOnly: true })
+
+      stage = 'corrupt'
+      await open()
+      await notice.waitFor()
+      assert(!(await page.locator('body').innerText()).includes(glyph), 'damaged right-rail face must not fall back')
+      assert(await page.locator('.paper-browse-listening').count() > 0, 'failure leaves the admitted paper mounted')
+
+      stage = 'recover'
+      await open()
+      await page.locator(selector).waitFor()
+      assert((await page.locator(selector).innerText()).includes(glyph))
+      await notice.waitFor({ state: 'hidden' })
+      await assertPaperFonts(page, selector, { paperLaneOnly: true })
+      assert(requested >= 3, `${selector} hit its face in all three browser visits`)
+    } finally {
+      release()
+      await page.unroute(ownPath)
+    }
+  }
+  console.log('PASS: actual right-rail plain listening transcript and quote use verified Paper faces, block corrupt bytes and recover')
+}
+
 async function assertRoleSurfaces({ projection, listeningProjection, listeningPublished, listeningAudioBytes, publishedScreen, publishedPrint, screenContractOnly = false }) {
   const titleId = 'block:seven-choices:title'
   const bodyId = 'block:seven-choices'
@@ -1694,6 +1763,18 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     await assertPaperFonts(screenPage, '.paper-browse-zoom', { paperLaneOnly: true })
     await screenPage.unroute(lectureShardMatcher)
     await screenPage.unroute('**/source-references-v1.json')
+
+    const listeningFontUrl = new URL(screenUrl.href)
+    listeningFontUrl.searchParams.set('paperId', listeningProjection.paperId)
+    listeningFontUrl.searchParams.set('focusGroupId', `group:${listeningProjection.paperId}:listening.short-dialogue`)
+    listeningFontUrl.searchParams.set('questionId', 'question:listening:1')
+    listeningFontUrl.searchParams.set('lecture', '1')
+    screenProjection = structuredClone(listeningProjection)
+    try {
+      await assertPlainListeningFonts(screenPage, listeningFontUrl, screenProjection)
+    } finally {
+      screenProjection = projection
+    }
 
     if (screenContractOnly) return
 
@@ -2159,44 +2240,6 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     }
     await companionPage.close()
 
-    // Late analysis must not publish text before its newly needed font arrives.
-    // Keep the existing paper mounted if that independent download fails.
-    const webFaces = JSON.parse(readFileSync(path.join(root, 'app/src/shared-ui/papersurface/paperWebFonts.json')))
-    const rare = String.fromCodePoint(webFaces[0].shards.at(-1).ranges.at(-1)[1])
-    const rarePaths = new Set(webFaces.map(face => face.shards.at(-1).path))
-    screenProjection = structuredClone(listeningProjection)
-    const lateMaterial = Object.values(screenProjection.analysisSidecars['listening-analysis-v1.json'].materials)[0]
-    lateMaterial.transcript += ` ${rare}`
-    screenUrl.searchParams.set('focusGroupId', `group:${projection.paperId}:listening.short-dialogue`)
-    screenUrl.searchParams.set('questionId', 'question:listening:1')
-    screenUrl.searchParams.set('lecture', '1')
-    let releaseFonts
-    const heldFonts = new Promise(resolve => { releaseFonts = resolve })
-    let requestedFont
-    const fontRequested = new Promise(resolve => { requestedFont = resolve })
-    let corruptLateFont = false
-    await screenPage.route('**/assets/paper-fonts/**', async route => {
-      if (!rarePaths.has(new URL(route.request().url()).pathname)) return route.continue()
-      requestedFont()
-      await heldFonts
-      if (corruptLateFont) return route.fulfill({ status: 200, body: 'broken font' })
-      return route.continue()
-    })
-    await screenPage.goto(screenUrl.href)
-    await Promise.race([fontRequested, new Promise((_, reject) => setTimeout(() => reject(new Error('late font not requested')), 15_000))])
-    await screenPage.locator('.paper-browse-listening').first().waitFor()
-    assert(!(await screenPage.locator('body').innerText()).includes(rare), 'late text cannot render before its glyph provider')
-    releaseFonts()
-    await screenPage.locator('[data-paper-question-id="question:listening:1"]').click()
-    await screenPage.waitForFunction(text => document.querySelector('.listening-analysis-panel')?.innerText.includes(text), rare)
-    await assertPaperFonts(screenPage, '.paper-browse-listening')
-    if (process.env.LISTENING_QA_ARTIFACT_DIR) await screenPage.screenshot({ path: path.join(process.env.LISTENING_QA_ARTIFACT_DIR, 'late-analysis-ready.png') })
-    corruptLateFont = true
-    await screenPage.reload()
-    await screenPage.locator('.paper-browse-lecture-panel').getByRole('alert').filter({ hasText: '试卷字体加载失败' }).waitFor()
-    assert(await screenPage.locator('.paper-browse-listening').count() > 0, 'late font failure keeps the admitted paper mounted')
-    assert(!(await screenPage.locator('body').innerText()).includes(rare), 'failed late text cannot fall back to a system font')
-    if (process.env.LISTENING_QA_ARTIFACT_DIR) await screenPage.screenshot({ path: path.join(process.env.LISTENING_QA_ARTIFACT_DIR, 'late-analysis-font-error.png') })
     await screenPage.close()
 
     const answers = new Map(Object.entries(projection.paperAsset.answerKey.answers)
@@ -2576,9 +2619,11 @@ export async function verifyRollbackPreservesGroupSet() {
 if (process.argv.includes('--screen-contract-regressions')) {
   await reviewBuildIdentityProvider().ready()
   const context = makeContext('screen-contract-regressions')
+  const listening = makeContext('screen-contract-listening', { listening: true, sourceType: '模拟题' })
   try {
-    await assertRoleSurfaces({ projection: context.projection, screenContractOnly: true })
+    await assertRoleSurfaces({ projection: context.projection, listeningProjection: listening.projection, screenContractOnly: true })
   } finally {
+    close(listening)
     close(context)
   }
   console.log('PASS: Screen rejects absent modern ref, renders rare heading face and opens writing lecture from a fresh answer box')

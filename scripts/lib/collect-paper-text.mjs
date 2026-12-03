@@ -24,7 +24,8 @@ export function collectPaperText(roots, { probe = false, paperLaneOnly = true } 
       if (element.closest('style, script, .visually-hidden, [data-paper-ui], .paper-browse-placeholder')) continue
       if (!paperLaneOnly && element.closest('button, [role="button"]')) continue
       if (!isVisible(element)) continue
-      const text = [...element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.data).join('')
+      const texts = [...element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.data)
+      const text = texts.join('')
       if (!text.replace(/[\s\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu, '')) continue
       const style = getComputedStyle(element)
       const weight = Number(style.fontWeight) >= 600 ? 700 : 400
@@ -35,11 +36,16 @@ export function collectPaperText(roots, { probe = false, paperLaneOnly = true } 
       if (probe) {
         element.setAttribute('data-font-probe', String(probes.length))
         probes.push({
-          text, weight, italic, leaf: !element.childElementCount,
-          hasGeneratedText: ['::before', '::after', ...(style.display === 'list-item' && style.listStyleType !== 'none' ? ['::marker'] : [])]
-            .some(pseudo => !['none', 'normal', '""', "''"].includes(getComputedStyle(element, pseudo).content))
-            || (style.display === 'list-item' && style.listStyleType !== 'none'
-              && getComputedStyle(element, '::marker').content === 'normal'),
+          text, texts, weight, italic,
+          pseudos: ['::before', '::after', ...(style.display === 'list-item' && style.listStyleType !== 'none' ? ['::marker'] : [])]
+            .map(pseudo => {
+              const generated = getComputedStyle(element, pseudo)
+              return {
+                pseudo, content: generated.content, weight: Number(generated.fontWeight) >= 600 ? 700 : 400,
+                italic: /^(italic|oblique)/.test(generated.fontStyle),
+              }
+            }).filter(({ pseudo, content }) => pseudo === '::marker'
+              ? content !== 'none' : !['none', 'normal', '""', "''"].includes(content)),
           element: element.tagName + "." + element.className,
         })
       }

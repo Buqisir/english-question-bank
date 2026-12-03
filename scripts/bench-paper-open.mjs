@@ -116,6 +116,7 @@ const compressible = (type) => /^(text\/|application\/json|application\/javascri
 const gzipCache = new Map()
 const LM_AGE_HOURS = option('lm-age-hours') == null ? null : Number(option('lm-age-hours'))
 const SERVER_START = Date.now()
+const ACCESS_HEADER = 'x-eqb-bench-access-id'
 
 function startFront(dist) {
   const access = []
@@ -127,13 +128,17 @@ function startFront(dist) {
   // Last-Modified and no Cache-Control; /api, /paper-assets, /user-space reverse-proxied.
   const handler = (req, res) => {
     const url = new URL(req.url, 'https://local')
-    const entry = { url: url.pathname + url.search, method: req.method, started: performance.timeOrigin + performance.now() }
+    const entry = {
+      id: String(access.length + 1), url: url.pathname + url.search, method: req.method,
+      started: performance.timeOrigin + performance.now(),
+    }
     access.push(entry)
+    if (isBusinessAccess(entry)) res.setHeader(ACCESS_HEADER, entry.id)
     res.once('finish', () => {
       entry.status = res.statusCode
       entry.bodyBytes = Number(res.getHeader('content-length') ?? 0)
     })
-    if (flag('verify-accounting') && serveAccountingFixture(url, res)) return
+    if (flag('verify-accounting') && serveAccountingFixture(url, req, res)) return
     if (legacyLectureFixture?.path === url.pathname) {
       res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' })
       res.end(legacyLectureFixture.body)
@@ -145,7 +150,7 @@ function startFront(dist) {
       headers.host = `127.0.0.1:${WEB_PORT}`
       headers['x-forwarded-proto'] = 'https'
       const upstream = http.request({ host: '127.0.0.1', port: API_PORT, method: req.method, path: req.url, headers }, (up) => {
-        const out = Object.fromEntries(Object.entries(up.headers).filter(([k]) => !['connection', 'keep-alive', 'transfer-encoding'].includes(k)))
+        const out = Object.fromEntries(Object.entries(up.headers).filter(([k]) => !['connection', 'keep-alive', 'transfer-encoding', ACCESS_HEADER].includes(k)))
         if (gzipOk && up.statusCode === 200 && !out['content-encoding'] && compressible(out['content-type'])) {
           delete out['content-length']; out['content-encoding'] = 'gzip'; out.vary = 'Accept-Encoding'
           res.writeHead(up.statusCode, out); up.pipe(zlib.createGzip({ level: 5 })).pipe(res)
@@ -191,7 +196,7 @@ function startFront(dist) {
   return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, setLegacyLectureFixture, base: `https://127.0.0.1:${WEB_PORT}`, spki })))
 }
 
-function serveAccountingFixture(url, response) {
+function serveAccountingFixture(url, request, response) {
   if (url.pathname === '/__bench-accounting') {
     response.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' })
     response.end('<!doctype html><button id="open">打开</button><script src="/__bench-accounting.js"></script>')
@@ -211,15 +216,11 @@ function serveAccountingFixture(url, response) {
           .then(() => { window.accountingReady = true })
       } else if (mode === 'partition') {
         const button = document.querySelector('#open')
-        button.onpointerenter = async () => {
-          await waitFor('/api/paper-browse/open?probe=prefetch')
-          window.prefetchReady = true
-        }
-        button.onclick = async () => {
+        window.fetchBusiness = (probe, options) => fetch('/api/paper-browse/open?probe=' + probe, options).then(response => response.text())
+        button.onpointerenter = () => { window.prefetch = window.fetchBusiness('same-url') }
+        button.onclick = () => {
           window.clickAt = performance.timeOrigin + performance.now()
-          await waitFor('/api/paper-browse/open?probe=click')
-          window.visibleAt = performance.timeOrigin + performance.now()
-          window.accountingReady = true
+          window.opened = window.fetchBusiness('same-url')
         }
       } else if (mode === 'business') {
         document.querySelector('#open').onclick = async () => {
@@ -263,8 +264,16 @@ function serveAccountingFixture(url, response) {
   } else if (url.pathname === '/__bench-accounting-step'
       || (url.pathname === '/api/paper-browse/open' && url.searchParams.has('probe'))
       || url.pathname === '/paper-assets/probe/versions/v1/analyses/writing-analysis-v1.json') {
-    response.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': url.searchParams.has('cache') ? 'public, max-age=3600, immutable' : 'no-store' })
-    response.end('{}')
+    const revalidates = url.searchParams.get('probe') === 'revalidate'
+    const fresh = url.searchParams.has('cache') || url.searchParams.get('probe') === 'fresh'
+    const headers = {
+      'content-type': TYPES['.json'],
+      'cache-control': fresh ? 'public, max-age=3600, immutable' : revalidates ? 'public, max-age=0' : 'no-store',
+      ...(revalidates ? { etag: '"benchmark-v1"' } : {}),
+    }
+    const unchanged = revalidates && request.headers['if-none-match'] === headers.etag
+    response.writeHead(unchanged ? 304 : 200, headers)
+    response.end(unchanged ? undefined : '{}')
   } else return false
   return true
 }
@@ -273,7 +282,7 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
   const context = await browser.newContext({ ...contextOptions, storageState })
   try {
     const page = await context.newPage()
-    const { events } = await observeNetwork(context, page, PROFILES.fast)
+    const { events, cdp } = await observeNetwork(context, page, PROFILES.fast)
     await page.goto(`${front.base}/__bench-accounting?mode=prime`)
     await page.waitForFunction(() => window.accountingReady)
     for (const [mode, rounds] of [['parallel', 4], ['serial', 5], ['weighted', 5]]) {
@@ -305,41 +314,91 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
     }])
     if (count !== 2 || misses[0]?.value !== 2) throw new Error(`Sidecar undercount: ${JSON.stringify(misses)}`)
     await page.goto(`${front.base}/__bench-accounting?mode=partition`)
-    const cursor = front.access.length
+    await page.evaluate(() => Promise.all([window.fetchBusiness('fresh'), window.fetchBusiness('revalidate')]))
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false, latency: 800, downloadThroughput: PROFILES.fast.down, uploadThroughput: PROFILES.fast.up,
+    })
+    const cursor = listCursor(front, events)
     const trigger = page.locator('#open')
     await trigger.hover()
-    await page.waitForFunction(() => window.prefetchReady)
-    await trigger.click()
-    await page.waitForFunction(() => window.accountingReady)
-    const [clickAt, visibleAt] = await page.evaluate(() => [window.clickAt, window.visibleAt])
-    const split = splitListBusinessAccess(front.access, cursor, clickAt, visibleAt)
-    if (split.prefetchRequests !== 1 || split.clickRequests !== 1 || split.listBusinessRequests !== 2) {
-      throw new Error(`Late prefetch partition: ${JSON.stringify(split)}`)
+    await trigger.evaluate(button => button.click())
+    const [clickAt, visibleAt] = await page.evaluate(() => {
+      window.visibleAt = performance.timeOrigin + performance.now()
+      window.excluded = window.fetchBusiness('after-visible')
+      return [window.clickAt, window.visibleAt]
+    })
+    const split = await settleListAccess(front, events, cursor, clickAt, visibleAt)
+    const [prefetch] = split.prefetchAccess
+    const [click] = split.clickAccess
+    if (split.prefetchRequests !== 1 || split.clickRequests !== 1 || split.listBusinessRequests !== 2
+        || prefetch.started <= clickAt || click.started <= visibleAt || prefetch.url !== click.url
+        || prefetch.id === click.id || prefetch.requestId === click.requestId) {
+      throw new Error(`Late and same-URL requests: ${JSON.stringify({ clickAt, visibleAt, split })}`)
+    }
+    await page.evaluate(() => Promise.all([window.prefetch, window.opened, window.excluded]))
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false, latency: PROFILES.fast.latency, downloadThroughput: PROFILES.fast.down, uploadThroughput: PROFILES.fast.up,
+    })
+    const cacheCursor = listCursor(front, events)
+    const [cacheClick, cacheVisible] = await page.evaluate(async () => {
+      const click = performance.timeOrigin + performance.now()
+      await Promise.all([
+        window.fetchBusiness('fresh', { cache: 'force-cache' }),
+        window.fetchBusiness('revalidate', { cache: 'no-cache' }),
+        fetch('/api/auth/me?accounting=excluded'),
+      ])
+      return [click, performance.timeOrigin + performance.now()]
+    })
+    const cached = await settleListAccess(front, events, cacheCursor, cacheClick, cacheVisible)
+    if (cached.listBusinessRequests !== 1 || cached.clickAccess[0]?.wireStatus !== 304
+        || !events.slice(cacheCursor.eventStart).some(row => row.url.includes('probe=fresh') && row.cache)
+        || front.access.slice(cacheCursor.accessStart).some(row => row.url.includes('probe=fresh'))) {
+      throw new Error(`Revalidation or stale cache receipt miscount: ${JSON.stringify(cached)}`)
     }
     await context.addInitScript(PROBE, target)
     await context.addInitScript(() => {
+      const mutation = new URLSearchParams(location.search).get('bench-group-mutation')
+      if (!mutation) return
       const observer = new MutationObserver(() => {
         const groups = document.querySelectorAll('.paper-browse-zoom [data-paper-group-status="rendered"]')
         if (groups.length < 2) return
-        const failed = groups[1]
-        const placeholder = document.createElement('div')
-        placeholder.className = 'paper-browse-placeholder'
-        placeholder.textContent = '受支持题组渲染失败'
-        failed.replaceChildren(placeholder)
         observer.disconnect()
+        const [first, second] = groups
+        if (mutation === 'missing') {
+          const placeholder = document.createElement('div')
+          placeholder.className = 'paper-browse-placeholder'
+          placeholder.textContent = '受支持题组渲染失败'
+          second.replaceChildren(placeholder)
+        } else if (mutation === 'unsupported') {
+          second.dataset.paperGroupStatus = 'unsupported'
+        } else {
+          const copy = first.cloneNode(true)
+          if (mutation === 'extra') copy.dataset.paperBrowseAnchor = 'unexpected-fixture-group'
+          if (mutation === 'failed-copy') {
+            copy.dataset.paperGroupStatus = 'failed'
+            copy.replaceChildren()
+          }
+          first.after(copy)
+        }
       })
       observer.observe(document, { subtree: true, childList: true })
     })
     for (const kind of ['cold', 'census']) {
-      try {
-        await measure(page, front, events, kind, () => page.goto(front.base + paperUrl(target), { waitUntil: 'commit' }))
-      } catch (error) {
-        if (!error.message.startsWith('Incomplete paper groups:')) throw error
-        continue
+      for (const [mutation, reason] of [
+        ['missing', /failed /], ['unsupported', /failed /], ['extra', /unexpected-fixture-group expected 0, got 1/],
+        ['duplicate', /expected 1, got 2/], ['failed-copy', /failed /],
+      ]) {
+        try {
+          const url = front.base + paperUrl(target, `&bench-group-mutation=${mutation}`)
+          await measure(page, front, events, kind, () => page.goto(url, { waitUntil: 'commit' }))
+        } catch (error) {
+          if (!error.message.startsWith('Incomplete paper groups:') || !reason.test(error.message)) throw error
+          continue
+        }
+        throw new Error(`${kind} incorrectly accepted paper group mutation ${mutation}`)
       }
-      throw new Error(`${kind} incorrectly accepted a paper with a missing supported group`)
     }
-    log('PASS accounting: parallel 4, serial and cache-weighted 5 fail, two business visits count, incomplete paper fails timing and census')
+    log('PASS accounting: weighted network rounds, late same-URL requests, real cache and 304, all group mutations rejected in timing and census')
   } finally {
     await context.close()
   }
@@ -416,16 +475,66 @@ function isBusinessAccess(row) {
   return /^\/(api|paper-assets|user-space)\//.test(row.url) && !/^\/api\/auth\//.test(row.url)
 }
 
-export function splitListBusinessAccess(access, cursor, clickAt, visibleAt) {
-  const total = access.slice(cursor).filter(row => isBusinessAccess(row) && row.started <= visibleAt)
-  const prefetchAccess = total.filter(row => row.started < clickAt)
-  const clickAccess = total.filter(row => row.started >= clickAt)
-  return { prefetchAccess, clickAccess, prefetchRequests: prefetchAccess.length, clickRequests: clickAccess.length, listBusinessRequests: total.length }
+function listCursor(front, events) {
+  return {
+    started: performance.timeOrigin + performance.now(),
+    accessStart: front.access.length,
+    eventStart: events.length,
+  }
 }
 
-async function measure(page, front, events, kind, navigate, listCursor) {
-  const accessStart = front.access.length
-  const eventStart = events.length
+export function splitListBusinessAccess(access, events, cursor, origin, clickAt, visibleAt) {
+  const serverRows = access.slice(cursor.accessStart).filter(isBusinessAccess)
+  const byId = new Map(serverRows.map(row => [row.id, row]))
+  const claims = new Set()
+  const prefetchAccess = []
+  const clickAccess = []
+  const errors = []
+  for (const request of events.slice(cursor.eventStart)) {
+    const url = new URL(request.url)
+    const resource = url.pathname + url.search
+    if (url.origin !== origin || !isBusinessAccess({ url: resource })) continue
+    const beforeVisible = request.wall >= cursor.started && request.wall <= visibleAt
+    if (request.expectedWire && !request.wireObserved && beforeVisible) {
+      errors.push(`wire response pending for ${request.id} ${resource}`)
+      continue
+    }
+    if (request.cache && request.wireStatus !== 304 && !request.accessId) continue
+    const arrival = byId.get(request.accessId)
+    if (!arrival || claims.has(arrival.id) || arrival.url !== resource || arrival.method !== request.method) {
+      if (beforeVisible) errors.push(`unmatched or duplicate wire request ${request.id} ${resource} (access ${request.accessId ?? 'missing'})`)
+      continue
+    }
+    claims.add(arrival.id)
+    if (!beforeVisible) continue
+    const partition = request.wall < clickAt ? prefetchAccess : clickAccess
+    partition.push({ ...arrival, requestId: request.id, initiated: request.wall, wireStatus: request.wireStatus })
+  }
+  for (const row of serverRows) {
+    if (row.started <= visibleAt && !claims.has(row.id)) errors.push(`unclaimed server access ${row.id} ${row.url}`)
+  }
+  if (errors.length) throw new Error(`Unresolved paper opening network: ${errors.join('; ')}`)
+  return { prefetchAccess, clickAccess, prefetchRequests: prefetchAccess.length, clickRequests: clickAccess.length,
+    listBusinessRequests: prefetchAccess.length + clickAccess.length }
+}
+
+async function settleListAccess(front, events, cursor, clickAt, visibleAt) {
+  // The browser-visible timestamp is already fixed. Await wire receipts for
+  // this opening only, including requests that reach the proxy after visible.
+  const deadline = performance.now() + 5000
+  for (;;) {
+    try {
+      return splitListBusinessAccess(front.access, events, cursor, front.base, clickAt, visibleAt)
+    } catch (error) {
+      if (performance.now() >= deadline) throw error
+      await new Promise(resolve => setTimeout(resolve, 40))
+    }
+  }
+}
+
+async function measure(page, front, events, kind, navigate, listIntent) {
+  const accessStart = listIntent?.accessStart ?? front.access.length
+  const eventStart = listIntent?.eventStart ?? events.length
   const t0 = Date.now()
   await navigate()
   try {
@@ -442,6 +551,7 @@ async function measure(page, front, events, kind, navigate, listCursor) {
       .map(({ url, wireStatus }) => [url, wireStatus]))
     throw error
   }
+  const elapsedAtReady = Date.now() - t0
   await page.waitForTimeout(300)
   if (kind === 'census' && option('census-motion') === 'normal') {
     await page.evaluate(async () => {
@@ -472,14 +582,14 @@ async function measure(page, front, events, kind, navigate, listCursor) {
   const businessAccess = apiAccess.filter(isBusinessAccess)
   const byUrl = new Map(requests.map(request => [request.url, request]))
   // Which non-ASCII characters the mounted page actually renders, and in which weight.
-  const listBusiness = listCursor === undefined ? {} : splitListBusinessAccess(front.access, listCursor,
-    data.timeOrigin + started, data.timeOrigin + visible)
+  const listBusiness = listIntent ? await settleListAccess(front, events, listIntent,
+    data.timeOrigin + started, data.timeOrigin + visible) : {}
   const groups = await page.locator('.paper-browse-zoom [data-paper-group-status]').evaluateAll(cards => cards.map(card => ({
     id: card.dataset.paperBrowseAnchor,
     status: card.dataset.paperGroupStatus,
     hasSurface: Boolean(card.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')),
   })))
-  assertCompletePaperGroups(data.bench.expected.expectedGroupIds, groups)
+  assertCompletePaperGroups(data.bench.expected.expectedGroupIds, groups, data.bench.expected.unsupportedGroupIds)
   data.census = await page.locator('.paper-browse-zoom').evaluateAll(collectPaperText)
   const before = data.resources.filter(r => r.startTime >= started && r.startTime <= visible)
   const byType = {}
@@ -503,7 +613,7 @@ async function measure(page, front, events, kind, navigate, listCursor) {
   })
   const longtasks = data.bench.longtasks.filter(([s]) => s <= visible)
   return {
-    kind, wallMs: Date.now() - t0,
+    kind, wallMs: elapsedAtReady,
     gateFirst: data.bench.gateFirst && Math.round(data.bench.gateFirst), gateLast: data.bench.gateLast && Math.round(data.bench.gateLast),
     ...listBusiness, paperGroups: groups,
     visible: Math.round(visible - started), target: data.bench.expected, census: data.census, navTransfer: data.nav.transferSize, protocol: data.nav.protocol,
@@ -590,11 +700,26 @@ const SCREEN_FAMILIES = new Set([
   'application-writing', 'continuation-writing', 'error-correction',
 ])
 
-export function assertCompletePaperGroups(expectedGroupIds, groups) {
-  const successes = new Set(groups.filter(group => group.status === 'rendered' && group.hasSurface).map(group => group.id))
-  const missing = [...new Set(expectedGroupIds)].filter(id => !successes.has(id))
-  const failed = groups.filter(group => group.status !== 'unsupported' && !successes.has(group.id)).map(group => group.id)
-  if (missing.length || failed.length) throw new Error(`Incomplete paper groups: ${[...new Set([...missing, ...failed])].join(', ')}`)
+export function assertCompletePaperGroups(expectedGroupIds, groups, unsupportedGroupIds = []) {
+  const expected = new Map()
+  for (const id of expectedGroupIds) expected.set(id, (expected.get(id) ?? 0) + 1)
+  const unsupported = new Set(unsupportedGroupIds)
+  const actual = new Map()
+  const issues = []
+  for (const { id, status, hasSurface } of groups) {
+    if (id && status === 'unsupported' && unsupported.has(id) && !expected.has(id)) continue
+    if (!id || status !== 'rendered' || !hasSurface) {
+      issues.push(`failed ${id || '(no ID)'}`)
+      continue
+    }
+    actual.set(id, (actual.get(id) ?? 0) + 1)
+  }
+  for (const id of new Set([...expected.keys(), ...actual.keys()])) {
+    const wanted = expected.get(id) ?? 0
+    const found = actual.get(id) ?? 0
+    if (found !== wanted) issues.push(`${id} expected ${wanted}, got ${found}`)
+  }
+  if (issues.length) throw new Error(`Incomplete paper groups: ${issues.join('; ')}`)
 }
 
 async function resolveTarget(context, front, paperId) {
@@ -604,13 +729,36 @@ async function resolveTarget(context, front, paperId) {
   if (!Number.isSafeInteger(version) || !digest) throw new Error(`Missing exact publication for ${paperId}`)
   const expectedGroupIds = selections.filter(selection => SCREEN_FAMILIES.has(selection.familyContractId))
     .flatMap(selection => selection.groupIds)
-  return { paperId, version, digest, expectedGroupIds, families: selections.map(({ mode, familyContractId }) => ({ mode, familyContractId })) }
+  const unsupportedGroupIds = selections.filter(selection => !SCREEN_FAMILIES.has(selection.familyContractId))
+    .flatMap(selection => selection.groupIds)
+  return { paperId, version, digest, expectedGroupIds, unsupportedGroupIds, families: selections.map(({ mode, familyContractId }) => ({ mode, familyContractId })) }
 }
 
 async function observeNetwork(context, page, net) {
   const cdp = await context.newCDPSession(page)
   const events = []
   const byId = new Map()
+  const byWireId = new Map()
+  function wireState(id) {
+    if (!byWireId.has(id)) byWireId.set(id, { responses: [], extras: [] })
+    return byWireId.get(id)
+  }
+  function pairWireEvents(id) {
+    const { responses, extras } = wireState(id)
+    while (responses.length && extras.length) {
+      const row = responses.shift()
+      const { statusCode, headers } = extras.shift()
+      row.wireStatus = statusCode
+      row.wireObserved = true
+      row.accessId = Object.entries(headers).find(([name]) => name.toLowerCase() === ACCESS_HEADER)?.[1]
+    }
+  }
+  function expectWire(id, row, expected) {
+    if (!expected) return
+    row.expectedWire = true
+    wireState(id).responses.push(row)
+    pairWireEvents(id)
+  }
   cdp.on('Network.requestWillBeSent', event => {
     const { type, request, wallTime, timestamp, initiator } = event
     const row = {
@@ -618,7 +766,10 @@ async function observeNetwork(context, page, net) {
       initiator: { type: initiator.type, url: initiator.url, parentRequestId: initiator.requestId, stack: initiator.stack?.callFrames.slice(0, 6) },
     }
     const redirected = event.redirectResponse && byId.get(event.requestId)
-    if (redirected) Object.assign(redirected, { done: timestamp, status: event.redirectResponse.status })
+    if (redirected) {
+      Object.assign(redirected, { done: timestamp, status: event.redirectResponse.status })
+      expectWire(event.requestId, redirected, event.redirectHasExtraInfo)
+    }
     events.push(row)
     byId.set(event.requestId, row)
   })
@@ -626,7 +777,7 @@ async function observeNetwork(context, page, net) {
     const row = byId.get(requestId)
     if (row) row.cache = 'memory'
   })
-  cdp.on('Network.responseReceived', ({ requestId, response, type }) => {
+  cdp.on('Network.responseReceived', ({ requestId, response, type, hasExtraInfo }) => {
     const row = byId.get(requestId)
     if (!row) return
     row.type = type
@@ -634,10 +785,11 @@ async function observeNetwork(context, page, net) {
     row.mime = response.mimeType
     if (response.fromDiskCache) row.cache = 'disk'
     if (response.fromServiceWorker) row.cache = 'service-worker'
+    expectWire(requestId, row, hasExtraInfo)
   })
-  cdp.on('Network.responseReceivedExtraInfo', ({ requestId, statusCode }) => {
-    const row = byId.get(requestId)
-    if (row) row.wireStatus = statusCode
+  cdp.on('Network.responseReceivedExtraInfo', ({ requestId, statusCode, headers }) => {
+    wireState(requestId).extras.push({ statusCode, headers })
+    pairWireEvents(requestId)
   })
   cdp.on('Network.loadingFinished', ({ requestId, timestamp, encodedDataLength }) => {
     const row = byId.get(requestId)
@@ -656,7 +808,7 @@ async function openFromList(page, front, target, events, prefetch) {
   // The no-prefetch scenario clicks without sending pointerenter or focus first.
   // Dispatch click on the actual route button once actionability has been checked.
   await button.waitFor({ state: 'visible' })
-  const prefetchStart = front.access.length
+  const intent = listCursor(front, events)
   await button.scrollIntoViewIfNeeded()
   if (prefetch === 'hover') {
     await button.hover()
@@ -669,7 +821,7 @@ async function openFromList(page, front, target, events, prefetch) {
     button.evaluate((element, expected) => {
       Object.assign(window.__bench, { expected, started: performance.now(), visible: null })
       element.click()
-    }, target), prefetchStart)
+    }, target), intent)
 }
 
 function evaluateTargets(results) {

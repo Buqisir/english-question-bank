@@ -64,18 +64,16 @@ export function useLecturePaperFonts(
       if (signature === attempted) return
       attempted = signature
       const current = ++revision
+      const previous = failure.current
+      if (visiblePaperText && !invalid && previous && !previous.assets.some(asset => missing.has(asset.sha256))) {
+        failure.current = null
+        reportError('')
+      }
       if (invalid) {
-        failure.current = { paperId, assets: [...missing.values()] }
+        failure.current = { paperId, assets: [] }
         reportError(new PaperFontError(new Error('Lecture has an unavailable glyph')).message)
       }
-      if (!runs.size) {
-        const previous = failure.current
-        if (visiblePaperText && !invalid && previous && paperFontsReady(previous.assets)) {
-          failure.current = null
-          reportError('')
-        }
-        return
-      }
+      if (!runs.size) return
       // Each run subscribes to the shared byte/Face promises. A failed face
       // does not prevent another independent run from becoming visible.
       void Promise.allSettled([...runs.values()].map(run => ensurePaperFontRuns([run]))).then(results => {

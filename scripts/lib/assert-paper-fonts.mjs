@@ -30,6 +30,82 @@ export function matchesPaperFace(name, weight, italic) {
     && (providerFamily(name) !== 'termes' || /italic/i.test(name) === italic)
 }
 
+const paperFont = /^(TeXGyreTermes-|SourceHanSerifCN-|EQBWebHanSerif-(?:Regular|Bold)-(?:\d+|core|supplement|fallback-\d+)$)/
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
+function textRuns(text, weight, italic) {
+  const runs = []
+  for (const { segment } of segmenter.segment(text)) {
+    const [family] = expectedPaperFamilies(segment, weight, italic)
+    const spacing = /^\s+$/u.test(segment)
+    const previous = runs.at(-1)
+    if (previous && previous.family === family && previous.spacing === spacing) previous.text += segment
+    else runs.push({ text: segment, family, spacing })
+  }
+  return runs
+}
+
+function assertProvider(fonts, { family, weight, italic, label }, used) {
+  const active = fonts.filter(font => font.glyphCount > 0)
+  assert(active.length, `Missing glyph provider for ${label}`)
+  for (const font of active) {
+    assert(font.isCustomFont && paperFont.test(font.postScriptName), `Unexpected paper font in ${label}: ${JSON.stringify(font)}`)
+    assert((!family || providerFamily(font.postScriptName) === family) && matchesPaperFace(font.postScriptName, weight, italic),
+      `Wrong paper face for ${label}, expected ${family ?? 'Paper'}: ${JSON.stringify(font)}`)
+    used.add(font.postScriptName)
+  }
+}
+
+// Isolate directly painted runs from descendants, whitespace and generated
+// numbering. The probes inherit the measured CSS choices, including a wrong
+// requested font, and never register a face or install a preferred family.
+async function mountRuns(page, probes) {
+  const groups = probes.map(({ texts, weight, italic, element }, index) => {
+    const byFace = new Map()
+    for (const text of texts) {
+      for (const run of textRuns(text, weight, italic)) {
+        if (run.spacing || /^[\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]+$/u.test(run.text)) continue
+        const fragments = byFace.get(run.family) ?? []
+        fragments.push(run.text)
+        byFace.set(run.family, fragments)
+      }
+    }
+    return [...byFace].map(([family, fragments]) => ({
+      index, weight, italic, family, fragments, label: `node ${index} (${element})`,
+    }))
+  }).flat()
+  await page.evaluate(groups => {
+    const stage = document.createElement('div')
+    stage.dataset.paperFontProbeStage = ''
+    stage.setAttribute('aria-hidden', 'true')
+    stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:max-content;pointer-events:none;'
+    const fontProperties = [
+      'font-family', 'font-style', 'font-weight', 'font-stretch', 'font-size', 'font-variant',
+      'font-kerning', 'font-feature-settings', 'font-variation-settings', 'font-optical-sizing',
+      'font-synthesis', 'letter-spacing', 'word-spacing', 'direction', 'unicode-bidi', 'text-transform',
+    ]
+    const originals = new Map([...document.querySelectorAll('[data-font-probe]')]
+      .map(element => [Number(element.dataset.fontProbe), element]))
+    groups.forEach(({ index, fragments }, probeIndex) => {
+      const original = originals.get(index)
+      const computed = getComputedStyle(original)
+      const host = document.createElement('div')
+      host.dataset.paperFontRun = probeIndex
+      host.lang = original.closest('[lang]')?.lang || document.documentElement.lang
+      for (const key of fontProperties) host.style.setProperty(key, computed.getPropertyValue(key))
+      for (const fragment of fragments) {
+        const span = document.createElement('span')
+        span.style.display = 'inline-block'
+        span.textContent = fragment
+        host.append(span)
+      }
+      stage.append(host)
+    })
+    document.body.append(stage)
+  }, groups)
+  return groups
+}
+
 // Inspect the actual glyph provider, not merely the requested CSS family.
 export async function assertPaperFonts(page, selector, { paperLaneOnly = false } = {}) {
   await page.evaluate(() => document.fonts.ready)
@@ -53,41 +129,56 @@ export async function assertPaperFonts(page, selector, { paperLaneOnly = false }
   const cdp = await page.context().newCDPSession(page)
   const used = new Set()
   try {
+    const groups = laneOnly ? await mountRuns(page, probes) : []
     await cdp.send('DOM.enable')
     await cdp.send('CSS.enable')
     const { root } = await cdp.send('DOM.getDocument')
-    for (let index = 0; index < probes.length; index++) {
-      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-font-probe="${index}"]` })
-      const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
-      assert.ok(fonts.some(font => font.glyphCount > 0), `Missing glyph provider for paper text node ${index}`)
-      const { text, weight, italic, leaf, hasGeneratedText, element } = probes[index]
-      const expected = laneOnly ? expectedPaperFamilies(text, weight, italic) : null
-      const matching = name => matchesPaperFace(name, weight, italic)
-      if (expected?.size) {
-        for (const family of expected) {
-          assert(fonts.some(font => font.glyphCount > 0 && providerFamily(font.postScriptName) === family && matching(font.postScriptName)),
-            `Wrong paper face for node ${index} (${element}), expected ${family}: ${JSON.stringify(fonts)}`)
-        }
-      } else if (laneOnly) {
-        assert(fonts.some(font => matching(font.postScriptName)), `Wrong paper face for node ${index} (${element}): ${JSON.stringify(fonts)}`)
+    if (laneOnly) {
+      const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '[data-paper-font-run]' })
+      assert.equal(nodeIds.length, groups.length)
+      for (let index = 0; index < groups.length; index += 24) {
+        await Promise.all(nodeIds.slice(index, index + 24).map(async (nodeId, offset) => {
+          const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
+          assertProvider(fonts, groups[index + offset], used)
+        }))
       }
-      let spacingGlyphsLeft = [...text].filter(char => /\s/u.test(char)).length
-      for (const font of fonts) {
-        assert.ok(font.isCustomFont && /^(TeXGyreTermes-|SourceHanSerifCN-|EQBWebHanSerif-(?:Regular|Bold)-(?:\d+|core|supplement|fallback-\d+)$)/.test(font.postScriptName),
-          `Unexpected paper font in ${element}: ${JSON.stringify(font)}`)
-        if (laneOnly && leaf) {
-          const usesAnotherFamily = expected?.size && !expected.has(providerFamily(font.postScriptName))
-          if (usesAnotherFamily && !hasGeneratedText) spacingGlyphsLeft -= font.glyphCount
-          assert(matching(font.postScriptName) && spacingGlyphsLeft >= 0,
-            `Wrong paper face for node ${index} (${element}): ${JSON.stringify(font)}`)
+      const { nodeIds: sourceNodes } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '[data-font-probe]' })
+      for (let index = 0; index < probes.length; index++) {
+        if (!probes[index].pseudos.length) continue
+        const { node } = await cdp.send('DOM.describeNode', { nodeId: sourceNodes[index] })
+        for (const generated of probes[index].pseudos) {
+          const pseudo = node.pseudoElements?.find(element => element.pseudoType === generated.pseudo.slice(2))
+          assert(pseudo, `Missing generated Paper glyph node ${index} (${generated.pseudo})`)
+          const { nodeIds: [nodeId] } = await cdp.send('DOM.pushNodesByBackendIdsToFrontend', { backendNodeIds: [pseudo.backendNodeId] })
+          const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
+          // Counters in Paper's numbered notices produce the same Latin digits
+          // as their printed marker, independent of the adjacent body text.
+          const text = generated.content.replace(/counters?\([^)]*\)|^normal$/g, '1')
+          const [family] = expectedPaperFamilies(text, generated.weight, generated.italic)
+          assertProvider(fonts, { ...generated, family, label: `node ${index} ${generated.pseudo}` }, used)
         }
-        used.add(font.postScriptName)
+      }
+    } else {
+      const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '[data-font-probe]' })
+      for (const [index, nodeId] of nodeIds.entries()) {
+        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
+        assert(fonts.some(font => font.glyphCount > 0), `Missing glyph provider for paper text node ${index}`)
+        for (const font of fonts) {
+          assert(font.isCustomFont && paperFont.test(font.postScriptName),
+            `Unexpected paper font in ${probes[index].element}: ${JSON.stringify(font)}`)
+          used.add(font.postScriptName)
+        }
       }
     }
     assert.ok(used.size > 0)
     return { textElements: probes.length, fonts: [...used].sort() }
   } finally {
     await cdp.detach()
-    await page.locator('[data-font-probe]').evaluateAll(elements => elements.forEach(element => element.removeAttribute('data-font-probe')))
+    await page.locator('[data-paper-font-probe-stage], [data-font-probe]').evaluateAll(elements => {
+      for (const element of elements) {
+        if ('paperFontProbeStage' in element.dataset) element.remove()
+        else element.removeAttribute('data-font-probe')
+      }
+    })
   }
 }

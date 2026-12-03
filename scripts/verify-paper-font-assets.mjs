@@ -253,6 +253,7 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
     #sample{font-family:'EQB Termes','EQB Source Han Serif';font-size:24px;line-height:1.6;
       font-synthesis:none;font-kerning:none;font-variant-ligatures:none;width:720px}
     p{margin:0}
+    #provider-cover li::before{font-family:var(--qa-marker-face,'EQB Termes')}
   </style><div id="root"></div><script type="module">
     import React from '/node_modules/.vite/deps/react.js';
     import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';
@@ -281,9 +282,9 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
             enabled ? React.createElement('p',null,text) : null),
           React.createElement('output',{'data-font-error':name},error));
       }
-      window.renderScopes=(paper,rail)=>root.render(React.createElement('div',{className:'paper-browse-shell'},
-        React.createElement(FontScope,{name:'paper',enabled:paper,text:'龘',weight:400}),
-        React.createElement(FontScope,{name:'rail',enabled:rail,text:'龘',weight:700})));
+      window.renderScopes=(paper,rail,paperText='龘',railText='龘')=>root.render(React.createElement('div',{className:'paper-browse-shell'},
+        React.createElement(FontScope,{name:'paper',enabled:paper,text:paperText,weight:400}),
+        React.createElement(FontScope,{name:'rail',enabled:rail,text:railText,weight:700})));
     } else if (location.search === '?runs') {
       window.runMainFontPath=async()=>{
         preloadPaperFonts();
@@ -306,7 +307,7 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
         text.add('A', true);
         const assets=requiredPaperFontRuns(text.runs);
         // Load an actual alternative face for the later provider mutation.
-        await Promise.all([ensurePaperFontRuns(text.runs), ensurePaperFontRuns([{text:'第',bold:true}])]);
+        await Promise.all([ensurePaperFontRuns(text.runs), ensurePaperFontRuns([{text:'第',bold:true},{text:'甲乙 表格',bold:false}])]);
         root.render(React.createElement(VerifiedPaperFontScope,null,
           React.createElement('div',{id:'sample'},
             React.createElement(PaperSurface,{
@@ -427,9 +428,41 @@ try {
   await marked.evaluate(element => { element.style.fontFamily = 'EQB Source Han Serif' })
   await assert.rejects(assertPaperFonts(page, '#sample table', { paperLaneOnly: true }), /Wrong paper face/)
   await marked.evaluate(element => { element.style.removeProperty('font-family') })
+  const legacy = '#sample .ps-figure-placeholder'
+  await assertPaperFonts(page, legacy, { paperLaneOnly: true })
+  await page.locator(legacy).evaluate(element => { element.style.fontFamily = 'system-ui' })
+  await assert.rejects(assertPaperFonts(page, legacy, { paperLaneOnly: true }), /Unexpected paper font|Wrong paper face/)
+  await page.locator(legacy).evaluate(element => { element.style.removeProperty('font-family') })
   for (const asset of new Set([...screenCore.map(font => font.path), ...mainPath.assets])) {
     assert.equal(fontRequests.slice(runStart).filter(row => '/' + row.relative === asset).length, 1, asset)
   }
+  await page.evaluate(asset => {
+    const style = document.createElement('style')
+    style.textContent = '@font-face{font-family:QA-B;src:url(' + asset + ');unicode-range:U+0042}'
+      + '@font-face{font-family:QA-BCD;src:url(' + asset + ');unicode-range:U+0042-0044}'
+    document.head.append(style)
+    const fixture = document.createElement('div')
+    fixture.id = 'provider-cases'
+    fixture.innerHTML = '<div id="provider-cover" class="canonical-paper-cover-notices"><ol><li>English</li></ol></div>'
+      + '<p id="provider-space">A B</p><p id="provider-mixed">A甲乙BCD</p>'
+    document.querySelector('#sample').append(fixture)
+  }, webFaces[0].shards[0].path)
+  for (const [selector, family, property] of [
+    ['#provider-cover li', 'EQB Source Han Serif', 'font-family'],
+    ['#provider-cover li', 'EQB Source Han Serif', '--qa-marker-face'],
+    ['#provider-space', 'QA-B, EQB Termes, EQB Source Han Serif', 'font-family'],
+    ['#provider-mixed', 'QA-BCD, EQB Termes, EQB Source Han Serif', 'font-family'],
+  ]) {
+    await assertPaperFonts(page, selector, { paperLaneOnly: true })
+    await page.locator(selector).evaluate((element, { family, property }) => element.style.setProperty(property, family), { family, property })
+    const expected = property === '--qa-marker-face' ? /Wrong paper face.*::before/ : /Wrong paper face/
+    await assert.rejects(assertPaperFonts(page, selector, { paperLaneOnly: true }), expected)
+    await page.locator(selector).evaluate((element, property) => element.style.removeProperty(property), property)
+  }
+  await page.locator('#provider-cases').evaluate(element => element.remove())
+  console.log('PASS: real numbering, whitespace, mixed runs and legacy table cannot hide a wrong provider')
+
+
   console.log('PASS: warm-up and real run selector share bytes for table, caption, and bold italic text')
 
   const rarePaths = webFaces.map(face => face.shards.find(shard => shard.ranges.some(([lo, hi]) => lo <= 0x9f98 && hi >= 0x9f98)).path)
@@ -463,6 +496,55 @@ try {
     console.log('PASS: independent lecture font scopes preserve and recover their own errors')
   } finally {
     releaseRail()
+    await page.unroute(scopeFault)
+  }
+
+  let recover = false
+  let pendingPaper = false
+  let releaseOld
+  let paperFaults = 0
+  const oldFailure = new Promise(resolve => { releaseOld = resolve })
+  await page.route(scopeFault, async route => {
+    if (recover) return route.continue()
+    if (new URL(route.request().url()).pathname === rarePaths[0]) {
+      paperFaults++
+      if (pendingPaper) await oldFailure
+    }
+    return route.fulfill({ status: 200, body: 'broken lecture face' })
+  })
+  await page.reload()
+  try {
+    const paperError = page.locator('[data-font-error="paper"]')
+    const railError = page.locator('[data-font-error="rail"]')
+    const failed = locator => locator.filter({ hasText: '试卷字体加载失败' }).waitFor()
+    await page.evaluate(() => window.renderScopes(true, true))
+    await Promise.all([failed(paperError), failed(railError)])
+    const beforeHealthy = paperFaults
+    await page.evaluate(() => window.renderScopes(true, true, 'Healthy paper.'))
+    await page.locator('#paper p').filter({ hasText: 'Healthy paper.' }).waitFor()
+    await paperError.filter({ hasText: '试卷字体加载失败' }).waitFor({ state: 'hidden' })
+    assert.equal(paperFaults, beforeHealthy, 'healthy replacement does not retry the old asset')
+    await failed(railError)
+    await assertPaperFonts(page, '#paper', { paperLaneOnly: true })
+    pendingPaper = true
+    await page.evaluate(() => window.renderScopes(true, true))
+    await page.waitForFunction(() => document.querySelector('#paper [data-pending-lecture-paper-font]'))
+    await page.evaluate(() => window.renderScopes(true, true, 'Healthy replacement.'))
+    await page.locator('#paper p').filter({ hasText: 'Healthy replacement.' }).waitFor()
+    const wire = page.waitForResponse(response => new URL(response.url()).pathname === rarePaths[0])
+    releaseOld()
+    await wire
+    await page.waitForFunction(() => !document.querySelector('#paper [data-pending-lecture-paper-font]'))
+    assert.equal(await paperError.innerText(), '', 'a late old failure cannot reappear on healthy content')
+    await failed(railError)
+    recover = true
+    await page.evaluate(() => window.renderScopes(true, true))
+    await page.locator('#paper p').filter({ hasText: '龘' }).waitFor()
+    await assertPaperFonts(page, '#paper', { paperLaneOnly: true })
+    await failed(railError)
+    console.log('PASS: same-domain healthy replacement clears only its stale error and ignores a delayed failure')
+  } finally {
+    releaseOld()
     await page.unroute(scopeFault)
   }
 
