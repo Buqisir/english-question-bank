@@ -463,8 +463,10 @@ export function createDraftPaperStore({
     if (!itemRefs.length) return summary
     const bankDb = openDatabase({ readOnly: true })
     try {
-      return withQuestionGroupWorkset(bankDb, workset =>
-        hasHiddenDraftItem(itemRefs, workset) ? null : summary)
+      return withQuestionGroupWorkset(bankDb, workset => {
+        workset?.preloadSourceRefs(itemRefs.map(row => row.group_id))
+        return hasHiddenDraftItem(itemRefs, workset) ? null : summary
+      })
     } finally {
       bankDb.close()
     }
@@ -1134,7 +1136,6 @@ export function createDraftPaperStore({
   }
 
   function hasHiddenDraftItem(rows, workset) {
-    workset?.sources(rows.map(row => row.group_id))
     workset?.preloadPaperIds(rows.map(row => row.source_paper_id).filter(Boolean))
     return rows.some(row => paperHidden(row.source_paper_id)
       || (workset ? workset.hidden(row.group_id) : groupHidden(row.group_id)))
@@ -1154,6 +1155,7 @@ export function createDraftPaperStore({
     const rows = readDraftItemRows(userDb, draftPaperId)
     if (rows.length === 0) return []
     const groupIds = Array.from(new Set(rows.map(row => row.group_id)))
+    workset?.sources(groupIds)
     if (hasHiddenDraftItem(rows, workset)) throw publicationNotFound()
     const cards = selectBoundedQuestionGroupCards
       ? selectBoundedQuestionGroupCards(bankDb, groupIds)

@@ -1,15 +1,19 @@
 import { assertPublishedGroupCoverage, indexedGroupOwnership, offlineGroupOwnership } from './groupOwnershipReader.mjs'
 import { placeholders, sqliteBatches, sqliteBatchSize } from './sqliteBatches.mjs'
 
+const groupSourceTables = `
+  FROM question_groups qg
+  JOIN passages p ON p.id = qg.passage_id
+  JOIN sources s ON s.id = p.source_id
+`
+
 const groupSourceQuery = `
   SELECT qg.id, qg.instruction, qg.group_type, qg.note AS group_note,
     qg.title, qg.default_score, qg.difficulty,
     p.id AS passage_id, p.title AS passage_title, p.material_text, p.summary, p.theme, p.discourse_type, p.word_count, p.note AS passage_note,
     s.id AS source_id, s.source_type, s.year, s.month, s.region, s.paper_name, s.section, s.created_at,
     s.publisher, s.original_url, s.file_ref, s.note AS source_note
-  FROM question_groups qg
-  JOIN passages p ON p.id = qg.passage_id
-  JOIN sources s ON s.id = p.source_id
+  ${groupSourceTables}
 `
 
 export function dbOnlyPrintQuery(ids) {
@@ -29,6 +33,7 @@ export function createGroupWorkingSet({ db, reader, root, batchLimit, useDbOnly 
   const batchSize = sqliteBatchSize(db, { limit: batchLimit })
   const metrics = { groups: 0, claimHits: 0, papers: 0, sourceBindings: 0, journalPapers: 0, representations: 0, files: 0, bytes: 0, shaBytes: 0, dbOnlyGroups: 0, dbOnlyQuestions: 0 }
   const rows = new Map()
+  const sourceRefs = new Map()
   const cardValues = new Map()
   const matches = new Map()
   const representations = new Map()
@@ -44,6 +49,18 @@ export function createGroupWorkingSet({ db, reader, root, batchLimit, useDbOnly 
       for (const row of found) rows.set(row.id, row)
     }
     return rows
+  }
+
+  function preloadSourceRefs(ids) {
+    if (!reader) return
+    const pending = [...new Set(ids)].filter(id => !rows.has(id) && !sourceRefs.has(id))
+    for (const batch of sqliteBatches(pending, batchSize)) {
+      const found = db.prepare(`SELECT qg.id, s.file_ref ${groupSourceTables}
+        WHERE qg.id IN (${placeholders(batch)})`).all(...batch)
+      reader.preloadSourcePublications(found.map(row => row.file_ref), batchSize)
+      for (const id of batch) sourceRefs.set(id, null)
+      for (const row of found) sourceRefs.set(row.id, row.file_ref)
+    }
   }
 
   function cardRows(ids) {
@@ -73,7 +90,9 @@ export function createGroupWorkingSet({ db, reader, root, batchLimit, useDbOnly 
   }
 
   function hidden(id) {
-    return reader?.sourceHidden(sources([id]).get(id)?.file_ref) ?? false
+    if (!reader) return false
+    const fileRef = sourceRefs.has(id) ? sourceRefs.get(id) : sources([id]).get(id)?.file_ref
+    return reader.sourceHidden(fileRef)
   }
 
   function resolve(ids) {
@@ -132,5 +151,5 @@ export function createGroupWorkingSet({ db, reader, root, batchLimit, useDbOnly 
     if (reader) assertPublishedGroupCoverage({ db, root, paperId, row })
   }
 
-  return { sources, cardRows, resolve, printRows, hidden, preloadPaperIds, assertPublicationCoverage, metrics, batchSize }
+  return { sources, preloadSourceRefs, cardRows, resolve, printRows, hidden, preloadPaperIds, assertPublicationCoverage, metrics, batchSize }
 }

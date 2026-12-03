@@ -67,6 +67,24 @@ if (process.env.EQB_CANONICAL_IMPORT_RESERVATION_CHILD) {
   process.exit(0)
 }
 
+const migrationCrash = process.env.EQB_OWNERSHIP_MIGRATION_CRASH_CHILD
+if (migrationCrash) {
+  const { filename, root } = JSON.parse(migrationCrash)
+  const fixture = makeReadyCanonicalFixture()
+  const bank = new DatabaseSync(filename)
+  const exec = bank.exec.bind(bank)
+  const marker = path.join(root, fixture.source.paperId, '.canonical-latest-swap-v1.json')
+  bank.exec = sql => {
+    const result = exec(sql)
+    if (sql === 'COMMIT' && existsSync(marker)) process.kill(process.pid, 'SIGKILL')
+    return result
+  }
+  publishCanonicalPaperPublication({
+    rootDir: root, db: bank, request: fixture.request, sourceAssetVersion: 2, sourceAsset: fixture.sourceAsset,
+  })
+  throw new Error('Canonical migration crash child returned without interruption')
+}
+
 const crashChildConfig = process.env.EQB_CANONICAL_IMPORT_RECOVERY_CHILD
 if (crashChildConfig) {
   const { dbPath, paperAssetsDir, rollback, operationId, reviewDbPath, latestSwap, markerless } = JSON.parse(crashChildConfig)
@@ -154,6 +172,83 @@ function snapshotDatabase(database) {
     ).all(),
   }))
 }
+
+function verifyFirstOwnershipMigration() {
+  const temp = mkdtempSync(path.join(tmpdir(), 'eqb-first-ownership-migrate-'))
+  const root = path.join(temp, 'paper-assets')
+  const filename = path.join(temp, 'bank.sqlite')
+  const fixture = makeReadyCanonicalFixture()
+  const paperId = fixture.source.paperId
+  const canonicalMarker = path.join(root, paperId, '.canonical-latest-swap-v1.json')
+  const importMarker = path.join(root, importPaperId, '.latest-swap.json')
+  const latestRef = path.join(root, paperId, 'latest', 'canonical-paper-publication-ref-v1.json')
+  const cli = (command, assetRoot = root) => spawnSync(process.execPath, [
+    'scripts/paper-group-ownership.mjs', command, `--db=${filename}`, '--exclusive',
+    ...(assetRoot ? [`--assets=${assetRoot}`] : []),
+  ], { cwd: repositoryRoot, encoding: 'utf8' })
+  const cliOk = command => {
+    const result = cli(command)
+    assert.equal(result.status, 0, result.stderr)
+    return JSON.parse(result.stdout)
+  }
+  const child = (key, config) => spawnSync(process.execPath, [fileURLToPath(import.meta.url)], {
+    env: { ...process.env, [key]: JSON.stringify(config) }, encoding: 'utf8',
+  })
+  const bank = new DatabaseSync(filename)
+  try {
+    mkdirSync(root)
+    bank.exec(readFileSync(path.join(repositoryRoot, 'data/sql/schema.sql'), 'utf8'))
+    bank.exec('DROP INDEX IF EXISTS idx_options_question')
+    assert.equal(publishCanonicalPaperPublication({
+      rootDir: root, db: bank, request: fixture.request, sourceAssetVersion: 1, sourceAsset: fixture.sourceAsset,
+    }).status, 'published')
+    const crash = child('EQB_OWNERSHIP_MIGRATION_CRASH_CHILD', { filename, root })
+    assert.equal(crash.signal, 'SIGKILL', crash.stderr)
+    const staged = child('EQB_CANONICAL_IMPORT_RECOVERY_CHILD', { dbPath: filename, paperAssetsDir: root })
+    assert.equal(staged.status, 87, staged.stderr)
+    assert.equal(JSON.parse(readFileSync(importMarker)).phase, 'version_staged')
+    assert.equal(bank.prepare('SELECT count(*) AS n FROM paper_asset_versions WHERE paper_id=?').get(importPaperId).n, 0)
+    assert.equal(bank.prepare('SELECT version_name FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(paperId).version_name, 'v2')
+    assert.equal(JSON.parse(readFileSync(latestRef)).versionName, 'v2')
+    const sqlBefore = bank.prepare('SELECT name, sql FROM sqlite_schema ORDER BY name').all()
+    const rowsBefore = snapshotDatabase(bank)
+    const filesBefore = snapshotTree(root)
+    assert.equal(cli('migrate', null).status, 2, 'migrate requires the confirmed asset root')
+    assert.equal(cli('migrate', path.join(temp, 'absent-root')).status, 1)
+    const result = cli('migrate')
+    console.log(`FIRST_OWNERSHIP_MIGRATE_BLOCK exit=${result.status} stdout=${result.stdout.trim()} stderr=${result.stderr.split('\n')[0]}`)
+    assert.equal(result.status, 1, 'pending journals must reject before ownership DDL')
+    assert.ok(result.stderr.includes(`${paperId}/.canonical-latest-swap-v1.json`))
+    assert.ok(result.stderr.includes(`${importPaperId}/.latest-swap.json`))
+    assert.deepEqual(bank.prepare('SELECT name, sql FROM sqlite_schema ORDER BY name').all(), sqlBefore)
+    assert.deepEqual(snapshotDatabase(bank), rowsBefore)
+    assert.deepEqual(snapshotTree(root), filesBefore)
+    assert.equal(ownershipState(bank), null)
+    assert.equal(recoverCanonicalPaperPublication({ rootDir: root, db: bank, paperId }).status, 'post_commit_recovered')
+    assert.equal(existsSync(canonicalMarker), false)
+    const stillBlocked = cli('migrate')
+    assert.equal(stillBlocked.status, 1, 'unregistered import must independently block migration')
+    assert.ok(stillBlocked.stderr.includes(`${importPaperId}/.latest-swap.json`))
+    assert.equal(ownershipState(bank), null)
+    assert.equal(recoverInterruptedPaperImportPublish({ db: bank, paperAssetsDir: root, paperId: importPaperId }).recovered, true)
+    assert.equal(existsSync(importMarker), false)
+    assert.equal(cliOk('migrate').migrated, true)
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const backfill = cliOk('backfill')
+      assert.equal(backfill.ready, true)
+      assert.equal(backfill.bindings, 2)
+      assert.equal(cliOk('migrate').migrated, true)
+      assert.equal(cliOk('check').ready, true)
+    }
+    assert.equal(JSON.parse(readFileSync(latestRef)).versionName, 'v2')
+    console.log('PASS initial ownership migration leaves real post-COMMIT Canonical and unregistered import journals recoverable')
+  } finally {
+    bank.close()
+    rmSync(temp, { recursive: true, force: true })
+  }
+}
+
+verifyFirstOwnershipMigration()
 
 const rootDir = mkdtempSync(path.join(tmpdir(), 'eqb-canonical-recovery-'))
 const dbPath = path.join(rootDir, 'publication.sqlite')

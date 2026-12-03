@@ -201,8 +201,14 @@ server dependencies with `npm ci` from `server/` before a clean release run.
 Run against a bank and its matching paper-assets directory while both are isolated
 from service traffic, publishers, and file changes.
 
+Before installing ownership tables, `migrate` scans the supplied asset root for
+pending Canonical and paper-import journals, including papers with no registry
+entry. If it lists journals, use the corresponding supported publication recovery
+entry for each listed operation, then retry `migrate`. Keep the journals and their
+referenced files available for recovery.
+
 ```bash
-node scripts/paper-group-ownership.mjs migrate --db=/path/to/bank.sqlite --exclusive
+node scripts/paper-group-ownership.mjs migrate --db=/path/to/bank.sqlite --assets=/path/to/paper-assets --exclusive
 node scripts/paper-group-ownership.mjs backfill --db=/path/to/bank.sqlite --assets=/path/to/paper-assets --exclusive
 node scripts/paper-group-ownership.mjs check --db=/path/to/bank.sqlite --assets=/path/to/paper-assets --exclusive
 ```

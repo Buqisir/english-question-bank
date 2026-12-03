@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { constants, fstatSync, fsyncSync, linkSync, lstatSync, openSync, closeSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { constants, fstatSync, fsyncSync, linkSync, lstatSync, openSync, closeSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { importOwnershipJournal, resolvePaperAssetReadPaths } from '../paper-import/assetPaths.mjs'
 import { loadCanonicalSourceAssetRepresentation } from './sourceAssetRepresentation.mjs'
@@ -14,14 +14,31 @@ export function ownershipUnavailable(cause) {
     { code: 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE', status: 503 })
 }
 
+function existingOwnershipJournal(root, paperId, name) {
+  const file = path.join(root, paperId, name)
+  return lstatSync(file, { throwIfNoEntry: false }) ? file : null
+}
+
 export function assertNoOwnershipJournal(root, paperId, ownJournal = null) {
   for (const name of journals) {
     if (name === ownJournal) continue
-    const file = path.join(root, paperId, name)
-    if (lstatSync(file, { throwIfNoEntry: false })) {
-      throw new Error(`Unresolved publication journal at ${file}`)
+    const file = existingOwnershipJournal(root, paperId, name)
+    if (file) throw new Error(`Unresolved publication journal at ${file}`)
+  }
+}
+
+export function listOwnershipJournals(root) {
+  inspectOwnershipRoot(root)
+  const pending = []
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory() && !(entry.isSymbolicLink()
+      && statSync(path.join(root, entry.name), { throwIfNoEntry: false })?.isDirectory())) continue
+    for (const name of journals) {
+      const file = existingOwnershipJournal(root, entry.name, name)
+      if (file) pending.push(file)
     }
   }
+  return pending.sort()
 }
 
 // Recovery owns its lock. A deferred transaction is only a read snapshot

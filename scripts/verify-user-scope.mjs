@@ -1136,11 +1136,95 @@ async function verifyMigration() {
   }
 }
 
+async function verifySummaryProjection() {
+  const { createDraftPaperStore } = await import('../server/draft-paper/draftPaperStore.mjs')
+  const { createGroupWorkingSet } = await import('../server/paper-canonical/groupWorkingSet.mjs')
+  const { withBankPublicationSnapshot, withPublicationReader } = await import('../server/paper-canonical/visibility.mjs')
+  const { ensureUserDatabaseShape } = await import('../server/api.mjs')
+  const temp = makeTempFixture('eqb-summary-projection-')
+  try {
+    seedBankDatabaseWithPrintableGroup(temp.dbPath, 'summary-seed', temp.paperAssetsDir)
+    const bank = new DatabaseSync(temp.dbPath)
+    const users = new DatabaseSync(temp.userDataDbPath)
+    const sharedBody = 'A'.repeat(32 * 1024)
+    try {
+      ensureUserDatabaseShape(users)
+      bank.prepare("UPDATE passages SET material_text = ? WHERE id = 'passage-user-scope-verify'").run(sharedBody)
+      bank.exec(`INSERT INTO canonical_paper_publications
+        (paper_id, version_name, source_asset_version, publication_digest, visibility, is_current)
+        VALUES ('summary-actual', 'v1', 1, 'actual', 'staff', 1), ('summary-stored', 'v1', 1, 'stored', 'public', 1);
+        UPDATE sources SET file_ref = 'paper-assets/summary-actual/versions/v1/paper-asset.json'
+        WHERE id = 'src-user-scope-verify';`)
+      users.exec("INSERT INTO draft_papers (id, user_id, title, current_marker) VALUES ('summary-draft', 'local', 'Projection', 1)")
+      const insertGroup = bank.prepare(`INSERT INTO question_groups (id, passage_id, group_type, title, difficulty)
+        VALUES (?, 'passage-user-scope-verify', 'reading', 'Shared passage', 'low')`)
+      const insertItem = users.prepare(`INSERT INTO draft_paper_items (id, draft_paper_id, group_id, order_index, source_paper_id)
+        VALUES (?, 'summary-draft', ?, ?, 'summary-stored')`)
+      for (let i = 0; i < 24; i++) {
+        insertGroup.run(`summary-${i}`)
+        insertItem.run(`item-${i}`, `summary-${i}`, i)
+      }
+      insertItem.run('missing-item', 'summary-missing', 24)
+    } finally {
+      users.close()
+      bank.close()
+    }
+
+    const readSummary = async role => {
+      let sourceQueries = 0
+      let bytes = 0
+      const projections = new Set()
+      const openDatabase = () => {
+        const db = new DatabaseSync(temp.dbPath, { readOnly: true })
+        const prepare = db.prepare.bind(db)
+        db.prepare = sql => {
+          const statement = prepare(sql)
+          if (!/FROM question_groups qg/u.test(sql)) return statement
+          const all = statement.all.bind(statement)
+          statement.all = (...params) => {
+            const rows = all(...params)
+            sourceQueries++
+            for (const row of rows) {
+              bytes += Buffer.byteLength(row.material_text ?? '')
+              projections.add(Object.keys(row).sort().join(','))
+            }
+            return rows
+          }
+          return statement
+        }
+        return db
+      }
+      const store = createDraftPaperStore({
+        openDatabase,
+        openUserDatabase: () => new DatabaseSync(temp.userDataDbPath, { readOnly: true }),
+        paperAssetsDir: temp.paperAssetsDir,
+        withQuestionGroupWorkset: (db, action) => withBankPublicationSnapshot(db, snapshot =>
+          action(createGroupWorkingSet({ db, reader: snapshot.reader, root: temp.paperAssetsDir }))),
+      })
+      const summary = await withPublicationReader({ session: { role, accountKind: 'human' } }, openDatabase,
+        { setHeader() {} }, () => store.getCurrentDraftPaperSummary('local'))
+      return { summary, sourceQueries, bytes, projections: [...projections] }
+    }
+    const owner = await readSummary('owner')
+    const member = await readSummary('member')
+    assert('4. narrow summary retains count for missing groups and hides staff source from member',
+      owner.summary?.id === 'summary-draft' && owner.summary?.count === 25 && member.summary === null)
+    for (const [role, sample] of Object.entries({ owner, member })) {
+      console.log(`DRAFT_SUMMARY_PROJECTION ${role} ${JSON.stringify(sample)}`)
+      assert(`4. ${role} summary batches ID and file_ref without materializing shared text`,
+        sample.sourceQueries === 1 && sample.bytes === 0 && sample.projections.join(';') === 'file_ref,id')
+    }
+  } finally {
+    rmSync(temp.tempRoot, { recursive: true, force: true })
+  }
+}
+
 async function main() {
   await verifyOpenModeRegression()
   await verifyTwoUserIsolation()
   await verifyCanonicalDraftMutationPreflight()
   await verifyMigration()
+  await verifySummaryProjection()
 }
 
 await main()
