@@ -16,6 +16,7 @@
 // 再查面板滚动后仍贴着触发键、触发键滚出视口 / 滚出容器时关上、面板自己里面滚动不关，
 // 以及点外面关、Esc 关并把焦点还给触发键、一次只开一个这几条老规矩没变。
 import { createServer as createNetServer } from 'node:net'
+import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -39,14 +40,21 @@ function check(name, condition, details = '') {
 }
 
 const ENTRY_ID = '/@menu-scroll-harness/entry.js'
+const APP_FIRST_ENTRY_ID = '/@menu-scroll-harness/app-first.js'
+const baseline = process.env.MENU_VERIFY_BASELINE_REF
+const baselineSources = new Map(baseline ? ['App.css', 'shared-ui/Menu.tsx'].map((file) => [
+  path.join(rootDir, 'app/src', file),
+  execFileSync('git', ['show', `${baseline}:app/src/${file}`], { cwd: rootDir, encoding: 'utf8' }),
+]) : [])
 
 // 不写 JSX，免得虚拟模块还要过 React 插件；Menu.tsx 本身照常由 Vite + React 插件编译。
 const entrySource = `
-import { createElement as h, StrictMode } from 'react'
+import { createElement as h, StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '/src/index.css'
 import { Menu } from '/src/shared-ui/Menu.tsx'
 import { FluidHoverList } from '/src/components/FluidHoverList.tsx'
+import { OptionSelectField } from '/src/shared-ui/OptionField.tsx'
 import '/src/features/vocabulary-dictation-workbench/vocabularyDictationWorkbench.css'
 // 最坏的样式表顺序：App.css（.fluid-hover-list 的底子规则）和 PaperBrowsePage 的样式排在构件样式后面，
 // 和线上草稿卷页一样（PaperBrowsePage-*.css 晚于 OptionField-*.css 插进来）。
@@ -61,6 +69,9 @@ const items = (prefix, count = 4) => Array.from({ length: count }, (_, i) => ({
 window.__picked = []
 
 function App() {
+  const [mode, setMode] = useState('shown')
+  const [value, setValue] = useState('beta')
+  window.__setTriggerMode = setMode
   return h('main', { style: { padding: '0 0 0 300px' } },
     h('div', { style: { height: '300px' } }),
     h('div', { id: 'page-menu', style: { display: 'flex' } }, h(Menu, { label: '页面菜单', items: items('页面') })),
@@ -77,7 +88,7 @@ function App() {
     },
       h('div', { style: { height: '20px' } }),
       h('div', { id: 'box-menu', style: { display: 'flex' } }, h(Menu, { label: '容器菜单', items: items('容器') })),
-      h('div', { style: { height: '1200px' } }),
+      h('div', { style: { height: '1200px', width: '850px' } }),
     ),
     h('div', { style: { height: '20px' } }),
     h('div', { id: 'long-menu', style: { display: 'flex' } }, h(Menu, { label: '长菜单', items: items('长', 40) })),
@@ -88,7 +99,29 @@ function App() {
       h(FluidHoverList, { as: 'div', className: 'dictation-download-items', axis: 'y', itemSelector: '.dictation-download-option' },
         h('div', { className: 'dictation-download-option' }, h('button', { type: 'button' }, '下载听写纸')),
         h('div', { className: 'dictation-download-option' }, h('button', { type: 'button' }, '下载答案')))),
+    h('section', { id: 'options' },
+      h(OptionSelectField, {
+        label: '方案', value, onChange: setValue, triggerClassName: 'qa-option-trigger',
+        options: [
+          { value: 'alpha', label: 'Alpha', disabled: true, reason: '不可选' },
+          { value: 'beta', label: 'Beta' },
+          { value: 'gamma', label: 'Gamma' },
+        ],
+      }),
+      h(Menu, { label: '全禁用', items: [{ key: 'disabled', label: 'Disabled', disabled: true }] }),
+      mode !== 'unmounted' && h(Menu, {
+        label: '可卸载菜单',
+        renderTrigger: (props) => mode === 'detached' ? null :
+          h('button', { ...props, 'aria-label': '可卸载菜单', style: { visibility: mode === 'hidden' ? 'hidden' : 'visible' } }),
+        items: [{ key: 'dialog', label: '打开对话框', restoreFocus: false, onSelect: () => document.querySelector('dialog').showModal() }],
+      }),
+      h('dialog', null, h('form', { method: 'dialog' }, h('button', null, '关闭对话框'))),
+    ),
     h('div', { id: 'filler', style: { height: '3000px' } }),
+    h('div', { style: { position: 'fixed', bottom: '24px', left: '1px' } },
+      h(Menu, { label: '左下菜单', items: items('左'), align: 'end' })),
+    h('div', { style: { position: 'fixed', bottom: '24px', right: '1px' } },
+      h(Menu, { label: '右下菜单', items: items('右'), align: 'start' })),
   )
 }
 
@@ -124,18 +157,26 @@ const vite = await createServer({
   server: { host: '127.0.0.1' },
   appType: 'custom',
   plugins: [{
+    name: 'menu-scroll-baseline',
+    enforce: 'pre',
+    load(id) { return baselineSources.get(id) ?? null },
+  }, {
     name: 'menu-scroll-harness',
     resolveId(id) {
-      return id === ENTRY_ID ? ENTRY_ID : null
+      return id === ENTRY_ID || id === APP_FIRST_ENTRY_ID ? id : null
     },
     load(id) {
-      return id === ENTRY_ID ? entrySource : null
+      if (id === ENTRY_ID) return entrySource
+      if (id !== APP_FIRST_ENTRY_ID) return null
+      return entrySource.replace("import '/src/App.css'\n", '')
+        .replace("import '/src/index.css'", "import '/src/index.css'\nimport '/src/App.css'")
     },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        if (req.url === '/' || req.url === '/index.html') {
+        if (req.url === '/' || req.url === '/index.html' || req.url === '/app-first') {
           res.setHeader('content-type', 'text/html')
-          res.end(await server.transformIndexHtml('/index.html', html))
+          const entryHtml = req.url === '/app-first' ? html.replace(ENTRY_ID, APP_FIRST_ENTRY_ID) : html
+          res.end(await server.transformIndexHtml('/index.html', entryHtml))
           return
         }
         next()
@@ -210,6 +251,21 @@ async function center(name) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
+async function hitMenuItem(index = 0) {
+  return page.locator('.eqb-menu-item').nth(index).evaluate((item) => {
+    const { x, y, width, height } = item.getBoundingClientRect()
+    const point = { x: x + width / 2, y: y + height / 2 }
+    return item.contains(document.elementFromPoint(point.x, point.y)) ? point : null
+  })
+}
+
+async function openByPointer(name) {
+  const point = await center(name)
+  await page.mouse.click(point.x, point.y)
+  await page.locator('.eqb-menu').waitFor({ state: 'attached' })
+  await settle()
+}
+
 try {
   await page.goto(`http://127.0.0.1:${port}/`)
   await trigger('页面菜单').waitFor()
@@ -244,7 +300,11 @@ try {
       return { visible: r.top >= 0 && r.bottom <= window.innerHeight, hitsItem: Boolean(hit && item.contains(hit)) }
     })
     check('the first menu item is on screen and is what a click there would hit', Boolean(first?.visible && first?.hitsItem), JSON.stringify(first))
-    await page.keyboard.press('Escape')
+    const point = await hitMenuItem()
+    if (point) await page.mouse.click(point.x, point.y)
+    check('clicking the measured item runs its action and closes the menu',
+      await page.evaluate(() => window.__picked.includes('页面0')) && (await panelCount()) === 0)
+    if (await panelCount()) await page.keyboard.press('Escape')
     await settle()
   }
   {
@@ -369,6 +429,22 @@ try {
   await page.setViewportSize({ width: 1000, height: 720 })
   await settle()
 
+  await page.evaluate(() => {
+    const el = document.querySelector('#page-menu button')
+    window.scrollTo({ top: el.getBoundingClientRect().bottom + scrollY - 6, behavior: 'instant' })
+  })
+  await settle()
+  const partial = await geometry('页面菜单')
+  check('a partially visible trigger keeps its menu open',
+    partial.trigger.top < 0 && partial.trigger.bottom > 0 && await expanded('页面菜单'))
+  await page.keyboard.press('Escape')
+  check('Escape returns focus to a partially visible trigger without scrolling',
+    await page.evaluate(() => document.activeElement === document.querySelector('#page-menu button')) &&
+    Math.abs((await geometry('页面菜单')).trigger.bottom - partial.trigger.bottom) <= 1)
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await settle()
+  await openByPointer('页面菜单')
+
   // ── 4. 触发键整个滚出视口：关上，焦点不抢回触发键 ──
   await page.evaluate(() => {
     const el = document.getElementById('page-menu')
@@ -378,6 +454,24 @@ try {
   check('scrolling the trigger fully out of the viewport closes the menu', !(await expanded('页面菜单')) && (await panelCount()) === 0)
   check('closing on scroll-out does not pull focus back to the trigger',
     await page.evaluate(() => document.activeElement?.getAttribute('aria-label') !== '页面菜单'))
+
+  // A scroll in the opening frame can carry the trigger away before the observer's first sample.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await settle()
+  await page.evaluate(() => {
+    const trigger = document.querySelector('#page-menu button')
+    trigger.addEventListener('click', () => queueMicrotask(() => {
+      window.scrollTo({ top: trigger.getBoundingClientRect().bottom + 40, behavior: 'instant' })
+    }), { once: true })
+  })
+  const openingPoint = await center('页面菜单')
+  await page.mouse.click(openingPoint.x, openingPoint.y)
+  await settle()
+  const openingGeometry = await geometry('页面菜单')
+  check('a trigger scrolled fully out in the opening frame also closes its menu',
+    openingGeometry.trigger.bottom < 0 && !(await expanded('页面菜单')) && (await panelCount()) === 0,
+    JSON.stringify(openingGeometry))
+  await page.keyboard.press('Escape')
 
   // ── 5. 滚动容器里的菜单 ──
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
@@ -392,13 +486,19 @@ try {
   check('scrolling the trigger\'s own container a little keeps the menu open', await expanded('容器菜单'))
   check('the panel follows the trigger inside a scroll container',
     anchoredBelow(boxAfter) && Math.abs((boxBefore.trigger.top - boxAfter.trigger.top) - 12) <= 1, JSON.stringify({ boxBefore, boxAfter }))
+  await page.evaluate(() => { document.getElementById('box').scrollLeft = 10 })
+  await settle()
+  const movedLeft = await geometry('容器菜单')
+  check('a nested horizontal scroll repositions the menu while the clipped trigger is partly visible',
+    await expanded('容器菜单') && anchoredBelow(movedLeft) &&
+    Math.abs(boxAfter.trigger.left - movedLeft.trigger.left - 10) <= 1, JSON.stringify(movedLeft))
   await page.evaluate(() => { document.getElementById('box').scrollTop = 200 })
   await settle()
   const clipped = await geometry('容器菜单')
   check('the harness trigger is still inside the viewport but outside its container',
     clipped.trigger.bottom > 0 && clipped.trigger.top < 720, JSON.stringify(clipped.trigger))
   check('scrolling the trigger fully out of its scroll container closes the menu', !(await expanded('容器菜单')) && (await panelCount()) === 0)
-  await page.evaluate(() => { document.getElementById('box').scrollTop = 0 })
+  await page.evaluate(() => { document.getElementById('box').scrollTo(0, 0) })
 
   // ── 6. 面板自己里面滚动：不关 ──
   await page.evaluate(() => {
@@ -414,6 +514,9 @@ try {
     return panel.scrollHeight > panel.clientHeight
   })
   check('the long menu panel overflows (so in-panel scrolling is real)', scrollable)
+  const longLayout = await panelLayout('.eqb-menu')
+  check('a long menu fits inside the existing 8px viewport gutters', inViewport(longLayout) &&
+    longLayout.top >= 7 && longLayout.bottom <= 713, JSON.stringify(longLayout))
   const panelBox = await page.locator('.eqb-menu').boundingBox()
   await page.mouse.move(panelBox.x + panelBox.width / 2, panelBox.y + panelBox.height / 2)
   for (let step = 0; step < 6; step += 1) {
@@ -424,6 +527,12 @@ try {
   const panelScrollTop = await page.evaluate(() => document.querySelector('.eqb-menu')?.scrollTop ?? 0)
   check('wheeling inside the panel scrolls the panel and keeps the menu open',
     panelScrollTop > 0 && (await expanded('长菜单')) && (await panelCount()) === 1, `panel scrollTop ${panelScrollTop}`)
+  await page.keyboard.press('End')
+  check('End reveals the last item inside the scrolling panel', await page.evaluate(() => {
+    const panel = document.querySelector('.eqb-menu')
+    const last = panel.querySelector('.eqb-menu-item:last-child')
+    return document.activeElement === last && last.getBoundingClientRect().bottom <= panel.getBoundingClientRect().bottom
+  }))
   await page.keyboard.press('Escape')
   await settle()
 
@@ -446,11 +555,119 @@ try {
 
   await trigger('页面菜单').click()
   await page.locator('.eqb-menu').waitFor()
-  await trigger('容器菜单').click()
+  await page.evaluate(() => {
+    window.__focusHistory = []
+    document.addEventListener('focusin', (event) => window.__focusHistory.push(event.target.getAttribute('aria-label')))
+    document.querySelector('#box-menu button').focus({ preventScroll: true })
+  })
+  await page.keyboard.press('Enter')
   await settle()
-  check('opening a second menu closes the first (one open menu at a time)',
-    (await panelCount()) === 1 && !(await expanded('页面菜单')) && (await expanded('容器菜单')))
+  check('opening a second menu closes the first without refocusing its trigger',
+    (await panelCount()) === 1 && !(await expanded('页面菜单')) && (await expanded('容器菜单')) &&
+    !(await page.evaluate(() => window.__focusHistory.includes('页面菜单'))))
   await page.keyboard.press('Escape')
+
+  // Scroll and close in the same task, before the observer can deliver the new intersection.
+  await openByPointer('页面菜单')
+  const beforeCallback = await page.evaluate(() => {
+    const trigger = document.querySelector('#page-menu button')
+    window.scrollTo({ top: trigger.getBoundingClientRect().bottom + 100, behavior: 'instant' })
+    const scrolledTo = scrollY
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    return { scrolledTo, afterEscape: scrollY }
+  })
+  await settle()
+  check('Escape before the observer updates never scrolls back to the trigger',
+    beforeCallback.scrolledTo > 0 && beforeCallback.scrolledTo === beforeCallback.afterEscape &&
+    await page.evaluate((y) => scrollY === y, beforeCallback.scrolledTo) && (await panelCount()) === 0)
+
+  await page.evaluate(() => document.getElementById('options').scrollIntoView({ block: 'center' }))
+  await settle()
+  const optionTrigger = page.locator('.qa-option-trigger')
+  await optionTrigger.focus()
+  const optionScroll = await page.evaluate(() => scrollY)
+  await page.keyboard.press('Space')
+  await settle()
+  const optionLayout = await panelLayout('.eqb-menu')
+  const optionBox = await optionTrigger.boundingBox()
+  const activeItem = () => page.evaluate(() => document.activeElement.querySelector('.eqb-menu-item-label')?.textContent)
+  check('Space opens the real OptionSelectField, aligning its left edge and focusing the checked item',
+    inViewport(optionLayout) && Math.abs(optionLayout.left - optionBox.x) <= 1 && await activeItem() === 'Beta')
+  await page.keyboard.press('Home')
+  await page.keyboard.press('Enter')
+  check('Home reaches a disabled item and Enter cannot select it', await activeItem() === 'Alpha' &&
+    (await panelCount()) === 1 && (await optionTrigger.textContent()) === 'Beta')
+  await page.keyboard.press('End')
+  const chooseGamma = await hitMenuItem(2)
+  if (chooseGamma) await page.mouse.click(chooseGamma.x, chooseGamma.y)
+  check('pointer selection updates the custom field and returns focus without scrolling', Boolean(chooseGamma) &&
+    (await optionTrigger.textContent()) === 'Gamma' &&
+    await optionTrigger.evaluate((el, y) => document.activeElement === el && scrollY === y, optionScroll))
+  await page.keyboard.press('Enter')
+  await settle()
+  await page.keyboard.press('b')
+  check('first-letter navigation jumps from the checked item', await activeItem() === 'Beta')
+  await page.keyboard.press('Tab')
+  check('Tab closes and returns focus without scrolling', (await panelCount()) === 0 &&
+    await optionTrigger.evaluate((el, y) => document.activeElement === el && scrollY === y, optionScroll))
+  await trigger('全禁用').focus()
+  await page.keyboard.press('Enter')
+  await settle()
+  check('an all-disabled menu still focuses its first item', await activeItem() === 'Disabled')
+  await page.keyboard.press('Escape')
+
+  await openByPointer('可卸载菜单')
+  const dialogPoint = await hitMenuItem()
+  if (dialogPoint) await page.mouse.click(dialogPoint.x, dialogPoint.y)
+  check('restoreFocus=false leaves focus in the real modal', Boolean(dialogPoint) &&
+    await page.locator('dialog').evaluate((el) => el.matches(':modal') && el.contains(document.activeElement)))
+  await page.locator('dialog').evaluate((el) => el.close())
+
+  for (const mode of ['hidden', 'detached', 'unmounted']) {
+    await openByPointer('可卸载菜单')
+    const y = await page.evaluate(() => {
+      window.__focusHistory.length = 0
+      return scrollY
+    })
+    await page.evaluate((mode) => window.__setTriggerMode(mode), mode)
+    await page.locator('.eqb-menu').waitFor({ state: 'detached' })
+    await settle()
+    check(`${mode}: no orphan portal, trigger focus or scroll`, await page.evaluate((y) =>
+      !window.__focusHistory.includes('可卸载菜单') && scrollY === y, y))
+    await page.evaluate(() => window.__setTriggerMode('shown'))
+    await trigger('可卸载菜单').waitFor()
+  }
+
+  await page.setViewportSize({ width: 390, height: 720 })
+  for (const [name, edge] of [['左下菜单', 'left'], ['右下菜单', 'right']]) {
+    await openByPointer(name)
+    const g = await geometry(name)
+    check(`390px: ${name} flips above, stays 4px from the trigger and clamps its ${edge} edge`,
+      g.side === 'above' && Math.abs(g.panel.bottom - g.trigger.top + 4) <= 1 &&
+      (edge === 'left' ? Math.abs(g.panel.left - 8) <= 1 : Math.abs(g.panel.right - 382) <= 1) &&
+      Boolean(await hitMenuItem()), JSON.stringify(g))
+    await page.keyboard.press('Escape')
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await settle()
+  await openByPointer('页面菜单')
+  await page.setViewportSize({ width: 280, height: 720 })
+  await page.locator('.eqb-menu').waitFor({ state: 'detached' })
+  check('resizing the trigger fully outside the viewport closes without scrolling', await page.evaluate(() =>
+    scrollY === 0 && document.activeElement !== document.querySelector('#page-menu button')))
+
+  await page.setViewportSize({ width: 1000, height: 720 })
+  await page.goto(`http://127.0.0.1:${port}/app-first`)
+  await trigger('页面菜单').waitFor()
+  await openByPointer('页面菜单')
+  const reverseOrder = await page.evaluate(() => {
+    const sheets = [...document.querySelectorAll('style[data-vite-dev-id]')].map((el) => el.getAttribute('data-vite-dev-id'))
+    return sheets.findIndex((id) => id.endsWith('/src/App.css')) < sheets.findIndex((id) => id.endsWith('/shared-ui/menu.css'))
+  })
+  const reverseLayout = await panelLayout('.eqb-menu')
+  check('the reverse CSS order also keeps a fixed and hittable menu next to its trigger',
+    reverseOrder && reverseLayout.position === 'fixed' && inViewport(reverseLayout) &&
+    anchoredBelow(await geometry('页面菜单')) && Boolean(await hitMenuItem()))
 
   check('no page errors', pageErrors.length === 0, pageErrors.join('\n'))
 } catch (error) {

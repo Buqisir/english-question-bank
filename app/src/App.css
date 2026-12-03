@@ -24,14 +24,14 @@
    menus in the topbar) beneath later page content.
    Since 2026-11-20 (Owner) it no longer slides: it appears in place on each
    item and only its opacity animates (DESIGN.md §5 Motion).
-   The base rule is :where() (zero specificity) so a list's own class always
-   wins, whatever order the bundled stylesheets load in. As a plain
-   .fluid-hover-list it tied with .eqb-menu { position: fixed } (menu.css), and
-   on the draft page the PaperBrowsePage chunk loaded later, so every shared
-   Menu panel became position: relative at the end of <body>, far below the
-   viewport (2026-12-03, Owner: menus would not open). */
+   BUB-319: Give only the fallback position zero specificity. The draft-page
+   bundles can load this sheet after menu.css; .eqb-menu must still be fixed
+   while the highlight defaults below keep their existing cascade. */
 :where(.fluid-hover-list) {
   position: relative;
+}
+
+.fluid-hover-list {
   --fh-x: 0px;
   --fh-y: 0px;
   --fh-w: 0px;

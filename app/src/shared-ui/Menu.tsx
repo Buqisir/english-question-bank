@@ -8,13 +8,12 @@
  * 行为照搬站上做得最全的一份 ConciergeGroupRowMenu（2026-09-04 123e0f0bf）：
  * - 一次只开一个菜单，开新的会关掉旧的；
  * - 打开后焦点落到第一个可用项；↑ ↓ Home End 在项之间走（禁用项也停，见文末 Owner 2026-11-14）；
- * - Esc、Tab、选中一项：关上，焦点回到触发键；
+ * - Esc、Tab、选中一项：关上，焦点回到可见的触发键，页面不滚动；
  * - 点外面：关上，焦点不抢；
  * - 面板挂在 body 上，贴着触发键放，下面放不下就翻到上面，左右不出屏。
  * - 页面或外层容器滚动、窗口改大小：面板跟着触发键走（每帧最多重放一次），滚动本身从不关菜单；
  *   触发键整个滚出它的滚动容器或视口、或者不在页面上了，才关上（焦点不抢）。
- *   原来见到外面任何一次滚动就关：Mac 触控板手指离开后还会连着发小幅惯性滚动，菜单一开就被关掉，
- *   Owner 在 Chrome 上打不开草稿卷题组「⋯」（2026-12-03）。成熟的弹出层库也是跟着走、不是一滚就关。
+ *   BUB-319：Mac 触控板的惯性滚动不再把刚打开的菜单关掉。
  *
  * 换首页和个人空间的行菜单时（构件厂第 4 步第四页）补了四样，都是那两处原来就有的：
  * - onSelect 拿到点击事件和触发键：链接项要 preventDefault 走站内跳转（首页「详情」），
@@ -49,6 +48,7 @@
  */
 
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -138,6 +138,10 @@ const isSeparator = (entry: MenuEntry): entry is MenuSeparator => 'separator' in
 const GUTTER = 8
 const OFFSET = 4
 
+function hasVisibleArea(entry: IntersectionObserverEntry) {
+  return entry.isIntersecting && entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0
+}
+
 export function Menu({
   items,
   label,
@@ -156,17 +160,27 @@ export function Menu({
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLElement>(null)
+  const triggerVisibility = useRef<{ observer: IntersectionObserver; intersects: boolean } | null>(null)
   const menuId = useId()
+  const setTrigger = useCallback((trigger: HTMLButtonElement | null) => {
+    triggerRef.current = trigger
+    if (!trigger) setOpen(false)
+  }, [])
 
   const close = (restoreFocus: boolean) => {
     setOpen(false)
-    if (restoreFocus) triggerRef.current?.focus()
+    const trigger = triggerRef.current
+    if (!restoreFocus || !trigger?.isConnected || !trigger.checkVisibility({ visibilityProperty: true })) return
+    const visibility = triggerVisibility.current
+    const pending = visibility?.observer.takeRecords().at(-1)
+    if (pending ? !hasVisibleArea(pending) : visibility?.intersects === false) return
+    trigger.focus({ preventScroll: true })
   }
 
   useEffect(() => {
     if (!open) return
-    const closeAndRestore = () => close(true)
-    claimMenu(closeAndRestore)
+    const dismiss = () => setOpen(false)
+    claimMenu(dismiss)
 
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node
@@ -176,7 +190,7 @@ export function Menu({
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        closeAndRestore()
+        close(true)
       }
     }
 
@@ -190,7 +204,7 @@ export function Menu({
 
     return () => {
       cancelAnimationFrame(focusFrame)
-      releaseMenu(closeAndRestore)
+      releaseMenu(dismiss)
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
@@ -213,23 +227,13 @@ export function Menu({
       menu.style.left = `${Math.max(GUTTER, Math.min(left, window.innerWidth - width - GUTTER))}px`
     }
     place()
-    const observer = new ResizeObserver(place)
-    observer.observe(menu)
     // 滚动、改窗口大小：下一帧重放面板，跟着触发键走；滚动本身从不关菜单。
-    // 只有触发键不在页面上了，或者从「看得见」变成整个看不见（滚出视口、滚出会裁它的容器），才关。
+    // 触发键不在页面上了，或整个滚出视口、滚出会裁它的容器，才关。
     // 看不看得见交给浏览器的 IntersectionObserver 算：它按真正的包含块链算裁切，绝对定位跳出 overflow 的情况也算得对。
-    // 只认「看得见 → 看不见」这一下：打开那一刻就看不见的（极少见）不关，免得菜单打不开。
     let frame = 0
-    let seenVisible = false
-    const visibility = new IntersectionObserver((entries) => {
-      const entry = entries[entries.length - 1]
-      if (entry.isIntersecting) seenVisible = true
-      else if (seenVisible) setOpen(false)
-    })
-    visibility.observe(trigger)
     const sync = () => {
       frame = 0
-      if (!trigger.isConnected) {
+      if (!trigger.isConnected || !trigger.checkVisibility({ visibilityProperty: true })) {
         setOpen(false)
         return
       }
@@ -238,6 +242,21 @@ export function Menu({
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(sync)
     }
+    // A positive threshold also distinguishes a zero-area edge touch.
+    const visibility = {
+      observer: new IntersectionObserver((entries) => {
+        visibility.intersects = hasVisibleArea(entries[entries.length - 1])
+        if (!visibility.intersects) setOpen(false)
+      }, { threshold: [0, Number.EPSILON] }),
+      intersects: true,
+    }
+    triggerVisibility.current = visibility
+    visibility.observer.observe(trigger)
+    const resize = new ResizeObserver(schedule)
+    resize.observe(menu)
+    // A visibility attribute/style on the trigger can change without moving its box.
+    const attributes = new MutationObserver(schedule)
+    attributes.observe(trigger, { attributes: true, attributeFilter: ['class', 'hidden', 'style'] })
     const onScroll = (event: Event) => {
       // 面板自己里面的滚动不动它。
       if (event.target instanceof Node && menu.contains(event.target)) return
@@ -247,8 +266,10 @@ export function Menu({
     window.addEventListener('resize', schedule)
     return () => {
       if (frame) cancelAnimationFrame(frame)
-      visibility.disconnect()
-      observer.disconnect()
+      triggerVisibility.current = null
+      visibility.observer.disconnect()
+      resize.disconnect()
+      attributes.disconnect()
       window.removeEventListener('scroll', onScroll, { capture: true })
       window.removeEventListener('resize', schedule)
     }
@@ -292,7 +313,7 @@ export function Menu({
   if (items.length === 0) return null
 
   const triggerProps = {
-    ref: triggerRef,
+    ref: setTrigger,
     className: triggerClassName,
     disabled: triggerDisabled,
     tone: triggerTone,
@@ -307,7 +328,7 @@ export function Menu({
     <>
       {renderTrigger ? (
         renderTrigger({
-          ref: triggerRef,
+          ref: setTrigger,
           disabled: triggerDisabled,
           'aria-haspopup': 'menu',
           'aria-expanded': open,

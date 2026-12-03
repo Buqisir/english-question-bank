@@ -671,12 +671,8 @@ async function runPhaseB(browser) {
     await drawer.getByRole('button', { name: '返回目录' }).click()
     await page.unroute('**/api/similar-passages')
     await page.setViewportSize({ width: 1440, height: 920 })
-    // 「导出」在顶栏，前面的步骤把页面滚到了下面，就在这个位置点（老师也是滚到下面再点导出）。
-    // 这里原来先滚回顶部再点：CI main e61a157d1（2026-11-16）菜单项先 not stable 再 detached，菜单出现 4ms 后来了一次
-    // document scroll。根因（2026-12-03 查实）：样式表顺序让 .fluid-hover-list { position: relative } 盖过了
-    // .eqb-menu { position: fixed }，面板落在 body 末尾、视口外，Playwright 滚过去点项，那次滚动又把当时见滚就关的菜单关了。
-    // 两处都修了（App.css :where、Menu 跟着触发键走），所以不再滚回顶部，改成直接查面板浮在视口里。
-    // （Playwright 点「导出」前可能把页面滚一点让键整个露出来，这次滚动正好也验了菜单不因滚动而关。）
+    // BUB-319: Allow the trigger click to bring the topbar into view. Measure
+    // the menu before clicking any item, which would otherwise auto-scroll.
     const scrollBeforeExport = await page.evaluate(() => window.scrollY)
     await page.getByRole('button', { name: '导出', exact: true }).click()
     const exportPanel = await page.locator('.eqb-menu').evaluate((el) => {
