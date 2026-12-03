@@ -479,7 +479,12 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
     const cacheContext = await browser.newContext(contextOptions)
     try {
       const cachePage = await cacheContext.newPage()
-      const { events: cacheEvents } = await observeNetwork(cacheContext, cachePage, PROFILES.fast)
+      let holdRevalidation = false
+      const heldRevalidations = []
+      const { events: cacheEvents } = await observeNetwork(cacheContext, cachePage, PROFILES.fast, (event, receive) => {
+        if (holdRevalidation && event.statusCode === 304) heldRevalidations.push(() => receive(event))
+        else receive(event)
+      })
       await cachePage.goto(`${front.base}/__bench-accounting?mode=partition`)
       await cachePage.evaluate(() => Promise.all([window.fetchBusiness('fresh'), window.fetchBusiness('revalidate')]))
       const cacheCursor = listCursor(front, cacheEvents)
@@ -499,6 +504,38 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
         throw new Error(`Revalidation or stale cache receipt miscount: ${JSON.stringify(cached)}`)
       }
       log('native cache receipt fixture', JSON.stringify(cached))
+      const delayedCursor = listCursor(front, cacheEvents)
+      holdRevalidation = true
+      const [delayedClick, delayedVisible] = await cachePage.evaluate(async () => {
+        const click = performance.timeOrigin + performance.now()
+        await Promise.all([
+          window.fetchBusiness('revalidate', { cache: 'no-cache' }),
+          window.fetchBusiness('second-business', { cache: 'no-store' }),
+          window.fetchBusiness('fresh', { cache: 'force-cache' }),
+        ])
+        return [click, performance.timeOrigin + performance.now()]
+      })
+      await expectHeldRequests(heldRevalidations, 1)
+      const pending = cacheEvents.slice(delayedCursor.eventStart).find(row => row.url.includes('probe=revalidate'))
+      let before
+      try {
+        splitListBusinessAccess(front.access, cacheEvents, delayedCursor, front.base, delayedClick, delayedVisible)
+      } catch (error) {
+        before = error
+      }
+      if (!pending?.expectedWire || pending.wireObserved || !/wire response pending/.test(before?.message ?? '')) {
+        throw new Error(`Delayed browser 304 was prematurely settled: ${before?.message}`)
+      }
+      holdRevalidation = false
+      heldRevalidations.splice(0).forEach(release => release())
+      const after = await settleListAccess(front, cacheEvents, delayedCursor, delayedClick, delayedVisible)
+      if (after.clickRequests !== 2 || after.clickAccess.filter(row => row.wireStatus === 304).length !== 1
+          || after.clickAccess.some(row => row.url.includes('probe=fresh'))) {
+        throw new Error(`Delayed browser 304 or fresh cache miscount: ${JSON.stringify(after)}`)
+      }
+      log('native wire 304 with test-delayed ExtraInfo', JSON.stringify({
+        browserReportedCache: pending.cache ?? null, before: before.message, after,
+      }))
     } finally {
       await cacheContext.close()
     }
@@ -512,20 +549,31 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
         if (groups.length < 2) return
         observer.disconnect()
         const [first, second] = groups
-        if (mutation === 'delayed') {
+        if (mutation === 'delayed' || mutation === 'zero-height') {
           const surface = second.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')
           if (!surface) return
           const marker = document.createComment('delayed paper surface')
-          surface.replaceWith(marker)
+          const original = surface.getAttribute('style')
+          if (mutation === 'zero-height') {
+            for (const [name, value] of [
+              ['height', '0'], ['min-height', '0'], ['max-height', '0'],
+              ['padding-block', '0'], ['border-block-width', '0'], ['overflow', 'hidden'],
+            ]) surface.style.setProperty(name, value, 'important')
+          } else surface.replaceWith(marker)
           requestAnimationFrame(() => requestAnimationFrame(async () => {
             const trace = window.fixtureDelay = {
               firstReady: performance.now(),
               earlyVisible: window.__bench.visible,
-              firstHasLayout: first.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')?.getClientRects().length > 0,
+              firstHasLayout: Boolean(first.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')?.getClientRects().length),
+              secondConnected: surface.isConnected,
+              secondRects: [...surface.getClientRects()].map(({ width, height }) => ({ width, height })),
             }
             await (await fetch('/api/paper-browse/open?probe=delayed-group')).text()
             trace.secondReady = performance.now()
-            marker.replaceWith(surface)
+            if (mutation === 'zero-height') {
+              if (original === null) surface.removeAttribute('style')
+              else surface.setAttribute('style', original)
+            } else marker.replaceWith(surface)
           }))
         } else if (mutation === 'missing') {
           const placeholder = document.createElement('div')
@@ -546,14 +594,21 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
       })
       observer.observe(document, { subtree: true, childList: true })
     })
-    const delayedUrl = front.base + paperUrl(target, '&bench-group-mutation=delayed')
-    const delayed = await measure(page, front, events, 'cold', () => page.goto(delayedUrl, { waitUntil: 'commit' }))
-    const trace = await page.evaluate(() => ({ ...window.fixtureDelay, visible: window.__bench.visible }))
-    if (!trace.firstHasLayout || trace.earlyVisible != null || trace.visible < trace.secondReady
-        || !delayed.businessAccess.some(row => row.url.includes('probe=delayed-group'))) {
-      throw new Error(`Paper opened before the delayed group: ${JSON.stringify(trace)}`)
+    for (const mutation of ['delayed', 'zero-height']) {
+      const delayedUrl = front.base + paperUrl(target, `&bench-group-mutation=${mutation}`)
+      const delayed = await measure(page, front, events, 'cold', () => page.goto(delayedUrl, { waitUntil: 'commit' }))
+      const trace = await page.evaluate(() => ({ ...window.fixtureDelay, visible: window.__bench.visible }))
+      if (!trace.firstHasLayout || trace.earlyVisible != null || trace.visible < trace.secondReady
+          || !delayed.businessAccess.some(row => row.url.includes('probe=delayed-group'))) {
+        throw new Error(`Paper opened before its ${mutation} group: ${JSON.stringify(trace)}`)
+      }
+      if (mutation === 'zero-height' && (!trace.secondConnected
+          || !trace.secondRects.some(rect => rect.width > 0 && rect.height === 0)
+          || trace.secondRects.some(rect => rect.width > 0 && rect.height > 0))) {
+        throw new Error(`Expected a mounted zero-height Paper surface: ${JSON.stringify(trace)}`)
+      }
+      log(`timing waited for ${mutation} Paper surface`, JSON.stringify(trace))
     }
-    log('timing waited for delayed Paper surface', JSON.stringify(trace))
     for (const kind of ['cold', 'census']) {
       for (const [mutation, reason] of [
         ['missing', /failed /], ['unsupported', /failed /], ['extra', /unexpected-fixture-group expected 0, got 1/],
@@ -577,19 +632,24 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
 
 // ---------- in-page probe ----------
 // Runs before any page script on every navigation.
-function paperGroupsInFrame(shell) {
-  return [...shell.querySelectorAll('.paper-browse-zoom [data-paper-group-status]')].map(card => ({
-    id: card.dataset.paperBrowseAnchor,
-    status: card.dataset.paperGroupStatus,
-    hasSurface: Boolean(card.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')?.getClientRects().length),
-  }))
+function paperFrame(shell) {
+  const hasArea = element => Boolean(element && [...element.getClientRects()]
+    .some(rect => rect.width > 0 && rect.height > 0))
+  return {
+    firstPageHasArea: hasArea(shell.querySelector('.paper-browse-zoom :is(.ps-page, .wp-page)')),
+    groups: [...shell.querySelectorAll('.paper-browse-zoom [data-paper-group-status]')].map(card => ({
+      id: card.dataset.paperBrowseAnchor,
+      status: card.dataset.paperGroupStatus,
+      hasSurface: hasArea(card.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')),
+    })),
+  }
 }
 
 export function addPaperProbe(context, target) {
-  return context.addInitScript({ content: `(${PROBE})(${JSON.stringify(target)}, ${assertCompletePaperGroups}, ${paperGroupsInFrame})` })
+  return context.addInitScript({ content: `(${PROBE})(${JSON.stringify(target)}, ${assertCompletePaperGroups}, ${paperFrame})` })
 }
 
-const PROBE = (expected, assertGroups, readGroups) => {
+const PROBE = (expected, assertGroups, readFrame) => {
   const b = window.__bench = { longtasks: [], gateFirst: null, gateLast: null, skeletonLast: null, visible: null, visibleGroups: null, groupCheckMs: null, groupError: null, started: 0, expected }
   try { performance.setResourceTimingBufferSize(2000) } catch {}
   try {
@@ -606,9 +666,8 @@ const PROBE = (expected, assertGroups, readGroups) => {
     const busy = document.querySelector('.paper-browse-skeleton-shell, .auth-gate-loading')
     if (busy) b.skeletonLast = now
     const shell = document.querySelector('.paper-browse-shell')
-    const content = shell?.querySelector('.paper-browse-zoom :is(.ps-page, .wp-page)')
     const target = b.expected
-    if (target && !gate && !busy && content?.getClientRects().length
+    if (target && !gate && !busy && shell
       && shell.dataset.paperId === target.paperId
       && shell.dataset.sourceAssetVersion === String(target.version)
       && (!target.digest || shell.dataset.publicationDigest === target.digest)
@@ -616,8 +675,9 @@ const PROBE = (expected, assertGroups, readGroups) => {
       && [...document.fonts].some(face => face.family === 'EQB Termes' && face.status === 'loaded')
       && [...document.fonts].some(face => face.family === 'EQB Source Han Serif' && face.status === 'loaded')) {
       const groupCheckStarted = performance.now()
-      const groups = readGroups(shell)
+      const { firstPageHasArea, groups } = readFrame(shell)
       try {
+        if (!firstPageHasArea) throw new Error('Incomplete paper groups: first page has no positive area')
         assertGroups(target.expectedGroupIds, groups, target.unsupportedGroupIds)
         b.visibleGroups = groups
         b.visible = performance.now()
@@ -694,7 +754,8 @@ export function splitListBusinessAccess(access, events, cursor, origin, clickAt,
         continue
       }
       claims.set(arrival.id, { request, inWindow, source: 'wire' })
-    } else if (!(request.cache && request.wireStatus !== 304 && !request.accessId)) {
+    } else if ((request.expectedWire && !request.wireObserved)
+        || !(request.cache && request.wireStatus !== 304 && !request.accessId)) {
       requests.push({ request, inWindow, resource })
     }
   }
@@ -818,8 +879,9 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
     data.timeOrigin + started, data.timeOrigin + visible) : {}
   const groups = data.bench.visibleGroups
   if (kind === 'census') {
-    const currentGroups = await page.locator('.paper-browse-shell').evaluate(paperGroupsInFrame)
-    assertCompletePaperGroups(data.bench.expected.expectedGroupIds, currentGroups, data.bench.expected.unsupportedGroupIds)
+    const current = await page.locator('.paper-browse-shell').evaluate(paperFrame)
+    if (!current.firstPageHasArea) throw new Error('Incomplete paper groups: first page has no positive area')
+    assertCompletePaperGroups(data.bench.expected.expectedGroupIds, current.groups, data.bench.expected.unsupportedGroupIds)
   }
   data.census = await page.locator('.paper-browse-zoom').evaluateAll(collectPaperText)
   const before = data.resources.filter(r => r.startTime >= started && r.startTime <= visible)
@@ -965,7 +1027,7 @@ async function resolveTarget(context, front, paperId) {
   return { paperId, version, digest, expectedGroupIds, unsupportedGroupIds, families: selections.map(({ mode, familyContractId }) => ({ mode, familyContractId })) }
 }
 
-async function observeNetwork(context, page, net) {
+export async function observeNetwork(context, page, net, deliverExtraInfo = (event, receive) => receive(event)) {
   const cdp = await context.newCDPSession(page)
   const events = []
   const byId = new Map()
@@ -1023,10 +1085,10 @@ async function observeNetwork(context, page, net) {
     if (response.fromServiceWorker) row.cache = 'service-worker'
     expectWire(requestId, row, hasExtraInfo)
   })
-  cdp.on('Network.responseReceivedExtraInfo', ({ requestId, statusCode, headers }) => {
+  cdp.on('Network.responseReceivedExtraInfo', event => deliverExtraInfo(event, ({ requestId, statusCode, headers }) => {
     wireState(requestId).extras.push({ statusCode, headers })
     pairWireEvents(requestId)
-  })
+  }))
   cdp.on('Network.loadingFinished', ({ requestId, timestamp, encodedDataLength }) => {
     const row = byId.get(requestId)
     if (row) Object.assign(row, { done: timestamp, encodedDataLength })

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
+import { EventEmitter } from 'node:events'
 import { runInNewContext } from 'node:vm'
 import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
-import { addPaperProbe, assertCompletePaperGroups, splitListBusinessAccess } from './bench-paper-open.mjs'
+import { addPaperProbe, assertCompletePaperGroups, observeNetwork, splitListBusinessAccess } from './bench-paper-open.mjs'
 import { expectedPaperFamilies, matchesPaperFace } from './lib/assert-paper-fonts.mjs'
 
 const origin = 'https://fixture.local'
@@ -97,6 +98,35 @@ assert.throws(() => splitListBusinessAccess(postVisibleAccess, [
 ], failureIntent, origin, 100, 110), /unresolved loadingFailed/)
 assert.throws(() => splitListBusinessAccess([], [failedRequest], failureIntent, origin, 100, 110), /0 candidate receipts/)
 
+const cdp = Object.assign(new EventEmitter(), { send: async () => {} })
+const { events: wireEvents } = await observeNetwork({ newCDPSession: async () => cdp }, {}, {})
+function observedRequest(requestId, wall, fromDiskCache, hasExtraInfo) {
+  cdp.emit('Network.requestWillBeSent', {
+    requestId, request: { url: origin + business, method: 'GET' }, wallTime: wall / 1000,
+    timestamp: wall / 1000, type: 'Fetch', initiator: { type: 'script' },
+  })
+  cdp.emit('Network.responseReceived', {
+    requestId, type: 'Fetch', response: { fromDiskCache, status: 200 }, hasExtraInfo,
+  })
+}
+function wireReceipt(requestId, id, statusCode) {
+  cdp.emit('Network.responseReceivedExtraInfo', { requestId, statusCode, headers: { 'x-eqb-bench-access-id': id } })
+}
+const cutoff = { accessStart: 0, eventStart: 0, started: 90 }
+observedRequest('pure-cache', 99, true, false)
+assert.equal(splitListBusinessAccess([], wireEvents, cutoff, origin, 100, 110).listBusinessRequests, 0)
+observedRequest('already-received', 101, false, true)
+wireReceipt('already-received', '1', 200)
+observedRequest('late-304', 105, true, true)
+const delayedReceipts = [
+  { id: '1', started: 103, method: 'GET', url: business },
+  { id: '2', started: 113, method: 'GET', url: business },
+]
+assert.throws(() => splitListBusinessAccess(delayedReceipts, wireEvents, cutoff, origin, 100, 110), /wire response pending.*late-304/)
+wireReceipt('late-304', '2', 304)
+const both = splitListBusinessAccess(delayedReceipts, wireEvents, cutoff, origin, 100, 110)
+assert.deepEqual(both.clickAccess.map(row => row.wireStatus), [200, 304])
+
 const rendered = { id: 'first', status: 'rendered', hasSurface: true }
 const second = { id: 'second', status: 'rendered', hasSurface: true }
 assert.doesNotThrow(() => assertCompletePaperGroups(['first', 'second'], [rendered, second, { id: 'historical', status: 'unsupported' }], ['historical']))
@@ -110,15 +140,17 @@ assert.throws(() => assertCompletePaperGroups(['first'], [{ ...rendered, status:
 
 const frame = []
 let now = 10
-let groupBLaidOut = false
-const card = (id, laidOut) => ({
+const positive = { width: 200, height: 300 }
+let secondRects = []
+let firstPageRects = [positive]
+const card = (id, rects) => ({
   dataset: { paperBrowseAnchor: id, paperGroupStatus: 'rendered' },
-  querySelector: () => ({ getClientRects: () => laidOut() ? [{}] : [] }),
+  querySelector: () => ({ getClientRects: () => rects }),
 })
 const shell = {
   dataset: { paperId: 'fixture', sourceAssetVersion: '1', publicationDigest: 'fixture-digest' },
-  querySelector: () => ({ getClientRects: () => [{}] }),
-  querySelectorAll: () => [card('first', () => true), card('second', () => groupBLaidOut)],
+  querySelector: () => ({ getClientRects: () => firstPageRects }),
+  querySelectorAll: () => [card('first', [positive]), card('second', secondRects)],
 }
 const sandbox = {
   window: {},
@@ -136,7 +168,16 @@ await addPaperProbe({ addInitScript: ({ content }) => runInNewContext(content, s
 frame.shift()()
 assert.equal(sandbox.window.__bench.visible, null, 'a laid-out first group cannot sign an incomplete frame')
 assert.match(sandbox.window.__bench.groupError, /failed second/)
-groupBLaidOut = true
+for (const empty of [{ width: 0, height: 0 }, { width: 200, height: 0 }, { width: 0, height: 300 }]) {
+  secondRects = [empty]
+  frame.shift()()
+  assert.equal(sandbox.window.__bench.visible, null, 'a rect without positive area does not sign a complete frame')
+}
+secondRects = [{ width: 200, height: 0 }, positive]
+firstPageRects = [{ width: 0, height: 300 }]
+frame.shift()()
+assert.equal(sandbox.window.__bench.visible, null, 'first page needs positive area even when all groups have it')
+firstPageRects = [positive]
 now = 28
 frame.shift()()
 assert.equal(sandbox.window.__bench.visible, 28)

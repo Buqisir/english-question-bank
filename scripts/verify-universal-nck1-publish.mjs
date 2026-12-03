@@ -1460,6 +1460,56 @@ function sevenChoicesSelection(consumption) {
   return selection
 }
 
+async function assertListeningPreLineSpacing(page, transcript, paperFace) {
+  const styles = await page.addStyleTag({ content:
+    '@font-face{font-family:QA-Recording-System;src:local(Arial),local("Liberation Sans"),local("DejaVu Sans");unicode-range:U+0020}'
+    + `@font-face{font-family:QA-Recording-Paper;src:url("${paperFace}");unicode-range:U+0020}`,
+  })
+  await page.locator(transcript).evaluate(element => {
+    const sample = document.createElement('span')
+    sample.id = 'qa-recording-gap'
+    sample.style.display = 'block'
+    element.append(sample)
+  })
+  const sample = page.locator('#qa-recording-gap')
+  try {
+    for (const [gap, face, wrong] of [
+      ['\t', 'QA-Recording-System', true],
+      ['\t', 'QA-Recording-Paper', false],
+      ['\n', 'QA-Recording-System', false],
+    ]) {
+      const layout = await sample.evaluate(async (element, { gap, face }) => {
+        const base = getComputedStyle(element.parentElement).fontFamily
+        element.style.fontFamily = face + ', ' + base
+        element.textContent = 'A' + gap + 'B'
+        const rect = (start, end) => {
+          const range = document.createRange()
+          range.setStart(element.firstChild, start)
+          range.setEnd(element.firstChild, end)
+          return range.getBoundingClientRect()
+        }
+        rect(0, 3)
+        await document.fonts.ready
+        return {
+          whiteSpace: getComputedStyle(element).whiteSpace,
+          gapWidth: rect(1, 2).width,
+          separateLines: rect(0, 1).top !== rect(2, 3).top,
+        }
+      }, { gap, face })
+      assert.equal(layout.whiteSpace, 'pre-line')
+      assert.equal(layout.separateLines, gap === '\n')
+      assert.equal(layout.gapWidth > 0, gap === '\t')
+      if (wrong) await assert.rejects(assertPaperFonts(page, '#qa-recording-gap', { paperLaneOnly: true }),
+        /Unexpected paper font in painted space U\+0020/)
+      else await assertPaperFonts(page, '#qa-recording-gap', { paperLaneOnly: true })
+    }
+    console.log('PASS: real pre-line transcript rejects wrong TAB provider, accepts Paper backup, and preserves LF without a space')
+  } finally {
+    await sample.evaluate(element => element.remove())
+    await styles.evaluate(element => element.remove())
+  }
+}
+
 async function assertPlainListeningFonts(page, url, projection) {
   const faces = JSON.parse(readFileSync(path.join(root, 'app/src/shared-ui/papersurface/paperWebFonts.json')))
   const analysis = projection.analysisSidecars['listening-analysis-v1.json']
@@ -1550,6 +1600,7 @@ async function assertPlainListeningFonts(page, url, projection) {
       await page.unroute(ownPath)
     }
   }
+  await assertListeningPreLineSpacing(page, transcript, faces[0].shards[0].path)
   console.log('PASS: actual right-rail plain listening transcript and quote use verified Paper faces, block corrupt bytes and recover')
 }
 

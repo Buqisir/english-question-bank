@@ -25,7 +25,8 @@ export function collectPaperText(roots, { probe = false, paperLaneOnly = true } 
     for (const node of nodes) {
       for (const match of node.data.matchAll(/[\p{Zs}\t\r\n\f]/gu)) {
         const char = match[0]
-        if (preservesBreaks && !/\p{Zs}/u.test(char)) continue
+        const collapsesTab = style.whiteSpace === 'pre-line' && char === '\t'
+        if (preservesBreaks && !collapsesTab && !/\p{Zs}/u.test(char)) continue
         range.setStart(node, match.index)
         range.setEnd(node, match.index + char.length)
         if ([...range.getClientRects()].some(rect => vertical ? rect.height > 0 : rect.width > 0)) {
