@@ -1,6 +1,7 @@
 // Benchmark-only browser instrumentation. Serve the same static script in
 // every measured document; its native call sites are part of the evidence.
 function installPaperOpenOrder() {
+  'use strict'
   if (window !== window.top) return
   if (location.pathname !== '/__bench-accounting' && new URLSearchParams(location.search).get('view') !== 'browse') return
   const nativeFetch = window.fetch
@@ -28,8 +29,12 @@ function installPaperOpenOrder() {
 
   const fetchers = { before: fetchBefore, prefetch: fetchPrefetch, click: fetchClick, after: fetchAfter }
   const senders = { before: sendBefore, prefetch: sendPrefetch, click: sendClick, after: sendAfter }
-  window.fetch = function fetch() { return apply(fetchers[phase], this, arguments) }
-  XMLHttpRequest.prototype.send = function send() { return apply(senders[phase], this, arguments) }
+  const wrapped = {
+    fetch() { return apply(fetchers[phase], this, arguments) },
+    send() { return apply(senders[phase], this, arguments) },
+  }
+  window.fetch = wrapped.fetch
+  XMLHttpRequest.prototype.send = wrapped.send
 
   function record(event) {
     if (!selector || visible !== null) return
@@ -78,21 +83,19 @@ export const paperOrderSource = `(${installPaperOpenOrder})();\n//# sourceURL=${
 const callSites = new Map()
 for (const [line, text] of paperOrderSource.split('\n').entries()) {
   const match = text.match(/^\s*function (fetch|send)(Before|Prefetch|Click|After)\(\) \{ return apply\(/)
-  if (match) callSites.set(line, { name: match[1] + match[2], phase: match[2].toLowerCase() })
+  if (match) callSites.set(line, { name: match[1] + match[2], phase: match[2].toLowerCase(), type: match[1] === 'fetch' ? 'Fetch' : 'XHR' })
 }
 
 export function identifyPaperOrder(request, scripts, documents) {
   if (request.hop !== 0 || !request.frameId || !request.loaderId) return undefined
-  for (const frame of request.initiator?.stack ?? []) {
-    const site = callSites.get(frame.lineNumber)
-    const script = scripts.get(String(frame.scriptId))
-    if (!site || !script || frame.functionName !== site.name) continue
-    const document = documents.get(script.executionContextId)
-    if (document?.frameId === request.frameId && document.loaderId === request.loaderId) {
-      return { token: document.token, phase: site.phase }
-    }
-  }
-  return undefined
+  const frame = request.initiator?.stack?.[0]
+  if (!frame) return undefined
+  const site = callSites.get(frame.lineNumber)
+  const script = scripts.get(String(frame.scriptId))
+  if (!site || !script || site.type !== request.type || frame.functionName !== site.name) return undefined
+  const document = documents.get(script.executionContextId)
+  if (document?.frameId !== request.frameId || document.loaderId !== request.loaderId) return undefined
+  return { token: document.token, phase: site.phase }
 }
 
 export async function installPaperOrderObserver(cdp) {
@@ -130,11 +133,14 @@ export async function installPaperOrderObserver(cdp) {
       const token = await page.evaluate(({ selector, mode }) => window.__eqbPaperOpenOrder.arm(selector, mode), { selector, mode })
       const { frameTree: { frame: after } } = await cdp.send('Page.getFrameTree')
       const document = [...documents.values()].find(entry => entry.token === token)
-      if (!document || document.frameId !== after.id || before.id !== after.id || before.loaderId !== after.loaderId) {
-        throw new Error('Unresolved paper opening network: cannot bind target arm to its CDP document')
+      if (before.id !== after.id || before.loaderId !== after.loaderId) {
+        throw new Error('Target document changed while preparing paper ordering')
+      }
+      if (!document || document.frameId !== after.id) {
+        return { token, bindingIssue: 'cannot bind target arm to its CDP document' }
       }
       document.loaderId = after.loaderId
-      return token
+      return { token }
     },
     async collect(page, events, token) {
       const snapshot = await page.evaluate(() => window.__eqbPaperOpenOrder?.snapshot())

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
+import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
-import { addPaperProbe, assertCompletePaperGroups, createPaperScenarioLedger, observeNetwork, splitListBusinessAccess as splitBusiness } from './bench-paper-open.mjs'
-import { identifyPaperOrder, paperOrderSource } from './lib/paper-open-order.mjs'
+import { addPaperProbe, assertCompletePaperGroups, createPaperScenarioLedger, evaluateTargets, observeNetwork, openFromList, splitListBusinessAccess as splitBusiness } from './bench-paper-open.mjs'
+import { identifyPaperOrder, installPaperOrderObserver, paperOrderSource } from './lib/paper-open-order.mjs'
 import { expectedPaperFamilies, matchesPaperFace } from './lib/assert-paper-fonts.mjs'
+
+import { planPaperCensus, ticket32PaperCensus } from './lib/paper-open-census.mjs'
 
 // These fixtures have controlled page phases. Clock values are only receipt
 // association diagnostics; production phase evidence always comes from CDP.
@@ -180,7 +183,7 @@ for (const { source, records, expectedPrefetch, expectedClick } of originalOrder
 
 const scriptLine = paperOrderSource.split('\n').findIndex(line => line.includes('function fetchClick'))
 const phaseRequest = {
-  hop: 0, frameId: 'frame', loaderId: 'loader',
+  type: 'Fetch', hop: 0, frameId: 'frame', loaderId: 'loader',
   initiator: { stack: [{ scriptId: 'script', lineNumber: scriptLine, functionName: 'fetchClick' }] },
 }
 const scripts = new Map([['script', { executionContextId: 7 }]])
@@ -189,6 +192,62 @@ assert.deepEqual(identifyPaperOrder(phaseRequest, scripts, documents), { token, 
 assert.equal(identifyPaperOrder({ ...phaseRequest, hop: 1 }, scripts, documents), undefined)
 assert.equal(identifyPaperOrder({ ...phaseRequest, loaderId: 'other' }, scripts, documents), undefined)
 assert.equal(identifyPaperOrder(phaseRequest, new Map(), documents), undefined)
+
+const ancestorOnly = { ...phaseRequest, initiator: { stack: [{ functionName: 'getter' }, ...phaseRequest.initiator.stack] } }
+assert.equal(identifyPaperOrder(ancestorOnly, scripts, documents), undefined)
+assert.equal(identifyPaperOrder({ ...ancestorOnly, type: 'Ping' }, scripts, documents), undefined)
+assert.equal(identifyPaperOrder({ ...phaseRequest, type: 'XHR' }, scripts, documents), undefined)
+const sendLine = paperOrderSource.split('\n').findIndex(line => line.includes('function sendClick'))
+const xhrHop = { ...phaseRequest, type: 'XHR', initiator: {
+  stack: [{ scriptId: 'script', lineNumber: sendLine, functionName: 'sendClick' }],
+} }
+assert.deepEqual(identifyPaperOrder(xhrHop, scripts, documents), { token, phase: 'click' })
+assert.equal(identifyPaperOrder({ ...xhrHop, type: 'Fetch' }, scripts, documents), undefined)
+
+const officialIds = ticket32PaperCensus(fileURLToPath(new URL('../', import.meta.url)))
+assert.equal(officialIds.length, 28)
+assert(!officialIds.includes('paper-2025-i'))
+const seeded = officialIds.slice(1).map(paperId => ({ paperId }))
+seeded[0].skipped = 'fixture latest ref mismatch'
+seeded.push({ paperId: 'arbitrary-store-paper' })
+const official = planPaperCensus(seeded, officialIds)
+assert.equal(official.paperIds.length, 28)
+assert.deepEqual([...official.unavailable], [
+  [officialIds[0], { status: 'missing', error: 'approved census member absent from seed report' }],
+  [officialIds[1], { status: 'skipped', error: 'fixture latest ref mismatch' }],
+])
+const generic = planPaperCensus(seeded)
+assert(generic.paperIds.includes('arbitrary-store-paper'))
+assert(!generic.paperIds.includes(officialIds[1]))
+assert.equal(generic.unavailable.size, 0)
+
+const receipts = [1, 2, 3].map(id => ({ id: String(id), url: business, method: 'GET', started: id + 100 }))
+const knownHop = id => ({
+  id: 'hop-' + id, accessId: String(id), url: origin + business, method: 'GET',
+  order: { token, phase: 'click' },
+})
+const unknownHop = { ...knownHop(3), order: undefined }
+function incomplete(events) {
+  let accounting
+  assert.throws(() => splitBusiness(receipts, events, { accessStart: 0, eventStart: 0, token }, origin), error => {
+    accounting = error.accounting
+    return accounting?.listBusinessRequests === null
+  })
+  return accounting
+}
+function businessMisses(accounting) {
+  return evaluateTargets([{ ...accounting, kind: 'list-click', profile: 'fast', protocol: 'h2' }])
+}
+const lowerTwo = incomplete([knownHop(1), knownHop(2), unknownHop])
+assert.equal(lowerTwo.confirmedBusinessRequestsLowerBound, 2)
+assert.deepEqual(businessMisses(lowerTwo).map(miss => [miss.metric, miss.value, miss.limit]), [
+  ['business requests including prefetch (confirmed lower bound)', 2, 1],
+])
+assert.equal(businessMisses(incomplete([unknownHop])).length, 0)
+assert.equal(businessMisses(incomplete([knownHop(1), unknownHop])).length, 0)
+const disputed = incomplete([knownHop(1), knownHop(2), unknownHop, { ...knownHop(2), id: 'different-hop' }])
+assert.equal(disputed.confirmedBusinessRequestsLowerBound, 1)
+assert.equal(businessMisses(disputed).length, 0)
 
 const listeners = new Map()
 const nativeCalls = []
@@ -249,6 +308,70 @@ assert.equal(nativeCalls[2].value, 'unread body')
 assert.deepEqual(JSON.parse(JSON.stringify(recorder.snapshot())), {
   token, mode: 'hover', intent: 1, click: 2, visible: 3, issue: null,
 })
+
+for (const receiver of [null, undefined]) {
+  assert.equal(recordedWindow.fetch.call(receiver, input, options), returned)
+  assert.equal(nativeCalls.at(-1).receiver, receiver)
+  assert.equal(FakeXhr.prototype.send.call(receiver, 'untouched'), returned)
+  assert.equal(nativeCalls.at(-1).receiver, receiver)
+}
+const callsBeforeNew = nativeCalls.length
+assert.throws(() => new recordedWindow.fetch(input, options), { name: 'TypeError' })
+assert.throws(() => new FakeXhr.prototype.send('untouched'), { name: 'TypeError' })
+assert.equal(nativeCalls.length, callsBeforeNew)
+assert.equal(conversions, 5)
+assert.equal(methodReads, 5)
+
+function bindinglessCDP(changeDocument = false) {
+  let reads = 0
+  return Object.assign(new EventEmitter(), {
+    send: async method => method === 'Page.getFrameTree'
+      ? { frameTree: { frame: { id: 'frame', loaderId: changeDocument && ++reads > 1 ? 'new-loader' : 'loader' } } }
+      : {},
+  })
+}
+const bindingless = await installPaperOrderObserver(bindinglessCDP())
+const vanished = await installPaperOrderObserver(bindinglessCDP(true))
+const actions = []
+const target = { paperId: 'fixture' }
+const fakePage = {
+  locator(selector) {
+    if (!selector.startsWith('[data-open-paper-id=')) return { evaluateAll: async () => ({}) }
+    return { first: () => ({
+      waitFor: async () => {},
+      scrollIntoViewIfNeeded: async () => { actions.push('scroll') },
+      evaluate: async (callback, expected) => runInNewContext(`(${callback})(button, expected)`, {
+        window: { __bench: {} }, performance,
+        button: { click() { actions.push('click') } }, expected,
+      }),
+    }) }
+  },
+  async waitForFunction() { assert.equal(actions.at(-1), 'click') },
+  async waitForTimeout() {},
+  async evaluate(_callback, args) {
+    if (args) return 'doc'
+    return { bench: { visible: 441, started: 10, expected: target, visibleGroups: [], longtasks: [] },
+      timeOrigin: 0, marks: [], nav: { responseEnd: 1, transferSize: 1, protocol: 'h2' },
+      resources: [{ name: origin + '/assets/paper-fonts/han-400-test.woff2', startTime: 11, transferSize: 760 }],
+    }
+  },
+}
+const measurements = []
+const errors = []
+const booking = createPaperScenarioLedger(['list-click', 'list-focus', 'list-hover'].map(kind => ({
+  kind, paperId: target.paperId, run: 0,
+})), measurements, errors)
+await booking.run('list-click', () => openFromList(fakePage, { base: origin, access: [] }, target, [], bindingless))
+await booking.run('list-focus', () => openFromList(fakePage, { base: origin, access: [] }, target, [], vanished))
+const missingButton = { ...fakePage, locator: () => ({ first: () => ({ waitFor: async () => { throw new Error('button disappeared') } }) }) }
+await booking.run('list-hover', () => openFromList(missingButton, { base: origin, access: [] }, target, [], bindingless))
+assert.deepEqual(booking.close('unattempted').map(row => row.status), ['unresolved', 'failed', 'failed'])
+assert.deepEqual(actions, ['scroll', 'click'])
+assert.equal(measurements[0].visible, 431)
+assert.equal(measurements[0].fontTransferBytes, 760)
+assert.equal(measurements[0].listBusinessRequests, null)
+assert.match(errors[1].error, /Target document changed/)
+assert.match(errors[2].error, /button disappeared/)
 
 const ledgerRows = []
 const ledgerFailures = []
@@ -326,4 +449,4 @@ assert.deepEqual(expectedPaperFamilies('龘', 700, false), new Set(['han']))
 assert.deepEqual(expectedPaperFamilies('English 龘', 400, false), new Set(['termes', 'han']))
 assert(matchesPaperFace('TeXGyreTermes-BoldItalic', 700, true))
 assert(!matchesPaperFace('TeXGyreTermes-Regular', 400, true))
-console.log('PASS weighted network paths, page phase evidence, complete scenario ledger, same-frame groups and font families')
+console.log('PASS direct hop phase/type, fixed census, unresolved lower bound, transparent receiver, missing-binding measurement and prior paper guards')

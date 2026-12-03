@@ -18,7 +18,7 @@
 // Usage (repository root):
 //   node scripts/bench-paper-open.mjs [--paper paper-2020-i] [--pages paper-browse]
 //     [--profiles fast,slow4g,none] [--runs 3] [--http1] [--dist DIR] [--no-minify]
-//     [--cpu-profile] [--save-profile OUT.json] [--font-report] [--census-all] [--lm-age-hours N]
+//     [--cpu-profile] [--save-profile OUT.json] [--font-report] [--census-all | --census-ticket32] [--lm-age-hours N]
 //     [--list] [--cross-paper A,B] [--redeploy-dist DIR] [--legacy-dist OLD_DIR --legacy-font-manifest OLD_JSON] [--store DIR] [--assert-targets] [--verify-glyphs]
 //     [--verify-accounting] [--census-motion normal] [--expect-app-revision VALUE]
 //     [--screenshot DIR] [--json OUT.json]      (--profiles skip runs no timed pages)
@@ -36,6 +36,7 @@ import { assertPaperFonts } from './lib/assert-paper-fonts.mjs'
 import { collectPaperText } from './lib/collect-paper-text.mjs'
 import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
 import { installPaperOrderObserver } from './lib/paper-open-order.mjs'
+import { planPaperCensus, ticket32PaperCensus } from './lib/paper-open-census.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const APP = path.join(ROOT, 'app')
@@ -91,7 +92,7 @@ async function startApi() {
     if (api.exitCode != null) throw new Error(`Benchmark API exited (${api.exitCode})`)
     try {
       const response = await fetch(`http://127.0.0.1:${API_PORT}/api/health`)
-      if (response.ok) return { api, assets, papers: seeded.papers.filter(p => !p.skipped).map(p => p.paperId) }
+      if (response.ok) return { api, assets, seedReports: seeded.papers }
     } catch {}
     await new Promise(r => setTimeout(r, 250))
   }
@@ -301,7 +302,7 @@ async function armAccounting(page, front, events, order, mode = 'click') {
   await page.mouse.move(0, 0)
   const cursor = listCursor(front, events)
   cursor.order = order
-  cursor.token = await order.arm(page, '#open', mode)
+  Object.assign(cursor, await order.arm(page, '#open', mode))
   return cursor
 }
 
@@ -466,8 +467,24 @@ async function browserNativeBehavior(page) {
       xhr.onerror = () => resolve('error')
     })
     const sent = xhr.send()
+    function construct(operation, args) {
+      try { Reflect.construct(operation, args); return 'constructed' }
+      catch (error) { return error.name }
+    }
+    const receivers = await Promise.all([null, undefined].map(async receiver => {
+      let request
+      let fetchResult
+      try { request = fetch.call(receiver, url) }
+      catch (error) { fetchResult = ['throw', error.name] }
+      if (request) fetchResult = await request.then(value => ['response', value.status], error => ['reject', error.name])
+      let sendResult
+      try { sendResult = XMLHttpRequest.prototype.send.call(receiver) }
+      catch (error) { sendResult = ['throw', error.name] }
+      return { fetch: fetchResult, send: sendResult }
+    }))
     return { urlConversions, methodReads, rejected, invalidSend, nativePromise: promise instanceof Promise,
-      fetch: [response.status, await response.text()], xhr: await loaded, sendReturnedUndefined: sent === undefined }
+      fetch: [response.status, await response.text()], xhr: await loaded, sendReturnedUndefined: sent === undefined,
+      receivers, constructors: [construct(fetch, [url]), construct(XMLHttpRequest.prototype.send, [])] }
   })
 }
 
@@ -524,10 +541,10 @@ async function verifyPhaseEvidence(browser, contextOptions, page, front, events,
 
   const matrixRows = []
   const matrixFailures = []
-  const matrix = createPaperScenarioLedger(['unwrapped', 'redirect', 'continued'].map(kind => ({
+  const matrix = createPaperScenarioLedger(['unwrapped', 'ancestor', 'redirect', 'continued'].map(kind => ({
     kind, paperId: 'accounting-fixture', run: 0,
   })), matrixRows, matrixFailures)
-  for (const probe of ['unwrapped', 'redirect']) await matrix.run(probe, async () => {
+  for (const probe of ['unwrapped', 'ancestor', 'redirect']) await matrix.run(probe, async () => {
     const cursor = await armAccounting(page, front, events, order, probe === 'redirect' ? 'hover' : 'click')
     const redirect = '**/api/paper-browse/open?probe=redirect-first'
     const held = []
@@ -539,14 +556,27 @@ async function verifyPhaseEvidence(browser, contextOptions, page, front, events,
         const button = document.querySelector('#open')
         button.onpointerenter = probe === 'redirect'
           ? () => { window.evidence = window.fetchBusiness('redirect-first') } : null
-        button.onclick = probe === 'unwrapped' ? () => {
-          window.evidence = new Promise(resolve => {
-            const image = new Image()
-            image.onload = resolve
-            image.onerror = resolve
-            image.src = '/api/paper-browse/open?probe=unwrapped'
+        if (probe === 'unwrapped') button.onclick = () => {
+          window.evidence = Promise.all([
+            new Promise(resolve => {
+              const image = new Image()
+              image.onload = resolve
+              image.onerror = resolve
+              image.src = '/api/paper-browse/open?probe=unwrapped'
+            }),
+            window.fetchBusiness('confirmed-one'),
+            window.fetchBusiness('confirmed-two'),
+          ])
+        }
+        else if (probe === 'ancestor') button.onclick = () => {
+          window.evidence = window.fetchBusiness('outer-fetch', {
+            get method() {
+              if (!navigator.sendBeacon('/api/paper-browse/open?probe=ancestor-ping')) throw new Error('beacon not queued')
+              return 'GET'
+            },
           })
-        } : null
+        }
+        else button.onclick = null
       }, probe)
       const button = page.locator('#open')
       if (probe === 'redirect') {
@@ -559,9 +589,25 @@ async function verifyPhaseEvidence(browser, contextOptions, page, front, events,
         await window.evidence
         window.__eqbPaperOpenOrder.markVisible()
       })
-      const error = await expectUnresolved(() => settleListAccess(front, events, cursor, page),
-        probe === 'redirect' ? /no page phase for hop .*\/1 .*redirect-final/ : /no page phase for hop .*unwrapped/)
+      if (probe === 'ancestor') {
+        const deadline = performance.now() + 5000
+        while (!front.access.slice(cursor.accessStart).some(row => row.url.includes('probe=ancestor-ping'))) {
+          if (performance.now() >= deadline) throw new Error('Independent getter beacon did not reach the proxy')
+          await new Promise(resolve => setTimeout(resolve, 10))
+        }
+      }
+      const pattern = probe === 'redirect' ? /no page phase for hop .*\/1 .*redirect-final/
+        : probe === 'ancestor' ? /no page phase for hop .*ancestor-ping/ : /no page phase for hop .*unwrapped/
+      const error = await expectUnresolved(() => settleListAccess(front, events, cursor, page), pattern)
       if (probe === 'redirect' && error.accounting?.prefetchRequests !== 1) throw error
+      if (probe === 'unwrapped') {
+        const { accounting } = error
+        const misses = evaluateTargets([{ ...accounting, protocol: 'h2', profile: 'fast', kind: 'list-click' }])
+        if (accounting?.listBusinessRequests !== null || accounting?.confirmedBusinessRequestsLowerBound !== 2
+            || !misses.some(miss => miss.metric === 'business requests including prefetch (confirmed lower bound)' && miss.value === 2)) {
+          throw new Error('Browser scenario lost its proven lower-bound failure', { cause: error })
+        }
+      }
       log(`real ${probe} lacking phase evidence rejected`, error.message)
       return error.accounting
     } finally {
@@ -584,12 +630,36 @@ async function verifyPhaseEvidence(browser, contextOptions, page, front, events,
     return settleListAccess(front, events, cursor, page)
   })
   const statuses = matrix.close('unexecuted browser accounting case')
-  if (statuses.map(row => row.status).join(',') !== 'unresolved,unresolved,measured'
-      || matrixRows.at(-1)?.clickRequests !== 1 || matrixFailures.length !== 2) {
+  if (statuses.map(row => row.status).join(',') !== 'unresolved,unresolved,unresolved,measured'
+      || matrixRows.at(-1)?.clickRequests !== 1 || matrixFailures.length !== 3) {
     throw new Error(`Browser scenario matrix did not preserve later execution: ${JSON.stringify({ statuses, matrixRows })}`)
   }
   log('real unresolved browser scenarios preserve next case', JSON.stringify(statuses))
 
+}
+
+async function verifyBindinglessPaperOpen(browser, front, contextOptions, storageState, target) {
+  const context = await browser.newContext({ ...contextOptions, storageState })
+  try {
+    await addPaperProbe(context, target)
+    const page = await context.newPage()
+    const { cdp, events } = await observeNetwork(context, page, PROFILES.fast)
+    const order = await installPaperOrderObserver({
+      send: (method, args) => cdp.send(method, args),
+      on(event, receive) {
+        if (event !== 'Runtime.bindingCalled') cdp.on(event, receive)
+      },
+    })
+    await page.goto(front.base + '/?view=browse', { waitUntil: 'commit' })
+    const row = await openFromList(page, front, target, events, order)
+    if (row.listBusinessRequests !== null || !row.unresolved.some(reason => reason.includes('cannot bind target arm'))
+        || row.target.paperId !== target.paperId || row.visible <= 0 || row.fontTransferBytes <= 0) {
+      throw new Error('Missing document binding did not retain actual paper-open metrics')
+    }
+    log('real missing-binding open retains timing and fonts', JSON.stringify({
+      visible: row.visible, fontTransferBytes: row.fontTransferBytes, unresolved: row.unresolved,
+    }))
+  } finally { await context.close() }
 }
 
 async function verifyAccounting(browser, front, contextOptions, storageState, target) {
@@ -883,7 +953,16 @@ export function splitListBusinessAccess(access, events, cursor, origin) {
   const serverRows = access.slice(cursor.accessStart).filter(isBusinessAccess)
   const byId = new Map(serverRows.map(row => [row.id, row]))
   const claims = new Map()
+  const disputed = new Set()
   const errors = []
+  const seenIds = new Set()
+  for (const row of serverRows) {
+    if (seenIds.has(row.id)) {
+      disputed.add(row.id)
+      errors.push(`duplicate server access ID ${row.id}`)
+    }
+    seenIds.add(row.id)
+  }
   const requests = []
   for (const [index, request] of events.entries()) {
     const url = new URL(request.url)
@@ -893,6 +972,7 @@ export function splitListBusinessAccess(access, events, cursor, origin) {
     const arrival = byId.get(request.accessId)
     if (arrival) {
       if (claims.has(arrival.id) || arrival.url !== resource || arrival.method !== request.method) {
+        disputed.add(arrival.id)
         errors.push(`mismatched or duplicate wire request ${request.id} ${resource} (access ${arrival.id})`)
         continue
       }
@@ -911,7 +991,7 @@ export function splitListBusinessAccess(access, events, cursor, origin) {
     const { request, resource } = entry
     if (request.accessId || request.wireObserved) continue
     for (const row of serverRows) {
-      if (claims.has(row.id) || row.url !== resource || row.method !== request.method || row.started < request.wall
+      if (disputed.has(row.id) || claims.has(row.id) || row.url !== resource || row.method !== request.method || row.started < request.wall
           || (request.failed && row.started > request.failed.wall)) continue
       if (!candidates.has(entry)) candidates.set(entry, [])
       candidates.get(entry).push(row.id)
@@ -936,6 +1016,7 @@ export function splitListBusinessAccess(access, events, cursor, origin) {
   const prefetchAccess = []
   const clickAccess = []
   for (const row of serverRows) {
+    if (disputed.has(row.id)) continue
     const claim = claims.get(row.id)
     if (!claim) {
       errors.push(`unclaimed server access ${row.id} ${row.url}`)
@@ -955,13 +1036,15 @@ export function splitListBusinessAccess(access, events, cursor, origin) {
     listBusinessRequests: prefetchAccess.length + clickAccess.length }
   if (errors.length) {
     const error = new Error(`Unresolved paper opening network: ${errors.join('; ')}`)
-    error.accounting = { ...result, listBusinessRequests: null, unresolved: errors }
+    error.accounting = { ...result, listBusinessRequests: null,
+      confirmedBusinessRequestsLowerBound: result.listBusinessRequests, unresolved: errors }
     throw error
   }
   return result
 }
 
 async function settleListAccess(front, events, cursor, page) {
+  if (cursor.bindingIssue) throw new Error(`Unresolved paper opening network: ${cursor.bindingIssue}`)
   // The browser-visible timestamp is already fixed. Await wire receipts for
   // this opening only, including requests that reach the proxy after visible.
   const deadline = performance.now() + 5000
@@ -1033,7 +1116,7 @@ async function measure(page, front, events, kind, navigate, listIntent, readyTim
     try {
       listBusiness = await settleListAccess(front, events, listIntent, page)
     } catch (error) {
-      listBusiness = error.accounting ?? { listBusinessRequests: null, unresolved: [error.message] }
+      listBusiness = error.accounting ?? { listBusinessRequests: null, confirmedBusinessRequestsLowerBound: 0, unresolved: [error.message] }
     }
   }
   const groups = data.bench.visibleGroups
@@ -1269,14 +1352,14 @@ export async function observeNetwork(context, page, net, deliverExtraInfo = (eve
   return { cdp, events, order }
 }
 
-async function openFromList(page, front, target, events, order, prefetch) {
+export async function openFromList(page, front, target, events, order, prefetch) {
   const button = page.locator(`[data-open-paper-id="${target.paperId}"]`).first()
   // The no-prefetch scenario clicks without sending pointerenter or focus first.
   // Dispatch click on the actual route button once actionability has been checked.
   await button.waitFor({ state: 'visible' })
   const intent = listCursor(front, events)
   intent.order = order
-  intent.token = await order.arm(page, `[data-open-paper-id="${target.paperId}"]`, prefetch ?? 'click')
+  Object.assign(intent, await order.arm(page, `[data-open-paper-id="${target.paperId}"]`, prefetch ?? 'click'))
   await button.scrollIntoViewIfNeeded()
   if (prefetch === 'hover') {
     await button.hover()
@@ -1292,7 +1375,7 @@ async function openFromList(page, front, target, events, order, prefetch) {
     }, target), intent)
 }
 
-function evaluateTargets(results) {
+export function evaluateTargets(results) {
   const misses = []
   for (const row of results.filter(result => result.profile === 'fast')) {
     const { paperId, kind, run, visible, fontAccess, fontTransferBytes } = row
@@ -1309,7 +1392,11 @@ function evaluateTargets(results) {
     }
     if (kind.startsWith('list-') || kind === 'cross-paper') {
       const requests = row.listBusinessRequests === null ? null : (row.listBusinessRequests ?? row.clickRequests + row.prefetchRequests)
-      if (requests !== null && requests !== 1) add('business requests including prefetch', requests, 1)
+      if (requests === null) {
+        if (row.confirmedBusinessRequestsLowerBound > 1) {
+          add('business requests including prefetch (confirmed lower bound)', row.confirmedBusinessRequestsLowerBound, 1)
+        }
+      } else if (requests !== 1) add('business requests including prefetch', requests, 1)
     }
   }
   return misses
@@ -1434,7 +1521,12 @@ export function createPaperScenarioLedger(cases, results, failures) {
 }
 
 async function main() {
-  const { api, papers } = await startApi()
+  const formalCensus = flag('census-ticket32')
+  if (formalCensus && flag('census-all')) throw new Error('Choose either --census-ticket32 or --census-all')
+  const fixedIds = formalCensus ? ticket32PaperCensus(ROOT) : undefined
+  const { api, seedReports } = await startApi()
+  const papers = planPaperCensus(seedReports).paperIds
+  const censusPlan = formalCensus || flag('census-all') ? planPaperCensus(seedReports, fixedIds) : undefined
   const dist = await buildDist()
   const [previous, next] = (option('cross-paper', '')).split(',')
   const redeployDist = option('redeploy-dist') && path.resolve(option('redeploy-dist'))
@@ -1460,7 +1552,12 @@ async function main() {
     const targets = new Map()
     const targetErrors = new Map()
     const requested = [...TARGETS, ...[previous, next].filter(Boolean)]
-    for (const paperId of new Set(flag('census-all') ? [...papers, ...requested] : requested)) {
+    for (const paperId of new Set([...(censusPlan?.paperIds ?? []), ...requested])) {
+      const unavailable = censusPlan?.unavailable.get(paperId)
+      if (unavailable) {
+        targetErrors.set(paperId, unavailable.error)
+        continue
+      }
       try {
         targets.set(paperId, await resolveTarget({ request: probe }, front, paperId))
       } catch (error) {
@@ -1486,14 +1583,19 @@ async function main() {
     }
 
     if (flag('font-report')) fonts = await fontReport(papers)
-    if (flag('census-all')) {
+    if (censusPlan) {
       let browser
+      const mode = formalCensus ? 'ticket32-fixed' : 'seeded-store'
       try {
         browser = await chromium.launch(browserOptions)
-        fonts = { ...(fonts || {}), rendered: await renderedCensus(browser, front, papers, targets, targetErrors, storageState) }
+        fonts = { ...(fonts || {}), rendered: {
+          mode, ...await renderedCensus(browser, front, censusPlan, targets, targetErrors, storageState),
+        } }
       } catch (error) {
-        const missing = papers.map(paperId => ({ paperId, kind: 'census', status: 'missing', error: error.message }))
-        fonts = { ...(fonts || {}), rendered: { papers: [], scenarios: missing, failures: missing } }
+        const missing = censusPlan.paperIds.map(paperId => ({ paperId, kind: 'census',
+          ...(censusPlan.unavailable.get(paperId) ?? { status: 'missing', error: error.message }),
+        }))
+        fonts = { ...(fonts || {}), rendered: { mode, papers: [], scenarios: missing, failures: missing } }
       } finally { if (browser) await browser.close().catch(error => log('census browser close failed', error.message)) }
     }
 
@@ -1647,14 +1749,16 @@ function analyzeProfile(profile, netEvents, dist) {
 // ---------- rendered-character census over every seeded paper ----------
 // Opens each paper once (unthrottled) and records the non-ASCII characters the mounted
 // paper-browse page actually renders, then sizes shard layouts against that need.
-async function renderedCensus(browser, front, paperIds, targets, targetErrors, storageState) {
+async function renderedCensus(browser, front, censusPlan, targets, targetErrors, storageState) {
   const papers = []
   const failures = []
   const scenarios = []
-  for (const paperId of paperIds) {
+  for (const paperId of censusPlan.paperIds) {
     const target = targets.get(paperId)
     if (!target) {
-      const status = { paperId, kind: 'census', status: 'missing', error: targetErrors.get(paperId) }
+      const status = { paperId, kind: 'census',
+        ...(censusPlan.unavailable.get(paperId) ?? { status: 'missing', error: targetErrors.get(paperId) }),
+      }
       scenarios.push(status)
       failures.push(status)
       continue
