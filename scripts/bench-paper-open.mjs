@@ -607,6 +607,9 @@ async function verifyPhaseEvidence(browser, contextOptions, page, front, events,
             || !misses.some(miss => miss.metric === 'business requests including prefetch (confirmed lower bound)' && miss.value === 2)) {
           throw new Error('Browser scenario lost its proven lower-bound failure', { cause: error })
         }
+        log('real unresolved total and proven lower bound', JSON.stringify({
+          total: accounting.listBusinessRequests, confirmedLowerBound: accounting.confirmedBusinessRequestsLowerBound, misses,
+        }))
       }
       log(`real ${probe} lacking phase evidence rejected`, error.message)
       return error.accounting
@@ -700,6 +703,7 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
     await verifyLateReceipts(page, front, events, order)
     await verifyPhaseEvidence(browser, contextOptions, page, front, events, order)
     await verifyWindowEdges(page, front, events, order)
+    await verifyBindinglessPaperOpen(browser, front, contextOptions, storageState, target)
 
     // No Playwright routes: observe native immutable hits and revalidation.
     const cacheContext = await browser.newContext(contextOptions)
