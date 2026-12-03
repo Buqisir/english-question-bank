@@ -15,8 +15,9 @@
  *      fetch").
  *   3. Undo-snapshot mutual exclusion: every "other mutation" handler
  *      (moveItem/handleDrop/togglePageBreak/deleteItem/undoDelete) clears
- *      BOTH clearReorderUndo() and clearReplaceUndo(), and both new swap
- *      actions (replace/add) clear both snapshot kinds before mutating.
+ *      clearReplaceUndo(), and both swap actions (replace/add) clear it
+ *      before mutating. The reorder-suggestion undo snapshot was retired
+ *      with 排序建议 (DP2-SPEC-2), so it must not come back.
  *   4. The swap drawer reuses `similarPassagesRecipeSummary` (shared with
  *      similar-passages-entry/E6) rather than inventing its own recipe copy.
  *   5. 加入 inserts immediately after the seed item (insertIndex: seedIndex
@@ -109,13 +110,13 @@ console.log('== 3. Undo-snapshot mutual exclusion (撤销快照互斥) ==')
   for (const name of ['moveItem', 'handleDrop', 'togglePageBreak', 'deleteItem', 'undoDelete']) {
     const body = bodyWithLayoutSaveDelegate(name)
     assert(`${name} found`, body.length > 0)
-    assert(`${name} clears the reorder-undo snapshot`, /clearReorderUndo\(\)/.test(body), name)
-    assert(`${name} ALSO clears the replace-undo snapshot (mutual exclusion)`, /clearReplaceUndo\(\)/.test(body), name)
+    assert(`${name} clears the replace-undo snapshot`, /clearReplaceUndo\(\)/.test(body), name)
   }
   const applyReplaceBody = workbench.match(/async function applySwapReplace[\s\S]*?\n  \}/)?.[0] || ''
   const applyAddBody = workbench.match(/async function applySwapAdd[\s\S]*?\n  \}/)?.[0] || ''
-  assert('applySwapReplace clears both snapshot kinds before mutating', /clearReorderUndo\(\)/.test(applyReplaceBody) && /clearReplaceUndo\(\)/.test(applyReplaceBody))
-  assert('applySwapAdd clears both snapshot kinds before mutating', /clearReorderUndo\(\)/.test(applyAddBody) && /clearReplaceUndo\(\)/.test(applyAddBody))
+  assert('applySwapReplace clears the replace-undo snapshot before mutating', /clearReplaceUndo\(\)/.test(applyReplaceBody))
+  assert('applySwapAdd clears the replace-undo snapshot before mutating', /clearReplaceUndo\(\)/.test(applyAddBody))
+  assert('the retired reorder-suggestion undo snapshot is gone (排序建议 removed, DP2-SPEC-2)', !/clearReorderUndo|reorderUndo/.test(workbench))
 }
 
 console.log('== 4. Drawer reuses the shared recipe summary (no invented copy) ==')
