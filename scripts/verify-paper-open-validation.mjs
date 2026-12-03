@@ -2,8 +2,24 @@ import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { runInNewContext } from 'node:vm'
 import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
-import { addPaperProbe, assertCompletePaperGroups, observeNetwork, splitListBusinessAccess } from './bench-paper-open.mjs'
+import { addPaperProbe, assertCompletePaperGroups, createPaperScenarioLedger, observeNetwork, splitListBusinessAccess as splitBusiness } from './bench-paper-open.mjs'
+import { identifyPaperOrder, paperOrderSource } from './lib/paper-open-order.mjs'
 import { expectedPaperFamilies, matchesPaperFace } from './lib/assert-paper-fonts.mjs'
+
+// These fixtures have controlled page phases. Clock values are only receipt
+// association diagnostics; production phase evidence always comes from CDP.
+const phases = {
+  old: 'before', prefetch: 'prefetch', auth: 'click', click: 'click', cache: 'click', after: 'after',
+  duplicate: 'prefetch', queued: 'prefetch', 'pre-intent': 'before', failed: 'click',
+  'old-failure': 'before', 'pending-competitor': 'click', 'post-visible': 'after',
+  'pure-cache': 'click', 'already-received': 'click', 'late-304': 'click',
+}
+const token = 'fixture-document'
+function splitListBusinessAccess(access, events, cursor, origin) {
+  return splitBusiness(access, events.map(row => ({
+    ...row, order: { token, phase: phases[row.id] },
+  })), { ...cursor, token }, origin)
+}
 
 const origin = 'https://fixture.local'
 const marker = (name, startTime, detail) => ({ name: `eqb-paper-open:${name}`, startTime, detail })
@@ -127,6 +143,125 @@ wireReceipt('late-304', '2', 304)
 const both = splitListBusinessAccess(delayedReceipts, wireEvents, cutoff, origin, 100, 110)
 assert.deepEqual(both.clickAccess.map(row => row.wireStatus), [200, 304])
 
+// Original raw receipt/timestamp fields from the retained failing Chromium
+// logs. Page order below is controlled from the fixture source, not historic
+// CDP evidence. Replay without adding that information must remain unresolved.
+const originalOrderCases = [
+  {
+    source: 'bub322-stage2-round5-accounting-7eefe4964.log:7',
+    records: [
+      ['33', '47967.45', 'same-url', 1796286734095.078, 1796286734116.8381, 200, 'prefetch'],
+      ['32', '47967.47', 'after-visible', 1796286734114.8938, 1796286734116.6409, 200, 'after'],
+      ['34', '47967.46', 'same-url', 1796286734103.27, 1796286734116.9597, 200, 'click'],
+    ],
+    expectedPrefetch: 1, expectedClick: 1,
+  },
+  {
+    source: 'bub322-stage2-round5-accounting-448800780.log:9',
+    records: [
+      ['43', '48367.10', 'revalidate', 1796286796843.293, 1796286796844.3838, 304, 'click'],
+      ['42', '48367.11', 'second-business', 1796286796843.3582, 1796286796844.2444, 200, 'click'],
+    ],
+    expectedPrefetch: 0, expectedClick: 2,
+  },
+]
+for (const { source, records, expectedPrefetch, expectedClick } of originalOrderCases) {
+  const raw = records.map(([id, , probe, , started]) => ({ id, method: 'GET', url: business + '?probe=' + probe, started }))
+  const requests = records.map(([accessId, id, probe, wall, , wireStatus]) => ({
+    id, hop: 0, accessId, method: 'GET', url: origin + business + '?probe=' + probe, wall, wireStatus,
+  }))
+  assert.throws(() => splitBusiness(raw, requests, { accessStart: 0, eventStart: 0, token }, origin),
+    /no page phase/, source)
+  const ordered = requests.map((row, index) => ({ ...row, order: { token, phase: records[index][6] } }))
+  const result = splitBusiness(raw, ordered, { accessStart: 0, eventStart: 0, token }, origin)
+  assert.equal(result.prefetchRequests, expectedPrefetch, source)
+  assert.equal(result.clickRequests, expectedClick, source)
+}
+
+const scriptLine = paperOrderSource.split('\n').findIndex(line => line.includes('function fetchClick'))
+const phaseRequest = {
+  hop: 0, frameId: 'frame', loaderId: 'loader',
+  initiator: { stack: [{ scriptId: 'script', lineNumber: scriptLine, functionName: 'fetchClick' }] },
+}
+const scripts = new Map([['script', { executionContextId: 7 }]])
+const documents = new Map([[7, { token, frameId: 'frame', loaderId: 'loader' }]])
+assert.deepEqual(identifyPaperOrder(phaseRequest, scripts, documents), { token, phase: 'click' })
+assert.equal(identifyPaperOrder({ ...phaseRequest, hop: 1 }, scripts, documents), undefined)
+assert.equal(identifyPaperOrder({ ...phaseRequest, loaderId: 'other' }, scripts, documents), undefined)
+assert.equal(identifyPaperOrder(phaseRequest, new Map(), documents), undefined)
+
+const listeners = new Map()
+const nativeCalls = []
+const returned = {}
+const receiver = {}
+class FakeButton {
+  matches(selector) { return selector === '#paper' }
+  contains(node) { return node === this }
+}
+class FakeXhr {
+  send(value) {
+    nativeCalls.push({ receiver: this, value, stack: new Error().stack })
+    return returned
+  }
+}
+const recordedWindow = {
+  fetch(input, options) {
+    nativeCalls.push({ receiver: this, converted: String(input), method: options.method, stack: new Error().stack })
+    return returned
+  },
+  __eqbPaperOrderDocument: value => assert.equal(value, token),
+  addEventListener(type, handler) { listeners.set(type, handler) },
+}
+recordedWindow.top = recordedWindow
+runInNewContext(paperOrderSource, {
+  window: recordedWindow, XMLHttpRequest: FakeXhr, Element: FakeButton, Node: FakeButton,
+  location: { pathname: '/', search: '?view=browse' }, URLSearchParams,
+  crypto: { randomUUID: () => token },
+})
+const recorder = recordedWindow.__eqbPaperOpenOrder
+assert.equal(recorder.arm('#paper', 'hover'), token)
+let conversions = 0
+let methodReads = 0
+const input = { toString() { conversions++; return 'http://native.example' } }
+const options = { get method() { methodReads++; return 'GET' } }
+const fakeButton = new FakeButton()
+const dispatch = (type, relatedTarget = null) => listeners.get(type)({
+  type, relatedTarget, composedPath: () => [fakeButton],
+})
+assert.equal(recordedWindow.fetch.call(receiver, input, options), returned) // prepared, no intent event yet
+dispatch('pointerover', fakeButton)
+assert.equal(recorder.snapshot().intent, null)
+dispatch('pointerover')
+assert.equal(recordedWindow.fetch.call(receiver, input, options), returned)
+dispatch('pointerenter')
+dispatch('click')
+const xhr = new FakeXhr()
+assert.equal(xhr.send('unread body'), returned)
+recorder.markVisible()
+assert.equal(recordedWindow.fetch.call(receiver, input, options), returned)
+assert.equal(conversions, 3)
+assert.equal(methodReads, 3)
+assert.deepEqual(nativeCalls.map(({ stack }) => stack.match(/(?:fetch|send)(?:Before|Prefetch|Click|After)/)?.[0]),
+  ['fetchBefore', 'fetchPrefetch', 'sendClick', 'fetchAfter'])
+assert.equal(nativeCalls[0].receiver, receiver)
+assert.equal(nativeCalls[2].receiver, xhr)
+assert.equal(nativeCalls[2].value, 'unread body')
+assert.deepEqual(JSON.parse(JSON.stringify(recorder.snapshot())), {
+  token, mode: 'hover', intent: 1, click: 2, visible: 3, issue: null,
+})
+
+const ledgerRows = []
+const ledgerFailures = []
+const ledger = createPaperScenarioLedger(['list-click', 'list-hover', 'list-focus', 'redeploy'].map(kind => ({
+  kind, paperId: 'fixture', run: 0,
+})), ledgerRows, ledgerFailures)
+await ledger.run('list-click', async () => ({ listBusinessRequests: null, visible: 415, unresolved: ['missing page evidence'] }))
+await ledger.run('list-hover', async () => { throw new Error('test hover failure') })
+await ledger.run('list-focus', async () => ({ listBusinessRequests: 1, visible: 270 }))
+assert.deepEqual(ledger.close('missing warm prerequisite').map(row => row.status), ['unresolved', 'failed', 'measured', 'missing'])
+assert.deepEqual(ledgerRows.map(row => row.visible), [415, 270])
+assert.deepEqual(ledgerFailures.map(row => row.kind), ['list-click', 'list-hover', 'redeploy'])
+
 const rendered = { id: 'first', status: 'rendered', hasSurface: true }
 const second = { id: 'second', status: 'rendered', hasSurface: true }
 assert.doesNotThrow(() => assertCompletePaperGroups(['first', 'second'], [rendered, second, { id: 'historical', status: 'unsupported' }], ['historical']))
@@ -191,4 +326,4 @@ assert.deepEqual(expectedPaperFamilies('龘', 700, false), new Set(['han']))
 assert.deepEqual(expectedPaperFamilies('English 龘', 400, false), new Set(['termes', 'han']))
 assert(matchesPaperFace('TeXGyreTermes-BoldItalic', 700, true))
 assert(!matchesPaperFace('TeXGyreTermes-Regular', 400, true))
-console.log('PASS weighted network paths, exact and unique request receipts, same-frame group readiness and text-derived font families')
+console.log('PASS weighted network paths, page phase evidence, complete scenario ledger, weighted paths, same-frame groups and font families')

@@ -1,0 +1,160 @@
+// Benchmark-only browser instrumentation. Serve the same static script in
+// every measured document; its native call sites are part of the evidence.
+function installPaperOpenOrder() {
+  if (window !== window.top) return
+  if (location.pathname !== '/__bench-accounting' && new URLSearchParams(location.search).get('view') !== 'browse') return
+  const nativeFetch = window.fetch
+  const nativeSend = XMLHttpRequest.prototype.send
+  const apply = Reflect.apply
+  const token = crypto.randomUUID()
+  let sequence = 0
+  let phase = 'before'
+  let selector
+  let mode
+  let intent = null
+  let click = null
+  let visible = null
+  let issue = null
+  let button = null
+
+  function fetchBefore() { return apply(nativeFetch, this, arguments) }
+  function fetchPrefetch() { return apply(nativeFetch, this, arguments) }
+  function fetchClick() { return apply(nativeFetch, this, arguments) }
+  function fetchAfter() { return apply(nativeFetch, this, arguments) }
+  function sendBefore() { return apply(nativeSend, this, arguments) }
+  function sendPrefetch() { return apply(nativeSend, this, arguments) }
+  function sendClick() { return apply(nativeSend, this, arguments) }
+  function sendAfter() { return apply(nativeSend, this, arguments) }
+
+  const fetchers = { before: fetchBefore, prefetch: fetchPrefetch, click: fetchClick, after: fetchAfter }
+  const senders = { before: sendBefore, prefetch: sendPrefetch, click: sendClick, after: sendAfter }
+  window.fetch = function fetch() { return apply(fetchers[phase], this, arguments) }
+  XMLHttpRequest.prototype.send = function send() { return apply(senders[phase], this, arguments) }
+
+  function record(event) {
+    if (!selector || visible !== null) return
+    const target = event.composedPath().find(node => node instanceof Element && node.matches(selector))
+    if (!target || (button && target !== button)) return
+    if (event.type === 'click') {
+      button = target
+      if (click !== null) { issue = 'multiple target clicks before visible'; return }
+      click = ++sequence
+      if (mode === 'click') intent = click
+      else if (intent === null) issue = 'target click without its preceding intent event'
+      phase = 'click'
+    } else if (intent === null && click === null && !(event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) {
+      button = target
+      intent = ++sequence
+      phase = 'prefetch'
+    }
+  }
+
+  for (const type of ['pointerenter', 'pointerover', 'focus', 'focusin', 'click']) {
+    window.addEventListener(type, event => {
+      if (type === 'click' || (mode === 'hover' && type.startsWith('pointer'))
+          || (mode === 'focus' && type.startsWith('focus'))) record(event)
+    }, { capture: true, passive: true })
+  }
+
+  window.__eqbPaperOpenOrder = {
+    arm(targetSelector, intentMode) {
+      if (selector) throw new Error('paper order is already armed in this document')
+      selector = targetSelector
+      mode = intentMode
+      return token
+    },
+    markVisible() {
+      if (!selector || visible !== null) return
+      visible = ++sequence
+      phase = 'after'
+    },
+    snapshot() { return { token, mode, intent, click, visible, issue } },
+  }
+  window.__eqbPaperOrderDocument(token)
+}
+
+const sourceUrl = 'eqb-bench-paper-open-order.js'
+export const paperOrderSource = `(${installPaperOpenOrder})();\n//# sourceURL=${sourceUrl}`
+const callSites = new Map()
+for (const [line, text] of paperOrderSource.split('\n').entries()) {
+  const match = text.match(/^\s*function (fetch|send)(Before|Prefetch|Click|After)\(\) \{ return apply\(/)
+  if (match) callSites.set(line, { name: match[1] + match[2], phase: match[2].toLowerCase() })
+}
+
+export function identifyPaperOrder(request, scripts, documents) {
+  if (request.hop !== 0 || !request.frameId || !request.loaderId) return undefined
+  for (const frame of request.initiator?.stack ?? []) {
+    const site = callSites.get(frame.lineNumber)
+    const script = scripts.get(String(frame.scriptId))
+    if (!site || !script || frame.functionName !== site.name) continue
+    const document = documents.get(script.executionContextId)
+    if (document?.frameId === request.frameId && document.loaderId === request.loaderId) {
+      return { token: document.token, phase: site.phase }
+    }
+  }
+  return undefined
+}
+
+export async function installPaperOrderObserver(cdp) {
+  const contexts = new Map()
+  const frameLoaders = new Map()
+  const documents = new Map()
+  const scripts = new Map()
+  const checked = new Set()
+  const candidates = new Map()
+  cdp.on('Page.frameNavigated', ({ frame }) => frameLoaders.set(frame.id, frame.loaderId))
+  cdp.on('Runtime.executionContextCreated', ({ context }) => {
+    if (context.auxData?.isDefault) contexts.set(context.id, context.auxData.frameId)
+  })
+  cdp.on('Runtime.bindingCalled', ({ name, payload, executionContextId }) => {
+    if (name !== '__eqbPaperOrderDocument') return
+    const frameId = contexts.get(executionContextId)
+    const loaderId = frameLoaders.get(frameId)
+    if (frameId) documents.set(executionContextId, { token: payload, frameId, loaderId })
+  })
+  cdp.on('Debugger.scriptParsed', script => {
+    if (script.url === sourceUrl) candidates.set(script.scriptId, script)
+  })
+  await cdp.send('Page.enable')
+  await cdp.send('Runtime.enable')
+  await cdp.send('Runtime.addBinding', { name: '__eqbPaperOrderDocument' })
+  await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: paperOrderSource })
+  let debugging = false
+  return {
+    async arm(page, selector, mode) {
+      if (!debugging) {
+        await cdp.send('Debugger.enable')
+        debugging = true
+      }
+      const { frameTree: { frame: before } } = await cdp.send('Page.getFrameTree')
+      const token = await page.evaluate(({ selector, mode }) => window.__eqbPaperOpenOrder.arm(selector, mode), { selector, mode })
+      const { frameTree: { frame: after } } = await cdp.send('Page.getFrameTree')
+      const document = [...documents.values()].find(entry => entry.token === token)
+      if (!document || document.frameId !== after.id || before.id !== after.id || before.loaderId !== after.loaderId) {
+        throw new Error('Unresolved paper opening network: cannot bind target arm to its CDP document')
+      }
+      document.loaderId = after.loaderId
+      return token
+    },
+    async collect(page, events, token) {
+      const snapshot = await page.evaluate(() => window.__eqbPaperOpenOrder?.snapshot())
+      if (!snapshot || snapshot.token !== token || snapshot.issue || !snapshot.intent || !snapshot.click || !snapshot.visible) {
+        throw new Error(`Unresolved paper opening network: ${snapshot?.issue ?? 'missing target events or changed document'}`)
+      }
+      if (![...documents.values()].some(document => document.token === token)) {
+        throw new Error('Unresolved paper opening network: missing CDP identity for target document')
+      }
+      for (const [id, script] of candidates) {
+        if (checked.has(id)) continue
+        try {
+          const { scriptSource } = await cdp.send('Debugger.getScriptSource', { scriptId: id })
+          if (scriptSource === paperOrderSource) scripts.set(id, script)
+        } catch {
+          // A script that Chromium can no longer identify cannot certify a hop.
+        }
+        checked.add(id)
+      }
+      return events.map(request => ({ ...request, order: identifyPaperOrder(request, scripts, documents) }))
+    },
+  }
+}
