@@ -60,21 +60,11 @@ function assertProvider(fonts, { family, weight, italic, label }, used) {
 // numbering. The probes inherit the measured CSS choices, including a wrong
 // requested font, and never register a face or install a preferred family.
 async function mountRuns(page, probes) {
-  const groups = probes.map(({ texts, weight, italic, element }, index) => {
-    const byFace = new Map()
-    for (const text of texts) {
-      for (const run of textRuns(text, weight, italic)) {
-        if (run.spacing || /^[\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]+$/u.test(run.text)) continue
-        const fragments = byFace.get(run.family) ?? []
-        fragments.push(run.text)
-        byFace.set(run.family, fragments)
-      }
-    }
-    return [...byFace].map(([family, fragments]) => ({
-      index, weight, italic, family, fragments, label: `node ${index} (${element})`,
-    }))
-  }).flat()
-  await page.evaluate(groups => {
+  const groups = probes.flatMap(({ texts, weight, italic, element }, index) =>
+    texts.flatMap(text => textRuns(text, weight, italic)
+      .filter(run => !run.spacing && !/^[\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]+$/u.test(run.text))
+      .map(({ family, text }) => ({ index, weight, italic, family, text, label: `node ${index} (${element})` }))))
+  await page.evaluate(async groups => {
     const stage = document.createElement('div')
     stage.dataset.paperFontProbeStage = ''
     stage.setAttribute('aria-hidden', 'true')
@@ -86,22 +76,19 @@ async function mountRuns(page, probes) {
     ]
     const originals = new Map([...document.querySelectorAll('[data-font-probe]')]
       .map(element => [Number(element.dataset.fontProbe), element]))
-    groups.forEach(({ index, fragments }, probeIndex) => {
+    groups.forEach(({ index, text }, probeIndex) => {
       const original = originals.get(index)
       const computed = getComputedStyle(original)
       const host = document.createElement('div')
       host.dataset.paperFontRun = probeIndex
       host.lang = original.closest('[lang]')?.lang || document.documentElement.lang
       for (const key of fontProperties) host.style.setProperty(key, computed.getPropertyValue(key))
-      for (const fragment of fragments) {
-        const span = document.createElement('span')
-        span.style.display = 'inline-block'
-        span.textContent = fragment
-        host.append(span)
-      }
+      host.textContent = text
       stage.append(host)
     })
     document.body.append(stage)
+    stage.getBoundingClientRect()
+    await document.fonts.ready
   }, groups)
   return groups
 }

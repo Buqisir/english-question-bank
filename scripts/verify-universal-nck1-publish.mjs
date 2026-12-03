@@ -1480,8 +1480,8 @@ async function assertPlainListeningFonts(page, url, projection) {
     await page.goto(url.href)
     await page.locator('[data-paper-question-id="question:listening:1"]').click()
     const disclosure = page.locator('.listening-analysis-question[data-question-number="1"]')
-    await disclosure.locator('summary').waitFor()
-    if (await disclosure.getAttribute('open') === null) await disclosure.locator('summary').click()
+    await disclosure.locator(':scope > summary').waitFor()
+    if (await disclosure.getAttribute('open') === null) await disclosure.locator(':scope > summary').click()
   }
 
   for (const { selector, asset, glyph } of fontCases) {
