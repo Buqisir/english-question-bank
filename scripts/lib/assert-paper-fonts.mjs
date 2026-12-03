@@ -60,7 +60,7 @@ export async function assertPaperFonts(page, selector, { paperLaneOnly = false }
       const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-font-probe="${index}"]` })
       const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
       assert.ok(fonts.some(font => font.glyphCount > 0), `Missing glyph provider for paper text node ${index}`)
-      const { text, weight, italic, leaf, hasListMarker, element } = probes[index]
+      const { text, weight, italic, leaf, hasGeneratedText, element } = probes[index]
       const expected = laneOnly ? expectedPaperFamilies(text, weight, italic) : null
       const matching = name => matchesPaperFace(name, weight, italic)
       if (expected?.size) {
@@ -77,7 +77,7 @@ export async function assertPaperFonts(page, selector, { paperLaneOnly = false }
           `Unexpected paper font in ${element}: ${JSON.stringify(font)}`)
         if (laneOnly && leaf) {
           const usesAnotherFamily = expected?.size && !expected.has(providerFamily(font.postScriptName))
-          if (usesAnotherFamily && !hasListMarker) spacingGlyphsLeft -= font.glyphCount
+          if (usesAnotherFamily && !hasGeneratedText) spacingGlyphsLeft -= font.glyphCount
           assert(matching(font.postScriptName) && spacingGlyphsLeft >= 0,
             `Wrong paper face for node ${index} (${element}): ${JSON.stringify(font)}`)
         }

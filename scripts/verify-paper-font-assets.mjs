@@ -310,12 +310,12 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
         root.render(React.createElement(VerifiedPaperFontScope,null,
           React.createElement('div',{id:'sample'},
             React.createElement(PaperSurface,{
-              textMap:{paperId:'qa',paragraphs:[]},annotations:[],evidence:[],questions:[],mode:'reading',lectureFocus:null,
+              textMap:{paperId:'qa',paragraphs:[]},annotations:[],evidence:[],questions:[],mode:'lecture',lectureFocus:null,
               readingFocusBySection:{},onFocusIntent:()=>{},canonicalReadingBlocks:blocks,canonicalReadingPassageLetter:'A',
             }),
             React.createElement(PaperSurface,{
               textMap:{paperId:'qa',paragraphs:[{id:'legacy-table',section:'s',figure:{kind:'table'},sentences:[]}]},
-              annotations:[],evidence:[],questions:[],mode:'reading',lectureFocus:null,readingFocusBySection:{},onFocusIntent:()=>{},
+              annotations:[],evidence:[],questions:[],mode:'lecture',lectureFocus:null,readingFocusBySection:{},onFocusIntent:()=>{},
             }))));
         let rejected=false;
         try { requiredPaperFontRuns([{text:String.fromCodePoint(0x10FFFF)}]); } catch { rejected=true; }
@@ -447,7 +447,7 @@ try {
   try {
     await page.evaluate(() => window.renderScopes(true, true))
     const paperError = page.locator('[data-font-error="paper"]')
-    await paperError.getByText(/试卷字体加载失败/).waitFor()
+    await paperError.filter({ hasText: '试卷字体加载失败' }).waitFor()
     await page.locator('#paper p').waitFor({ state: 'hidden' })
     releaseRail()
     await page.locator('#rail p').waitFor({ state: 'visible' })
