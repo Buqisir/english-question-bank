@@ -37,10 +37,10 @@ export function fetchPaperFontBytes(asset: PaperFontAsset): Promise<ArrayBuffer>
     return bytes
   })()
   requests.set(asset.sha256, pending)
-  void pending.catch(() => releasePaperFontBytes(asset))
+  void pending.catch(() => releasePaperFontBytes(asset, pending))
   return pending
 }
 
-export function releasePaperFontBytes(asset: PaperFontAsset) {
-  requests.delete(asset.sha256)
+export function releasePaperFontBytes(asset: PaperFontAsset, pending: Promise<ArrayBuffer>) {
+  if (requests.get(asset.sha256) === pending) requests.delete(asset.sha256)
 }

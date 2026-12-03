@@ -98,3 +98,7 @@ The browser canary tests delayed/new characters, cancellation, corrupted bytes,
 cold transfer size, and pixel equality against original OTFs. Do not hand-edit
 the generated manifest or binaries, or replace their integrity checks with
 system-font fallback.
+
+The original `/fonts/paper/web/` paths and checksums are retained for open
+tabs running earlier builds. Regeneration also keeps older content-addressed
+files that such tabs may request for the first time after a release.

@@ -89,6 +89,7 @@ import {
 } from '../../../../shared/paper-canonical/grammarFillRhythm.mjs'
 import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/blankRuling.mjs'
 import { errorText, isBrowserNetworkFailure, isChineseReason } from '../shared/errorCopy'
+import { tracePaperOpen } from '../../services/paperOpenTrace'
 import { ApiError, apiFetch } from '../../services/httpClient.ts'
 import {
   paperTypographyRuntime,
@@ -174,7 +175,7 @@ import { ContinuationAnalysisPanel } from './ContinuationAnalysisPanel'
 import { ListeningAnalysisPanel } from './ListeningAnalysisPanel'
 import {
   getRetainedWritingLecture,
-  hasCompleteApplicationLecturePayload,
+  writingReferenceLabels,
   RetainedReviewCard,
 } from './RetainedWritingLecture.tsx'
 import {
@@ -182,7 +183,6 @@ import {
   essayOf,
   getWritingLectureV4,
   WritingLectureV4Rail,
-  writingLectureV4Of,
   type EssayVariant,
 } from './WritingLectureV4.tsx'
 import { isContinuationAnalysisV3 } from '../../../../shared/writing/continuationAnalysisV3.mjs'
@@ -269,7 +269,15 @@ type GroupModel =
 type PaperBrowseSourceReferences = {
   schemaVersion: string
   paperId: string
-  groups: { groupId: string; essays: { entries: UnofficialReferenceEssay[] } }[]
+  groups: { groupId: string; essays?: { entries?: unknown[] } }[]
+}
+
+function isReferenceEssay(value: unknown): value is UnofficialReferenceEssay {
+  const essay = value as UnofficialReferenceEssay | null
+  return Boolean(essay && typeof essay.referenceId === 'string'
+    && (essay.provenance === 'unofficial' || essay.authority === 'source_reference')
+    && Array.isArray(essay.paragraphs) && essay.paragraphs.every(paragraph =>
+      paragraph && typeof paragraph.paragraphId === 'string' && typeof paragraph.text === 'string'))
 }
 
 async function fetchPaperBrowseSupplement<T>(base: string, relativePath: string): Promise<T | null> {
@@ -311,23 +319,21 @@ function paperBrowseFontRuns(
     }
     const model = entry.model
     if (entry.kind === 'reading') {
-      text.surface(entry.model.surfaceData, entry.model.canonicalReadingBlocks.length > 0)
+      text.surface(entry.model.surfaceData, entry.model.canonicalReadingBlocks.length > 0, entry.kind)
       text.richBlocks(entry.model.canonicalReadingBlocks)
+      text.add(entry.model.canonicalReadingPassageLetter ?? undefined, true)
     } else if (entry.kind === 'writing') {
       const { canonicalPromptBlocks, canonicalContinuationMaterialBlocks, pageModel, surfaceData } = entry.model
       text.surface(surfaceData, Boolean(canonicalPromptBlocks || canonicalContinuationMaterialBlocks))
       text.writingPage(pageModel)
-      for (const block of canonicalPromptBlocks ?? []) {
-        if (block.kind === 'figure') text.richBlocks([block])
-        else text.inline(block.inlines)
-      }
-      for (const block of canonicalContinuationMaterialBlocks ?? []) text.inline(block.inlines)
+      text.writingPrompt(canonicalPromptBlocks ?? [], 'application', entry.model.multipleApplicationNotices)
+      text.writingPrompt(canonicalContinuationMaterialBlocks ?? [], 'continuation')
     } else {
-      text.surface(model.surfaceData)
+      text.surface(model.surfaceData, false, entry.kind)
       if (entry.kind === 'sevenChoices') {
-        text.add(sevenChoicesBankHeading, true)
+        text.add(sevenChoicesBankHeading)
         for (const option of entry.model.options) {
-          text.add(option.label, true)
+          text.add(`${option.label}.`)
           text.add(option.text)
         }
       }
@@ -1294,21 +1300,37 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       try {
         preloadPaperFonts()
         // apiFetch：断网时是 status 0 的 ApiError（「暂时没连上」），不会被下面当成数据格式坏了。
-        const canonicalConsumption = await loadScreenConsumption(paperId, apiFetch, reviewRevision)
+        const consumed: string[] = []
+        const canonicalConsumption = await loadScreenConsumption(paperId, (url, init) => {
+          tracePaperOpen('request', { url: String(url), after: ['/api/auth/me'] })
+          consumed.push(String(url))
+          return apiFetch(url, init)
+        }, reviewRevision)
         const publishedVersion = !reviewRevision && Number.isSafeInteger(canonicalConsumption.sourceAssetVersion)
           && Number(canonicalConsumption.sourceAssetVersion) > 0 ? canonicalConsumption.sourceAssetVersion : null
         let resolvedBase = reviewRevision
           ? `/api/import-review-preview/revisions/${encodeURIComponent(reviewRevision)}/asset`
           : publishedVersion ? `/paper-assets/${paperId}/versions/v${publishedVersion}` : `/paper-assets/${paperId}/latest`
-        let assetRes = await fetch(`${resolvedBase}/paper-asset.json`)
+        const assetUrl = `${resolvedBase}/paper-asset.json`
+        tracePaperOpen('request', { url: assetUrl, after: consumed })
+        let assetRes = await fetch(assetUrl)
+        let sourceUrl = assetUrl
         if (!assetRes.ok && !reviewRevision && !publishedVersion) {
           resolvedBase = `/paper-assets/${paperId}`
-          assetRes = await fetch(`${resolvedBase}/paper-asset.json`)
+          sourceUrl = `${resolvedBase}/paper-asset.json`
+          tracePaperOpen('request', { url: sourceUrl, after: [assetUrl] })
+          assetRes = await fetch(sourceUrl)
         }
         if (!assetRes.ok) {
           throw new Error(`没找到这份卷面（${paperId}），可能已被移除。回到找题页重新打开吧。`)
         }
-        const sourceAsset = await resolveScreenPaperAsset(await assetRes.json(), resolvedBase, fetch)
+        const evidence: string[] = []
+        const sourceAsset = await resolveScreenPaperAsset(await assetRes.json(), resolvedBase, (url, init) => {
+          tracePaperOpen('request', { url: String(url), after: [sourceUrl] })
+          evidence.push(String(url))
+          return fetch(url, init)
+        })
+        const sourceDependencies = evidence.length ? evidence : [sourceUrl]
         const loadedAsset = projectAssetBlocksToCanonicalConsumption(
           sourceAsset,
           canonicalConsumption,
@@ -1321,13 +1343,16 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         const hasLegacyMode = (family: string) => canonicalConsumption.selections.some(
           selection => selection.familyContractId === family && selection.mode === 'legacy',
         )
+        const analyses: string[] = []
+        function loadLegacySupplement<T>(relative: string) {
+          const url = `${resolvedBase}/${relative}`
+          tracePaperOpen('request', { url, after: sourceDependencies })
+          analyses.push(url)
+          return fetchPaperBrowseSupplement<T>(resolvedBase, relative)
+        }
         const [readingAnalysis, sevenChoicesAnalysis] = await Promise.all([
-          hasLegacyMode('reading')
-            ? fetchPaperBrowseSupplement<ReviewedReadingChoiceAnalysisV1>(resolvedBase, 'analyses/reading-choice-analysis-v1.json')
-            : null,
-          hasLegacyMode('seven-choices')
-            ? fetchPaperBrowseSupplement<ReviewedSevenChoicesAnalysisV1>(resolvedBase, 'analyses/seven-choices-analysis-v1.json')
-            : null,
+          hasLegacyMode('reading') ? loadLegacySupplement<ReviewedReadingChoiceAnalysisV1>('analyses/reading-choice-analysis-v1.json') : null,
+          hasLegacyMode('seven-choices') ? loadLegacySupplement<ReviewedSevenChoicesAnalysisV1>('analyses/seven-choices-analysis-v1.json') : null,
         ])
 
         // figure-render cut (fig-token P0): best-effort fetch — most papers
@@ -1337,8 +1362,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         // a paper HAS a manifest that doesn't cover it, which is exactly
         // the "no manifest hit" placeholder-card case the adapter handles).
         let loadedFigures: PaperFigureManifestEntry[] = []
+        const figuresUrl = `${resolvedBase}/figures/manifest.json`
         try {
-          const res = await fetch(`${resolvedBase}/figures/manifest.json`)
+          tracePaperOpen('request', { url: figuresUrl, after: analyses.length ? analyses : sourceDependencies })
+          const res = await fetch(figuresUrl)
           if (res.ok) {
             const manifest = (await res.json()) as { figures?: PaperFigureManifestEntry[] }
             loadedFigures = Array.isArray(manifest.figures) ? manifest.figures : []
@@ -1619,7 +1646,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         if (cancelled) return
         await ensurePaperFontRuns(paperBrowseFontRuns(
           loadedAsset, canonicalConsumption, models, sevenChoicesBankHeading,
-        ))
+        ), fonts => {
+          if (!('__bench' in window)) return
+          for (const { path } of fonts) tracePaperOpen('request', { url: path, after: [figuresUrl] })
+          tracePaperOpen('ready-dependencies', { after: [figuresUrl, ...fonts.map(font => font.path)] })
+        })
         if (cancelled) return
         setAsset(loadedAsset)
         setAssetBase(resolvedBase)
@@ -1683,7 +1714,17 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           ? ((await listeningResponse.json()) as ListeningAnalysisV1)
           : null
         if (cancelled) return
-        await ensurePaperFonts([raw, listening])
+        await Promise.all([
+          ensurePaperFonts([raw, listening]),
+          ensurePaperFontRuns(writingGroupIds.flatMap(groupId => {
+            const writing = raw?.groups?.[groupId]?.writing
+            if (!isRenderableWritingAnalysis(writing)) return []
+            return [
+              ...(writing.modelAnswer ? [{ text: writingReferenceLabels.ai, bold: true }] : []),
+              ...(writing.officialModelAnswer ? [{ text: writingReferenceLabels.official, bold: true }] : []),
+            ]
+          })),
+        ])
         if (cancelled) return
         setLectureAnalysisByGroupId((previous) => {
           const next = { ...previous }
@@ -1762,9 +1803,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         && /^source-references-v[1-7]$/.test(references.schemaVersion)
         && references.paperId === loadedAsset.paper.paperId && Array.isArray(references.groups)
         ? Object.fromEntries(references.groups.flatMap(group =>
-            Array.isArray(group?.essays?.entries) ? [[group.groupId, group.essays.entries.filter(
-              essay => essay.provenance === 'unofficial' || essay.authority === 'source_reference',
-            )]] : [],
+            typeof group?.groupId === 'string' && Array.isArray(group.essays?.entries)
+              ? [[group.groupId, group.essays.entries.filter(isReferenceEssay)]] : [],
           ))
         : {}
       const additions: Record<string, GroupModel> = {}
@@ -1872,25 +1912,27 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       }
 
       if (cancelled) return
-      try {
-        await ensurePaperFonts([entries, additions, unofficialByGroup])
-      } catch (error) {
-        if (cancelled) return
-        setAnalysisFontError(errorText(error))
-        setLectureAnalysisLoading(false)
-        return
-      }
+      const referenceTitles = new Set(Object.values(unofficialByGroup).flatMap(essays =>
+        essays.map(essay => essay.provenance === 'unofficial' ? writingReferenceLabels.unofficial : writingReferenceLabels.source)))
+      await Promise.all([
+        ensurePaperFonts([entries, additions, unofficialByGroup]),
+        ensurePaperFontRuns([...referenceTitles].map(text => ({ text, bold: true }))),
+      ])
       if (cancelled) return
       setGroupModels(previous => ({ ...previous, ...additions }))
       setUnofficialEssays(unofficialByGroup)
       setLectureAnalysisByGroupId((previous) => ({ ...previous, ...entries }))
       setLectureAnalysisFetched(true)
-      setLectureAnalysisLoading(false)
     }
 
-    void loadLectureAnalyses()
+    void loadLectureAnalyses().catch(error => {
+      if (!cancelled) setAnalysisFontError(errorText(error))
+    }).finally(() => {
+      if (!cancelled) setLectureAnalysisLoading(false)
+    })
     return (): void => {
       cancelled = true
+      setLectureAnalysisLoading(false)
     }
   }, [lectureOpen, lectureAnalysisFetched, asset, assetBase, canonicalConsumption, groupModels])
 
@@ -3203,18 +3245,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         || !(writingLectureEntry?.kind === 'writing'
           && (writingLectureEntry.analysis.modelAnswer !== undefined
             || writingLectureEntry.analysis.officialModelAnswer !== undefined)))
-      const answerBoxOpensLecture = (
-        !lectureOpen
-        && ((referenceEssays?.length ?? 0) > 0 || hasCompleteApplicationLecturePayload({
-          sourceTaskType,
-          analysis: writingLectureEntry?.kind === 'writing'
-            ? writingLectureEntry.analysis
-            : undefined,
-        }) || writingLectureV4Of(
-          sourceTaskType,
-          writingLectureEntry?.kind === 'writing' ? writingLectureEntry.analysis : undefined,
-        ) !== null)
-      )
       return (
         <WritingPaperPage
           pageModel={entry.model.pageModel}
@@ -3233,15 +3263,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               }
             : undefined}
           unofficialReferenceEssays={isPanelGroup ? referenceEssays : undefined}
-          onAnswerBoxActivate={
-            lectureOpen || answerBoxOpensLecture
-              ? () => {
-                  selectLectureGroup(groupId)
-                  setActiveAnchor(groupId)
-                  setLectureOpen(true)
-                }
-              : undefined
-          }
+          onAnswerBoxActivate={() => {
+            selectLectureGroup(groupId)
+            setActiveAnchor(groupId)
+            setLectureOpen(true)
+          }}
           grammarFillPredecessorGroupId={
             groupId === followingGrammarFillGroupId
               ? canonicalGrammarFillGroupIds[

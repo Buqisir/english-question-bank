@@ -7,7 +7,7 @@ import {
 } from 'react'
 import type { WritingGivenPart, WritingPageModel } from './writingPageModel'
 import { PaperFontGate } from '../../shared-ui/papersurface/PaperFontGate'
-import { RetainedModelAnswer } from '../paper-browse/RetainedWritingLecture.tsx'
+import { RetainedModelAnswer, writingReferenceLabels } from '../paper-browse/RetainedWritingLecture.tsx'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { applicationWritingRhythm } from '../../../../shared/paper-canonical/applicationWritingRhythm.mjs'
 import { continuationStarterDisplayInlines, continuationStarterDisplayText } from '../../../../shared/paper-canonical/applicationWritingDisplay'
@@ -575,7 +575,7 @@ function WritingPaperPageContent({
                 {unofficialReferenceEssays?.map(essay => (
                   <section key={essay.referenceId} className="retained-writing-answer-section"
                     style={{ marginTop: 16 }} data-model-answer-source={essay.provenance === 'unofficial' ? 'unofficial' : 'official'}>
-                    <h4 className="retained-writing-answer-label">{essay.provenance === 'unofficial' ? '非官方参考范文' : '官方参考范文'}</h4>
+                    <h4 className="retained-writing-answer-label">{essay.provenance === 'unofficial' ? writingReferenceLabels.unofficial : writingReferenceLabels.source}</h4>
                     <div className="retained-writing-answer-copy">
                       {essay.paragraphs.map(paragraph => {
                         const text = isContinuationWriting ? continuationEssayDisplayText(paragraph.text) : paragraph.text

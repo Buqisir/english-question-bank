@@ -1,7 +1,6 @@
-import { nationalLegacyProfile, zhejiangLegacyProfile } from './nck1SourceMaterialization.mjs'
-import profile from '../../standards/paper-canonical/profiles/nck1-v16.json' with { type: 'json' }
+import { profileByVersion } from './visibleStructureProfiles.mjs'
 
-const instructions = profile.instructions
+const instructions = profileByVersion('nck1', '16').instructions
 
 export function mockPaperCoverName(sourceType, paperName, headerTitle) {
   if (typeof headerTitle === 'string' && headerTitle.trim()) return headerTitle
@@ -87,7 +86,7 @@ export function ownsCompletePaperOpening(consumption, renderedGroupIds) {
   const occurrences = consumption?.selections?.flatMap((selection) =>
     selection?.mode === 'canonical' ? selection.projectedOccurrences ?? [] : [])
     .filter((occurrence) => renderedGroupIds.includes(occurrence.groupId)) ?? []
-  const expectedSlots = legacy || national ? (national ? nationalLegacyProfile : zhejiangLegacyProfile).parts.flatMap(part => part.sections.flatMap(section => section.slots))
+  const expectedSlots = legacy || national ? (national ? profileByVersion('national-legacy', '6') : profileByVersion('zhejiang-legacy', '17')).parts.flatMap(part => part.sections.flatMap(section => section.slots))
     .filter(slot => renderedGroupIds.length === (national ? 11 : 10) || slot.familyContractRef.id !== 'listening').map(slot => slot.slotId) : [
     ...(renderedGroupIds.length === 11 ? ['listening.short-dialogue', 'listening.long-form'] : []),
     'reading.a', 'reading.b', 'reading.c', 'reading.d',

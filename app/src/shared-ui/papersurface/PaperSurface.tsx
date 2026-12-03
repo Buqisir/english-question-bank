@@ -23,6 +23,7 @@
 import { Fragment, useMemo, useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import './PaperSurface.css'
 import { PaperFontGate } from './PaperFontGate'
+import { legacyPaperTablePlaceholder } from './paperSurfaceFontRuns'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { paperSurfaceAnchorAttrs } from '../../../../shared/papersurface/anchorKeys.mjs'
 import { readingFigureOptionStyles, measuredReadingFigureStyles } from '../../../../shared/papersurface/readingFigureOptions.mjs'
@@ -517,7 +518,7 @@ function useTextTrail(enabled: boolean): {
   return {
     anchor: enabled ? <span ref={anchorRef} className="ps-text-trail-anchor" aria-hidden="true" /> : null,
     trail: (content) => enabled
-      ? <span className="ps-text-trail" data-screen-only=""
+      ? <span className="ps-text-trail" data-screen-only="" data-paper-ui=""
           style={spot ? { left: spot.left, top: spot.top } : { visibility: 'hidden' }}>{content}</span>
       : null,
   }
@@ -1237,7 +1238,7 @@ function PaperSurfaceParagraph({
         {paragraph.figure.kind === 'figure' ? (
           <img className="ps-figure-image" src={paragraph.figure.src} alt={paragraph.figure.alt} />
         ) : (
-          <div className="ps-figure-placeholder">〔表格：见原卷〕</div>
+          <div className="ps-figure-placeholder">{legacyPaperTablePlaceholder}</div>
         )}
       </div>
     )

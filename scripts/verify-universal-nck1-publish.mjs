@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto'
 import './lib/reviewTestLockRoot.mjs'
 
 import assert from 'node:assert/strict'
@@ -1459,16 +1460,18 @@ function sevenChoicesSelection(consumption) {
   return selection
 }
 
-async function assertRoleSurfaces({ projection, listeningProjection, listeningPublished, listeningAudioBytes, publishedScreen, publishedPrint }) {
+async function assertRoleSurfaces({ projection, listeningProjection, listeningPublished, listeningAudioBytes, publishedScreen, publishedPrint, screenContractOnly = false }) {
   const titleId = 'block:seven-choices:title'
   const bodyId = 'block:seven-choices'
   const vite = await import('../app/node_modules/vite/dist/node/index.js')
   const playwright = await import('../app/node_modules/playwright/index.js')
   const audioRoot = mkdtempSync(path.join(tmpdir(), 'listening-browser-'))
-  const audioUrl = listeningPublished.screen.listeningAudio.url
-  const audioPath = path.join(audioRoot, audioUrl.replace('/paper-assets/', ''))
-  mkdirSync(path.dirname(audioPath), { recursive: true })
-  writeFileSync(audioPath, listeningAudioBytes)
+  const audioUrl = listeningPublished?.screen.listeningAudio.url
+  if (audioUrl) {
+    const audioPath = path.join(audioRoot, audioUrl.replace('/paper-assets/', ''))
+    mkdirSync(path.dirname(audioPath), { recursive: true })
+    writeFileSync(audioPath, listeningAudioBytes)
+  }
   const viteServer = await vite.createServer({
     root: path.join(root, 'app'),
     server: { host: '127.0.0.1', port: 0 },
@@ -1490,17 +1493,19 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
     channel: 'chromium',
   })
   try {
-    const studentReviewPrint = await requestReviewPrint(projection, 'student')
-    assert.equal(studentReviewPrint.status, 200)
-    const teacherReviewPrint = await requestReviewPrint(projection, 'teacher')
-    assert.equal(teacherReviewPrint.status, 200)
-    assert.equal(
-      (teacherReviewPrint.body.match(/class="teacher-official-model-answer"/g) || []).length,
-      2,
-      'Owner Review Teacher Print renders both source official samples',
-    )
-    assert.match(teacherReviewPrint.body, new RegExp(officialApplicationSample))
-    assert.match(teacherReviewPrint.body, new RegExp(officialContinuationSample))
+    if (!screenContractOnly) {
+      const studentReviewPrint = await requestReviewPrint(projection, 'student')
+      assert.equal(studentReviewPrint.status, 200)
+      const teacherReviewPrint = await requestReviewPrint(projection, 'teacher')
+      assert.equal(teacherReviewPrint.status, 200)
+      assert.equal(
+        (teacherReviewPrint.body.match(/class="teacher-official-model-answer"/g) || []).length,
+        2,
+        'Owner Review Teacher Print renders both source official samples',
+      )
+      assert.match(teacherReviewPrint.body, new RegExp(officialApplicationSample))
+      assert.match(teacherReviewPrint.body, new RegExp(officialContinuationSample))
+    }
 
     const screenPage = await browser.newPage({
       viewport: { width: 1280, height: 900 },
@@ -1568,6 +1573,89 @@ async function assertRoleSurfaces({ projection, listeningProjection, listeningPu
       mkdirSync(process.env.LISTENING_QA_ARTIFACT_DIR, { recursive: true })
       await screenPage.screenshot({ path: path.join(process.env.LISTENING_QA_ARTIFACT_DIR, 'screen-not-supplied.png') })
     }
+
+    const rareHeadingUrl = new URL(screenUrl.href)
+    rareHeadingUrl.searchParams.set('sevenChoicesBankHeading', 'rare')
+    const hanRegular = JSON.parse(readFileSync(path.join(root, 'app/src/shared-ui/papersurface/paperWebFonts.json')))[0]
+    const headingShard = hanRegular.shards.find(shard => shard.ranges.some(([from, to]) => from <= 0x9F98 && to >= 0x9F98))
+    const headingResponse = screenPage.waitForResponse(response => new URL(response.url()).pathname === headingShard.path && response.ok())
+    await screenPage.goto(rareHeadingUrl.href)
+    const heading = screenPage.locator('.ps-option-bank-heading').filter({ hasText: '龘' })
+    await heading.waitFor()
+    assert.equal(await heading.evaluate(element => getComputedStyle(element).fontWeight), '400')
+    const headingBytes = await (await headingResponse).body()
+    assert.equal(createHash('sha256').update(headingBytes).digest('hex'), headingShard.sha256)
+    await assertPaperFonts(screenPage, '.ps-option-bank-heading', { paperLaneOnly: true })
+
+    // A genuine modern response with its complete consumer binding passes
+    // above. Omitting only that ref must not mount a fallback renderer.
+    assert(Number(projection.consumption.authorityRef?.manifestVersion) >= 23)
+    assert(projection.consumption.consumerContractRef)
+    screenProjection = structuredClone(projection)
+    delete screenProjection.consumption.consumerContractRef
+    await screenPage.goto(screenUrl.href)
+    await screenPage.locator('.paper-browse-error[data-error-reason="Canonical screen consumer contract is unavailable"]').waitFor()
+    assert.equal(await screenPage.locator('.paper-browse-zoom .ps-page').count(), 0)
+    screenProjection = projection
+
+    const writingGroup = Object.keys(projection.analysisSidecars['writing-analysis-v1.json'].groups)[0]
+    let referenceRequests = 0
+    let writingRequests = 0
+    screenPage.on('request', request => {
+      if (request.url().includes('/analyses/writing-analysis-v1.json')) writingRequests++
+    })
+    await screenPage.route('**/source-references-v1.json', route => {
+      referenceRequests++
+      return route.fulfill({ status: 200, json: {
+        schemaVersion: 'source-references-v7', paperId: projection.paperId,
+        groups: [{ groupId: writingGroup, essays: { entries: [null, {
+          referenceId: 'fixture-reference', provenance: 'unofficial',
+          paragraphs: [{ paragraphId: 'first', role: 'body', text: 'A reference survives a malformed sibling.' }],
+        }] } }],
+      } })
+    })
+    const writingUrl = new URL(screenUrl.href)
+    writingUrl.searchParams.delete('focusGroupId')
+    for (const activation of ['click', 'Enter', 'Space']) {
+      const previous = [writingRequests, referenceRequests, screenErrors.length]
+      await screenPage.goto(writingUrl.href)
+      const writingCard = screenPage.locator(`[data-paper-browse-anchor=${JSON.stringify(writingGroup)}]`)
+      const answerBox = writingCard.getByRole('button', { name: /点击打开讲评/ })
+      await answerBox.waitFor()
+      assert.equal(await answerBox.getAttribute('tabindex'), '0')
+      assert.deepEqual([writingRequests, referenceRequests, screenErrors.length], previous, 'first open defers writing sidecars')
+      if (activation === 'click') await answerBox.click()
+      else {
+        await answerBox.focus()
+        await screenPage.keyboard.press(activation)
+      }
+      await screenPage.getByRole('complementary', { name: '讲评' }).waitFor()
+      await writingCard.getByText('A reference survives a malformed sibling.').waitFor()
+      const label = writingCard.getByText('非官方参考范文', { exact: true })
+      await label.waitFor()
+      await assertPaperFonts(screenPage, '.paper-browse-zoom', { paperLaneOnly: true })
+      if (activation === 'click') {
+        const printedBlank = screenPage.locator('button.ps-paper-blank--clickable').first()
+        await printedBlank.waitFor()
+        const initialStyle = await printedBlank.evaluate(element => {
+          const family = element.style.fontFamily
+          element.style.fontFamily = 'system-ui'
+          return family
+        })
+        try {
+          await assert.rejects(assertPaperFonts(screenPage, '.paper-browse-zoom', { paperLaneOnly: true }), /Wrong paper face|Unexpected paper font/)
+        } finally {
+          await printedBlank.evaluate((element, value) => { element.style.fontFamily = value }, initialStyle)
+        }
+      }
+      assert(writingRequests > previous[0] && referenceRequests > previous[1])
+      assert.equal(screenErrors.length, previous[2], 'optional essay corruption does not escape the effect')
+      await screenPage.getByRole('button', { name: '讲评', exact: true }).click()
+      await screenPage.getByRole('complementary', { name: '讲评' }).waitFor({ state: 'hidden' })
+    }
+    await screenPage.unroute('**/source-references-v1.json')
+
+    if (screenContractOnly) return
 
     // Public discussion must name the viewed publication, not the newer private
     // Candidate. Exercise the shipped page and clipboard payload without sending
@@ -2443,6 +2531,18 @@ export async function verifyRollbackPreservesGroupSet() {
     assert(!existsSync(path.join(root, '.rollback-backups')))
     console.log('PASS rollback rejects dropping current listening groups before changing DB or latest')
   } finally { restoreEnvironment(); close(context) }
+}
+
+if (process.argv.includes('--screen-contract-regressions')) {
+  await reviewBuildIdentityProvider().ready()
+  const context = makeContext('screen-contract-regressions')
+  try {
+    await assertRoleSurfaces({ projection: context.projection, screenContractOnly: true })
+  } finally {
+    close(context)
+  }
+  console.log('PASS: Screen rejects absent modern ref, renders rare heading face and opens writing lecture from a fresh answer box')
+  process.exit(0)
 }
 
 if (process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY !== '1') {

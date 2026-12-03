@@ -13,6 +13,13 @@ export function isCompleteReviewCard(value: unknown): value is ReviewCard {
   return isCompleteApplicationReviewCard(value)
 }
 
+export const writingReferenceLabels = {
+  unofficial: '非官方参考范文',
+  source: '官方参考范文',
+  ai: 'AI 参考范文',
+  official: '官方范文',
+} as const
+
 export function hasCompleteApplicationLecturePayload(payload: {
   sourceTaskType: string | undefined
   analysis: WritingAnalysis | undefined
@@ -84,10 +91,10 @@ export function RetainedModelAnswer({
     && officialModelAnswer.trim().length > 0
   return (
     <div className="retained-writing-answer">
-      {modelAnswer && <RetainedModelAnswerSection label="AI 参考范文" answer={modelAnswer} source="ai" />}
+      {modelAnswer && <RetainedModelAnswerSection label={writingReferenceLabels.ai} answer={modelAnswer} source="ai" />}
       {hasOfficialModelAnswer && (
         <RetainedModelAnswerSection
-          label="官方范文"
+          label={writingReferenceLabels.official}
           answer={officialModelAnswer}
           source="official"
         />

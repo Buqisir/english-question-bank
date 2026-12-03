@@ -16,6 +16,7 @@ import type { ContinuationAnalysisV3, ContinuationRoute } from '../../domain/con
 import { isApplicationAnalysisV4 } from '../../../../shared/writing/applicationAnalysisV4.mjs'
 import { isContinuationAnalysisV3 } from '../../../../shared/writing/continuationAnalysisV3.mjs'
 import { SegmentedField } from '../../shared-ui/OptionField.tsx'
+import { writingReferenceLabels } from './RetainedWritingLecture.tsx'
 
 export type EssayVariant = 'standard' | 'advanced'
 
@@ -88,8 +89,8 @@ export function EssayVariantBar({
   onChange: (value: EssayVariant) => void
 }): ReactNode {
   return (
-    <div className="writing-lecture-essay-bar" data-writing-essay-bar="">
-      <span className="writing-lecture-essay-bar-label">AI 参考范文</span>
+    <div className="writing-lecture-essay-bar" data-writing-essay-bar="" data-paper-ui="">
+      <span className="writing-lecture-essay-bar-label">{writingReferenceLabels.ai}</span>
       <SegmentedField
         className="writing-lecture-essay-switch"
         label="范文版本"

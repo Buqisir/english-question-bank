@@ -14,6 +14,7 @@ import {
 // Runs the Node-only cross-check binding the standalone renderer typography
 // import to the canonical descriptor and digest.
 import '../shared/paper-canonical/sectionHeadingContract.mjs'
+import { projectVisibleStructureProfiles } from '../shared/paper-canonical/visibleStructureProfiles.mjs'
 
 function projectAuthority(ref) {
   const { closure } = resolveCanonicalAuthority(ref)
@@ -63,4 +64,5 @@ process.stdout.write(JSON.stringify({
   canonicalAuthorityRef, paper2026ISuccessorCandidateAuthorityRef, consumerContractRefs,
   authorities: canonicalAuthorityReferences.map(projectAuthority),
   consumers: consumerContractReferences.map(projectConsumer),
+  visibleStructure: projectVisibleStructureProfiles(resolveCanonicalAuthority),
 }))

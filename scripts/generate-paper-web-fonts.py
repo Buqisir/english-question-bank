@@ -9,7 +9,6 @@ codepoint outside those sets remains in an on-demand shard.
 import hashlib
 import json
 from pathlib import Path
-import re
 
 import fontTools
 from fontTools import subset
@@ -35,7 +34,6 @@ COMMON = {
     "700": "注意事项第部分节听力阅读语言运用写作第一二三四五六七八九十卷题答题区答案题号满分书面表达短文改错应用续写（）：“”‘’—、，。；！？…",
 }
 OUTPUT.mkdir(parents=True, exist_ok=True)
-generated = set()
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -62,7 +60,6 @@ def output_font(font, name):
     sha256 = digest(content)
     target = OUTPUT / f"{name}.{sha256[:16]}.woff2"
     temporary.replace(target)
-    generated.add(target)
     return target, {
         "path": f"/assets/paper-fonts/{target.name}",
         "sha256": sha256,
@@ -155,7 +152,6 @@ def emit_han_shard(source_path, weight, suffix, name, codes, selectors, pinned):
     if pinned:
         target = OUTPUT / Path(pinned["path"]).name
         if target.is_file() and digest(target.read_bytes()) == pinned["sha256"]:
-            generated.add(target)
             return target, {key: pinned[key] for key in ("path", "sha256", "byteLength")}
     font = subset_han(source_path, suffix, name, codes, selectors)
     target, asset = output_font(font, f"han-{weight}-{name}")
@@ -226,8 +222,6 @@ for weight, suffix in [("400", "Regular"), ("700", "Bold")]:
 MANIFEST.write_text(compact_json(faces))
 CORE.write_text(compact_json(core_assets))
 TERMES.write_text(compact_json(termes))
-for stale in OUTPUT.glob("*.woff2"):
-    if stale not in generated and re.match(r"^(han|termes)-", stale.name):
-        stale.unlink()
-
+# Keep previously published content-addressed files reachable for open tabs
+# running older JS. The generated manifests select only the current assets.
 print("PASS: complete cmap/variation coverage, outlines and horizontal metrics preserved")

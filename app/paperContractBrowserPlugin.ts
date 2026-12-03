@@ -10,6 +10,7 @@ export function paperContractBrowserPlugin(appDir: string): Plugin {
   const browserEntries = new Map([
     [path.join(shared, 'authority.mjs'), path.join(shared, 'authority.browser.mjs')],
     [path.join(shared, 'consumers.mjs'), path.join(shared, 'consumers.browser.mjs')],
+    [path.join(shared, 'visibleStructureProfiles.mjs'), path.join(shared, 'visibleStructureProfiles.browser.mjs')],
   ])
   let checkedData: string | undefined
   return {

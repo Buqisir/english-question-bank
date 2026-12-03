@@ -185,6 +185,14 @@ try {
   await new Promise(resolve => server.close(resolve))
 }
 
+const legacyFontRoot = new URL('fonts/paper/', publicRoot)
+const legacySums = readFileSync(new URL('LEGACY-WEB-SHA256SUMS', legacyFontRoot), 'utf8').trim().split('\n')
+assert.equal(legacySums.length, 236)
+for (const line of legacySums) {
+  const [sha256, relative] = line.split('  ')
+  assert.match(relative, /^web\/han-(400|700)-\d+\.woff2$/)
+  assert.equal(createHash('sha256').update(readFileSync(new URL(relative, legacyFontRoot))).digest('hex'), sha256, relative)
+}
 const webFaces = JSON.parse(readFileSync(new URL('../app/src/shared-ui/papersurface/paperWebFonts.json', import.meta.url)))
 const termesFaces = JSON.parse(readFileSync(new URL('../app/src/shared-ui/papersurface/paperTermesFonts.json', import.meta.url)))
 const screenCore = JSON.parse(readFileSync(new URL('../app/src/shared-ui/papersurface/paperFontCore.json', import.meta.url)))
@@ -213,10 +221,29 @@ for (const face of webFaces) {
   assert.equal(seen.size, 30930, 'complete original Chinese font character coverage')
 }
 
+const cacheAsset = screenCore.find(asset => asset.weight === '400' && asset.family === 'EQB Source Han Serif')
+let cacheProbe
 const vite = await createViteServer({
   root: fileURLToPath(new URL('../app', import.meta.url)),
   appType: 'custom',
   server: { host: '127.0.0.1', port: 0 },
+  plugins: [{
+    name: 'native-paper-font-cache-fixture',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (request.url === '/__font-cache-probe') {
+          response.setHeader('Content-Type', 'text/html')
+          response.end('<!doctype html><meta charset="utf-8">')
+          return
+        }
+        if (!cacheProbe || request.url !== cacheAsset.path) return next()
+        cacheProbe.push(request.headers['cache-control'])
+        response.setHeader('Content-Type', 'font/woff2')
+        response.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+        response.end(cacheProbe.length === 1 ? Buffer.from('corrupt') : readFileSync(new URL(cacheAsset.path.slice(1), publicRoot)))
+      })
+    },
+  }],
 })
 vite.middlewares.use('/__font-gate', async (_request, response) => {
   response.setHeader('Content-Type', 'text/html')
@@ -228,7 +255,10 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
   </style><div id="root"></div><script type="module">
     import React from '/node_modules/.vite/deps/react.js';
     import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';
-    import {PaperFontGate} from '/src/shared-ui/papersurface/PaperFontGate.tsx';
+    import {PaperFontGate, VerifiedPaperFontScope} from '/src/shared-ui/papersurface/PaperFontGate.tsx';
+    import {ensurePaperFontRuns, requiredPaperFontRuns} from '/src/shared-ui/papersurface/paperFontLoader.ts';
+    import {paperSurfaceFontRuns} from '/src/shared-ui/papersurface/paperSurfaceFontRuns.ts';
+    import {preloadPaperFonts} from '/src/shared-ui/papersurface/preloadPaperFonts.ts';
     const root=ReactDOM.createRoot(document.querySelector('#root'));
     window.mounts=[];
     function Sample({text}) {
@@ -237,7 +267,27 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
         React.createElement('p',{key:style,style:{fontWeight:index===1?700:400,fontStyle:index===2?'italic':'normal'}},text)));
     }
     window.renderText=text=>root.render(React.createElement(PaperFontGate,null,React.createElement(Sample,{text})));
-    window.renderText('阅读下列短文，选出最佳选项。 English Il1 O0 0123456789.');
+    if (location.search === '?runs') {
+      window.runMainFontPath=async()=>{
+        preloadPaperFonts();
+        const text=paperSurfaceFontRuns();
+        text.surface({questions:[],textMap:{paragraphs:[{figure:{kind:'table'}}]}});
+        text.richBlocks([
+          {kind:'table',rows:[{cells:[{inlines:[{kind:'text',text:'English',marks:['bold','italic']}]}]}]},
+          {kind:'figure',captionInlines:[{text:'图注'}]},
+        ]);
+        const assets=requiredPaperFontRuns(text.runs);
+        await ensurePaperFontRuns(text.runs);
+        root.render(React.createElement(VerifiedPaperFontScope,null,React.createElement(PaperFontGate,null,
+          React.createElement('div',{id:'sample'},...text.runs.map(({text,bold,italic},i)=>
+            React.createElement('p',{key:i,style:{fontWeight:bold?700:400,fontStyle:italic?'italic':'normal'}},text))))));
+        let rejected=false;
+        try { requiredPaperFontRuns([{text:String.fromCodePoint(0x10FFFF)}]); } catch { rejected=true; }
+        return {assets: assets.map(asset=>asset.path), rejected};
+      };
+    } else {
+      window.renderText('阅读下列短文，选出最佳选项。 English Il1 O0 0123456789.');
+    }
   </script>`))
 })
 await vite.listen()
@@ -325,6 +375,37 @@ try {
   const coreAttempts = fontRequests.slice(retryStart).filter(request => /\/han-400-core\./.test(request.relative))
   assert.deepEqual(coreAttempts.map(request => request.damaged), [true, false])
   console.log(`PASS: damaged immutable core recovered after ${coreAttempts.length} requests and ${coreAttempts.reduce((sum, row) => sum + row.bytes, 0)} bytes`)
+
+  const runStart = fontRequests.length
+  await page.goto(`${gateOrigin}/__font-gate?runs`)
+  const mainPath = await page.evaluate(() => window.runMainFontPath())
+  await page.locator('#sample').waitFor()
+  assert(mainPath.rejected, 'main-text run selector rejects a missing glyph')
+  assert(mainPath.assets.some(asset => /termes-bolditalic/.test(asset)))
+  assert.match(await page.locator('#sample').textContent(), /〔表格：见原卷〕/)
+  for (const asset of new Set([...screenCore.map(font => font.path), ...mainPath.assets])) {
+    assert.equal(fontRequests.slice(runStart).filter(row => '/' + row.relative === asset).length, 1, asset)
+  }
+  console.log('PASS: warm-up and real run selector share bytes for table, caption, and bold italic text')
+
+  // Playwright routing disables the cache. This separate un-routed context
+  // uses the origin to populate and read a genuinely damaged immutable entry.
+  cacheProbe = []
+  const cachePage = await webBrowser.newPage()
+  await cachePage.goto(`${gateOrigin}/__font-cache-probe`)
+  const poisoned = await cachePage.evaluate(async url => {
+    const read = async () => (await (await fetch(url, { cache: 'force-cache' })).arrayBuffer()).byteLength
+    return [await read(), await read()]
+  }, cacheAsset.path)
+  assert.deepEqual(poisoned, [7, 7])
+  assert.equal(cacheProbe.length, 1, 'second read is served by the native cache')
+  await cachePage.goto(`${gateOrigin}/__font-gate`)
+  await cachePage.locator('#sample').waitFor()
+  assert.equal(cacheProbe.length, 2, 'exactly one origin request repairs the corrupted cache entry')
+  assert.match(cacheProbe[1] ?? '', /(?:^|[, ]+)no-cache(?:$|[, ]+)/)
+  await cachePage.close()
+  console.log('PASS: native immutable cache was poisoned, bypassed by reload, and the verified face mounted')
+
 } finally {
   await webBrowser?.close()
   await vite.close()

@@ -412,9 +412,9 @@ button.ps-paper-blank.ps-paper-blank--clickable {
   margin: 0;
   padding: 0;
   border: none;
-  /* CR S1: buttons keep UA `buttontext` color (global button rule only
-     inherits font) — inherit so the number + currentColor underline
-     follow the surface ink, same as I15's grammar-fill button. */
+  /* The clickable marker is still printed paper text. Keep the paper
+     family and the existing rule height in both Screen interaction states. */
+  font-family: inherit;
   color: inherit;
   border-bottom: var(--ps-paper-blank-rule-width, 1px) solid currentColor;
   border-radius: 0;

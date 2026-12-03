@@ -197,7 +197,7 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
     else if (audioRef.current) onActivate(audioRef.current)
   }
 
-  return <span ref={rootRef} className="listening-player" data-size={size}
+  return <span ref={rootRef} className="listening-player" data-size={size} data-paper-ui=""
     {...iconMotionInput}
     data-playing={playing || undefined} data-open={!lecture && open || undefined}
     onClick={(event) => event.stopPropagation()}>

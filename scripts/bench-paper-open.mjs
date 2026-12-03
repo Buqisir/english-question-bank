@@ -19,8 +19,8 @@
 //   node scripts/bench-paper-open.mjs [--paper paper-2020-i] [--pages paper-browse]
 //     [--profiles fast,slow4g,none] [--runs 3] [--http1] [--dist DIR] [--no-minify]
 //     [--cpu-profile] [--save-profile OUT.json] [--font-report] [--census-all] [--lm-age-hours N]
-//     [--list] [--cross-paper A,B] [--redeploy-dist DIR] [--store DIR] [--assert-targets] [--verify-glyphs]
-//     [--census-motion normal] [--expect-app-revision VALUE]
+//     [--list] [--cross-paper A,B] [--redeploy-dist DIR] [--legacy-dist OLD_DIR --legacy-font-manifest OLD_JSON] [--store DIR] [--assert-targets] [--verify-glyphs]
+//     [--verify-accounting] [--census-motion normal] [--expect-app-revision VALUE]
 //     [--screenshot DIR] [--json OUT.json]      (--profiles skip runs no timed pages)
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -33,6 +33,8 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import zlib from 'node:zlib'
 import { assertPaperFonts } from './lib/assert-paper-fonts.mjs'
+import { collectPaperText } from './lib/collect-paper-text.mjs'
+import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const APP = path.join(ROOT, 'app')
@@ -118,6 +120,8 @@ const SERVER_START = Date.now()
 function startFront(dist) {
   const access = []
   const setDist = next => { dist = next }
+  let legacyLectureFixture
+  const setLegacyLectureFixture = next => { legacyLectureFixture = next }
 
   // Caddy: encode zstd gzip; /assets/* immutable; everything else file_server with ETag +
   // Last-Modified and no Cache-Control; /api, /paper-assets, /user-space reverse-proxied.
@@ -129,6 +133,12 @@ function startFront(dist) {
       entry.status = res.statusCode
       entry.bodyBytes = Number(res.getHeader('content-length') ?? 0)
     })
+    if (flag('verify-accounting') && serveAccountingFixture(url, res)) return
+    if (legacyLectureFixture?.path === url.pathname) {
+      res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' })
+      res.end(legacyLectureFixture.body)
+      return
+    }
     const gzipOk = /\bgzip\b/.test(req.headers['accept-encoding'] || '')
     if (/^\/(api|paper-assets|user-space)\//.test(url.pathname)) {
       const headers = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !k.startsWith(':') && !['connection', 'host'].includes(k)))
@@ -171,14 +181,95 @@ function startFront(dist) {
   }
   if (HTTP1) {
     const server = http.createServer(handler)
-    return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, base: `http://127.0.0.1:${WEB_PORT}`, spki: null })))
+    return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, setLegacyLectureFixture, base: `http://127.0.0.1:${WEB_PORT}`, spki: null })))
   }
   const key = path.join(work, 'key.pem'); const cert = path.join(work, 'cert.pem')
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '2',
     '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1'], { stdio: 'ignore' })
   const spki = execFileSync('sh', ['-c', `openssl x509 -in ${cert} -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64`]).toString().trim()
   const server = http2.createSecureServer({ key: readFileSync(key), cert: readFileSync(cert), allowHTTP1: true }, handler)
-  return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, base: `https://127.0.0.1:${WEB_PORT}`, spki })))
+  return new Promise(resolve => server.listen(WEB_PORT, '127.0.0.1', () => resolve({ server, access, setDist, setLegacyLectureFixture, base: `https://127.0.0.1:${WEB_PORT}`, spki })))
+}
+
+function serveAccountingFixture(url, response) {
+  if (url.pathname === '/__bench-accounting') {
+    response.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' })
+    response.end('<!doctype html><button id="open">打开</button><script src="/__bench-accounting.js"></script>')
+  } else if (url.pathname === '/__bench-accounting.js') {
+    response.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' })
+    response.end(`
+      const mode = new URLSearchParams(location.search).get('mode')
+      const mark = (name, detail) => performance.mark('eqb-paper-open:' + name, { detail })
+      const step = n => '/__bench-accounting-step?n=' + n
+      async function waitFor(url, after) {
+        if (after) mark('request', { url, after })
+        await (await fetch(url)).text()
+      }
+      if (mode === 'business') {
+        document.querySelector('#open').onclick = async () => {
+          await Promise.all([
+            waitFor('/api/paper-browse/open?probe=1'),
+            waitFor('/paper-assets/probe/versions/v1/analyses/writing-analysis-v1.json'),
+          ])
+          window.accountingReady = true
+        }
+      } else {
+        mark('bootstrap-start')
+        mark('bootstrap-ready')
+        ;(async () => {
+          await waitFor(step(1))
+          if (mode === 'serial') {
+            await waitFor(step(2), [step(1)])
+            await waitFor(step(3), [step(2)])
+          } else {
+            await Promise.all([waitFor(step(2), [step(1)]), waitFor(step(3), [step(1)])])
+          }
+          mark('ready-dependencies', { after: [step(2), step(3)] })
+          window.accountingReady = true
+        })()
+      }
+    `)
+  } else if (url.pathname === '/__bench-accounting-step'
+      || (url.pathname === '/api/paper-browse/open' && url.searchParams.has('probe'))
+      || url.pathname === '/paper-assets/probe/versions/v1/analyses/writing-analysis-v1.json') {
+    response.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' })
+    response.end('{}')
+  } else return false
+  return true
+}
+
+async function verifyAccounting(browser, front, contextOptions) {
+  const context = await browser.newContext(contextOptions)
+  try {
+    const page = await context.newPage()
+    const { events } = await observeNetwork(context, page, PROFILES.fast)
+    for (const [mode, rounds] of [['parallel', 4], ['serial', 5]]) {
+      const start = events.length
+      await page.goto(`${front.base}/__bench-accounting?mode=${mode}`)
+      await page.waitForFunction(() => window.accountingReady)
+      const { marks, timeOrigin } = await page.evaluate(() => ({
+        marks: performance.getEntriesByType('mark').map(({ name, detail, startTime }) => ({ name, detail, startTime })),
+        timeOrigin: performance.timeOrigin,
+      }))
+      const causal = paperOpenCriticalChain({ requests: events.slice(start), marks, timeOrigin })
+      if (causal.rounds !== rounds) throw new Error(`Accounting fixture ${mode}: ${JSON.stringify(causal)}`)
+      const misses = evaluateTargets([{ profile: 'fast', protocol: 'h2', kind: 'cold', visible: 1300, fontTransferBytes: 400000, fontAccess: [], causal }])
+      if (misses.length !== Number(rounds > 4)) throw new Error(`Critical round was misclassified: ${JSON.stringify(misses)}`)
+    }
+    await page.goto(`${front.base}/__bench-accounting?mode=business`)
+    const start = front.access.length
+    await page.locator('#open').click()
+    await page.waitForFunction(() => window.accountingReady)
+    const count = front.access.slice(start).filter(isBusinessAccess).length
+    const misses = evaluateTargets([{
+      profile: 'fast', protocol: 'h2', kind: 'list-click', visible: 400, fontTransferBytes: 0, fontAccess: [],
+      clickRequests: count, prefetchRequests: 0,
+    }])
+    if (count !== 2 || misses[0]?.value !== 2) throw new Error(`Sidecar undercount: ${JSON.stringify(misses)}`)
+    log('PASS accounting: parallel 4 rounds, serial 5 fails, an extra real sidecar counts and fails')
+  } finally {
+    await context.close()
+  }
 }
 
 // ---------- in-page probe ----------
@@ -247,6 +338,10 @@ function criticalChain(resources, navEnd, visible) {
   return chain
 }
 
+function isBusinessAccess(row) {
+  return /^\/(api|paper-assets|user-space)\//.test(row.url) && !/^\/api\/auth\//.test(row.url)
+}
+
 async function measure(page, front, events, kind, navigate) {
   const accessStart = front.access.length
   const eventStart = events.length
@@ -279,6 +374,8 @@ async function measure(page, front, events, kind, navigate) {
     const nav = performance.getEntriesByType('navigation')[0]
     return {
       bench: window.__bench, timeOrigin: performance.timeOrigin,
+      marks: performance.getEntriesByType('mark').filter(mark => mark.name.startsWith('eqb-paper-open:'))
+        .map(({ name, detail, startTime }) => ({ name, detail, startTime })),
       nav: { responseEnd: nav.responseEnd, transferSize: nav.transferSize, protocol: nav.nextHopProtocol },
       resources: performance.getEntriesByType('resource').map(r => ({ name: r.name, initiatorType: r.initiatorType,
         startTime: r.startTime, responseStart: r.responseStart, responseEnd: r.responseEnd,
@@ -291,45 +388,10 @@ async function measure(page, front, events, kind, navigate) {
   const accessed = front.access.slice(accessStart).filter(row => row.started >= data.timeOrigin + started - 1 && row.started <= data.timeOrigin + visible)
   const fontAccess = accessed.filter(row => classify(front.base + row.url, requests.find(r => r.url === front.base + row.url)?.type).startsWith('font-'))
   const apiAccess = accessed.filter(row => /^\/(api|paper-assets|user-space)\//.test(row.url))
-  const businessAccess = apiAccess.filter(row => !/^\/api\/auth\//.test(row.url) && !SIDE_REQUEST.test(row.url))
+  const businessAccess = apiAccess.filter(isBusinessAccess)
   const byUrl = new Map(requests.map(request => [request.url, request]))
   // Which non-ASCII characters the mounted page actually renders, and in which weight.
-  data.census = await page.evaluate(() => {
-    const regular = new Set()
-    const bold = new Set()
-    const styles = new Set()
-    const root = document.querySelector('.paper-browse-zoom')
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-    const visible = new WeakMap()
-    function isVisible(el) {
-      if (!el) return true
-      if (visible.has(el)) return visible.get(el)
-      const style = getComputedStyle(el)
-      const result = style.display !== 'none' && style.visibility === 'visible'
-        && style.contentVisibility !== 'hidden' && style.opacity !== '0' && isVisible(el.parentElement)
-      visible.set(el, result)
-      return result
-    }
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const el = node.parentElement
-      if (!el || !isVisible(el) || el.closest('style, script, .visually-hidden')) continue
-      const style = getComputedStyle(el)
-      if (!style.fontFamily.includes('EQB Termes') && !style.fontFamily.includes('EQB Source Han Serif')) continue
-      const isBold = Number(style.fontWeight) >= 600
-      const characters = isBold ? bold : regular
-      styles.add(`${style.fontStyle}:${isBold ? 700 : 400}`)
-      for (const ch of node.data) characters.add(ch.codePointAt(0))
-    }
-    const chars = new Set([...regular, ...bold])
-    return {
-      placeholders: root.querySelectorAll('.paper-browse-placeholder').length,
-      groups: root.querySelectorAll('.ps-page, .wp-page').length,
-      captions: root.querySelectorAll('figcaption, caption').length, tables: root.querySelectorAll('table').length,
-      regular: regular.size, bold: bold.size, styles: [...styles].sort(),
-      regularChars: String.fromCodePoint(...regular), boldChars: String.fromCodePoint(...bold),
-      union: chars.size, chars: String.fromCodePoint(...chars),
-    }
-  })
+  data.census = await page.locator('.paper-browse-zoom').evaluateAll(collectPaperText)
   const before = data.resources.filter(r => r.startTime >= started && r.startTime <= visible)
   const byType = {}
   for (const r of before) {
@@ -359,6 +421,7 @@ async function measure(page, front, events, kind, navigate) {
     fontAccess, fontBodyBytes: fontAccess.reduce((total, row) => total + (row.status === 200 ? row.bodyBytes : 0), 0),
     fontTransferBytes: before.filter(row => classify(row.name, byUrl.get(row.name)?.type).startsWith('font-')).reduce((total, row) => total + row.transferSize, 0),
     businessAccess, apiAccess, network: requests, serverAccess: accessed,
+    ...(kind === 'cold' ? { causal: paperOpenCriticalChain({ requests, marks: data.marks, timeOrigin: data.timeOrigin }) } : {}),
     followingApiAccess: front.access.slice(accessStart).filter(row => row.started > data.timeOrigin + visible
       && /^\/(api|paper-assets|user-space)\//.test(row.url)),
     chain: diagnosticChain.map(r => ({ url: short(r.name), start: Math.round(r.startTime), end: Math.round(r.responseEnd), bytes: r.transferSize, gapAfter: r.gapAfter })),
@@ -447,9 +510,11 @@ async function observeNetwork(context, page, net) {
   cdp.on('Network.requestWillBeSent', event => {
     const { type, request, wallTime, timestamp, initiator } = event
     const row = {
-      id: event.requestId, url: request.url, method: request.method, type, wall: wallTime * 1000, sent: timestamp,
-      initiator: { type: initiator.type, url: initiator.url, stack: initiator.stack?.callFrames.slice(0, 6) },
+      id: event.requestId, loaderId: event.loaderId, frameId: event.frameId, url: request.url, method: request.method, type, wall: wallTime * 1000, sent: timestamp,
+      initiator: { type: initiator.type, url: initiator.url, parentRequestId: initiator.requestId, stack: initiator.stack?.callFrames.slice(0, 6) },
     }
+    const redirected = event.redirectResponse && byId.get(event.requestId)
+    if (redirected) Object.assign(redirected, { done: timestamp, status: event.redirectResponse.status })
     events.push(row)
     byId.set(event.requestId, row)
   })
@@ -497,7 +562,7 @@ async function openFromList(page, front, target, events, prefetch) {
     await page.waitForTimeout(350)
   }
   const prefetchAccess = front.access.slice(prefetchStart)
-    .filter(row => row.url.startsWith('/api/paper-browse/open?'))
+    .filter(isBusinessAccess)
   const row = await measure(page, front, events, prefetch ? `list-${prefetch}` : 'list-click', () =>
     button.evaluate((element, expected) => {
       Object.assign(window.__bench, { expected, started: performance.now(), visible: null })
@@ -513,6 +578,9 @@ function evaluateTargets(results) {
     const add = (metric, value, limit) => misses.push({ paperId, kind, run, metric, value, limit })
     if (row.protocol !== 'h2') add('protocol', row.protocol, 'h2')
     if (kind === 'cold' && visible > 1500) add('visible ms', visible, 1500)
+    if (kind === 'cold' && (row.causal?.rounds == null || row.causal.rounds > 4)) {
+      add('cold causal network rounds', row.causal?.rounds ?? 'unverified', 4)
+    }
     if (kind.startsWith('warm-') && visible > 1000) add('visible ms', visible, 1000)
     if (fontTransferBytes > 700_000) add('font transfer bytes', fontTransferBytes, 700_000)
     if ((kind.startsWith('warm-') || kind === 'redeploy') && fontAccess.length) {
@@ -524,6 +592,89 @@ function evaluateTargets(results) {
     }
   }
   return misses
+}
+
+async function verifyLegacyTab(browser, front, storageState, contextOptions, legacyDist, dist, target) {
+  const manifestPath = option('legacy-font-manifest')
+  if (!manifestPath) throw new Error('--legacy-dist requires the old font manifest from the same build')
+  const legacyFonts = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  const context = await browser.newContext({ ...contextOptions, storageState })
+  await context.addInitScript(() => {
+    const known = new WeakMap()
+    window.__benchLegacyFaces = new Map()
+    window.FontFace = new Proxy(window.FontFace, {
+      construct(target, args, newTarget) {
+        const face = Reflect.construct(target, args, newTarget)
+        if (args[1] instanceof ArrayBuffer) known.set(face, crypto.subtle.digest('SHA-256', args[1]))
+        return face
+      },
+    })
+    const add = document.fonts.add.bind(document.fonts)
+    document.fonts.add = face => {
+      const result = add(face)
+      void known.get(face)?.then(bytes => {
+        const sha = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('')
+        window.__benchLegacyFaces.set(sha, face)
+      })
+      return result
+    }
+  })
+  const page = await context.newPage()
+  const seen = new Set()
+  page.on('request', request => {
+    const url = new URL(request.url())
+    if (url.pathname.startsWith('/fonts/paper/web/')) seen.add(url.pathname)
+  })
+  try {
+    front.setDist(legacyDist)
+    await page.goto(front.base + paperUrl(target))
+    await page.locator('.paper-browse-zoom .ps-page').first().waitFor()
+    if (!seen.size) throw new Error('Legacy-tab fixture did not boot the original client')
+    // Seed a char owned by a shard the warm tab has never fetched. Change a
+    // lecture-only JSON response in the local proxy, preserving both dist trees
+    // and allowing the browser to use its natural cache.
+    const oldFace = legacyFonts.find(face => face.weight === '400')
+    const shard = oldFace.shards.find(asset => !seen.has('/fonts/paper/' + asset.path)
+      && asset.ranges.some(([from, to]) => to >= 0x4E00 && from <= 0x9FFF))
+    if (!shard) throw new Error('The old tab had already requested every eligible Han shard')
+    const range = shard.ranges.find(([from, to]) => to >= 0x4E00 && from <= 0x9FFF)
+    const char = String.fromCodePoint(Math.max(0x4E00, range[0]))
+    const sidecarPath = `/paper-assets/${target.paperId}/versions/v${target.version}/analyses/cloze-analysis-v1.json`
+    const originalSidecar = await context.request.get(front.base + sidecarPath)
+    const retiredSidecar = path.join(ROOT, 'test-fixtures/retired-paper-assets', target.paperId, 'latest/analyses/cloze-analysis-v1.json')
+    if (!originalSidecar.ok() && (originalSidecar.status() !== 404 || !existsSync(retiredSidecar))) {
+      throw new Error(`Legacy-test paper needs a writing-analysis fixture: ${originalSidecar.status()}`)
+    }
+    const payload = originalSidecar.ok() ? await originalSidecar.json() : JSON.parse(readFileSync(retiredSidecar, 'utf8'))
+    const cloze = Object.values(payload.groups ?? {}).find(group => typeof group.overview === 'string')
+    if (!cloze) throw new Error('Legacy-test paper has no cloze lecture overview')
+    cloze.overview += ' ' + char
+    const expectedPath = '/fonts/paper/' + shard.path
+    if (seen.has(expectedPath)) throw new Error('Expected font is already cached in the old tab')
+    await page.evaluate(() => { window.__benchLegacyTab = true })
+    front.setLegacyLectureFixture({ path: sidecarPath, body: JSON.stringify(payload) })
+    front.setDist(dist)
+    const fresh = page.waitForResponse(response => new URL(response.url()).pathname === expectedPath && response.status() === 200)
+    await page.getByRole('button', { name: '讲评', exact: true }).click()
+    const response = await fresh
+    const url = new URL(response.url())
+    const oldBytes = readFileSync(path.join(legacyDist, url.pathname))
+    const newBytes = await response.body()
+    const digest = createHash('sha256').update(newBytes).digest('hex')
+    if (url.searchParams.get('v') !== digest || digest !== shard.sha256 || !oldBytes.equals(newBytes)) throw new Error(`Legacy font bytes changed: ${url.pathname}`)
+    await page.waitForFunction(hash => {
+      const face = window.__benchLegacyFaces.get(hash)
+      return face?.status === 'loaded' && document.fonts.has(face)
+    }, digest)
+    if (!await page.evaluate(() => window.__benchLegacyTab)) throw new Error('Legacy-tab test unexpectedly reloaded the document')
+    await page.getByRole('complementary', { name: '讲评' }).waitFor()
+    if (await page.getByRole('alert').filter({ hasText: '试卷字体加载失败' }).count()) throw new Error('Legacy tab reported a font load failure')
+    log('PASS legacy live tab', { paperId: target.paperId, font: url.pathname, digest, codepoint: char.codePointAt(0), registered: true, sidecar: originalSidecar.ok() ? 'published' : 'retired fixture' })
+  } finally {
+    front.setLegacyLectureFixture(undefined)
+    front.setDist(dist)
+    await context.close()
+  }
 }
 
 async function main() {
@@ -555,6 +706,22 @@ async function main() {
       targets.set(paperId, await resolveTarget({ request: probe }, front, paperId))
     }
     await probe.dispose()
+
+    if (flag('verify-accounting')) {
+      const browser = await chromium.launch(browserOptions)
+      try { await verifyAccounting(browser, front, contextOptions) }
+      finally { await browser.close() }
+    }
+
+    if (option('legacy-dist')) {
+      const browser = await chromium.launch(browserOptions)
+      try {
+        await verifyLegacyTab(browser, front, storageState, contextOptions,
+          path.resolve(option('legacy-dist')), dist, targets.get(TARGETS[0]))
+      } finally {
+        await browser.close()
+      }
+    }
 
     if (flag('font-report')) fonts = await fontReport(papers)
     if (flag('census-all')) {
@@ -679,10 +846,13 @@ function analyzeProfile(profile, netEvents, dist) {
   const us = (s) => s * 1e6
   const nav = netEvents.find(e => /view=/.test(e.url))
   const data = netEvents.filter(e => /\/api\/|\/paper-assets\//.test(e.url) && e.done)
-  const fonts = netEvents.filter(e => /\/fonts\/paper\/web\/han-\d+-(?!0\.)/.test(e.url))
+  const fonts = netEvents.filter(e => /\/assets\/paper-fonts\/han-\d+-(?:supplement|fallback-\d+)\./.test(e.url))
   const lastDataBeforeFonts = data.filter(e => !fonts.length || e.done <= fonts[0].sent).sort((a, b) => b.done - a.done)[0]
   const end = profile.endTime
   const windows = [{ label: 'navigation -> profile end', fromUs: nav ? us(nav.sent) : profile.startTime, toUs: end }]
+  if (nav && data.length) {
+    windows.push({ label: 'navigation -> first API request', fromUs: us(nav.sent), toUs: us(data[0].sent) })
+  }
   if (lastDataBeforeFonts && fonts.length) {
     windows.push({ label: `gap: ${short(lastDataBeforeFonts.url)} done -> first content shard requested`, fromUs: us(lastDataBeforeFonts.done), toUs: us(fonts[0].sent) })
     const lastFont = fonts.filter(f => f.done).sort((a, b) => b.done - a.done)[0]
@@ -815,13 +985,14 @@ function printSummary(out) {
   for (const [key, rs] of groups) {
     const max = f => Math.max(...rs.map(f))
     console.log([key, med(rs.map(r => r.visible)), max(r => r.visible), max(r => r.fontTransferBytes),
-      max(r => r.fontAccess.length), max(r => r.businessAccess.length), max(r => r.chain.length),
+      max(r => r.fontAccess.length), max(r => (r.clickRequests ?? r.businessAccess.length) + (r.prefetchRequests ?? 0)), max(r => r.chain.length),
       max(r => Math.max(0, ...r.longtasks.map(([, duration]) => duration)))].join(' | '))
 
   }
   for (const r of out.results.filter(x => x.run === 0)) {
     console.log(`\n== ${r.profile} ${r.page} ${r.kind}: visible ${r.visible} ms`)
     for (const [type, row] of Object.entries(r.byType)) console.log(`  ${type.padEnd(12)} req ${row.requests} (net ${row.network}, reval ${row.revalidated}, cache ${row.cached}) transfer ${Math.round(row.transfer / 1024)} KB, decoded ${Math.round(row.decoded / 1024)} KB`)
+    if (r.causal) console.log('  measured causal chain:', JSON.stringify(r.causal))
     console.log('  critical chain (inferred):')
     for (const h of r.chain) console.log(`    ${String(h.start).padStart(6)} -> ${String(h.end).padStart(6)}  ${String(Math.round(h.bytes / 1024)).padStart(5)} KB  ${h.url}  (then ${h.gapAfter} ms until next hop)`)
     if (r.census) {

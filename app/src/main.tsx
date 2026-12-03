@@ -1,3 +1,4 @@
+import { tracePaperOpen } from './services/paperOpenTrace'
 import { StrictMode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
@@ -151,10 +152,12 @@ async function bootstrap() {
     return
   }
 
+  tracePaperOpen('bootstrap-start')
   const [{ default: App }, { AuthGate }] = await Promise.all([
     import('./App.tsx'),
     import('./auth/AuthGate.tsx'),
   ])
+  tracePaperOpen('bootstrap-ready')
   root.render(
     <StrictMode>
       <AuthGate>

@@ -1124,13 +1124,8 @@ assert(
   /if\s*\(!lectureOpen\)\s*return/.test(pageSrc),
   'missing the lectureOpen early-return guard on the lazy analysis fetch effect',
 )
-assert(
-  'writing analysis is prefetched so a complete application payload can open lecture from the answer box',
-  /writing-analysis-v1\.json/.test(pageSrc)
-    && /hasCompleteApplicationLecturePayload/.test(pageSrc)
-    && /onAnswerBoxActivate/.test(pageSrc),
-  'missing writing-analysis prefetch or complete-payload answer-box lecture trigger',
-)
+// First-open writing activation and its deferred sidecars are exercised on the
+// real Screen route in verify-universal-nck1-publish.mjs.
 assert(
   'selectLectureQuestion seeds cloze/grammarFill/reading evidence, mirroring the harness request-lecture-focus branch',
   /lectureEntry\?\.kind\s*===\s*['"]cloze['"]/.test(pageSrc) &&

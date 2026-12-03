@@ -15,7 +15,7 @@ createRoot(document.getElementById('root')!).render(
     sevenChoicesBankHeading={
       search.get('sevenChoicesBankHeading') === 'present'
         ? 'A-G 选项'
-        : undefined
+        : search.get('sevenChoicesBankHeading') === 'rare' ? '龘' : undefined
     }
     grammarFillGeometryVariantId={
       search.get('grammarFillGeometryVariant') ?? undefined

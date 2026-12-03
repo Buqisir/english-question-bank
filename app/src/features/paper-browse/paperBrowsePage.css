@@ -810,6 +810,7 @@
 }
 
 .paper-browse-placeholder {
+  font-family: system-ui, sans-serif;
   padding: 24px;
   font-size: 12px;
   color: var(--eqb-color-text-muted, #5A6C75);
