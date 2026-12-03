@@ -283,35 +283,29 @@ function App() {
       && request === questionGroupsRequestRef.current && revision === draftRevisionRef.current)
     const applyCards = (groups: QuestionGroupCard[], acceptMembership: boolean) => {
       const readableDraftId = confirmedDraftIdentityRef.current.id
-      if (acceptMembership && readableDraftId) {
-        // A later response can omit this group. Keep the last confirmed
-        // membership in the existing detail as well as in the list.
-        setSelectedDetail(detail => {
-          if (!detail) return detail
-          const card = groups.find(group => group.id === detail.id && group.currentDraftPaperId === readableDraftId)
-          return card ? {
-            ...detail,
-            currentDraftPaperId: card.currentDraftPaperId,
-            draftPaperButtonState: card.draftPaperButtonState,
-            canAddToDraftPaper: card.canAddToDraftPaper,
-            printUnavailableReason: card.printUnavailableReason,
-          } : detail
-        })
+      const projectCard = (group: QuestionGroupCard, known?: QuestionGroupCard): QuestionGroupCard => {
+        if (acceptMembership && readableDraftId && group.currentDraftPaperId === readableDraftId) return group
+        const publicCard = withoutCurrentDraft(group)
+        if (readableDraftId && known?.currentDraftPaperId === readableDraftId) {
+          const added = known.draftPaperButtonState === 'in_current_draft'
+          return { ...publicCard, currentDraftPaperId: readableDraftId,
+            draftPaperButtonState: added ? 'in_current_draft' : publicCard.draftPaperButtonState,
+            canAddToDraftPaper: !added && publicCard.canAddToDraftPaper }
+        }
+        return publicCard
       }
+      // A later response can omit this group, so keep its latest printing
+      // eligibility and any confirmed membership in the open detail.
+      setSelectedDetail(detail => {
+        if (!detail) return detail
+        const group = groups.find(group => group.id === detail.id)
+        if (!group) return detail
+        const { currentDraftPaperId, draftPaperButtonState, canAddToDraftPaper, printUnavailableReason } = projectCard(group, detail)
+        return { ...detail, currentDraftPaperId, draftPaperButtonState, canAddToDraftPaper, printUnavailableReason }
+      })
       setQuestionGroups(previous => {
         const previousById = new Map(previous.map(group => [group.id, group]))
-        return groups.map(group => {
-          if (acceptMembership && readableDraftId && group.currentDraftPaperId === readableDraftId) return group
-          const publicCard = withoutCurrentDraft(group)
-          const known = previousById.get(group.id)
-          if (readableDraftId && known?.currentDraftPaperId === readableDraftId) {
-            const added = known.draftPaperButtonState === 'in_current_draft'
-            return { ...publicCard, currentDraftPaperId: readableDraftId,
-              draftPaperButtonState: added ? 'in_current_draft' : publicCard.draftPaperButtonState,
-              canAddToDraftPaper: !added && publicCard.canAddToDraftPaper }
-          }
-          return publicCard
-        })
+        return groups.map(group => projectCard(group, previousById.get(group.id)))
       })
     }
     const summary = draftRead === 'verify' ? refreshDraftSummary(isCurrent) : undefined
