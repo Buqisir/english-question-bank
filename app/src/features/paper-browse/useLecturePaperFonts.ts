@@ -60,15 +60,15 @@ export function useLecturePaperFonts(
         }
       }
       for (const element of blocked) element.setAttribute(blockedFont, '')
-      const signature = JSON.stringify([[...missing.keys()].sort(), invalid])
-      if (signature === attempted) return
-      attempted = signature
-      const current = ++revision
       const previous = failure.current
       if (visiblePaperText && !invalid && previous && !previous.assets.some(asset => missing.has(asset.sha256))) {
         failure.current = null
         reportError('')
       }
+      const signature = JSON.stringify([[...missing.keys()].sort(), invalid])
+      if (signature === attempted) return
+      attempted = signature
+      const current = ++revision
       if (invalid) {
         failure.current = { paperId, assets: [] }
         reportError(new PaperFontError(new Error('Lecture has an unavailable glyph')).message)

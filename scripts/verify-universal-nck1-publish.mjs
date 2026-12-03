@@ -1466,6 +1466,13 @@ async function assertPlainListeningFonts(page, url, projection) {
   const question = analysis.questions['question:listening:1']
   const material = analysis.materials[question.segmentId]
   delete material.sentences
+  const emptyQuestion = analysis.questions['question:listening:2']
+  const healthyQuestion = analysis.questions['question:listening:3']
+  assert.equal(new Set([question.segmentId, emptyQuestion.segmentId, healthyQuestion.segmentId]).size, 3)
+  delete analysis.materials[emptyQuestion.segmentId]
+  delete analysis.questions[emptyQuestion.questionId]
+  const healthyMaterial = analysis.materials[healthyQuestion.segmentId]
+  delete healthyMaterial.sentences
   const transcript = '.listening-transcript-plain > p[lang=en]'
   const quote = '.listening-analysis-question[data-question-number="1"] blockquote'
   const notice = page.locator('.paper-browse-lecture-panel').getByRole('alert').filter({ hasText: '试卷字体加载失败' })
@@ -1513,6 +1520,23 @@ async function assertPlainListeningFonts(page, url, projection) {
       await notice.waitFor()
       assert(!(await page.locator('body').innerText()).includes(glyph), 'damaged right-rail face must not fall back')
       assert(await page.locator('.paper-browse-listening').count() > 0, 'failure leaves the admitted paper mounted')
+
+      if (selector === transcript) {
+        const rail = page.locator('.paper-browse-lecture-panel')
+        await rail.evaluate(element => { window.listeningFixtureRail = element })
+        const beforeSwitch = requested
+        await page.locator('[data-paper-question-id="question:listening:2"]').click()
+        await rail.getByText('解析未发布', { exact: true }).waitFor()
+        assert.equal(await rail.locator(transcript).count(), 0)
+        await notice.waitFor()
+        await page.locator('[data-paper-question-id="question:listening:3"]').click()
+        await rail.locator(transcript).waitFor()
+        await notice.waitFor({ state: 'hidden' })
+        assert(await rail.evaluate(element => element === window.listeningFixtureRail), 'lecture rail stayed mounted')
+        assert.equal(requested, beforeSwitch, 'healthy question does not fetch the old failed font')
+        await assertPaperFonts(page, transcript, { paperLaneOnly: true })
+        console.log('PASS: actual Screen right rail clears stale error after an unpublished listening analysis')
+      }
 
       stage = 'recover'
       await open()

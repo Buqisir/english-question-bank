@@ -60,10 +60,17 @@ function assertProvider(fonts, { family, weight, italic, label }, used) {
 // numbering. The probes inherit the measured CSS choices, including a wrong
 // requested font, and never register a face or install a preferred family.
 async function mountRuns(page, probes) {
-  const groups = probes.flatMap(({ texts, weight, italic, element }, index) =>
-    texts.flatMap(text => textRuns(text, weight, italic)
+  const groups = probes.flatMap(({ texts, spaces, weight, italic, element }, index) => {
+    const label = `node ${index} (${element})`
+    const content = texts.flatMap(text => textRuns(text, weight, italic)
       .filter(run => !run.spacing && !/^[\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]+$/u.test(run.text))
-      .map(({ family, text }) => ({ index, weight, italic, family, text, label: `node ${index} (${element})` }))))
+      .map(({ family, text }) => ({ index, weight, italic, family, text, label })))
+    const whitespace = spaces.map(text => ({
+      index, weight, italic, text, spacing: true,
+      label: `painted space U+${text.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')} in ${label}`,
+    }))
+    return [...content, ...whitespace]
+  })
   await page.evaluate(async groups => {
     const stage = document.createElement('div')
     stage.dataset.paperFontProbeStage = ''
@@ -76,13 +83,16 @@ async function mountRuns(page, probes) {
     ]
     const originals = new Map([...document.querySelectorAll('[data-font-probe]')]
       .map(element => [Number(element.dataset.fontProbe), element]))
-    groups.forEach(({ index, text }, probeIndex) => {
+    groups.forEach(({ index, text, spacing }, probeIndex) => {
       const original = originals.get(index)
       const computed = getComputedStyle(original)
       const host = document.createElement('div')
       host.dataset.paperFontRun = probeIndex
       host.lang = original.closest('[lang]')?.lang || document.documentElement.lang
       for (const key of fontProperties) host.style.setProperty(key, computed.getPropertyValue(key))
+      // Layout was checked on the source text. Preserve only those spaces in
+      // the isolated provider check, otherwise an empty probe collapses them.
+      if (spacing) host.style.whiteSpace = 'pre'
       host.textContent = text
       stage.append(host)
     })

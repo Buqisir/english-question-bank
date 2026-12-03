@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { runInNewContext } from 'node:vm'
 import { paperOpenCriticalChain } from './lib/paper-open-critical-chain.mjs'
-import { assertCompletePaperGroups, splitListBusinessAccess } from './bench-paper-open.mjs'
+import { addPaperProbe, assertCompletePaperGroups, splitListBusinessAccess } from './bench-paper-open.mjs'
 import { expectedPaperFamilies, matchesPaperFace } from './lib/assert-paper-fonts.mjs'
 
 const origin = 'https://fixture.local'
@@ -65,8 +66,36 @@ assert.throws(() => splitListBusinessAccess(accesses, [...listEvents, {
   id: 'queued', wall: 99, method: 'GET', url: origin + business,
 }], cursor, origin, 100, 110), /unmatched/)
 assert.throws(() => splitListBusinessAccess(accesses, listEvents.map(row => row.id === 'click' ? {
-  ...row, expectedWire: true, wireObserved: false,
+  ...row, accessId: undefined, expectedWire: true, wireObserved: false,
 } : row), cursor, origin, 100, 110), /wire response pending/)
+
+const crossIntentAccess = [
+  { id: '1', started: 105, method: 'GET', url: business },
+  { id: '2', started: 109, method: 'GET', url: business },
+]
+const crossIntentEvents = [
+  { id: 'pre-intent', accessId: '1', wall: 85, method: 'GET', url: origin + business },
+  { id: 'click', accessId: '2', wall: 102, method: 'GET', url: origin + business },
+]
+const crossIntent = { accessStart: 0, eventStart: 1, started: 90 }
+assert.equal(splitListBusinessAccess(crossIntentAccess, crossIntentEvents, crossIntent, origin, 100, 110).clickRequests, 1)
+const failedRequest = { id: 'failed', wall: 102, failed: { wall: 111 }, method: 'GET', url: origin + business }
+const onlyAccess = [crossIntentAccess[1]]
+const failureIntent = { ...crossIntent, eventStart: 0 }
+assert.equal(splitListBusinessAccess(onlyAccess, [failedRequest], failureIntent, origin, 100, 110).clickAccess[0].matchedBy, 'unique-failure')
+for (const competitor of [
+  { ...failedRequest, id: 'old-failure', wall: 89 },
+  { ...failedRequest, id: 'pending-competitor', wall: 106, failed: undefined },
+]) {
+  assert.throws(() => splitListBusinessAccess(onlyAccess, [competitor, failedRequest], failureIntent, origin, 100, 110), /unresolved loadingFailed/)
+}
+assert.throws(() => splitListBusinessAccess(crossIntentAccess, [failedRequest], failureIntent, origin, 100, 110), /2 candidate receipts/)
+const postVisibleAccess = [{ ...onlyAccess[0], started: 116 }]
+const laterCompetitor = { ...failedRequest, id: 'post-visible', wall: 114, failed: undefined }
+assert.throws(() => splitListBusinessAccess(postVisibleAccess, [
+  { ...failedRequest, failed: { wall: 120 } }, laterCompetitor,
+], failureIntent, origin, 100, 110), /unresolved loadingFailed/)
+assert.throws(() => splitListBusinessAccess([], [failedRequest], failureIntent, origin, 100, 110), /0 candidate receipts/)
 
 const rendered = { id: 'first', status: 'rendered', hasSurface: true }
 const second = { id: 'second', status: 'rendered', hasSurface: true }
@@ -79,9 +108,43 @@ assert.throws(() => assertCompletePaperGroups(['first'], [rendered, rendered]), 
 assert.throws(() => assertCompletePaperGroups(['first'], [rendered, { ...rendered, status: 'failed' }]), /failed first/)
 assert.throws(() => assertCompletePaperGroups(['first'], [{ ...rendered, status: 'unsupported' }], ['first']), /failed first/)
 
+const frame = []
+let now = 10
+let groupBLaidOut = false
+const card = (id, laidOut) => ({
+  dataset: { paperBrowseAnchor: id, paperGroupStatus: 'rendered' },
+  querySelector: () => ({ getClientRects: () => laidOut() ? [{}] : [] }),
+})
+const shell = {
+  dataset: { paperId: 'fixture', sourceAssetVersion: '1', publicationDigest: 'fixture-digest' },
+  querySelector: () => ({ getClientRects: () => [{}] }),
+  querySelectorAll: () => [card('first', () => true), card('second', () => groupBLaidOut)],
+}
+const sandbox = {
+  window: {},
+  performance: { now: () => now },
+  requestAnimationFrame: callback => frame.push(callback),
+  document: {
+    querySelector: selector => selector === '.paper-browse-shell' ? shell : null,
+    querySelectorAll: () => [],
+    fonts: Object.assign(['EQB Termes', 'EQB Source Han Serif'].map(family => ({ family, status: 'loaded' })), { status: 'loaded' }),
+  },
+}
+await addPaperProbe({ addInitScript: ({ content }) => runInNewContext(content, sandbox) }, {
+  paperId: 'fixture', version: 1, digest: 'fixture-digest', expectedGroupIds: ['first', 'second'],
+})
+frame.shift()()
+assert.equal(sandbox.window.__bench.visible, null, 'a laid-out first group cannot sign an incomplete frame')
+assert.match(sandbox.window.__bench.groupError, /failed second/)
+groupBLaidOut = true
+now = 28
+frame.shift()()
+assert.equal(sandbox.window.__bench.visible, 28)
+assert.equal(Array.from(sandbox.window.__bench.visibleGroups).length, 2)
+
 assert.deepEqual(expectedPaperFamilies('English', 400, true), new Set(['termes']))
 assert.deepEqual(expectedPaperFamilies('龘', 700, false), new Set(['han']))
 assert.deepEqual(expectedPaperFamilies('English 龘', 400, false), new Set(['termes', 'han']))
 assert(matchesPaperFace('TeXGyreTermes-BoldItalic', 700, true))
 assert(!matchesPaperFace('TeXGyreTermes-Regular', 400, true))
-console.log('PASS weighted network paths, gap-free list partition, complete paper groups and text-derived font families')
+console.log('PASS weighted network paths, exact and unique request receipts, same-frame group readiness and text-derived font families')

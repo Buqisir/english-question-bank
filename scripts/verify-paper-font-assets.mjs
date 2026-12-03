@@ -440,6 +440,8 @@ try {
     const style = document.createElement('style')
     style.textContent = '@font-face{font-family:QA-B;src:url(' + asset + ');unicode-range:U+0042}'
       + '@font-face{font-family:QA-BCD;src:url(' + asset + ');unicode-range:U+0042-0044}'
+      + '@font-face{font-family:QA-System-Space;src:local(Arial),local("Liberation Sans"),local("DejaVu Sans");unicode-range:U+0020}'
+      + '@font-face{font-family:QA-Paper-Space;src:url(' + asset + ');unicode-range:U+0020}'
     document.head.append(style)
     const fixture = document.createElement('div')
     fixture.id = 'provider-cases'
@@ -459,6 +461,40 @@ try {
     await assert.rejects(assertPaperFonts(page, selector, { paperLaneOnly: true }), expected)
     await page.locator(selector).evaluate((element, property) => element.style.removeProperty(property), property)
   }
+  await page.locator('#provider-cases').evaluate(fixture => {
+    fixture.insertAdjacentHTML('beforeend', '<p id="provider-span"><span>A</span><span id="visible-space"> </span><span>B</span></p>'
+      + '<p id="provider-nbsp">A&nbsp;B</p><p id="provider-prewrap" style="white-space:pre-wrap">A  B</p>'
+      + '<p id="provider-indent"><span id="collapsed-space">\n    </span>A</p>')
+  })
+  const systemSpace = 'QA-System-Space, EQB Termes, EQB Source Han Serif'
+  for (const selector of ['#provider-space', '#visible-space']) {
+    await page.locator(selector).evaluate((element, family) => { element.style.fontFamily = family }, systemSpace)
+    const width = await page.locator(selector).evaluate(element => {
+      const node = element.firstChild
+      const i = node.data.indexOf(' ')
+      const range = document.createRange()
+      range.setStart(node, i)
+      range.setEnd(node, i + 1)
+      return range.getBoundingClientRect().width
+    })
+    assert(width > 0, `${selector} paints an internal space`)
+    await assert.rejects(assertPaperFonts(page, selector, { paperLaneOnly: true }), /Unexpected paper font in painted space U\+0020/)
+    await page.locator(selector).evaluate(element => {
+      element.style.fontFamily = 'QA-Paper-Space, EQB Termes, EQB Source Han Serif'
+    })
+    await assertPaperFonts(page, selector, { paperLaneOnly: true })
+  }
+  await assertPaperFonts(page, '#provider-span', { paperLaneOnly: true })
+  await assertPaperFonts(page, '#provider-nbsp', { paperLaneOnly: true })
+  await assertPaperFonts(page, '#provider-prewrap', { paperLaneOnly: true })
+  await page.locator('#collapsed-space').evaluate((element, family) => { element.style.fontFamily = family }, systemSpace)
+  assert.equal(await page.locator('#collapsed-space').evaluate(element => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return range.getBoundingClientRect().width
+  }), 0, 'layout discards indentation')
+  await assertPaperFonts(page, '#provider-indent', { paperLaneOnly: true })
+  console.log('PASS: painted spacing (including its own inline span) requires Paper; folded indentation creates no probe')
   await page.locator('#provider-cases').evaluate(element => element.remove())
   console.log('PASS: real numbering, whitespace, mixed runs and legacy table cannot hide a wrong provider')
 
@@ -520,6 +556,14 @@ try {
     await page.evaluate(() => window.renderScopes(true, true))
     await Promise.all([failed(paperError), failed(railError)])
     const beforeHealthy = paperFaults
+    await page.evaluate(() => window.renderScopes(true, true, ''))
+    await page.waitForFunction(() => {
+      const paper = document.querySelector('#paper p')
+      return paper && paper.textContent === '' && !paper.hasAttribute('data-pending-lecture-paper-font')
+    })
+    await failed(paperError)
+    await failed(railError)
+    assert.equal(paperFaults, beforeHealthy, 'no-text transition does not retry the old asset')
     await page.evaluate(() => window.renderScopes(true, true, 'Healthy paper.'))
     await page.locator('#paper p').filter({ hasText: 'Healthy paper.' }).waitFor()
     await paperError.filter({ hasText: '试卷字体加载失败' }).waitFor({ state: 'hidden' })
@@ -542,7 +586,7 @@ try {
     await page.locator('#paper p').filter({ hasText: '龘' }).waitFor()
     await assertPaperFonts(page, '#paper', { paperLaneOnly: true })
     await failed(railError)
-    console.log('PASS: same-domain healthy replacement clears only its stale error and ignores a delayed failure')
+    console.log('PASS: same-domain empty-to-healthy and direct replacements clear only their stale error and ignore a delayed failure')
   } finally {
     releaseOld()
     await page.unroute(scopeFault)

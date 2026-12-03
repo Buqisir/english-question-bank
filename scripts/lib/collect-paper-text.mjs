@@ -17,6 +17,25 @@ export function collectPaperText(roots, { probe = false, paperLaneOnly = true } 
     return result
   }
 
+  function renderedSpaces(nodes, style) {
+    const spaces = new Set()
+    const range = document.createRange()
+    const vertical = /^(vertical|sideways)-/.test(style.writingMode)
+    const preservesBreaks = ['pre', 'pre-wrap', 'break-spaces', 'pre-line'].includes(style.whiteSpace)
+    for (const node of nodes) {
+      for (const match of node.data.matchAll(/[\p{Zs}\t\r\n\f]/gu)) {
+        const char = match[0]
+        if (preservesBreaks && !/\p{Zs}/u.test(char)) continue
+        range.setStart(node, match.index)
+        range.setEnd(node, match.index + char.length)
+        if ([...range.getClientRects()].some(rect => vertical ? rect.height > 0 : rect.width > 0)) {
+          spaces.add(/\p{Zs}/u.test(char) ? char : ' ')
+        }
+      }
+    }
+    return [...spaces]
+  }
+
   for (const root of roots) {
     for (const element of [root, ...root.querySelectorAll('*')]) {
       if (seen.has(element)) continue
@@ -24,19 +43,25 @@ export function collectPaperText(roots, { probe = false, paperLaneOnly = true } 
       if (element.closest('style, script, .visually-hidden, [data-paper-ui], .paper-browse-placeholder')) continue
       if (!paperLaneOnly && element.closest('button, [role="button"]')) continue
       if (!isVisible(element)) continue
-      const texts = [...element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.data)
+      const textNodes = [...element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE)
+      const texts = textNodes.map(node => node.data)
       const text = texts.join('')
-      if (!text.replace(/[\s\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu, '')) continue
+      const hasText = Boolean(text.replace(/[\s\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu, ''))
+      if (!hasText && !(probe && paperLaneOnly && /[\p{Zs}\t\r\n\f]/u.test(text))) continue
       const style = getComputedStyle(element)
+      const spaces = probe && paperLaneOnly ? renderedSpaces(textNodes, style) : []
+      if (!hasText && !spaces.length) continue
       const weight = Number(style.fontWeight) >= 600 ? 700 : 400
       const italic = /^(italic|oblique)/.test(style.fontStyle)
-      const characters = weight === 700 ? bold : regular
-      styles.add(`${style.fontStyle}:${weight}`)
-      for (const char of text) characters.add(char.codePointAt(0))
+      if (hasText) {
+        const characters = weight === 700 ? bold : regular
+        styles.add(`${style.fontStyle}:${weight}`)
+        for (const char of text) characters.add(char.codePointAt(0))
+      }
       if (probe) {
         element.setAttribute('data-font-probe', String(probes.length))
         probes.push({
-          text, texts, weight, italic,
+          text, texts, spaces, weight, italic,
           pseudos: ['::before', '::after', ...(style.display === 'list-item' && style.listStyleType !== 'none' ? ['::marker'] : [])]
             .map(pseudo => {
               const generated = getComputedStyle(element, pseudo)

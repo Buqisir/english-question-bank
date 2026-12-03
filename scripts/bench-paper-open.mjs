@@ -264,6 +264,8 @@ function serveAccountingFixture(url, request, response) {
   } else if (url.pathname === '/__bench-accounting-step'
       || (url.pathname === '/api/paper-browse/open' && url.searchParams.has('probe'))
       || url.pathname === '/paper-assets/probe/versions/v1/analyses/writing-analysis-v1.json') {
+    // Cancellation fixture holds headers until Chromium cancels its own fetch.
+    if (url.searchParams.get('probe')?.startsWith('abort-')) return true
     const revalidates = url.searchParams.get('probe') === 'revalidate'
     const fresh = url.searchParams.has('cache') || url.searchParams.get('probe') === 'fresh'
     const headers = {
@@ -283,6 +285,109 @@ async function expectHeldRequests(held, expected) {
   while (held.length < expected) {
     if (performance.now() >= deadline) throw new Error(`Only ${held.length} of ${expected} browser requests held`)
     await new Promise(resolve => setTimeout(resolve, 10))
+  }
+}
+
+async function verifyWindowEdges(page, front, events) {
+  const leftEdge = '**/api/paper-browse/open?probe=left-edge'
+  const held = []
+  await page.route(leftEdge, route => new Promise((resolve, reject) => {
+    held.push(() => route.continue().then(resolve, reject))
+  }), { times: 1 })
+  try {
+    await page.evaluate(() => { window.beforeIntent = window.fetchBusiness('left-edge', { cache: 'no-store' }) })
+    await expectHeldRequests(held, 1)
+    const cursor = listCursor(front, events)
+    const clickAt = await page.evaluate(() => {
+      const click = performance.timeOrigin + performance.now()
+      window.afterClick = window.fetchBusiness('left-edge', { cache: 'no-store' })
+      return click
+    })
+    held.splice(0).forEach(release => release())
+    const visibleAt = await page.evaluate(async () => {
+      await Promise.all([window.beforeIntent, window.afterClick])
+      return performance.timeOrigin + performance.now()
+    })
+    const split = await settleListAccess(front, events, cursor, clickAt, visibleAt)
+    const arrived = front.access.slice(cursor.accessStart).filter(row => row.url.includes('probe=left-edge'))
+    const older = events.slice(0, cursor.eventStart).find(row => row.url.includes('probe=left-edge'))
+    if (arrived.length !== 2 || !arrived.some(row => row.id === older?.accessId)
+        || split.prefetchRequests !== 0 || split.clickRequests !== 1 || split.clickAccess[0]?.matchedBy !== 'wire'
+        || split.clickAccess[0]?.id === older.accessId) {
+      throw new Error(`Pre-intent request miscount: ${JSON.stringify({ arrived, older, split })}`)
+    }
+    log('pre-intent wire receipt excluded', JSON.stringify({ older, split }))
+  } finally {
+    held.forEach(release => release())
+    await page.unroute(leftEdge)
+  }
+
+  for (const [probe, preIntent, fromClick] of [
+    ['abort-unique', 0, 1], ['abort-ambiguous', 0, 2], ['abort-cross-intent', 1, 1],
+  ]) {
+    const count = preIntent + fromClick
+    const receiveStart = front.access.length
+    const priorRequest = '**/api/paper-browse/open?probe=abort-cross-intent'
+    const pendingPrior = []
+    if (preIntent) {
+      await page.route(priorRequest, route => new Promise((resolve, reject) => {
+        pendingPrior.push(() => route.continue().then(resolve, reject))
+      }), { times: 1 })
+    }
+    try {
+      await page.evaluate(({ probe, preIntent }) => {
+        window.aborts = []
+        window.abortedFetches = []
+        window.startAborts = count => {
+          for (let index = 0; index < count; index++) {
+            const controller = new AbortController()
+            window.aborts.push(controller)
+            window.abortedFetches.push(window.fetchBusiness(probe, {
+              cache: 'no-store', signal: controller.signal,
+            }).catch(error => error.name))
+          }
+        }
+        window.startAborts(preIntent)
+      }, { probe, preIntent })
+      if (preIntent) await expectHeldRequests(pendingPrior, preIntent)
+      const cursor = listCursor(front, events)
+      const clickAt = await page.evaluate(fromClick => {
+        const click = performance.timeOrigin + performance.now()
+        window.startAborts(fromClick)
+        return click
+      }, fromClick)
+      pendingPrior.splice(0).forEach(release => release())
+      const deadline = performance.now() + 5000
+      while (front.access.slice(receiveStart).filter(row => row.url.endsWith(probe)).length < count) {
+        if (performance.now() >= deadline) throw new Error(`Canceled fixture did not reach the server ${count} times`)
+        await new Promise(resolve => setTimeout(resolve, 10))
+      }
+      const visibleAt = await page.evaluate(async () => {
+        window.aborts.forEach(controller => controller.abort())
+        const names = await Promise.all(window.abortedFetches)
+        if (!names.every(name => name === 'AbortError')) throw new Error('Expected Chromium AbortError')
+        return performance.timeOrigin + performance.now()
+      })
+      if (count === 1) {
+        const split = await settleListAccess(front, events, cursor, clickAt, visibleAt)
+        if (split.clickRequests !== 1 || split.clickAccess[0]?.matchedBy !== 'unique-failure') {
+          throw new Error(`Canceled server receipt miscount: ${JSON.stringify(split)}`)
+        }
+        log('unique loadingFailed receipt', JSON.stringify(split))
+      } else {
+        try {
+          await settleListAccess(front, events, cursor, clickAt, visibleAt)
+        } catch (error) {
+          if (!/unresolved loadingFailed \(2 candidate receipts\)/.test(error.message)) throw error
+          log('ambiguous loadingFailed receipts rejected', error.message)
+          continue
+        }
+        throw new Error('Two ambiguous canceled requests were incorrectly settled')
+      }
+    } finally {
+      pendingPrior.forEach(release => release())
+      if (preIntent) await page.unroute(priorRequest)
+    }
   }
 }
 
@@ -397,7 +502,8 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
     } finally {
       await cacheContext.close()
     }
-    await context.addInitScript(PROBE, target)
+    await verifyWindowEdges(page, front, events)
+    await addPaperProbe(context, target)
     await context.addInitScript(() => {
       const mutation = new URLSearchParams(location.search).get('bench-group-mutation')
       if (!mutation) return
@@ -406,7 +512,22 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
         if (groups.length < 2) return
         observer.disconnect()
         const [first, second] = groups
-        if (mutation === 'missing') {
+        if (mutation === 'delayed') {
+          const surface = second.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')
+          if (!surface) return
+          const marker = document.createComment('delayed paper surface')
+          surface.replaceWith(marker)
+          requestAnimationFrame(() => requestAnimationFrame(async () => {
+            const trace = window.fixtureDelay = {
+              firstReady: performance.now(),
+              earlyVisible: window.__bench.visible,
+              firstHasLayout: first.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')?.getClientRects().length > 0,
+            }
+            await (await fetch('/api/paper-browse/open?probe=delayed-group')).text()
+            trace.secondReady = performance.now()
+            marker.replaceWith(surface)
+          }))
+        } else if (mutation === 'missing') {
           const placeholder = document.createElement('div')
           placeholder.className = 'paper-browse-placeholder'
           placeholder.textContent = '受支持题组渲染失败'
@@ -425,6 +546,14 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
       })
       observer.observe(document, { subtree: true, childList: true })
     })
+    const delayedUrl = front.base + paperUrl(target, '&bench-group-mutation=delayed')
+    const delayed = await measure(page, front, events, 'cold', () => page.goto(delayedUrl, { waitUntil: 'commit' }))
+    const trace = await page.evaluate(() => ({ ...window.fixtureDelay, visible: window.__bench.visible }))
+    if (!trace.firstHasLayout || trace.earlyVisible != null || trace.visible < trace.secondReady
+        || !delayed.businessAccess.some(row => row.url.includes('probe=delayed-group'))) {
+      throw new Error(`Paper opened before the delayed group: ${JSON.stringify(trace)}`)
+    }
+    log('timing waited for delayed Paper surface', JSON.stringify(trace))
     for (const kind of ['cold', 'census']) {
       for (const [mutation, reason] of [
         ['missing', /failed /], ['unsupported', /failed /], ['extra', /unexpected-fixture-group expected 0, got 1/],
@@ -432,7 +561,7 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
       ]) {
         try {
           const url = front.base + paperUrl(target, `&bench-group-mutation=${mutation}`)
-          await measure(page, front, events, kind, () => page.goto(url, { waitUntil: 'commit' }))
+          await measure(page, front, events, kind, () => page.goto(url, { waitUntil: 'commit' }), undefined, 4500)
         } catch (error) {
           if (!error.message.startsWith('Incomplete paper groups:') || !reason.test(error.message)) throw error
           continue
@@ -448,8 +577,20 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
 
 // ---------- in-page probe ----------
 // Runs before any page script on every navigation.
-const PROBE = (expected) => {
-  const b = window.__bench = { longtasks: [], gateFirst: null, gateLast: null, skeletonLast: null, visible: null, started: 0, expected }
+function paperGroupsInFrame(shell) {
+  return [...shell.querySelectorAll('.paper-browse-zoom [data-paper-group-status]')].map(card => ({
+    id: card.dataset.paperBrowseAnchor,
+    status: card.dataset.paperGroupStatus,
+    hasSurface: Boolean(card.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')?.getClientRects().length),
+  }))
+}
+
+export function addPaperProbe(context, target) {
+  return context.addInitScript({ content: `(${PROBE})(${JSON.stringify(target)}, ${assertCompletePaperGroups}, ${paperGroupsInFrame})` })
+}
+
+const PROBE = (expected, assertGroups, readGroups) => {
+  const b = window.__bench = { longtasks: [], gateFirst: null, gateLast: null, skeletonLast: null, visible: null, visibleGroups: null, groupCheckMs: null, groupError: null, started: 0, expected }
   try { performance.setResourceTimingBufferSize(2000) } catch {}
   try {
     new PerformanceObserver(list => { for (const e of list.getEntries()) b.longtasks.push([Math.round(e.startTime), Math.round(e.duration)]) })
@@ -474,7 +615,17 @@ const PROBE = (expected) => {
       && document.fonts.status === 'loaded'
       && [...document.fonts].some(face => face.family === 'EQB Termes' && face.status === 'loaded')
       && [...document.fonts].some(face => face.family === 'EQB Source Han Serif' && face.status === 'loaded')) {
-      b.visible = now
+      const groupCheckStarted = performance.now()
+      const groups = readGroups(shell)
+      try {
+        assertGroups(target.expectedGroupIds, groups, target.unsupportedGroupIds)
+        b.visibleGroups = groups
+        b.visible = performance.now()
+        b.groupCheckMs = b.visible - groupCheckStarted
+        b.groupError = null
+      } catch (error) {
+        b.groupError = error.message
+      }
     }
     requestAnimationFrame(tick)
   }
@@ -528,32 +679,69 @@ function listCursor(front, events) {
 export function splitListBusinessAccess(access, events, cursor, origin, clickAt, visibleAt) {
   const serverRows = access.slice(cursor.accessStart).filter(isBusinessAccess)
   const byId = new Map(serverRows.map(row => [row.id, row]))
-  const claims = new Set()
-  const prefetchAccess = []
-  const clickAccess = []
+  const claims = new Map()
   const errors = []
-  for (const request of events.slice(cursor.eventStart)) {
+  const requests = []
+  for (const [index, request] of events.entries()) {
     const url = new URL(request.url)
     const resource = url.pathname + url.search
     if (url.origin !== origin || !isBusinessAccess({ url: resource })) continue
-    const beforeVisible = request.wall >= cursor.started && request.wall <= visibleAt
-    if (request.expectedWire && !request.wireObserved && beforeVisible) {
-      errors.push(`wire response pending for ${request.id} ${resource}`)
-      continue
-    }
-    if (request.cache && request.wireStatus !== 304 && !request.accessId) continue
+    const inWindow = index >= cursor.eventStart && request.wall >= cursor.started && request.wall <= visibleAt
     const arrival = byId.get(request.accessId)
-    if (!arrival || claims.has(arrival.id) || arrival.url !== resource || arrival.method !== request.method) {
-      if (beforeVisible) errors.push(`unmatched or duplicate wire request ${request.id} ${resource} (access ${request.accessId ?? 'missing'})`)
+    if (arrival) {
+      if (claims.has(arrival.id) || arrival.url !== resource || arrival.method !== request.method) {
+        errors.push(`mismatched or duplicate wire request ${request.id} ${resource} (access ${arrival.id})`)
+        continue
+      }
+      claims.set(arrival.id, { request, inWindow, source: 'wire' })
+    } else if (!(request.cache && request.wireStatus !== 304 && !request.accessId)) {
+      requests.push({ request, inWindow, resource })
+    }
+  }
+
+  // No-wire receipts are usable only after loadingFailed, and only if both
+  // sides prove a unique match. Include out-of-window and pending competitors.
+  const candidates = new Map()
+  const competing = new Map()
+  for (const entry of requests) {
+    const { request, resource } = entry
+    if (request.accessId || request.wireObserved) continue
+    for (const row of serverRows) {
+      if (claims.has(row.id) || row.url !== resource || row.method !== request.method || row.started < request.wall
+          || (request.failed && row.started > request.failed.wall)) continue
+      if (!candidates.has(entry)) candidates.set(entry, [])
+      candidates.get(entry).push(row.id)
+      competing.set(row.id, (competing.get(row.id) ?? 0) + 1)
+    }
+  }
+  for (const entry of requests) {
+    const { request, inWindow, resource } = entry
+    const possible = candidates.get(entry) ?? []
+    if (request.failed && !request.expectedWire && possible.length === 1 && competing.get(possible[0]) === 1) {
+      claims.set(possible[0], { request, inWindow, source: 'unique-failure' })
       continue
     }
-    claims.add(arrival.id)
-    if (!beforeVisible) continue
-    const partition = request.wall < clickAt ? prefetchAccess : clickAccess
-    partition.push({ ...arrival, requestId: request.id, initiated: request.wall, wireStatus: request.wireStatus })
+    if (inWindow) {
+      const reason = request.expectedWire && !request.wireObserved ? 'wire response pending'
+        : request.failed ? `unresolved loadingFailed (${possible.length} candidate receipts)`
+        : 'unmatched wire request'
+      errors.push(`${reason} for ${request.id} ${resource}`)
+    }
   }
+
+  const prefetchAccess = []
+  const clickAccess = []
   for (const row of serverRows) {
-    if (row.started <= visibleAt && !claims.has(row.id)) errors.push(`unclaimed server access ${row.id} ${row.url}`)
+    const claim = claims.get(row.id)
+    if (!claim) {
+      if (row.started <= visibleAt) errors.push(`unclaimed server access ${row.id} ${row.url}`)
+      continue
+    }
+    if (!claim.inWindow) continue
+    const { request, source } = claim
+    const partition = request.wall < clickAt ? prefetchAccess : clickAccess
+    partition.push({ ...row, requestId: request.id, initiated: request.wall, wireStatus: request.wireStatus,
+      matchedBy: source, ...(request.failed ? { loadingFailed: request.failed } : {}) })
   }
   if (errors.length) throw new Error(`Unresolved paper opening network: ${errors.join('; ')}`)
   return { prefetchAccess, clickAccess, prefetchRequests: prefetchAccess.length, clickRequests: clickAccess.length,
@@ -574,23 +762,25 @@ async function settleListAccess(front, events, cursor, clickAt, visibleAt) {
   }
 }
 
-async function measure(page, front, events, kind, navigate, listIntent) {
+async function measure(page, front, events, kind, navigate, listIntent, readyTimeout = Number(option('timeout-ms', '30000'))) {
   const accessStart = listIntent?.accessStart ?? front.access.length
   const eventStart = listIntent?.eventStart ?? events.length
   const t0 = Date.now()
   await navigate()
   try {
-    await page.waitForFunction(() => window.__bench?.visible != null, null, { timeout: Number(option('timeout-ms', '30000')), polling: 100 })
+    await page.waitForFunction(() => window.__bench?.visible != null, null, { timeout: readyTimeout, polling: 100 })
   } catch (error) {
-    log('timeout evidence', await page.evaluate(() => ({
+    const evidence = await page.evaluate(() => ({
       bench: window.__bench,
       shell: { ...document.querySelector('.paper-browse-shell')?.dataset },
       views: document.querySelectorAll('.paper-browse-zoom :is(.ps-page, .wp-page)').length,
       fontCount: document.fonts.size,
       fontFamilies: [...new Set([...document.fonts].map(f => f.family))],
       text: document.body.innerText.slice(0, 250),
-    })).catch(() => null), events.slice(eventStart).filter(row => row.wireStatus >= 400)
+    })).catch(() => null)
+    log('timeout evidence', evidence, events.slice(eventStart).filter(row => row.wireStatus >= 400)
       .map(({ url, wireStatus }) => [url, wireStatus]))
+    if (evidence?.bench?.groupError) throw new Error(evidence.bench.groupError, { cause: error })
     throw error
   }
   const elapsedAtReady = Date.now() - t0
@@ -626,12 +816,11 @@ async function measure(page, front, events, kind, navigate, listIntent) {
   // Which non-ASCII characters the mounted page actually renders, and in which weight.
   const listBusiness = listIntent ? await settleListAccess(front, events, listIntent,
     data.timeOrigin + started, data.timeOrigin + visible) : {}
-  const groups = await page.locator('.paper-browse-zoom [data-paper-group-status]').evaluateAll(cards => cards.map(card => ({
-    id: card.dataset.paperBrowseAnchor,
-    status: card.dataset.paperGroupStatus,
-    hasSurface: Boolean(card.querySelector('.ps-surface, .pi-writing-page, .canonical-error-correction')),
-  })))
-  assertCompletePaperGroups(data.bench.expected.expectedGroupIds, groups, data.bench.expected.unsupportedGroupIds)
+  const groups = data.bench.visibleGroups
+  if (kind === 'census') {
+    const currentGroups = await page.locator('.paper-browse-shell').evaluate(paperGroupsInFrame)
+    assertCompletePaperGroups(data.bench.expected.expectedGroupIds, currentGroups, data.bench.expected.unsupportedGroupIds)
+  }
   data.census = await page.locator('.paper-browse-zoom').evaluateAll(collectPaperText)
   const before = data.resources.filter(r => r.startTime >= started && r.startTime <= visible)
   const byType = {}
@@ -657,7 +846,7 @@ async function measure(page, front, events, kind, navigate, listIntent) {
   return {
     kind, wallMs: elapsedAtReady,
     gateFirst: data.bench.gateFirst && Math.round(data.bench.gateFirst), gateLast: data.bench.gateLast && Math.round(data.bench.gateLast),
-    ...listBusiness, paperGroups: groups,
+    ...listBusiness, paperGroups: groups, groupCheckMs: data.bench.groupCheckMs,
     visible: Math.round(visible - started), target: data.bench.expected, census: data.census, navTransfer: data.nav.transferSize, protocol: data.nav.protocol,
     byType, requestsBefore: before.length, bytesBefore: before.reduce((s, r) => s + r.transferSize, 0),
     fontAccess, fontBodyBytes: fontAccess.reduce((total, row) => total + (row.status === 200 ? row.bodyBytes : 0), 0),
@@ -787,6 +976,10 @@ async function observeNetwork(context, page, net) {
   }
   function pairWireEvents(id) {
     const { responses, extras } = wireState(id)
+    const latest = byId.get(id)
+    if (!responses.length && extras.length === 1 && latest?.failed && !latest.wireObserved && !latest.responseSeen) {
+      responses.push(latest)
+    }
     while (responses.length && extras.length) {
       const row = responses.shift()
       const { statusCode, headers } = extras.shift()
@@ -822,6 +1015,7 @@ async function observeNetwork(context, page, net) {
   cdp.on('Network.responseReceived', ({ requestId, response, type, hasExtraInfo }) => {
     const row = byId.get(requestId)
     if (!row) return
+    row.responseSeen = true
     row.type = type
     row.status = response.status
     row.mime = response.mimeType
@@ -836,6 +1030,13 @@ async function observeNetwork(context, page, net) {
   cdp.on('Network.loadingFinished', ({ requestId, timestamp, encodedDataLength }) => {
     const row = byId.get(requestId)
     if (row) Object.assign(row, { done: timestamp, encodedDataLength })
+  })
+  cdp.on('Network.loadingFailed', ({ requestId, timestamp, errorText, canceled, blockedReason }) => {
+    const row = byId.get(requestId)
+    if (!row) return
+    row.done = timestamp
+    row.failed = { wall: row.wall + (timestamp - row.sent) * 1000, errorText, canceled, blockedReason }
+    pairWireEvents(requestId)
   })
   await cdp.send('Network.enable')
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
@@ -861,7 +1062,7 @@ async function openFromList(page, front, target, events, prefetch) {
   }
   return measure(page, front, events, prefetch ? `list-${prefetch}` : 'list-click', () =>
     button.evaluate((element, expected) => {
-      Object.assign(window.__bench, { expected, started: performance.now(), visible: null })
+      Object.assign(window.__bench, { expected, started: performance.now(), visible: null, visibleGroups: null, groupCheckMs: null, groupError: null })
       element.click()
     }, target), intent)
 }
@@ -1041,7 +1242,7 @@ async function main() {
             const browser = await chromium.launch(browserOptions)
             try {
               const context = await browser.newContext({ ...contextOptions, storageState })
-              await context.addInitScript(PROBE, target)
+              await addPaperProbe(context, target)
               const page = await context.newPage()
               const pageErrors = []
               page.on('pageerror', error => {
@@ -1169,7 +1370,7 @@ async function renderedCensus(browser, front, targets, storageState) {
       // sets later rows to opacity: 0. Timed scenarios keep the normal motion.
       reducedMotion: option('census-motion') === 'normal' ? 'no-preference' : 'reduce',
     })
-    await context.addInitScript(PROBE, target)
+    await addPaperProbe(context, target)
     const page = await context.newPage()
     page.on('pageerror', error => log('census pageerror', target.paperId, error.message))
     const { events } = await observeNetwork(context, page, PROFILES.none)
