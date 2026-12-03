@@ -1529,6 +1529,9 @@ async function verifyIsolatedDetailDraftEvidence(browser, scenario) {
   const groupsUrl = base + '/api/question-groups'
   const currentUrl = base + '/api/draft-papers/current'
   const summaryUrl = currentUrl + '?summary=1'
+  const paperId = 'paper-2026-i'
+  const passageBlockId = 'para-2026-i-reading-a-1'
+  const consumptionUrl = base + `/api/paper-canonical/consumption?paperId=${paperId}`
   const detail = page.locator('.detail-view')
   const draftControlSelector = '.detail-view .peek-add[data-draft-add]'
   const draftControl = page.locator(draftControlSelector)
@@ -1552,15 +1555,18 @@ async function verifyIsolatedDetailDraftEvidence(browser, scenario) {
       if (request.method() === 'POST' && request.url() === currentUrl + '/items') posts.push(request.postDataJSON().groupId)
       if (request.url() === groupsUrl + '/' + OWNER_GROUP_ID) detailReads += 1
     })
-    // This Canonical fixture has no published analysis link. Supply the
-    // existing paper target so the real in-place similar panel is available.
+    // The fixture's source-capture publication is readable by the consumer,
+    // but its detail response lacks the catalog binding and analysis link.
+    // Supply the binding only. The real consumer must provide the passage.
     await page.route(groupsUrl + '/' + OWNER_GROUP_ID, async route => {
       const response = await route.fetch()
       if (!response.ok()) return route.fulfill({ response })
       const data = await response.json()
       const questionGroup = { ...data.questionGroup,
+        canonicalPaperId: paperId,
+        paperUnavailableReason: null,
         paperSurfaceHref: data.questionGroup.paperSurfaceHref
-          || `/?view=paper-browse&paperId=paper-2026-i&focusGroupId=${OWNER_GROUP_ID}` }
+          || `/?view=paper-browse&paperId=${paperId}&focusGroupId=${OWNER_GROUP_ID}` }
       return route.fulfill({ json: { ...data, questionGroup } })
     })
     await page.route('**/api/similar-passages', route => route.fulfill({ json: {
@@ -1607,10 +1613,29 @@ async function verifyIsolatedDetailDraftEvidence(browser, scenario) {
       return route.fulfill({ json: { ...data, questionGroups } })
     })
     const initialCorpus = page.waitForRequest(request => request.url() === groupsUrl)
+    const consumptionResponse = page.waitForResponse(response => response.url() === consumptionUrl)
     await page.goto(base + `/?view=detail&groupId=${OWNER_GROUP_ID}`)
     await initialCorpus
     await add.waitFor()
     const detailTitle = await detail.locator('.peek-title').textContent()
+    const response = await consumptionResponse
+    if (!response.ok()) fail('The real Canonical Screen consumption request must succeed', String(response.status()))
+    const consumption = await response.json()
+    const reading = consumption.selections?.find(selection => selection.familyContractId === 'reading' && selection.mode === 'canonical')
+    const group = reading?.projectedOccurrences?.find(occurrence => occurrence.groupId === OWNER_GROUP_ID)
+    const paragraph = group?.content?.blocks?.find(block => block.kind === 'paragraph' && block.nodeId === passageBlockId)
+    const passageText = paragraph?.inlines.map(inline => inline.text ?? '').join('').trim()
+    const identity = { url: response.url(), status: response.status(), paperId: consumption.paperId,
+      sourceAssetVersion: consumption.sourceAssetVersion, publicationDigest: consumption.publicationDigest,
+      groupId: group?.groupId, passageBlockId: paragraph?.nodeId }
+    console.log('Golden detail Canonical identity:', JSON.stringify(identity))
+    if (consumption.disposition !== 'ready' || consumption.paperId !== paperId || consumption.sourceAssetVersion !== 4 || !passageText) {
+      fail('Canonical consumption must identify the fixture paper, version, group and passage', JSON.stringify(identity))
+    }
+    const detailBody = detail.locator(`.peek-paper--ready p[data-canonical-block-id="${passageBlockId}"]`)
+    await detailBody.waitFor({ state: 'visible' })
+    const detailBodyText = (await detailBody.innerText()).trim()
+    if (detailBodyText !== passageText) fail('The original detail must render the real Canonical passage text')
     const readsAtOpen = detailReads
     const afterAdd = page.waitForRequest(request => request.url() === groupsUrl)
     const d1 = await clickFixtureAdd(page, base, add)
@@ -1640,6 +1665,9 @@ async function verifyIsolatedDetailDraftEvidence(browser, scenario) {
       if (!await monitor.evaluate((watch, selector) => watch.kept(selector), draftControlSelector)
         || await detail.locator('.peek-title').textContent() !== detailTitle || detailReads !== readsAtOpen) {
         fail('The original detail control and content must stay mounted through verification')
+      }
+      if (!await detailBody.isVisible() || (await detailBody.innerText()).trim() !== detailBodyText) {
+        fail('The original Canonical passage must stay visible and unchanged through verification')
       }
     }
     const assertPostCounts = () => {
