@@ -266,7 +266,11 @@ async function verifyOverlappingRenderIsolation(page, draftId, gateDirectory) {
     a3 = page.request.get(studentUrl).catch(error => error)
     await waitForGate(() => existsSync(arrivals) && readFileSync(arrivals, 'utf8').split('\n').filter(Boolean).length >= 2)
     const waiting = readPublicationHandles().filter(entry => entry.phase === 'waiting-for-product')
-    assert('the real HTTP publication-reader connection is measured while both product callers are waiting', waiting.length >= 2)
+    assert('both overlapping product requests are measured while waiting', waiting.length === 2)
+    for (const [index, handles] of waiting.entries()) {
+      assert(`waiting request ${index + 1} has no live outer publication reader`, handles.opened === handles.closed,
+        JSON.stringify(handles))
+    }
     console.log(`A3 publication-reader handles while the product is pending: ${JSON.stringify(waiting)}`)
     const answerUrl = `${draftUrl}/pagination?product=answerOnly`
     const noAnswerSource = await page.request.get(answerUrl, { timeout: 10_000 })

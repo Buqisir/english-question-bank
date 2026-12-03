@@ -7,7 +7,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape } from '../server/auth/auth.mjs'
+import { AUTH_COOKIE_NAME, createSession, createUser, ensureAuthDatabaseShape, hashToken } from '../server/auth/auth.mjs'
 import { createAgentToken, ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
 import { acquireReviewCompatibilityLeader } from '../server/import-review/reviewCompatibilityScheduling.mjs'
 import { createPublicationReader, publishedAssetPaths, withPublicationReader } from '../server/paper-canonical/visibility.mjs'
@@ -140,20 +140,25 @@ try {
       }
     }
   `
-  // Arm one demotion at the PDF step of a real Chromium render.
+  // Change authorization only after the real render receives its bound input.
   const preload = `
     import assert from 'node:assert/strict'
     import { existsSync, readFileSync, unlinkSync } from 'node:fs'
     import { registerHooks } from 'node:module'
     import { DatabaseSync } from 'node:sqlite'
     const marker = ${JSON.stringify(demotionMarker)}
-    globalThis.demoteFixtureOwner = () => {
+    globalThis.mutateFixtureAuthorization = () => {
       if (!existsSync(marker)) return
       assert.equal(globalThis.fixtureOpenBanks.size, 0, 'no bank connection survives into the PDF wait')
       const db = new DatabaseSync(${JSON.stringify(usersPath)})
       try {
-        assert.equal(db.prepare("UPDATE users SET role = 'member' WHERE id = ? AND role = 'owner'")
-          .run(readFileSync(marker, 'utf8')).changes, 1)
+        const { kind, value } = JSON.parse(readFileSync(marker, 'utf8'))
+        const mutations = {
+          demote: "UPDATE users SET role = 'member' WHERE id = ? AND role = 'owner'",
+          revoke: "DELETE FROM sessions WHERE token_hash = ?",
+          agent: "UPDATE users SET account_kind = 'import_agent' WHERE id = ? AND account_kind = 'human'",
+        }
+        assert.equal(db.prepare(mutations[kind]).run(value).changes, 1)
         unlinkSync(marker)
       } finally { db.close() }
     }
@@ -170,7 +175,7 @@ try {
       const source = String(loaded.source)
       const pdfCall = 'pdfBytes = await page.pdf('
       assert.ok(source.includes(pdfCall), 'missing Chromium PDF step')
-      return { ...loaded, source: source.replace(pdfCall, 'globalThis.demoteFixtureOwner()\\n      ' + pdfCall) }
+      return { ...loaded, source: source.replace(pdfCall, 'globalThis.mutateFixtureAuthorization()\\n      ' + pdfCall) }
     } })
   `
   async function startApi() {
@@ -390,12 +395,36 @@ try {
   const countArtifacts = users.prepare('SELECT COUNT(*) AS count FROM my_space_artifacts')
   const artifactsBefore = countArtifacts.get().count
   const filesBefore = readdirSync(space).sort()
-  writeFileSync(demotionMarker, savedRow.user_id)
+  writeFileSync(demotionMarker, JSON.stringify({ kind: 'demote', value: savedRow.user_id }))
   assert.deepEqual(await save(owner, 404), { error: 'Publication not found' })
   assert.equal(existsSync(demotionMarker), false, 'the real render must reach the demotion step')
   assert.equal(countArtifacts.get().count, artifactsBefore)
   assert.deepEqual(readdirSync(space).sort(), filesBefore)
   users.prepare("UPDATE users SET role = 'owner' WHERE id = ?").run(savedRow.user_id)
+
+  const ownerToken = owner.cookie.slice(AUTH_COOKIE_NAME.length + 1)
+  const tokenHash = hashToken(ownerToken)
+  const sessionRow = users.prepare('SELECT * FROM sessions WHERE token_hash = ?').get(tokenHash)
+  const lastPrinted = () => users.prepare('SELECT last_printed_at FROM draft_papers WHERE id = ?').get(draft).last_printed_at
+  for (const [kind, value, status, error] of [
+    ['revoke', tokenHash, 401, 'not_authenticated'],
+    ['agent', savedRow.user_id, 403, 'agent_account_scope_forbidden'],
+  ]) {
+    await check(owner, `/api/draft-papers/${draft}`, 200, { method: 'PATCH', body: { title: `Auth changes during ${kind}` } })
+    users.prepare("UPDATE draft_papers SET last_printed_at = '2000-01-01 00:00:00' WHERE id = ?").run(draft)
+    writeFileSync(demotionMarker, JSON.stringify({ kind, value }))
+    assert.deepEqual(await save(owner, status), { error })
+    assert.equal(existsSync(demotionMarker), false)
+    assert.equal(countArtifacts.get().count, artifactsBefore)
+    assert.deepEqual(readdirSync(space).sort(), filesBefore)
+    assert.notEqual(lastPrinted(), '2000-01-01 00:00:00', 'the PDF export happened before the save authorization check')
+    if (kind === 'revoke') {
+      users.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
+        .run(sessionRow.token_hash, sessionRow.user_id, sessionRow.created_at, sessionRow.expires_at)
+    } else {
+      users.prepare("UPDATE users SET account_kind = 'human' WHERE id = ?").run(savedRow.user_id)
+    }
+  }
 
   const legacyPdfPath = path.join(space, 'artifact-legacy.pdf')
   writeFileSync(legacyPdfPath, '%PDF-1.4\n%%EOF')

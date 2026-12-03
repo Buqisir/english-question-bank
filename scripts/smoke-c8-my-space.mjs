@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
@@ -957,6 +958,7 @@ function seedSmokeDatabase() {
       (paper_id, version_name, source_asset_version, publication_digest, is_current, created_at)
       VALUES (?, ?, ?, ?, 1, ?)`)
       .run(paperId, ready.version_name, ready.source_asset_version, ready.publication_digest, ready.created_at)
+    assert.equal(rebuildGroupOwnershipFixture(bank, paperAssetsDir).ready, true)
     return { paperId, groupIds: fixture.groupIds }
   } finally {
     bank.close()

@@ -135,8 +135,12 @@ export function createDraftPaperRoutes() {
           context.sendJson(response, 400, { error: '草稿卷摘要参数无效' })
           return
         }
-        const draftSummary = context.draftPaperStore.getCurrentDraftPaperSummary(userId)
-        context.sendJson(response, 200, { draftSummary })
+        try {
+          const draftSummary = context.draftPaperStore.getCurrentDraftPaperSummary(userId)
+          context.sendJson(response, 200, { draftSummary })
+        } catch (error) {
+          if (!sendTransientDraftError(response, context, error)) throw error
+        }
         return
       }
       const createIfMissing = url.searchParams.get('create') === '1'

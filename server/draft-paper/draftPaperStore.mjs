@@ -458,8 +458,16 @@ export function createDraftPaperStore({
     } finally {
       userDb.close()
     }
-    if (!current || itemRefs.some(draftItemPublicationHidden)) return null
-    return { id: current.id, count: itemRefs.length }
+    if (!current) return null
+    const summary = { id: current.id, count: itemRefs.length }
+    if (!itemRefs.length) return summary
+    const bankDb = openDatabase({ readOnly: true })
+    try {
+      return withQuestionGroupWorkset(bankDb, workset =>
+        hasHiddenDraftItem(itemRefs, workset) ? null : summary)
+    } finally {
+      bankDb.close()
+    }
   }
 
   function makeDraftPaperTitle() {
@@ -1125,8 +1133,11 @@ export function createDraftPaperStore({
 
   }
 
-  function draftItemPublicationHidden(row) {
-    return paperHidden(row.source_paper_id) || groupHidden(row.group_id)
+  function hasHiddenDraftItem(rows, workset) {
+    workset?.sources(rows.map(row => row.group_id))
+    workset?.preloadPaperIds(rows.map(row => row.source_paper_id).filter(Boolean))
+    return rows.some(row => paperHidden(row.source_paper_id)
+      || (workset ? workset.hidden(row.group_id) : groupHidden(row.group_id)))
   }
 
   // Orphan tolerance (ADR-0011 / plan.md decision 4): a draft item whose question group
@@ -1143,11 +1154,7 @@ export function createDraftPaperStore({
     const rows = readDraftItemRows(userDb, draftPaperId)
     if (rows.length === 0) return []
     const groupIds = Array.from(new Set(rows.map(row => row.group_id)))
-    workset?.sources(groupIds)
-    workset?.preloadPaperIds(rows.map(row => row.source_paper_id).filter(Boolean))
-    if (rows.some(row => paperHidden(row.source_paper_id) || (workset ? workset.hidden(row.group_id) : groupHidden(row.group_id)))) {
-      throw publicationNotFound()
-    }
+    if (hasHiddenDraftItem(rows, workset)) throw publicationNotFound()
     const cards = selectBoundedQuestionGroupCards
       ? selectBoundedQuestionGroupCards(bankDb, groupIds)
       : selectQuestionGroupCards(bankDb, `WHERE id IN (${groupIds.map(() => '?').join(', ')})`, groupIds)
@@ -1274,10 +1281,11 @@ export function createDraftPaperStore({
     rows.forEach((row, index) => update.run(index + 1, row.id))
   }
 
-  function assertGroupAddableToDraft(bankDb, groupId) {
-    if (groupHidden(groupId)) throw publicationNotFound()
-    const [card] = selectQuestionGroupCards(bankDb, 'WHERE id = ?', [groupId])
-    if (!card) throw new Error(`questionGroupId not found: ${groupId}`)
+  function assertGroupAddableToDraft(bankDb, groupId, workset) {
+    if (workset ? workset.hidden(groupId) : groupHidden(groupId)) throw publicationNotFound()
+    const exists = workset ? workset.sources([groupId]).get(groupId)
+      : selectQuestionGroupCards(bankDb, 'WHERE id = ?', [groupId])[0]
+    if (!exists) throw new Error(`questionGroupId not found: ${groupId}`)
     const ready = isGroupPrintReady(bankDb, groupId)
     if (!ready.ok) throw new Error(ready.reason || '题组暂不可打印')
   }
@@ -1295,7 +1303,7 @@ export function createDraftPaperStore({
       .prepare("SELECT id FROM draft_papers WHERE id = ? AND user_id = ? AND status = 'active'")
       .get(draftPaperId, userId)
     if (!ownedDraft) throw new Error('Draft paper not found')
-    assertGroupAddableToDraft(bankDb, groupId)
+    assertGroupAddableToDraft(bankDb, groupId, workset)
     const existing = userDb
       .prepare('SELECT id FROM draft_paper_items WHERE draft_paper_id = ? AND group_id = ?')
       .get(draftPaperId, groupId)
@@ -1427,41 +1435,43 @@ export function createDraftPaperStore({
     try {
       const bankDb = openDatabase()
       try {
-        userDb.exec('BEGIN IMMEDIATE')
-        try {
-          const metadata = readOwnedDraftEditFields(userDb, userId, draftPaperId)
-          const rows = readDraftItemRows(userDb, draftPaperId)
-          const { expectedFingerprint, targetGroupId, replacementItemId } = input ?? {}
-          assertDraftFingerprint(expectedFingerprint, metadata, rows)
-          const previous = rows.find(row => row.id === itemId)
-          if (!previous) throw new Error('Draft item not found')
-          if (draftItemPublicationHidden(previous)) throw publicationNotFound()
-          if (typeof targetGroupId !== 'string' || !targetGroupId.trim() || targetGroupId === previous.group_id) {
-            throw new Error('替换目标题组无效')
+        return withQuestionGroupWorkset(bankDb, workset => {
+          userDb.exec('BEGIN IMMEDIATE')
+          try {
+            const metadata = readOwnedDraftEditFields(userDb, userId, draftPaperId)
+            const rows = readDraftItemRows(userDb, draftPaperId)
+            const { expectedFingerprint, targetGroupId, replacementItemId } = input ?? {}
+            assertDraftFingerprint(expectedFingerprint, metadata, rows)
+            const previous = rows.find(row => row.id === itemId)
+            if (!previous) throw new Error('Draft item not found')
+            if (hasHiddenDraftItem([previous], workset)) throw publicationNotFound()
+            if (typeof targetGroupId !== 'string' || !targetGroupId.trim() || targetGroupId === previous.group_id) {
+              throw new Error('替换目标题组无效')
+            }
+            if (typeof replacementItemId !== 'string'
+              || !/^draft-item-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(replacementItemId)) {
+              throw new Error('替换条目标识无效')
+            }
+            if (rows.some(row => row.group_id === targetGroupId)) throw draftEditConflict('替换目标已在草稿卷中')
+            if (userDb.prepare('SELECT 1 FROM draft_paper_items WHERE id = ?').get(replacementItemId)) {
+              throw draftEditConflict()
+            }
+            assertGroupAddableToDraft(bankDb, targetGroupId, workset)
+            const sourcePaperId = storedSourcePaperId(bankDb, targetGroupId)
+            const { orderIndex, pageBreakBefore } = draftItemEditFields(previous)
+            userDb.prepare('DELETE FROM draft_paper_items WHERE id = ? AND draft_paper_id = ?').run(itemId, draftPaperId)
+            userDb.prepare(`
+              INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before)
+              VALUES (?, ?, ?, ?, ?, ?)
+            `).run(replacementItemId, draftPaperId, targetGroupId, sourcePaperId, orderIndex, pageBreakBefore ? 1 : 0)
+            const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
+            userDb.exec('COMMIT')
+            return draftPaper
+          } catch (error) {
+            userDb.exec('ROLLBACK')
+            throw error
           }
-          if (typeof replacementItemId !== 'string'
-            || !/^draft-item-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(replacementItemId)) {
-            throw new Error('替换条目标识无效')
-          }
-          if (rows.some(row => row.group_id === targetGroupId)) throw draftEditConflict('替换目标已在草稿卷中')
-          if (userDb.prepare('SELECT 1 FROM draft_paper_items WHERE id = ?').get(replacementItemId)) {
-            throw draftEditConflict()
-          }
-          assertGroupAddableToDraft(bankDb, targetGroupId)
-          const sourcePaperId = storedSourcePaperId(bankDb, targetGroupId)
-          const { orderIndex, pageBreakBefore } = draftItemEditFields(previous)
-          userDb.prepare('DELETE FROM draft_paper_items WHERE id = ? AND draft_paper_id = ?').run(itemId, draftPaperId)
-          userDb.prepare(`
-            INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index, page_break_before)
-            VALUES (?, ?, ?, ?, ?, ?)
-          `).run(replacementItemId, draftPaperId, targetGroupId, sourcePaperId, orderIndex, pageBreakBefore ? 1 : 0)
-          const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, draftPaperId)
-          userDb.exec('COMMIT')
-          return draftPaper
-        } catch (error) {
-          userDb.exec('ROLLBACK')
-          throw error
-        }
+        })
       } finally {
         bankDb.close()
       }
