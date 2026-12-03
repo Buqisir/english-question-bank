@@ -217,10 +217,10 @@ function serveAccountingFixture(url, request, response) {
       } else if (mode === 'partition') {
         const button = document.querySelector('#open')
         window.fetchBusiness = (probe, options) => fetch('/api/paper-browse/open?probe=' + probe, options).then(response => response.text())
-        button.onpointerenter = () => { window.prefetch = window.fetchBusiness('same-url') }
+        button.onpointerenter = () => { window.prefetch = window.fetchBusiness('same-url', { cache: 'no-store' }) }
         button.onclick = () => {
           window.clickAt = performance.timeOrigin + performance.now()
-          window.opened = window.fetchBusiness('same-url')
+          window.opened = window.fetchBusiness('same-url', { cache: 'no-store' })
         }
       } else if (mode === 'business') {
         document.querySelector('#open').onclick = async () => {
@@ -278,11 +278,19 @@ function serveAccountingFixture(url, request, response) {
   return true
 }
 
+async function expectHeldRequests(held, expected) {
+  const deadline = performance.now() + 5000
+  while (held.length < expected) {
+    if (performance.now() >= deadline) throw new Error(`Only ${held.length} of ${expected} browser requests held`)
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+}
+
 async function verifyAccounting(browser, front, contextOptions, storageState, target) {
   const context = await browser.newContext({ ...contextOptions, storageState })
   try {
     const page = await context.newPage()
-    const { events, cdp } = await observeNetwork(context, page, PROFILES.fast)
+    const { events } = await observeNetwork(context, page, PROFILES.fast)
     await page.goto(`${front.base}/__bench-accounting?mode=prime`)
     await page.waitForFunction(() => window.accountingReady)
     for (const [mode, rounds] of [['parallel', 4], ['serial', 5], ['weighted', 5]]) {
@@ -314,46 +322,80 @@ async function verifyAccounting(browser, front, contextOptions, storageState, ta
     }])
     if (count !== 2 || misses[0]?.value !== 2) throw new Error(`Sidecar undercount: ${JSON.stringify(misses)}`)
     await page.goto(`${front.base}/__bench-accounting?mode=partition`)
-    await page.evaluate(() => Promise.all([window.fetchBusiness('fresh'), window.fetchBusiness('revalidate')]))
-    await cdp.send('Network.emulateNetworkConditions', {
-      offline: false, latency: 800, downloadThroughput: PROFILES.fast.down, uploadThroughput: PROFILES.fast.up,
-    })
-    const cursor = listCursor(front, events)
-    const trigger = page.locator('#open')
-    await trigger.hover()
-    await trigger.evaluate(button => button.click())
-    const [clickAt, visibleAt] = await page.evaluate(() => {
-      window.visibleAt = performance.timeOrigin + performance.now()
-      window.excluded = window.fetchBusiness('after-visible')
-      return [window.clickAt, window.visibleAt]
-    })
-    const split = await settleListAccess(front, events, cursor, clickAt, visibleAt)
-    const [prefetch] = split.prefetchAccess
-    const [click] = split.clickAccess
-    if (split.prefetchRequests !== 1 || split.clickRequests !== 1 || split.listBusinessRequests !== 2
-        || prefetch.started <= clickAt || click.started <= visibleAt || prefetch.url !== click.url
-        || prefetch.id === click.id || prefetch.requestId === click.requestId) {
-      throw new Error(`Late and same-URL requests: ${JSON.stringify({ clickAt, visibleAt, split })}`)
+    await page.mouse.move(0, 0)
+    const sameUrl = '**/api/paper-browse/open?probe=same-url'
+    const held = []
+    let split
+    await page.route(sameUrl, route => new Promise((resolve, reject) => {
+      held.push(() => route.continue().then(resolve, reject))
+    }))
+    try {
+      const cursor = listCursor(front, events)
+      const trigger = page.locator('#open')
+      await trigger.hover()
+      await expectHeldRequests(held, 1)
+      await trigger.evaluate(button => button.click())
+      await expectHeldRequests(held, 2)
+      const [clickAt, visibleAt] = await page.evaluate(() => {
+        window.visibleAt = performance.timeOrigin + performance.now()
+        window.excluded = window.fetchBusiness('after-visible')
+        return [window.clickAt, window.visibleAt]
+      })
+      if (!front.access.slice(cursor.accessStart).every(row => !row.url.includes('probe=same-url'))) {
+        throw new Error('Held browser fetch reached the proxy before release')
+      }
+      let unresolved
+      try {
+        splitListBusinessAccess(front.access, events, cursor, front.base, clickAt, visibleAt)
+      } catch (error) {
+        unresolved = error
+      }
+      if (!unresolved?.message.startsWith('Unresolved paper opening network:')) {
+        throw new Error('In-flight network was incorrectly accepted as settled')
+      }
+      held.splice(0).forEach(release => release())
+      split = await settleListAccess(front, events, cursor, clickAt, visibleAt)
+      const [prefetch] = split.prefetchAccess
+      const [click] = split.clickAccess
+      if (split.prefetchRequests !== 1 || split.clickRequests !== 1 || split.listBusinessRequests !== 2
+          || prefetch.started <= clickAt || click.started <= visibleAt || prefetch.url !== click.url
+          || prefetch.id === click.id || prefetch.requestId === click.requestId) {
+        throw new Error(`Late and same-URL requests: ${JSON.stringify({ clickAt, visibleAt, split })}`)
+      }
+      log('wire partition fixture', JSON.stringify({ clickAt, visibleAt, ...split }))
+      await page.evaluate(() => Promise.all([window.prefetch, window.opened, window.excluded]))
+    } finally {
+      held.forEach(release => release())
+      await page.unroute(sameUrl)
     }
-    await page.evaluate(() => Promise.all([window.prefetch, window.opened, window.excluded]))
-    await cdp.send('Network.emulateNetworkConditions', {
-      offline: false, latency: PROFILES.fast.latency, downloadThroughput: PROFILES.fast.down, uploadThroughput: PROFILES.fast.up,
-    })
-    const cacheCursor = listCursor(front, events)
-    const [cacheClick, cacheVisible] = await page.evaluate(async () => {
-      const click = performance.timeOrigin + performance.now()
-      await Promise.all([
-        window.fetchBusiness('fresh', { cache: 'force-cache' }),
-        window.fetchBusiness('revalidate', { cache: 'no-cache' }),
-        fetch('/api/auth/me?accounting=excluded'),
-      ])
-      return [click, performance.timeOrigin + performance.now()]
-    })
-    const cached = await settleListAccess(front, events, cacheCursor, cacheClick, cacheVisible)
-    if (cached.listBusinessRequests !== 1 || cached.clickAccess[0]?.wireStatus !== 304
-        || !events.slice(cacheCursor.eventStart).some(row => row.url.includes('probe=fresh') && row.cache)
-        || front.access.slice(cacheCursor.accessStart).some(row => row.url.includes('probe=fresh'))) {
-      throw new Error(`Revalidation or stale cache receipt miscount: ${JSON.stringify(cached)}`)
+
+    // Routing disables the cache in Chromium, so prove native 304 and cache
+    // behavior in a fresh, un-intercepted browser context.
+    const cacheContext = await browser.newContext(contextOptions)
+    try {
+      const cachePage = await cacheContext.newPage()
+      const { events: cacheEvents } = await observeNetwork(cacheContext, cachePage, PROFILES.fast)
+      await cachePage.goto(`${front.base}/__bench-accounting?mode=partition`)
+      await cachePage.evaluate(() => Promise.all([window.fetchBusiness('fresh'), window.fetchBusiness('revalidate')]))
+      const cacheCursor = listCursor(front, cacheEvents)
+      const [cacheClick, cacheVisible] = await cachePage.evaluate(async () => {
+        const click = performance.timeOrigin + performance.now()
+        await Promise.all([
+          window.fetchBusiness('fresh', { cache: 'force-cache' }),
+          window.fetchBusiness('revalidate', { cache: 'no-cache' }),
+          fetch('/api/auth/me?accounting=excluded'),
+        ])
+        return [click, performance.timeOrigin + performance.now()]
+      })
+      const cached = await settleListAccess(front, cacheEvents, cacheCursor, cacheClick, cacheVisible)
+      if (cached.listBusinessRequests !== 1 || cached.clickAccess[0]?.wireStatus !== 304
+          || !cacheEvents.slice(cacheCursor.eventStart).some(row => row.url.includes('probe=fresh') && row.cache)
+          || front.access.slice(cacheCursor.accessStart).some(row => row.url.includes('probe=fresh'))) {
+        throw new Error(`Revalidation or stale cache receipt miscount: ${JSON.stringify(cached)}`)
+      }
+      log('native cache receipt fixture', JSON.stringify(cached))
+    } finally {
+      await cacheContext.close()
     }
     await context.addInitScript(PROBE, target)
     await context.addInitScript(() => {
